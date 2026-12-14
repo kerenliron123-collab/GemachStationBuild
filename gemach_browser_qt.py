@@ -67,7 +67,7 @@ class _GemachPage(QWebEnginePage):
         super().__init__(profile, browser)
         self._browser = browser
         self.newWindowRequested.connect(self._open_in_same_view)
-        self.featurePermissionRequested.connect(self._deny_feature)
+        self.permissionRequested.connect(self._deny_permission)
 
     def acceptNavigationRequest(self, url, navigation_type, is_main_frame):
         scheme = url.scheme().lower()
@@ -86,12 +86,9 @@ class _GemachPage(QWebEnginePage):
         except Exception as exc:
             _log("Popup navigation failed: " + repr(exc))
 
-    def _deny_feature(self, origin, feature):
+    def _deny_permission(self, permission):
         try:
-            self.setFeaturePermission(
-                origin, feature,
-                QWebEnginePage.PermissionPolicy.PermissionDeniedByUser
-            )
+            permission.deny()
         except Exception as exc:
             _log("Permission denial failed: " + repr(exc))
 
