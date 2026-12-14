@@ -1,0 +1,6 @@
+Pillow
+PyMuPDF
+pywin32
+tkinterweb[recommended]>=4.25,<5
+opencv-python-headless
+pyinstaller
