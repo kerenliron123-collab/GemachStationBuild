@@ -795,12 +795,19 @@ class ScrollableFrame(tk.Frame):
             pass
 
     def _is_inside(self, widget):
+        """Return True when the pointer is over this scroll area or any child control."""
         if widget is None:
             return False
         try:
-            widget_path = str(widget)
-            content_path = str(self.content)
-            return widget_path == content_path or widget_path.startswith(content_path + ".")
+            current = widget
+            while current is not None:
+                if current == self or current == self.content or current == self.scrollbar:
+                    return True
+                parent_name = current.winfo_parent()
+                if not parent_name:
+                    break
+                current = current._nametowidget(parent_name)
+            return False
         except Exception:
             return False
 
@@ -4267,11 +4274,10 @@ def run_browser_child(parent_hwnd=None):
     try:
         run_qt_browser_child(parent_hwnd)
     except Exception as exc:
+        _log("Browser child failed: " + repr(exc))
         _show_browser_start_error(
             "רכיב Qt WebEngine אינו זמין בחבילת התוכנה.\n\n" + str(exc)[:500]
         )
-        return
-    run_qt_browser_child(parent_hwnd)
 
 
 def _show_browser_start_error(message):
@@ -4683,6 +4689,15 @@ def run_qt_browser_child(parent_hwnd):
         ):
             raise ctypes.WinError(ctypes.get_last_error())
         user32.ShowWindow(hwnd, SW_SHOW)
+        # A child HWND must receive focus explicitly; otherwise mouse clicks can
+        # work while the address bar and page ignore keyboard input.
+        try:
+            user32.SetActiveWindow(parent_hwnd)
+            user32.SetFocus(hwnd)
+            browser.activateWindow()
+            browser.address.setFocus(Qt.FocusReason.OtherFocusReason)
+        except Exception as focus_exc:
+            _log("Initial browser focus could not be set: " + repr(focus_exc))
         _log(
             f"Qt browser attached: host={parent_hwnd}, child={hwnd}, "
             f"size={width}x{height}, child_parent={int(user32.GetParent(hwnd))}"
