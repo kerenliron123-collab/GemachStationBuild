@@ -1,4 +1,4 @@
-name: Build GemachStation for Windows
+name: Package GemachStation Python Test Version
 
 on:
   workflow_dispatch:
@@ -9,34 +9,33 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  package-python:
     runs-on: windows-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          architecture: "x64"
-
-      - name: Install dependencies
+      - name: Create Python test package
+        shell: pwsh
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          $files = @(
+            "gemach.py",
+            "gemach_browser_qt.py",
+            "requirements.txt",
+            "INSTALL.bat",
+            "RUN.bat",
+            "README-HE.txt"
+          )
+          foreach ($file in $files) {
+            if (-not (Test-Path $file)) {
+              throw "Required package file is missing: $file"
+            }
+          }
+          Compress-Archive -Path $files -DestinationPath "GemachStation-Python-Test.zip" -CompressionLevel Optimal
 
-      - name: Verify Qt WebEngine
-        run: |
-          python -c "from PySide6.QtWebEngineWidgets import QWebEngineView; from PySide6.QtWebEngineCore import QWebEngineProfile, QWebEnginePage; print('Qt WebEngine is ready')"
-
-      - name: Build standalone EXE
-        run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name GemachStation --collect-all PySide6 --collect-all shiboken6 --collect-all cv2 --collect-all fitz --collect-all pymupdf --hidden-import=PySide6.QtWebEngineCore --hidden-import=PySide6.QtWebEngineWidgets --hidden-import=PySide6.QtCore --hidden-import=PySide6.QtWidgets --hidden-import=pythoncom --hidden-import=pywintypes --hidden-import=win32com.client --hidden-import=win32timezone --hidden-import=win32print --hidden-import=win32ui --hidden-import=win32con --hidden-import=PIL.ImageWin --hidden-import=PIL.ImageTk gemach.py
-
-      - name: Upload EXE artifact
+      - name: Upload Python test package
         uses: actions/upload-artifact@v4
         with:
-          name: GemachStation-Windows-x64
-          path: dist/GemachStation.exe
+          name: GemachStation-Python-Test
+          path: GemachStation-Python-Test.zip
           if-no-files-found: error
