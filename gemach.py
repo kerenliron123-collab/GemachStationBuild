@@ -4005,24 +4005,7 @@ class Launcher(tk.Tk):
         module_check("fitz", "קריאת מסמכי PDF")
         module_check("win32print", "חיבור למדפסות Windows")
         module_check("win32com.client", "חיבור WIA לסורקים")
-        module_check("webview", "מנוע דפדפן WebView2")
-        if os.name == "nt":
-            runtime_roots = [
-                os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
-                os.environ.get("PROGRAMFILES", r"C:\Program Files"),
-                os.environ.get("LOCALAPPDATA", ""),
-            ]
-            runtime_found = False
-            for runtime_root in runtime_roots:
-                if not runtime_root:
-                    continue
-                pattern = os.path.join(runtime_root, "Microsoft", "EdgeWebView", "Application", "*", "msedgewebview2.exe")
-                if glob.glob(pattern):
-                    runtime_found = True
-                    break
-            checks.append(("WebView2 Runtime", runtime_found,
-                           "מנוע Chromium של Microsoft זמין" if runtime_found else
-                           "לא נמצא. יש להתקין Microsoft Edge WebView2 Runtime"))
+        module_check("PySide6.QtWebEngineWidgets", "מנוע דפדפן Qt WebEngine")
         module_check("cv2", "נגן וידאו")
         folder = self._session_documents_dir()
         try:
