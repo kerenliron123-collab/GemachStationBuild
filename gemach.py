@@ -997,7 +997,8 @@ class Launcher(tk.Tk):
             return
         self._schedule_session_check()
 
-    def _session_documents_dir(self):        folder = os.path.join(self.session_dir, "documents")
+    def _session_documents_dir(self):
+        folder = os.path.join(self.session_dir, "documents")
         os.makedirs(folder, exist_ok=True)
         return folder
 
