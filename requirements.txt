@@ -1,7 +1,7 @@
 Pillow
 PyMuPDF
 pywin32
-tkinterweb[recommended]>=4.25,<5
-pywebview==6.2.1
+PySide6==6.12.1
+PySide6-WebEngine==6.12.1.140
 opencv-python-headless
 pyinstaller
