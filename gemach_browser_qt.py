@@ -80,7 +80,9 @@ class _GemachPage(QWebEnginePage):
         try:
             url = request.requestedUrl()
             if url.scheme().lower() in ("http", "https"):
-                self._browser.view.setUrl(url)
+                # Qt WebEngine requires openIn() to accept a new-window request.
+                # Reuse the existing page so links do not create a detached window.
+                request.openIn(self._browser.page)
         except Exception as exc:
             _log("Popup navigation failed: " + repr(exc))
 
