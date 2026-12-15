@@ -795,25 +795,36 @@ class ScrollableFrame(tk.Frame):
             pass
 
     def _is_inside(self, widget):
-        """Return True when the pointer is over this scroll area or any child control."""
+        """Return True when the event widget belongs to this scroll area."""
         if widget is None:
             return False
         try:
+            # Tk widget paths are hierarchical; this also handles deeply nested
+            # controls where walking winfo_parent() can fail on some widgets.
+            own_path = str(self)
+            widget_path = str(widget)
+            if widget_path == own_path or widget_path.startswith(own_path + "."):
+                return True
             current = widget
+            root = self._root()
             while current is not None:
                 if current == self or current == self.content or current == self.scrollbar:
                     return True
                 parent_name = current.winfo_parent()
                 if not parent_name:
                     break
-                current = current._nametowidget(parent_name)
+                current = root.nametowidget(parent_name)
             return False
         except Exception:
             return False
 
     def _scroll_at_pointer(self, event, direction, units=1):
         try:
-            target = self.winfo_containing(event.x_root, event.y_root)
+            # event.widget is the actual widget receiving the wheel event;
+            # use pointer hit-testing only as a fallback.
+            target = getattr(event, "widget", None)
+            if not self._is_inside(target):
+                target = self.winfo_containing(event.x_root, event.y_root)
             if not self._is_inside(target):
                 return None
             # Let controls with their own scrollbar process the wheel.
