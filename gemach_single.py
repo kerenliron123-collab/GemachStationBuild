@@ -890,8 +890,12 @@ def _enumerate_twain_scanners(parent_window=None):
 # Scroll
 # ============================================================
 
+# Live scroll containers across the application, including embedded dialogs.
+_GEMACH_SCROLLABLE_FRAMES = []
+
+
 def _install_application_mousewheel_hook(root_widget):
-    """Install one Windows-level wheel hook and route input to the nearest Tk scroll area."""
+    """Install a Windows wheel hook and route events by actual canvas screen geometry."""
     if os.name != "nt":
         return
     if getattr(root_widget, "_gemach_app_wheel_hook", None):
@@ -934,12 +938,38 @@ def _install_application_mousewheel_hook(root_widget):
     HC_ACTION = 0
     WM_MOUSEWHEEL = 0x020A
 
-    def nearest_scroll_frames(widget):
-        current = widget
+    def frame_depth(frame):
+        depth = 0
+        current = frame
         while current is not None:
-            if isinstance(current, ScrollableFrame):
-                yield current
+            depth += 1
             current = getattr(current, "master", None)
+        return depth
+
+    def scrollable_frames_under_pointer(screen_x, screen_y):
+        found = []
+        # Canvas coordinates are tested directly in screen pixels. This avoids
+        # Tk's winfo_containing() returning the wrong widget for embedded dialogs
+        # or missing a canvas when nested controls cover the pointer.
+        for frame in tuple(_GEMACH_SCROLLABLE_FRAMES):
+            try:
+                if not frame.winfo_exists() or not frame.canvas.winfo_viewable():
+                    continue
+                canvas = frame.canvas
+                left = int(canvas.winfo_rootx())
+                top = int(canvas.winfo_rooty())
+                width = int(canvas.winfo_width())
+                height = int(canvas.winfo_height())
+                if width <= 1 or height <= 1:
+                    continue
+                if left <= screen_x < left + width and top <= screen_y < top + height:
+                    found.append((frame_depth(frame), frame))
+            except (tk.TclError, RuntimeError):
+                continue
+        # The most deeply nested canvas gets first refusal; at its boundary,
+        # the wheel can continue to an enclosing page canvas.
+        found.sort(key=lambda item: item[0], reverse=True)
+        return [frame for _depth, frame in found]
 
     def low_level_mouse_proc(code, message, data_pointer):
         if code == HC_ACTION and int(message) == WM_MOUSEWHEEL:
@@ -949,55 +979,38 @@ def _install_application_mousewheel_hook(root_widget):
                 ).contents
                 x = int(wheel.pt.x)
                 y = int(wheel.pt.y)
+                raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
+                delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
 
-                # Tk finds the actual widget below the pointer, even in a
-                # separate Toplevel such as the scanner or administrator dialog.
-                target = root_widget.winfo_containing(x, y)
-                if target is not None:
-                    try:
-                        if target.winfo_class() in ("Treeview", "Text", "Listbox"):
-                            return user32.CallNextHookEx(
-                                None, code, message, data_pointer
+                if delta:
+                    direction = -1 if delta > 0 else 1
+                    units = max(1, int(round(abs(delta) / 40.0)))
+                    for frame in scrollable_frames_under_pointer(x, y):
+                        try:
+                            first, last = frame.canvas.yview()
+                            can_move = (
+                                (direction < 0 and first > 0.0001)
+                                or (direction > 0 and last < 0.9999)
                             )
-                    except tk.TclError:
-                        pass
-
-                    raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
-                    delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
-                    if delta:
-                        direction = -1 if delta > 0 else 1
-                        units = max(1, int(round(abs(delta) / 40.0)))
-
-                        # Prefer the innermost scroll area. If it is already at
-                        # its edge, pass the wheel to the next outer scroll area.
-                        for scroll_frame in nearest_scroll_frames(target):
-                            try:
-                                if not scroll_frame.winfo_exists():
-                                    continue
-                                first, last = scroll_frame.canvas.yview()
-                                can_move = (
-                                    (direction < 0 and first > 0.0001)
-                                    or (direction > 0 and last < 0.9999)
-                                )
-                                if not can_move:
-                                    continue
-
-                                def apply_scroll(frame=scroll_frame, count=direction * units):
-                                    try:
-                                        if frame.winfo_exists():
-                                            frame.canvas.yview_scroll(count, "units")
-                                    except tk.TclError:
-                                        pass
-
-                                root_widget.after_idle(apply_scroll)
-                                # Stop Tk controls from swallowing the wheel;
-                                # the selected Canvas receives the movement.
-                                return 1
-                            except tk.TclError:
+                            if not can_move:
                                 continue
-            except Exception:
-                # Never break the Windows input chain if a dialog closes mid-event.
-                pass
+
+                            def apply_scroll(target=frame, count=direction * units):
+                                try:
+                                    if target.winfo_exists():
+                                        target.canvas.yview_scroll(count, "units")
+                                except tk.TclError:
+                                    pass
+
+                            root_widget.after_idle(apply_scroll)
+                            return 1
+                        except tk.TclError:
+                            continue
+            except Exception as exc:
+                try:
+                    _log("Application wheel hook routing error: " + repr(exc))
+                except Exception:
+                    pass
 
         return user32.CallNextHookEx(None, code, message, data_pointer)
 
@@ -1009,10 +1022,13 @@ def _install_application_mousewheel_hook(root_widget):
     if not hook_handle:
         raise ctypes.WinError(ctypes.get_last_error())
 
-    # Keep both the DLL handles and callback alive for the lifetime of Tk.
     root_widget._gemach_app_wheel_hook = (
         hook_handle, callback, user32, kernel32
     )
+    try:
+        _log("Application-wide mouse wheel hook installed.")
+    except Exception:
+        pass
 
     def release_wheel_hook(event):
         if event.widget is not root_widget:
@@ -1035,6 +1051,7 @@ class ScrollableFrame(tk.Frame):
 
     def __init__(self, parent, bg="#f1f5fa"):
         super().__init__(parent, bg=bg, bd=0, highlightthickness=0)
+        _GEMACH_SCROLLABLE_FRAMES.append(self)
         self._bg = bg
         self.canvas = tk.Canvas(
             self, bg=bg, highlightthickness=0, bd=0,
@@ -1190,6 +1207,11 @@ class ScrollableFrame(tk.Frame):
     def _on_destroy(self, event):
         if event.widget is not self:
             return
+        try:
+            while self in _GEMACH_SCROLLABLE_FRAMES:
+                _GEMACH_SCROLLABLE_FRAMES.remove(self)
+        except Exception:
+            pass
         try:
             if self._enter_binding_id:
                 self._root_widget._unbind(
