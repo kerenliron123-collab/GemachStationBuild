@@ -964,6 +964,8 @@ class _ApplicationWheelController:
 
         user32.WindowFromPoint.argtypes = [_Point]
         user32.WindowFromPoint.restype = wintypes.HWND
+        user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+        user32.IsChild.restype = wintypes.BOOL
         user32.GetWindowThreadProcessId.argtypes = [
             wintypes.HWND, ctypes.POINTER(wintypes.DWORD)
         ]
@@ -1005,9 +1007,11 @@ class _ApplicationWheelController:
                         user32.GetWindowThreadProcessId(
                             target, ctypes.byref(target_pid)
                         )
-                        # Only claim events over this application's own windows.
-                        # The embedded browser runs in Qt in a different process.
-                        if target_pid.value == own_pid:
+                        # Claim wheel events over Tk windows AND native child
+                        # windows embedded inside the Tk application (Qt browser).
+                        # IsChild works across the embedded child-process HWND boundary.
+                        is_embedded_child = bool(user32.IsChild(root_hwnd, target))
+                        if target_pid.value == own_pid or is_embedded_child:
                             raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
                             delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
                             if delta:
@@ -5296,10 +5300,11 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd, browser):
                         css_y = int((py - rect.top) * scale_y)
                         if message == WM_MOUSEHWHEEL:
                             queue_page_scroll(css_x, css_y, delta, 0)
-                        else:
-                            # Windows positive wheel delta means scroll upward.
-                            queue_page_scroll(css_x, css_y, 0, -delta)
-                        return 1
+                            return 1
+                        # Vertical wheel is intentionally NOT consumed here.
+                        # The parent Tk application's central router receives it
+                        # and scrolls the outer application while the pointer is
+                        # over the embedded browser surface.
             except Exception as exc:
                 _log("Wheel forwarding failed: " + repr(exc))
         return user32.CallNextHookEx(None, code, message, data_pointer)
