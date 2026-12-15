@@ -3113,7 +3113,8 @@ class Launcher(tk.Tk):
         preview_box.pack_propagate(False)
         preview_label = tk.Label(preview_box, text="עדיין לא נסרק מסמך", font=("Arial", 14), bg="#edf2f8", fg=self.UI["muted"])
         preview_label.pack(expand=True)
-        state = {"devices": [], "pages": [], "photo": None, "busy": False, "refreshing": False}
+        state = {"devices": [], "pages": [], "photo": None, "busy": False, "refreshing": False,
+                 "action_pdf_path": None, "action_pdf_page_count": 0}
         status = tk.Label(body, text="ממתין לסריקה", font=("Arial", 10, "bold"), bg=self.UI["background"], fg=self.UI["muted"], anchor="e")
         status.pack(fill="x", padx=26, pady=(0, 4))
 
@@ -3216,6 +3217,8 @@ class Launcher(tk.Tk):
                 self.show_notice("error", "לא הצלחנו לסרוק", "בדקו שהדף מונח בסורק ושהמכשיר פנוי.\n\n" + error, parent=win)
                 return
             state["pages"].append(path)
+            state["action_pdf_path"] = None
+            state["action_pdf_page_count"] = 0
             try:
                 from PIL import Image, ImageTk
                 image = Image.open(path).convert("RGB")
@@ -3228,6 +3231,8 @@ class Launcher(tk.Tk):
             status.config(text=f"נסרקו {len(state['pages'])} דפים. אפשר להוסיף דף או לשמור ל-PDF.", fg=self.UI["success"])
             save_button.config(state="normal")
             clear_button.config(state="normal")
+            email_scan_button.config(state="normal")
+            print_scan_button.config(state="normal")
 
         def start_scan():
             if state["busy"]:
@@ -3340,9 +3345,13 @@ class Launcher(tk.Tk):
                     pass
             state["pages"].clear()
             state["photo"] = None
+            state["action_pdf_path"] = None
+            state["action_pdf_page_count"] = 0
             preview_label.config(image="", text="עדיין לא נסרק מסמך")
             save_button.config(state="disabled")
             clear_button.config(state="disabled")
+            email_scan_button.config(state="disabled")
+            print_scan_button.config(state="disabled")
             status.config(text="הסריקות נמחקו מהתצוגה. אפשר להתחיל מחדש.", fg=self.UI["muted"])
 
         def save_pdf():
@@ -3366,6 +3375,12 @@ class Launcher(tk.Tk):
                     images[0].save(destination, "PDF", save_all=True, append_images=images[1:], resolution=int(dpi_var.get()))
                 for image in images:
                     image.close()
+                if destination.lower().endswith(".pdf"):
+                    state["action_pdf_path"] = destination
+                    state["action_pdf_page_count"] = len(state["pages"])
+                else:
+                    state["action_pdf_path"] = None
+                    state["action_pdf_page_count"] = 0
                 # Keep a session copy available in the document center even if
                 # the user chose another explicit save location.
                 try:
@@ -3376,6 +3391,61 @@ class Launcher(tk.Tk):
             except Exception as exc:
                 self.show_notice("error", "שמירת הסריקה נכשלה", str(exc), parent=win)
 
+        def get_scan_pdf_for_action():
+            """Return a PDF containing all current scan pages for print/email actions."""
+            pages = state["pages"]
+            if not pages:
+                self.show_notice("warning", "אין סריקה לשליחה", "סרקו לפחות דף אחד לפני בחירת הדפסה או שליחה במייל.", parent=win)
+                return None
+
+            cached = state.get("action_pdf_path")
+            if (cached and os.path.isfile(cached)
+                    and state.get("action_pdf_page_count") == len(pages)):
+                return cached
+
+            try:
+                from PIL import Image
+                documents_dir = self._session_documents_dir()
+                os.makedirs(documents_dir, exist_ok=True)
+                pdf_path = os.path.join(
+                    documents_dir, "סריקה_" + uuid.uuid4().hex[:10] + ".pdf"
+                )
+                images = []
+                try:
+                    for page_path in pages:
+                        with Image.open(page_path) as source:
+                            images.append(source.convert("RGB"))
+                    if not images:
+                        raise ValueError("לא נמצאו דפים תקינים בסריקה.")
+                    images[0].save(
+                        pdf_path, "PDF", save_all=True,
+                        append_images=images[1:], resolution=int(dpi_var.get())
+                    )
+                finally:
+                    for image in images:
+                        image.close()
+
+                state["action_pdf_path"] = pdf_path
+                state["action_pdf_page_count"] = len(pages)
+                return pdf_path
+            except Exception as exc:
+                self.show_notice(
+                    "error", "לא ניתן להכין את הסריקה",
+                    "לא הצלחנו להכין קובץ לשליחה או להדפסה.\n\n" + str(exc),
+                    parent=win
+                )
+                return None
+
+        def print_scanned_document():
+            pdf_path = get_scan_pdf_for_action()
+            if pdf_path:
+                self.print_dialog(path=pdf_path, parent=win)
+
+        def email_scanned_document():
+            pdf_path = get_scan_pdf_for_action()
+            if pdf_path:
+                self.email_dialog(initial_attachments=[pdf_path], parent=win)
+
         footer = tk.Frame(body_host, bg=self.UI["background"])
         footer.pack(fill="x", padx=24, pady=(6, 12))
         self.ui_button(footer, "סגירה", win.destroy, style="soft").pack(side="left")
@@ -3384,6 +3454,10 @@ class Launcher(tk.Tk):
         clear_button = footer.winfo_children()[-1]
         save_button = self.ui_button(footer, "שמירת כל הדפים ל-PDF", save_pdf, style="success", state="disabled")
         save_button.pack(side="left", padx=8)
+        email_scan_button = self.ui_button(footer, "שליחה במייל", email_scanned_document, style="soft", state="disabled")
+        email_scan_button.pack(side="left", padx=6)
+        print_scan_button = self.ui_button(footer, "הדפסת הסריקה", print_scanned_document, style="soft", state="disabled")
+        print_scan_button.pack(side="left", padx=6)
         scan_button = self.ui_button(footer, "סריקת דף", start_scan, style="primary")
         scan_button.pack(side="right")
         refresh_devices()
@@ -3400,10 +3474,11 @@ class Launcher(tk.Tk):
     # הדפסה פנימית של PDF ותמונות
     # ========================================================
 
-    def print_dialog(self, path=None):
+    def print_dialog(self, path=None, parent=None):
+        dialog_parent = parent or self
         if path is None:
             path = self.internal_file_dialog(
-                parent=self, title="בחירת מסמך להדפסה", mode="open",
+                parent=dialog_parent, title="בחירת מסמך להדפסה", mode="open",
                 filetypes=(("מסמכי PDF ותמונות", "*.pdf *.png *.jpg *.jpeg *.bmp *.tif *.tiff"),
                            ("מסמך PDF", "*.pdf"), ("תמונות", "*.png *.jpg *.jpeg *.bmp *.tif *.tiff"))
             )
@@ -3412,7 +3487,7 @@ class Launcher(tk.Tk):
         if os.path.splitext(path)[1].lower() not in (".pdf", ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"):
             self.show_notice("warning", "סוג קובץ לא נתמך", "אפשר להדפיס מתוך העמדה קובצי PDF ותמונות. שמרו מסמך מסוג אחר כ-PDF תחילה.", parent=self)
             return
-        win = self.create_modern_dialog("הדפסת מסמך")
+        win = self.create_modern_dialog("הדפסת מסמך", parent=dialog_parent)
         center_window(win, min(860, win.winfo_screenwidth() - 40), min(700, win.winfo_screenheight() - 50))
         win.grab_set()
         body_host, body = self.create_scrollable_body(win)
@@ -3748,12 +3823,13 @@ class Launcher(tk.Tk):
     # שליחת דואר אלקטרוני מתוך העמדה (SMTP)
     # ========================================================
 
-    def email_dialog(self, initial_attachments=None):
+    def email_dialog(self, initial_attachments=None, parent=None):
+        dialog_parent = parent or self
         settings = CONFIG.get("email_settings", {})
         if not settings.get("smtp_server") or not settings.get("sender_email"):
-            self.show_notice("warning", "הדואר עדיין לא הוגדר", "כדי לשלוח הודעות מתוך העמדה, מנהל המערכת צריך להגדיר שרת דואר, כתובת שולח ופרטי חיבור בהגדרות מנהל.", parent=self)
+            self.show_notice("warning", "הדואר עדיין לא הוגדר", "כדי לשלוח הודעות מתוך העמדה, מנהל המערכת צריך להגדיר שרת דואר, כתובת שולח ופרטי חיבור בהגדרות מנהל.", parent=dialog_parent)
             return
-        win = self.create_modern_dialog("שליחת אימייל")
+        win = self.create_modern_dialog("שליחת אימייל", parent=dialog_parent)
         center_window(win, 850, 720)
         win.grab_set()
         body_host, body = self.create_scrollable_body(win)
