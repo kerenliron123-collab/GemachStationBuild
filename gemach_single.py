@@ -1881,8 +1881,18 @@ class Launcher(tk.Tk):
         self.navigate_page("home")
         self.after(100, self.fit_main_window)
 
-    def navigate_page(self, page_key):
+    def navigate_page(self, page_key, _service_confirmed=False):
         """Switch the content pane while the sidebar remains fixed and visible."""
+        service_keys = ("scan", "print", "email", "web", "share")
+        if page_key in service_keys and not _service_confirmed:
+            self.confirm_service_selection(
+                page_key,
+                lambda selected=page_key: self.navigate_page(
+                    selected, _service_confirmed=True
+                )
+            )
+            return
+
         pages = {
             "home": ("שלום, מה תרצו לעשות היום?", "בחרו שירות מהתפריט הקבוע בצד, והתוכן יופיע כאן."),
             "scan": ("סריקת מסמך", "סרקו דפים ושמרו אותם כקובץ דיגיטלי."),
@@ -2110,6 +2120,109 @@ class Launcher(tk.Tk):
         self.ui_section(body, "כלי ניהול", "שינוי הגדרות השירותים, חיבור תיקיית השיתוף, פרטי הדואר ובדיקת תקינות העמדה.")
         self.ui_button(body, "כניסת מנהל", self.admin_login,
                        style="primary").pack(anchor="e", padx=22, pady=(8, 18))
+
+    def confirm_service_selection(self, service_key, on_confirm):
+        """Require an explicit user approval before entering a paid/managed service."""
+        service_names = {
+            "scan": "סריקת מסמך",
+            "print": "הדפסת מסמך",
+            "email": "שליחת אימייל",
+            "web": "גלישה באינטרנט",
+            "share": "תיקיית שיתוף",
+        }
+        cfg = CONFIG.get("buttons", {}).get(service_key, {})
+        service_name = str(cfg.get("title") or service_names.get(service_key, "השירות"))
+        price = str(cfg.get("price", "")).strip()
+
+        # Avoid stacking multiple approval screens after repeated clicks.
+        current = getattr(self, "_service_confirm_dialog", None)
+        if current is not None:
+            try:
+                if current.winfo_exists():
+                    current.lift()
+                    return
+            except tk.TclError:
+                pass
+
+        dialog = self.create_modern_dialog("אישור בחירת שירות")
+        self._service_confirm_dialog = dialog
+
+        content = tk.Frame(dialog._shell, bg=self.UI["background"])
+        content.pack(fill="both", expand=True, padx=24, pady=26)
+
+        card = tk.Frame(
+            content, bg=self.UI["surface"],
+            highlightthickness=1, highlightbackground=self.UI["line"]
+        )
+        card.pack(fill="both", expand=True)
+
+        tk.Label(
+            card, text="לפני שממשיכים",
+            font=("Arial", 18, "bold"), bg=self.UI["surface"],
+            fg=self.UI["text"], anchor="center"
+        ).pack(fill="x", padx=24, pady=(24, 10))
+
+        tk.Label(
+            card, text=service_name,
+            font=("Arial", 14, "bold"), bg=self.UI["surface"],
+            fg=self.UI["primary"], anchor="center"
+        ).pack(fill="x", padx=24, pady=5)
+
+        if price:
+            price_text = "מחיר השירות: " + price
+            price_color = self.UI["success"]
+        else:
+            price_text = "לא הוגדר מחיר לשירות זה"
+            price_color = self.UI["muted"]
+
+        tk.Label(
+            card, text=price_text,
+            font=("Arial", 16, "bold"), bg=self.UI["surface"],
+            fg=price_color, anchor="center"
+        ).pack(fill="x", padx=24, pady=(12, 8))
+
+        tk.Label(
+            card, text="להמשך השימוש בשירות, לחצו על «אישור והמשך».",
+            font=("Arial", 10), bg=self.UI["surface"],
+            fg=self.UI["muted"], anchor="center"
+        ).pack(fill="x", padx=24, pady=(0, 18))
+
+        state = {"finished": False}
+
+        def finish(approved=False):
+            if state["finished"]:
+                return
+            state["finished"] = True
+            try:
+                dialog.destroy()
+            except tk.TclError:
+                pass
+            if getattr(self, "_service_confirm_dialog", None) is dialog:
+                self._service_confirm_dialog = None
+            if approved:
+                on_confirm()
+
+        buttons = tk.Frame(card, bg=self.UI["surface"])
+        buttons.pack(pady=(0, 22))
+        self.ui_button(
+            buttons, "אישור והמשך", lambda: finish(True),
+            style="primary", padx=26
+        ).pack(side="right", padx=6)
+        self.ui_button(
+            buttons, "ביטול", lambda: finish(False),
+            style="soft", padx=26
+        ).pack(side="right", padx=6)
+
+        dialog.bind("<Escape>", lambda _event: finish(False), add="+")
+        dialog.bind("<Return>", lambda _event: finish(True), add="+")
+        dialog.bind(
+            "<Destroy>",
+            lambda event: setattr(self, "_service_confirm_dialog", None)
+            if event.widget is dialog and getattr(self, "_service_confirm_dialog", None) is dialog
+            else None,
+            add="+"
+        )
+        return dialog
 
     @staticmethod
     def _blend_hex(first, second, amount):
