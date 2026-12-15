@@ -4,3 +4,4 @@ pywin32
 PySide6==6.12.1
 PySide6-WebEngine==6.12.1.140
 opencv-python-headless
+pytwain==2.3.0
