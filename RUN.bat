@@ -1,27 +1,30 @@
 @echo off
-chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 title GemachStation
 
-py -3 --version >nul 2>&1
-if errorlevel 1 (
-  echo Python 3 לא נמצא.
-  echo יש להתקין Python בגרסת 64 סיביות ולהפעיל שוב.
-  pause
-  exit /b 1
-)
+where py >nul 2>&1
+if errorlevel 1 goto NO_PYTHON
 
-if not exist "gemach_single.py" (
-  echo הקובץ gemach_single.py לא נמצא בתיקייה.
-  pause
-  exit /b 1
-)
+if not exist "gemach_single.py" goto NO_APP
 
-py -3 gemach_single.py
-if errorlevel 1 (
+py -3 "gemach_single.py"
+set APP_EXIT=%ERRORLEVEL%
+if not "%APP_EXIT%"=="0" (
   echo.
-  echo התוכנה הסתיימה עם שגיאה.
-  echo אפשר לצלם את ההודעה ולשלוח לבדיקה.
+  echo GemachStation stopped with an error. Exit code: %APP_EXIT%
   pause
 )
+exit /b %APP_EXIT%
+
+:NO_PYTHON
+echo Python launcher was not found.
+echo Install Python 3 x64, then run INSTALL.bat.
+pause
+exit /b 1
+
+:NO_APP
+echo gemach_single.py was not found in this folder.
+echo Keep RUN.bat and gemach_single.py in the same folder.
+pause
+exit /b 1
