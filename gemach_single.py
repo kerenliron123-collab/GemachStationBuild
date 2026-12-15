@@ -1094,15 +1094,17 @@ class _ApplicationWheelController:
     @staticmethod
     def _units_for_event(event):
         number = getattr(event, "num", None)
+        # One Tk canvas unit per standard 120-point wheel notch. The previous
+        # factor of three made a 480-point touchpad event jump 12 rows at once.
         if number == 4:
-            return -3
+            return -1
         if number == 5:
-            return 3
+            return 1
         delta = getattr(event, "delta", 0) or 0
         if not delta:
             return 0
         direction = -1 if delta > 0 else 1
-        return direction * max(1, int(round(abs(delta) / 120.0 * 3.0)))
+        return direction * max(1, int(round(abs(delta) / 120.0)))
 
     def _dispatch(self, event):
         """Scroll the scroll area physically beneath the touchpad pointer.
