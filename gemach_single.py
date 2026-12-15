@@ -912,6 +912,9 @@ class _ApplicationWheelController:
         self._kernel32 = None
         # Low-level hook diagnostics are queued and written by Tk's event loop.
         self._wheel_diag_queue = queue.Queue(maxsize=100)
+        # Precision touchpads send many sub-120 wheel deltas. Accumulate them
+        # instead of turning every tiny packet into a full Canvas scroll unit.
+        self._wheel_delta_remainder = 0
         try:
             self.root.after(200, self._flush_wheel_diagnostics)
         except tk.TclError:
@@ -1091,20 +1094,24 @@ class _ApplicationWheelController:
             current = getattr(current, "master", None)
         return None
 
-    @staticmethod
-    def _units_for_event(event):
+    def _units_for_event(self, event):
         number = getattr(event, "num", None)
-        # One Tk canvas unit per standard 120-point wheel notch. The previous
-        # factor of three made a 480-point touchpad event jump 12 rows at once.
+        # X11 button events and standard wheel notches are discrete.
         if number == 4:
             return -1
         if number == 5:
             return 1
-        delta = getattr(event, "delta", 0) or 0
+
+        delta = int(getattr(event, "delta", 0) or 0)
         if not delta:
             return 0
-        direction = -1 if delta > 0 else 1
-        return direction * max(1, int(round(abs(delta) / 120.0)))
+
+        # Precision touchpads commonly emit a stream of small deltas. Keep
+        # their fractional notches until a full 120-point notch is accumulated.
+        self._wheel_delta_remainder += delta
+        units = int(self._wheel_delta_remainder / 120)
+        self._wheel_delta_remainder -= units * 120
+        return -units
 
     def _dispatch(self, event):
         """Scroll the scroll area physically beneath the touchpad pointer.
@@ -1120,7 +1127,8 @@ class _ApplicationWheelController:
             try:
                 _log(
                     f"[TkWheel] received delta={getattr(event, 'delta', None)} "
-                    f"num={getattr(event, 'num', None)} units={units} screen=({x},{y})"
+                    f"num={getattr(event, 'num', None)} units={units} "
+                    f"remainder={self._wheel_delta_remainder} screen=({x},{y})"
                 )
             except Exception:
                 pass
