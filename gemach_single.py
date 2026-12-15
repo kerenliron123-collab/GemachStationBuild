@@ -1075,10 +1075,24 @@ class _ApplicationWheelController:
             x = int(event.x_root)
             y = int(event.y_root)
             units = self._units_for_event(event)
+            try:
+                _log(
+                    f"[TkWheel] received delta={getattr(event, 'delta', None)} "
+                    f"num={getattr(event, 'num', None)} units={units} screen=({x},{y})"
+                )
+            except Exception:
+                pass
             if not units:
                 return None
 
             target = self.root.winfo_containing(x, y)
+            try:
+                _log(
+                    f"[TkWheel] hit={target!r} class="
+                    f"{target.winfo_class() if target is not None else None}"
+                )
+            except Exception:
+                pass
             if target is not None:
                 try:
                     native_class = target.winfo_class()
@@ -1129,6 +1143,11 @@ class _ApplicationWheelController:
                         candidates.append((area, canvas))
                 except (tk.TclError, AttributeError):
                     continue
+
+            try:
+                _log(f"[TkWheel] fallback_candidates={len(candidates)}")
+            except Exception:
+                pass
 
             # Smallest matching viewport is the innermost scroll region.
             for _area, canvas in sorted(candidates, key=lambda item: item[0]):
