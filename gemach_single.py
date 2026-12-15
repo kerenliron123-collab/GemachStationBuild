@@ -3485,7 +3485,7 @@ class Launcher(tk.Tk):
         if not path:
             return
         if os.path.splitext(path)[1].lower() not in (".pdf", ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"):
-            self.show_notice("warning", "סוג קובץ לא נתמך", "אפשר להדפיס מתוך העמדה קובצי PDF ותמונות. שמרו מסמך מסוג אחר כ-PDF תחילה.", parent=self)
+            self.show_notice("warning", "סוג קובץ לא נתמך", "אפשר להדפיס מתוך העמדה קובצי PDF ותמונות. שמרו מסמך מסוג אחר כ-PDF תחילה.", parent=dialog_parent)
             return
         win = self.create_modern_dialog("הדפסת מסמך", parent=dialog_parent)
         center_window(win, min(860, win.winfo_screenwidth() - 40), min(700, win.winfo_screenheight() - 50))
