@@ -5047,8 +5047,21 @@ class _GemachBrowser(QMainWindow):
             _log("Download cancellation failed: " + repr(exc))
 
 
-def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
-    """Forward mouse and precision-touchpad wheel messages to the Qt web view."""
+def _win_handle_to_int(value):
+    """Convert a Windows handle returned by ctypes/PySide to a plain integer."""
+    if value is None:
+        return 0
+    raw = getattr(value, "value", value)
+    if raw is None:
+        return 0
+    if isinstance(raw, (bytes, bytearray, memoryview)):
+        raw = bytes(raw)
+        return int.from_bytes(raw, byteorder=sys.byteorder, signed=False)
+    return int(raw)
+
+
+def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd, browser):
+    """Route mouse and precision-touchpad wheel deltas directly to the web page."""
     from ctypes import wintypes
 
     class _Point(ctypes.Structure):
@@ -5075,10 +5088,6 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
 
     user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(_Rect)]
     user32.GetWindowRect.restype = wintypes.BOOL
-    user32.PostMessageW.argtypes = [
-        wintypes.HWND, wintypes.UINT, ctypes.c_size_t, ctypes.c_ssize_t
-    ]
-    user32.PostMessageW.restype = wintypes.BOOL
     user32.CallNextHookEx.argtypes = [
         wintypes.HHOOK, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
     ]
@@ -5094,31 +5103,71 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
     HC_ACTION = 0
     WM_MOUSEWHEEL = 0x020A
     WM_MOUSEHWHEEL = 0x020E
-    view_handle = wintypes.HWND(browser_view_hwnd)
+    view_handle = wintypes.HWND(_win_handle_to_int(browser_view_hwnd))
     rect = _Rect()
 
+    def queue_page_scroll(css_x, css_y, delta_x, delta_y):
+        # Find the scrollable element under the pointer, then bubble to parent
+        # scrollers and finally the document. This avoids Chromium child-HWND
+        # routing differences in an embedded, cross-process Qt window.
+        script = (
+            "(function(x,y,dx,dy){"
+            "const root=document.scrollingElement||document.documentElement;"
+            "let el=document.elementFromPoint(x,y);"
+            "const can=(n,a,d)=>{"
+            "const st=getComputedStyle(n);"
+            "const ov=a==='y'?st.overflowY:st.overflowX;"
+            "if(!/(auto|scroll|overlay)/.test(ov))return false;"
+            "if(a==='y'){const m=n.scrollHeight-n.clientHeight;"
+            "return m>1&&((d<0&&n.scrollTop>0)||(d>0&&n.scrollTop<m));}"
+            "const m=n.scrollWidth-n.clientWidth;"
+            "return m>1&&((d<0&&n.scrollLeft>0)||(d>0&&n.scrollLeft<m));"
+            "};"
+            "while(el&&el!==document.documentElement&&el!==document.body){"
+            "if(dy&&can(el,'y',dy)){el.scrollTop+=dy;return 'element-y';}"
+            "if(dx&&can(el,'x',dx)){el.scrollLeft+=dx;return 'element-x';}"
+            "el=el.parentElement;"
+            "}"
+            "if(dx)root.scrollLeft+=dx;"
+            "if(dy)root.scrollTop+=dy;"
+            "return 'document';"
+            "})(" + str(css_x) + "," + str(css_y) + ","
+            + str(delta_x) + "," + str(delta_y) + ");"
+        )
+
+        def execute():
+            try:
+                browser.view.page().runJavaScript(script)
+            except Exception as exc:
+                _log("JavaScript wheel scroll failed: " + repr(exc))
+
+        QTimer.singleShot(0, execute)
+
     def low_level_mouse_proc(code, message, data_pointer):
-        if code == HC_ACTION and int(message) in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
+        if code == HC_ACTION and message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
             try:
                 event = ctypes.cast(
                     data_pointer, ctypes.POINTER(_MsllHookStruct)
                 ).contents
-
-                # Use the actual Qt WebEngine view as the recipient. Do not rely
-                # on WindowFromPoint/Chromium's changing internal child HWNDs.
                 if user32.GetWindowRect(view_handle, ctypes.byref(rect)):
-                    x, y = int(event.pt.x), int(event.pt.y)
-                    if rect.left <= x < rect.right and rect.top <= y < rect.bottom:
-                        delta = (int(event.mouseData) >> 16) & 0xFFFF
-                        packed_wparam = delta << 16
-                        # WM_MOUSEWHEEL and WM_MOUSEHWHEEL use screen coordinates.
-                        packed_lparam = (
-                            ((y & 0xFFFF) << 16) | (x & 0xFFFF)
-                        )
-                        if user32.PostMessageW(
-                            view_handle, int(message), packed_wparam, packed_lparam
-                        ):
-                            return 1
+                    px, py = int(event.pt.x), int(event.pt.y)
+                    width = int(rect.right - rect.left)
+                    height = int(rect.bottom - rect.top)
+                    if width > 0 and height > 0 and (
+                        rect.left <= px < rect.right and rect.top <= py < rect.bottom
+                    ):
+                        raw_delta = (int(event.mouseData) >> 16) & 0xFFFF
+                        delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
+                        scale_x = browser.view.width() / float(width)
+                        scale_y = browser.view.height() / float(height)
+                        css_x = int((px - rect.left) * scale_x)
+                        css_y = int((py - rect.top) * scale_y)
+                        if message == WM_MOUSEHWHEEL:
+                            queue_page_scroll(css_x, css_y, delta, 0)
+                        else:
+                            # Windows positive wheel delta means scroll upward.
+                            queue_page_scroll(css_x, css_y, 0, -delta)
+                        return 1
             except Exception as exc:
                 _log("Wheel forwarding failed: " + repr(exc))
         return user32.CallNextHookEx(None, code, message, data_pointer)
@@ -5131,8 +5180,8 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
     if not hook_handle:
         raise ctypes.WinError(ctypes.get_last_error())
     _log(
-        "Mouse/precision-touchpad wheel forwarding hook installed; "
-        f"target Qt WebEngine HWND={int(browser_view_hwnd)}"
+        "Direct page-scroll hook installed; target Qt WebEngine HWND="
+        + str(_win_handle_to_int(browser_view_hwnd))
     )
     return hook_handle, callback
 
@@ -5140,7 +5189,7 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
 def run_qt_browser_child(parent_hwnd):
     """Create a Qt WebEngine window as a native child of the Tk browser host."""
     try:
-        parent_hwnd = int(parent_hwnd or 0)
+        parent_hwnd = _win_handle_to_int(parent_hwnd)
     except (TypeError, ValueError):
         parent_hwnd = 0
     if os.name != "nt" or not parent_hwnd:
@@ -5207,7 +5256,7 @@ def run_qt_browser_child(parent_hwnd):
         browser.show()
         app.processEvents()
 
-        hwnd = int(browser.winId())
+        hwnd = _win_handle_to_int(browser.winId())
         GWL_STYLE = -16
         WS_CHILD = 0x40000000
         WS_POPUP = 0x80000000
@@ -5242,7 +5291,7 @@ def run_qt_browser_child(parent_hwnd):
         parent_error = ctypes.get_last_error()
         if parent_error:
             raise ctypes.WinError(parent_error)
-        actual_parent = int(user32.GetParent(hwnd))
+        actual_parent = _win_handle_to_int(user32.GetParent(hwnd))
         if actual_parent != parent_hwnd:
             raise RuntimeError(
                 f"Windows לא הצמיד את חלון Qt לאזור הדפדפן (הורה בפועל: {actual_parent})."
@@ -5250,9 +5299,9 @@ def run_qt_browser_child(parent_hwnd):
 
         # Make the web viewport a native target so Windows can route precise
         # high-resolution touchpad wheel events to its HWND.
-        view_hwnd = int(browser.view.winId())
+        view_hwnd = _win_handle_to_int(browser.view.winId())
         wheel_hook_handle, wheel_hook_callback = _install_browser_wheel_hook(
-            user32, kernel32, view_hwnd
+            user32, kernel32, view_hwnd, browser
         )
         app.aboutToQuit.connect(
             lambda: user32.UnhookWindowsHookEx(wheel_hook_handle)
@@ -5265,9 +5314,9 @@ def run_qt_browser_child(parent_hwnd):
             """Restore keyboard focus after the Tk host was hidden and shown again."""
             try:
                 GA_ROOT = 2
-                host_root = int(user32.GetAncestor(parent_hwnd, GA_ROOT) or 0)
-                foreground = int(user32.GetForegroundWindow() or 0)
-                foreground_root = int(user32.GetAncestor(foreground, GA_ROOT) or 0)
+                host_root = _win_handle_to_int(user32.GetAncestor(parent_hwnd, GA_ROOT))
+                foreground = _win_handle_to_int(user32.GetForegroundWindow())
+                foreground_root = _win_handle_to_int(user32.GetAncestor(foreground, GA_ROOT))
                 # Never steal focus from another application.
                 if not host_root or foreground_root != host_root:
                     _log("Focus restore skipped: GemachStation is not foreground")
@@ -5277,7 +5326,7 @@ def run_qt_browser_child(parent_hwnd):
                 browser.address.setFocus(Qt.FocusReason.OtherFocusReason)
                 app.processEvents()
 
-                address_hwnd = int(browser.address.winId())
+                address_hwnd = _win_handle_to_int(browser.address.winId())
                 current_thread = int(kernel32.GetCurrentThreadId())
                 foreground_thread = int(
                     user32.GetWindowThreadProcessId(
@@ -5352,7 +5401,7 @@ def run_qt_browser_child(parent_hwnd):
             _log("Initial browser focus could not be set: " + repr(focus_exc))
         _log(
             f"Qt browser attached: host={parent_hwnd}, child={hwnd}, "
-            f"size={width}x{height}, child_parent={int(user32.GetParent(hwnd))}"
+            f"size={width}x{height}, child_parent={_win_handle_to_int(user32.GetParent(hwnd))}"
         )
 
         timer = QTimer()
