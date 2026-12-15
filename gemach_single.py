@@ -1056,7 +1056,11 @@ class ScrollableFrame(tk.Frame):
         self.canvas.bind("<Enter>", lambda _event: self.canvas.focus_set(), add="+")
 
         self._root_widget = self._root()
-        _install_application_mousewheel_hook(self._root_widget)
+        try:
+            _install_application_mousewheel_hook(self._root_widget)
+        except Exception:
+            # Keep the application usable; per-widget Tk bindings remain as fallback.
+            pass
         self._wheel_tag = "GemachWheel_" + str(id(self))
         self._enter_binding_id = None
 
