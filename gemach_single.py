@@ -895,7 +895,7 @@ _GEMACH_SCROLLABLE_FRAMES = []
 
 
 def _install_application_mousewheel_hook(root_widget):
-    """Install a Windows wheel hook and route events by actual canvas screen geometry."""
+    """Forward wheel events to the native Tk child under the pointer without calling Tk in the hook."""
     if os.name != "nt":
         return
     if getattr(root_widget, "_gemach_app_wheel_hook", None):
@@ -921,6 +921,18 @@ def _install_application_mousewheel_hook(root_widget):
     user32 = ctypes.WinDLL("user32", use_last_error=True)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
+    user32.WindowFromPoint.argtypes = [_WheelPoint]
+    user32.WindowFromPoint.restype = wintypes.HWND
+    user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+    user32.IsChild.restype = wintypes.BOOL
+    user32.PostMessageW.argtypes = [
+        wintypes.HWND, wintypes.UINT, ctypes.c_size_t, ctypes.c_ssize_t
+    ]
+    user32.PostMessageW.restype = wintypes.BOOL
+    user32.GetWindowThreadProcessId.argtypes = [
+        wintypes.HWND, ctypes.POINTER(wintypes.DWORD)
+    ]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
     user32.CallNextHookEx.argtypes = [
         wintypes.HHOOK, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
     ]
@@ -937,81 +949,51 @@ def _install_application_mousewheel_hook(root_widget):
     WH_MOUSE_LL = 14
     HC_ACTION = 0
     WM_MOUSEWHEEL = 0x020A
-
-    def frame_depth(frame):
-        depth = 0
-        current = frame
-        while current is not None:
-            depth += 1
-            current = getattr(current, "master", None)
-        return depth
-
-    def scrollable_frames_under_pointer(screen_x, screen_y):
-        found = []
-        # Canvas coordinates are tested directly in screen pixels. This avoids
-        # Tk's winfo_containing() returning the wrong widget for embedded dialogs
-        # or missing a canvas when nested controls cover the pointer.
-        for frame in tuple(_GEMACH_SCROLLABLE_FRAMES):
-            try:
-                if not frame.winfo_exists() or not frame.canvas.winfo_viewable():
-                    continue
-                canvas = frame.canvas
-                left = int(canvas.winfo_rootx())
-                top = int(canvas.winfo_rooty())
-                width = int(canvas.winfo_width())
-                height = int(canvas.winfo_height())
-                if width <= 1 or height <= 1:
-                    continue
-                if left <= screen_x < left + width and top <= screen_y < top + height:
-                    found.append((frame_depth(frame), frame))
-            except (tk.TclError, RuntimeError):
-                continue
-        # The most deeply nested canvas gets first refusal; at its boundary,
-        # the wheel can continue to an enclosing page canvas.
-        found.sort(key=lambda item: item[0], reverse=True)
-        return [frame for _depth, frame in found]
+    root_hwnd_value = int(root_widget.winfo_id())
+    root_hwnd = wintypes.HWND(root_hwnd_value)
+    own_pid = int(os.getpid())
 
     def low_level_mouse_proc(code, message, data_pointer):
-        if code == HC_ACTION and int(message) == WM_MOUSEWHEEL:
+        # Keep this callback deliberately small: no Tk calls, widget traversal,
+        # scheduling, file I/O, or logging from the Windows low-level hook.
+        if code == HC_ACTION and message == WM_MOUSEWHEEL:
             try:
                 wheel = ctypes.cast(
                     data_pointer, ctypes.POINTER(_LowLevelMouseEvent)
                 ).contents
-                x = int(wheel.pt.x)
-                y = int(wheel.pt.y)
-                raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
-                delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
-
-                if delta:
-                    direction = -1 if delta > 0 else 1
-                    units = max(1, int(round(abs(delta) / 40.0)))
-                    for frame in scrollable_frames_under_pointer(x, y):
-                        try:
-                            first, last = frame.canvas.yview()
-                            can_move = (
-                                (direction < 0 and first > 0.0001)
-                                or (direction > 0 and last < 0.9999)
+                target = user32.WindowFromPoint(wheel.pt)
+                target_value = getattr(target, "value", target)
+                if target_value:
+                    target_pid = wintypes.DWORD(0)
+                    user32.GetWindowThreadProcessId(
+                        target, ctypes.byref(target_pid)
+                    )
+                    # Only re-route messages targeting this Tk process.
+                    # The embedded Qt browser is a separate process and keeps
+                    # its own working browser wheel handler.
+                    if (
+                        target_pid.value == own_pid
+                        and (
+                            target_value == root_hwnd_value
+                            or user32.IsChild(root_hwnd, target)
+                        )
+                    ):
+                        raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
+                        delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
+                        if delta:
+                            packed_wparam = (delta & 0xFFFF) << 16
+                            x = int(wheel.pt.x)
+                            y = int(wheel.pt.y)
+                            packed_lparam = (
+                                ((y & 0xFFFF) << 16) | (x & 0xFFFF)
                             )
-                            if not can_move:
-                                continue
-
-                            def apply_scroll(target=frame, count=direction * units):
-                                try:
-                                    if target.winfo_exists():
-                                        target.canvas.yview_scroll(count, "units")
-                                except tk.TclError:
-                                    pass
-
-                            root_widget.after_idle(apply_scroll)
-                            return 1
-                        except tk.TclError:
-                            continue
-            except Exception as exc:
-                try:
-                    _log("Application wheel hook routing error: " + repr(exc))
-                except Exception:
-                    pass
-
+                            if user32.PostMessageW(
+                                target, WM_MOUSEWHEEL,
+                                packed_wparam, packed_lparam
+                            ):
+                                return 1
+            except Exception:
+                pass
         return user32.CallNextHookEx(None, code, message, data_pointer)
 
     callback = hook_proc_type(low_level_mouse_proc)
@@ -1026,7 +1008,7 @@ def _install_application_mousewheel_hook(root_widget):
         hook_handle, callback, user32, kernel32
     )
     try:
-        _log("Application-wide mouse wheel hook installed.")
+        _log("Lightweight application mouse-wheel hook installed.")
     except Exception:
         pass
 
