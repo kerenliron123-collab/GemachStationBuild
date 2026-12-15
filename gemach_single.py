@@ -191,6 +191,7 @@ DEFAULT_CONFIG = {
 # ============================================================
 
 PASSWORD_HASH_ITERATIONS = 310_000
+DEFAULT_ADMIN_PASSWORD = "12344444"
 SESSION_BASE_DIR = os.path.join(tempfile.gettempdir(), "GemachStationSessions")
 
 
@@ -358,7 +359,7 @@ def load_config():
 
     if not os.path.exists(CONFIG_FILE):
         config = deep_copy_default()
-        set_admin_password(config, "1234")
+        set_admin_password(config, DEFAULT_ADMIN_PASSWORD)
         config["must_change_password"] = True
         save_config(config)
         return config
@@ -383,8 +384,16 @@ def load_config():
             config["password_hash"] = str(data["password_hash"])
             config["password_salt"] = str(data["password_salt"])
             config["must_change_password"] = bool(data.get("must_change_password", True))
+
+            # Upgrade installations that still use the original unchanged
+            # default password. Never overwrite a password the admin changed.
+            if config["must_change_password"] and verify_admin_password("1234", config):
+                set_admin_password(config, DEFAULT_ADMIN_PASSWORD)
+                config["must_change_password"] = True
         else:
-            legacy_password = str(data.get("password", "1234"))
+            legacy_password = str(data.get("password", DEFAULT_ADMIN_PASSWORD))
+            if legacy_password == "1234" and bool(data.get("must_change_password", True)):
+                legacy_password = DEFAULT_ADMIN_PASSWORD
             set_admin_password(config, legacy_password)
             config["must_change_password"] = True
 
@@ -430,7 +439,7 @@ def load_config():
         return config
     except Exception:
         config = deep_copy_default()
-        set_admin_password(config, "1234")
+        set_admin_password(config, DEFAULT_ADMIN_PASSWORD)
         try:
             save_config(config)
         except Exception:
