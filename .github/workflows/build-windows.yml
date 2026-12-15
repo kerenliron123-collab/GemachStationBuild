@@ -1,4 +1,4 @@
-name: Package GemachStation Python Test Version
+name: Package and validate GemachStation
 
 on:
   workflow_dispatch:
@@ -15,12 +15,29 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install requirements
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Validate Python and browser components
+        shell: pwsh
+        run: |
+          python -m py_compile gemach_single.py
+          python -c "from PySide6.QtWebEngineWidgets import QWebEngineView; from PySide6.QtCore import QLibraryInfo; import os; p=QLibraryInfo.path(QLibraryInfo.LibraryPath.LibraryExecutablesPath); f=os.path.join(p, 'QtWebEngineProcess.exe'); print('QtWebEngineProcess:', f); assert os.path.isfile(f), 'QtWebEngineProcess.exe missing'; r=os.path.join(QLibraryInfo.path(QLibraryInfo.LibraryPath.DataPath), 'resources'); assert os.path.isfile(os.path.join(r, 'qtwebengine_resources.pak')), 'Qt WebEngine resources missing'; assert os.path.isfile(os.path.join(r, 'icudtl.dat')), 'ICU data missing'; print('QT WEBENGINE READY')"
+          python -c "import twain, win32com.client; print('Scanner components ready')"
+
       - name: Create Python test package
         shell: pwsh
         run: |
           $files = @(
-            "gemach.py",
-            "gemach_browser_qt.py",
+            "gemach_single.py",
             "requirements.txt",
             "INSTALL.bat",
             "RUN.bat",
