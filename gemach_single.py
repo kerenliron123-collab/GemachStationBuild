@@ -1799,29 +1799,58 @@ class Launcher(tk.Tk):
     # --------------------------------------------------------
 
     def create_modern_dialog(self, title, parent=None):
+        """Create an in-app page layer instead of a separate operating-system window.
+
+        The returned object is a real Tk Frame, so existing screen-building
+        functions can continue using pack/grid/bind/winfo and _shell.
+        """
         parent = parent or self
-        dialog = tk.Toplevel(parent)
-        dialog.title(title)
-        dialog.transient(parent)
-        dialog.configure(bg=self.UI["background"])
-        # Keep the real Windows title bar so the user always has a native X
-        # button, even when a custom dialog is modal or a control is busy.
-        dialog.overrideredirect(False)
-        dialog.resizable(True, True)
-        dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
+        dialog = tk.Frame(
+            parent, bg=self.UI["background"],
+            highlightthickness=1, highlightbackground="#cbd6e3", bd=0
+        )
+        dialog._gemach_embedded_dialog = True
+        dialog._gemach_title = str(title)
+
+        # Compatibility methods for the former Toplevel-based screens.
+        # Geometry and modality are intentionally contained by the main app.
+        dialog.title = lambda *_args, **_kwargs: None
+        dialog.transient = lambda *_args, **_kwargs: None
+        dialog.resizable = lambda *_args, **_kwargs: None
+        dialog.overrideredirect = lambda *_args, **_kwargs: None
+        dialog.geometry = lambda *_args, **_kwargs: None
+        dialog.grab_set = lambda *_args, **_kwargs: None
+        dialog.grab_release = lambda *_args, **_kwargs: None
+        dialog.protocol = lambda _name, callback=None: setattr(
+            dialog, "_gemach_close_callback", callback
+        )
+
+        # Stack the new screen inside its parent. Closing it reveals the
+        # previous in-app screen without creating another desktop window.
+        dialog.place(relx=0, rely=0, relwidth=1, relheight=1)
+        dialog.lift()
 
         shell = tk.Frame(
             dialog, bg=self.UI["background"],
-            highlightthickness=1, highlightbackground="#cbd6e3", bd=0
+            highlightthickness=0, highlightbackground="#cbd6e3", bd=0
         )
         shell.pack(fill="both", expand=True)
         dialog._shell = shell
 
-        # A slim accent strip replaces the simulated title bar. The native
-        # title bar provides standard Windows move/minimize/maximize/close.
-        accent = tk.Frame(shell, bg="#17283f", height=5)
-        accent.pack(fill="x", side="top")
-        accent.pack_propagate(False)
+        titlebar = tk.Frame(shell, bg="#17283f", height=42)
+        titlebar.pack(fill="x", side="top")
+        titlebar.pack_propagate(False)
+        tk.Label(
+            titlebar, text=str(title), font=("Arial", 11, "bold"),
+            bg="#17283f", fg="#ffffff", anchor="e"
+        ).pack(side="right", padx=14, fill="y")
+        close_button = tk.Button(
+            titlebar, text="← חזרה", command=dialog.destroy,
+            font=("Arial", 9, "bold"), bg="#344b67", fg="#ffffff",
+            activebackground="#49627f", activeforeground="#ffffff",
+            relief="flat", bd=0, padx=14, cursor="hand2"
+        )
+        close_button.pack(side="left", padx=8, pady=6)
 
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         dialog.bind("<Alt-F4>", lambda _event: dialog.destroy())
