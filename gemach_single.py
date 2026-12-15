@@ -827,12 +827,12 @@ def _windows_scanner_hardware():
         "$ErrorActionPreference='Stop'; "
         "Get-PnpDevice -PresentOnly | "
         "Where-Object { $_.Class -in @('Image','Camera') -or "
-        "$_.FriendlyName -match '(?i)scanner|scan|imaging' } | "
+        "$_.FriendlyName -match '(?i)scanner|scan|imaging|epson|L3250' } | "
         "ForEach-Object { $_.FriendlyName }",
         "$ErrorActionPreference='Stop'; "
         "Get-CimInstance Win32_PnPEntity | "
         "Where-Object { $_.PNPClass -in @('Image','Camera') -or "
-        "$_.Name -match '(?i)scanner|scan|imaging' } | "
+        "$_.Name -match '(?i)scanner|scan|imaging|epson|L3250' } | "
         "ForEach-Object { $_.Name }",
     )
     for script in scripts:
@@ -853,6 +853,37 @@ def _windows_scanner_hardware():
         except Exception:
             pass
     return []
+
+
+def _enumerate_twain_scanners(parent_window=None):
+    """Enumerate TWAIN sources such as the Epson Scan 2 scanner driver."""
+    if os.name != "nt":
+        return [], "TWAIN זמין רק ב-Windows"
+    try:
+        import twain
+    except Exception as exc:
+        return [], "רכיב TWAIN אינו מותקן: " + str(exc)[:160]
+
+    manager = None
+    try:
+        manager = twain.SourceManager(parent_window=parent_window)
+        names = []
+        for raw_name in manager.source_list:
+            name = str(raw_name).strip()
+            if name and name not in names:
+                names.append(name)
+        return names, (
+            "TWAIN: נמצאו " + str(len(names)) + " מקורות"
+            if names else "TWAIN נטען, אך לא נמצאו מקורות סריקה"
+        )
+    except Exception as exc:
+        return [], "בדיקת TWAIN נכשלה: " + str(exc)[:200]
+    finally:
+        if manager is not None:
+            try:
+                manager.close()
+            except Exception:
+                pass
 
 
 # ============================================================
@@ -2620,17 +2651,40 @@ class Launcher(tk.Tk):
             refresh_button.configure(state="disabled")
             status.config(text="בודק אילו סורקים מחוברים…", fg=self.UI["primary"])
 
+            try:
+                twain_parent_hwnd = int(win.winfo_id())
+            except Exception:
+                twain_parent_hwnd = 0
+
             def worker():
                 found = []
                 error = None
-                detail = ""
+                details = []
                 windows_devices = []
                 try:
-                    found, detail = _enumerate_wia_scanners()
+                    twain_names, twain_detail = _enumerate_twain_scanners(twain_parent_hwnd)
+                    if twain_names:
+                        found.extend({
+                            "name": name, "id": name, "backend": "TWAIN"
+                        } for name in twain_names)
+                    details.append(twain_detail)
+
+                    wia_devices, wia_detail = _enumerate_wia_scanners()
+                    for device in wia_devices:
+                        normalized = device["name"].strip().casefold()
+                        if not any(item["name"].strip().casefold() == normalized for item in found):
+                            found.append({
+                                "name": device["name"],
+                                "id": device["id"],
+                                "backend": "WIA"
+                            })
+                    details.append(wia_detail)
+
                     if not found:
                         windows_devices = _windows_scanner_hardware()
                 except Exception as exc:
                     error = "לא הצלחנו לבדוק את הסורק: " + str(exc)[:170]
+                detail = " | ".join(part for part in details if part)
 
                 def finish():
                     state["refreshing"] = False
@@ -2640,26 +2694,34 @@ class Launcher(tk.Tk):
                         scanner_box.configure(state="readonly")
                         refresh_button.configure(state="normal")
                         state["devices"] = found
-                        scanner_box["values"] = [f'{item["name"]}  ·  {item["id"][-8:]}' for item in found]
+                        scanner_box["values"] = [
+                            f'{item["name"]}  ·  {item.get("backend", "WIA")}'
+                            for item in found
+                        ]
                         if error:
                             status.config(text=error, fg=self.UI["danger"])
                         elif found:
                             scanner_box.current(0)
-                            status.config(text=f"נמצאו {len(found)} סורקים מחוברים. {detail}", fg=self.UI["success"])
+                            status.config(
+                                text=f"נמצאו {len(found)} מקורות סריקה. {detail}",
+                                fg=self.UI["success"]
+                            )
                         else:
                             scanner_var.set("")
                             if windows_devices:
-                                device_text = ", ".join(windows_devices[:2])
+                                device_text = ", ".join(windows_devices[:3])
                                 status.config(
-                                    text=("Windows מזהה התקן: " + device_text +
-                                          ". אבל מנהל ההתקן אינו מציג אותו לסריקה דרך WIA. "
-                                          "יש להתקין את מנהל ההתקן המלא של הסורק."),
+                                    text=("Windows מזהה את ההתקן: " + device_text +
+                                          ". לא נמצא מקור סריקה TWAIN או WIA. "
+                                          "בדקו שמותקן Epson Scan 2 ושמנהל ההתקן שלו מעודכן. "
+                                          + detail[:160]),
                                     fg=self.UI["danger"]
                                 )
                             else:
                                 status.config(
-                                    text=("לא נמצא סורק דרך WIA וגם Windows לא הציג התקן סריקה. "
-                                          "בדקו חיבור USB/רשת והתקנת מנהל התקן. " + detail[:120]),
+                                    text=("לא נמצאו מקורות סריקה TWAIN או WIA. "
+                                          "בדקו חיבור USB/רשת והתקנת Epson Scan 2. "
+                                          + detail[:160]),
                                     fg=self.UI["danger"]
                                 )
                     except tk.TclError:
@@ -2700,9 +2762,17 @@ class Launcher(tk.Tk):
             if index < 0 or index >= len(state["devices"]):
                 self.show_notice("warning", "בחירת סורק", "בחרו סורק מהרשימה או לחצו על רענון סורקים.", parent=win)
                 return
-            device_id = state["devices"][index]["id"]
+            selected_device = state["devices"][index]
+            device_id = selected_device["id"]
+            backend = selected_device.get("backend", "WIA")
             dpi = int(dpi_var.get())
             mode = {"צבע": 1, "גווני אפור": 2, "שחור לבן / טקסט": 4}.get(mode_var.get(), 1)
+            pixel_type = {"צבע": "color", "גווני אפור": "gray",
+                          "שחור לבן / טקסט": "bw"}.get(mode_var.get(), "color")
+            try:
+                scanner_parent_hwnd = int(win.winfo_id())
+            except Exception:
+                scanner_parent_hwnd = 0
             scan_dir = os.path.join(self.session_dir, "scans")
             os.makedirs(scan_dir, exist_ok=True)
             output = os.path.join(scan_dir, "scan_" + uuid.uuid4().hex + ".png")
@@ -2714,11 +2784,27 @@ class Launcher(tk.Tk):
             def worker():
                 error = None
                 try:
-                    import pythoncom
-                    import win32com.client
-                    pythoncom.CoInitialize()
-                    try:
-                        manager = None
+                    if backend == "TWAIN":
+                        import twain
+                        result = twain.acquire(
+                            path=output,
+                            ds_name=device_id,
+                            dpi=dpi,
+                            pixel_type=pixel_type,
+                            parent_window=scanner_parent_hwnd,
+                            show_ui=True,
+                            modal=True,
+                        )
+                        if result is None:
+                            raise RuntimeError("הסריקה בוטלה בחלון Epson Scan 2.")
+                        if not os.path.exists(output):
+                            raise RuntimeError("Epson Scan 2 לא יצר את קובץ הסריקה.")
+                    else:
+                        import pythoncom
+                        import win32com.client
+                        pythoncom.CoInitialize()
+                        try:
+                            manager = None
                         manager_errors = []
                         for create_manager in (
                             win32com.client.Dispatch,
@@ -2758,10 +2844,10 @@ class Launcher(tk.Tk):
                                     scan_item.Properties.Item(property_id).Value = value
                                 except Exception:
                                     pass
-                        image_file = scan_item.Transfer("{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}")
-                        image_file.SaveFile(output)
-                    finally:
-                        pythoncom.CoUninitialize()
+                            image_file = scan_item.Transfer("{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}")
+                            image_file.SaveFile(output)
+                        finally:
+                            pythoncom.CoUninitialize()
                 except Exception as exc:
                     error = str(exc)
                 self._job_finished()
@@ -4221,6 +4307,7 @@ class Launcher(tk.Tk):
         module_check("fitz", "קריאת מסמכי PDF")
         module_check("win32print", "חיבור למדפסות Windows")
         module_check("win32com.client", "חיבור WIA לסורקים")
+        module_check("twain", "חיבור TWAIN / Epson Scan 2")
         module_check("PySide6.QtWebEngineWidgets", "מנוע דפדפן Qt WebEngine")
         module_check("cv2", "נגן וידאו")
         folder = self._session_documents_dir()
@@ -4233,20 +4320,25 @@ class Launcher(tk.Tk):
         # Probe WIA itself so the result distinguishes an installed API from
         # an actually discoverable scanner device.
         try:
-            scanners, wia_detail = _enumerate_wia_scanners()
-            if scanners:
+            twain_sources, twain_detail = _enumerate_twain_scanners()
+            wia_scanners, wia_detail = _enumerate_wia_scanners()
+            if twain_sources:
                 checks.append(("סורקים מחוברים", True,
-                               "נמצאו: " + ", ".join(item["name"] for item in scanners[:3])))
+                               "TWAIN: " + ", ".join(twain_sources[:3])))
+            elif wia_scanners:
+                checks.append(("סורקים מחוברים", True,
+                               "WIA: " + ", ".join(item["name"] for item in wia_scanners[:3])))
             else:
                 pnp_devices = _windows_scanner_hardware()
                 if pnp_devices:
                     checks.append((
                         "סורקים מחוברים", False,
-                        "Windows מזהה התקן אך WIA לא: " + ", ".join(pnp_devices[:2])
+                        "Windows מזהה: " + ", ".join(pnp_devices[:3]) +
+                        "; TWAIN/WIA לא מצאו מקור. " + twain_detail[:70]
                     ))
                 else:
                     checks.append(("סורקים מחוברים", False,
-                                   "לא זוהה סורק. " + wia_detail[:100]))
+                                   (twain_detail + " | " + wia_detail)[:140]))
         except Exception as exc:
             checks.append(("סורקים מחוברים", False, str(exc)[:140]))
 
@@ -4893,6 +4985,16 @@ def run_qt_browser_child(parent_hwnd):
     user32.SetWindowPos.restype = wintypes.BOOL
     user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
     user32.ShowWindow.restype = wintypes.BOOL
+    user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+    user32.GetAncestor.restype = wintypes.HWND
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    user32.GetCurrentThreadId.restype = wintypes.DWORD
+    user32.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
+    user32.AttachThreadInput.restype = wintypes.BOOL
+    user32.SetFocus.argtypes = [wintypes.HWND]
+    user32.SetFocus.restype = wintypes.HWND
     user32.GetParent.argtypes = [wintypes.HWND]
     user32.GetParent.restype = wintypes.HWND
     try:
@@ -4969,6 +5071,45 @@ def run_qt_browser_child(parent_hwnd):
         last_size = [None]
         last_visible = [None]
 
+        def restore_browser_focus():
+            """Restore keyboard focus after the Tk host was hidden and shown again."""
+            try:
+                GA_ROOT = 2
+                host_root = int(user32.GetAncestor(parent_hwnd, GA_ROOT) or 0)
+                foreground = int(user32.GetForegroundWindow() or 0)
+                foreground_root = int(user32.GetAncestor(foreground, GA_ROOT) or 0)
+                # Never steal focus from another application.
+                if not host_root or foreground_root != host_root:
+                    _log("Focus restore skipped: GemachStation is not foreground")
+                    return
+
+                browser.activateWindow()
+                browser.address.setFocus(Qt.FocusReason.OtherFocusReason)
+                app.processEvents()
+
+                address_hwnd = int(browser.address.winId())
+                current_thread = int(user32.GetCurrentThreadId())
+                foreground_thread = int(
+                    user32.GetWindowThreadProcessId(
+                        wintypes.HWND(foreground), None
+                    )
+                )
+                attached = False
+                if foreground_thread and foreground_thread != current_thread:
+                    attached = bool(user32.AttachThreadInput(
+                        current_thread, foreground_thread, True
+                    ))
+                try:
+                    user32.SetFocus(wintypes.HWND(address_hwnd))
+                finally:
+                    if attached:
+                        user32.AttachThreadInput(
+                            current_thread, foreground_thread, False
+                        )
+                _log("Browser keyboard focus restored to address bar")
+            except Exception as focus_exc:
+                _log("Browser focus restoration failed: " + repr(focus_exc))
+
         def sync_to_host():
             if not user32.IsWindow(parent_hwnd):
                 _log("host window was destroyed; closing Qt browser")
@@ -5000,6 +5141,9 @@ def run_qt_browser_child(parent_hwnd):
             if last_visible[0] is not True:
                 user32.ShowWindow(hwnd, SW_SHOW)
                 last_visible[0] = True
+                # Returning from another service page makes the browser visible
+                # again but does not automatically restore keyboard focus.
+                QTimer.singleShot(180, restore_browser_focus)
 
         if not user32.SetWindowPos(
             hwnd, 0, 0, 0, width, height,
@@ -5027,7 +5171,7 @@ def run_qt_browser_child(parent_hwnd):
         timer.start()
         app.aboutToQuit.connect(timer.stop)
         sync_to_host()
-        browser.address.setFocus()
+        QTimer.singleShot(180, restore_browser_focus)
         app.exec()
     except Exception as exc:
         _log("Qt browser startup failed: " + repr(exc))
