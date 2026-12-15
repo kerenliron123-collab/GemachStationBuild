@@ -922,7 +922,15 @@ class _ApplicationWheelController:
                 pass
 
         if os.name == "nt":
-            self._install_windows_router()
+            try:
+                self._install_windows_router()
+            except Exception as exc:
+                # Retain normal Tk event bindings as a fallback rather than
+                # allowing a failed Win32 hook to terminate the application.
+                try:
+                    _log("Central wheel router installation failed: " + repr(exc))
+                except Exception:
+                    pass
 
         self.root.bind("<Destroy>", self._on_root_destroy, add="+")
 
