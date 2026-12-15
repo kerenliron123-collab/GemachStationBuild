@@ -4605,14 +4605,100 @@ class Launcher(tk.Tk):
 # חלון דפדפן מבודד בתהליך נפרד
 # ============================================================
 
+def _prepare_webengine_runtime():
+    """Locate the Qt WebEngine subprocess, resources, and translations explicitly."""
+    from PySide6.QtCore import QLibraryInfo
+
+    def qt_path(path_name):
+        try:
+            enum_value = getattr(QLibraryInfo.LibraryPath, path_name)
+            return QLibraryInfo.path(enum_value)
+        except Exception:
+            return ""
+
+    executable_dirs = [
+        qt_path("LibraryExecutablesPath"),
+        qt_path("BinariesPath"),
+    ]
+    prefix = qt_path("PrefixPath")
+    if prefix:
+        executable_dirs.extend([
+            os.path.join(prefix, "bin"),
+            os.path.join(prefix, "libexec"),
+            os.path.join(prefix, "Qt6", "bin"),
+        ])
+
+    process_candidates = []
+    for folder in executable_dirs:
+        if folder:
+            candidate = os.path.join(folder, "QtWebEngineProcess.exe")
+            if candidate not in process_candidates:
+                process_candidates.append(candidate)
+
+    process_path = next((p for p in process_candidates if os.path.isfile(p)), "")
+    if process_path:
+        os.environ["QTWEBENGINEPROCESS_PATH"] = process_path
+
+    data_path = qt_path("DataPath")
+    resources_candidates = []
+    if data_path:
+        resources_candidates.append(os.path.join(data_path, "resources"))
+    app_dir = os.path.dirname(os.path.abspath(sys.executable))
+    resources_candidates.extend([
+        os.path.join(app_dir, "resources"),
+        os.path.join(app_dir, "PySide6", "Qt", "resources"),
+        os.path.join(app_dir, "PySide6", "Qt6", "resources"),
+    ])
+    resources_path = next((
+        folder for folder in resources_candidates
+        if os.path.isdir(folder)
+        and os.path.isfile(os.path.join(folder, "qtwebengine_resources.pak"))
+        and os.path.isfile(os.path.join(folder, "icudtl.dat"))
+    ), "")
+    if resources_path:
+        os.environ["QTWEBENGINE_RESOURCES_PATH"] = resources_path
+
+    translations_path = qt_path("TranslationsPath")
+    locales_candidates = []
+    if translations_path:
+        locales_candidates.append(os.path.join(translations_path, "qtwebengine_locales"))
+    locales_candidates.extend([
+        os.path.join(app_dir, "qtwebengine_locales"),
+        os.path.join(app_dir, "translations", "qtwebengine_locales"),
+    ])
+    locales_path = next((p for p in locales_candidates if os.path.isdir(p)), "")
+    if locales_path:
+        os.environ["QTWEBENGINE_LOCALES_PATH"] = locales_path
+
+    _log("Qt WebEngine paths: " + repr({
+        "process": process_path or process_candidates,
+        "resources": resources_path or resources_candidates,
+        "locales": locales_path or locales_candidates,
+    }))
+
+    if not process_path:
+        raise RuntimeError(
+            "לא נמצא QtWebEngineProcess.exe.\n"
+            "בדקו שהותקנו PySide6 וגם PySide6-WebEngine באותה סביבת Python.\n"
+            "נתיבים שנבדקו: " + "; ".join(process_candidates[:4])
+        )
+    if not resources_path:
+        raise RuntimeError(
+            "קובצי המשאבים של Qt WebEngine חסרים (qtwebengine_resources.pak / icudtl.dat).\n"
+            "יש להתקין מחדש את PySide6-WebEngine. נתיבים שנבדקו: "
+            + "; ".join(resources_candidates[:4])
+        )
+
+
 def run_browser_child(parent_hwnd=None):
     """Launch the isolated Qt WebEngine browser inside the Tk content frame."""
     try:
+        _prepare_webengine_runtime()
         run_qt_browser_child(parent_hwnd)
     except Exception as exc:
         _log("Browser child failed: " + repr(exc))
         _show_browser_start_error(
-            "רכיב Qt WebEngine אינו זמין בחבילת התוכנה.\n\n" + str(exc)[:500]
+            "לא ניתן להפעיל את מנוע הדפדפן. פרטי התקלה:\n\n" + str(exc)[:700]
         )
 
 
@@ -4836,6 +4922,8 @@ class _GemachBrowser(QMainWindow):
         self.profile.downloadRequested.connect(self._cancel_download)
 
         self.view = QWebEngineView(central)
+        self.view.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.view.setAttribute(Qt.WidgetAttribute.WA_AcceptTouchEvents, True)
         self.page = _GemachPage(self.profile, self)
         self.view.setPage(self.page)
         self.view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -4959,6 +5047,91 @@ class _GemachBrowser(QMainWindow):
             _log("Download cancellation failed: " + repr(exc))
 
 
+def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
+    """Forward Windows touchpad/mouse wheel messages to the browser page under the pointer."""
+    from ctypes import wintypes
+
+    class _Point(ctypes.Structure):
+        _fields_ = [("x", wintypes.LONG), ("y", wintypes.LONG)]
+
+    class _MsllHookStruct(ctypes.Structure):
+        _fields_ = [
+            ("pt", _Point),
+            ("mouseData", wintypes.DWORD),
+            ("flags", wintypes.DWORD),
+            ("time", wintypes.DWORD),
+            ("dwExtraInfo", ctypes.c_size_t),
+        ]
+
+    hook_proc_type = ctypes.WINFUNCTYPE(
+        ctypes.c_ssize_t, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
+    )
+
+    user32.WindowFromPoint.argtypes = [_Point]
+    user32.WindowFromPoint.restype = wintypes.HWND
+    user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+    user32.IsChild.restype = wintypes.BOOL
+    user32.PostMessageW.argtypes = [
+        wintypes.HWND, wintypes.UINT, ctypes.c_size_t, ctypes.c_ssize_t
+    ]
+    user32.PostMessageW.restype = wintypes.BOOL
+    user32.CallNextHookEx.argtypes = [
+        wintypes.HHOOK, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
+    ]
+    user32.CallNextHookEx.restype = ctypes.c_ssize_t
+    user32.SetWindowsHookExW.argtypes = [
+        ctypes.c_int, hook_proc_type, wintypes.HINSTANCE, wintypes.DWORD
+    ]
+    user32.SetWindowsHookExW.restype = wintypes.HHOOK
+    user32.UnhookWindowsHookEx.argtypes = [wintypes.HHOOK]
+    user32.UnhookWindowsHookEx.restype = wintypes.BOOL
+    kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+    kernel32.GetModuleHandleW.restype = wintypes.HMODULE
+
+    WH_MOUSE_LL = 14
+    HC_ACTION = 0
+    WM_MOUSEWHEEL = 0x020A
+    WM_MOUSEHWHEEL = 0x020E
+    view_handle = wintypes.HWND(browser_view_hwnd)
+
+    def low_level_mouse_proc(code, message, data_pointer):
+        if code == HC_ACTION and int(message) in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
+            try:
+                event = ctypes.cast(
+                    data_pointer, ctypes.POINTER(_MsllHookStruct)
+                ).contents
+                target = user32.WindowFromPoint(event.pt)
+                if target and (
+                    int(target) == int(view_handle)
+                    or user32.IsChild(view_handle, target)
+                ):
+                    delta = (int(event.mouseData) >> 16) & 0xFFFF
+                    packed_wparam = delta << 16
+                    packed_lparam = (
+                        ((int(event.pt.y) & 0xFFFF) << 16)
+                        | (int(event.pt.x) & 0xFFFF)
+                    )
+                    if user32.PostMessageW(
+                        target, int(message), packed_wparam, packed_lparam
+                    ):
+                        # The message was forwarded to the exact Qt/WebEngine
+                        # child under the pointer; avoid a duplicate system event.
+                        return 1
+            except Exception as exc:
+                _log("Wheel forwarding failed: " + repr(exc))
+        return user32.CallNextHookEx(None, code, message, data_pointer)
+
+    callback = hook_proc_type(low_level_mouse_proc)
+    module_handle = kernel32.GetModuleHandleW(None)
+    hook_handle = user32.SetWindowsHookExW(
+        WH_MOUSE_LL, callback, module_handle, 0
+    )
+    if not hook_handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+    _log("Touchpad/mouse wheel forwarding hook installed for browser viewport")
+    return hook_handle, callback
+
+
 def run_qt_browser_child(parent_hwnd):
     """Create a Qt WebEngine window as a native child of the Tk browser host."""
     try:
@@ -5067,6 +5240,16 @@ def run_qt_browser_child(parent_hwnd):
             raise RuntimeError(
                 f"Windows לא הצמיד את חלון Qt לאזור הדפדפן (הורה בפועל: {actual_parent})."
             )
+
+        # Make the web viewport a native target so Windows can route precise
+        # high-resolution touchpad wheel events to its HWND.
+        view_hwnd = int(browser.view.winId())
+        wheel_hook_handle, wheel_hook_callback = _install_browser_wheel_hook(
+            user32, ctypes.WinDLL("kernel32", use_last_error=True), view_hwnd
+        )
+        app.aboutToQuit.connect(
+            lambda: user32.UnhookWindowsHookEx(wheel_hook_handle)
+        )
 
         last_size = [None]
         last_visible = [None]
