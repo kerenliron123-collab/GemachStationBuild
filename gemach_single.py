@@ -4565,6 +4565,20 @@ class _GemachBrowser(QMainWindow):
         self.profile.setPersistentCookiesPolicy(
             QWebEngineProfile.PersistentCookiesPolicy.NoPersistentCookies
         )
+        # Present a regular desktop Chromium/Chrome user agent to websites.
+        # QtWebEngine's identifying token can make Google show a banner asking
+        # the visitor to install Chrome even though this browser already uses
+        # the Chromium engine. Keep the actual Chromium version from Qt.
+        try:
+            default_user_agent = self.profile.httpUserAgent()
+            browser_user_agent = " ".join(
+                part for part in default_user_agent.split()
+                if not part.startswith("QtWebEngine/")
+            )
+            if browser_user_agent:
+                self.profile.setHttpUserAgent(browser_user_agent)
+        except Exception as exc:
+            _log("Could not normalize browser user agent: " + repr(exc))
         self.profile.downloadRequested.connect(self._cancel_download)
 
         self.view = QWebEngineView(central)
@@ -4585,16 +4599,8 @@ class _GemachBrowser(QMainWindow):
         self.view.loadStarted.connect(lambda: self.statusBar().showMessage("טוען את האתר..."))
         self.view.loadFinished.connect(self._load_finished)
 
-        self.view.setHtml(
-            "<!doctype html><html lang='he' dir='rtl'><meta charset='utf-8'>"
-            "<body style='margin:0;background:#f4f7fb;font-family:Arial;display:grid;"
-            "place-items:center;height:100vh;color:#1d2c40'>"
-            "<div style='background:white;border:1px solid #dfe7f0;border-radius:18px;"
-            "padding:38px;text-align:center;max-width:620px'>"
-            "<h2>שלום, לאן תרצו לגלוש?</h2>"
-            "<p style='color:#687a8f;line-height:1.7'>הקלידו כתובת אתר או מילת חיפוש "
-            "בשורת הכתובת שמעל אזור הגלישה.</p></div></body></html>"
-        )
+        # Google is the browser's default home page and search engine.
+        self.view.setUrl(QUrl("https://www.google.com/"))
 
     def _navigate(self):
         raw = self.address.text().strip()
