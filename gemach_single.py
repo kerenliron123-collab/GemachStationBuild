@@ -930,11 +930,15 @@ class _ApplicationWheelController:
             except tk.TclError:
                 pass
 
-        # Use Tk's native MouseWheel events for the application UI.
-        # The former global WH_MOUSE_LL hook intercepted precision-touchpad
-        # packets and reposted them to the root HWND; this bypassed the actual
-        # widget under the pointer and caused erratic jumps/freezes.
-        # The embedded Qt browser keeps its independent browser-only hook.
+        # Tk does not consistently receive precision-touchpad wheel packets
+        # from all native child HWNDs. Route only wheel packets whose HWND
+        # belongs to this Tk process; the embedded Qt browser is a separate
+        # process and continues to use its own independent browser hook.
+        if os.name == "nt":
+            try:
+                self._install_windows_router()
+            except Exception as exc:
+                _log("Central Tk wheel router installation failed: " + repr(exc))
 
         self.root.bind("<Destroy>", self._on_root_destroy, add="+")
 
