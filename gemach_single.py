@@ -737,6 +737,125 @@ def find_configured_usb():
 
 
 # ============================================================
+# Windows scanner discovery (WIA + Plug and Play diagnostics)
+# ============================================================
+
+def _enumerate_wia_scanners():
+    """Enumerate WIA scanners without letting one faulty device hide the rest."""
+    if os.name != "nt":
+        return [], "WIA זמין רק ב-Windows"
+
+    try:
+        import pythoncom
+        import win32com.client
+    except Exception as exc:
+        return [], "רכיבי pywin32 אינם זמינים: " + str(exc)[:180]
+
+    initialized = False
+    try:
+        pythoncom.CoInitialize()
+        initialized = True
+        failures = []
+        last_count = None
+        factories = (
+            ("Dispatch", getattr(win32com.client, "Dispatch", None)),
+            ("DispatchEx", getattr(win32com.client, "DispatchEx", None)),
+        )
+        for factory_name, factory in factories:
+            if not callable(factory):
+                continue
+            try:
+                manager = factory("WIA.DeviceManager")
+                infos = manager.DeviceInfos
+                count = int(infos.Count)
+                last_count = count
+                found = []
+                item_errors = []
+                for index in range(1, count + 1):
+                    try:
+                        info = infos.Item(index)
+                        if int(info.Type) != 1:
+                            continue
+                        device_id = str(info.DeviceID).strip()
+                        try:
+                            name = str(info.Properties.Item("Name").Value).strip()
+                        except Exception:
+                            name = ""
+                        if not name:
+                            name = "סורק " + (device_id[-8:] if device_id else str(index))
+                        if device_id:
+                            found.append({"name": name, "id": device_id})
+                    except Exception as item_exc:
+                        item_errors.append(str(item_exc)[:90])
+
+                if found:
+                    return found, f"WIA: נמצאו {len(found)} התקנים מתוך {count}"
+                if item_errors:
+                    failures.append(
+                        f"{factory_name}: {count} התקנים; שגיאות בפריטים: "
+                        + "; ".join(item_errors[:2])
+                    )
+                else:
+                    failures.append(f"{factory_name}: DeviceInfos.Count={count}, ללא סורק מסוג WIA")
+            except Exception as exc:
+                failures.append(f"{factory_name}: {str(exc)[:130]}")
+
+        count_text = "לא התקבלה רשימת התקנים" if last_count is None else f"נמצאו {last_count} התקנים"
+        detail = count_text
+        if failures:
+            detail += ". " + " | ".join(failures[:2])
+        return [], detail[:350]
+    except Exception as exc:
+        return [], "בדיקת WIA נכשלה: " + str(exc)[:220]
+    finally:
+        if initialized:
+            try:
+                pythoncom.CoUninitialize()
+            except Exception:
+                pass
+
+
+def _windows_scanner_hardware():
+    """Best-effort Windows PnP check; diagnostic only, not a scanning backend."""
+    if os.name != "nt":
+        return []
+    powershell = shutil.which("powershell.exe") or shutil.which("pwsh.exe")
+    if not powershell:
+        return []
+
+    scripts = (
+        "$ErrorActionPreference='Stop'; "
+        "Get-PnpDevice -PresentOnly | "
+        "Where-Object { $_.Class -in @('Image','Camera') -or "
+        "$_.FriendlyName -match '(?i)scanner|scan|imaging' } | "
+        "ForEach-Object { $_.FriendlyName }",
+        "$ErrorActionPreference='Stop'; "
+        "Get-CimInstance Win32_PnPEntity | "
+        "Where-Object { $_.PNPClass -in @('Image','Camera') -or "
+        "$_.Name -match '(?i)scanner|scan|imaging' } | "
+        "ForEach-Object { $_.Name }",
+    )
+    for script in scripts:
+        try:
+            completed = subprocess.run(
+                [powershell, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=10, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            )
+            if completed.returncode == 0:
+                names = []
+                for line in completed.stdout.splitlines():
+                    name = line.strip()
+                    if name and name not in names:
+                        names.append(name)
+                if names:
+                    return names[:8]
+        except Exception:
+            pass
+    return []
+
+
+# ============================================================
 # Scroll
 # ============================================================
 
@@ -2504,27 +2623,14 @@ class Launcher(tk.Tk):
             def worker():
                 found = []
                 error = None
+                detail = ""
+                windows_devices = []
                 try:
-                    import pythoncom
-                    import win32com.client
-                    pythoncom.CoInitialize()
-                    try:
-                        manager = win32com.client.Dispatch("WIA.DeviceManager")
-                        infos = manager.DeviceInfos
-                        for index in range(1, int(infos.Count) + 1):
-                            info = infos.Item(index)
-                            if int(info.Type) == 1:
-                                try:
-                                    name = str(info.Properties.Item("Name").Value)
-                                except Exception:
-                                    name = "סורק ללא שם"
-                                found.append({"name": name, "id": str(info.DeviceID)})
-                    finally:
-                        pythoncom.CoUninitialize()
-                except ImportError:
-                    error = "רכיב הסריקה חסר. יש ליצור את קובץ ההפעלה באמצעות CREATE_EXE.bat."
+                    found, detail = _enumerate_wia_scanners()
+                    if not found:
+                        windows_devices = _windows_scanner_hardware()
                 except Exception as exc:
-                    error = "לא הצלחנו לזהות סורקים: " + str(exc)[:170]
+                    error = "לא הצלחנו לבדוק את הסורק: " + str(exc)[:170]
 
                 def finish():
                     state["refreshing"] = False
@@ -2539,10 +2645,23 @@ class Launcher(tk.Tk):
                             status.config(text=error, fg=self.UI["danger"])
                         elif found:
                             scanner_box.current(0)
-                            status.config(text=f"נמצאו {len(found)} סורקים מחוברים.", fg=self.UI["success"])
+                            status.config(text=f"נמצאו {len(found)} סורקים מחוברים. {detail}", fg=self.UI["success"])
                         else:
                             scanner_var.set("")
-                            status.config(text="לא נמצא סורק. בדקו שהוא מחובר ושהמנהל התקן שלו מותקן.", fg=self.UI["danger"])
+                            if windows_devices:
+                                device_text = ", ".join(windows_devices[:2])
+                                status.config(
+                                    text=("Windows מזהה התקן: " + device_text +
+                                          ". אבל מנהל ההתקן אינו מציג אותו לסריקה דרך WIA. "
+                                          "יש להתקין את מנהל ההתקן המלא של הסורק."),
+                                    fg=self.UI["danger"]
+                                )
+                            else:
+                                status.config(
+                                    text=("לא נמצא סורק דרך WIA וגם Windows לא הציג התקן סריקה. "
+                                          "בדקו חיבור USB/רשת והתקנת מנהל התקן. " + detail[:120]),
+                                    fg=self.UI["danger"]
+                                )
                     except tk.TclError:
                         pass
 
@@ -2599,15 +2718,36 @@ class Launcher(tk.Tk):
                     import win32com.client
                     pythoncom.CoInitialize()
                     try:
-                        manager = win32com.client.Dispatch("WIA.DeviceManager")
+                        manager = None
+                        manager_errors = []
+                        for create_manager in (
+                            win32com.client.Dispatch,
+                            getattr(win32com.client, "DispatchEx", win32com.client.Dispatch),
+                        ):
+                            try:
+                                manager = create_manager("WIA.DeviceManager")
+                                break
+                            except Exception as manager_exc:
+                                manager_errors.append(str(manager_exc)[:100])
+                        if manager is None:
+                            raise RuntimeError(
+                                "Windows לא הצליח לפתוח את שירות הסריקה WIA: "
+                                + " | ".join(manager_errors[:2])
+                            )
                         info_match = None
                         for item_index in range(1, int(manager.DeviceInfos.Count) + 1):
-                            item_info = manager.DeviceInfos.Item(item_index)
-                            if int(item_info.Type) == 1 and str(item_info.DeviceID) == device_id:
-                                info_match = item_info
-                                break
+                            try:
+                                item_info = manager.DeviceInfos.Item(item_index)
+                                if int(item_info.Type) == 1 and str(item_info.DeviceID) == device_id:
+                                    info_match = item_info
+                                    break
+                            except Exception:
+                                continue
                         if info_match is None:
-                            raise RuntimeError("הסורק שנבחר אינו מחובר עוד למחשב.")
+                            raise RuntimeError(
+                                "הסורק שנבחר אינו מופיע עוד בממשק WIA. "
+                                "נתקו וחברו מחדש את הסורק, ולחצו על 'רענון סורקים'."
+                            )
                         device = info_match.Connect()
                         scan_item = device.Items.Item(1)
                         for property_id, value in ((6146, mode), (6147, dpi), (6148, dpi)):
@@ -4093,19 +4233,22 @@ class Launcher(tk.Tk):
         # Probe WIA itself so the result distinguishes an installed API from
         # an actually discoverable scanner device.
         try:
-            import pythoncom
-            import win32com.client
-            pythoncom.CoInitialize()
-            try:
-                manager = win32com.client.Dispatch("WIA.DeviceManager")
-                scanner_count = sum(1 for index in range(1, int(manager.DeviceInfos.Count) + 1)
-                                    if int(manager.DeviceInfos.Item(index).Type) == 1)
-            finally:
-                pythoncom.CoUninitialize()
-            checks.append(("סורקים מחוברים", scanner_count > 0,
-                           f"נמצאו {scanner_count} סורקים" if scanner_count else "לא זוהה סורק מחובר"))
+            scanners, wia_detail = _enumerate_wia_scanners()
+            if scanners:
+                checks.append(("סורקים מחוברים", True,
+                               "נמצאו: " + ", ".join(item["name"] for item in scanners[:3])))
+            else:
+                pnp_devices = _windows_scanner_hardware()
+                if pnp_devices:
+                    checks.append((
+                        "סורקים מחוברים", False,
+                        "Windows מזהה התקן אך WIA לא: " + ", ".join(pnp_devices[:2])
+                    ))
+                else:
+                    checks.append(("סורקים מחוברים", False,
+                                   "לא זוהה סורק. " + wia_detail[:100]))
         except Exception as exc:
-            checks.append(("סורקים מחוברים", False, str(exc)[:110]))
+            checks.append(("סורקים מחוברים", False, str(exc)[:140]))
 
         mail_cfg = CONFIG.get("email_settings", {})
         mail_ready = bool(mail_cfg.get("smtp_server") and mail_cfg.get("sender_email"))
