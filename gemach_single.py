@@ -2805,45 +2805,45 @@ class Launcher(tk.Tk):
                         pythoncom.CoInitialize()
                         try:
                             manager = None
-                        manager_errors = []
-                        for create_manager in (
-                            win32com.client.Dispatch,
-                            getattr(win32com.client, "DispatchEx", win32com.client.Dispatch),
-                        ):
-                            try:
-                                manager = create_manager("WIA.DeviceManager")
-                                break
-                            except Exception as manager_exc:
-                                manager_errors.append(str(manager_exc)[:100])
-                        if manager is None:
-                            raise RuntimeError(
-                                "Windows לא הצליח לפתוח את שירות הסריקה WIA: "
-                                + " | ".join(manager_errors[:2])
-                            )
-                        info_match = None
-                        for item_index in range(1, int(manager.DeviceInfos.Count) + 1):
-                            try:
-                                item_info = manager.DeviceInfos.Item(item_index)
-                                if int(item_info.Type) == 1 and str(item_info.DeviceID) == device_id:
-                                    info_match = item_info
-                                    break
-                            except Exception:
-                                continue
-                        if info_match is None:
-                            raise RuntimeError(
-                                "הסורק שנבחר אינו מופיע עוד בממשק WIA. "
-                                "נתקו וחברו מחדש את הסורק, ולחצו על 'רענון סורקים'."
-                            )
-                        device = info_match.Connect()
-                        scan_item = device.Items.Item(1)
-                        for property_id, value in ((6146, mode), (6147, dpi), (6148, dpi)):
-                            try:
-                                scan_item.Properties.Item(str(property_id)).Value = value
-                            except Exception:
+                            manager_errors = []
+                            for create_manager in (
+                                win32com.client.Dispatch,
+                                getattr(win32com.client, "DispatchEx", win32com.client.Dispatch),
+                            ):
                                 try:
-                                    scan_item.Properties.Item(property_id).Value = value
+                                    manager = create_manager("WIA.DeviceManager")
+                                    break
+                                except Exception as manager_exc:
+                                    manager_errors.append(str(manager_exc)[:100])
+                            if manager is None:
+                                raise RuntimeError(
+                                    "Windows לא הצליח לפתוח את שירות הסריקה WIA: "
+                                    + " | ".join(manager_errors[:2])
+                                )
+                            info_match = None
+                            for item_index in range(1, int(manager.DeviceInfos.Count) + 1):
+                                try:
+                                    item_info = manager.DeviceInfos.Item(item_index)
+                                    if int(item_info.Type) == 1 and str(item_info.DeviceID) == device_id:
+                                        info_match = item_info
+                                        break
                                 except Exception:
-                                    pass
+                                    continue
+                            if info_match is None:
+                                raise RuntimeError(
+                                    "הסורק שנבחר אינו מופיע עוד בממשק WIA. "
+                                    "נתקו וחברו מחדש את הסורק, ולחצו על 'רענון סורקים'."
+                                )
+                            device = info_match.Connect()
+                            scan_item = device.Items.Item(1)
+                            for property_id, value in ((6146, mode), (6147, dpi), (6148, dpi)):
+                                try:
+                                    scan_item.Properties.Item(str(property_id)).Value = value
+                                except Exception:
+                                    try:
+                                        scan_item.Properties.Item(property_id).Value = value
+                                    except Exception:
+                                        pass
                             image_file = scan_item.Transfer("{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}")
                             image_file.SaveFile(output)
                         finally:
