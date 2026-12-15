@@ -5048,11 +5048,17 @@ class _GemachBrowser(QMainWindow):
 
 
 def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
-    """Forward Windows touchpad/mouse wheel messages to the browser page under the pointer."""
+    """Forward mouse and precision-touchpad wheel messages to the Qt web view."""
     from ctypes import wintypes
 
     class _Point(ctypes.Structure):
         _fields_ = [("x", wintypes.LONG), ("y", wintypes.LONG)]
+
+    class _Rect(ctypes.Structure):
+        _fields_ = [
+            ("left", wintypes.LONG), ("top", wintypes.LONG),
+            ("right", wintypes.LONG), ("bottom", wintypes.LONG),
+        ]
 
     class _MsllHookStruct(ctypes.Structure):
         _fields_ = [
@@ -5067,10 +5073,8 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
         ctypes.c_ssize_t, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
     )
 
-    user32.WindowFromPoint.argtypes = [_Point]
-    user32.WindowFromPoint.restype = wintypes.HWND
-    user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
-    user32.IsChild.restype = wintypes.BOOL
+    user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(_Rect)]
+    user32.GetWindowRect.restype = wintypes.BOOL
     user32.PostMessageW.argtypes = [
         wintypes.HWND, wintypes.UINT, ctypes.c_size_t, ctypes.c_ssize_t
     ]
@@ -5083,8 +5087,6 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
         ctypes.c_int, hook_proc_type, wintypes.HINSTANCE, wintypes.DWORD
     ]
     user32.SetWindowsHookExW.restype = wintypes.HHOOK
-    user32.UnhookWindowsHookEx.argtypes = [wintypes.HHOOK]
-    user32.UnhookWindowsHookEx.restype = wintypes.BOOL
     kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
     kernel32.GetModuleHandleW.restype = wintypes.HMODULE
 
@@ -5093,6 +5095,7 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
     WM_MOUSEWHEEL = 0x020A
     WM_MOUSEHWHEEL = 0x020E
     view_handle = wintypes.HWND(browser_view_hwnd)
+    rect = _Rect()
 
     def low_level_mouse_proc(code, message, data_pointer):
         if code == HC_ACTION and int(message) in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
@@ -5100,23 +5103,22 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
                 event = ctypes.cast(
                     data_pointer, ctypes.POINTER(_MsllHookStruct)
                 ).contents
-                target = user32.WindowFromPoint(event.pt)
-                if target and (
-                    int(target) == int(view_handle)
-                    or user32.IsChild(view_handle, target)
-                ):
-                    delta = (int(event.mouseData) >> 16) & 0xFFFF
-                    packed_wparam = delta << 16
-                    packed_lparam = (
-                        ((int(event.pt.y) & 0xFFFF) << 16)
-                        | (int(event.pt.x) & 0xFFFF)
-                    )
-                    if user32.PostMessageW(
-                        target, int(message), packed_wparam, packed_lparam
-                    ):
-                        # The message was forwarded to the exact Qt/WebEngine
-                        # child under the pointer; avoid a duplicate system event.
-                        return 1
+
+                # Use the actual Qt WebEngine view as the recipient. Do not rely
+                # on WindowFromPoint/Chromium's changing internal child HWNDs.
+                if user32.GetWindowRect(view_handle, ctypes.byref(rect)):
+                    x, y = int(event.pt.x), int(event.pt.y)
+                    if rect.left <= x < rect.right and rect.top <= y < rect.bottom:
+                        delta = (int(event.mouseData) >> 16) & 0xFFFF
+                        packed_wparam = delta << 16
+                        # WM_MOUSEWHEEL and WM_MOUSEHWHEEL use screen coordinates.
+                        packed_lparam = (
+                            ((y & 0xFFFF) << 16) | (x & 0xFFFF)
+                        )
+                        if user32.PostMessageW(
+                            view_handle, int(message), packed_wparam, packed_lparam
+                        ):
+                            return 1
             except Exception as exc:
                 _log("Wheel forwarding failed: " + repr(exc))
         return user32.CallNextHookEx(None, code, message, data_pointer)
@@ -5128,7 +5130,10 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
     )
     if not hook_handle:
         raise ctypes.WinError(ctypes.get_last_error())
-    _log("Touchpad/mouse wheel forwarding hook installed for browser viewport")
+    _log(
+        "Mouse/precision-touchpad wheel forwarding hook installed; "
+        f"target Qt WebEngine HWND={int(view_handle)}"
+    )
     return hook_handle, callback
 
 
