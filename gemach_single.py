@@ -890,6 +890,144 @@ def _enumerate_twain_scanners(parent_window=None):
 # Scroll
 # ============================================================
 
+def _install_application_mousewheel_hook(root_widget):
+    """Install one Windows-level wheel hook and route input to the nearest Tk scroll area."""
+    if os.name != "nt":
+        return
+    if getattr(root_widget, "_gemach_app_wheel_hook", None):
+        return
+
+    from ctypes import wintypes
+
+    class _WheelPoint(ctypes.Structure):
+        _fields_ = [("x", wintypes.LONG), ("y", wintypes.LONG)]
+
+    class _LowLevelMouseEvent(ctypes.Structure):
+        _fields_ = [
+            ("pt", _WheelPoint),
+            ("mouseData", wintypes.DWORD),
+            ("flags", wintypes.DWORD),
+            ("time", wintypes.DWORD),
+            ("dwExtraInfo", ctypes.c_size_t),
+        ]
+
+    hook_proc_type = ctypes.WINFUNCTYPE(
+        ctypes.c_ssize_t, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
+    )
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+    user32.CallNextHookEx.argtypes = [
+        wintypes.HHOOK, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
+    ]
+    user32.CallNextHookEx.restype = ctypes.c_ssize_t
+    user32.SetWindowsHookExW.argtypes = [
+        ctypes.c_int, hook_proc_type, wintypes.HINSTANCE, wintypes.DWORD
+    ]
+    user32.SetWindowsHookExW.restype = wintypes.HHOOK
+    user32.UnhookWindowsHookEx.argtypes = [wintypes.HHOOK]
+    user32.UnhookWindowsHookEx.restype = wintypes.BOOL
+    kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+    kernel32.GetModuleHandleW.restype = wintypes.HMODULE
+
+    WH_MOUSE_LL = 14
+    HC_ACTION = 0
+    WM_MOUSEWHEEL = 0x020A
+
+    def nearest_scroll_frames(widget):
+        current = widget
+        while current is not None:
+            if isinstance(current, ScrollableFrame):
+                yield current
+            current = getattr(current, "master", None)
+
+    def low_level_mouse_proc(code, message, data_pointer):
+        if code == HC_ACTION and int(message) == WM_MOUSEWHEEL:
+            try:
+                wheel = ctypes.cast(
+                    data_pointer, ctypes.POINTER(_LowLevelMouseEvent)
+                ).contents
+                x = int(wheel.pt.x)
+                y = int(wheel.pt.y)
+
+                # Tk finds the actual widget below the pointer, even in a
+                # separate Toplevel such as the scanner or administrator dialog.
+                target = root_widget.winfo_containing(x, y)
+                if target is not None:
+                    try:
+                        if target.winfo_class() in ("Treeview", "Text", "Listbox"):
+                            return user32.CallNextHookEx(
+                                None, code, message, data_pointer
+                            )
+                    except tk.TclError:
+                        pass
+
+                    raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
+                    delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
+                    if delta:
+                        direction = -1 if delta > 0 else 1
+                        units = max(1, int(round(abs(delta) / 40.0)))
+
+                        # Prefer the innermost scroll area. If it is already at
+                        # its edge, pass the wheel to the next outer scroll area.
+                        for scroll_frame in nearest_scroll_frames(target):
+                            try:
+                                if not scroll_frame.winfo_exists():
+                                    continue
+                                first, last = scroll_frame.canvas.yview()
+                                can_move = (
+                                    (direction < 0 and first > 0.0001)
+                                    or (direction > 0 and last < 0.9999)
+                                )
+                                if not can_move:
+                                    continue
+
+                                def apply_scroll(frame=scroll_frame, count=direction * units):
+                                    try:
+                                        if frame.winfo_exists():
+                                            frame.canvas.yview_scroll(count, "units")
+                                    except tk.TclError:
+                                        pass
+
+                                root_widget.after_idle(apply_scroll)
+                                # Stop Tk controls from swallowing the wheel;
+                                # the selected Canvas receives the movement.
+                                return 1
+                            except tk.TclError:
+                                continue
+            except Exception:
+                # Never break the Windows input chain if a dialog closes mid-event.
+                pass
+
+        return user32.CallNextHookEx(None, code, message, data_pointer)
+
+    callback = hook_proc_type(low_level_mouse_proc)
+    module_handle = kernel32.GetModuleHandleW(None)
+    hook_handle = user32.SetWindowsHookExW(
+        WH_MOUSE_LL, callback, module_handle, 0
+    )
+    if not hook_handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+
+    # Keep both the DLL handles and callback alive for the lifetime of Tk.
+    root_widget._gemach_app_wheel_hook = (
+        hook_handle, callback, user32, kernel32
+    )
+
+    def release_wheel_hook(event):
+        if event.widget is not root_widget:
+            return
+        installed = getattr(root_widget, "_gemach_app_wheel_hook", None)
+        if installed:
+            try:
+                installed[2].UnhookWindowsHookEx(installed[0])
+            except Exception:
+                pass
+            root_widget._gemach_app_wheel_hook = None
+
+    root_widget.bind("<Destroy>", release_wheel_hook, add="+")
+
+
 class ScrollableFrame(tk.Frame):
     """Reusable vertical scroll area with a wheel bindtag installed on every descendant."""
 
@@ -918,6 +1056,7 @@ class ScrollableFrame(tk.Frame):
         self.canvas.bind("<Enter>", lambda _event: self.canvas.focus_set(), add="+")
 
         self._root_widget = self._root()
+        _install_application_mousewheel_hook(self._root_widget)
         self._wheel_tag = "GemachWheel_" + str(id(self))
         self._enter_binding_id = None
 
