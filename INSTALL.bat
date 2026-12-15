@@ -2,23 +2,22 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title התקנת GemachStation לבדיקה באמצעות Python 3.15
+title התקנת GemachStation
 
 echo ==========================================
-echo   התקנת GemachStation - Python 3.15
+echo   התקנת GemachStation - Python 64-bit
 echo ==========================================
 echo.
 
-py -3.15 --version >nul 2>&1
+py -3 --version >nul 2>&1
 if errorlevel 1 (
-  echo לא נמצאה התקנת Python 3.15.
-  echo יש להתקין Python 3.15 בגרסת 64 סיביות.
-  echo.
+  echo לא נמצאה התקנת Python 3.
+  echo יש להתקין Python 64-bit ולהפעיל את INSTALL.bat שוב.
   pause
   exit /b 1
 )
 
-py -3.15 -c "import struct,sys; assert struct.calcsize('P')*8 == 64; print(sys.version)"
+py -3 -c "import struct,sys; assert struct.calcsize('P')*8 == 64; print(sys.version)"
 if errorlevel 1 (
   echo נדרשת גרסת Python של 64 סיביות.
   pause
@@ -26,27 +25,29 @@ if errorlevel 1 (
 )
 
 echo.
-echo מתקין את הספריות החסרות עבור Python 3.15...
-echo ספריות שכבר התקנת, כולל Qt WebEngine, לא יותקנו מחדש.
+echo מתקין את כל רכיבי התוכנה, כולל Qt WebEngine...
 echo.
-py -3.15 -m pip install --user -r requirements.txt
+
+py -3 -m pip install --user --upgrade pip
+if errorlevel 1 goto :error
+py -3 -m pip install --user -r requirements.txt
 if errorlevel 1 goto :error
 
 echo.
-echo בודק שמנוע הדפדפן נטען...
-py -3.15 -c "from PySide6.QtWebEngineWidgets import QWebEngineView; print('QT WEBENGINE READY')"
+echo בודק את רכיבי הדפדפן...
+py -3 -c "import os; from PySide6.QtCore import QLibraryInfo; from PySide6.QtWebEngineWidgets import QWebEngineView; p=QLibraryInfo.path(QLibraryInfo.LibraryPath.LibraryExecutablesPath); f=os.path.join(p,'QtWebEngineProcess.exe'); print('QtWebEngineProcess:',f); assert os.path.isfile(f), 'QtWebEngineProcess.exe is missing'; print('QT WEBENGINE READY')"
 if errorlevel 1 goto :error
 
 echo.
 echo ההתקנה והבדיקה הסתיימו בהצלחה.
-echo כעת אפשר להפעיל את RUN.bat.
+echo כעת אפשר לפתוח את RUN.bat.
 echo.
 pause
 exit /b 0
 
 :error
 echo.
-echo ההתקנה או בדיקת הרכיבים נכשלה.
+echo ההתקנה או בדיקת רכיבי הדפדפן נכשלה.
 echo צלם את ההודעה שמופיעה ושלח אותה לבדיקה.
 echo.
 pause
