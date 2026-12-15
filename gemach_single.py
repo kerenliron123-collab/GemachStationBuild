@@ -930,6 +930,21 @@ class _ApplicationWheelController:
             except tk.TclError:
                 pass
 
+        # Tk 9 routes high-resolution Windows precision-touchpad packets
+        # through <TouchpadScroll>, not <MouseWheel>. Tk 8.6 has no such
+        # event, so only install this binding when the running Tk is 9+.
+        try:
+            tk_major = int(str(self.root.tk.call("package", "provide", "Tk")).split(".")[0])
+            if tk_major >= 9:
+                bind_id = self.root.bind_all(
+                    "<TouchpadScroll>", self._dispatch_touchpad, add="+"
+                )
+                if bind_id:
+                    self._bind_ids.append(("<TouchpadScroll>", bind_id))
+                _log("Tk 9 TouchpadScroll binding installed.")
+        except (tk.TclError, ValueError, TypeError) as exc:
+            _log("Tk TouchpadScroll binding unavailable: " + repr(exc))
+
         # Tk does not consistently receive precision-touchpad wheel packets
         # from all native child HWNDs. Route only wheel packets whose HWND
         # belongs to this Tk process; the embedded Qt browser is a separate
@@ -1111,6 +1126,102 @@ class _ApplicationWheelController:
         units = int(self._wheel_delta_remainder / 120)
         self._wheel_delta_remainder -= units * 120
         return -units
+
+    def _dispatch_touchpad(self, event):
+        """Handle Tk 9's packed high-resolution precision-touchpad event."""
+        try:
+            packed = int(getattr(event, "delta", 0) or 0)
+            if not packed:
+                return None
+            dx, dy = self.root.tk.splitlist(
+                self.root.tk.call("::tk::PreciseScrollDeltas", packed)
+            )
+            dx, dy = int(dx), int(dy)
+            if not dy:
+                return None
+
+            x = int(event.x_root)
+            y = int(event.y_root)
+            target = self.root.winfo_containing(x, y)
+
+            # Leave native Tk scrolling widgets to Tk's own Tk 9 bindings.
+            if target is not None:
+                try:
+                    if target.winfo_class() in (
+                        "Text", "Treeview", "Listbox", "Entry", "TEntry",
+                        "TCombobox", "Spinbox", "TSpinbox"
+                    ):
+                        return None
+                except tk.TclError:
+                    pass
+
+            scroll = self._nearest_scrollable(target) if target is not None else None
+            canvas = scroll.canvas if scroll is not None else None
+
+            # Fallback for overlays and native child widgets: choose the
+            # smallest registered viewport under the pointer.
+            if canvas is None:
+                candidates = []
+                for frame in tuple(_GEMACH_SCROLLABLE_FRAMES):
+                    try:
+                        if not frame.winfo_exists() or not frame.winfo_ismapped():
+                            continue
+                        candidate = frame.canvas
+                        if not candidate.winfo_exists() or not candidate.winfo_ismapped():
+                            continue
+                        left, top = candidate.winfo_rootx(), candidate.winfo_rooty()
+                        right = left + candidate.winfo_width()
+                        bottom = top + candidate.winfo_height()
+                        if left <= x < right and top <= y < bottom:
+                            area = max(1, candidate.winfo_width() * candidate.winfo_height())
+                            candidates.append((area, candidate))
+                    except (tk.TclError, AttributeError):
+                        continue
+                if candidates:
+                    canvas = min(candidates, key=lambda item: item[0])[1]
+
+            if canvas is None:
+                return None
+
+            first, last = canvas.yview()
+            if last - first >= 0.9999:
+                return "break"
+
+            # Tk 9 expresses touchpad movement in pixels. Our Canvas uses
+            # yscrollincrement=28, so accumulate sub-unit movement to avoid
+            # moveto rounding it away or producing jumps.
+            scale = float(self.root.tk.call("tk", "scaling"))
+            pixels = round(-dy * scale * 0.75)
+            increment = int(canvas.cget("yscrollincrement") or 0)
+            if increment > 1:
+                total = getattr(canvas, "_gemach_touchpad_remainder", 0) + pixels
+                units = int(total / increment)
+                canvas._gemach_touchpad_remainder = total - units * increment
+                if units:
+                    can_move = (
+                        (units < 0 and first > 0.0001)
+                        or (units > 0 and last < 0.9999)
+                    )
+                    if can_move:
+                        canvas.yview_scroll(units, "units")
+            elif pixels:
+                height = max(1, canvas.winfo_height())
+                canvas.yview_moveto(max(0.0, min(1.0, first + pixels * (last - first) / height)))
+
+            try:
+                _log(
+                    f"[TkTouchpad] packed={packed} dx={dx} dy={dy} "
+                    f"pixels={pixels} canvas={canvas!r} yview={canvas.yview()}"
+                )
+            except Exception:
+                pass
+            return "break"
+        except (tk.TclError, AttributeError, TypeError, ValueError, ZeroDivisionError) as exc:
+            try:
+                _log("[TkTouchpad] dispatch error: " + repr(exc))
+            except Exception:
+                pass
+            return None
 
     def _dispatch(self, event):
         """Scroll the scroll area physically beneath the touchpad pointer.
