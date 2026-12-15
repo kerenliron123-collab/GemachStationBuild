@@ -910,6 +910,12 @@ class _ApplicationWheelController:
         self._hook_callback = None
         self._user32 = None
         self._kernel32 = None
+        # Low-level hook diagnostics are queued and written by Tk's event loop.
+        self._wheel_diag_queue = queue.Queue(maxsize=100)
+        try:
+            self.root.after(200, self._flush_wheel_diagnostics)
+        except tk.TclError:
+            pass
 
         # One dispatcher handles all scroll areas and all in-app dialogs.
         self._bind_ids = []
@@ -990,43 +996,57 @@ class _ApplicationWheelController:
         WH_MOUSE_LL = 14
         HC_ACTION = 0
         WM_MOUSEWHEEL = 0x020A
+        WM_MOUSEHWHEEL = 0x020E
         root_hwnd = wintypes.HWND(int(self.root.winfo_id()))
         own_pid = int(os.getpid())
 
         def low_level_mouse_proc(code, message, data_pointer):
-            # Deliberately limited to Win32 hit-test + PostMessage.
-            # Do not call Tk, Python widget methods, file I/O, or timers here.
-            if code == HC_ACTION and message == WM_MOUSEWHEEL:
+            # Keep the hook callback fast: queue diagnostics; never write files here.
+            if code == HC_ACTION and message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):
                 try:
                     wheel = ctypes.cast(
                         data_pointer, ctypes.POINTER(_LowLevelMouseEvent)
                     ).contents
                     target = user32.WindowFromPoint(wheel.pt)
+                    target_pid = wintypes.DWORD(0)
                     if target:
-                        target_pid = wintypes.DWORD(0)
                         user32.GetWindowThreadProcessId(
                             target, ctypes.byref(target_pid)
                         )
-                        # Only route wheel events over this Tk process.
-                        # The embedded Qt browser is a separate process and must
-                        # receive its own wheel events through its own low-level hook.
-                        if target_pid.value == own_pid:
-                            raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
-                            delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
-                            if delta:
-                                x = int(wheel.pt.x)
-                                y = int(wheel.pt.y)
-                                packed_wparam = (delta & 0xFFFF) << 16
-                                packed_lparam = (
-                                    ((y & 0xFFFF) << 16) | (x & 0xFFFF)
+                    raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
+                    delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
+                    posted = False
+                    # Only route vertical wheel events over this Tk process.
+                    # Qt browser has a separate process and its own wheel hook.
+                    if message == WM_MOUSEWHEEL and target_pid.value == own_pid and delta:
+                        x = int(wheel.pt.x)
+                        y = int(wheel.pt.y)
+                        packed_wparam = (delta & 0xFFFF) << 16
+                        packed_lparam = (((y & 0xFFFF) << 16) | (x & 0xFFFF))
+                        posted = bool(user32.PostMessageW(
+                            root_hwnd, WM_MOUSEWHEEL, packed_wparam, packed_lparam
+                        ))
+                        if posted:
+                            try:
+                                self._wheel_diag_queue.put_nowait(
+                                    (hex(message), delta, int(target_pid.value), True)
                                 )
-                                if user32.PostMessageW(
-                                    root_hwnd, WM_MOUSEWHEEL,
-                                    packed_wparam, packed_lparam
-                                ):
-                                    return 1
-                except Exception:
-                    pass
+                            except queue.Full:
+                                pass
+                            return 1
+                    try:
+                        self._wheel_diag_queue.put_nowait(
+                            (hex(message), delta, int(target_pid.value), posted)
+                        )
+                    except queue.Full:
+                        pass
+                except Exception as exc:
+                    try:
+                        self._wheel_diag_queue.put_nowait(
+                            ("hook-error", repr(exc), 0, False)
+                        )
+                    except queue.Full:
+                        pass
             return user32.CallNextHookEx(None, code, message, data_pointer)
 
         callback = hook_proc_type(low_level_mouse_proc)
@@ -1042,6 +1062,26 @@ class _ApplicationWheelController:
         self._user32 = user32
         self._kernel32 = kernel32
         _log("Central Tk wheel router installed; Qt WebEngine remains a separate zone.")
+
+    def _flush_wheel_diagnostics(self):
+        """Write queued Win32 wheel-hook diagnostics outside the hook callback."""
+        try:
+            while True:
+                item = self._wheel_diag_queue.get_nowait()
+                _log(
+                    "[TkWheelHook] message={} delta={} target_pid={} posted={}".format(
+                        item[0], item[1], item[2], item[3]
+                    )
+                )
+        except queue.Empty:
+            pass
+        except Exception:
+            pass
+        try:
+            if self.root.winfo_exists():
+                self.root.after(200, self._flush_wheel_diagnostics)
+        except tk.TclError:
+            pass
 
     def _nearest_scrollable(self, widget):
         current = widget
