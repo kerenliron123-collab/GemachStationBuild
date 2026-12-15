@@ -1007,11 +1007,10 @@ class _ApplicationWheelController:
                         user32.GetWindowThreadProcessId(
                             target, ctypes.byref(target_pid)
                         )
-                        # Claim wheel events over Tk windows AND native child
-                        # windows embedded inside the Tk application (Qt browser).
-                        # IsChild works across the embedded child-process HWND boundary.
-                        is_embedded_child = bool(user32.IsChild(root_hwnd, target))
-                        if target_pid.value == own_pid or is_embedded_child:
+                        # Only route wheel events over this Tk process.
+                        # The embedded Qt browser is a separate process and must
+                        # receive its own wheel events through its own low-level hook.
+                        if target_pid.value == own_pid:
                             raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
                             delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
                             if delta:
@@ -5300,11 +5299,12 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd, browser):
                         css_y = int((py - rect.top) * scale_y)
                         if message == WM_MOUSEHWHEEL:
                             queue_page_scroll(css_x, css_y, delta, 0)
-                            return 1
-                        # Vertical wheel is intentionally NOT consumed here.
-                        # The parent Tk application's central router receives it
-                        # and scrolls the outer application while the pointer is
-                        # over the embedded browser surface.
+                        else:
+                            # Handle vertical wheel inside the browser process.
+                            # This hook is the sole owner of wheel input over the
+                            # embedded Qt viewport; the parent Tk hook ignores it.
+                            queue_page_scroll(css_x, css_y, 0, -delta)
+                        return 1
             except Exception as exc:
                 _log("Wheel forwarding failed: " + repr(exc))
         return user32.CallNextHookEx(None, code, message, data_pointer)
