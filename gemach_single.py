@@ -4543,6 +4543,7 @@ class _GemachBrowser(QMainWindow):
         add_button("›", "קדימה", self._forward)
         add_button("↻", "רענון", self._reload)
         add_button("עצור", "עצירת טעינה", self._stop)
+        add_button("הדפס", "הדפסת הדף הפתוח", self._print_page)
 
         self.address = QLineEdit(toolbar)
         self.address.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
@@ -4577,6 +4578,24 @@ class _GemachBrowser(QMainWindow):
             )
             if browser_user_agent:
                 self.profile.setHttpUserAgent(browser_user_agent)
+
+            # Google also checks User-Agent Client Hints, not just the
+            # classic User-Agent string. Advertise the same Chromium build
+            # under the Chrome brand to avoid the repeated "Get Chrome"
+            # suggestion on Google pages.
+            try:
+                chrome_version = ""
+                for part in default_user_agent.split():
+                    if part.startswith("Chrome/"):
+                        chrome_version = part.split("/", 1)[1]
+                        break
+                if chrome_version:
+                    hints = self.profile.clientHints()
+                    hints.setFullVersion(chrome_version)
+                    hints.setFullVersionList({"Google Chrome": chrome_version})
+                    _log("Configured Chrome-compatible client hints: " + chrome_version)
+            except Exception as hints_exc:
+                _log("Could not configure browser client hints: " + repr(hints_exc))
         except Exception as exc:
             _log("Could not normalize browser user agent: " + repr(exc))
         self.profile.downloadRequested.connect(self._cancel_download)
@@ -4598,6 +4617,16 @@ class _GemachBrowser(QMainWindow):
         self.view.titleChanged.connect(self._sync_title)
         self.view.loadStarted.connect(lambda: self.statusBar().showMessage("טוען את האתר..."))
         self.view.loadFinished.connect(self._load_finished)
+        self.view.printRequested.connect(self._print_page)
+        self.view.printFinished.connect(self._print_finished)
+        # Also handle print() calls issued from embedded frames when supported.
+        try:
+            self.page.printRequestedByFrame.connect(
+                lambda _frame: self._print_page()
+            )
+        except Exception:
+            pass
+        self._active_printer = None
 
         # Google is the browser's default home page and search engine.
         self.view.setUrl(QUrl("https://www.google.com/"))
@@ -4635,6 +4664,45 @@ class _GemachBrowser(QMainWindow):
 
     def _stop(self):
         self.view.stop()
+
+    def _print_page(self):
+        """Show the printer chooser and print the current web page."""
+        if getattr(self, "_active_printer", None) is not None:
+            self.statusBar().showMessage("ההדפסה הקודמת עדיין מתבצעת...", 4000)
+            return
+        try:
+            from PySide6.QtPrintSupport import QPrinter, QPrintDialog
+            from PySide6.QtWidgets import QDialog
+
+            printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+            try:
+                printer.setResolution(300)
+            except Exception:
+                pass
+
+            dialog = QPrintDialog(printer, self)
+            dialog.setWindowTitle("הדפסת דף")
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                self.statusBar().showMessage("ההדפסה בוטלה", 3000)
+                return
+
+            # Keep a strong reference until Qt reports that printing finished.
+            self._active_printer = printer
+            self.statusBar().showMessage("שולח את הדף למדפסת...")
+            self.view.print(printer)
+        except Exception as exc:
+            self._active_printer = None
+            _log("Web page printing failed to start: " + repr(exc))
+            self.statusBar().showMessage("לא ניתן להתחיל הדפסה. בדקו את חיבור המדפסת.", 6000)
+
+    def _print_finished(self, success):
+        self._active_printer = None
+        if success:
+            self.statusBar().showMessage("הדף נשלח למדפסת", 5000)
+            _log("Web page print completed successfully")
+        else:
+            self.statusBar().showMessage("ההדפסה נכשלה. בדקו את המדפסת ונסו שוב.", 6000)
+            _log("Web page print failed")
 
     def _sync_address(self, url):
         if url.scheme() in ("http", "https"):
