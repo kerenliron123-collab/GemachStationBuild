@@ -1065,45 +1065,84 @@ class _ApplicationWheelController:
         return direction * max(1, int(round(abs(delta) / 120.0 * 3.0)))
 
     def _dispatch(self, event):
+        """Scroll the scroll area physically beneath the touchpad pointer.
+
+        Tk's widget ancestry can be misleading for embedded/native child
+        windows and overlay dialogs. Prefer the normal ancestry hit-test, then
+        fall back to the registered scroll frames using screen coordinates.
+        """
         try:
-            target = self.root.winfo_containing(
-                int(event.x_root), int(event.y_root)
-            )
-            if target is None:
-                return None
-
-            # Controls with native scroll support get first refusal.
-            try:
-                native_class = target.winfo_class()
-            except tk.TclError:
-                native_class = ""
-
+            x = int(event.x_root)
+            y = int(event.y_root)
             units = self._units_for_event(event)
             if not units:
                 return None
 
-            if native_class in ("Treeview", "Text", "Listbox"):
+            target = self.root.winfo_containing(x, y)
+            if target is not None:
                 try:
-                    target.yview_scroll(units, "units")
-                    return "break"
-                except (tk.TclError, AttributeError):
-                    pass
+                    native_class = target.winfo_class()
+                except tk.TclError:
+                    native_class = ""
 
-            # Find the innermost Canvas that owns the pointer.
-            scroll = self._nearest_scrollable(target)
-            while scroll is not None:
+                if native_class in ("Treeview", "Text", "Listbox"):
+                    try:
+                        target.yview_scroll(units, "units")
+                        return "break"
+                    except (tk.TclError, AttributeError):
+                        pass
+
+                scroll = self._nearest_scrollable(target)
+                while scroll is not None:
+                    try:
+                        first, last = scroll.canvas.yview()
+                        can_move = (
+                            (units < 0 and first > 0.0001)
+                            or (units > 0 and last < 0.9999)
+                        )
+                        if can_move:
+                            scroll.canvas.yview_scroll(units, "units")
+                            return "break"
+                    except tk.TclError:
+                        pass
+                    scroll = self._nearest_scrollable(
+                        getattr(scroll, "master", None)
+                    )
+
+            # Fallback: locate a registered scroll frame by its actual
+            # on-screen canvas rectangle. This also covers overlay dialogs
+            # and widgets hosted through native child windows.
+            candidates = []
+            for frame in tuple(_GEMACH_SCROLLABLE_FRAMES):
                 try:
-                    first, last = scroll.canvas.yview()
+                    if not frame.winfo_exists() or not frame.winfo_ismapped():
+                        continue
+                    canvas = frame.canvas
+                    if not canvas.winfo_exists() or not canvas.winfo_ismapped():
+                        continue
+                    left = canvas.winfo_rootx()
+                    top = canvas.winfo_rooty()
+                    right = left + canvas.winfo_width()
+                    bottom = top + canvas.winfo_height()
+                    if left <= x < right and top <= y < bottom:
+                        area = max(1, canvas.winfo_width() * canvas.winfo_height())
+                        candidates.append((area, canvas))
+                except (tk.TclError, AttributeError):
+                    continue
+
+            # Smallest matching viewport is the innermost scroll region.
+            for _area, canvas in sorted(candidates, key=lambda item: item[0]):
+                try:
+                    first, last = canvas.yview()
                     can_move = (
                         (units < 0 and first > 0.0001)
                         or (units > 0 and last < 0.9999)
                     )
                     if can_move:
-                        scroll.canvas.yview_scroll(units, "units")
+                        canvas.yview_scroll(units, "units")
                         return "break"
                 except tk.TclError:
-                    pass
-                scroll = self._nearest_scrollable(getattr(scroll, "master", None))
+                    continue
             return None
         except (tk.TclError, AttributeError, TypeError, ValueError):
             return None
