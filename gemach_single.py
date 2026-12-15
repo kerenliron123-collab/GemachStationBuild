@@ -5143,6 +5143,9 @@ def run_qt_browser_child(parent_hwnd):
         return
 
     user32 = ctypes.WinDLL("user32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.GetCurrentThreadId.argtypes = []
+    kernel32.GetCurrentThreadId.restype = wintypes.DWORD
     user32.IsWindow.argtypes = [wintypes.HWND]
     user32.IsWindow.restype = wintypes.BOOL
     user32.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
@@ -5163,7 +5166,6 @@ def run_qt_browser_child(parent_hwnd):
     user32.GetForegroundWindow.restype = wintypes.HWND
     user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
     user32.GetWindowThreadProcessId.restype = wintypes.DWORD
-    user32.GetCurrentThreadId.restype = wintypes.DWORD
     user32.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
     user32.AttachThreadInput.restype = wintypes.BOOL
     user32.SetFocus.argtypes = [wintypes.HWND]
@@ -5245,7 +5247,7 @@ def run_qt_browser_child(parent_hwnd):
         # high-resolution touchpad wheel events to its HWND.
         view_hwnd = int(browser.view.winId())
         wheel_hook_handle, wheel_hook_callback = _install_browser_wheel_hook(
-            user32, ctypes.WinDLL("kernel32", use_last_error=True), view_hwnd
+            user32, kernel32, view_hwnd
         )
         app.aboutToQuit.connect(
             lambda: user32.UnhookWindowsHookEx(wheel_hook_handle)
@@ -5271,7 +5273,7 @@ def run_qt_browser_child(parent_hwnd):
                 app.processEvents()
 
                 address_hwnd = int(browser.address.winId())
-                current_thread = int(user32.GetCurrentThreadId())
+                current_thread = int(kernel32.GetCurrentThreadId())
                 foreground_thread = int(
                     user32.GetWindowThreadProcessId(
                         wintypes.HWND(foreground), None
