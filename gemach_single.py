@@ -2619,8 +2619,8 @@ class Launcher(tk.Tk):
         def save_pdf():
             if not state["pages"]:
                 return
-            destination = filedialog.asksaveasfilename(
-                parent=win, title="שמירת הסריקה", defaultextension=".pdf",
+            destination = self.internal_file_dialog(
+                parent=win, title="שמירת הסריקה", mode="save", defaultextension=".pdf",
                 initialdir=self._session_documents_dir(), initialfile="סריקה.pdf",
                 filetypes=(("מסמך PDF", "*.pdf"), ("תמונת PNG", "*.png"))
             )
@@ -2673,8 +2673,8 @@ class Launcher(tk.Tk):
 
     def print_dialog(self, path=None):
         if path is None:
-            path = filedialog.askopenfilename(
-                parent=self, title="בחירת מסמך להדפסה",
+            path = self.internal_file_dialog(
+                parent=self, title="בחירת מסמך להדפסה", mode="open",
                 filetypes=(("מסמכי PDF ותמונות", "*.pdf *.png *.jpg *.jpeg *.bmp *.tif *.tiff"),
                            ("מסמך PDF", "*.pdf"), ("תמונות", "*.png *.jpg *.jpeg *.bmp *.tif *.tiff"))
             )
@@ -3064,7 +3064,7 @@ class Launcher(tk.Tk):
         attach_actions = tk.Frame(attach_body, bg=self.UI["surface"])
         attach_actions.pack(fill="x")
         def add_attachments():
-            chosen = filedialog.askopenfilenames(parent=win, title="בחירת קבצים לצירוף")
+            chosen = self.internal_file_dialog(parent=win, title="בחירת קבצים לצירוף", mode="open", multiple=True) or ()
             for item in chosen:
                 if item not in attachments:
                     attachments.append(item)
@@ -3254,11 +3254,11 @@ class Launcher(tk.Tk):
             print_button.config(state="normal" if printable_selected else "disabled")
 
         def add_documents():
-            chosen = filedialog.askopenfilenames(
-                parent=win, title="בחירת מסמכים להוספה",
+            chosen = self.internal_file_dialog(
+                parent=win, title="בחירת מסמכים להוספה", mode="open", multiple=True,
                 filetypes=(("כל המסמכים", "*.pdf *.png *.jpg *.jpeg *.bmp *.tif *.tiff *.txt *.csv *.docx *.xlsx *.pptx *.mp4"),
                            ("כל הקבצים", "*.*"))
-            )
+            ) or ()
             added, failures = 0, []
             for source in chosen:
                 try:
@@ -4113,58 +4113,90 @@ class Launcher(tk.Tk):
         footer.pack(fill="x", padx=24, pady=(4, 12))
         self.ui_button(footer, "סגירה", win.destroy, style="primary").pack(side="left")
 
-    def browse_program(
-        self,
-        entry
-    ):
+    def internal_file_dialog(self, title='בחירת קובץ', parent=None, mode='open',
+                             multiple=False, initialdir=None, initialfile='',
+                             filetypes=None, defaultextension=''):
+        """File and folder selection rendered inside the main application."""
+        parent = parent or self
+        folder = os.path.abspath(initialdir or self._session_documents_dir())
+        if not os.path.isdir(folder): folder = os.path.expanduser('~')
+        state = {'result': None, 'done': False, 'folder': folder}
+        win = self.create_modern_dialog(title, parent=parent)
+        body = tk.Frame(win._shell, bg=self.UI['background']); body.pack(fill='both', expand=True, padx=18, pady=14)
+        tk.Label(body, text=title, font=('Arial', 15, 'bold'), bg=self.UI['background'], fg=self.UI['text'], anchor='e').pack(fill='x')
+        path_var = tk.StringVar(value=folder)
+        path_entry = tk.Entry(body, textvariable=path_var, justify='left'); path_entry.pack(fill='x', pady=8, ipady=5)
+        frame = tk.Frame(body, bg=self.UI['surface']); frame.pack(fill='both', expand=True)
+        listing = tk.Listbox(frame, font=('Arial', 11), selectmode=tk.EXTENDED if multiple else tk.BROWSE, bg='white', fg=self.UI['text'], selectbackground='#dceafa', relief='flat')
+        listing.pack(side='right', fill='both', expand=True)
+        scroll = ttk.Scrollbar(frame, orient='vertical', command=listing.yview); scroll.pack(side='left', fill='y'); listing.configure(yscrollcommand=scroll.set)
+        name_var = tk.StringVar(value=initialfile)
+        if mode == 'save':
+            tk.Label(body, text='שם הקובץ לשמירה:', bg=self.UI['background'], fg=self.UI['text'], anchor='e').pack(fill='x')
+            tk.Entry(body, textvariable=name_var, justify='right').pack(fill='x', ipady=5)
+        status = tk.Label(body, text='', bg=self.UI['background'], fg=self.UI['muted'], anchor='e'); status.pack(fill='x', pady=5)
+        entries = []
+        allowed = set()
+        for ft in (filetypes or ()):
+            if len(ft) > 1:
+                allowed.update(p[1:].lower() for p in str(ft[1]).split() if p.startswith('*.') and p != '*.*')
+        def finish(value=None):
+            if state['done']: return
+            state['done'] = True; state['result'] = value
+            try: win.grab_release()
+            except Exception: pass
+            win.destroy()
+        def refresh():
+            current = os.path.abspath(path_var.get())
+            if not os.path.isdir(current): status.config(text='התיקייה אינה קיימת או שאינה נגישה.'); return
+            state['folder'] = current; path_var.set(current); listing.delete(0, tk.END); entries.clear()
+            try: names = sorted(os.listdir(current), key=lambda n: (not os.path.isdir(os.path.join(current,n)), n.casefold()))
+            except OSError as exc: status.config(text='לא ניתן לקרוא את התיקייה: ' + str(exc)); return
+            parent_dir = os.path.dirname(current)
+            if parent_dir != current: entries.append(('..', parent_dir, True)); listing.insert(tk.END, 'תיקייה  ..')
+            for name in names:
+                full = os.path.join(current, name); is_dir = os.path.isdir(full)
+                if not is_dir and allowed and not any(name.lower().endswith(ext) for ext in allowed): continue
+                entries.append((name, full, is_dir)); listing.insert(tk.END, ('תיקייה  ' if is_dir else 'קובץ  ') + name)
+            status.config(text=str(len(entries)) + ' פריטים. לחיצה כפולה תפתח תיקייה או תבחר קובץ.')
+        def selected(): return [entries[i] for i in listing.curselection() if i < len(entries)]
+        def activate(_event=None):
+            items = selected()
+            if not items: return
+            if items[0][2]: path_var.set(items[0][1]); refresh()
+            elif mode == 'open': finish(tuple(x[1] for x in items) if multiple else items[0][1])
+            elif mode == 'save': name_var.set(items[0][0])
+        def confirm():
+            items = selected()
+            if mode == 'directory': finish(items[0][1] if items and items[0][2] else state['folder']); return
+            if mode == 'save':
+                name = name_var.get().strip()
+                if not name: status.config(text='יש להזין שם קובץ.'); return
+                if defaultextension and not os.path.splitext(name)[1]: name += defaultextension
+                finish(os.path.join(state['folder'], name)); return
+            files = [x for x in items if not x[2]]
+            if not files: status.config(text='בחרו קובץ מהרשימה.'); return
+            finish(tuple(x[1] for x in files) if multiple else files[0][1])
+        listing.bind('<Double-1>', activate); listing.bind('<Return>', activate); path_entry.bind('<Return>', lambda _e: refresh())
+        controls = tk.Frame(body, bg=self.UI['background']); controls.pack(fill='x', pady=(8,0))
+        self.ui_button(controls, 'תיקייה קודמת', lambda: (path_var.set(os.path.dirname(state['folder'])), refresh()), style='soft').pack(side='right')
+        self.ui_button(controls, 'רענון', refresh, style='soft').pack(side='right', padx=6)
+        self.ui_button(controls, 'ביטול', lambda: finish(None), style='soft').pack(side='left')
+        self.ui_button(controls, 'בחירה', confirm, style='primary').pack(side='left', padx=6)
+        refresh()
+        done = tk.BooleanVar(value=False)
+        win.bind('<Destroy>', lambda _e: done.set(True) if not state['done'] else None, add='+')
+        try: win.grab_set(); listing.focus_set(); win.wait_variable(done)
+        except (tk.TclError, RuntimeError): pass
+        return state['result']
+    def browse_program(self, entry):
+        path = self.internal_file_dialog(title='בחירת תוכנה להפעלה', parent=self, mode='open',
+                                         filetypes=(('תוכניות Windows', '*.exe'), ('כל הקבצים', '*.*')))
+        if path: entry.delete(0, tk.END); entry.insert(0, path)
 
-        path = filedialog.askopenfilename(
-            title="בחירת תוכנה להפעלה",
-            filetypes=[
-                (
-                    "תוכניות Windows",
-                    "*.exe"
-                ),
-                (
-                    "כל הקבצים",
-                    "*.*"
-                )
-            ]
-        )
-
-        if path:
-
-            entry.delete(
-                0,
-                tk.END
-            )
-
-            entry.insert(
-                0,
-                path
-            )
-
-    def browse_folder(
-        self,
-        entry
-    ):
-
-        path = filedialog.askdirectory(
-            title="בחירת תיקיית שיתוף"
-        )
-
-        if path:
-
-            entry.delete(
-                0,
-                tk.END
-            )
-
-            entry.insert(
-                0,
-                path
-            )
-
+    def browse_folder(self, entry):
+        path = self.internal_file_dialog(title='בחירת תיקיית שיתוף', parent=self, mode='directory')
+        if path: entry.delete(0, tk.END); entry.insert(0, path)
     # ========================================================
     # שינוי סיסמה
     # ========================================================
