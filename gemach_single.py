@@ -5132,7 +5132,7 @@ def _install_browser_wheel_hook(user32, kernel32, browser_view_hwnd):
         raise ctypes.WinError(ctypes.get_last_error())
     _log(
         "Mouse/precision-touchpad wheel forwarding hook installed; "
-        f"target Qt WebEngine HWND={int(view_handle)}"
+        f"target Qt WebEngine HWND={int(browser_view_hwnd)}"
     )
     return hook_handle, callback
 
