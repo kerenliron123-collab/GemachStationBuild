@@ -891,7 +891,7 @@ def _enumerate_twain_scanners(parent_window=None):
 # ============================================================
 
 class ScrollableFrame(tk.Frame):
-    """Reusable vertical scrolling area; wheel input is bound to the widget under the pointer."""
+    """Reusable vertical scroll area with a wheel bindtag installed on every descendant."""
 
     _WHEEL_SEQUENCES = ("<MouseWheel>", "<Button-4>", "<Button-5>")
 
@@ -913,59 +913,74 @@ class ScrollableFrame(tk.Frame):
         self.canvas.pack(side="left", fill="both", expand=True)
         self.scrollbar.pack(side="right", fill="y")
 
-        self.content.bind("<Configure>", self._update_scroll_region, add="+")
+        self.content.bind("<Configure>", self._on_content_configure, add="+")
         self.canvas.bind("<Configure>", self._resize_content, add="+")
         self.canvas.bind("<Enter>", lambda _event: self.canvas.focus_set(), add="+")
 
-        # A wheel event bound with bind_all is processed after widget/class
-        # bindings. Some Tk controls consume it before the application receives
-        # it. Instead, attach the wheel handler directly to the widget entered
-        # by the pointer; widget bindings run before class bindings.
-        self._wheel_widget_bindings = {}
         self._root_widget = self._root()
+        self._wheel_tag = "GemachWheel_" + str(id(self))
+        self._enter_binding_id = None
+
+        # This bindtag runs before the child widget and its class bindings,
+        # so controls cannot consume the wheel event before the page can scroll.
+        for sequence in self._WHEEL_SEQUENCES:
+            self._root_widget.bind_class(
+                self._wheel_tag, sequence, self._on_wheel_event, add="+"
+            )
+
+        self.after_idle(self._bind_descendant_widgets)
         self._enter_binding_id = self._root_widget.bind_all(
             "<Enter>", self._watch_entered_widget, add="+"
         )
-
-        # The scroll area itself and its principal children may already be
-        # under the pointer when the dialog/page is first displayed.
-        for widget in (self, self.canvas, self.content, self.scrollbar):
-            self._bind_wheel_to_widget(widget)
-
         self.bind("<Destroy>", self._on_destroy, add="+")
         self.after_idle(self._update_scroll_region)
 
-    def _bind_wheel_to_widget(self, widget):
-        """Bind wheel events directly to a widget, only for its nearest scroll owner."""
+    def _install_wheel_tag(self, widget):
         try:
             if widget is None or not widget.winfo_exists():
                 return
             if self._nearest_scrollable(widget) is not self:
                 return
-            existing = self._wheel_widget_bindings.get(widget)
-            if existing:
-                return
-            bindings = {}
-            for sequence in self._WHEEL_SEQUENCES:
-                try:
-                    funcid = widget.bind(sequence, self._on_wheel_event, add="+")
-                    if funcid:
-                        bindings[sequence] = funcid
-                except tk.TclError:
-                    pass
-            if bindings:
-                self._wheel_widget_bindings[widget] = bindings
+            tags = widget.bindtags()
+            if self._wheel_tag not in tags:
+                widget.bindtags((self._wheel_tag,) + tuple(tags))
         except (tk.TclError, KeyError):
             pass
 
-    def _watch_entered_widget(self, event):
-        """Install direct wheel bindings as new/dynamic child widgets are entered."""
-        if event.widget is self:
-            self._bind_wheel_to_widget(event.widget)
-            return
+    def _bind_descendant_widgets(self):
+        """Tag all current descendants, including controls nested in frames."""
         try:
-            self._bind_wheel_to_widget(event.widget)
+            if not self.winfo_exists():
+                return
+            stack = [self, self.canvas, self.content, self.scrollbar]
+            seen = set()
+            while stack:
+                widget = stack.pop()
+                marker = str(widget)
+                if marker in seen:
+                    continue
+                seen.add(marker)
+                self._install_wheel_tag(widget)
+                try:
+                    stack.extend(widget.winfo_children())
+                except tk.TclError:
+                    pass
+        except tk.TclError:
+            pass
+
+    def _watch_entered_widget(self, event):
+        """Attach the private wheel bindtag to newly-created/dynamic controls."""
+        try:
+            self._install_wheel_tag(getattr(event, "widget", None))
         except Exception:
+            pass
+
+    def _on_content_configure(self, event=None):
+        self._update_scroll_region(event)
+        # Re-scan after layout changes so controls added later are also covered.
+        try:
+            self.after_idle(self._bind_descendant_widgets)
+        except tk.TclError:
             pass
 
     def _update_scroll_region(self, _event=None):
@@ -981,30 +996,8 @@ class ScrollableFrame(tk.Frame):
         except tk.TclError:
             pass
 
-    def _is_inside(self, widget):
-        """Return True when a widget belongs to this scroll area."""
-        if widget is None:
-            return False
-        try:
-            own_path = str(self)
-            widget_path = str(widget)
-            if widget_path == own_path or widget_path.startswith(own_path + "."):
-                return True
-            current = widget
-            root = self._root()
-            while current is not None:
-                if current == self or current == self.content or current == self.scrollbar:
-                    return True
-                parent_name = current.winfo_parent()
-                if not parent_name:
-                    break
-                current = root.nametowidget(parent_name)
-            return False
-        except Exception:
-            return False
-
     def _nearest_scrollable(self, widget):
-        """Find the innermost ScrollableFrame that contains a widget."""
+        """Return the innermost ScrollableFrame that owns this widget."""
         try:
             current = widget
             root = self._root()
@@ -1019,45 +1012,37 @@ class ScrollableFrame(tk.Frame):
             return None
         return None
 
-    def _scroll_at_pointer(self, event, direction, units=1):
+    def _on_wheel_event(self, event):
+        """Handle wheel events before the child widget's normal class bindings."""
         try:
-            # This callback is attached directly to the widget receiving the
-            # wheel event. Avoid winfo_containing(), which can return the wrong
-            # widget when dialogs or multiple top-level windows overlap.
             target = getattr(event, "widget", None)
-            if not self._is_inside(target):
-                return None
             if self._nearest_scrollable(target) is not self:
                 return None
 
-            # Keep controls with their own scrolling behavior unchanged.
+            # Let controls with a native scrolling interface keep their own wheel.
             try:
                 if target.winfo_class() in ("Treeview", "Text", "Listbox"):
                     return None
-            except Exception:
-                pass
+            except tk.TclError:
+                return None
 
-            self.canvas.yview_scroll(int(direction * max(1, units)), "units")
+            num = getattr(event, "num", None)
+            if num == 4:
+                direction, units = -1, 3
+            elif num == 5:
+                direction, units = 1, 3
+            else:
+                delta = getattr(event, "delta", 0) or 0
+                if not delta:
+                    return None
+                direction = -1 if delta > 0 else 1
+                # Precision touchpads send small deltas; never discard a nonzero packet.
+                units = max(1, int(round(abs(delta) / 120.0)))
+
+            self.canvas.yview_scroll(direction * units, "units")
             return "break"
         except tk.TclError:
             return None
-
-    def _on_wheel_event(self, event):
-        sequence = getattr(event, "type", None)
-        num = getattr(event, "num", None)
-        if num == 4:
-            return self._scroll_at_pointer(event, -1, 3)
-        if num == 5:
-            return self._scroll_at_pointer(event, 1, 3)
-
-        delta = getattr(event, "delta", 0) or 0
-        if not delta:
-            return None
-        direction = -1 if delta > 0 else 1
-        # Windows typically sends multiples of 120; precision touchpads send
-        # smaller deltas, so every nonzero packet moves at least one small unit.
-        units = max(1, int(round(abs(delta) / 120.0)))
-        return self._scroll_at_pointer(event, direction, units)
 
     def _on_destroy(self, event):
         if event.widget is not self:
@@ -1069,13 +1054,11 @@ class ScrollableFrame(tk.Frame):
                 )
         except Exception:
             pass
-        for widget, bindings in list(self._wheel_widget_bindings.items()):
-            for sequence, funcid in bindings.items():
-                try:
-                    widget.unbind(sequence, funcid)
-                except Exception:
-                    pass
-        self._wheel_widget_bindings.clear()
+        try:
+            for sequence in self._WHEEL_SEQUENCES:
+                self._root_widget.unbind_class(self._wheel_tag, sequence)
+        except Exception:
+            pass
 
 
 # ============================================================
