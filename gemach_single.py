@@ -4696,7 +4696,8 @@ def run_browser_child(parent_hwnd=None):
         _prepare_webengine_runtime()
         run_qt_browser_child(parent_hwnd)
     except Exception as exc:
-        _log("Browser child failed: " + repr(exc))
+        import traceback
+        _log("Browser child failed: " + repr(exc) + "\n" + traceback.format_exc())
         _show_browser_start_error(
             "לא ניתן להפעיל את מנוע הדפדפן. פרטי התקלה:\n\n" + str(exc)[:700]
         )
@@ -5413,7 +5414,8 @@ def run_qt_browser_child(parent_hwnd):
         QTimer.singleShot(180, restore_browser_focus)
         app.exec()
     except Exception as exc:
-        _log("Qt browser startup failed: " + repr(exc))
+        import traceback
+        _log("Qt browser startup failed: " + repr(exc) + "\n" + traceback.format_exc())
         _show_error("לא ניתן להפעיל את מנוע הגלישה החדש.\n\n" + str(exc)[:700])
 
 
