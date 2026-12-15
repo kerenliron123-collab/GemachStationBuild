@@ -894,147 +894,238 @@ def _enumerate_twain_scanners(parent_window=None):
 _GEMACH_SCROLLABLE_FRAMES = []
 
 
-def _install_application_mousewheel_hook(root_widget):
-    """Forward wheel events to the native Tk child under the pointer without calling Tk in the hook."""
-    if os.name != "nt":
-        return
-    if getattr(root_widget, "_gemach_app_wheel_hook", None):
-        return
+# ============================================================
+# Application-wide wheel controller
+# ============================================================
 
-    from ctypes import wintypes
+_GEMACH_SCROLLABLE_FRAMES = []
 
-    class _WheelPoint(ctypes.Structure):
-        _fields_ = [("x", wintypes.LONG), ("y", wintypes.LONG)]
 
-    class _LowLevelMouseEvent(ctypes.Structure):
-        _fields_ = [
-            ("pt", _WheelPoint),
-            ("mouseData", wintypes.DWORD),
-            ("flags", wintypes.DWORD),
-            ("time", wintypes.DWORD),
-            ("dwExtraInfo", ctypes.c_size_t),
+class _ApplicationWheelController:
+    """Single dispatcher for all Tk scroll areas in the main application."""
+
+    def __init__(self, root_widget):
+        self.root = root_widget
+        self._hook = None
+        self._hook_callback = None
+        self._user32 = None
+        self._kernel32 = None
+
+        # One dispatcher handles all scroll areas and all in-app dialogs.
+        self._bind_ids = []
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            try:
+                bind_id = self.root.bind_all(sequence, self._dispatch, add="+")
+                if bind_id:
+                    self._bind_ids.append((sequence, bind_id))
+            except tk.TclError:
+                pass
+
+        if os.name == "nt":
+            self._install_windows_router()
+
+        self.root.bind("<Destroy>", self._on_root_destroy, add="+")
+
+    def _install_windows_router(self):
+        """Route wheel input from any Tk child HWND to the root dispatcher.
+
+        The Windows hook does no Tk work. It identifies the process under the
+        pointer and posts one wheel message to Tk's root HWND. The Tk event
+        loop then performs hit-testing and selects the appropriate Canvas.
+        The Qt browser is a separate process and handles its own viewport.
+        """
+        from ctypes import wintypes
+
+        class _Point(ctypes.Structure):
+            _fields_ = [("x", wintypes.LONG), ("y", wintypes.LONG)]
+
+        class _LowLevelMouseEvent(ctypes.Structure):
+            _fields_ = [
+                ("pt", _Point),
+                ("mouseData", wintypes.DWORD),
+                ("flags", wintypes.DWORD),
+                ("time", wintypes.DWORD),
+                ("dwExtraInfo", ctypes.c_size_t),
+            ]
+
+        hook_proc_type = ctypes.WINFUNCTYPE(
+            ctypes.c_ssize_t, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
+        )
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+        user32.WindowFromPoint.argtypes = [_Point]
+        user32.WindowFromPoint.restype = wintypes.HWND
+        user32.GetWindowThreadProcessId.argtypes = [
+            wintypes.HWND, ctypes.POINTER(wintypes.DWORD)
         ]
+        user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+        user32.PostMessageW.argtypes = [
+            wintypes.HWND, wintypes.UINT, ctypes.c_size_t, ctypes.c_ssize_t
+        ]
+        user32.PostMessageW.restype = wintypes.BOOL
+        user32.CallNextHookEx.argtypes = [
+            wintypes.HHOOK, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
+        ]
+        user32.CallNextHookEx.restype = ctypes.c_ssize_t
+        user32.SetWindowsHookExW.argtypes = [
+            ctypes.c_int, hook_proc_type, wintypes.HINSTANCE, wintypes.DWORD
+        ]
+        user32.SetWindowsHookExW.restype = wintypes.HHOOK
+        user32.UnhookWindowsHookEx.argtypes = [wintypes.HHOOK]
+        user32.UnhookWindowsHookEx.restype = wintypes.BOOL
+        kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+        kernel32.GetModuleHandleW.restype = wintypes.HMODULE
 
-    hook_proc_type = ctypes.WINFUNCTYPE(
-        ctypes.c_ssize_t, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
-    )
-    user32 = ctypes.WinDLL("user32", use_last_error=True)
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        WH_MOUSE_LL = 14
+        HC_ACTION = 0
+        WM_MOUSEWHEEL = 0x020A
+        root_hwnd = wintypes.HWND(int(self.root.winfo_id()))
+        own_pid = int(os.getpid())
 
-    user32.WindowFromPoint.argtypes = [_WheelPoint]
-    user32.WindowFromPoint.restype = wintypes.HWND
-    user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
-    user32.IsChild.restype = wintypes.BOOL
-    user32.PostMessageW.argtypes = [
-        wintypes.HWND, wintypes.UINT, ctypes.c_size_t, ctypes.c_ssize_t
-    ]
-    user32.PostMessageW.restype = wintypes.BOOL
-    user32.GetWindowThreadProcessId.argtypes = [
-        wintypes.HWND, ctypes.POINTER(wintypes.DWORD)
-    ]
-    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
-    user32.CallNextHookEx.argtypes = [
-        wintypes.HHOOK, ctypes.c_int, ctypes.c_size_t, ctypes.c_ssize_t
-    ]
-    user32.CallNextHookEx.restype = ctypes.c_ssize_t
-    user32.SetWindowsHookExW.argtypes = [
-        ctypes.c_int, hook_proc_type, wintypes.HINSTANCE, wintypes.DWORD
-    ]
-    user32.SetWindowsHookExW.restype = wintypes.HHOOK
-    user32.UnhookWindowsHookEx.argtypes = [wintypes.HHOOK]
-    user32.UnhookWindowsHookEx.restype = wintypes.BOOL
-    kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
-    kernel32.GetModuleHandleW.restype = wintypes.HMODULE
-
-    WH_MOUSE_LL = 14
-    HC_ACTION = 0
-    WM_MOUSEWHEEL = 0x020A
-    root_hwnd_value = int(root_widget.winfo_id())
-    root_hwnd = wintypes.HWND(root_hwnd_value)
-    own_pid = int(os.getpid())
-
-    def low_level_mouse_proc(code, message, data_pointer):
-        # Keep this callback deliberately small: no Tk calls, widget traversal,
-        # scheduling, file I/O, or logging from the Windows low-level hook.
-        if code == HC_ACTION and message == WM_MOUSEWHEEL:
-            try:
-                wheel = ctypes.cast(
-                    data_pointer, ctypes.POINTER(_LowLevelMouseEvent)
-                ).contents
-                target = user32.WindowFromPoint(wheel.pt)
-                target_value = getattr(target, "value", target)
-                if target_value:
-                    target_pid = wintypes.DWORD(0)
-                    user32.GetWindowThreadProcessId(
-                        target, ctypes.byref(target_pid)
-                    )
-                    # Only re-route messages targeting this Tk process.
-                    # The embedded Qt browser is a separate process and keeps
-                    # its own working browser wheel handler.
-                    if (
-                        target_pid.value == own_pid
-                        and (
-                            target_value == root_hwnd_value
-                            or user32.IsChild(root_hwnd, target)
+        def low_level_mouse_proc(code, message, data_pointer):
+            # Deliberately limited to Win32 hit-test + PostMessage.
+            # Do not call Tk, Python widget methods, file I/O, or timers here.
+            if code == HC_ACTION and message == WM_MOUSEWHEEL:
+                try:
+                    wheel = ctypes.cast(
+                        data_pointer, ctypes.POINTER(_LowLevelMouseEvent)
+                    ).contents
+                    target = user32.WindowFromPoint(wheel.pt)
+                    if target:
+                        target_pid = wintypes.DWORD(0)
+                        user32.GetWindowThreadProcessId(
+                            target, ctypes.byref(target_pid)
                         )
-                    ):
-                        raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
-                        delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
-                        if delta:
-                            packed_wparam = (delta & 0xFFFF) << 16
-                            x = int(wheel.pt.x)
-                            y = int(wheel.pt.y)
-                            packed_lparam = (
-                                ((y & 0xFFFF) << 16) | (x & 0xFFFF)
-                            )
-                            if user32.PostMessageW(
-                                target, WM_MOUSEWHEEL,
-                                packed_wparam, packed_lparam
-                            ):
-                                return 1
-            except Exception:
-                pass
-        return user32.CallNextHookEx(None, code, message, data_pointer)
+                        # Only claim events over this application's own windows.
+                        # The embedded browser runs in Qt in a different process.
+                        if target_pid.value == own_pid:
+                            raw_delta = (int(wheel.mouseData) >> 16) & 0xFFFF
+                            delta = raw_delta - 0x10000 if raw_delta & 0x8000 else raw_delta
+                            if delta:
+                                x = int(wheel.pt.x)
+                                y = int(wheel.pt.y)
+                                packed_wparam = (delta & 0xFFFF) << 16
+                                packed_lparam = (
+                                    ((y & 0xFFFF) << 16) | (x & 0xFFFF)
+                                )
+                                if user32.PostMessageW(
+                                    root_hwnd, WM_MOUSEWHEEL,
+                                    packed_wparam, packed_lparam
+                                ):
+                                    return 1
+                except Exception:
+                    pass
+            return user32.CallNextHookEx(None, code, message, data_pointer)
 
-    callback = hook_proc_type(low_level_mouse_proc)
-    module_handle = kernel32.GetModuleHandleW(None)
-    hook_handle = user32.SetWindowsHookExW(
-        WH_MOUSE_LL, callback, module_handle, 0
-    )
-    if not hook_handle:
-        raise ctypes.WinError(ctypes.get_last_error())
+        callback = hook_proc_type(low_level_mouse_proc)
+        module_handle = kernel32.GetModuleHandleW(None)
+        hook_handle = user32.SetWindowsHookExW(
+            WH_MOUSE_LL, callback, module_handle, 0
+        )
+        if not hook_handle:
+            raise ctypes.WinError(ctypes.get_last_error())
 
-    root_widget._gemach_app_wheel_hook = (
-        hook_handle, callback, user32, kernel32
-    )
-    try:
-        _log("Lightweight application mouse-wheel hook installed.")
-    except Exception:
-        pass
+        self._hook = hook_handle
+        self._hook_callback = callback
+        self._user32 = user32
+        self._kernel32 = kernel32
+        _log("Central Tk wheel router installed; Qt WebEngine remains a separate zone.")
 
-    def release_wheel_hook(event):
-        if event.widget is not root_widget:
-            return
-        installed = getattr(root_widget, "_gemach_app_wheel_hook", None)
-        if installed:
+    def _nearest_scrollable(self, widget):
+        current = widget
+        while current is not None:
+            if isinstance(current, ScrollableFrame):
+                return current
+            current = getattr(current, "master", None)
+        return None
+
+    @staticmethod
+    def _units_for_event(event):
+        number = getattr(event, "num", None)
+        if number == 4:
+            return -3
+        if number == 5:
+            return 3
+        delta = getattr(event, "delta", 0) or 0
+        if not delta:
+            return 0
+        direction = -1 if delta > 0 else 1
+        return direction * max(1, int(round(abs(delta) / 120.0 * 3.0)))
+
+    def _dispatch(self, event):
+        try:
+            target = self.root.winfo_containing(
+                int(event.x_root), int(event.y_root)
+            )
+            if target is None:
+                return None
+
+            # Controls with native scroll support get first refusal.
             try:
-                installed[2].UnhookWindowsHookEx(installed[0])
+                native_class = target.winfo_class()
+            except tk.TclError:
+                native_class = ""
+
+            units = self._units_for_event(event)
+            if not units:
+                return None
+
+            if native_class in ("Treeview", "Text", "Listbox"):
+                try:
+                    target.yview_scroll(units, "units")
+                    return "break"
+                except (tk.TclError, AttributeError):
+                    pass
+
+            # Find the innermost Canvas that owns the pointer.
+            scroll = self._nearest_scrollable(target)
+            while scroll is not None:
+                try:
+                    first, last = scroll.canvas.yview()
+                    can_move = (
+                        (units < 0 and first > 0.0001)
+                        or (units > 0 and last < 0.9999)
+                    )
+                    if can_move:
+                        scroll.canvas.yview_scroll(units, "units")
+                        return "break"
+                except tk.TclError:
+                    pass
+                scroll = self._nearest_scrollable(getattr(scroll, "master", None))
+            return None
+        except (tk.TclError, AttributeError, TypeError, ValueError):
+            return None
+
+    def _on_root_destroy(self, event):
+        if event.widget is not self.root:
+            return
+        if self._hook and self._user32:
+            try:
+                self._user32.UnhookWindowsHookEx(self._hook)
             except Exception:
                 pass
-            root_widget._gemach_app_wheel_hook = None
+            self._hook = None
 
-    root_widget.bind("<Destroy>", release_wheel_hook, add="+")
+
+def _ensure_application_wheel_controller(root_widget):
+    controller = getattr(root_widget, "_gemach_wheel_controller", None)
+    if controller is None:
+        controller = _ApplicationWheelController(root_widget)
+        root_widget._gemach_wheel_controller = controller
+    return controller
 
 
 class ScrollableFrame(tk.Frame):
-    """Reusable vertical scroll area with a wheel bindtag installed on every descendant."""
-
-    _WHEEL_SEQUENCES = ("<MouseWheel>", "<Button-4>", "<Button-5>")
+    """Reusable vertical scroll area registered with the application's central wheel controller."""
 
     def __init__(self, parent, bg="#f1f5fa"):
         super().__init__(parent, bg=bg, bd=0, highlightthickness=0)
-        _GEMACH_SCROLLABLE_FRAMES.append(self)
         self._bg = bg
+        self._root_widget = self._root()
+        self._wheel_controller = _ensure_application_wheel_controller(self._root_widget)
+        _GEMACH_SCROLLABLE_FRAMES.append(self)
+
         self.canvas = tk.Canvas(
             self, bg=bg, highlightthickness=0, bd=0,
             yscrollincrement=28, takefocus=True
@@ -1050,80 +1141,10 @@ class ScrollableFrame(tk.Frame):
         self.canvas.pack(side="left", fill="both", expand=True)
         self.scrollbar.pack(side="right", fill="y")
 
-        self.content.bind("<Configure>", self._on_content_configure, add="+")
+        self.content.bind("<Configure>", self._update_scroll_region, add="+")
         self.canvas.bind("<Configure>", self._resize_content, add="+")
-        self.canvas.bind("<Enter>", lambda _event: self.canvas.focus_set(), add="+")
-
-        self._root_widget = self._root()
-        try:
-            _install_application_mousewheel_hook(self._root_widget)
-        except Exception:
-            # Keep the application usable; per-widget Tk bindings remain as fallback.
-            pass
-        self._wheel_tag = "GemachWheel_" + str(id(self))
-        self._enter_binding_id = None
-
-        # This bindtag runs before the child widget and its class bindings,
-        # so controls cannot consume the wheel event before the page can scroll.
-        for sequence in self._WHEEL_SEQUENCES:
-            self._root_widget.bind_class(
-                self._wheel_tag, sequence, self._on_wheel_event, add="+"
-            )
-
-        self.after_idle(self._bind_descendant_widgets)
-        self._enter_binding_id = self._root_widget.bind_all(
-            "<Enter>", self._watch_entered_widget, add="+"
-        )
         self.bind("<Destroy>", self._on_destroy, add="+")
         self.after_idle(self._update_scroll_region)
-
-    def _install_wheel_tag(self, widget):
-        try:
-            if widget is None or not widget.winfo_exists():
-                return
-            if self._nearest_scrollable(widget) is not self:
-                return
-            tags = widget.bindtags()
-            if self._wheel_tag not in tags:
-                widget.bindtags((self._wheel_tag,) + tuple(tags))
-        except (tk.TclError, KeyError):
-            pass
-
-    def _bind_descendant_widgets(self):
-        """Tag all current descendants, including controls nested in frames."""
-        try:
-            if not self.winfo_exists():
-                return
-            stack = [self, self.canvas, self.content, self.scrollbar]
-            seen = set()
-            while stack:
-                widget = stack.pop()
-                marker = str(widget)
-                if marker in seen:
-                    continue
-                seen.add(marker)
-                self._install_wheel_tag(widget)
-                try:
-                    stack.extend(widget.winfo_children())
-                except tk.TclError:
-                    pass
-        except tk.TclError:
-            pass
-
-    def _watch_entered_widget(self, event):
-        """Attach the private wheel bindtag to newly-created/dynamic controls."""
-        try:
-            self._install_wheel_tag(getattr(event, "widget", None))
-        except Exception:
-            pass
-
-    def _on_content_configure(self, event=None):
-        self._update_scroll_region(event)
-        # Re-scan after layout changes so controls added later are also covered.
-        try:
-            self.after_idle(self._bind_descendant_widgets)
-        except tk.TclError:
-            pass
 
     def _update_scroll_region(self, _event=None):
         try:
@@ -1138,54 +1159,6 @@ class ScrollableFrame(tk.Frame):
         except tk.TclError:
             pass
 
-    def _nearest_scrollable(self, widget):
-        """Return the innermost ScrollableFrame that owns this widget."""
-        try:
-            current = widget
-            root = self._root()
-            while current is not None:
-                if isinstance(current, ScrollableFrame):
-                    return current
-                parent_name = current.winfo_parent()
-                if not parent_name:
-                    break
-                current = root.nametowidget(parent_name)
-        except Exception:
-            return None
-        return None
-
-    def _on_wheel_event(self, event):
-        """Handle wheel events before the child widget's normal class bindings."""
-        try:
-            target = getattr(event, "widget", None)
-            if self._nearest_scrollable(target) is not self:
-                return None
-
-            # Let controls with a native scrolling interface keep their own wheel.
-            try:
-                if target.winfo_class() in ("Treeview", "Text", "Listbox"):
-                    return None
-            except tk.TclError:
-                return None
-
-            num = getattr(event, "num", None)
-            if num == 4:
-                direction, units = -1, 3
-            elif num == 5:
-                direction, units = 1, 3
-            else:
-                delta = getattr(event, "delta", 0) or 0
-                if not delta:
-                    return None
-                direction = -1 if delta > 0 else 1
-                # Precision touchpads send small deltas; never discard a nonzero packet.
-                units = max(1, int(round(abs(delta) / 120.0)))
-
-            self.canvas.yview_scroll(direction * units, "units")
-            return "break"
-        except tk.TclError:
-            return None
-
     def _on_destroy(self, event):
         if event.widget is not self:
             return
@@ -1194,18 +1167,8 @@ class ScrollableFrame(tk.Frame):
                 _GEMACH_SCROLLABLE_FRAMES.remove(self)
         except Exception:
             pass
-        try:
-            if self._enter_binding_id:
-                self._root_widget._unbind(
-                    ("bind", "all", "<Enter>"), self._enter_binding_id
-                )
-        except Exception:
-            pass
-        try:
-            for sequence in self._WHEEL_SEQUENCES:
-                self._root_widget.unbind_class(self._wheel_tag, sequence)
-        except Exception:
-            pass
+
+
 
 
 # ============================================================
