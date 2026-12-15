@@ -818,21 +818,50 @@ class ScrollableFrame(tk.Frame):
         except Exception:
             return False
 
+    def _nearest_scrollable(self, widget):
+        """Find the innermost ScrollableFrame that contains the pointer widget."""
+        try:
+            current = widget
+            root = self._root()
+            while current is not None:
+                if isinstance(current, ScrollableFrame):
+                    return current
+                parent_name = current.winfo_parent()
+                if not parent_name:
+                    break
+                current = root.nametowidget(parent_name)
+        except Exception:
+            return None
+        return None
+
     def _scroll_at_pointer(self, event, direction, units=1):
         try:
-            # event.widget is the actual widget receiving the wheel event;
-            # use pointer hit-testing only as a fallback.
-            target = getattr(event, "widget", None)
-            if not self._is_inside(target):
+            # Prefer the widget physically under the pointer. This matters when
+            # dialogs are layered over other scrollable pages.
+            target = None
+            try:
                 target = self.winfo_containing(event.x_root, event.y_root)
+            except Exception:
+                pass
+            if target is None:
+                target = getattr(event, "widget", None)
+
             if not self._is_inside(target):
                 return None
-            # Let controls with their own scrollbar process the wheel.
+
+            # Scroll only the innermost area under the pointer. Without this
+            # check, an outer page can consume the wheel before a nested dialog
+            # or form gets a chance to scroll.
+            if self._nearest_scrollable(target) is not self:
+                return None
+
+            # Controls with their own scrolling keep their native wheel behavior.
             try:
                 if target.winfo_class() in ("Treeview", "Text", "Listbox"):
                     return None
             except Exception:
                 pass
+
             self.canvas.yview_scroll(int(direction * max(1, units)), "units")
             return "break"
         except tk.TclError:
