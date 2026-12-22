@@ -22,9 +22,15 @@ The default split_mode speaker_recording keeps both every speaker and each origi
 
 A bounded importer is provided for the Portal dataset's published audio/transcript schema:
 
-    python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara --limit 5000 --rights-confirmed
+    python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara --limit 300 --rights-confirmed
 
-It uses standard Hugging Face authentication only if an approved `HF_TOKEN` is present in the environment. It does not bypass dataset gating. It converts MP3 clips to mono 16 kHz WAV, keeps the source `entry_id` as the original recording ID, preserves previous-context/timestamp flags, and records the declared license and operator confirmation. It filters clips to 0.5–20 seconds. Then prepare leakage-safe splits:
+It uses standard Hugging Face authentication only if an approved HF_TOKEN is present in the environment. It does not bypass dataset gating. It converts MP3 clips to mono 16 kHz WAV, keeps the source entry_id as the original recording ID, preserves previous-context/timestamp flags, and records the declared license and operator confirmation. It filters clips to 0.5–20 seconds.
+
+Important: the dataset card describes transcripts and timestamps, but does not state that every transcript was human-verified against the audio. Imported rows are therefore marked unverified by default; Stage-C prepare rejects them as training data. Only after checking each included transcript against its recording should the operator pass --labels-verified. For a verified subset, use:
+
+    python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara_verified --limit 300 --rights-confirmed --labels-verified
+
+Then prepare leakage-safe splits:
 
     python lab/asr_stage_c/stage_c.py prepare --input ./portal_gemara/portal_gemara.jsonl --output ./stage_c --split-mode recording
 
