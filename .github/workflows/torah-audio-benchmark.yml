@@ -111,25 +111,35 @@ jobs:
                   raise RuntimeError("Audio decoder produced no samples.")
               return np.concatenate(chunks)
 
-          print("Loading public paired audio/transcript evaluation set…")
-          ds = load_dataset("portal-daf-yomi/portal-daf-yomi-evaluation", split="train")
+          print("Loading public paired Gemara audio/transcript stream…")
+          ds = load_dataset("portal-daf-yomi/daf-yomi-talmud-whisper-training", split="train", streaming=True)
           ds = ds.cast_column("audio", Audio(decode=False))
-          print("Evaluation recordings:", len(ds))
-          # Use the first complete recording as a pipeline benchmark; do not use
-          # the unrelated model-package Russian test vector as Hebrew ground truth.
-          row = ds[0]
-          aud = row["audio"]
-          raw = aud.get("bytes")
-          if raw is None:
-              raise RuntimeError(f"Dataset audio bytes missing; audio metadata keys={list(aud.keys())}")
-          reference = str(row.get("transcript") or "")
-          if not reference.strip():
-              raise RuntimeError("The selected evaluation record has no transcript.")
-          metadata = row.get("metadata") or {}
+          row = raw = audio = reference = metadata = None
+          duration = 0.0
+          selected_index = None
+          for row_index, candidate in enumerate(ds):
+              if row_index >= 500:
+                  break
+              if candidate.get("has_prev"):
+                  continue
+              aud = candidate.get("audio") or {}
+              candidate_raw = aud.get("bytes")
+              candidate_reference = str(candidate.get("transcript") or "")
+              if not candidate_raw or not candidate_reference.strip():
+                  continue
+              candidate_audio = decode_audio(candidate_raw)
+              candidate_duration = len(candidate_audio) / 16000.0
+              if 5.0 <= candidate_duration <= 18.0 and len(candidate_reference) >= 30:
+                  row, raw, audio, reference = candidate, candidate_raw, candidate_audio, candidate_reference
+                  metadata = candidate.get("metadata") or {}
+                  duration = candidate_duration
+                  selected_index = row_index
+                  break
+          if row is None:
+              raise RuntimeError("No suitable paired Gemara clip (5–18 sec, no previous-context flag) found in first 500 streamed rows.")
+          print("Selected dataset row index:", selected_index)
           print("Record metadata:", metadata)
           print("Reference chars:", len(reference))
-          audio = decode_audio(raw)
-          duration = len(audio) / 16000.0
           print("Decoded duration seconds:", round(duration, 3))
           print("Transcript preview:", reference[:220].replace("\n", " "))
 
@@ -275,7 +285,7 @@ jobs:
           cer = cer_edits / max(1, len(ref_chars))
 
           report = {
-              "dataset": "portal-daf-yomi/portal-daf-yomi-evaluation",
+              "dataset": "portal-daf-yomi/daf-yomi-talmud-whisper-training",
               "record_metadata": metadata,
               "record_duration_seconds": round(duration, 3),
               "record_audio_bytes": len(raw),
@@ -294,8 +304,8 @@ jobs:
               "hypothesis_preview": hypothesis[:1200],
               "normalization": "NFKC; Hebrew niqqud/cantillation removed; punctuation removed; CER excludes spaces",
               "notes": [
-                  "This is a real paired audio/transcript record from the evaluation dataset.",
-                  "One recording only; this is a pipeline benchmark, not a statistically representative model score.",
+                  "This is a real paired Hebrew Gemara audio/transcript clip from the public dataset.",
+                  "One short clip only; this is a pipeline smoke benchmark, not a statistically representative model score.",
                   "No model weights were retrained or updated.",
                   "GigaAM model segments are limited to 18 seconds by this editor-compatible inference path."
               ]
