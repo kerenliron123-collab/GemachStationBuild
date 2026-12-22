@@ -29,10 +29,10 @@ def classify(x):
 # Probe representative authentic Hebrew versions, not the merged aggregate.
 TARGETS={
  ("Tanakh","Genesis"): ["Tanach with Text Only","Tanach with Nikkud"],
- ("Bavli","Berakhot"): ["Wikisource Talmud Bavli","William Davidson Edition - Aramaic"],
- ("Yerushalmi","Jerusalem Talmud Berakhot"): ["Mechon-Mamre","Venice Edition"],
- ("ShulchanArukh","Shulchan Arukh, Orach Chayim"): ["Torat Emet 363","Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893"],
- ("MishnehTorah","Mishneh Torah, Torah Study"): ["Torat Emet 363","Wikisource Mishneh Torah"]
+ ("Bavli","Berakhot"): ["Wikisource Talmud Bavli","William Davidson Edition - Aramaic","httpskorenpub.co.ilcollectionsthe-noe-edition-koren-talmud-bavli-1"],
+ ("Yerushalmi","Jerusalem Talmud Berakhot"): ["Mechon-Mamre","Venice Edition","William Davidson Edition - Hebrew"],
+ ("ShulchanArukh","Shulchan Arukh, Orach Chayim"): ["Torat Emet 363","Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893","Venice, 1565","Torat Emet Freeware Shulchan Aruch"],
+ ("MishnehTorah","Mishneh Torah, Torah Study"): ["Torat Emet 363","Wikisource Mishneh Torah","Mechon Mamre","Wikisource Mishneh Torah - Hebrew"]
 }
 
 def gather(obj,out):
