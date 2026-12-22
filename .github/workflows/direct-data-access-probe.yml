@@ -1,0 +1,40 @@
+name: Probe direct Portal Daf Yomi dataset files
+
+on:
+  push:
+    branches:
+      - torah-lab-direct-data-probe
+
+permissions:
+  contents: read
+
+jobs:
+  direct-access:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install HTTP probe dependency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check requests
+
+      - name: Test direct file URLs without any token
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python lab/direct_data_access_probe.py | Tee-Object -FilePath "direct-data-access.log"
+          if ($LASTEXITCODE -ne 0) { throw "Direct dataset probe script failed." }
+
+      - name: Upload access report
+        uses: actions/upload-artifact@v4
+        with:
+          name: direct-data-access-report
+          path: |
+            direct-data-access-report.json
+            direct-data-access.log
+          if-no-files-found: error
+          retention-days: 30
