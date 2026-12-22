@@ -132,6 +132,7 @@ summary={
  "policy":"Only explicitly Public Domain, CC0 or CC-BY text versions counted as permissive. CC-BY-SA, NC, unknown and ambiguous licenses excluded.",
  "warning":"This is a text-corpus license audit only, not paired audio data and not model training."
 }
+out=summary
 with open("sefaria-full-license-audit.json","w",encoding="utf-8") as f: json.dump(out,f,ensure_ascii=False,indent=2)
 print("\n=== FULL LICENSE AUDIT SUMMARY ===")
 print(json.dumps({k:v for k,v in out.items() if k!="permissive_text_by_category"},ensure_ascii=False,indent=2))
