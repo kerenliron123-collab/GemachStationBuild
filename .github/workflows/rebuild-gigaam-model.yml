@@ -193,6 +193,44 @@ jobs:
           output = sess.run(None, {feature_input.name: dummy, length_input.name: lengths})
           print("CPU_SMOKE_OUTPUTS:", [(o.shape, str(o.dtype)) for o in output])
           print("ONNX_CPU_SMOKE_TEST: PASS (zero-feature shape/runtime test only; not audio recognition)")
+
+          # Verify ONNX output against the model package's numeric reference vector.
+          # The bundled audio example is marked Russian; this is NOT a Hebrew accuracy test.
+          import base64
+          ref_shape = vectors["features_shape"]
+          ref_frames = int(ref_shape[1])
+          ref_bytes = base64.b64decode(vectors["features_b64"])
+          ref_values = np.frombuffer(ref_bytes, dtype=np.float32)
+          if ref_values.size != int(ref_shape[0]) * ref_frames:
+              raise RuntimeError("Reference feature tensor size does not match features_shape")
+          ref_features = ref_values.reshape(1, int(ref_shape[0]), ref_frames)
+          ref_lengths = np.array([ref_frames], dtype=np.int64)
+          ref_output = sess.run(None, {feature_input.name: ref_features, length_input.name: ref_lengths})
+          actual_logits = ref_output[0][0]
+          expected_argmax = np.asarray(vectors["expected_argmax"], dtype=np.int64)
+          actual_argmax = actual_logits.argmax(axis=-1)
+          compare_len = min(len(expected_argmax), len(actual_argmax))
+          if compare_len == 0:
+              raise RuntimeError("Reference argmax vector is empty")
+          agreement = float(np.mean(actual_argmax[:compare_len] == expected_argmax[:compare_len]))
+          print("REFERENCE_FEATURE_SHAPE:", ref_features.shape)
+          print("REFERENCE_OUTPUT_SHAPE:", actual_logits.shape)
+          print("REFERENCE_ARGMAX_AGREEMENT:", round(agreement, 6))
+          print("REFERENCE_VECTOR_AUDIO_NOTE:", vectors.get("audio_note", "not specified"))
+          print("ONNX_REFERENCE_VECTOR_TEST:", "PASS" if agreement >= 0.90 else "FAIL")
+          if agreement < 0.90:
+              raise RuntimeError(f"ONNX output agreement {agreement:.4f} is below 0.90")
+          
+          # Compare saved first-frame logits if their encoding matches float32.
+          raw_expected_logits = base64.b64decode(vectors["expected_logp_b64"])
+          expected_logp = np.frombuffer(raw_expected_logits, dtype=np.float32)
+          n_expected = int(vectors["expected_logp_first_frames"]) * actual_logits.shape[-1]
+          if expected_logp.size == n_expected and actual_logits.shape[0] >= int(vectors["expected_logp_first_frames"]):
+              ref_logp = expected_logp.reshape(int(vectors["expected_logp_first_frames"]), actual_logits.shape[-1])
+              max_abs = float(np.max(np.abs(actual_logits[:len(ref_logp)] - ref_logp)))
+              print("REFERENCE_LOGP_MAX_ABS_DIFF:", max_abs)
+          else:
+              print("REFERENCE_LOGP_CHECK: skipped; encoded byte length not float32 [frames,vocab]")
           '@ | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP "probe_model.py") -Encoding utf8
           python (Join-Path $env:RUNNER_TEMP "probe_model.py") | Tee-Object -FilePath "onnx-cpu-probe.txt"
           if ($LASTEXITCODE -ne 0) { throw "ONNX CPU probe failed." }
