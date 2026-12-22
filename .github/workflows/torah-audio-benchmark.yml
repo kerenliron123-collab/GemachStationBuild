@@ -78,7 +78,7 @@ jobs:
           import av
           import numpy as np
           import onnxruntime as ort
-          from datasets import load_dataset, Audio
+          import requests
 
           sys.stdout.reconfigure(encoding="utf-8", errors="replace")
           root = Path(os.environ["RUNNER_TEMP"])
@@ -111,35 +111,57 @@ jobs:
                   raise RuntimeError("Audio decoder produced no samples.")
               return np.concatenate(chunks)
 
-          print("Loading public paired Gemara audio/transcript stream…")
-          ds = load_dataset("portal-daf-yomi/daf-yomi-talmud-whisper-training", split="train", streaming=True)
-          ds = ds.cast_column("audio", Audio(decode=False))
-          row = raw = audio = reference = metadata = None
-          duration = 0.0
-          selected_index = None
-          for row_index, candidate in enumerate(ds):
-              if row_index >= 500:
-                  break
-              if candidate.get("has_prev"):
-                  continue
-              aud = candidate.get("audio") or {}
-              candidate_raw = aud.get("bytes")
-              candidate_reference = str(candidate.get("transcript") or "")
-              if not candidate_raw or not candidate_reference.strip():
-                  continue
-              candidate_audio = decode_audio(candidate_raw)
-              candidate_duration = len(candidate_audio) / 16000.0
-              if 5.0 <= candidate_duration <= 18.0 and len(candidate_reference) >= 30:
-                  row, raw, audio, reference = candidate, candidate_raw, candidate_audio, candidate_reference
-                  metadata = candidate.get("metadata") or {}
-                  duration = candidate_duration
-                  selected_index = row_index
-                  break
-          if row is None:
-              raise RuntimeError("No suitable paired Gemara clip (5–18 sec, no previous-context flag) found in first 500 streamed rows.")
-          print("Selected dataset row index:", selected_index)
+          print("Requesting one preview row from the public Hugging Face dataset viewer API…")
+          api_url = "https://datasets-server.huggingface.co/rows?dataset=portal-daf-yomi%2Fportal-daf-yomi-evaluation&config=default&split=train&offset=0&length=1"
+          response = requests.get(api_url, timeout=90)
+          print("Dataset viewer HTTP status:", response.status_code)
+          response.raise_for_status()
+          payload = response.json()
+          rows = payload.get("rows") or []
+          if not rows:
+              raise RuntimeError(f"Dataset viewer returned no rows: {payload}")
+          row = rows[0].get("row") or {}
+          reference = str(row.get("transcript") or "")
+          metadata = row.get("metadata") or {}
+          aud = row.get("audio") or {}
+
+          def find_audio_url(obj):
+              if isinstance(obj, dict):
+                  for key in ("src", "url", "audio_url", "download_url"):
+                      value = obj.get(key)
+                      if isinstance(value, str) and value:
+                          if value.startswith("http://") or value.startswith("https://"):
+                              return value
+                          if value.startswith("/"):
+                              return "https://datasets-server.huggingface.co" + value
+                  for value in obj.values():
+                      found = find_audio_url(value)
+                      if found:
+                          return found
+              elif isinstance(obj, list):
+                  for value in obj:
+                      found = find_audio_url(value)
+                      if found:
+                          return found
+              return None
+
+          raw = aud.get("bytes") if isinstance(aud, dict) else None
+          if isinstance(raw, str):
+              raw = raw.encode("latin1")
+          audio_url = find_audio_url(aud)
+          if raw is None and audio_url:
+              audio_response = requests.get(audio_url, timeout=180)
+              print("Preview audio HTTP status:", audio_response.status_code, "bytes:", len(audio_response.content))
+              audio_response.raise_for_status()
+              raw = audio_response.content
+          if raw is None:
+              raise RuntimeError(f"Preview row exposes no directly retrievable audio bytes or URL. Audio keys={list(aud.keys()) if isinstance(aud, dict) else type(aud).__name__}")
+          if not reference.strip():
+              raise RuntimeError("The selected preview row has no transcript.")
           print("Record metadata:", metadata)
           print("Reference chars:", len(reference))
+          audio = decode_audio(raw)
+          duration = len(audio) / 16000.0
           print("Decoded duration seconds:", round(duration, 3))
           print("Transcript preview:", reference[:220].replace("\n", " "))
 
@@ -285,7 +307,7 @@ jobs:
           cer = cer_edits / max(1, len(ref_chars))
 
           report = {
-              "dataset": "portal-daf-yomi/daf-yomi-talmud-whisper-training",
+              "dataset": "portal-daf-yomi/portal-daf-yomi-evaluation",
               "record_metadata": metadata,
               "record_duration_seconds": round(duration, 3),
               "record_audio_bytes": len(raw),
