@@ -1,1 +1,1 @@
-Re-run individual Torah-version license checks; exclude merged files.\n
+Expanded license scan across additional base-text editions.\n
