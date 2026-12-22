@@ -127,6 +127,75 @@ jobs:
           Get-Content -LiteralPath $report -TotalCount 250 | ForEach-Object { Write-Host $_ }
           "Model files inspected: $($files.Count); ZIP SHA256: $zipSha" | Out-File "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
 
+      - name: Inspect model metadata and execute ONNX CPU smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check --quiet onnxruntime numpy
+          $modelDir = Join-Path $env:RUNNER_TEMP "gigaam_model"
+          @'
+          import json, os, sys
+          import numpy as np
+          import onnxruntime as ort
+
+          root = os.path.join(os.environ["RUNNER_TEMP"], "gigaam_model")
+          info_path = os.path.join(root, "model_info.json")
+          vectors_path = os.path.join(root, "test_vectors.json")
+          onnx_path = os.path.join(root, "model.int8.onnx")
+
+          with open(info_path, encoding="utf-8") as f:
+              info = json.load(f)
+          print("MODEL_INFO_KEYS:", sorted(info.keys()))
+          for key, value in info.items():
+              if key == "vocab":
+                  print("vocab_length:", len(value), "blank_or_tail:", value[-5:])
+              else:
+                  print(f"INFO_{key}:", value)
+
+          with open(vectors_path, encoding="utf-8") as f:
+              vectors = json.load(f)
+          def describe(obj, path="root", depth=0):
+              if depth > 4:
+                  print(path, "…")
+                  return
+              if isinstance(obj, dict):
+                  print(path, "dict_keys=", list(obj.keys())[:30])
+                  for k, v in list(obj.items())[:12]:
+                      describe(v, path + "." + str(k), depth + 1)
+              elif isinstance(obj, list):
+                  print(path, "list_len=", len(obj))
+                  if obj:
+                      describe(obj[0], path + "[0]", depth + 1)
+              elif isinstance(obj, str):
+                  print(path, "str=", obj[:160])
+              else:
+                  print(path, "type=", type(obj).__name__, "value=", obj if not isinstance(obj, (int, float)) else obj)
+          describe(vectors, "test_vectors")
+
+          sess = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
+          print("ORT_PROVIDERS:", sess.get_providers())
+          for x in sess.get_inputs():
+              print("INPUT:", x.name, x.shape, x.type)
+          for x in sess.get_outputs():
+              print("OUTPUT:", x.name, x.shape, x.type)
+
+          inputs = sess.get_inputs()
+          if len(inputs) != 2:
+              raise RuntimeError(f"Expected 2 ONNX inputs, got {len(inputs)}")
+          feature_input = next((x for x in inputs if "feature" in x.name.lower()), inputs[0])
+          length_input = next((x for x in inputs if "length" in x.name.lower()), inputs[1])
+          shape = feature_input.shape
+          n_mels = int(shape[1]) if isinstance(shape[1], int) else int(info.get("n_mels", 64))
+          frames = 160
+          dummy = np.zeros((1, n_mels, frames), dtype=np.float32)
+          lengths = np.array([frames], dtype=np.int64)
+          output = sess.run(None, {feature_input.name: dummy, length_input.name: lengths})
+          print("CPU_SMOKE_OUTPUTS:", [(o.shape, str(o.dtype)) for o in output])
+          print("ONNX_CPU_SMOKE_TEST: PASS (zero-feature shape/runtime test only; not audio recognition)")
+          '@ | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP "probe_model.py") -Encoding utf8
+          python (Join-Path $env:RUNNER_TEMP "probe_model.py") | Tee-Object -FilePath "onnx-cpu-probe.txt"
+          if ($LASTEXITCODE -ne 0) { throw "ONNX CPU probe failed." }
+
       - name: Upload model inspection report
         uses: actions/upload-artifact@v4
         with:
