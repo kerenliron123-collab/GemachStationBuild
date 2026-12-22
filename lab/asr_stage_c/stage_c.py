@@ -5,7 +5,7 @@ import argparse, csv, hashlib, json, math, re, unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-PRETRAIN = {"slprl-huji/hebdb", "hebdb", "ivrit-ai/crowd-transcribe-v5", "crowd-transcribe-v5"}
+PRETRAIN = {"slprl-huji/hebdb", "hebdb", "ivrit-ai/crowd-transcribe-v5", "crowd-transcribe-v5", "ivrit-ai"}
 DOMAINS = {"gemara_shiur", "gemara_reading", "torah_reading"}
 SYSTEMS = ("base_raw", "base_lexicon", "base_gimmel", "base_combined", "adapted_raw", "adapted_lexicon", "adapted_gimmel", "adapted_combined")
 TS = re.compile(r"<\|\s*\d+(?:\.\d+)?\s*\|>")
@@ -77,14 +77,15 @@ def prepare(args):
             aud=row.get("audio") if isinstance(row.get("audio"),dict) else {}
             path=first(row.get("audio_path"),row.get("path"),aud.get("path")); text=first(row.get("transcript"),row.get("transcription"),row.get("text"))
             dur=first(row.get("duration_seconds"),row.get("duration"),aud.get("duration"),meta.get("duration")); domain=first(row.get("domain"),meta.get("domain"))
-            dataset=first(row.get("dataset"),meta.get("dataset"),row.get("source_dataset")); lic=first(row.get("license"),row.get("license_id"),meta.get("license"))
+            dataset=first(row.get("dataset"),meta.get("dataset"),row.get("source_dataset")); source=first(row.get("source"),meta.get("source")); lic=first(row.get("license"),row.get("license_id"),meta.get("license"))
             if not path or not text or dur is None or not math.isfinite(float(dur)): raise ValueError("missing audio path, transcript, or valid duration")
             dur=float(dur)
             if not 0.5 <= dur <= args.max_duration: raise ValueError("duration outside accepted segment range")
             if domain not in DOMAINS: raise ValueError("invalid domain")
             if not dataset or not lic: raise ValueError("dataset name and explicit license are required")
             if not truthy(row.get("rights_confirmed")): raise ValueError("rights_confirmed must be true after checking access and license terms")
-            if str(dataset).strip().lower() in PRETRAIN: raise ValueError("source overlaps known GigaAM-He pretraining data")
+            source_fingerprint=(str(dataset)+" "+str(source or "")).strip().lower()
+            if any(marker in source_fingerprint for marker in PRETRAIN): raise ValueError("source overlaps known GigaAM-He pretraining data")
             q=first(row.get("quality_score"),meta.get("quality_score"))
             if q is not None and float(q)<args.min_quality: raise ValueError("quality score below threshold")
             gold=first(row.get("golden_segment"),row.get("golden_segments"),meta.get("golden_segment"),meta.get("golden_segments"))
@@ -94,11 +95,11 @@ def prepare(args):
             p=Path(str(path)).expanduser(); p=(args.audio_root/p) if not p.is_absolute() and args.audio_root else p; p=p.resolve()
             if not p.is_file(): raise ValueError("audio file not found: "+str(p))
             sp=first(row.get("speaker_id"),row.get("speaker_hash"),meta.get("speaker_id"),meta.get("speaker_hash"),row.get("teacher_id"),meta.get("creator"))
-            rec=first(row.get("recording_id"),row.get("source_id"),row.get("entry_id"),meta.get("recording_id"),meta.get("source_id"),meta.get("entry_id"),row.get("source"),meta.get("source"))
+            rec=first(row.get("recording_id"),row.get("entry_id"),meta.get("recording_id"),meta.get("entry_id"))
             sh=digest("speaker:"+str(sp)) if sp is not None else ""; rh=digest("recording:"+str(rec)) if rec is not None else ""
             if not rh: raise ValueError("original recording_id is required; segment file paths alone cannot prevent recording leakage")
             if args.split_mode=="speaker_recording" and not sh: raise ValueError("speaker_id is required for speaker_recording split mode; use recording mode only when speaker labels are unavailable")
-            records.append({"id":digest(f"{dataset}|{p}|{line_no}"),"path":str(p),"duration":dur,"transcript":clean_label(text),"domain":domain,"dataset":str(dataset),"license":str(lic),"speaker_hash":sh,"recording_hash":rh})
+            records.append({"id":digest(f"{dataset}|{p}|{line_no}"),"path":str(p),"duration":dur,"transcript":clean_label(text),"domain":domain,"dataset":str(dataset),"source":str(source or ""),"license":str(lic),"speaker_hash":sh,"recording_hash":rh})
         except Exception as e: rejected.append({"line":line_no,"reason":str(e)[:300]})
     if len(records)<3: raise SystemExit(f"Only {len(records)} accepted rows; at least 3 required. Rejected={len(rejected)}")
     d=DSU(len(records)); seen={}
