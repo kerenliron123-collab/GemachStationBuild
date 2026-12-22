@@ -1,17 +1,16 @@
-import json, re, time, sys
+import json, sys, time, concurrent.futures, threading
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import requests
 
 BOOKS_URL="https://raw.githubusercontent.com/Sefaria/Sefaria-Export/master/books.json"
-S=requests.Session()
-S.headers.update({"User-Agent":"GemachStation-TorahLab/1.1"})
-
 ALLOWED={"public domain","public-domain","cc0","cc0-1.0","cc-by","cc-by-4.0","cc-by-3.0","cc-by-2.0"}
-def allowed_license(value):
-    v=str(value or "").strip().lower().replace("_","-")
-    if "noncommercial" in v or "non-commercial" in v or "nc" in v or "sharealike" in v or "share-alike" in v or v.endswith("-sa"):
-        return False
-    return v in ALLOWED
+_thread=threading.local()
+
+def session():
+    if not hasattr(_thread,"s"):
+        _thread.s=requests.Session()
+        _thread.s.headers.update({"User-Agent":"GemachStation-TorahLab/1.2"})
+    return _thread.s
 
 def classify(x):
     c=x.get("categories") or []
@@ -26,77 +25,105 @@ def classify(x):
     if c[:2]==["Halakhah","Mishneh Torah"] and len(c)==3 and c[2].startswith("Sefer ") and t.startswith("Mishneh Torah, "): return "MishnehTorah"
     return None
 
-# Probe representative authentic Hebrew versions, not the merged aggregate.
-TARGETS={
- ("Tanakh","Genesis"): ["Tanach with Text Only","Tanach with Nikkud"],
- ("Bavli","Berakhot"): ["Wikisource Talmud Bavli","William Davidson Edition - Aramaic","httpskorenpub.co.ilcollectionsthe-noe-edition-koren-talmud-bavli-1"],
- ("Yerushalmi","Jerusalem Talmud Berakhot"): ["Mechon-Mamre","Venice Edition","William Davidson Edition - Hebrew"],
- ("ShulchanArukh","Shulchan Arukh, Orach Chayim"): ["Torat Emet 363","Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893","Venice, 1565","Torat Emet Freeware Shulchan Aruch"],
- ("MishnehTorah","Mishneh Torah, Torah Study"): ["Torat Emet 363","Wikisource Mishneh Torah","Mechon Mamre","Wikisource Mishneh Torah - Hebrew"]
-}
+def classify_license(v):
+    s=str(v or "").strip().lower().replace("_","-")
+    if not s or s in {"unknown","none","null"}: return "unknown"
+    if s in ALLOWED: return "permissive"
+    if "noncommercial" in s or "non-commercial" in s or "cc-by-nc" in s: return "noncommercial"
+    if "sharealike" in s or "share-alike" in s or "cc-by-sa" in s or s.endswith("-sa"): return "sharealike"
+    return "other_or_review"
 
-def gather(obj,out):
-    if isinstance(obj,str):
-        if obj.strip(): out.append(obj.strip())
-    elif isinstance(obj,list):
-        for v in obj: gather(v,out)
-    elif isinstance(obj,dict):
-        for key in ("text","he","contents"):
-            if key in obj: gather(obj[key],out)
+def fetch_one(item):
+    start=time.time()
+    row={k:item.get(k) for k in ("kind","title","versionTitle","categories","json_url")}
+    try:
+        r=session().get(item["json_url"],timeout=(20,120))
+        row["http_status"]=r.status_code
+        r.raise_for_status()
+        doc=r.json()
+        lic=doc.get("license")
+        row["license"]=lic
+        row["license_class"]=classify_license(lic)
+        row["isSource"]=doc.get("isSource")
+        row["isPrimary"]=doc.get("isPrimary")
+        row["actualLanguage"]=doc.get("actualLanguage")
+        row["versionSource"]=doc.get("versionSource")
+        # count text only for candidate licenses
+        if row["license_class"]=="permissive":
+            chunks=[]
+            def visit(o):
+                if isinstance(o,str):
+                    if o.strip(): chunks.append(o.strip())
+                elif isinstance(o,list):
+                    for z in o: visit(z)
+                elif isinstance(o,dict):
+                    for key in ("text","he","contents"):
+                        if key in o: visit(o[key])
+            visit(doc.get("text",doc.get("he")))
+            row["text_segments"]=len(chunks)
+            row["text_characters"]=sum(len(z) for z in chunks)
+            row["hebrew_script_characters"]=sum(sum(1 for ch in z if "\u05d0"<=ch<="\u05ea") for z in chunks)
+            row["text_available"]=row["text_characters"]>0 and row["hebrew_script_characters"]>0
+        row["elapsed_seconds"]=round(time.time()-start,2)
+    except Exception as e:
+        row.update({"license_class":"fetch_error","error_type":type(e).__name__,"error":str(e)[:400]})
+    return row
 
-started=time.time()
-r=S.get(BOOKS_URL,timeout=(20,120)); r.raise_for_status()
+start=time.time()
+r=requests.get(BOOKS_URL,headers={"User-Agent":"GemachStation-TorahLab/1.2"},timeout=(20,120))
+r.raise_for_status()
 index=r.json()
-rows=[]
+items=[]
 for x in index.get("books",[]):
     k=classify(x)
-    if k:
-        rows.append({"kind":k,"title":x["title"],"versionTitle":x.get("versionTitle"),
-                     "categories":x.get("categories"),"json_url":x.get("json_url")})
+    vt=x.get("versionTitle")
+    if k and vt and vt!="merged" and x.get("json_url"):
+        items.append({"kind":k,"title":x.get("title"),"versionTitle":vt,
+                      "categories":x.get("categories"),"json_url":x.get("json_url")})
+
+results=[]
+with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+    futures=[ex.submit(fetch_one,x) for x in items]
+    for i,f in enumerate(concurrent.futures.as_completed(futures),1):
+        row=f.result()
+        results.append(row)
+        if i%50==0:
+            print(json.dumps({"progress":i,"total":len(items)},ensure_ascii=False),flush=True)
+
 counts={}
-for x in rows: counts[x["kind"]]=counts.get(x["kind"],0)+1
-
-probes=[]
-for (kind,title),version_titles in TARGETS.items():
-    for wanted in version_titles:
-        options=[x for x in rows if x["kind"]==kind and x["title"]==title and x["versionTitle"]==wanted]
-        if not options:
-            probes.append({"kind":kind,"title":title,"versionTitle":wanted,"found_in_index":False})
-            continue
-        item=options[0]
-        entry={"kind":kind,"title":title,"versionTitle":wanted,"categories":item["categories"],"url":item["json_url"],"found_in_index":True}
-        try:
-            rr=S.get(item["json_url"],timeout=(20,120))
-            entry["http_status"]=rr.status_code
-            rr.raise_for_status()
-            data=rr.json()
-            entry["license"]=data.get("license")
-            entry["license_allowed"]=allowed_license(entry["license"])
-            entry["payload_keys"]=list(data.keys())[:20]
-            text=[]
-            gather(data.get("text",data.get("he")),text)
-            entry["text_segments"]=len(text)
-            entry["text_characters"]=sum(len(v) for v in text)
-            entry["hebrew_script_characters"]=sum(1 for v in text for ch in v if "\u05d0"<=ch<="\u05ea")
-            entry["text_available"]=entry["text_characters"]>0 and entry["hebrew_script_characters"]>0
-        except Exception as exc:
-            entry.update({"error_type":type(exc).__name__,"error":str(exc)[:800]})
-        probes.append(entry)
-        print(json.dumps(entry,ensure_ascii=False),flush=True)
-
-summary={
- "test":"Per-version license probe for primary Hebrew Torah sources",
+for k in sorted(set(x["kind"] for x in items)):
+    subset=[x for x in results if x["kind"]==k]
+    counts[k]={
+        "versions_scanned":len(subset),
+        "permissive":sum(1 for x in subset if x.get("license_class")=="permissive"),
+        "sharealike":sum(1 for x in subset if x.get("license_class")=="sharealike"),
+        "noncommercial":sum(1 for x in subset if x.get("license_class")=="noncommercial"),
+        "unknown":sum(1 for x in subset if x.get("license_class")=="unknown"),
+        "fetch_errors":sum(1 for x in subset if x.get("license_class")=="fetch_error")
+    }
+approved=[x for x in results if x.get("license_class")=="permissive" and x.get("text_available")]
+bycat={}
+for k in counts:
+    a=[x for x in approved if x["kind"]==k]
+    bycat[k]={
+        "permissive_text_versions":len(a),
+        "total_characters":sum(x.get("text_characters",0) for x in a),
+        "hebrew_characters":sum(x.get("hebrew_script_characters",0) for x in a),
+        "sample":[{"title":x["title"],"versionTitle":x["versionTitle"],"license":x.get("license"),
+                   "text_characters":x.get("text_characters"),"url":x["json_url"]} for x in a[:30]]
+    }
+out={
+ "test":"Complete per-version license audit of primary Hebrew Tanakh, Bavli, Yerushalmi, Shulchan Arukh and Mishneh Torah text versions",
  "books_index_generated_at":index.get("generated_at"),
  "books_index_total_texts":index.get("total_texts"),
- "primary_version_records_in_index":len(rows),
- "record_counts":counts,
- "probes":probes,
- "accessible_text_versions":sum(1 for x in probes if x.get("text_available")),
- "license_approved_versions":sum(1 for x in probes if x.get("text_available") and x.get("license_allowed")),
- "has_license_approved_version_in_each_category":all(any(x.get("kind")==k and x.get("text_available") and x.get("license_allowed") for x in probes) for k in TARGETS),
- "elapsed_seconds":round(time.time()-started,2),
- "note":"Text-only corpus preparation; no audio data and no model weight updates."
+ "records_scanned":len(results),
+ "counts":counts,
+ "permissive_text_by_category":bycat,
+ "all_required_categories_have_permissive_text":all(bycat[k]["permissive_text_versions"]>0 for k in bycat),
+ "elapsed_seconds":round(time.time()-start,2),
+ "policy":"Only explicitly Public Domain, CC0 or CC-BY text versions counted as permissive. CC-BY-SA, NC, unknown and ambiguous licenses excluded.",
+ "warning":"This is a text-corpus license audit only, not paired audio data and not model training."
 }
-with open("sefaria-license-probe.json","w",encoding="utf-8") as f: json.dump(summary,f,ensure_ascii=False,indent=2)
-print("\n=== SUMMARY ===")
-print(json.dumps({k:v for k,v in summary.items() if k!="probes"},ensure_ascii=False,indent=2))
+with open("sefaria-full-license-audit.json","w",encoding="utf-8") as f: json.dump(out,f,ensure_ascii=False,indent=2)
+print("\n=== FULL LICENSE AUDIT SUMMARY ===")
+print(json.dumps({k:v for k,v in out.items() if k!="permissive_text_by_category"},ensure_ascii=False,indent=2))
