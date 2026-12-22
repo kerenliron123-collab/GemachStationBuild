@@ -23,6 +23,8 @@ def main() -> int:
     p.add_argument("--license", default="cc-by-4.0")
     p.add_argument("--rights-confirmed", action="store_true",
                    help="Confirm you have reviewed the dataset license and underlying source terms.")
+    p.add_argument("--labels-verified", action="store_true",
+                   help="Confirm every imported transcript was checked against its audio/source; required for training.")
     args = p.parse_args()
     if not args.rights_confirmed:
         p.error("Review the dataset license/underlying source terms, then pass --rights-confirmed.")
@@ -141,6 +143,8 @@ def main() -> int:
                 "source": source,
                 "license": args.license,
                 "rights_confirmed": True,
+                "golden_segment": bool(args.labels_verified),
+                "label_verification": "operator_verified" if args.labels_verified else "unverified",
                 "recording_id": str(recording_id),
                 "speaker_id": metadata.get("speaker_id"),
                 "has_prev": bool(row.get("has_prev")),
@@ -164,6 +168,8 @@ def main() -> int:
         "split": args.split,
         "license_asserted_by_operator": args.license,
         "rights_confirmed_by_operator": True,
+        "labels_verified_by_operator": bool(args.labels_verified),
+        "training_eligible_only_after_label_verification": bool(args.labels_verified),
         "authenticated": bool(token),
         "accepted_segments": accepted,
         "rejected": dict(rejected),
