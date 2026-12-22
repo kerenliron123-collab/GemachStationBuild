@@ -109,7 +109,6 @@ jobs:
           if len(inputs) == 4:
               inp = {x.name:x for x in inputs}
               print("ONNX requires specialized inputs; will use bundled vectors or editor query mapping for the actual scoring path.")
-          "'
           '@ | Set-Content -LiteralPath "inspect_gimmel.py" -Encoding utf8
           python inspect_gimmel.py | Tee-Object -FilePath "gimmel-inspection.log"
           if ($LASTEXITCODE -ne 0) { throw "Gimmel ONNX probe failed." }
