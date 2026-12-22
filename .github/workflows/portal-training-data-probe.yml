@@ -1,4 +1,4 @@
-name: Probe public Daf Yomi training datasets
+name: Probe direct Daf Yomi files without credentials
 
 on:
   push:
@@ -26,15 +26,15 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          python lab/portal_training_data_probe.py | Tee-Object -FilePath "portal-training-data-probe.log"
-          if ($LASTEXITCODE -ne 0) { throw "No candidate public training dataset was accessible." }
+          python lab/direct_data_access_probe.py | Tee-Object -FilePath "direct-data-access.log"
+          if ($LASTEXITCODE -ne 0) { throw "Direct dataset probe script failed." }
 
       - name: Upload dataset access report
         uses: actions/upload-artifact@v4
         with:
-          name: portal-training-data-probe
+          name: direct-data-access-report
           path: |
-            portal-training-data-probe.json
-            portal-training-data-probe.log
+            direct-data-access-report.json
+            direct-data-access.log
           if-no-files-found: error
           retention-days: 30
