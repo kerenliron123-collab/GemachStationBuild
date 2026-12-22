@@ -1,1 +1,1 @@
-Run Sefaria source and license probe for canonical primary Torah texts.\n
+Re-run individual Torah-version license checks; exclude merged files.\n
