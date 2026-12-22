@@ -96,7 +96,8 @@ def prepare(args):
             sp=first(row.get("speaker_id"),row.get("speaker_hash"),meta.get("speaker_id"),meta.get("speaker_hash"),row.get("teacher_id"),meta.get("creator"))
             rec=first(row.get("recording_id"),row.get("source_id"),row.get("entry_id"),meta.get("recording_id"),meta.get("source_id"),meta.get("entry_id"),row.get("source"),meta.get("source"))
             sh=digest("speaker:"+str(sp)) if sp is not None else ""; rh=digest("recording:"+str(rec)) if rec is not None else ""
-            if not sh and not rh: raise ValueError("stable speaker_id or original recording_id required; audio path alone is unsafe")
+            if not rh: raise ValueError("original recording_id is required; segment file paths alone cannot prevent recording leakage")
+            if args.split_mode=="speaker_recording" and not sh: raise ValueError("speaker_id is required for speaker_recording split mode; use recording mode only when speaker labels are unavailable")
             records.append({"id":digest(f"{dataset}|{p}|{line_no}"),"path":str(p),"duration":dur,"transcript":clean_label(text),"domain":domain,"dataset":str(dataset),"license":str(lic),"speaker_hash":sh,"recording_hash":rh})
         except Exception as e: rejected.append({"line":line_no,"reason":str(e)[:300]})
     if len(records)<3: raise SystemExit(f"Only {len(records)} accepted rows; at least 3 required. Rejected={len(rejected)}")
