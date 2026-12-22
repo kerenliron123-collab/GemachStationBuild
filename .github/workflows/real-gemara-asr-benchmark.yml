@@ -289,6 +289,7 @@ jobs:
                   "overlap_duplicate_words_removed": overlap_removed,
                   "inference_wall_seconds": round(wall, 3),
                   "mean_onnx_seconds_per_chunk": round(float(np.mean(infer_times)), 4) if infer_times else None,
+                  "reference_characters_no_spaces": len(ref_chars),
                   "reference_preview": reference[:1000],
                   "hypothesis_preview": hypothesis[:1000]
               }
@@ -300,7 +301,7 @@ jobs:
               raise RuntimeError("No lesson was successfully benchmarked.")
           total_words = sum(x["reference_words"] for x in records)
           total_word_errors = sum(sum(x["word_errors"][k] for k in ("substitutions","deletions","insertions")) for x in records)
-          total_chars = sum(len(normalize(x["reference_preview"]).replace(" ","")) for x in records)
+          total_chars = sum(x["reference_characters_no_spaces"] for x in records)
           total_char_errors = sum(sum(x["character_errors"][k] for k in ("substitutions","deletions","insertions")) for x in records)
           report = {
               "dataset": "portal-daf-yomi/portal-daf-yomi-evaluation-il",
