@@ -1,0 +1,123 @@
+name: Inspect selected Hebrew Gimmel proofreading model
+
+on:
+  push:
+    branches:
+      - torah-lab-gimmel-probe
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-gimmel:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install inspection runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check numpy onnxruntime tokenizers
+
+      - name: Download and validate the already-selected full Gimmel model
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zip = Join-Path $env:RUNNER_TEMP "hebrew-gimmel-model.zip"
+          $url = "https://github.com/netivdosIL/style-editor-models/releases/download/models-v1/hebrew-gimmel-model.zip"
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          $expected = 190361101
+          $actual = (Get-Item $zip).Length
+          if ($actual -ne $expected) { throw "Unexpected Gimmel model package size: $actual" }
+
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) { choco install 7zip -y --no-progress }
+          if (-not (Test-Path $sevenZip)) { $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source }
+          & $sevenZip t $zip
+          if ($LASTEXITCODE -ne 0) { throw "Gimmel model ZIP integrity check failed." }
+
+          $out = Join-Path $env:RUNNER_TEMP "gimmel"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          & $sevenZip x "-o$out" -y $zip
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract Gimmel model package." }
+          "Gimmel package size verified: $actual bytes" | Out-File "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+
+      - name: Inspect tokenizer, model interface and run CPU inference probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          @'
+          import json, os, sys, base64
+          from pathlib import Path
+          import numpy as np
+          import onnxruntime as ort
+          from tokenizers import Tokenizer
+
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          root = Path(os.environ["RUNNER_TEMP"]) / "gimmel"
+          files = sorted(p for p in root.rglob("*") if p.is_file())
+          print("EXTRACTED_FILES:")
+          for p in files:
+              print(p.relative_to(root).as_posix(), p.stat().st_size)
+
+          info_files = list(root.rglob("model_info.json"))
+          model_files = list(root.rglob("model.onnx"))
+          tok_files = list(root.rglob("tokenizer.json"))
+          vec_files = list(root.rglob("test_vectors.json"))
+          if not (info_files and model_files and tok_files):
+              raise RuntimeError("Required Gimmel files model_info.json/model.onnx/tokenizer.json are missing.")
+
+          info_path, model_path, tok_path = info_files[0], model_files[0], tok_files[0]
+          info = json.loads(info_path.read_text(encoding="utf-8"))
+          print("MODEL_INFO:", json.dumps(info, ensure_ascii=False, indent=2)[:12000])
+
+          tokenizer = Tokenizer.from_file(str(tok_path))
+          for sample in [
+              "אמר רב הונא",
+              "המבשל בשבת במזיד",
+              "תבשיל שנתבשל כל צרכו",
+              "ויאמר יהוה אל משה לאמר"
+          ]:
+              enc = tokenizer.encode(sample)
+              print("TOKENIZER_SAMPLE:", sample, "tokens=", enc.tokens, "ids=", enc.ids)
+
+          sess = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+          print("ORT_PROVIDERS:", sess.get_providers())
+          for x in sess.get_inputs():
+              print("INPUT:", x.name, x.shape, x.type)
+          for x in sess.get_outputs():
+              print("OUTPUT:", x.name, x.shape, x.type)
+
+          if vec_files:
+              vectors = json.loads(vec_files[0].read_text(encoding="utf-8"))
+              print("TEST_VECTOR_KEYS:", list(vectors.keys()) if isinstance(vectors, dict) else type(vectors).__name__)
+              def summary(x, name="root", depth=0):
+                  if depth>3: return
+                  if isinstance(x, dict):
+                      print(name, "keys", list(x.keys())[:25])
+                      for k,v in list(x.items())[:8]: summary(v,name+"."+str(k),depth+1)
+                  elif isinstance(x,list):
+                      print(name,"len",len(x))
+                      if x: summary(x[0],name+"[0]",depth+1)
+                  elif isinstance(x,str):
+                      print(name,"str",x[:180])
+                  else: print(name,type(x).__name__,x if isinstance(x,(int,float,bool)) else "")
+              summary(vectors,"vectors")
+
+          inputs = sess.get_inputs()
+          print("INPUT_COUNT:", len(inputs))
+          if len(inputs) == 4:
+              inp = {x.name:x for x in inputs}
+              print("ONNX requires specialized inputs; will use bundled vectors or editor query mapping for the actual scoring path.")
+          "'
+          '@ | Set-Content -LiteralPath "inspect_gimmel.py" -Encoding utf8
+          python inspect_gimmel.py | Tee-Object -FilePath "gimmel-inspection.log"
+          if ($LASTEXITCODE -ne 0) { throw "Gimmel ONNX probe failed." }
+
+      - name: Upload Gimmel inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: selected-gimmel-model-inspection
+          path: gimmel-inspection.log
+          if-no-files-found: error
+          retention-days: 14
