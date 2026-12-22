@@ -18,15 +18,32 @@ The tool rejects missing audio, missing/empty transcripts, clips outside 0.5–2
 
 The default split_mode speaker_recording keeps both every speaker and each original recording inside one partition. For a single lecturer with several independent shiur recordings, split_mode recording is available: recording-level leakage is still prevented, but the same lecturer may appear in multiple partitions. The summary clearly reports whether speaker-disjoint evaluation is supported.
 
+## Authorized Portal audio import
+
+A bounded importer is provided for the Portal dataset's published audio/transcript schema:
+
+    python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara --limit 5000 --rights-confirmed
+
+It uses standard Hugging Face authentication only if an approved `HF_TOKEN` is present in the environment. It does not bypass dataset gating. It converts MP3 clips to mono 16 kHz WAV, keeps the source `entry_id` as the original recording ID, preserves previous-context/timestamp flags, and records the declared license and operator confirmation. It filters clips to 0.5–20 seconds. Then prepare leakage-safe splits:
+
+    python lab/asr_stage_c/stage_c.py prepare --input ./portal_gemara/portal_gemara.jsonl --output ./stage_c --split-mode recording
+
+No speaker ID is declared by the Portal schema, so recording-level separation is the strongest currently available split. The importer requires the operator to review the dataset's license and underlying source terms before passing `--rights-confirmed`.
+
 ## Fine-tuning the selected acoustic model
 
-The INT8 ONNX package already used by the editor is for inference, not fine-tuning. The selected GigaAM-He publisher provides a full 883 MB model checkpoint at [asfberlin/fast-hebrew-asr](https://huggingface.co/asfberlin/fast-hebrew-asr), pinned to revision f374969f14a6c7b9d5a829f8bfb80de041931f8b, under an MIT model license. The model card documents the earlier Hebrew adaptation. The upstream [GigaAM project](https://github.com/salute-developers/GigaAM) provides train_utils/train.py and supports loading a local GigaAM checkpoint.
+The INT8 ONNX package already used by the editor is for inference, not fine-tuning. The selected GigaAM-He publisher provides a full checkpoint at [asfberlin/fast-hebrew-asr](https://huggingface.co/asfberlin/fast-hebrew-asr), pinned to revision `f374969f14a6c7b9d5a829f8bfb80de041931f8b`, under an MIT model license. The model card documents the earlier Hebrew adaptation. The upstream [GigaAM project](https://github.com/salute-developers/GigaAM) provides `train_utils/train.py` and supports loading a local GigaAM CTC checkpoint.
+
+Install the upstream training dependencies and fetch the exact checkpoint revision:
+
+    pip install -e ".[train,torch]"
+    hf download asfberlin/fast-hebrew-asr gigaam-he-twostage.ckpt --revision f374969f14a6c7b9d5a829f8bfb80de041931f8b --local-dir /models/fast-hebrew-asr
 
 Proposed conservative first experiment, after authorized Torah audio and a CUDA GPU are available:
 
-    python train_utils/train.py --model_name /models/gigaam-he-twostage.ckpt --train_manifest stage_c/train.tsv --val_manifest stage_c/val.tsv --raw_text --max_epochs 4 --freeze_encoder_epochs 1 --lr 1e-5 --batch_size 8 --eval_batch_size 8 --accumulate_grad_batches 4 --precision 16-mixed --accelerator gpu --devices 1 --activation_checkpointing --output_dir runs/torah --exp_name gigaam_he_torah_stage_c
+    python train_utils/train.py --model_name /models/fast-hebrew-asr/gigaam-he-twostage.ckpt --train_manifest ./stage_c/train.tsv --val_manifest ./stage_c/val.tsv --raw_text --max_epochs 4 --freeze_encoder_epochs 1 --lr 1e-5 --batch_size 8 --eval_batch_size 8 --accumulate_grad_batches 4 --precision 16-mixed --accelerator gpu --devices 1 --activation_checkpointing --output_dir ./runs/torah --exp_name gigaam_he_torah_stage_c
 
-This is a proposed recipe, not a completed training run. The held-out test set is never passed to train.py. Do not replace the chosen model or fine-tune on the test partition.
+This is a reproducible proposed recipe, not a completed training run. The held-out test set is never passed to train.py. Do not replace the chosen model or fine-tune on the test partition.
 
 ## Eight-way paired evaluation
 
@@ -45,6 +62,6 @@ The scorer removes Hebrew combining marks without deleting Hebrew letters, check
 
 The previously successful Actions run named “Torah audio benchmark” actually evaluated one 7.44-second generic Hebrew FLEURS clip, not Torah/Gemara: WER 36.36%, CER 16.67%. It is a smoke test only.
 
-Portal Daf Yomi dataset pages show directly relevant audio/text data, but GitHub Actions attempts to download them—including an authenticated attempt with the configured secret—received a gated-dataset access error. No Portal audio was copied or used.
+Portal Daf Yomi dataset cards show Hebrew audio/text collections with about 101k–109k segments and declare CC-BY-4.0. However, anonymous streaming probes of the exact larger dataset slugs returned DatasetNotFoundError; a previous attempt to access the separate evaluation-il dataset with the configured HF secret explicitly returned a gated-dataset error. This means the audio files are not currently available to this project; no Portal audio was copied or used.
 
 This branch provides data validation/splitting, paired scoring and the verified full-checkpoint fine-tuning path. No acoustic weights have yet been fine-tuned on Torah/Gemara. A real run requires (1) access explicitly granted by the dataset owner or another authorized audio/transcript source and (2) a CUDA-capable runner.
