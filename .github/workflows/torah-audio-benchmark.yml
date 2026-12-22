@@ -18,7 +18,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           python -m pip install --upgrade pip
-          python -m pip install numpy onnxruntime datasets av
+          python -m pip install numpy onnxruntime av requests
 
       - name: Download and verify GigaAM-He package
         shell: pwsh
