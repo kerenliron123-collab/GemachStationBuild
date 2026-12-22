@@ -112,13 +112,21 @@ for k in counts:
         "sample":[{"title":x["title"],"versionTitle":x["versionTitle"],"license":x.get("license"),
                    "text_characters":x.get("text_characters"),"url":x["json_url"]} for x in a[:30]]
     }
-out={
+approved_entries=[{
+    "kind":x["kind"],"title":x["title"],"versionTitle":x["versionTitle"],
+    "categories":x.get("categories"),"license":x.get("license"),
+    "versionSource":x.get("versionSource"),"isSource":x.get("isSource"),
+    "isPrimary":x.get("isPrimary"),"text_characters":x.get("text_characters"),
+    "hebrew_script_characters":x.get("hebrew_script_characters"),"json_url":x["json_url"]
+} for x in approved]
+summary={
  "test":"Complete per-version license audit of primary Hebrew Tanakh, Bavli, Yerushalmi, Shulchan Arukh and Mishneh Torah text versions",
  "books_index_generated_at":index.get("generated_at"),
  "books_index_total_texts":index.get("total_texts"),
  "records_scanned":len(results),
  "counts":counts,
  "permissive_text_by_category":bycat,
+ "approved_text_versions":approved_entries,
  "all_required_categories_have_permissive_text":all(bycat[k]["permissive_text_versions"]>0 for k in bycat),
  "elapsed_seconds":round(time.time()-start,2),
  "policy":"Only explicitly Public Domain, CC0 or CC-BY text versions counted as permissive. CC-BY-SA, NC, unknown and ambiguous licenses excluded.",
