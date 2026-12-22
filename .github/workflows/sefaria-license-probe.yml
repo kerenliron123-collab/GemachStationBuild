@@ -32,7 +32,7 @@ jobs:
         with:
           name: sefaria-license-probe
           path: |
-            sefaria-license-probe.json
+            sefaria-full-license-audit.json
             sefaria-license-probe.log
           if-no-files-found: error
           retention-days: 30
