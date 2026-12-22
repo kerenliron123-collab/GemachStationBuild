@@ -1,0 +1,42 @@
+name: Trigger Torah lexical-layer build from research branch
+
+on:
+  push:
+    branches:
+      - torah-lab-editor-phase-a-b
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-overlays:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out triggering research branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Install HTTP dependency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check requests
+      - name: Build source-separated lexical overlays
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python lab/build_expanded_torah_lexicon.py | Tee-Object -FilePath "expanded-torah-lexicon.log"
+          if ($LASTEXITCODE -ne 0) { throw "Expanded Torah lexical-layer build failed." }
+      - name: Upload overlays and source register
+        uses: actions/upload-artifact@v4
+        with:
+          name: expanded-torah-lexicon
+          path: |
+            *-learned-data.json
+            expanded-torah-lexicon-manifest.json
+            expanded-torah-lexicon-attributions.txt
+            expanded-torah-lexicon.log
+          if-no-files-found: error
+          retention-days: 30
