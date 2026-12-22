@@ -1,1 +1,1 @@
-Inspect NLI public-domain Bavli item metadata and refresh approved text manifest.
+Build the licensed, primary Hebrew Torah text corpus with preserved source attribution.
