@@ -13,6 +13,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Install model runtime
         shell: pwsh
         run: |
