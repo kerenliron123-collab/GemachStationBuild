@@ -31,7 +31,7 @@ class Tests(unittest.TestCase):
             self.assertTrue(summary["speaker_disjoint"]); self.assertTrue(summary["recording_disjoint"])
             def read_recordings(path):
                 with path.open(encoding="utf-8", newline="") as handle:
-                    return {row["recording_hash"] for row in csv.DictReader(handle, delimiter="\\t")}
+                    return {row["recording_hash"] for row in csv.DictReader(handle, delimiter="\t")}
             train_ids=read_recordings(out/"train.tsv"); val_ids=read_recordings(out/"val.tsv")
             test_ids={json.loads(line)["recording_hash"] for line in (out/"test.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()}
             self.assertFalse(train_ids & val_ids); self.assertFalse(train_ids & test_ids); self.assertFalse(val_ids & test_ids)
