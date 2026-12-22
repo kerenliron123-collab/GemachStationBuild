@@ -123,16 +123,19 @@ def prepare(args):
     args.output.mkdir(parents=True,exist_ok=True)
     for part in ("train","val"):
         with (args.output/(part+".tsv")).open("w",encoding="utf-8",newline="") as f:
-            w=csv.DictWriter(f,fieldnames=["path","duration","transcription_raw"],delimiter="\t");w.writeheader()
-            for r in splits[part]:w.writerow({"path":r["path"],"duration":f"{r['duration']:.3f}","transcription_raw":r["transcript"]})
+            w=csv.DictWriter(f,fieldnames=["path","duration","transcription_raw","recording_hash","speaker_hash","dataset","source","license","domain"],delimiter="\t");w.writeheader()
+            for r in splits[part]:w.writerow({"path":r["path"],"duration":f"{r['duration']:.3f}","transcription_raw":r["transcript"],"recording_hash":r["recording_hash"],"speaker_hash":r["speaker_hash"],"dataset":r["dataset"],"source":r["source"],"license":r["license"],"domain":r["domain"]})
     with (args.output/"test.jsonl").open("w",encoding="utf-8") as f:
-        for r in splits["test"]:f.write(json.dumps({k:r[k] for k in ("id","path","duration","transcript","domain","dataset","speaker_hash","recording_hash")},ensure_ascii=False)+"\n")
+        for r in splits["test"]:f.write(json.dumps({k:r[k] for k in ("id","path","duration","transcript","domain","dataset","source","license","speaker_hash","recording_hash")},ensure_ascii=False)+"\n")
     speakers=defaultdict(set)
     for split,rows in splits.items():
         for r in rows:
             if r["speaker_hash"]:speakers[r["speaker_hash"]].add(split)
     speaker_coverage=all(r["speaker_hash"] for r in records)
-    report={"status":"manifest_ready_not_trained","split_mode":args.split_mode,"seed":args.seed,"accepted":len(records),"rejected":len(rejected),"counts":{k:len(v) for k,v in splits.items()},"hours":{k:round(sum(x["duration"] for x in v)/3600,4) for k,v in splits.items()},"domains":dict(Counter(r["domain"] for r in records)),"datasets":dict(Counter(r["dataset"] for r in records)),"unique_recordings":len({r["recording_hash"] for r in records if r["recording_hash"]}),"speaker_id_coverage":speaker_coverage,"speaker_disjoint":(all(len(v)==1 for v in speakers.values()) if speaker_coverage else None),"recording_disjoint":True,"rejections":rejected[:40],"note":"Manifest preparation only; no model weights were trained."}
+    recording_sets={k:{x["recording_hash"] for x in rows} for k,rows in splits.items()}
+    recording_disjoint=all(not (recording_sets[a]&recording_sets[b]) for a,b in (("train","val"),("train","test"),("val","test")))
+    speaker_disjoint=(all(len(v)==1 for v in speakers.values()) if speaker_coverage else None)
+    report={"status":"manifest_ready_not_trained","split_mode":args.split_mode,"seed":args.seed,"accepted":len(records),"rejected":len(rejected),"counts":{k:len(v) for k,v in splits.items()},"hours":{k:round(sum(x["duration"] for x in v)/3600,4) for k,v in splits.items()},"domains":dict(Counter(r["domain"] for r in records)),"datasets":dict(Counter(r["dataset"] for r in records)),"sources":dict(Counter(r["source"] for r in records)),"unique_recordings":len({r["recording_hash"] for r in records if r["recording_hash"]}),"speaker_id_coverage":speaker_coverage,"speaker_disjoint":speaker_disjoint,"recording_disjoint":recording_disjoint,"recording_ids_by_split":{k:len(v) for k,v in recording_sets.items()},"rejections":rejected[:40],"note":"Manifest preparation only; no model weights were trained."}
     (args.output/"summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2));return 0
 
