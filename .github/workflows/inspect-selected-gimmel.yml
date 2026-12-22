@@ -47,7 +47,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           @'
-          import json, os, sys, base64
+          import json, os, sys, base64, unicodedata
           from pathlib import Path
           import numpy as np
           import onnxruntime as ort
@@ -127,6 +127,105 @@ jobs:
               if isinstance(vectors, dict) and vectors.get("scoring"):
                   print("FIRST_SCORING_VECTOR_FULL:")
                   print(json.dumps(vectors["scoring"][0], ensure_ascii=False, indent=2)[:14000])
+
+                  # Run every bundled reference query through the extracted ONNX model.
+                  # This mirrors the editor's actual query schema: one masked position, one candidate id.
+                  def wordpiece(word):
+                      word = unicodedata.normalize("NFD", str(word).lower())
+                      word = "".join(ch for ch in word if unicodedata.category(ch) != "Mn")
+                      chars = list(word)
+                      if not chars or len(chars) > 100:
+                          return [int(info["unk_id"])]
+                      pieces, start = [], 0
+                      while start < len(chars):
+                          end, found = len(chars), None
+                          while end > start:
+                              token = "".join(chars[start:end])
+                              if start > 0:
+                                  token = "##" + token
+                              if token in tok_vocab:
+                                  found = int(tok_vocab[token])
+                                  break
+                              end -= 1
+                          if found is None:
+                              return [int(info["unk_id"])]
+                          pieces.append(found)
+                          start = end
+                      return pieces
+
+                  queries, vector_specs = [], []
+                  for vi, vector in enumerate(vectors.get("scoring", [])):
+                      counts = [len(wordpiece(c)) for c in vector["candidates"]]
+                      if sum(counts) != len(vector["queries"]):
+                          raise RuntimeError(f"WordPiece query count mismatch in vector {vi}: {counts} vs {len(vector['queries'])}")
+                      vector_specs.append({"counts": counts, "expected_scores": vector["scores"]})
+                      for q in vector["queries"]:
+                          queries.append({
+                              "vector": vi,
+                              "input_ids": q["input_ids"],
+                              "position": int(q["position"]),
+                              "cand_id": int(q["cand_id"]),
+                              "expected": float(q["cand_logp"]),
+                              "expected_top": int(q["top_ids"][0])
+                          })
+
+                  grouped = {}
+                  for qi, q in enumerate(queries):
+                      grouped.setdefault(len(q["input_ids"]), []).append((qi, q))
+                  actual_logp = [None] * len(queries)
+                  actual_top = [None] * len(queries)
+                  for seq_len, group in grouped.items():
+                      ids = np.asarray([q["input_ids"] for _, q in group], dtype=np.int64)
+                      mask = np.ones_like(ids, dtype=np.int64)
+                      positions = np.asarray([[q["position"]] for _, q in group], dtype=np.int64)
+                      candidates = np.asarray([[[q["cand_id"]]] for _, q in group], dtype=np.int64)
+                      outputs = sess.run(None, {
+                          "input_ids": ids,
+                          "attention_mask": mask,
+                          "positions": positions,
+                          "cand_ids": candidates
+                      })
+                      out_map = {x.name: value for x, value in zip(sess.get_outputs(), outputs)}
+                      for j, (qi, q) in enumerate(group):
+                          actual_logp[qi] = float(out_map["cand_logp"][j, 0, 0])
+                          actual_top[qi] = int(out_map["top_ids"][j, 0, 0])
+
+                  abs_diffs = [abs(actual_logp[i] - q["expected"]) for i, q in enumerate(queries)]
+                  max_diff = max(abs_diffs) if abs_diffs else 0.0
+                  mean_diff = float(np.mean(abs_diffs)) if abs_diffs else 0.0
+                  top_same = sum(actual_top[i] == q["expected_top"] for i, q in enumerate(queries))
+
+                  rank_agree = 0
+                  cursor = 0
+                  vector_results = []
+                  for vi, spec in enumerate(vector_specs):
+                      computed_scores = []
+                      for count in spec["counts"]:
+                          computed_scores.append(sum(actual_logp[cursor:cursor+count]))
+                          cursor += count
+                      expected_best = int(np.argmax(spec["expected_scores"]))
+                      actual_best = int(np.argmax(computed_scores))
+                      agrees = expected_best == actual_best
+                      if agrees:
+                          rank_agree += 1
+                      vector_results.append({
+                          "vector": vi,
+                          "expected_scores": spec["expected_scores"],
+                          "computed_scores": [round(v, 6) for v in computed_scores],
+                          "expected_best": expected_best,
+                          "computed_best": actual_best,
+                          "rank_agrees": agrees
+                      })
+
+                  print("GIMMEL_REFERENCE_QUERIES:", len(queries))
+                  print("GIMMEL_MAX_ABS_LOGP_DIFF:", max_diff)
+                  print("GIMMEL_MEAN_ABS_LOGP_DIFF:", mean_diff)
+                  print("GIMMEL_TOP_TOKEN_AGREEMENT:", f"{top_same}/{len(queries)}")
+                  print("GIMMEL_WORD_RANK_AGREEMENT:", f"{rank_agree}/{len(vector_specs)}")
+                  print("GIMMEL_VECTOR_RESULTS:", json.dumps(vector_results, ensure_ascii=False))
+                  if not queries or max_diff >= 5 or rank_agree < len(vector_specs) - 1:
+                      raise RuntimeError("Gimmel ONNX outputs diverged from bundled reference vectors.")
+                  print("GIMMEL_ONNX_REFERENCE_TEST: PASS")
           print("GIMMEL_ONNX_LOAD_TEST: PASS")
           '@ | Set-Content -LiteralPath "inspect_gimmel.py" -Encoding utf8
           python inspect_gimmel.py | Tee-Object -FilePath "gimmel-inspection.log"
