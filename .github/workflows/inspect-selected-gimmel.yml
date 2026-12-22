@@ -124,6 +124,9 @@ jobs:
                           print("VECTOR_FIELD:", key, "dict_keys", list(value.keys())[:25])
                       else:
                           print("VECTOR_FIELD:", key, type(value).__name__, repr(value)[:400])
+              if isinstance(vectors, dict) and vectors.get("scoring"):
+                  print("FIRST_SCORING_VECTOR_FULL:")
+                  print(json.dumps(vectors["scoring"][0], ensure_ascii=False, indent=2)[:14000])
           print("GIMMEL_ONNX_LOAD_TEST: PASS")
           '@ | Set-Content -LiteralPath "inspect_gimmel.py" -Encoding utf8
           python inspect_gimmel.py | Tee-Object -FilePath "gimmel-inspection.log"
