@@ -137,6 +137,7 @@ jobs:
           import json, os, sys
           import numpy as np
           import onnxruntime as ort
+          sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
           root = os.path.join(os.environ["RUNNER_TEMP"], "gigaam_model")
           info_path = os.path.join(root, "model_info.json")
