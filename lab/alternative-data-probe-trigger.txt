@@ -1,1 +1,1 @@
-Expanded license scan across additional base-text editions.\n
+Run full primary Torah text license audit across all individual text versions.
