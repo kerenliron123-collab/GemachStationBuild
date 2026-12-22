@@ -1,4 +1,4 @@
-import json, tempfile, unittest
+import csv, json, tempfile, unittest
 from pathlib import Path
 from argparse import Namespace
 from stage_c import SYSTEMS, edit_ops, normalize, prepare, score
@@ -19,13 +19,22 @@ class Tests(unittest.TestCase):
                 rows.append({"audio_path":str(wav),"transcript":"אמר רב פלוני","duration_seconds":2,
                     "domain":"gemara_shiur","dataset":"licensed-fixture","license":"CC-BY-4.0",
                     "rights_confirmed":True,"speaker_id":f"s{i}","recording_id":f"r{i}"})
+                if i < 3:
+                    second=root/f"{i}-second.wav"; second.write_bytes(b"RIFF")
+                    duplicate=dict(rows[-1]); duplicate["audio_path"]=str(second); rows.append(duplicate)
             bad=dict(rows[0]); bad["rights_confirmed"]=False; rows.append(bad)
             inp=root/"in.jsonl"; inp.write_text("\n".join(json.dumps(x,ensure_ascii=False) for x in rows),encoding="utf-8")
             out=root/"out"
             prepare(Namespace(input=inp,audio_root=None,output=out,max_duration=20,min_quality=0,seed=42,split_mode="speaker_recording"))
             summary=json.loads((out/"summary.json").read_text())
-            self.assertEqual(summary["accepted"],12); self.assertEqual(summary["rejected"],1)
+            self.assertEqual(summary["accepted"],15); self.assertEqual(summary["rejected"],1)
             self.assertTrue(summary["speaker_disjoint"]); self.assertTrue(summary["recording_disjoint"])
+            def read_recordings(path):
+                with path.open(encoding="utf-8", newline="") as handle:
+                    return {row["recording_hash"] for row in csv.DictReader(handle, delimiter="\\t")}
+            train_ids=read_recordings(out/"train.tsv"); val_ids=read_recordings(out/"val.tsv")
+            test_ids={json.loads(line)["recording_hash"] for line in (out/"test.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()}
+            self.assertFalse(train_ids & val_ids); self.assertFalse(train_ids & test_ids); self.assertFalse(val_ids & test_ids)
             self.assertTrue((out/"train.tsv").exists() and (out/"val.tsv").exists() and (out/"test.jsonl").exists())
 
     def test_score_eight_paired_systems(self):
@@ -46,7 +55,7 @@ class Tests(unittest.TestCase):
             for i in range(3):
                 rows.append({"audio_path":str(wav),"transcript":"שלום עולם","duration_seconds":2,
                     "domain":"gemara_shiur","dataset":"local","license":"CC-BY-4.0",
-                    "rights_confirmed":True,"speaker_id":f"s{i}"})
+                    "rights_confirmed":True,"speaker_id":f"s{i}","source":"ordinary shiur"})
             inp=root/"in.jsonl"; inp.write_text("\n".join(json.dumps(x) for x in rows))
             with self.assertRaises(SystemExit):
                 prepare(Namespace(input=inp,audio_root=None,output=root/"out",max_duration=20,
@@ -57,7 +66,7 @@ class Tests(unittest.TestCase):
             root=Path(td); wav=root/"x.wav"; wav.write_bytes(b"RIFF")
             row={"audio_path":str(wav),"transcript":"שלום עולם","duration_seconds":2,
                  "domain":"gemara_shiur","dataset":"SLPRL-HUJI/HebDB","license":"CC-BY-4.0",
-                 "rights_confirmed":True,"recording_id":"r1"}
+                 "rights_confirmed":True,"recording_id":"r1","source":"HebDB"}
             inp=root/"in.jsonl"; inp.write_text(json.dumps(row),encoding="utf-8")
             with self.assertRaises(SystemExit):
                 prepare(Namespace(input=inp,audio_root=None,output=root/"out",max_duration=20,
