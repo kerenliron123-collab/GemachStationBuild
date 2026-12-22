@@ -1,0 +1,59 @@
+name: Evaluate editor-compatible Gimmel correction layer
+
+on:
+  push:
+    branches:
+      - torah-lab-gimmel-correction-eval
+
+permissions:
+  contents: read
+
+jobs:
+  correction-evaluation:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install ONNX and tokenizer runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check numpy onnxruntime tokenizers==0.21.4
+
+      - name: Download and validate selected full Gimmel model
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zip = Join-Path $env:RUNNER_TEMP "hebrew-gimmel-model.zip"
+          Invoke-WebRequest -Uri "https://github.com/netivdosIL/style-editor-models/releases/download/models-v1/hebrew-gimmel-model.zip" -OutFile $zip
+          $expectedSize = 190361101
+          $actualSize = (Get-Item -LiteralPath $zip).Length
+          if ($actualSize -ne $expectedSize) { throw "Unexpected Gimmel package size: $actualSize" }
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) { choco install 7zip -y --no-progress }
+          if (-not (Test-Path $sevenZip)) { $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source }
+          & $sevenZip t $zip
+          if ($LASTEXITCODE -ne 0) { throw "Gimmel package integrity test failed." }
+          $out = Join-Path $env:RUNNER_TEMP "gimmel"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          & $sevenZip x "-o$out" -y $zip
+          if ($LASTEXITCODE -ne 0) { throw "Gimmel model extraction failed." }
+
+      - name: Run editor-compatible correction evaluation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python lab/gimmel_correction_evaluation.py | Tee-Object -FilePath "gimmel-correction-evaluation.log"
+          if ($LASTEXITCODE -ne 0) { throw "Gimmel correction evaluation failed." }
+
+      - name: Upload correction evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gimmel-correction-evaluation
+          path: |
+            gimmel-correction-evaluation.json
+            gimmel-correction-evaluation.log
+          if-no-files-found: error
+          retention-days: 30
