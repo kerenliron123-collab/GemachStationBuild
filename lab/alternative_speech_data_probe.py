@@ -1,4 +1,5 @@
-import json, time
+import json, time, sys
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from urllib.parse import quote
 import requests
 
