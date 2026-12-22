@@ -1,1 +1,1 @@
-Run full primary Torah text license audit across all individual text versions.
+Regenerate a complete approved-version manifest and include it in the artifact.
