@@ -1,0 +1,38 @@
+name: Verify primary Sefaria Torah text licenses and payloads
+
+on:
+  push:
+    branches:
+      - torah-lab-direct-data-probe
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-corpus:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Install HTTP dependency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check requests
+      - name: Verify primary texts and per-version licenses
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python lab/sefaria_license_probe.py | Tee-Object -FilePath "sefaria-license-probe.log"
+          if ($LASTEXITCODE -ne 0) { throw "Sefaria license probe failed." }
+      - name: Upload license report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sefaria-license-probe
+          path: |
+            sefaria-license-probe.json
+            sefaria-license-probe.log
+          if-no-files-found: error
+          retention-days: 30
