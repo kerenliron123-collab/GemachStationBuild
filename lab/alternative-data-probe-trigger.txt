@@ -1,1 +1,1 @@
-Re-run with exact repository file listing and audio decoding disabled.\n
+Run Sefaria source and license probe for canonical primary Torah texts.\n
