@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - torah-lab-portal-training-probe
+      - torah-lab-direct-data-probe
   workflow_dispatch:
 
 permissions:
