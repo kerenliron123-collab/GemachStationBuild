@@ -45,6 +45,12 @@ Proposed conservative first experiment, after authorized Torah audio and a CUDA 
 
 This is a reproducible proposed recipe, not a completed training run. The held-out test set is never passed to train.py. Do not replace the chosen model or fine-tune on the test partition.
 
+After training, evaluate the original and adapted acoustic weights on exactly the same test recordings:
+
+    python lab/asr_stage_c/infer_gigaam_pair.py --test ./stage_c/test.jsonl --base-checkpoint /models/fast-hebrew-asr/gigaam-he-twostage.ckpt --adapted-checkpoint ./runs/torah/models/gigaam_he_torah_stage_c/PUT_BEST_CHECKPOINT_HERE.ckpt --output-predictions ./stage_c/acoustic_predictions.jsonl --output-report ./stage_c/acoustic_report.json --device cuda
+
+The paired runner writes base_raw and adapted_raw predictions and micro WER/CER overall and by domain. It deliberately does not apply Gimmel or TorahLex, so it measures acoustic-weight change alone. The exact best-checkpoint filename should be taken from the Best: path printed by the GigaAM training run.
+
 ## Eight-way paired evaluation
 
 For every ID in test.jsonl, create one predictions row with the exact reference and the eight prediction keys:
