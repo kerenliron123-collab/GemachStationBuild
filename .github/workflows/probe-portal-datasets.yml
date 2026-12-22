@@ -1,0 +1,82 @@
+name: Probe Portal Gemara dataset access
+
+on:
+  push:
+    branches:
+      - torah-lab-dataset-probe
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Query public Hugging Face dataset viewer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check --quiet requests
+          @'
+          import json, requests, sys
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          names = [
+              "portal-daf-yomi/daf-yomi-talmud-whisper-training",
+              "portal-daf-yomi/portal-daf-yomi-evaluation-il",
+              "portal-daf-yomi/portal-daf-yomi-whisper-dataset",
+          ]
+          base = "https://datasets-server.huggingface.co"
+          for name in names:
+              print("\n=== DATASET:", name, "===")
+              params = {"dataset": name}
+              try:
+                  r = requests.get(base + "/splits", params=params, timeout=45)
+                  print("SPLITS_STATUS:", r.status_code)
+                  print("SPLITS_BODY:", r.text[:2500].replace("\n", " "))
+                  if r.status_code != 200:
+                      continue
+                  data = r.json()
+                  splits = data.get("splits", [])
+                  if not splits:
+                      print("NO_SPLITS:", data)
+                      continue
+                  split = next((x for x in splits if x.get("split") == "train"), splits[0])
+                  config, split_name = split.get("config"), split.get("split")
+                  print("CHOSEN_CONFIG_SPLIT:", config, split_name)
+                  rr = requests.get(base + "/rows", params={
+                      "dataset": name, "config": config, "split": split_name,
+                      "offset": 0, "length": 1
+                  }, timeout=90)
+                  print("ROWS_STATUS:", rr.status_code)
+                  if rr.status_code != 200:
+                      print("ROWS_BODY:", rr.text[:2500].replace("\n", " "))
+                      continue
+                  rows = rr.json().get("rows") or []
+                  print("ROW_COUNT:", len(rows))
+                  if not rows:
+                      continue
+                  row = rows[0].get("row") or {}
+                  print("ROW_KEYS:", list(row.keys()))
+                  print("TRANSCRIPT_PREVIEW:", str(row.get("transcript") or "")[:260])
+                  audio = row.get("audio")
+                  if isinstance(audio, dict):
+                      safe = {k: (len(v) if isinstance(v, (bytes, bytearray, str)) else v) for k,v in audio.items()}
+                      print("AUDIO_KEYS_AND_LENGTHS:", safe)
+                  else:
+                      print("AUDIO_TYPE:", type(audio).__name__)
+                  print("METADATA:", row.get("metadata"))
+                  print("HAS_PREV:", row.get("has_prev"), "HAS_TIMESTAMPS:", row.get("has_timestamps"))
+              except Exception as e:
+                  print("PROBE_EXCEPTION:", type(e).__name__, str(e)[:800])
+          '@ | Set-Content -LiteralPath "dataset_probe.py" -Encoding utf8
+          python dataset_probe.py | Tee-Object -FilePath "dataset-probe.log"
+          if ($LASTEXITCODE -ne 0) { throw "Dataset probe script failed." }
+
+      - name: Upload access probe log
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-dataset-access-probe
+          path: dataset-probe.log
+          if-no-files-found: error
+          retention-days: 7
