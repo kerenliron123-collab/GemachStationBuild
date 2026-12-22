@@ -1,0 +1,321 @@
+name: Real Hebrew Torah audio benchmark
+
+on:
+  push:
+    branches:
+      - torah-lab-audio
+
+permissions:
+  contents: read
+
+jobs:
+  real-audio-benchmark:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Install tools and Python dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --upgrade pip
+          python -m pip install numpy onnxruntime datasets av
+
+      - name: Download and verify GigaAM-He package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "default.rar"
+          $url = "https://github.com/kerenliron123-collab/GemachStationBuild/releases/download/r/default.rar"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $expected = "bf6e2076b2aa19ff6f50781bd2f4f89a6922c5ce3c3ac3510995e9126010d604"
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "RAR SHA256 verification failed." }
+
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) {
+            choco install 7zip -y --no-progress
+          }
+          if (-not (Test-Path $sevenZip)) {
+            $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source
+          }
+
+          $partsDir = Join-Path $env:RUNNER_TEMP "model_parts"
+          $modelDir = Join-Path $env:RUNNER_TEMP "model"
+          New-Item -ItemType Directory -Force -Path $partsDir,$modelDir | Out-Null
+          & $sevenZip x "-o$partsDir" -y $archive
+          if ($LASTEXITCODE -ne 0) { throw "Cannot extract model parts." }
+
+          $parts = @(Get-ChildItem -LiteralPath $partsDir -Filter "hebrew-gigaam-int8.zip.part*" -File | Sort-Object Name)
+          if ($parts.Count -ne 5) { throw "Expected 5 model parts, found $($parts.Count)." }
+          $merged = Join-Path $env:RUNNER_TEMP "hebrew-gigaam-int8.zip"
+          $out = [System.IO.File]::Open($merged,[System.IO.FileMode]::CreateNew,[System.IO.FileAccess]::Write)
+          try {
+            $buffer = New-Object byte[] (4MB)
+            foreach ($part in $parts) {
+              $input = [System.IO.File]::OpenRead($part.FullName)
+              try {
+                while (($n = $input.Read($buffer,0,$buffer.Length)) -gt 0) { $out.Write($buffer,0,$n) }
+              } finally { $input.Dispose() }
+            }
+          } finally { $out.Dispose() }
+
+          & $sevenZip t $merged
+          if ($LASTEXITCODE -ne 0) { throw "Reassembled model ZIP is invalid." }
+          & $sevenZip x "-o$modelDir" -y $merged
+          if ($LASTEXITCODE -ne 0) { throw "Cannot extract ONNX model." }
+
+          "RAR SHA256: $actual" | Out-File "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+          "Reassembled ONNX ZIP SHA256: $((Get-FileHash $merged -Algorithm SHA256).Hash)" | Out-File "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+
+      - name: Download one complete Hebrew Gemara shiur and evaluate GigaAM
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          @'
+          import io, json, os, re, sys, unicodedata, time
+          from pathlib import Path
+
+          import av
+          import numpy as np
+          import onnxruntime as ort
+          from datasets import load_dataset, Audio
+
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          root = Path(os.environ["RUNNER_TEMP"])
+          model_dir = root / "model"
+          info = json.loads((model_dir / "model_info.json").read_text(encoding="utf-8"))
+          session = ort.InferenceSession(str(model_dir / info["file"]), providers=["CPUExecutionProvider"])
+          print("ONNX providers:", session.get_providers())
+          print("Model:", info["name"], info["variant"], info["type"])
+
+          def decode_audio(raw):
+              container = av.open(io.BytesIO(raw))
+              stream = next(s for s in container.streams if s.type == "audio")
+              resampler = av.AudioResampler(format="flt", layout="mono", rate=16000)
+              chunks = []
+              for frame in container.decode(audio=stream.index):
+                  converted = resampler.resample(frame)
+                  if converted is None:
+                      continue
+                  if not isinstance(converted, list):
+                      converted = [converted]
+                  for item in converted:
+                      chunks.append(item.to_ndarray().astype(np.float32, copy=False).reshape(-1))
+              tail = resampler.resample(None)
+              if tail is not None:
+                  if not isinstance(tail, list):
+                      tail = [tail]
+                  for item in tail:
+                      chunks.append(item.to_ndarray().astype(np.float32, copy=False).reshape(-1))
+              if not chunks:
+                  raise RuntimeError("Audio decoder produced no samples.")
+              return np.concatenate(chunks)
+
+          print("Loading public paired audio/transcript evaluation set…")
+          ds = load_dataset("portal-daf-yomi/portal-daf-yomi-evaluation", split="train")
+          ds = ds.cast_column("audio", Audio(decode=False))
+          print("Evaluation recordings:", len(ds))
+          # Use the first complete recording as a pipeline benchmark; do not use
+          # the unrelated model-package Russian test vector as Hebrew ground truth.
+          row = ds[0]
+          aud = row["audio"]
+          raw = aud.get("bytes")
+          if raw is None:
+              raise RuntimeError(f"Dataset audio bytes missing; audio metadata keys={list(aud.keys())}")
+          reference = str(row.get("transcript") or "")
+          if not reference.strip():
+              raise RuntimeError("The selected evaluation record has no transcript.")
+          metadata = row.get("metadata") or {}
+          print("Record metadata:", metadata)
+          print("Reference chars:", len(reference))
+          audio = decode_audio(raw)
+          duration = len(audio) / 16000.0
+          print("Decoded duration seconds:", round(duration, 3))
+          print("Transcript preview:", reference[:220].replace("\n", " "))
+
+          F = info["features"]
+          nfft, hop = int(F["n_fft"]), int(F["hop_length"])
+          win = np.frombuffer(__import__("base64").b64decode(F["window_b64"]), dtype=np.float32).copy()
+          fb = np.frombuffer(__import__("base64").b64decode(F["mel_fb_b64"]), dtype=np.float32).reshape(int(F["n_freqs"]), int(F["n_mels"]))
+          vocab, blank = info["vocab"], int(info["blank_id"])
+          max_seg = 18 * 16000
+          overlap = round(0.24 * 16000)
+
+          def log_mel(x):
+              if len(x) < nfft:
+                  return None
+              frames = np.lib.stride_tricks.sliding_window_view(x, nfft)[::hop]
+              spec = np.fft.rfft(frames * win[None, :], n=nfft, axis=1)
+              power = spec.real * spec.real + spec.imag * spec.imag
+              mel = power @ fb
+              mel = np.log(np.clip(mel, float(F["log_clamp_min"]), float(F["log_clamp_max"])))
+              return np.ascontiguousarray(mel.T, dtype=np.float32)
+
+          def cut_ranges(x):
+              ranges, start = [], 0
+              while len(x) - start > max_seg:
+                  win_n, step = 1600, 800
+                  a = start + 12 * 16000
+                  b = min(start + max_seg - overlap - round(1.5 * 16000), len(x) - overlap - round(1.5 * 16000))
+                  best = min(b, start + max_seg - overlap)
+                  best_energy = float("inf")
+                  for p in range(a, max(a, b - win_n + 1), step):
+                      en = float(np.dot(x[p:p+win_n], x[p:p+win_n]))
+                      if en < best_energy:
+                          best_energy, best = en, p + (win_n // 2)
+                  split = max(start + 1, min(len(x) - 1, best))
+                  ranges.append((start, min(len(x), split + overlap)))
+                  start = max(start + 1, split - overlap)
+              if start < len(x):
+                  ranges.append((start, len(x)))
+              return ranges
+
+          def ctc_decode(logits):
+              ids = np.argmax(logits, axis=-1)
+              out, previous = [], -1
+              for token in ids:
+                  token = int(token)
+                  if token != previous and token != blank:
+                      out.append(vocab[token] if 0 <= token < len(vocab) else "")
+                  previous = token
+              return "".join(out)
+
+          def norm_word(w):
+              w = re.sub(r"[\u0591-\u05C7]", "", w.lower())
+              return re.sub(r"[^\u05D0-\u05EA0-9]", "", w)
+
+          def stitch(parts):
+              words, removed = [], 0
+              for part in parts:
+                  nxt = part.strip().split()
+                  overlap_n = 0
+                  for k in range(min(4, len(words), len(nxt)), 0, -1):
+                      ok = True
+                      for j in range(k):
+                          a, b = norm_word(words[-k+j]), norm_word(nxt[j])
+                          if not a or len(a) < 2 or a != b:
+                              ok = False
+                              break
+                      if ok:
+                          overlap_n = k
+                          break
+                  removed += overlap_n
+                  words.extend(nxt[overlap_n:])
+              return " ".join(words), removed
+
+          def normalize(text):
+              text = re.sub(r"<\|\d+(?:\.\d+)?\|>", " ", str(text))
+              text = re.sub(r"[\u0591-\u05C7]", "", text)
+              text = unicodedata.normalize("NFKC", text).lower()
+              text = "".join(ch if (ch.isspace() or ch.isalnum() or "\u05D0" <= ch <= "\u05EA") else " " for ch in text)
+              return " ".join(text.split())
+
+          def edit_counts(ref, hyp):
+              # Dynamic programming with operation counts for S/D/I.
+              m, n = len(ref), len(hyp)
+              prev = list(range(n + 1))
+              back = [None] * (m + 1)
+              back[0] = [("I" if j else "") for j in range(n + 1)]
+              for i in range(1, m + 1):
+                  cur = [i] + [0] * n
+                  row_back = ["D"] + [""] * n
+                  for j in range(1, n + 1):
+                      if ref[i-1] == hyp[j-1]:
+                          cur[j] = prev[j-1]
+                          row_back[j] = "M"
+                      else:
+                          opts = (prev[j-1] + 1, prev[j] + 1, cur[j-1] + 1)
+                          best = min(opts)
+                          cur[j] = best
+                          row_back[j] = "S" if best == opts[0] else ("D" if best == opts[1] else "I")
+                  prev = cur
+                  back[i] = row_back
+              i, j = m, n
+              sub = dele = ins = 0
+              while i > 0 or j > 0:
+                  op = back[i][j]
+                  if op == "M":
+                      i -= 1; j -= 1
+                  elif op == "S":
+                      sub += 1; i -= 1; j -= 1
+                  elif op == "D":
+                      dele += 1; i -= 1
+                  else:
+                      ins += 1; j -= 1
+              return sub, dele, ins, prev[n]
+
+          started = time.time()
+          ranges = cut_ranges(audio)
+          predicted_parts = []
+          chunk_times = []
+          for idx, (a, b) in enumerate(ranges):
+              segment = audio[a:b]
+              features = log_mel(segment)
+              if features is None:
+                  continue
+              t0 = time.time()
+              outputs = session.run(None, {
+                  "features": features[None, :, :],
+                  "feature_lengths": np.array([features.shape[1]], dtype=np.int64)
+              })
+              logits = outputs[0][0]
+              predicted_parts.append(ctc_decode(logits))
+              chunk_times.append(time.time() - t0)
+              if (idx + 1) % 10 == 0 or idx + 1 == len(ranges):
+                  print(f"Processed chunks {idx+1}/{len(ranges)}")
+          hypothesis, overlap_removed = stitch(predicted_parts)
+          elapsed = time.time() - started
+
+          ref_n, hyp_n = normalize(reference), normalize(hypothesis)
+          ref_words, hyp_words = ref_n.split(), hyp_n.split()
+          s, d, i, wer_edits = edit_counts(ref_words, hyp_words)
+          ref_chars, hyp_chars = list(ref_n.replace(" ", "")), list(hyp_n.replace(" ", ""))
+          cs, cd, ci, cer_edits = edit_counts(ref_chars, hyp_chars)
+          wer = wer_edits / max(1, len(ref_words))
+          cer = cer_edits / max(1, len(ref_chars))
+
+          report = {
+              "dataset": "portal-daf-yomi/portal-daf-yomi-evaluation",
+              "record_metadata": metadata,
+              "record_duration_seconds": round(duration, 3),
+              "record_audio_bytes": len(raw),
+              "reference_characters": len(reference),
+              "reference_words_normalized": len(ref_words),
+              "hypothesis_words_normalized": len(hyp_words),
+              "wer": round(wer, 6),
+              "cer_no_spaces": round(cer, 6),
+              "word_errors": {"substitutions": s, "deletions": d, "insertions": i, "total": wer_edits},
+              "character_errors": {"substitutions": cs, "deletions": cd, "insertions": ci, "total": cer_edits},
+              "chunks": len(predicted_parts),
+              "overlap_duplicate_words_removed": overlap_removed,
+              "audio_decode_and_inference_wall_seconds": round(elapsed, 3),
+              "mean_onnx_inference_seconds_per_chunk": round(float(np.mean(chunk_times)), 4) if chunk_times else None,
+              "reference_preview": reference[:1200],
+              "hypothesis_preview": hypothesis[:1200],
+              "normalization": "NFKC; Hebrew niqqud/cantillation removed; punctuation removed; CER excludes spaces",
+              "notes": [
+                  "This is a real paired audio/transcript record from the evaluation dataset.",
+                  "One recording only; this is a pipeline benchmark, not a statistically representative model score.",
+                  "No model weights were retrained or updated.",
+                  "GigaAM model segments are limited to 18 seconds by this editor-compatible inference path."
+              ]
+          }
+          out = Path(os.environ["GITHUB_WORKSPACE"]) / "torah-audio-benchmark.json"
+          out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+          print("=== REAL HEBREW AUDIO BENCHMARK ===")
+          print(json.dumps({k:v for k,v in report.items() if k not in ("reference_preview","hypothesis_preview")}, ensure_ascii=False, indent=2))
+          print("HYPOTHESIS PREVIEW:", hypothesis[:1200])
+          print("Wrote report:", out)
+          '@ | Set-Content -LiteralPath "torah_audio_eval.py" -Encoding utf8
+          python torah_audio_eval.py | Tee-Object -FilePath "torah-audio-benchmark.log"
+          if ($LASTEXITCODE -ne 0) { throw "Real Hebrew audio benchmark failed." }
+
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-hebrew-torah-audio-benchmark
+          path: |
+            torah-audio-benchmark.json
+            torah-audio-benchmark.log
+          if-no-files-found: error
+          retention-days: 14
