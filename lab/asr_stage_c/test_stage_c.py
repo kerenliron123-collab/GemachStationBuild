@@ -39,6 +39,19 @@ class Tests(unittest.TestCase):
             self.assertEqual(data["systems"]["base_raw"]["wer"],0)
             self.assertEqual(data["systems"]["base_lexicon"]["wer"],0.5)
 
+    def test_missing_original_recording_id_is_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); wav=root/"x.wav"; wav.write_bytes(b"RIFF")
+            rows=[]
+            for i in range(3):
+                rows.append({"audio_path":str(wav),"transcript":"שלום עולם","duration_seconds":2,
+                    "domain":"gemara_shiur","dataset":"local","license":"CC-BY-4.0",
+                    "rights_confirmed":True,"speaker_id":f"s{i}"})
+            inp=root/"in.jsonl"; inp.write_text("\n".join(json.dumps(x) for x in rows))
+            with self.assertRaises(SystemExit):
+                prepare(Namespace(input=inp,audio_root=None,output=root/"out",max_duration=20,
+                                  min_quality=0,seed=42,split_mode="recording"))
+
     def test_pretraining_source_is_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); wav=root/"x.wav"; wav.write_bytes(b"RIFF")
