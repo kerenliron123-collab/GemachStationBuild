@@ -12,7 +12,7 @@ Each record must contain:
 - audio_path, transcript, duration_seconds
 - domain: gemara_shiur, gemara_reading, or torah_reading
 - dataset, license, rights_confirmed=true
-- a stable original recording_id and/or speaker_id
+- a stable original recording_id (mandatory), plus speaker_id when using the strict speaker_recording split
 
 The tool rejects missing audio, missing/empty transcripts, clips outside 0.5–20 seconds, unknown domain, missing license/rights confirmation, known GigaAM-He pretraining sources (HebDB and ivrit.ai/crowd-transcribe-v5), flagged bad segments, and rows without a stable speaker or original-recording key. It does not infer permission from public visibility.
 
