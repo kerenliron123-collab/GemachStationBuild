@@ -1,0 +1,40 @@
+name: Probe public Daf Yomi training datasets
+
+on:
+  push:
+    branches:
+      - torah-lab-portal-training-probe
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install dataset inspection tools
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check datasets==5.0.1 pyarrow av
+
+      - name: Probe public Portal Daf Yomi datasets without secrets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python lab/portal_training_data_probe.py | Tee-Object -FilePath "portal-training-data-probe.log"
+          if ($LASTEXITCODE -ne 0) { throw "No candidate public training dataset was accessible." }
+
+      - name: Upload dataset access report
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-training-data-probe
+          path: |
+            portal-training-data-probe.json
+            portal-training-data-probe.log
+          if-no-files-found: error
+          retention-days: 30
