@@ -1,0 +1,92 @@
+name: GigaAM + Gimmel model integration check
+
+on:
+  push:
+    branches:
+      - torah-lab-model-integration
+
+permissions:
+  contents: read
+
+jobs:
+  model-integration:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - name: Install model runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check numpy onnxruntime av datasets tokenizers==0.21.4
+
+      - name: Download and verify GigaAM model package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "default.rar"
+          Invoke-WebRequest -Uri "https://github.com/kerenliron123-collab/GemachStationBuild/releases/download/r/default.rar" -OutFile $archive
+          $expected = "bf6e2076b2aa19ff6f50781bd2f4f89a6922c5ce3c3ac3510995e9126010d604"
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "GigaAM RAR SHA256 verification failed." }
+
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) { choco install 7zip -y --no-progress }
+          if (-not (Test-Path $sevenZip)) { $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source }
+          $partsDir = Join-Path $env:RUNNER_TEMP "gigaam_parts"
+          $modelDir = Join-Path $env:RUNNER_TEMP "gigaam"
+          New-Item -ItemType Directory -Force -Path $partsDir,$modelDir | Out-Null
+          & $sevenZip x "-o$partsDir" -y $archive
+          if ($LASTEXITCODE -ne 0) { throw "GigaAM RAR extraction failed." }
+          $parts = @(Get-ChildItem -LiteralPath $partsDir -Filter "hebrew-gigaam-int8.zip.part*" -File | Sort-Object Name)
+          if ($parts.Count -ne 5) { throw "Expected 5 GigaAM parts, found $($parts.Count)." }
+          $merged = Join-Path $env:RUNNER_TEMP "hebrew-gigaam-int8.zip"
+          $output = [System.IO.File]::Open($merged,[System.IO.FileMode]::CreateNew,[System.IO.FileAccess]::Write)
+          try {
+            $buffer = New-Object byte[] (4MB)
+            foreach ($part in $parts) {
+              $input = [System.IO.File]::OpenRead($part.FullName)
+              try { while (($n = $input.Read($buffer,0,$buffer.Length)) -gt 0) { $output.Write($buffer,0,$n) } }
+              finally { $input.Dispose() }
+            }
+          } finally { $output.Dispose() }
+          & $sevenZip t $merged
+          if ($LASTEXITCODE -ne 0) { throw "Reassembled GigaAM ZIP integrity failed." }
+          & $sevenZip x "-o$modelDir" -y $merged
+          if ($LASTEXITCODE -ne 0) { throw "GigaAM ONNX package extraction failed." }
+          "GigaAM SHA256 verified: $actual" | Out-File "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+
+      - name: Download and verify selected full Gimmel model
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zip = Join-Path $env:RUNNER_TEMP "hebrew-gimmel-model.zip"
+          Invoke-WebRequest -Uri "https://github.com/netivdosIL/style-editor-models/releases/download/models-v1/hebrew-gimmel-model.zip" -OutFile $zip
+          $expectedSize = 190361101
+          $actualSize = (Get-Item -LiteralPath $zip).Length
+          if ($actualSize -ne $expectedSize) { throw "Unexpected Gimmel package size: $actualSize" }
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) { $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source }
+          & $sevenZip t $zip
+          if ($LASTEXITCODE -ne 0) { throw "Gimmel ZIP integrity failed." }
+          $modelDir = Join-Path $env:RUNNER_TEMP "gimmel"
+          New-Item -ItemType Directory -Force -Path $modelDir | Out-Null
+          & $sevenZip x "-o$modelDir" -y $zip
+          if ($LASTEXITCODE -ne 0) { throw "Gimmel ONNX package extraction failed." }
+          "Gimmel package size verified: $actualSize bytes" | Out-File "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+
+      - name: Run GigaAM audio inference and Gimmel text scoring integration test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python lab/torah_model_integration.py | Tee-Object -FilePath "torah-model-integration.log"
+          if ($LASTEXITCODE -ne 0) { throw "GigaAM + Gimmel integration test failed." }
+
+      - name: Upload integration report
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-model-integration-report
+          path: |
+            torah-model-integration-report.json
+            torah-model-integration.log
+          if-no-files-found: error
+          retention-days: 30
