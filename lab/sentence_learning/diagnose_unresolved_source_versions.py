@@ -118,7 +118,7 @@ def _normalise_text(value: str) -> str:
 def _normalise_punctuation_spacing(value: str) -> str:
     # Diagnostic-only comparison: preserve all letters, marks and punctuation,
     # while removing whitespace immediately before punctuation.
-    return re.sub(r"\\s+([,.;:!?׃])", r"\\1", _normalise_text(value))
+    return re.sub(r"\s+([,.;:!?׃])", r"\1", _normalise_text(value))
 
 
 def _is_hebrew_version(row: dict[str, Any]) -> bool:
