@@ -46,6 +46,25 @@ def enrich_queue(
             raise ValueError("Validation report has empty or duplicate review IDs.")
         by_id[review_id] = result
 
+    queue_id_list = [str(row.get("review_id", "")).strip() for row in queue_rows]
+    if any(not review_id for review_id in queue_id_list):
+        raise ValueError("Source queue has an empty review ID.")
+    if len(set(queue_id_list)) != len(queue_id_list):
+        raise ValueError("Source queue has duplicate review IDs.")
+    queue_ids = set(queue_id_list)
+    extra_ids = sorted(set(by_id) - queue_ids)
+    missing_ids = sorted(queue_ids - set(by_id))
+    if extra_ids:
+        raise ValueError(
+            "Validation report contains review IDs absent from the source queue: "
+            + ", ".join(extra_ids)
+        )
+    if missing_ids:
+        raise ValueError(
+            "Validation result missing for source queue review IDs: "
+            + ", ".join(missing_ids)
+        )
+
     output: list[dict[str, Any]] = []
     seen_queue_ids: set[str] = set()
     counts_by_domain: dict[str, Counter[str]] = defaultdict(Counter)
