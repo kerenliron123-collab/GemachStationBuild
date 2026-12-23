@@ -537,7 +537,10 @@ def source_letter_sequence_gate(source_text: str, candidate_text: str) -> dict[s
     """
     def hebrew_letters(value: str) -> list[str]:
         normalized = unicodedata.normalize("NFKC", str(value))
-        return [char for char in normalized if "\u05d0" <= char <= "\u05ea"]
+        return [
+            char for char in normalized
+            if 0x05D0 <= ord(char) <= 0x05EA
+        ]
 
     source_letters = hebrew_letters(source_text)
     candidate_letters = hebrew_letters(candidate_text)
