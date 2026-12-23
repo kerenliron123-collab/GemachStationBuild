@@ -283,8 +283,15 @@ def diagnose_one(
     if requested_rows:
         result["requested_edition_text_matches"] = requested_rows[0]["text_match"]
 
+    result["punctuation_spacing_only_matches"] = [
+        item["version_title"] for item in result["versions_probed"]
+        if item.get("matches_after_punctuation_whitespace_normalization") is True
+        and item.get("text_match") is not True
+    ]
     if result["exact_source_text_matches"]:
         result["diagnostic_status"] = "one_or_more_editions_match_source"
+    elif result["punctuation_spacing_only_matches"]:
+        result["diagnostic_status"] = "punctuation_spacing_only_difference"
     elif result["versions_probed"]:
         result["diagnostic_status"] = "no_match_in_probed_editions"
     else:
@@ -344,6 +351,9 @@ def main() -> int:
             "diagnosed_record_count": report["diagnosed_record_count"],
             "exact_match_records": sum(
                 bool(row["exact_source_text_matches"]) for row in report["results"]
+            ),
+            "punctuation_spacing_only_records": sum(
+                bool(row.get("punctuation_spacing_only_matches")) for row in report["results"]
             ),
             "source_queue_modified": report["source_queue_modified"],
             "approval_records_created": report["approval_records_created"],
