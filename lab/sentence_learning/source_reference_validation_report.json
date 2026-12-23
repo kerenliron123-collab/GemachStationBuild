@@ -212,13 +212,7 @@
       "returned_address_types": [
         "Talmud",
         "Integer"
-      ],
-      "version_source_canonicalization": {
-        "method": "verified_https_wikisource_page",
-        "original_api_source": "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
-        "canonical_https_url": "https://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
-        "note": "The HTTP Wikisource URI was opened and resolved to the matching HTTPS page; original API versionSource is preserved above."
-      }
+      ]
     },
     {
       "review_id": "source-preservation-gemara_bavli-8c6b91ce92d51402",
@@ -257,13 +251,7 @@
       "returned_address_types": [
         "Talmud",
         "Integer"
-      ],
-      "version_source_canonicalization": {
-        "method": "verified_https_wikisource_page",
-        "original_api_source": "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
-        "canonical_https_url": "https://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
-        "note": "The HTTP Wikisource URI was opened and resolved to the matching HTTPS page; original API versionSource is preserved above."
-      }
+      ]
     },
     {
       "review_id": "source-preservation-gemara_bavli-65c3bb2dddb2b693",
@@ -302,13 +290,7 @@
       "returned_address_types": [
         "Talmud",
         "Integer"
-      ],
-      "version_source_canonicalization": {
-        "method": "verified_https_wikisource_page",
-        "original_api_source": "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
-        "canonical_https_url": "https://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
-        "note": "The HTTP Wikisource URI was opened and resolved to the matching HTTPS page; original API versionSource is preserved above."
-      }
+      ]
     },
     {
       "review_id": "source-preservation-gemara_bavli-c9ed9b3aae6acfa0",
@@ -347,13 +329,7 @@
       "returned_address_types": [
         "Talmud",
         "Integer"
-      ],
-      "version_source_canonicalization": {
-        "method": "verified_https_wikisource_page",
-        "original_api_source": "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
-        "canonical_https_url": "https://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
-        "note": "The HTTP Wikisource URI was opened and resolved to the matching HTTPS page; original API versionSource is preserved above."
-      }
+      ]
     },
     {
       "review_id": "source-preservation-gemara_yerushalmi-2722de7dd33de4e4",
@@ -560,13 +536,7 @@
       "returned_address_types": [
         "Perek",
         "Halakhah"
-      ],
-      "version_source_canonicalization": {
-        "method": "verified_https_wikisource_page",
-        "original_api_source": "http://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
-        "canonical_https_url": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
-        "note": "The HTTP Wikisource URI was opened and resolved to the matching HTTPS page; original API versionSource is preserved above."
-      }
+      ]
     },
     {
       "review_id": "source-preservation-rambam-3b2155fcce1a08a3",
@@ -605,13 +575,7 @@
       "returned_address_types": [
         "Perek",
         "Halakhah"
-      ],
-      "version_source_canonicalization": {
-        "method": "verified_https_wikisource_page",
-        "original_api_source": "http://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
-        "canonical_https_url": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
-        "note": "The HTTP Wikisource URI was opened and resolved to the matching HTTPS page; original API versionSource is preserved above."
-      }
+      ]
     },
     {
       "review_id": "source-preservation-rambam-01d3a81648ce5276",
@@ -650,13 +614,7 @@
       "returned_address_types": [
         "Perek",
         "Halakhah"
-      ],
-      "version_source_canonicalization": {
-        "method": "verified_https_wikisource_page",
-        "original_api_source": "http://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
-        "canonical_https_url": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
-        "note": "The HTTP Wikisource URI was opened and resolved to the matching HTTPS page; original API versionSource is preserved above."
-      }
+      ]
     },
     {
       "review_id": "source-preservation-rambam-e26d206d4963e10b",
@@ -695,13 +653,7 @@
       "returned_address_types": [
         "Perek",
         "Halakhah"
-      ],
-      "version_source_canonicalization": {
-        "method": "verified_https_wikisource_page",
-        "original_api_source": "http://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
-        "canonical_https_url": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
-        "note": "The HTTP Wikisource URI was opened and resolved to the matching HTTPS page; original API versionSource is preserved above."
-      }
+      ]
     },
     {
       "review_id": "source-preservation-shulchan_aruch-8b59fda9120fb9e9",
