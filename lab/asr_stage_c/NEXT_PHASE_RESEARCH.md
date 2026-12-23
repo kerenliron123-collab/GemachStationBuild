@@ -122,3 +122,71 @@ This remains a development pilot: the test clips had already been inspected in e
 The Sefaria export index is updated monthly and its documentation states that every text version has a separate license field. The importer now limits its selection to Hebrew primary-text paths and checks the actual JSON license on every accepted edition. Public Domain, CC0 and CC-BY are the default allowlist. CC-BY-NC and unknown licenses are excluded. CC-BY-SA Gemara sources require an explicit importer flag and are attributed, with share-alike obligations noted in the output manifest.
 
 The Sefaria library identifies a public-domain Lemberg edition of Shulchan Arukh and a public-domain Torat Emet Hebrew Mishneh Torah edition; the Hebrew Wikisource Talmud Bavli version is listed as CC-BY-SA, while the William Davidson edition is CC-BY-NC and is excluded by default. Mechon Mamre explicitly restricts its site's digital files to private study/teaching and requires written permission for other uses, so those files are not used by this importer.
+
+
+---
+
+## 2026-12-23 — verified pilot results and safety gates
+
+This section records completed GitHub Actions experiments on `torah-lab-stage-c`.
+They do not modify the production editor or `main`.
+
+### 1. Acoustic fine-tuning did occur
+
+Workflow: `Fine-tune selected GigaAM-He on Gemara audio (CPU pilot)`
+Run: `51302813354`
+Artifact: `gemara-gigaam-he-cpu-finetune-pilot` (artifact ID `17653637235`).
+
+- The selected GigaAM-He checkpoint was fine-tuned for 80 optimizer steps.
+- Training used the recording-disjoint Stage-C split: 549 training chunks, 72 validation clips, and 73 locked-test clips; the training split contains about 1.785 hours of audio.
+- A new checkpoint was saved: `gigaam-gigaam-he-twostage.ckpt-epoch=01-step=000080-val_wer=0.5994.ckpt`.
+- Paired locked-test comparison, acoustic model only:
+  - Original checkpoint: WER 79.6721%, CER (no spaces) 32.7237%; 1,215 word errors and 2,004 character errors.
+  - Fine-tuned checkpoint: WER 58.2295%, CER (no spaces) 21.5056%; 888 word errors and 1,317 character errors.
+  - Difference: 327 fewer word errors and 687 fewer character errors on the 73 clips.
+- This is a bounded pilot, not a deployment approval. The recordings are source-disjoint, but the held-out transcripts were not all independently re-audited by a human and the small set has already been inspected.
+
+### 2. Canonical Torah text improved CTC decoding
+
+Workflow: `Torah CTC beam with expanded canonical text corpus`
+Run: `51326550071`
+Artifact: `torah-ctc-expanded-corpus-pilot` (artifact ID `17659814753`).
+
+The licensed Sefaria-Export corpus contains 207 selected works and 145,588 text segments (about 4.41 million whitespace-delimited words and 26.27 million characters):
+- Tanakh: 39 works, 22,892 segments.
+- Gemara Bavli: 37 works, 81,303 segments.
+- Gemara Yerushalmi: 39 works, 12,239 segments.
+- Rambam: 88 works, 15,603 segments.
+- Shulchan Aruch: 4 works, 13,551 segments.
+
+The importer selected 39 CC-BY works, 160 CC-BY-SA works, and 8 Public Domain works. Non-primary/non-Hebrew candidates and license-rejected candidates were excluded. The artifact includes a detailed attribution file and a SHA-256 of the exact text file. Keep the attribution file with any redistribution. CC-BY-SA material remains subject to its share-alike terms.
+
+The same 73 test clips / 43 recording groups were decoded using the same fine-tuned acoustic checkpoint:
+- Greedy acoustic output: WER 58.2295%, CER 21.5056%.
+- CTC beam with transcript-only LM (549 training sentences): WER 49.1148%, CER 19.6277%.
+- CTC beam with canonical text corpus (145,588 sentences; selected LM weight 0.4): WER 47.4754%, CER 18.7622%.
+- Compared with transcript-only beam decoding, the canonical text corpus produced 25 fewer word errors and 53 fewer character errors.
+
+This is a decoder/language-model improvement, not another acoustic-weight update. The exact corpus hash is `66cb2cba10cc3363aba6d3c6257f24b20c3593a10a84f3ad5392a8c49a555d11`; validation selected the decoder configuration, and the same locked configuration was used on the test split.
+
+### 3. Gimmel requires a fail-closed validation gate
+
+The previous GigaAM CTC beam + Gimmel experiment used the transcript-only beam output:
+- On validation, the WER-selected margin 4.0 slightly improved WER (50.625% to 50.25%) but worsened CER (19.5914% to 20.9026%).
+- On the locked test, WER worsened from 49.1148% to 49.7049%, and CER worsened from 19.6604% to 21.5219%.
+
+Accordingly, `select_gimmel_margin.py` now enables Gimmel only when a margin is non-regressing on BOTH validation WER and CER. If no margin qualifies, the workflow records a bypass and preserves the CTC output. This is tested by `test_gimmel_gate.py`; the complete Stage-C suite passed 41 tests in run `51330983075`.
+
+The CTC-to-Gimmel adapter now verifies both the training-manifest hash and, when present, the exact external-corpus hash. This prevents a Gimmel comparison from silently using a different text corpus than the one used to select the CTC decoder.
+
+### 4. Current experiment and next acceptance criteria
+
+The cooperation workflow is being rerun against the canonical-text CTC artifact (run `51326550071`) with the new dual-metric gate. Do not treat its result as complete until its workflow report is inspected.
+
+Next work should prioritise:
+1. Inspect the canonical-CTC + Gimmel paired result; retain bypass unless both validation metrics pass.
+2. Build a larger, independently audited Gemara/Torah audio evaluation set with source- and speaker-disjoint partitions. Separate reading, shiur, and other speech styles; do not mix them without reporting per-domain metrics.
+3. Run a longer acoustic fine-tuning experiment only after transcript audits, source-overlap checks against the pretrained model, and validation selection are documented. Compare original and adapted checkpoints on a new, untouched test set.
+4. Keep decoder, acoustic checkpoint, and Gimmel corrections as separately measurable layers. Report WER and CER together, with per-recording and per-domain breakdowns.
+
+No production editor files, selected-model identity, or `main` branch were changed by these experiments.
