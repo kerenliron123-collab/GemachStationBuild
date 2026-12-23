@@ -1,4 +1,5 @@
-import json, os, signal, time
+import json, os, signal, sys, time, io
+from pathlib import Path
 import requests
 
 DATASET = "portal-daf-yomi/daf-yomi-whisper-talmud-reading-1"
@@ -12,6 +13,34 @@ class SampleTimeout(TimeoutError):
 def _alarm_handler(_signum, _frame):
     raise SampleTimeout("Timed out while reading the first three streamed examples")
 
+def _audio_bytes(audio):
+    if not isinstance(audio, dict):
+        return None
+    raw = audio.get("bytes")
+    if isinstance(raw, str):
+        raw = raw.encode("latin1")
+    if raw:
+        return raw
+    path = audio.get("path")
+    if path and Path(str(path)).is_file():
+        return Path(str(path)).read_bytes()
+    return None
+
+def _decode_duration(raw, av):
+    with av.open(io.BytesIO(raw)) as container:
+        stream = next((s for s in container.streams if s.type == "audio"), None)
+        if stream is None:
+            raise RuntimeError("No audio stream found")
+        total_samples = 0
+        sample_rate = int(stream.codec_context.sample_rate or 0)
+        for frame in container.decode(audio=stream.index):
+            total_samples += int(frame.samples)
+            if not sample_rate:
+                sample_rate = int(frame.sample_rate or 0)
+        if total_samples <= 0 or sample_rate <= 0:
+            raise RuntimeError("No decodable audio samples or sample rate")
+        return total_samples / sample_rate, sample_rate
+
 def main():
     token = os.environ.get("HF_TOKEN")
     report = {
@@ -21,8 +50,13 @@ def main():
         "max_rows": MAX_ROWS,
         "rows_checked": 0,
         "paired_rows": 0,
+        "decoded_audio_rows": 0,
         "golden_rows": 0,
         "bad_segment_rows": 0,
+        "eligible_rows": 0,
+        "durations_seconds": [],
+        "sample_rates": [],
+        "quality_scores": [],
         "status": "blocked_or_unavailable",
     }
 
@@ -43,10 +77,8 @@ def main():
                 report["repo_access"] = "authorized"
                 os.environ["HF_HUB_ETAG_TIMEOUT"] = "15"
                 os.environ["HF_HUB_DOWNLOAD_TIMEOUT"] = "45"
-
-                # Load in this process: a child process caused native-library aborts
-                # on the previous attempt, while the permission check itself passed.
                 from datasets import Audio, load_dataset
+                import av
 
                 signal.signal(signal.SIGALRM, _alarm_handler)
                 signal.alarm(SAMPLE_TIMEOUT_SECONDS)
@@ -63,26 +95,39 @@ def main():
                         report["rows_checked"] += 1
                         meta = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
                         transcript = row.get("transcript") or row.get("text")
-                        audio = row.get("audio")
-                        audio_ok = (
-                            bool(audio.get("bytes") or audio.get("path"))
-                            if isinstance(audio, dict) else False
-                        )
-                        if isinstance(transcript, str) and transcript.strip() and audio_ok:
+                        raw = _audio_bytes(row.get("audio"))
+                        paired = bool(isinstance(transcript, str) and transcript.strip() and raw)
+                        if paired:
                             report["paired_rows"] += 1
-                        if bool(meta.get("golden_segments")):
+                        golden = bool(meta.get("golden_segments"))
+                        bad_segments = int(meta.get("bad_segments") or 0)
+                        if golden:
                             report["golden_rows"] += 1
-                        if meta.get("bad_segments") is not None and int(meta.get("bad_segments") or 0) > 0:
+                        if bad_segments > 0:
                             report["bad_segment_rows"] += 1
+                        quality = meta.get("quality_score")
+                        if quality is not None:
+                            report["quality_scores"].append(float(quality))
+
+                        decoded = False
+                        if raw:
+                            duration, sample_rate = _decode_duration(raw, av)
+                            report["decoded_audio_rows"] += 1
+                            report["durations_seconds"].append(round(duration, 4))
+                            report["sample_rates"].append(sample_rate)
+                            decoded = True
+
+                        if paired and decoded and golden and bad_segments == 0:
+                            report["eligible_rows"] += 1
 
                     report["status"] = (
-                        "authenticated_paired_data_confirmed"
-                        if report["paired_rows"] > 0
-                        else "authenticated_no_paired_rows"
+                        "authenticated_audio_decoded_and_paired"
+                        if report["decoded_audio_rows"] == report["rows_checked"] == MAX_ROWS
+                        and report["eligible_rows"] > 0
+                        else "authorized_but_sample_quality_check_incomplete"
                     )
                 finally:
                     signal.alarm(0)
-
         except SampleTimeout as exc:
             report["error_type"] = "SampleReadTimeout"
             report["error"] = str(exc)
@@ -98,7 +143,11 @@ def main():
         json.dump(report, f, ensure_ascii=False, indent=2)
     print("PORTAL_GEMARA_AUTH_PROBE", json.dumps(report, ensure_ascii=False), flush=True)
     print("HF_TOKEN value is never printed.", flush=True)
-    return 0 if report["status"] == "authenticated_paired_data_confirmed" else 1
+    code = 0 if report["status"] == "authenticated_audio_decoded_and_paired" else 1
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # Bypass a native-library shutdown abort observed after successful streamed reads.
+    os._exit(code)
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
