@@ -607,7 +607,7 @@ def create_sentence_proposals(
         "approved_memory_examples_used": len(memory),
         "generator_model": client.model,
         "reviewer_model": review_client.model,
-        "review_is_separate_model": review_client is not client,
+        "review_is_separate_model": review_is_separate_model,
         "review_note": (
             "The model review is advisory, not proof of meaning preservation. "
             "It is not treated as a separate model unless a different model name is configured. "
