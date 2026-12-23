@@ -109,14 +109,16 @@ class VersionDiagnosticTests(unittest.TestCase):
 
     def test_space_before_colon_is_classified_as_spacing_only_not_exact(self):
         versions = [{"versionTitle": "Lemberg 1898", "language": "he"}]
+        source_row = row()
+        source_row["source_text"] = SOURCE[:-1] + ":"
         def fetcher(url):
             if "/api/texts/versions/" in url:
                 return versions
             return {"versions": [{
                 "versionTitle": "Lemberg 1898",
-                "text": [SOURCE + " :"],
+                "text": [SOURCE[:-1] + " :"],
             }]}
-        result = diagnose_one(row(), fetcher=fetcher)
+        result = diagnose_one(source_row, fetcher=fetcher)
         version = result["versions_probed"][0]
         self.assertFalse(version["text_match"])
         self.assertTrue(version["matches_after_punctuation_whitespace_normalization"])
