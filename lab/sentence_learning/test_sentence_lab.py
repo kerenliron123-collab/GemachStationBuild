@@ -9,6 +9,7 @@ from sentence_lab import (
     SentenceStore,
     _candidate_rows,
     create_sentence_proposals,
+    source_anchor_check,
     parse_json_object,
     source_fingerprint,
 )
@@ -208,6 +209,37 @@ class SentenceLabTests(unittest.TestCase):
         self.assertEqual(memory, ["גרסה שנייה", "גרסה ראשונה"])
         rows = self.store.list_variants("approved")
         self.assertEqual([row["version"] for row in rows], [2, 1])
+
+    def test_source_anchor_gate_blocks_approval_when_required_phrase_is_missing(self):
+        client = MemoryLoopClient()
+        result = create_sentence_proposals(
+            self.store, client,
+            "משפט מקור קבוע לניסוי המצטבר ובו ביטוי שחייב להישאר.",
+            domain="tanakh", source_ref="anchor-gate-test", count=2,
+            required_terms=["ביטוי שחייב להישאר"],
+        )
+        rows = {row["id"]: row for row in self.store.list_variants("pending")}
+        first = rows[result["saved_ids"][0]]
+        review = json.loads(first["review_json"])
+        self.assertFalse(review["source_anchor_gate"]["passed"])
+        self.assertEqual(
+            review["source_anchor_gate"]["missing_required_terms"],
+            ["ביטוי שחייב להישאר"],
+        )
+        with self.assertRaises(ValueError):
+            self.store.decide(result["saved_ids"][0], True, "human-reviewer")
+        self.store.decide(
+            result["saved_ids"][0], True, "human-reviewer",
+            "override: נבדק ידנית מול המקור",
+        )
+
+    def test_source_anchor_gate_accepts_required_phrase(self):
+        result = source_anchor_check(
+            "זהו ביטוי שחייב להישאר בתוך הנוסח.",
+            ["ביטוי שחייב להישאר"],
+        )
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["missing_required_terms"], [])
 
     def test_rejected_variant_never_enters_approved_export(self):
         source_id = self.store.get_or_create_source("מקור", "gemara")
