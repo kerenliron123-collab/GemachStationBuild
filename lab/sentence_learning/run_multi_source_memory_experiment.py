@@ -11,9 +11,9 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
-from sentence_lab import DEFAULT_ENDPOINT, DEFAULT_MODEL, PROMPT_VERSION, source_fingerprint
+from sentence_lab import DEFAULT_ENDPOINT, DEFAULT_MODEL, OpenAICompatibleClient, PROMPT_VERSION, source_fingerprint
 from run_approved_memory_experiment import (
     load_approval_from_object,
     load_approval_records,
@@ -94,6 +94,7 @@ def run_multi_source_experiment(
     db_root: Path,
     endpoint: str = DEFAULT_ENDPOINT,
     model: str = DEFAULT_MODEL,
+    client_factory: Callable[..., Any] = OpenAICompatibleClient,
 ) -> dict[str, Any]:
     if not approvals:
         raise ValueError("At least one explicitly approved source is required.")
@@ -125,6 +126,7 @@ def run_multi_source_experiment(
             memory_db=db_root / f"{key}-memory.sqlite3",
             endpoint=endpoint,
             model=model,
+            client_factory=client_factory,
         )
         if report.get("status") != "approved_memory_comparison_completed":
             raise RuntimeError(
