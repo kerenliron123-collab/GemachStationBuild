@@ -105,3 +105,20 @@ The current 73-clip pilot test has already been inspected during earlier diagnos
 
 ---
 This is a research plan, not evidence that these next-stage experiments have been run or that any model improvement has been achieved.
+
+
+## Confirmed CTC prefix-beam pilot (2026-12-23)
+
+Run \`51314317007\` completed successfully. The selected setup was beam width 16, token top-k 24, character 4-gram alpha 0.1 and LM weight 0.3, selected on validation only.
+
+Validation (72 clips / 43 recording groups): greedy WER/CER 59.9375% / 21.6191%; beam with LM weight 0.3 WER/CER 50.6250% / 19.5914%. The adjacent tested weight 0.4 was worse, so 0.3 was locked.
+
+Locked test (73 clips / 43 recording groups): adapted acoustic greedy WER/CER 58.2295% / 21.5056% (888 word errors, 1,317 character errors); beam + LM 0.3 WER/CER 49.1148% / 19.6604% (749 word errors, 1,204 character errors). Thus the decoder-only layer reduced errors by 139 words and 113 characters on the same test clips without changing acoustic weights.
+
+This remains a development pilot: the test clips had already been inspected in earlier diagnostics, and the source transcripts are not fully human-audited. Confirmatory claims require new, independent, manually checked recordings.
+
+## Canonical text corpus licensing plan
+
+The Sefaria export index is updated monthly and its documentation states that every text version has a separate license field. The importer now limits its selection to Hebrew primary-text paths and checks the actual JSON license on every accepted edition. Public Domain, CC0 and CC-BY are the default allowlist. CC-BY-NC and unknown licenses are excluded. CC-BY-SA Gemara sources require an explicit importer flag and are attributed, with share-alike obligations noted in the output manifest.
+
+The Sefaria library identifies a public-domain Lemberg edition of Shulchan Arukh and a public-domain Torat Emet Hebrew Mishneh Torah edition; the Hebrew Wikisource Talmud Bavli version is listed as CC-BY-SA, while the William Davidson edition is CC-BY-NC and is excluded by default. Mechon Mamre explicitly restricts its site's digital files to private study/teaching and requires written permission for other uses, so those files are not used by this importer.

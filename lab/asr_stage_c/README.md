@@ -171,3 +171,23 @@ After reviewing validation, use only the resulting locked config for a test run:
 The initial character LM is intentionally trained only from the Stage-C training transcripts, optionally augmented with a separately supplied, rights-cleared text corpus using --extra-text. It is not yet the full Torah/Gemara/Shulchan-Aruch language model. Any additional corpus needs documented provenance and permission. The test split is never used to build the LM or select its weight. The beam module has synthetic tests for blank handling, repeated labels, LM re-scoring, SentencePiece word boundaries and Hebrew niqqud normalization.
 
 This implementation is a research prototype, not a production decoder. Its output must be compared with the existing greedy decode, acoustic-only beam and the validation-locked LM beam on identical IDs. Do not enable it in the editor unless both WER and CER improve acceptably on a new independent test set and decoding latency is acceptable.
+
+
+## Sefaria Hebrew canonical text corpus
+
+\`build_sefaria_domain_corpus.py\` downloads the current Sefaria-Export index and selects only exact canonical primary-text category paths: Tanakh, Bavli/Yerushalmi tractates under Seder categories, Shulchan Arukh sections and Mishneh Torah. Commentaries and translations are excluded.
+
+Each individual Hebrew version JSON is checked for its own \`license\` value before its text is accepted. Public Domain, CC0 and CC-BY are enabled by default. CC-BY-NC and unknown/missing licenses are rejected. CC-BY-SA is included only with the explicit \`--allow-cc-by-sa\` option; its attribution and share-alike notice is written to \`ATTRIBUTION.txt\`.
+
+Example:
+
+    python lab/asr_stage_c/build_sefaria_domain_corpus.py --output-dir ./licensed_torah_corpus --allow-cc-by-sa
+
+Outputs are \`extra_text.txt\`, \`import_report.json\` and \`ATTRIBUTION.txt\`. The corpus is written to a separate folder, not to Git. The importer prefers identified base editions (Masorah Tanakh, Wikisource Gemara, Lemberg Shulchan Arukh, Torat Emet Mishneh Torah) but only after checking each version's individual license.
+
+Sources:
+- Sefaria-Export index and data: https://github.com/Sefaria/Sefaria-Export
+- Copyright and data-use guidance: https://developers.sefaria.org/docs/usage-of-our-name-and-logo
+- License details for each version: https://help.sefaria.org/hc/en-us/articles/18490043237148-How-to-Find-and-Understand-Licensing-or-Copyright-Information
+
+Do not treat the corpus as human-verified speech labels. It is additional text-only data for the CTC language model; its value must be measured on the same validation and locked-test protocol.
