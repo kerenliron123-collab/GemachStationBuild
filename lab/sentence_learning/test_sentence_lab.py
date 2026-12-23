@@ -12,6 +12,7 @@ from sentence_lab import (
     _candidate_rows,
     create_sentence_proposals,
     source_anchor_check,
+    source_mark_gate,
     normalize_text,
     parse_json_object,
     source_fingerprint,
@@ -234,6 +235,40 @@ class SentenceLabTests(unittest.TestCase):
         self.store.decide(
             result["saved_ids"][0], True, "human-reviewer",
             "override: נבדק ידנית מול המקור",
+        )
+
+    def test_source_mark_gate_detects_dropped_niqqud_and_taamim(self):
+        source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר"
+        candidate = "ויאמר אלהים יהי אור"
+        result = source_mark_gate(source, candidate)
+        self.assertTrue(result["applicable"])
+        self.assertFalse(result["passed"])
+        self.assertGreater(result["source_marked_letter_count"], 0)
+        self.assertEqual(len(result["missing_mark_clusters"]), result["source_marked_letter_count"])
+
+    def test_source_mark_gate_accepts_exact_marked_source_and_ignores_unmarked_text(self):
+        source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר׃"
+        self.assertTrue(source_mark_gate(source, source)["passed"])
+        plain = source_mark_gate("יתגבר כארי לעמוד בבוקר", "יתגבר כארי לעמוד בבוקר")
+        self.assertFalse(plain["applicable"])
+        self.assertTrue(plain["passed"])
+
+    def test_source_mark_gate_blocks_normal_approval_but_allows_recorded_human_override(self):
+        client = MemoryLoopClient()
+        source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר"
+        result = create_sentence_proposals(
+            self.store, client, source,
+            domain="tanakh", source_ref="marked-source-gate-test", count=2
+        )
+        rows = {row["id"]: row for row in self.store.list_variants("pending")}
+        first = rows[result["saved_ids"][0]]
+        review = json.loads(first["review_json"])
+        self.assertFalse(review["source_mark_gate"]["passed"])
+        with self.assertRaisesRegex(ValueError, "niqqud/ta'amim"):
+            self.store.decide(result["saved_ids"][0], True, "human-reviewer")
+        self.store.decide(
+            result["saved_ids"][0], True, "human-reviewer",
+            "override: הושווה ידנית למקור המנוקד והוחלט לשנות את הצורה",
         )
 
     def test_hebrew_maqaf_is_a_word_boundary_not_a_diacritic(self):

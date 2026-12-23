@@ -292,16 +292,29 @@ class SentenceStore:
                     review = json.loads(row["review_json"])
                 except (TypeError, json.JSONDecodeError):
                     review = {}
+                override = note.strip().lower().startswith("override:")
                 anchor_gate = review.get("source_anchor_gate", {})
                 if (
                     isinstance(anchor_gate, dict)
                     and anchor_gate.get("passed") is False
-                    and not note.strip().lower().startswith("override:")
+                    and not override
                 ):
                     raise ValueError(
                         "Required source terms are missing. Approval is blocked; "
                         "re-propose with corrected wording or record a deliberate "
                         "human exception using a note that begins with 'override:'."
+                    )
+                mark_gate = review.get("source_mark_gate", {})
+                if (
+                    isinstance(mark_gate, dict)
+                    and mark_gate.get("applicable") is True
+                    and mark_gate.get("passed") is False
+                    and not override
+                ):
+                    raise ValueError(
+                        "Hebrew niqqud/ta'amim from the source were not preserved. "
+                        "Approval is blocked; compare the candidate with the source "
+                        "and use an explicit 'override:' note only after human review."
                     )
             conn.execute(
                 """UPDATE sentence_variants
@@ -360,6 +373,8 @@ GENERATION_SYSTEM = """אתה מנוע עזר לעריכת משפטים בעבר
 10. אל תהפוך משפט לשאלה חדשה ואל תסיק מהמקור טענה נוספת.
 11. כאשר exact_source_preservation_mode הוא true, החזר רק את נוסח המקור המאושר בדיוק כפי שהוא, ללא שינוי, או החזר candidates ריק אם אינך יכול לעשות זאת בביטחון.
 12. אם אינך יכול לקיים את כל תנאי השימור, החזר candidates ריק ו-cannot_rewrite=true.
+13. אם מקור הטקסט כולל ניקוד עברי או טעמי מקרא, שמור את הסימנים ואת שיוכם לאותיות בדיוק; אל תסיר ניקוד או טעמים כדי לפשט את הנוסח.
+14. אם אינך יכול לשמר את סימני המקור במדויק, החזר candidates ריק במקום להשמיט אותם.
 החזר אובייקט JSON בלבד, במבנה:
 {"candidates":[{"text":"...","style":"..."}],"cannot_rewrite":false,"note":""}
 אין להציג טקסט מחוץ ל-JSON."""
@@ -415,6 +430,66 @@ def source_anchor_check(candidate_text: str, required_terms: list[str]) -> dict[
     }
 
 
+def source_mark_gate(source_text: str, candidate_text: str) -> dict[str, Any]:
+    """Conservatively require marked Hebrew letters and their marks to stay in order.
+
+    The signature contains each Hebrew letter that carries at least one Hebrew
+    combining mark, paired with the exact ordered marks attached to it. This
+    catches dropped or rearranged niqqud/ta'amim. It is a formatting-preservation
+    check only; it does not verify meaning, spelling elsewhere, or correctness.
+    """
+    def marked_letters(value: str) -> list[tuple[str, str]]:
+        result: list[tuple[str, str]] = []
+        current_letter_index: int | None = None
+        for char in str(value):
+            if "\u05d0" <= char <= "\u05ea":
+                result.append((char, ""))
+                current_letter_index = len(result) - 1
+                continue
+            if "\u0591" <= char <= "\u05c7" and unicodedata.category(char).startswith("M"):
+                if current_letter_index is not None:
+                    letter, marks = result[current_letter_index]
+                    result[current_letter_index] = (letter, marks + char)
+                continue
+            # Combining marks must attach directly to their base letter.
+            if not (unicodedata.category(char).startswith("M")):
+                current_letter_index = None
+        return [item for item in result if item[1]]
+
+    source_signature = marked_letters(source_text)
+    candidate_signature = marked_letters(candidate_text)
+    applicable = bool(source_signature)
+    missing = list(source_signature)
+    extras = list(candidate_signature)
+    # Remove exact ordered occurrences to give a useful diagnostic as well as
+    # a strict pass/fail result. Full sequence equality is the actual gate.
+    if source_signature == candidate_signature:
+        missing = []
+        extras = []
+    else:
+        remaining = list(candidate_signature)
+        missing = []
+        for item in source_signature:
+            if item in remaining:
+                remaining.remove(item)
+            else:
+                missing.append(item)
+        extras = remaining
+    return {
+        "applicable": applicable,
+        "passed": (source_signature == candidate_signature) if applicable else True,
+        "source_marked_letter_count": len(source_signature),
+        "candidate_marked_letter_count": len(candidate_signature),
+        "missing_mark_clusters": [
+            {"letter": letter, "marks": marks} for letter, marks in missing
+        ],
+        "extra_mark_clusters": [
+            {"letter": letter, "marks": marks} for letter, marks in extras
+        ],
+        "gate_type": "ordered_hebrew_marked_letter_signature",
+    }
+
+
 def build_generation_prompt(
     source_text: str,
     domain: str,
@@ -431,6 +506,9 @@ def build_generation_prompt(
         "number_of_variants": count,
         "required_source_phrases": list(required_terms or []),
         "exact_source_preservation_mode": exact_source_memory,
+        "preserve_hebrew_niqqud_and_taamim": bool(
+            re.search(r"[\\u0591-\\u05C7]", source_text)
+        ),
         "previous_human_approved_versions_of_this_exact_source": memory,
         "source_faithfulness_rule": (
             "Every required_source_phrase must appear unchanged and contiguously in every candidate. "
@@ -615,6 +693,7 @@ def create_sentence_proposals(
             "source_anchor_gate": source_anchor_check(
                 item["text"], list(required_terms or [])
             ),
+            "source_mark_gate": source_mark_gate(source_text, item["text"]),
             "review_status": "model_review_only" if index in review_by_index else "unavailable",
             "reviewer_model": review_client.model,
             "review_is_separate_model": review_is_separate_model,
