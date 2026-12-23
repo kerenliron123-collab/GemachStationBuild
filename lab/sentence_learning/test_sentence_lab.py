@@ -322,6 +322,19 @@ class SentenceLabTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["variant_text"], source_text)
 
+    def test_torah_domain_proposals_default_to_strict_source_fidelity(self):
+        client = FakeClient()
+        result = create_sentence_proposals(
+            self.store, client, "טקסט מקור לניסוי", domain="tanakh",
+            source_ref="tanakh-default-strict", count=3,
+        )
+        self.assertTrue(result["strict_source_fidelity"])
+        rows = {row["id"]: row for row in self.store.list_variants("pending")}
+        saved = rows[result["saved_ids"][0]]
+        review = json.loads(saved["review_json"])
+        self.assertTrue(review["strict_source_fidelity"])
+        self.assertFalse(review["source_exact_text_gate"]["passed"])
+
     def test_source_mark_gate_detects_dropped_niqqud_and_taamim(self):
         source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר"
         candidate = "ויאמר אלהים יהי אור"
@@ -343,7 +356,7 @@ class SentenceLabTests(unittest.TestCase):
         source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר"
         result = create_sentence_proposals(
             self.store, client, source,
-            domain="tanakh", source_ref="marked-source-gate-test", count=2
+            domain="general_hebrew", source_ref="marked-source-gate-test", count=2
         )
         rows = {row["id"]: row for row in self.store.list_variants("pending")}
         first = rows[result["saved_ids"][0]]

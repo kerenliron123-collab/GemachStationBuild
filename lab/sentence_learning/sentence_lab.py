@@ -38,7 +38,7 @@ TORAH_SOURCE_DOMAINS = frozenset({
 
 def strict_fidelity_for_domain(domain: str, explicitly_requested: bool = False) -> bool:
     """Enable exact-copy-or-abstain by default for canonical Torah source domains."""
-    normalized = re.sub(r"[\\s-]+", "_", str(domain).strip().casefold())
+    normalized = re.sub(r"[\s-]+", "_", str(domain).strip().casefold())
     return bool(explicitly_requested) or normalized in TORAH_SOURCE_DOMAINS
 
 
@@ -781,6 +781,9 @@ def create_sentence_proposals(
     if not 2 <= int(count) <= MAX_VARIANTS:
         raise ValueError(f"Variant count must be between 2 and {MAX_VARIANTS}.")
 
+    strict_source_fidelity = strict_fidelity_for_domain(
+        domain, explicitly_requested=bool(strict_source_fidelity)
+    )
     source_id = store.get_or_create_source(source_text, domain, source_ref, context)
     memory = store.approved_memory(source_id)
     generated_raw = client.complete(
