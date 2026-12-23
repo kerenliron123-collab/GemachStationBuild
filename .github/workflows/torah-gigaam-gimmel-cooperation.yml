@@ -55,14 +55,22 @@ jobs:
             --gimmel-dir gimmel \
             --margins 0,0.25,0.5,1,2,4 \
             --output-dir cooperative/validation_gimmel
-      - name: Select the Gimmel correction margin from validation only
+      - name: Select Gimmel only when both validation metrics are non-regressing
         run: |
           python lab/asr_stage_c/select_gimmel_margin.py \
             --report cooperative/validation_gimmel/gimmel_postprocess_report.json \
             --output cooperative/selected_gimmel_margin.json
-          MARGIN=$(python -c 'import json; print(json.load(open("cooperative/selected_gimmel_margin.json"))["selected_margin"])')
-          echo "LOCKED_GIMMEL_MARGIN=$MARGIN" | tee cooperative/selected_gimmel_margin.txt
-          echo "GIMMEL_MARGIN=$MARGIN" >> "$GITHUB_ENV"
+          python - <<'PY'
+          import json, os
+          selected = json.load(open("cooperative/selected_gimmel_margin.json", encoding="utf-8"))
+          enabled = bool(selected.get("gimmel_enabled")) and selected.get("selected_margin") is not None
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"GIMMEL_ENABLED={'true' if enabled else 'false'}\\n")
+              if enabled:
+                  env.write(f"GIMMEL_MARGIN={selected['selected_margin']}\\n")
+          print("GIMMEL_ENABLED:", enabled)
+          print("SELECTION_NOTE:", selected.get("note"))
+          PY
       - name: Convert the already-locked CTC beam output for Gimmel (test)
         run: |
           python lab/asr_stage_c/combine_ctc_gimmel_predictions.py \
@@ -71,6 +79,7 @@ jobs:
             --train-manifest data/splits/train.tsv \
             --output cooperative/test_beam.jsonl
       - name: Apply the validation-locked Gimmel correction to the same 73 test clips
+        if: env.GIMMEL_ENABLED == 'true'
         run: |
           python lab/asr_stage_c/eval_gimmel_postprocess.py \
             --train-manifest data/splits/train.tsv \
@@ -79,6 +88,32 @@ jobs:
             --margins "$GIMMEL_MARGIN" \
             --apply-margin "$GIMMEL_MARGIN" \
             --output-dir cooperative/test_gimmel
+      - name: Record safe bypass when no Gimmel margin passes validation
+        if: env.GIMMEL_ENABLED != 'true'
+        run: |
+          mkdir -p cooperative/test_gimmel
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          selected = json.loads(Path("cooperative/selected_gimmel_margin.json").read_text(encoding="utf-8"))
+          report = {
+              "status": "gimmel_bypassed_validation_gate",
+              "gimmel_applied": False,
+              "test_predictions_changed": False,
+              "test_predictions_source": "cooperative/test_beam.jsonl",
+              "selection_policy": selected.get("selection_policy"),
+              "validation_base_wer": selected.get("validation_base_wer"),
+              "validation_base_cer": selected.get("validation_base_cer"),
+              "validation_delta_wer": selected.get("validation_delta_wer"),
+              "validation_delta_cer": selected.get("validation_delta_cer"),
+              "note": selected.get("note"),
+              "test_references_not_used_for_this_bypass_decision": True
+          }
+          Path("cooperative/test_gimmel/gimmel_bypass_report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
       - name: Upload paired model-cooperation metrics and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
