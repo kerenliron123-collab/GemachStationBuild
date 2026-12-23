@@ -5,7 +5,8 @@ import requests
 DATASET = "portal-daf-yomi/daf-yomi-whisper-talmud-reading-1"
 MAX_ROWS = 3
 AUTH_TIMEOUT = (10, 20)
-SAMPLE_TIMEOUT_SECONDS = 180\nTIMESTAMP_TOKEN = re.compile(r"<\\|\\s*(\\d+(?:\\.\\d+)?)\\s*\\|>")
+SAMPLE_TIMEOUT_SECONDS = 180
+TIMESTAMP_TOKEN = re.compile(re.escape("<|") + r"\s*(\d+(?:\.\d+)?)\s*" + re.escape("|>"))
 
 class SampleTimeout(TimeoutError):
     pass
@@ -57,6 +58,7 @@ def main():
         "durations_seconds": [],
         "sample_rates": [],
         "quality_scores": [],
+        "timestamp_analysis": [],
         "status": "blocked_or_unavailable",
     }
 
@@ -94,7 +96,7 @@ def main():
                             break
                         report["rows_checked"] += 1
                         meta = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
-                        transcript = row.get("transcript") or row.get("text")
+                        transcript = row.get("transcript") or row.get("text") or ""
                         raw = _audio_bytes(row.get("audio"))
                         paired = bool(isinstance(transcript, str) and transcript.strip() and raw)
                         if paired:
@@ -107,9 +109,10 @@ def main():
                             report["bad_segment_rows"] += 1
                         quality = meta.get("quality_score")
                         if quality is not None:
-                            report["quality_scores"].append(float(quality))
+                            report["quality_scores"].append(round(float(quality), 4))
 
                         decoded = False
+                        duration = None
                         if raw:
                             duration, sample_rate = _decode_duration(raw, av)
                             report["decoded_audio_rows"] += 1
@@ -117,15 +120,34 @@ def main():
                             report["sample_rates"].append(sample_rate)
                             decoded = True
 
+                        ts_values = [float(x) for x in TIMESTAMP_TOKEN.findall(transcript)]
+                        intervals = list(zip(ts_values[::2], ts_values[1::2]))
+                        report["timestamp_analysis"].append({
+                            "has_timestamps_flag": bool(row.get("has_timestamps")),
+                            "timestamp_count": len(ts_values),
+                            "timestamp_values": ts_values,
+                            "paired_intervals": len(intervals),
+                            "valid_intervals": sum(1 for start, end in intervals if end > start),
+                            "monotonic": all(a <= z for a, z in zip(ts_values, ts_values[1:])),
+                            "last_timestamp_seconds": max(ts_values) if ts_values else None,
+                            "last_timestamp_within_audio": (
+                                bool(duration is not None and ts_values and max(ts_values) <= duration + 0.5)
+                            ),
+                            "transcript_chars": len(transcript),
+                        })
+
                         if paired and decoded and golden and bad_segments == 0:
                             report["eligible_rows"] += 1
 
+                    timestamp_rows = report["timestamp_analysis"]
                     report["status"] = (
                         "authenticated_audio_decoded_and_paired"
                         if report["decoded_audio_rows"] == report["rows_checked"] == MAX_ROWS
                         and report["eligible_rows"] > 0
                         else "authorized_but_sample_quality_check_incomplete"
                     )
+                    report["timestamp_rows_with_tokens"] = sum(x["timestamp_count"] > 0 for x in timestamp_rows)
+                    report["timestamp_rows_monotonic"] = sum(x["monotonic"] for x in timestamp_rows)
                 finally:
                     signal.alarm(0)
         except SampleTimeout as exc:
