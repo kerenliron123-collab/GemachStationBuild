@@ -1,0 +1,98 @@
+name: Torah CTC beam decoder validation and locked test
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - torah-lab-stage-c
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install the pinned GigaAM inference runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsndfile1 ffmpeg
+          python -m pip install --upgrade pip wheel setuptools
+          python -m pip install --no-cache-dir torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          git clone https://github.com/salute-developers/GigaAM.git gigaam_src
+          git -C gigaam_src checkout 7447938d791c4f3e643386ee22c33777004293a5
+          python -m pip install --no-cache-dir -e "gigaam_src[train,torch]" huggingface_hub "torchcodec==0.10"
+      - name: Download the exact Stage-C audio and split manifests
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-gemara-stage-c-data
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51290229063
+          path: data
+      - name: Download the completed 80-step adapted acoustic checkpoint artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gemara-gigaam-he-cpu-finetune-pilot
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51302813354
+          path: adapted
+      - name: Resolve and verify the selected acoustic checkpoint
+        id: checkpoint
+        run: |
+          CHECKPOINT=$(find adapted/runs -type f -name '*epoch=01-step=000080-val_wer=0.5994.ckpt' | head -n 1)
+          if [ -z "$CHECKPOINT" ] || [ ! -f "$CHECKPOINT" ]; then
+            echo "The selected 80-step checkpoint was not found in the training artifact."
+            find adapted/runs -maxdepth 8 -type f -name '*.ckpt' || true
+            exit 1
+          fi
+          echo "checkpoint=$CHECKPOINT" >> "$GITHUB_OUTPUT"
+          echo "Selected checkpoint: $CHECKPOINT"
+          test -s data/splits/train.tsv
+          test -s data/splits/val.tsv
+          test -s data/splits/test.jsonl
+          test -d data/audio
+      - name: Tune beam and character-LM weight on validation only
+        run: |
+          python lab/asr_stage_c/decode_gigaam_ctc.py \
+            --purpose validation \
+            --checkpoint "\${{ steps.checkpoint.outputs.checkpoint }}" \
+            --train-manifest data/splits/train.tsv \
+            --manifest data/splits/val.tsv \
+            --audio-root data/audio \
+            --output-predictions decoder_outputs/validation_predictions.jsonl \
+            --output-report decoder_outputs/validation_report.json \
+            --selected-config decoder_outputs/selected_decoder_config.json \
+            --device cpu \
+            --beam-width 16 \
+            --token-topk 24 \
+            --lm-order 4 \
+            --lm-weights 0,0.05,0.1,0.2,0.3,0.4
+      - name: Run the selected decoder once on the locked held-out test split
+        run: |
+          python lab/asr_stage_c/decode_gigaam_ctc.py \
+            --purpose locked-test \
+            --checkpoint "\${{ steps.checkpoint.outputs.checkpoint }}" \
+            --train-manifest data/splits/train.tsv \
+            --manifest data/splits/test.jsonl \
+            --audio-root data/audio \
+            --locked-config decoder_outputs/selected_decoder_config.json \
+            --output-predictions decoder_outputs/test_predictions.jsonl \
+            --output-report decoder_outputs/test_report.json \
+            --device cpu
+      - name: Upload validation-selected configuration and paired decoder reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-ctc-beam-pilot
+          path: decoder_outputs/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6
