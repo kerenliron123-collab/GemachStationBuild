@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: dicta-two-round-smoke-\${{ github.ref }}
+  group: dicta-two-round-smoke-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   local-model-smoke:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: llama.cpp/build
-          key: llama-cpp-\${{ runner.os }}-\${{ steps.llama.outputs.revision }}-openblas-cpu
+          key: llama-cpp-${{ runner.os }}-${{ steps.llama.outputs.revision }}-openblas-cpu
       - name: Install build tools and compile llama-server
         run: |
           sudo apt-get update
