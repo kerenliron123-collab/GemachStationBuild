@@ -24,12 +24,12 @@ jobs:
           python -m pip install --upgrade pip wheel setuptools
           python -m pip install --no-cache-dir torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install --no-cache-dir "git+https://github.com/salute-developers/GigaAM.git@7447938d791c4f3e643386ee22c33777004293a5"
-          python -m pip install --no-cache-dir "huggingface_hub[cli]" soundfile
+          python -m pip install --no-cache-dir "huggingface_hub" soundfile
       - name: Download the sealed Stage-C data artifact
         uses: actions/download-artifact@v4
         with:
           name: portal-gemara-stage-c-data
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: kerenliron123-collab/GemachStationBuild
           run-id: 51290229063
           path: portal-gemara-stage-c
