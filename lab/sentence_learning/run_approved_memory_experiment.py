@@ -244,6 +244,9 @@ def _run_arm(
         context=EXPERIMENT_CONTEXT,
         count=2,
         required_terms=list(approval["required_terms"]),
+        # Both arms must receive identical exact-copy instructions. Memory is
+        # the only experimental difference between the paired prompts.
+        strict_source_fidelity=True,
     )
     if len(client.generation_prompts) != 1:
         raise RuntimeError(
@@ -290,6 +293,9 @@ def _run_arm(
     }
 
     prompt_payload = json.loads(client.generation_prompts[0])
+    strict_mode = prompt_payload.get("strict_source_fidelity_mode")
+    if strict_mode is not True:
+        raise RuntimeError("Both exact-source experiment arms must enable strict_source_fidelity.")
     expected_memory = [str(approval["approved_text"])] if include_memory else []
     actual_memory = prompt_payload.get(
         "previous_human_approved_versions_of_this_exact_source"
@@ -320,6 +326,7 @@ def _run_arm(
         "source_id": source_id,
         "seeded_approval_variant_id": seeded_memory_id,
         "approved_memory_examples_in_prompt": len(actual_memory),
+        "strict_source_fidelity": strict_mode,
         "generation_prompt_sha256": hashlib.sha256(
             client.generation_prompts[0].encode("utf-8")
         ).hexdigest(),
@@ -373,8 +380,15 @@ def run_experiment(
         baseline["approved_memory_examples_in_prompt"] == 0
         and memory["approved_memory_examples_in_prompt"] == 1
     )
-    if not all((same_source, same_model, same_prompt_version, same_temperature, memory_injected)):
-        raise RuntimeError("The paired experiment controls or memory-injection check failed.")
+    strict_fidelity_enabled = (
+        baseline["strict_source_fidelity"] is True
+        and memory["strict_source_fidelity"] is True
+    )
+    if not all((
+        same_source, same_model, same_prompt_version, same_temperature,
+        memory_injected, strict_fidelity_enabled,
+    )):
+        raise RuntimeError("The paired experiment controls, strict-fidelity mode, or memory-injection check failed.")
 
     return {
         "status": "approved_memory_comparison_completed",
@@ -391,6 +405,7 @@ def run_experiment(
             "same_generator_model": same_model,
             "same_prompt_version": same_prompt_version,
             "same_generation_temperature": same_temperature,
+            "strict_source_fidelity_enabled_in_both_arms": strict_fidelity_enabled,
             "only_intended_arm_difference": "previous human-approved exact-source memory",
             "memory_injection_verified": memory_injected,
         },
