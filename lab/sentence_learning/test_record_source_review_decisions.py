@@ -259,6 +259,36 @@ class SourceReviewDecisionTests(unittest.TestCase):
         self.assertEqual(len(combined), 2)
         self.assertEqual(summary["existing_approved_records_preserved"], 1)
 
+    def test_existing_published_decision_is_idempotent(self):
+        source = queue_row()
+        decision = assistant_audited_decision_row()
+        first, first_summary = build_approval_candidate([source], [decision], [])
+        self.assertEqual(first_summary["new_approved_memory_records_created"], 1)
+
+        second, second_summary = build_approval_candidate([source], [decision], first)
+        self.assertEqual(second, first)
+        self.assertEqual(second_summary["decision_counts"]["approved"], 1)
+        self.assertEqual(second_summary["new_approved_memory_records_created"], 0)
+        self.assertEqual(second_summary["existing_approved_records_preserved"], 1)
+
+    def test_existing_published_decision_rejects_changed_source(self):
+        source = queue_row()
+        decision = assistant_audited_decision_row()
+        first, _ = build_approval_candidate([source], [decision], [])
+        tampered = dict(first[0])
+        tampered["approved_text"] = "טקסט ששונה"
+        with self.assertRaisesRegex(ValueError, "does not exactly match"):
+            build_approval_candidate([source], [decision], [tampered])
+
+    def test_existing_published_approval_cannot_be_reversed_by_decision_file(self):
+        source = queue_row()
+        decision = assistant_audited_decision_row()
+        first, _ = build_approval_candidate([source], [decision], [])
+        changed = dict(decision)
+        changed["decision"] = "rejected"
+        with self.assertRaisesRegex(ValueError, "already-published approval"):
+            build_approval_candidate([source], [changed], first)
+
     def test_duplicate_source_id_is_rejected(self):
         existing = [{
             "approval_id": "prior-approval",

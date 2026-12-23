@@ -146,6 +146,9 @@ def build_approval_candidate(
         str(row.get("source_id", "")).strip()
         for row in existing_approvals if str(row.get("source_id", "")).strip()
     }
+    existing_by_id = {
+        str(row["approval_id"]): row for row in existing_approvals
+    }
 
     approved_new: list[dict[str, Any]] = []
     counts = {"approved": 0, "rejected": 0, "needs_clarification": 0, "pending": 0, "consented_pending": 0}
@@ -163,6 +166,11 @@ def build_approval_candidate(
             raise ValueError(
                 f"Unsupported decision for {review_id}: {selected!r}; "
                 "use approved, rejected, needs_clarification, or null."
+            )
+        expected_approval_id = "human-source-preservation-" + review_id
+        if expected_approval_id in existing_by_id and selected != "approved":
+            raise ValueError(
+                f"Decision for {review_id} attempts to change an already-published approval."
             )
 
         consent = decision.get("user_consent")
@@ -259,9 +267,28 @@ def build_approval_candidate(
             raise ValueError(f"approved_at for {review_id} must be YYYY-MM-DD.") from exc
 
         source_id = _required_text(source, "source_id", review_id)
-        approval_id = "human-source-preservation-" + review_id
+        approval_id = expected_approval_id
+        if approval_id in existing_by_id:
+            previous = existing_by_id[approval_id]
+            matches = (
+                previous.get("review_id") == review_id
+                and previous.get("source_id") == source_id
+                and previous.get("source_text_sha256") == source.get("source_text_sha256")
+                and previous.get("source_text") == source_text
+                and previous.get("approved_text") == source_text
+                and previous.get("reference") == confirmed_reference
+                and previous.get("version_title") == confirmed_version
+                and previous.get("approval_scope") == "exact_source_preservation_only"
+                and previous.get("model_rewrite_approval") is False
+            )
+            if not matches:
+                raise ValueError(
+                    f"Existing approval {approval_id} does not exactly match the canonical source and decision."
+                )
+            counts["approved"] += 1
+            continue
         if approval_id in existing_ids:
-            raise ValueError(f"Approval ID already exists: {approval_id}")
+            raise ValueError(f"Approval ID already exists under a different review: {approval_id}")
         if source_id in existing_sources:
             raise ValueError(f"Source already exists in approved memory: {source_id}")
 
@@ -305,6 +332,7 @@ def build_approval_candidate(
         approved_new.append(approval_record)
         existing_ids.add(approval_id)
         existing_sources.add(source_id)
+        existing_by_id[approval_id] = approval_record
         counts["approved"] += 1
 
     combined = [dict(row) for row in existing_approvals] + approved_new

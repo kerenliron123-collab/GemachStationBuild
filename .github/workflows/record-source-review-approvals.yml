@@ -67,11 +67,23 @@ jobs:
           summary = json.loads((root / "source_decision_validation_summary.json").read_text(encoding="utf-8"))
 
           approved_decisions = [row for row in decisions if row.get("decision") == "approved"]
-          new_records = [row for row in candidate if row.get("approval_id", "").startswith("human-source-preservation-")]
+          previous_approval_ids = {row.get("approval_id") for row in previous}
+          previous_review_ids = {row.get("review_id") for row in previous if row.get("review_id")}
+          new_records = [
+              row for row in candidate
+              if row.get("approval_id", "").startswith("human-source-preservation-")
+              and row.get("approval_id") not in previous_approval_ids
+          ]
+          new_approved_decisions = [
+              row for row in approved_decisions
+              if row.get("review_id") not in previous_review_ids
+          ]
           if summary.get("status") != "human_source_decisions_validated":
               raise SystemExit(f"Decision validation failed: {summary}")
-          if len(approved_decisions) != len(new_records):
-              raise SystemExit("Approved decisions and generated exact-copy memory records do not match.")
+          if len(new_approved_decisions) != len(new_records):
+              raise SystemExit("New approved decisions and new exact-copy memory records do not match.")
+          if candidate[:len(previous)] != previous:
+              raise SystemExit("The candidate did not preserve all existing approvals unchanged.")
           if not new_records:
               if candidate != previous:
                   raise SystemExit("No new approval exists, but the candidate differs from previous approvals.")
@@ -82,7 +94,7 @@ jobs:
               raise SystemExit("The candidate did not preserve every previous approval exactly.")
 
           queue_by_id = {row["review_id"]: row for row in queue}
-          decisions_by_id = {row["review_id"]: row for row in approved_decisions}
+          decisions_by_id = {row["review_id"]: row for row in new_approved_decisions}
           for record in new_records:
               review_id = record["review_id"]
               source = queue_by_id[review_id]
