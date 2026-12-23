@@ -8,6 +8,10 @@ on:
       - lab/sentence_learning/run_two_round_smoke.py
       - lab/sentence_learning/run_source_batch.py
       - lab/sentence_learning/initial_test_sources.jsonl
+      - lab/sentence_learning/human_approvals.jsonl
+      - lab/sentence_learning/run_approved_memory_experiment.py
+      - lab/sentence_learning/test_approved_memory_experiment.py
+      - lab/sentence_learning/MANUAL_REVIEW_BERAKHOT_2A.md
       - .github/workflows/torah-dictalm-sentence-smoke.yml
   workflow_dispatch:
 permissions:
@@ -24,6 +28,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Run sentence-learning lab unit tests
+        run: |
+          python -m unittest discover -s lab/sentence_learning -p 'test_*.py' -v
       - name: Clone llama.cpp and identify its revision
         id: llama
         run: |
@@ -123,6 +130,35 @@ jobs:
           print("CANDIDATE_COUNT:", sum(len(source["candidates"]) for source in report["sources"]))
           print("QUALITY_IMPROVEMENT_CLAIM: none; human review required")
           PY
+      - name: Compare baseline with explicitly approved Torah source memory
+        run: |
+          python lab/sentence_learning/run_approved_memory_experiment.py \
+            --approval lab/sentence_learning/human_approvals.jsonl \
+            --baseline-db smoke/berakhot-baseline.sqlite3 \
+            --memory-db smoke/berakhot-memory.sqlite3 \
+            --output berakhot-memory-experiment.json \
+            --endpoint http://127.0.0.1:8080/v1/chat/completions \
+            --model dicta-il/DictaLM-3.0-1.7B-Instruct
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("berakhot-memory-experiment.json").read_text(encoding="utf-8"))
+          if report.get("status") != "approved_memory_comparison_completed":
+              raise SystemExit(f"Approved-memory experiment failed: {report}")
+          controls = report["controls"]
+          if not controls.get("same_source_fingerprint") or not controls.get("memory_injection_verified"):
+              raise SystemExit("Baseline/memory controls or memory injection were not verified.")
+          if report["baseline"]["approved_memory_examples_in_prompt"] != 0:
+              raise SystemExit("Baseline unexpectedly received approved memory.")
+          if report["memory"]["approved_memory_examples_in_prompt"] != 1:
+              raise SystemExit("Memory arm did not receive exactly one approved example.")
+          if report["evidence"]["output_quality_improvement"] != "not_evaluated":
+              raise SystemExit("Quality must remain unclaimed until human rating.")
+          print("APPROVED_TORAH_MEMORY_INJECTION_VERIFIED")
+          print("BASELINE_CANDIDATES:", report["baseline"]["candidate_count"])
+          print("MEMORY_CANDIDATES:", report["memory"]["candidate_count"])
+          print("QUALITY_IMPROVEMENT_CLAIM: none; blind human review still required")
+          PY
       - name: Run two real generation rounds with a disposable memory fixture
         continue-on-error: true
         run: |
@@ -159,5 +195,8 @@ jobs:
             torah-source-batch-result.json
             torah-source-batch-console.json
             smoke/torah-source-batch.sqlite3
+            berakhot-memory-experiment.json
+            smoke/berakhot-baseline.sqlite3
+            smoke/berakhot-memory.sqlite3
           if-no-files-found: warn
           retention-days: 14
