@@ -9,6 +9,7 @@ from run_approved_memory_experiment import (
     load_approval_records,
     run_experiment,
 )
+from run_repeated_approved_memory_experiment import run_repeated_experiment
 
 
 SOURCE = (
@@ -104,6 +105,27 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
         bad["approved_text"] = "נוסח אחר"
         with self.assertRaises(ValueError):
             load_approval_from_object(bad)
+
+    def test_repeated_experiment_counts_exact_source_reproduction_by_arm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = run_repeated_experiment(
+                approval_record(),
+                Path(tmp),
+                repeats=3,
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-dicta-model",
+                client_factory=FakeDictaClient,
+            )
+        self.assertEqual(report["status"], "repeated_approved_memory_comparison_completed")
+        self.assertEqual(report["repeats"], 3)
+        self.assertTrue(report["controls"]["same_source_in_every_pair"])
+        self.assertTrue(report["controls"]["memory_condition_verified_in_every_pair"])
+        self.assertEqual(report["summary"]["pairs_with_exact_source_in_baseline"], 0)
+        self.assertEqual(report["summary"]["pairs_with_exact_source_in_memory"], 3)
+        self.assertEqual(report["summary"]["memory_only_exact_pairs"], 3)
+        self.assertEqual(report["summary"]["baseline_only_exact_pairs"], 0)
+        self.assertFalse(report["quality_evidence"]["blind_human_ratings_collected"])
+        self.assertFalse(report["quality_evidence"]["model_weights_changed"])
 
     def test_real_arm_logic_keeps_source_same_and_injects_memory_only_in_second_arm(self):
         with tempfile.TemporaryDirectory() as tmp:

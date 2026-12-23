@@ -10,6 +10,7 @@ on:
       - lab/sentence_learning/initial_test_sources.jsonl
       - lab/sentence_learning/human_approvals.jsonl
       - lab/sentence_learning/run_approved_memory_experiment.py
+      - lab/sentence_learning/run_repeated_approved_memory_experiment.py
       - lab/sentence_learning/test_approved_memory_experiment.py
       - lab/sentence_learning/MANUAL_REVIEW_BERAKHOT_2A.md
       - .github/workflows/torah-dictalm-sentence-smoke.yml
@@ -164,6 +165,39 @@ jobs:
           print("MEMORY_CANDIDATES:", report["memory"]["candidate_count"])
           print("QUALITY_IMPROVEMENT_CLAIM: none; blind human review still required")
           PY
+      - name: Run five paired repeatability trials for exact-source preservation
+        run: |
+          python lab/sentence_learning/run_repeated_approved_memory_experiment.py \
+            --approval lab/sentence_learning/human_approvals.jsonl \
+            --repeats 5 \
+            --db-dir smoke/berakhot-repeats \
+            --output berakhot-memory-repeats.json \
+            --endpoint http://127.0.0.1:8080/v1/chat/completions \
+            --model dicta-il/DictaLM-3.0-1.7B-Instruct
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("berakhot-memory-repeats.json").read_text(encoding="utf-8"))
+          if report.get("status") != "repeated_approved_memory_comparison_completed":
+              raise SystemExit(f"Repeated paired experiment failed: {report}")
+          if report.get("repeats") != 5 or len(report.get("pairs", [])) != 5:
+              raise SystemExit("Expected five complete paired comparisons.")
+          controls = report["controls"]
+          if not all(controls.get(key) for key in (
+              "same_source_in_every_pair",
+              "same_generator_model_in_every_pair",
+              "same_prompt_version_in_every_pair",
+              "memory_condition_verified_in_every_pair",
+              "same_temperature_in_every_pair",
+          )):
+              raise SystemExit("Repeated trial controls were not satisfied.")
+          print("FIVE_PAIRED_REPETITIONS_VERIFIED")
+          print("BASELINE_EXACT:", report["summary"]["pairs_with_exact_source_in_baseline"])
+          print("MEMORY_EXACT:", report["summary"]["pairs_with_exact_source_in_memory"])
+          print("MEMORY_ONLY_EXACT:", report["summary"]["memory_only_exact_pairs"])
+          print("BASELINE_ONLY_EXACT:", report["summary"]["baseline_only_exact_pairs"])
+          print("QUALITY_IMPROVEMENT_CLAIM: none; human semantic review not collected")
+          PY
       - name: Run two real generation rounds with a disposable memory fixture
         continue-on-error: true
         run: |
@@ -203,5 +237,7 @@ jobs:
             berakhot-memory-experiment.json
             smoke/berakhot-baseline.sqlite3
             smoke/berakhot-memory.sqlite3
+            berakhot-memory-repeats.json
+            smoke/berakhot-repeats/
           if-no-files-found: warn
           retention-days: 14
