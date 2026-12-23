@@ -17,6 +17,11 @@ def relocate_manifest(source: Path, audio_root: Path, destination: Path) -> int:
             raise ValueError(f"Manifest is missing columns: {sorted(missing)}")
         columns = list(reader.fieldnames or [])
         rows = list(reader)
+    # Upstream GigaAM AudioDataset reads its text target from the literal TSV
+    # column name "transcription". Stage-C stores the auditable source column
+    # as "transcription_raw"; write both to preserve provenance and satisfy GigaAM.
+    if "transcription" not in columns:
+        columns.append("transcription")
 
     for index, row in enumerate(rows, 1):
         audio_path = (audio_root / Path(row["path"]).name).resolve()
@@ -25,6 +30,7 @@ def relocate_manifest(source: Path, audio_root: Path, destination: Path) -> int:
         if not audio_path.is_file():
             raise FileNotFoundError(f"Audio file missing for row {index}: {audio_path}")
         row["path"] = str(audio_path)
+        row["transcription"] = row["transcription_raw"]
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("w", encoding="utf-8", newline="") as handle:

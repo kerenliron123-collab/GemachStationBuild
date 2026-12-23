@@ -211,6 +211,7 @@ class Tests(unittest.TestCase):
             with dst.open(encoding="utf-8", newline="") as handle:
                 row = next(csv.DictReader(handle, delimiter="\t"))
             self.assertEqual(Path(row["path"]), (audio / "abc.wav").resolve())
+            self.assertEqual(row["transcription"], "אמר רב")
 
     def test_paired_inference_resolves_artifact_audio_paths(self):
         with tempfile.TemporaryDirectory() as td:
