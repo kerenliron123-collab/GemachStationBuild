@@ -55,6 +55,8 @@ class EnrichPendingQueueTests(unittest.TestCase):
         self.assertFalse(enriched[1]["reference_verified_in_source_api"])
         self.assertIn("did not fully verify", enriched[1]["api_validation_note"])
         self.assertIn("not approved memory", enriched[1]["api_validation_note"])
+        self.assertIn("verification is incomplete", enriched[1]["approval_note"])
+        self.assertNotIn("reference candidate is not verified", enriched[1]["approval_note"])
         self.assertEqual(enriched[1]["reference_validation_reasons"], ["api_segment_text_differs_from_corpus_source"])
         self.assertEqual([x["source_text"] for x in enriched], original_texts)
         self.assertEqual([x["proposed_text"] for x in enriched], original_texts)
