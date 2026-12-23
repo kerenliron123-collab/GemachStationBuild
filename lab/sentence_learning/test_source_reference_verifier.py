@@ -24,7 +24,7 @@ def queue_row():
             "jagged_array_nodes": [{
                 "depth": 2,
                 "section_names": ["Chapter", "Verse"],
-                "address_types": ["Perek", "Pasuk"],
+                "address_types": ["Integer", "Integer"],
             }],
         },
     }
@@ -37,7 +37,7 @@ def ref_response(**changes):
         "node_type": "JaggedArrayNode",
         "depth": 2,
         "section_names": ["Chapter", "Verse"],
-        "address_types": ["Integer", "Integer"],
+        "address_types": ["Perek", "Pasuk"],
     }
     value.update(changes)
     return value
