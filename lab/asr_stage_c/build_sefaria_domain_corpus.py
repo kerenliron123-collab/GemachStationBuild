@@ -98,6 +98,108 @@ def extract_segments(data):
     """Backward-compatible text-only view of extract_segment_records()."""
     return [row["text"] for row in extract_segment_records(data)]
 
+def collect_jagged_array_nodes(node,path=()):
+    """Summarize reference-addressable leaf nodes in a Sefaria Index schema."""
+    output=[]
+    if not isinstance(node,dict):
+        return output
+    node_type=node.get("nodeType")
+    if node_type=="JaggedArrayNode" or all(
+        key in node for key in ("depth","sectionNames","addressTypes")
+    ):
+        titles=node.get("titles") or []
+        primary_title=next(
+            (item.get("text") for item in titles
+             if item.get("lang")=="en" and item.get("primary") is True),
+            None,
+        )
+        output.append({
+            "node_key":node.get("key"),
+            "primary_title":primary_title,
+            "schema_path":list(path),
+            "depth":node.get("depth"),
+            "section_names":node.get("sectionNames") or node.get("section_names") or [],
+            "address_types":node.get("addressTypes") or node.get("address_types") or [],
+            "lengths":node.get("lengths") or [],
+        })
+        return output
+    children=node.get("nodes") or []
+    if isinstance(children,list):
+        for index,child in enumerate(children):
+            if isinstance(child,dict):
+                child_key=child.get("key") or str(index)
+                output.extend(collect_jagged_array_nodes(child,path+(child_key,)))
+    return output
+
+
+def summarize_source_schema(schema_doc,schema_url):
+    root=schema_doc.get("schema") if isinstance(schema_doc,dict) else None
+    if not isinstance(root,dict):
+        root=schema_doc
+    nodes=collect_jagged_array_nodes(root)
+    status=(
+        "single_jagged_array_node" if len(nodes)==1
+        else "multiple_jagged_array_nodes" if len(nodes)>1
+        else "no_jagged_array_node"
+    )
+    result={
+        "schema_url":schema_url,
+        "schema_status":status,
+        "jagged_array_nodes":nodes,
+    }
+    if len(nodes)==1:
+        result.update({
+            "depth":nodes[0].get("depth"),
+            "section_names":nodes[0].get("section_names"),
+            "address_types":nodes[0].get("address_types"),
+            "lengths":nodes[0].get("lengths"),
+        })
+    return result
+
+
+def talmud_section_from_export_index(index):
+    """Mirror Sefaria-Export section_to_daf(i+1) for a zero-based array index."""
+    if isinstance(index,bool) or not isinstance(index,int) or index<0:
+        raise ValueError("Talmud section index must be a non-negative integer.")
+    section=index+2
+    daf=section//2
+    amud="b" if section>daf*2 else "a"
+    return f"{daf}{amud}"
+
+
+def canonical_reference_candidate(work,path,source_structure):
+    """Convert a complete integer JSON path only when one JaggedArray schema is known.
+
+    This mirrors Sefaria-Export's flatten() rule. The output is a candidate only;
+    an independent Sefaria /api/ref validation is still required.
+    """
+    if source_structure.get("schema_status")!="single_jagged_array_node":
+        return None
+    nodes=source_structure.get("jagged_array_nodes") or []
+    if len(nodes)!=1:
+        return None
+    node=nodes[0]
+    depth=node.get("depth")
+    names=node.get("section_names") or []
+    address_types=node.get("address_types") or []
+    if not isinstance(depth,int) or len(path)!=depth or len(names)!=depth or len(address_types)!=depth:
+        return None
+    if not all(isinstance(item,int) and not isinstance(item,bool) and item>=0 for item in path):
+        return None
+    sections=[]
+    try:
+        for index,address_type in zip(path,address_types):
+            if address_type=="Talmud":
+                sections.append(talmud_section_from_export_index(index))
+            elif address_type=="Integer":
+                sections.append(str(index+1))
+            else:
+                return None
+    except (TypeError,ValueError):
+        return None
+    return f"{work} {'.'.join(sections)}"
+
+
 def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers=4, timeout=60):
     output_dir.mkdir(parents=True,exist_ok=True)
     index=fetch_json(index_url,timeout)
@@ -110,6 +212,14 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
         if entry.get("json_url"): groups[(domain,str(entry.get("title","")).strip())].append(entry)
     work=sorted(groups.items(),key=lambda x:(x[0][0],x[0][1].casefold()))
     if max_titles: work=work[:max_titles]
+
+    schema_urls={}
+    for special in index.get("special_files") or []:
+        path=str(special.get("path") or "")
+        url=str(special.get("url") or "")
+        if path.startswith("schemas/") and path.lower().endswith(".json") and url:
+            schema_title=Path(path).stem
+            schema_urls[normalize(schema_title)]=url
 
     def one(item):
         (domain,title),versions=item; attempts=[]
@@ -126,17 +236,23 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
             segments=[row["text"] for row in segment_records]
             if not segments:
                 attempts.append({"version":version,"status":"no_hebrew_text"}); continue
-            structure_keys=(
-                "textDepth","sectionNames","addressTypes","lengths",
-                "firstSectionRef","indexTitle","index_offsets_by_depth"
-            )
-            source_structure={}
-            for key in structure_keys:
-                value=data.get(key)
-                if value is None:
-                    value=v.get(key)
-                if value is not None:
-                    source_structure[key]=value
+            schema_url=schema_urls.get(normalize(title))
+            if schema_url:
+                try:
+                    schema_doc=fetch_json(schema_url,timeout)
+                    source_structure=summarize_source_schema(schema_doc,schema_url)
+                except Exception as exc:
+                    source_structure={
+                        "schema_url":schema_url,
+                        "schema_status":"schema_fetch_error",
+                        "schema_error":str(exc)[:240],
+                        "jagged_array_nodes":[],
+                    }
+            else:
+                source_structure={
+                    "schema_status":"schema_file_not_listed",
+                    "jagged_array_nodes":[],
+                }
             return {"domain":domain,"title":title,"version_title":version,"url":url,"license":lic,
               "license_raw":raw_license,"source":data.get("versionSource") or data.get("source") or "",
               "source_structure":source_structure,
@@ -201,6 +317,11 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
                     "segment_index":segment_index,
                     "segment_path":segment_path,
                     "locator_type":"source_json_nested_path",
+                    "canonical_ref_candidate":canonical_reference_candidate(
+                        result["title"],segment_path,result.get("source_structure",{})
+                    ),
+                    "canonical_ref_method":"Sefaria-Export flatten() and section_to_daf(); candidate only, not independently verified",
+                    "canonical_ref_verified":False,
                     "formal_reference_available":False
                 }
                 handle.write(json.dumps(record,ensure_ascii=False)+"\n")
@@ -221,7 +342,7 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
       "extra_text_sha256":hashlib.sha256(corpus.read_bytes()).hexdigest(),
       "jsonl_corpus_lines":jsonl_record_count,
       "jsonl_corpus_sha256":hashlib.sha256(jsonl_corpus.read_bytes()).hexdigest(),
-      "jsonl_locator_note":"segment_path preserves nested JSON keys and array indexes; source_structure preserves available textDepth, sectionNames, addressTypes, lengths and index offset metadata. These are source-structure clues, not automatically verified formal daf, verse, chapter, siman or se'if citations.",
+      "jsonl_locator_note":"segment_path preserves nested JSON array indexes. source_structure is retrieved from the Sefaria schema export. canonical_ref_candidate mirrors Sefaria-Export flatten()/section_to_daf() only for a single known JaggedArrayNode and remains unverified until checked with /api/ref.",
       "selected_sources":selected,
       "note":"Only Hebrew canonical primary-text paths were considered. Each downloaded version was individually license-checked. CC-BY-NC and unknown/missing licenses were rejected. extra_text.jsonl retains work, version, license, attribution, URL, nested JSON path and available source section/address metadata per segment; these are structural clues and are not asserted to be formal canonical references. Text files are generated outside Git and are not committed."
     }

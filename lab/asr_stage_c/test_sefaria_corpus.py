@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from build_sefaria_domain_corpus import build, classify, allowed_license, extract_segments, extract_segment_records, priority
+from build_sefaria_domain_corpus import build, classify, allowed_license, extract_segments, extract_segment_records, collect_jagged_array_nodes, summarize_source_schema, canonical_reference_candidate, priority
 
 class CorpusTests(unittest.TestCase):
     def test_primary_tanakh_only(self):
@@ -51,9 +51,48 @@ class CorpusTests(unittest.TestCase):
             ["מאימתי קורין את שמע בערבין", "משעה שהכהנים נכנסים לאכול בתרומתן"],
         )
 
+    def test_schema_summary_and_bavli_ref_candidate(self):
+        schema_doc = {
+            "title": "Berakhot",
+            "schema": {
+                "nodeType": "JaggedArrayNode",
+                "key": "Berakhot",
+                "depth": 2,
+                "sectionNames": ["Daf", "Line"],
+                "addressTypes": ["Talmud", "Integer"],
+                "lengths": [70, 20],
+            },
+        }
+        summary = summarize_source_schema(schema_doc, "https://example.invalid/schema.json")
+        self.assertEqual(summary["schema_status"], "single_jagged_array_node")
+        self.assertEqual(
+            canonical_reference_candidate("Berakhot", [2, 0], summary),
+            "Berakhot 2a.1",
+        )
+        self.assertIsNone(canonical_reference_candidate("Berakhot", [2], summary))
+
+    def test_schema_summary_does_not_guess_with_multiple_jagged_nodes(self):
+        schema_doc = {
+            "schema": {
+                "nodeType": "SchemaNode",
+                "key": "Book",
+                "nodes": [
+                    {"nodeType":"JaggedArrayNode","key":"A","depth":2,"sectionNames":["Chapter","Verse"],"addressTypes":["Integer","Integer"]},
+                    {"nodeType":"JaggedArrayNode","key":"B","depth":1,"sectionNames":["Section"],"addressTypes":["Integer"]},
+                ],
+            }
+        }
+        summary = summarize_source_schema(schema_doc, "https://example.invalid/schema.json")
+        self.assertEqual(summary["schema_status"], "multiple_jagged_array_nodes")
+        self.assertIsNone(canonical_reference_candidate("Book", [0, 0], summary))
+
     def test_build_writes_provenance_preserving_jsonl_for_cc_by_sa_bavli(self):
         index = {
             "generated_at": "2026-12-02T06:04:40Z",
+            "special_files": [{
+                "path": "schemas/Berakhot.json",
+                "url": "fake-schema",
+            }],
             "books": [{
                 "language": "Hebrew",
                 "categories": ["Talmud", "Bavli", "Seder Zeraim"],
@@ -78,6 +117,18 @@ class CorpusTests(unittest.TestCase):
         def fake_fetch(url, timeout):
             if url == "fake-index":
                 return index
+            if url == "fake-schema":
+                return {
+                    "title": "Berakhot",
+                    "schema": {
+                        "nodeType": "JaggedArrayNode",
+                        "key": "Berakhot",
+                        "depth": 2,
+                        "sectionNames": ["Daf", "Line"],
+                        "addressTypes": ["Talmud", "Integer"],
+                        "lengths": [4, 12],
+                    },
+                }
             if url == "https://example.invalid/berakhot.json":
                 return source_doc
             raise AssertionError(f"Unexpected URL: {url}")
@@ -104,9 +155,11 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual(rows[0]["version_title"], "Wikisource Talmud Bavli")
         self.assertEqual(rows[0]["license"], "CC-BY-SA")
         self.assertEqual(rows[0]["source_url"], "https://example.invalid/berakhot.json")
-        self.assertEqual(rows[0]["source_structure"]["sectionNames"], ["Daf", "Line"])
-        self.assertEqual(rows[0]["source_structure"]["addressTypes"], ["Talmud", "Integer"])
-        self.assertEqual(rows[0]["source_structure"]["textDepth"], 2)
+        self.assertEqual(rows[0]["source_structure"]["section_names"], ["Daf", "Line"])
+        self.assertEqual(rows[0]["source_structure"]["address_types"], ["Talmud", "Integer"])
+        self.assertEqual(rows[0]["source_structure"]["depth"], 2)
+        self.assertEqual(rows[0]["canonical_ref_candidate"], "Berakhot 1a.1")
+        self.assertFalse(rows[0]["canonical_ref_verified"])
         self.assertEqual(rows[0]["segment_index"], 0)
         self.assertFalse(rows[0]["formal_reference_available"])
         self.assertEqual(rows[0]["segment_path"], [0, 0])
