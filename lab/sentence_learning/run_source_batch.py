@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run DictaLM proposals with optional Gimmel fluency scoring on curated Torah sources.
+"""Run strict source-fidelity proposals with optional Gimmel fluency scoring on curated Torah sources.
 
 All candidates remain pending. Gimmel is a masked-LM fluency signal only; it
 cannot approve a candidate or verify its meaning.
