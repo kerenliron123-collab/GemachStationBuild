@@ -234,12 +234,14 @@ class Tests(unittest.TestCase):
             "gimmel_sum_by_score_margin": {
                 "0.0": {"wer": 0.84, "cer_no_spaces": 0.36, "changed_word_occurrences": 750},
                 "2.0": {"wer": 0.80, "cer_no_spaces": 0.34, "changed_word_occurrences": 500},
-                "4.0": {"wer": 0.77, "cer_no_spaces": 0.33, "changed_word_occurrences": 290}
+                "4.0": {"wer": 0.77, "cer_no_spaces": 0.31, "changed_word_occurrences": 290}
             }
         }
         selected = select_margin(report)
         self.assertEqual(selected["selected_margin"], 4.0)
         self.assertAlmostEqual(selected["validation_delta_wer"], -0.03, places=6)
+        self.assertAlmostEqual(selected["validation_delta_cer"], -0.01, places=6)
+        self.assertTrue(selected["gimmel_enabled"])
         self.assertFalse(selected["deployment_approved"])
 
     def test_gimmel_margin_selection_never_reads_test_metrics(self):
@@ -249,8 +251,8 @@ class Tests(unittest.TestCase):
             "test_samples": 72,
             "test_recording_groups": 43,
             "gimmel_sum_by_score_margin": {
-                "1.0": {"wer": 0.78, "cer_no_spaces": 0.34, "changed_word_occurrences": 500},
-                "4.0": {"wer": 0.79, "cer_no_spaces": 0.33, "changed_word_occurrences": 200}
+                "1.0": {"wer": 0.78, "cer_no_spaces": 0.31, "changed_word_occurrences": 500},
+                "4.0": {"wer": 0.79, "cer_no_spaces": 0.32, "changed_word_occurrences": 200}
             },
             "test_wer": 0.01
         }
