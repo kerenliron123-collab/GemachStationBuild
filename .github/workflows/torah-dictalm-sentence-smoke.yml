@@ -34,17 +34,31 @@ jobs:
         with:
           path: llama.cpp/build
           key: llama-cpp-${{ runner.os }}-${{ steps.llama.outputs.revision }}-openblas-cpu
-      - name: Install build tools and compile llama-server
+      - name: Reuse cached llama-server or build it
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake build-essential libopenblas-dev
-          cmake -S llama.cpp -B llama.cpp/build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DGGML_NATIVE=OFF \
-            -DGGML_OPENMP=ON \
-            -DGGML_BLAS=ON \
-            -DGGML_BLAS_VENDOR=OpenBLAS
-          cmake --build llama.cpp/build --config Release --target llama-server -j 2
+          missing=()
+          for package in cmake build-essential libopenblas-dev; do
+            if ! dpkg-query -W -f='\u0024{Status}' "$package" 2>/dev/null | grep -q 'install ok installed'; then
+              missing+=("$package")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          fi
+          if [ -x llama.cpp/build/bin/llama-server ]; then
+            echo "LLAMA_SERVER_CACHE_HIT=true"
+          else
+            echo "LLAMA_SERVER_CACHE_HIT=false"
+            cmake -S llama.cpp -B llama.cpp/build \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=OFF \
+              -DGGML_OPENMP=ON \
+              -DGGML_BLAS=ON \
+              -DGGML_BLAS_VENDOR=OpenBLAS
+            cmake --build llama.cpp/build --config Release --target llama-server -j 2
+          fi
+          test -x llama.cpp/build/bin/llama-server
       - name: Download quantized Dicta Hebrew Instruct model
         run: |
           python -m pip install --disable-pip-version-check huggingface_hub
