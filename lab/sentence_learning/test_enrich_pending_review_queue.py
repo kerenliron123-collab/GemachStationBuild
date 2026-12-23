@@ -50,6 +50,8 @@ class EnrichPendingQueueTests(unittest.TestCase):
         self.assertTrue(enriched[0]["reference_verified_in_source_api"])
         self.assertIn("Sefaria API verified", enriched[0]["api_validation_note"])
         self.assertIn("not approved memory", enriched[0]["api_validation_note"])
+        self.assertIn("verification passed", enriched[0]["approval_note"])
+        self.assertNotIn("reference candidate is not verified", enriched[0]["approval_note"])
         self.assertFalse(enriched[1]["reference_verified_in_source_api"])
         self.assertIn("did not fully verify", enriched[1]["api_validation_note"])
         self.assertIn("not approved memory", enriched[1]["api_validation_note"])
