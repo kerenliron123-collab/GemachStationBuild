@@ -122,6 +122,10 @@ def run_batch(
                 "gimmel_score": candidate_score,
                 "gimmel_mean_delta_vs_source": delta_from_source,
                 "advisory_review": review,
+                "mechanical_gates_passed": review.get("mechanical_gates_passed"),
+                "mechanical_gate_failures": review.get("mechanical_gate_failures", []),
+                "model_review_role": review.get("model_review_role", "unknown"),
+                "human_approval_required": True,
             })
 
         output.append({
@@ -146,6 +150,15 @@ def run_batch(
         })
 
     candidate_rows = [candidate for item in output for candidate in item["candidates"]]
+    gate_failures = [
+        {
+            "source_id": item["source_id"],
+            "variant_id": candidate["variant_id"],
+            "failed_gates": candidate["mechanical_gate_failures"],
+        }
+        for item in output for candidate in item["candidates"]
+        if candidate["mechanical_gate_failures"]
+    ]
     return {
         "status": "source_batch_completed",
         "generator_model": model,
@@ -153,6 +166,9 @@ def run_batch(
         "source_count": len(output),
         "domains": sorted({str(row["domain"]) for row in output}),
         "candidate_count": len(candidate_rows),
+        "candidates_with_mechanical_gate_failures": len(gate_failures),
+        "mechanical_gate_failures": gate_failures,
+        "model_self_review_is_independent_evidence": False,
         "source_fidelity_mode": (
             "strict_ordered_hebrew_letter_sequence_plus_anchor_and_mark_gates"
         ),
