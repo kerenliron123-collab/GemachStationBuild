@@ -208,3 +208,60 @@ python lab/sentence_learning/learning_scorecard.py \
 
 
 מחקר על מודל מבקר נוסף ותנאי המשאבים שלו מתועד ב-[REVIEWER_MODEL_RESEARCH.md](REVIEWER_MODEL_RESEARCH.md). לא הותקן מבקר נוסף בשלב זה.
+
+
+## הרחבת ניסוי הזיכרון למקורות מרובים
+
+נוספו:
+- `run_multi_source_memory_experiment.py` — מריץ זרוע בסיס וזרוע זיכרון נפרדות לכל מקור שמופיע במפורש כ-`approved` בתוך `human_approvals.jsonl`. כל מקור מקבל שני מסדי SQLite מבודדים; רק זיכרון שאושר לאותו מקור נכנס לזרוע הזיכרון.
+- `prepare_blind_review.py` — מקבל גם חבילת תוצאות רב־מקורית אחת, ומפיק מזהים עיוורים בלי לחשוף את שיוך הזרועות.
+- `apply_blind_reviews.py` ו-`learning_scorecard.py` — מחזירים את הדירוגים למבנה ניתוח מזווג ומחשבים רווח סמך.
+
+הרצה על כל האישורים האנושיים הקיימים:
+```bash
+python lab/sentence_learning/run_multi_source_memory_experiment.py \
+  --approvals lab/sentence_learning/human_approvals.jsonl \
+  --db-root smoke/multi-source-memory \
+  --output multi-source-memory-experiment.json \
+  --endpoint http://127.0.0.1:8080/v1/chat/completions \
+  --model dicta-il/DictaLM-3.0-1.7B-Instruct
+```
+
+הכנת חבילת בדיקה עיוורת:
+```bash
+python lab/sentence_learning/prepare_blind_review.py \
+  --input multi-source-memory-experiment.json \
+  --study-id torah-memory-blind-study-01 \
+  --packet smoke/blind-review-packet.jsonl \
+  --key private/blind-review-key.json
+```
+
+מילוי הדירוגים, פענוחם וניתוחם:
+```bash
+python lab/sentence_learning/apply_blind_reviews.py \
+  --ratings smoke/blind-human-ratings.jsonl \
+  --key private/blind-review-key.json \
+  --output smoke/mapped-human-ratings.jsonl
+
+python lab/sentence_learning/learning_scorecard.py \
+  --input smoke/mapped-human-ratings.jsonl \
+  --output smoke/blind-learning-scorecard.json \
+  --min-paired-sources 20
+```
+
+אישור העתק מדויק אינו חייב ביטויי עוגן ידניים: כאשר `required_terms` הוא רשימה ריקה, בדיקת הזיכרון עדיין מתייחסת רק למקור המדויק שאושר. רשומת האישור חייבת להישאר מפורשת, עם מזהה מאשר, תאריך והערה. רשומות `pending_human_review` אינן נכנסות לניסוי או לזיכרון.
+
+## תור מקורות לבדיקה אנושית — 20 רשומות
+
+נוסף `build_source_approval_queue.py`, שבונה תור מתוך קובץ המאגר `extra_text.jsonl` או מתוך ZIP של מאגר המקורות המורשה. הוא בוחר ארבעה קטעים מכל תחום, מעדיף יצירות שונות, שומר את הטקסט ללא שינוי ואת פרטי המהדורה/רישיון/ייחוס, ומסמן את כל הרשומות `pending_human_review`.
+
+הרצה לדוגמה:
+```bash
+python lab/sentence_learning/build_source_approval_queue.py \
+  --input licensed-canonical-torah-text-corpus.zip \
+  --output lab/sentence_learning/pending_source_approval_queue.jsonl \
+  --report lab/sentence_learning/pending_source_approval_report.json \
+  --per-domain 4
+```
+
+**הסתייגות מחייבת:** תור זה הוא חומר לבדיקה בלבד. מועמדי מראי המקום מסומנים `candidate_unverified`; לפני אישור יש לאמת את המראה מול המקור והמהדורה. התור אינו יוצר אישורים, אינו משנה את `human_approvals.jsonl`, ואינו מוסיף שום רשומה לזיכרון המאושר.
