@@ -351,7 +351,7 @@ class SentenceLabTests(unittest.TestCase):
             source, "gemara_bavli", "בדיקת נאמנות", [source], 2,
             required_terms=required,
         ))
-        self.assertEqual(PROMPT_VERSION, "sentence-lab-v2")
+        self.assertEqual(PROMPT_VERSION, "sentence-lab-v3")
         self.assertEqual(payload["required_source_phrases"], required)
         self.assertTrue(payload["exact_source_preservation_mode"])
         self.assertIn("Return that exact text only", payload["memory_rule"])
@@ -369,6 +369,32 @@ class SentenceLabTests(unittest.TestCase):
             payload["required_source_phrases"],
             ["מאימתי קורין את שמע בערבין"],
         )
+
+    def test_strict_source_fidelity_mode_requires_exact_copy_or_abstention(self):
+        source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר"
+        payload = json.loads(build_generation_prompt(
+            source, "tanakh", "strict trial", [], 2,
+            strict_source_fidelity=True,
+        ))
+        self.assertTrue(payload["strict_source_fidelity_mode"])
+        self.assertIn("Return source_text_to_rewrite exactly", payload["strict_source_fidelity_rule"])
+        self.assertIn("אין לשכתב כלל", GENERATION_SYSTEM)
+
+    def test_strict_source_fidelity_reports_gate_failures_and_self_review_role(self):
+        client = FakeClient()
+        result = create_sentence_proposals(
+            self.store, client, "יתגבר כארי לעמוד בבוקר",
+            domain="shulchan_aruch", source_ref="strict-report-test",
+            count=2, strict_source_fidelity=True,
+        )
+        row = self.store.list_variants("pending")[0]
+        review = json.loads(row["review_json"])
+        self.assertEqual(result["status"], "proposals_saved_for_human_review")
+        self.assertFalse(review["source_letter_sequence_gate"]["passed"])
+        self.assertFalse(review["mechanical_gates_passed"])
+        self.assertIn("source_letter_sequence_gate", review["mechanical_gate_failures"])
+        self.assertEqual(review["model_review_role"], "generator_self_review_advisory")
+        self.assertTrue(review["human_approval_required"])
 
     def test_source_anchor_gate_accepts_required_phrase(self):
         result = source_anchor_check(
