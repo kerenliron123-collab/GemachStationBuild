@@ -73,7 +73,26 @@ jobs:
           print("SAMPLE_SOURCE_STRUCTURE:", json.dumps(sample.get("source_structure", {}), ensure_ascii=False))
           print("SAMPLE_CANONICAL_REF_CANDIDATE:", sample.get("canonical_ref_candidate"))
           print("REFERENCE_CANDIDATES:", candidates)\n          print("SCHEMA_STATUSES:", json.dumps(schema_statuses, ensure_ascii=False))
-          print("NOTE: canonical_ref_candidate is unverified until checked against Sefaria /api/ref; structural paths are not citations by themselves.")
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+          samples = {}
+          for row in data:
+              candidate = row.get("canonical_ref_candidate")
+              if candidate and row["domain"] not in samples:
+                  samples[row["domain"]] = candidate
+          expected_domains = {"Tanakh", "Gemara Bavli", "Gemara Yerushalmi", "Rambam", "Shulchan Aruch"}
+          missing_domains = sorted(expected_domains - set(samples))
+          if missing_domains:
+              raise SystemExit(f"No schema-derived reference candidate for domains: {missing_domains}")
+          for domain, candidate in samples.items():
+              url = "https://www.sefaria.org/api/ref/" + quote(candidate, safe="")
+              request = Request(url, headers={"User-Agent": "GemachStation source-reference verifier/1.0"})
+              with urlopen(request, timeout=20) as response:
+                  result = json.loads(response.read().decode("utf-8"))
+              if result.get("is_ref") is not True:
+                  raise SystemExit(f"Sefaria Ref API rejected {domain}: {candidate} ({result})")
+              print("SEFARIA_REF_API_VERIFIED:", domain, candidate)
+          print("NOTE: only these representative refs were independently checked; per-segment candidates remain marked unverified until checked individually.")
           PY
       - name: Upload corpus, source inventory and attribution
         if: always()

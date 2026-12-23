@@ -191,10 +191,10 @@ def canonical_reference_candidate(work,path,source_structure):
         for index,address_type in zip(path,address_types):
             if address_type=="Talmud":
                 sections.append(talmud_section_from_export_index(index))
-            elif address_type=="Integer":
-                sections.append(str(index+1))
             else:
-                return None
+                # Sefaria-Export flatten() uses section_to_daf() for Talmud;
+                # all other address types are rendered as one-based integers.
+                sections.append(str(index+1))
     except (TypeError,ValueError):
         return None
     return f"{work} {'.'.join(sections)}"

@@ -71,6 +71,30 @@ class CorpusTests(unittest.TestCase):
         )
         self.assertIsNone(canonical_reference_candidate("Berakhot", [2], summary))
 
+        tanakh = summarize_source_schema({
+            "schema": {
+                "nodeType":"JaggedArrayNode","key":"Genesis","depth":2,
+                "sectionNames":["Chapter","Verse"],
+                "addressTypes":["Perek","Pasuk"],
+            }
+        }, "https://example.invalid/genesis-schema.json")
+        self.assertEqual(
+            canonical_reference_candidate("Genesis",[0,2],tanakh),
+            "Genesis 1.3",
+        )
+
+        halakhah = summarize_source_schema({
+            "schema": {
+                "nodeType":"JaggedArrayNode","key":"Shulchan Arukh, Orach Chayim",
+                "depth":2,"sectionNames":["Siman","Seif"],
+                "addressTypes":["Siman","Seif"],
+            }
+        }, "https://example.invalid/shulchan-schema.json")
+        self.assertEqual(
+            canonical_reference_candidate("Shulchan Arukh, Orach Chayim",[0,0],halakhah),
+            "Shulchan Arukh, Orach Chayim 1.1",
+        )
+
     def test_schema_summary_does_not_guess_with_multiple_jagged_nodes(self):
         schema_doc = {
             "schema": {
