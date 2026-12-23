@@ -1,6 +1,9 @@
+import json
 import unittest
 
-from verify_source_reference_candidates import build_report, verify_one, _expected_api_address_types
+from verify_source_reference_candidates import (
+    build_report, verify_one, _expected_api_address_types, resolve_source_url,
+)
 
 
 SOURCE = "מִקְרָא מְדֻיָּק לִבְדִיקָה׃"
@@ -54,6 +57,24 @@ def text_response(text=SOURCE, **version_changes):
     return {"versions": [version], "warnings": []}
 
 
+class FakeResponse:
+    def __init__(self, url, payload=None):
+        self.url = url
+        self.payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def geturl(self):
+        return self.url
+
+    def read(self):
+        return json.dumps(self.payload or {}).encode("utf-8")
+
+
 class ReferenceVerifierTests(unittest.TestCase):
     def fake_fetcher(self, payloads):
         calls = []
@@ -69,6 +90,36 @@ class ReferenceVerifierTests(unittest.TestCase):
             return value
 
         return fetcher, calls
+
+    def test_resolves_internal_mediawiki_redirect_to_canonical_page(self):
+        calls = []
+        old_url = "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/old"
+        api_payload = {
+            "query": {
+                "redirects": [{"from": "משתמש:Dovi/old", "to": "מקרא על פי המסורה"}],
+                "pages": {
+                    "258063": {
+                        "pageid": 258063,
+                        "ns": 0,
+                        "title": "מקרא על פי המסורה",
+                    }
+                },
+            }
+        }
+
+        def opener(request, timeout=30):
+            calls.append(request.full_url)
+            if len(calls) == 1:
+                return FakeResponse(old_url)
+            return FakeResponse(request.full_url, api_payload)
+
+        resolved = resolve_source_url(old_url, opener=opener)
+        self.assertEqual(
+            resolved,
+            "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94",
+        )
+        self.assertEqual(len(calls), 2)
+        self.assertIn("redirects=1", calls[1])
 
     def test_export_integer_addresses_map_to_semantic_sefaria_address_types(self):
         self.assertEqual(
