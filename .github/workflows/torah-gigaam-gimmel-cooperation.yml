@@ -1,6 +1,9 @@
 name: GigaAM CTC beam plus Gimmel cooperative correction
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - torah-lab-stage-c
 permissions:
   contents: read
   actions: read
@@ -22,7 +25,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: portal-gemara-stage-c-data
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: kerenliron123-collab/GemachStationBuild
           run-id: 51290229063
           path: data
@@ -30,7 +33,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: torah-ctc-beam-pilot
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: kerenliron123-collab/GemachStationBuild
           run-id: 51314317007
           path: ctc
