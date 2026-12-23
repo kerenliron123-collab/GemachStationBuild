@@ -122,9 +122,9 @@ class SentenceLabTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_fingerprint_is_stable_and_separates_source_context(self):
-        a = source_fingerprint("שלום, עולם!", "gemara", "Berakhot 2a")
-        b = source_fingerprint("שלום עולם", "gemara", "Berakhot 2a")
-        c = source_fingerprint("שלום עולם", "gemara", "Berakhot 2b")
+        a = source_fingerprint("שלום, עולם!", "general_hebrew", "Berakhot 2a")
+        b = source_fingerprint("שלום עולם", "general_hebrew", "Berakhot 2a")
+        c = source_fingerprint("שלום עולם", "general_hebrew", "Berakhot 2b")
         self.assertEqual(a, b)
         self.assertNotEqual(a, c)
 
@@ -141,6 +141,21 @@ class SentenceLabTests(unittest.TestCase):
             source_fingerprint(with_taamim, "tanakh", "Genesis 1:3"),
             source_fingerprint(without_taamim, "tanakh", "Genesis 1:3"),
         )
+
+    def test_torah_source_fingerprint_keeps_punctuation_and_spacing_separate(self):
+        punctuated = source_fingerprint("שלום, עולם!", "tanakh", "Genesis 1:3")
+        unpunctuated = source_fingerprint("שלום עולם", "tanakh", "Genesis 1:3")
+        differently_spaced = source_fingerprint("שלום,  עולם!", "tanakh", "Genesis 1:3")
+        self.assertNotEqual(punctuated, unpunctuated)
+        self.assertNotEqual(punctuated, differently_spaced)
+
+        first_id = self.store.get_or_create_source(
+            "שלום, עולם!", "tanakh", "Genesis 1:3"
+        )
+        second_id = self.store.get_or_create_source(
+            "שלום עולם", "tanakh", "Genesis 1:3"
+        )
+        self.assertNotEqual(first_id, second_id)
 
     def test_source_identity_normalizes_punctuation_but_preserves_marks(self):
         self.assertEqual(

@@ -77,11 +77,22 @@ def normalize_source_identity(value: str) -> str:
 def source_fingerprint(
     source_text: str, domain: str, source_ref: str = "", context: str = ""
 ) -> str:
+    """Key memory by exact Torah text; use normalized identity for general Hebrew.
+
+    Canonical Torah domains preserve punctuation, spacing, niqqud, and ta'amim
+    in the fingerprint so an approval for one exact text cannot leak to a
+    different textual form at the same reference.
+    """
+    source_identity = (
+        str(source_text).strip()
+        if strict_fidelity_for_domain(domain)
+        else normalize_source_identity(source_text)
+    )
     payload = json.dumps(
         [
             domain.strip(),
             source_ref.strip(),
-            normalize_source_identity(source_text),
+            source_identity,
             context.strip(),
         ],
         ensure_ascii=False,
