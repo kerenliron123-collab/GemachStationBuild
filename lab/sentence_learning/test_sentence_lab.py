@@ -46,6 +46,23 @@ class FakeClient:
         }, ensure_ascii=False)
 
 
+class FakeReviewer:
+    model = "separate-review-model"
+
+    def complete(self, system, user, temperature=0.2):
+        return json.dumps({
+            "reviews": [{
+                "index": 0,
+                "meaning_preserved": True,
+                "adds_information": False,
+                "omits_information": False,
+                "changes_key_terms": False,
+                "risk": "low",
+                "notes": "second-model review"
+            }]
+        }, ensure_ascii=False)
+
+
 class SentenceLabTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -92,6 +109,20 @@ class SentenceLabTests(unittest.TestCase):
         self.assertTrue(all(row["status"] == "pending" for row in rows))
         self.assertEqual(len(client.calls), 2)
         self.assertIn("human_approval_required", rows[0]["review_json"])
+
+    def test_separate_reviewer_model_is_recorded(self):
+        client = FakeClient()
+        reviewer = FakeReviewer()
+        result = create_sentence_proposals(
+            self.store, client, "משפט מקור שהמשתמש סיפק.",
+            domain="gemara", count=3, reviewer=reviewer
+        )
+        self.assertEqual(result["reviewer_model"], "separate-review-model")
+        self.assertTrue(result["review_is_separate_model"])
+        rows = self.store.list_variants("pending")
+        review = json.loads(rows[0]["review_json"])
+        self.assertEqual(review["reviewer_model"], "separate-review-model")
+        self.assertTrue(review["review_is_separate_model"])
 
     def test_approved_variants_are_remembered_as_versions_without_overwrite(self):
         source_id = self.store.get_or_create_source("מקור", "tanakh", "Book 1")
