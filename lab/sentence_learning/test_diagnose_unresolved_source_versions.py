@@ -126,6 +126,10 @@ class VersionDiagnosticTests(unittest.TestCase):
             version["text_difference_classification"],
             "punctuation_adjacent_whitespace_only",
         )
+        self.assertEqual(result["diagnostic_status"], "punctuation_spacing_only_difference")
+        self.assertEqual(
+            result["punctuation_spacing_only_matches"], ["Lemberg 1898"]
+        )
         self.assertFalse(result["human_approval_created"])
 
     def test_missing_requested_edition_is_reported(self):
