@@ -26,6 +26,9 @@ def load_sources(path: Path) -> list[dict[str, Any]]:
         rows.append(item)
     if len(rows) != 3:
         raise ValueError(f"Expected exactly 3 curated source rows; found {len(rows)}.")
+    source_ids = [str(row["source_id"]) for row in rows]
+    if len(set(source_ids)) != len(source_ids):
+        raise ValueError("Source IDs must be unique; duplicate source rows are not allowed.")
     domains = {str(row["domain"]) for row in rows}
     if not {"tanakh", "gemara_bavli", "shulchan_aruch"}.issubset(domains):
         raise ValueError(f"Expected Tanakh, Bavli and Shulchan Aruch; found {sorted(domains)}")
