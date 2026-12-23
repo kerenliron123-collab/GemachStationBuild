@@ -100,6 +100,14 @@ def enrich_queue(
             "reference_license_matches": result.get("license_matches") is True,
             "reference_segment_text_matches": result.get("source_text_matches_exactly") is True,
             "reference_validation_reasons": list(result.get("failure_reasons") or []),
+            "api_validation_note": (
+                "Sefaria API verified the reference, source structure, exact requested "
+                "edition, license family, and segment text. This is technical metadata "
+                "only: human review is still required and the source is not approved memory."
+                if verified else
+                "Sefaria API did not fully verify the reference, edition, license, and "
+                "segment text. Human/source review is required; the source is not approved memory."
+            ),
             # Explicitly preserve the pending decision state.
             "status": "pending_human_review",
             "human_decision": None,
