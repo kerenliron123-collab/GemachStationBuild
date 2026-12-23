@@ -92,6 +92,13 @@ def main():
         report["error"] = "HF_TOKEN repository secret is missing"
     else:
         try:
+            identity_response = requests.get(
+                "https://huggingface.co/api/whoami-v2",
+                headers={"Authorization": "Bearer " + token},
+                timeout=AUTH_TIMEOUT,
+            )
+            report["token_identity_http_status"] = identity_response.status_code
+            report["token_identity_authenticated"] = identity_response.status_code == 200
             response = requests.get(
                 "https://huggingface.co/api/datasets/" + DATASET,
                 headers={"Authorization": "Bearer " + token},
@@ -182,10 +189,15 @@ def main():
             report["error"] = str(exc)
             report["status"] = "authorized_but_sample_read_timed_out"
         except Exception as exc:
-            report["error_type"] = type(exc).__name__
-            report["error"] = str(exc)[:900]
-            if report.get("repo_access") == "authorized":
-                report["status"] = "authorized_but_sample_read_failed"
+            if report.get("token_identity_authenticated") is False:
+                report["error_type"] = "HuggingFaceTokenNotAuthenticated"
+                report["error"] = "HF_TOKEN did not authenticate with the Hugging Face identity endpoint."
+                report["status"] = "invalid_or_expired_token"
+            else:
+                report["error_type"] = type(exc).__name__
+                report["error"] = str(exc)[:900]
+                if report.get("repo_access") == "authorized":
+                    report["status"] = "authorized_but_sample_read_failed"
 
     report["tested_unix"] = int(time.time())
     with open("portal-gemara-auth-probe.json", "w", encoding="utf-8") as f:
