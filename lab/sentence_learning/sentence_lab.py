@@ -511,6 +511,14 @@ def create_sentence_proposals(
         }
 
     review_client = reviewer or client
+    # A second object pointing to the same configured model is still self-review.
+    # Distinct model names are a conservative configuration-level proxy for a
+    # separate reviewer; they do not prove statistical or architectural independence.
+    review_is_separate_model = bool(
+        reviewer is not None
+        and str(getattr(reviewer, "model", "")).strip().casefold()
+        != str(getattr(client, "model", "")).strip().casefold()
+    )
     review_data: dict[str, Any] = {}
     try:
         review_raw = review_client.complete(
@@ -539,7 +547,7 @@ def create_sentence_proposals(
             **review_by_index.get(index, {}),
             "review_status": "model_review_only" if index in review_by_index else "unavailable",
             "reviewer_model": review_client.model,
-            "review_is_separate_model": review_client is not client,
+            "review_is_separate_model": review_is_separate_model,
             "human_approval_required": True,
         }
         if gimmel_scorer is not None:
@@ -562,7 +570,7 @@ def create_sentence_proposals(
         "review_is_separate_model": review_client is not client,
         "review_note": (
             "The model review is advisory, not proof of meaning preservation. "
-            "It is not an independent model unless a different reviewer model is configured. "
+            "It is not treated as a separate model unless a different model name is configured. "
             "No candidate was automatically approved."
         ),
     }
