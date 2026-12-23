@@ -1,0 +1,107 @@
+# Torah / Gemara ASR — next-phase research memo
+
+**Prepared:** 2026-12-23  
+**Scope:** Research-only planning for the isolated `torah-lab-stage-c` branch. This memo does not alter model weights, production files, or the selected model stack.
+
+## Fixed project constraints
+
+- Acoustic recognizer: selected GigaAM-He CTC checkpoint.
+- Text candidate reranker: selected `hebrew-gimmel-model`.
+- Existing VAD and post-processing layers remain unchanged.
+- No production editor or `main` branch changes.
+- Text corpora are for the requested Torah, Gemara and Shulchan Aruch domains, subject to source attribution and rights checks.
+- A model-training claim requires a saved checkpoint and a paired before/after evaluation on identical, held-out recordings.
+
+## Findings that matter for this implementation
+
+### 1. GigaAM's current CTC decoding leaves a meaningful language-model opportunity
+
+The pinned upstream implementation in `gigaam/decoding.py` exposes `CTCGreedyDecoding`: it applies framewise `argmax`, removes blanks and repeated labels, and decodes the resulting token sequence. The CTC head produces per-frame log probabilities. This means the current recognizer can be evaluated with a second decoding route without replacing or retraining the acoustic model.
+
+**Recommended experiment:** add an isolated CTC prefix-beam decoder that consumes the same frame log probabilities. Add two optional scoring variants:
+
+1. Shallow fusion: acoustic CTC score plus a weighted target-domain language-model score.
+2. Density-ratio adaptation (DRA): target-domain LM score minus a weighted background-LM score, alongside the acoustic score.
+
+Build the target LM only from approved Torah/Gemara/Shulchan Aruch text and audited training transcripts. Keep text normalisation, word-boundary handling and final-form letters explicit. Keep the language-model component replaceable so a failed experiment can be disabled without touching GigaAM or the editor.
+
+The direct CTC text-only adaptation reference is Takagi et al., Interspeech 2024, DOI [10.21437/Interspeech.2024-2222](https://doi.org/10.21437/Interspeech.2024-2222). It adapts CTC decoding with a beam-search/DRA method using unpaired target-domain text. A related 2025 study combines target-domain text adaptation with additional target-domain self-supervised speech pretraining; its wav2vec 2.0/XLS-R recipe is not a drop-in for GigaAM, but supports the broader finding that acoustic and linguistic adaptation can be complementary: [Speech Communication 174 (2025), 103303](https://doi.org/10.1016/j.specom.2025.103303).
+
+A newer CTC implementation worth a bounded compatibility check is [FlexCTC (arXiv:2508.07315)](https://arxiv.org/abs/2508.07315), accepted to ASRU 2025. It describes GPU beam decoding, n-gram fusion and phrase-level boosting. Treat it as an optional acceleration/reference implementation, not a required dependency; the current pilot is CPU-based and compatibility with GigaAM's character vocabulary must be proven first.
+
+### 2. More data is useful only when its domain and labels are appropriate
+
+A 2025 low-resource ASR overview reports that pretraining followed by in-domain fine-tuning is more useful than merely adding unrelated-domain data, and that larger/deeper models are not automatically efficient in low-resource settings: [Speech Communication 167 (2025), 103151](https://doi.org/10.1016/j.specom.2024.103151).
+
+A peer-reviewed Hebrew ASR study used 314.2 hours of annotated Hebrew speech and introduced a dedicated evaluation set; it reports up to 29% error-rate reduction against the compared Whisper systems. This is evidence for the value of careful data collection and evaluation in Hebrew, not a prediction of the gain achievable on Gemara: [Marmor et al., Interspeech 2025](https://doi.org/10.21437/Interspeech.2025-460).
+
+The current Stage-C import has 2.2526 hours across 694 clips from 434 source recordings, with recording-disjoint partitions. The source's `golden` flag and automated timestamp checks are useful filters, but the manifest still says `labels_verified_by_operator=false`. Golden metadata is not equivalent to a human hearing every clip and verifying every word. Speaker IDs are also absent, so the current split does not prove speaker-disjoint evaluation.
+
+**Recommended data gate before a larger training round:**
+
+- Human-audit every clip in the existing held-out test split before using it as a quality reference, and audit a stratified sample of train/validation clips. Record corrections and reviewer identity/date separately from the original source transcript.
+- Build a *new* untouched test set from independent recordings, preferably with speaker IDs, different sessions and multiple lecturers. Do not reuse a test partition after tuning decoding thresholds or text correction on it.
+- Preserve source recording IDs, speaker IDs, source timestamps, rights/license provenance and exact transcript versions.
+- Reject any external audio whose rights for model training and redistribution cannot be established. A dataset-card license does not automatically prove that every underlying recording has been cleared for the intended use.
+- Avoid possible overlap with data already used to train the selected Hebrew checkpoint. Keep known pretraining-source exclusions and document every new source.
+
+### 3. Pseudo-labeling must be incremental and filtered
+
+Interspeech 2025 work on ASR data selection uses multiple filters, including predicted WER, CER-based analysis and entity-aware checks, to select high-quality pseudo-labelled segments; it reports similar results with a small filtered portion of a much larger pseudo-labelled pool: [Rangappa et al., arXiv:2506.03681](https://arxiv.org/abs/2506.03681). A companion study finds incremental re-labelling and multi-model consensus preferable to adding a large noisy pseudo-labelled pool in one step: [Carofilis et al., arXiv:2506.04981](https://arxiv.org/abs/2506.04981).
+
+**Adaptation to this project:** only consider authorized, previously unused recordings. Generate candidate transcripts with the original and adapted GigaAM checkpoints; use agreement, token/frame confidence and stability under mild audio perturbations as filters. Because two versions of the same recognizer are correlated, agreement is a screening signal, not proof of correctness. Human-audit a stratified sample and all high-impact/low-confidence disagreements before including pseudo-labels. Add accepted segments in small rounds, re-decode after each round, and retain a fixed independent test set.
+
+### 4. Evaluation must account for recording dependence and text normalization
+
+WER and CER should be reported together, with substitutions/deletions/insertions and a per-recording breakdown. Do not approve a correction method solely because WER improves if CER worsens materially; the existing Gimmel pilot already demonstrates why both measures matter.
+
+Use paired blockwise bootstrap over recording groups (or speakers when speaker IDs are available) to estimate a confidence interval for the change in WER/CER. Resampling individual clips as if independent can understate uncertainty when several clips originate from the same recording or speaker. See Liu and Peng, Interspeech 2020, [Statistical Testing on ASR Performance via Blockwise Bootstrap](https://ai.meta.com/research/publications/statistical-testing-on-asr-performance-via-blockwise-bootstrap/). The earlier bootstrap method for ASR comparisons is described in [Kemp and Waibel, ICASSP 2004, DOI 10.1109/ICASSP.2004.1326009](https://doi.org/10.1109/ICASSP.2004.1326009).
+
+Keep two scoring views:
+- **Strict text view:** preserve the intended spelling distinctions and report CER and WER.
+- **Declared normalized view:** apply a published, fixed normalization policy only (for example, punctuation/spacing rules). Never silently normalize away a real lexical difference.
+
+The current 73-clip pilot test has already been inspected during earlier diagnostics. Its numbers are useful for development, but the next confirmatory claim should use a new independently sourced and manually verified test set.
+
+## Proposed execution order
+
+### Stage D — finish and audit the acoustic pilot
+1. Archive the current training log, selected checkpoint and paired base/adapted report.
+2. Verify both WER and CER on identical test IDs; inspect changes by recording group and domain.
+3. If either metric regresses, do not deploy the checkpoint. Keep it as an experiment and analyse validation curves and error types.
+4. Human-audit the old test labels and commission a new independent test set before a final improvement claim.
+
+### Stage E — text-only CTC decoding experiment
+1. Export frame log probabilities from the same GigaAM checkpoint; do not change its weights.
+2. Implement greedy (existing control), CTC prefix beam without LM, CTC beam + Torah/Gemara/Shulchan-Aruch character/word n-gram LM, and DRA with a background LM.
+3. Tune beam width, LM weight, insertion bonus and DRA weight on validation only.
+4. Score WER, CER, insertion/deletion/substitution counts, term accuracy and decoding latency. Compare against the existing Gimmel layer as a separate variant.
+5. Only keep a decoder variant if it improves validation and later confirms on the new locked test without unacceptable CER regression.
+
+### Stage F — controlled data expansion
+1. Locate additional authorized recordings with known source and speaker/recording IDs.
+2. Run VAD/segmentation and preserve source timestamps.
+3. Create candidate transcripts, apply conservative confidence/consistency filters and human-audit a sample.
+4. Add only approved segments in small rounds; retrain from a saved checkpoint and evaluate each round on the same validation set.
+5. Do not merge pseudo-labels into the locked test set.
+
+### Stage G — robust training and deployment gate
+1. Compare the current full-encoder recipe with a conservative partial-unfreeze recipe, keeping seeds, train/validation data and total step budget controlled.
+2. Keep SpecAugment as a separately logged setting; test any additional speed/noise augmentation as a one-variable ablation, not as an untracked bundle of changes.
+3. Repeat with more than one seed if compute allows; consider weight averaging/model merging only after individual runs are measured.
+4. Require an independent, manually verified test, recording-level confidence intervals, and no meaningful loss in CER before considering deployment.
+5. Keep production model files untouched until an explicit, evidence-based acceptance step.
+
+## Research references
+
+- Takagi et al. (2024), CTC text-only adaptation using DRA and beam search. [DOI](https://doi.org/10.21437/Interspeech.2024-2222).
+- Marmor et al. (2025), Hebrew ASR corpus and evaluation methodology. [DOI](https://doi.org/10.21437/Interspeech.2025-460).
+- Rangappa et al. (2025), pseudo-label filtering for domain adaptation. [arXiv](https://arxiv.org/abs/2506.03681).
+- Carofilis et al. (2025), incremental semi-supervised ASR and consensus filtering. [arXiv](https://arxiv.org/abs/2506.04981).
+- Grigoryan et al. (2025), FlexCTC beam decoding and contextual scoring. [arXiv](https://arxiv.org/abs/2508.07315).
+- Liu & Peng (2020), blockwise bootstrap for correlated ASR utterances. [Meta Research](https://ai.meta.com/research/publications/statistical-testing-on-asr-performance-via-blockwise-bootstrap/).
+- Speech Communication (2025), high-resource ASR methods evaluated in low-resource environments. [DOI](https://doi.org/10.1016/j.specom.2024.103151).
+- Speech Communication (2025), domain adaptation using non-parallel target-domain data. [DOI](https://doi.org/10.1016/j.specom.2025.103303).
+
+---
+This is a research plan, not evidence that these next-stage experiments have been run or that any model improvement has been achieved.
