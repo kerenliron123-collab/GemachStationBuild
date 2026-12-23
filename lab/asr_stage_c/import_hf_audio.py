@@ -416,6 +416,18 @@ def main() -> int:
                     flush=True,
                 )
 
+    attribution_file = args.output / "ATTRIBUTION.txt"
+    attribution_file.write_text(
+        "Source dataset: portal-daf-yomi/daf-yomi-whisper-talmud-reading-1 "
+        "(Citing of the Gemara).\n"
+        "License stated on the Hugging Face dataset card: CC-BY-4.0.\n"
+        "Dataset source, source entry IDs, source creator metadata and license "
+        "are preserved in portal_gemara.jsonl.\n"
+        "When redistributing these derived audio chunks or transcripts, retain "
+        "this notice and the per-record source attribution.\n",
+        encoding="utf-8",
+    )
+
     report = {
         "status": "timestamp_aligned_audio_manifest_prepared_not_trained",
         "dataset": args.dataset,
@@ -445,6 +457,7 @@ def main() -> int:
         "source_rows_with_previous_context": previous_context_rows,
         "manifest": str(manifest.resolve()),
         "audio_directory": str(audio_dir.resolve()),
+        "attribution_file": str(attribution_file.resolve()),
         "note": (
             "This created timestamp-aligned <=20s WAV chunks and a local audio/label manifest only. "
             "Chunks from the same metadata.source are grouped under one recording_id to prevent "
