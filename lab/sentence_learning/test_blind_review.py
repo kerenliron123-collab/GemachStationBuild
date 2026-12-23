@@ -1,0 +1,129 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from apply_blind_reviews import apply_blind_key
+from prepare_blind_review import build_blind_packet
+
+
+def sample_report(source_id="source-1", source_text="טקסט מקור לבדיקה"):
+    return {
+        "status": "approved_memory_comparison_completed",
+        "experiment_id": "single-source-experiment",
+        "source": {
+            "work": "מקור",
+            "reference": "מקום לדוגמה",
+            "text": source_text,
+        },
+        "baseline": {
+            "source_fingerprint": source_id,
+            "generator_model": "dicta-test",
+            "prompt_version": "sentence-lab-v3",
+            "model_generated_candidates": [{"text": "נוסח בסיס"}],
+        },
+        "memory": {
+            "source_fingerprint": source_id,
+            "generator_model": "dicta-test",
+            "prompt_version": "sentence-lab-v3",
+            "model_generated_candidates": [{"text": "נוסח זיכרון"}],
+        },
+    }
+
+
+class BlindReviewTests(unittest.TestCase):
+    def test_packet_hides_arm_and_model_mapping(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "experiment.json"
+            import json
+            path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
+            packet, key = build_blind_packet([path], "study-001", seed=17)
+
+            self.assertEqual(len(packet), 2)
+            self.assertEqual(key["source_count"], 1)
+            self.assertEqual(key["rating_count"], 2)
+            self.assertEqual(
+                {row["arm"] for row in key["blind_mapping"]},
+                {"baseline", "memory"},
+            )
+            for row in packet:
+                self.assertEqual(set(row), {
+                    "blind_id", "source_id", "source_reference",
+                    "source_text", "candidate_text",
+                })
+                self.assertNotIn("arm", row)
+                self.assertNotIn("generator_model", row)
+                self.assertNotIn("prompt_version", row)
+
+    def test_packet_is_reproducible_and_discards_control_sentinels(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "experiment.json"
+            import json
+            report = sample_report()
+            report["baseline"]["model_generated_candidates"] = [
+                {"text": "cannot_rewrite"},
+                {"text": "נוסח בסיס"},
+            ]
+            path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+            packet_a, key_a = build_blind_packet([path], "study-001", seed=9)
+            packet_b, key_b = build_blind_packet([path], "study-001", seed=9)
+            self.assertEqual(packet_a, packet_b)
+            self.assertEqual(key_a, key_b)
+            self.assertNotIn("cannot_rewrite", [row["candidate_text"] for row in packet_a])
+
+    def test_apply_key_produces_scorecard_ready_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "experiment.json"
+            import json
+            path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
+            packet, key = build_blind_packet([path], "study-001", seed=17)
+            ratings = [
+                {
+                    "blind_id": row["blind_id"],
+                    "reviewer_id": "reviewer-1",
+                    "faithfulness": 5,
+                    "clarity": 4,
+                    "terminology": 5,
+                    "approved": True,
+                    "edits_required": 0,
+                }
+                for row in packet
+            ]
+            mapped = apply_blind_key(ratings, key)
+            self.assertEqual(len(mapped), 2)
+            self.assertEqual({row["experiment_id"] for row in mapped}, {"study-001"})
+            self.assertEqual({row["arm"] for row in mapped}, {"baseline", "memory"})
+            self.assertTrue(all(row["prompt_version"] == "sentence-lab-v3" for row in mapped))
+
+    def test_mismatched_source_or_model_controls_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            import json
+            first = Path(temp) / "first.json"
+            second = Path(temp) / "second.json"
+            first.write_text(json.dumps(sample_report("source-1"), ensure_ascii=False), encoding="utf-8")
+            wrong = sample_report("source-2")
+            wrong["memory"]["generator_model"] = "other-model"
+            second.write_text(json.dumps(wrong, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                build_blind_packet([first, second], "study-001")
+
+    def test_duplicate_reviewer_rating_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            import json
+            path = Path(temp) / "experiment.json"
+            path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
+            packet, key = build_blind_packet([path], "study-001")
+            row = {
+                "blind_id": packet[0]["blind_id"],
+                "reviewer_id": "reviewer-1",
+                "faithfulness": 5,
+                "clarity": 5,
+                "terminology": 5,
+                "approved": True,
+                "edits_required": 0,
+            }
+            with self.assertRaisesRegex(ValueError, "rated"):
+                apply_blind_key([row, row], key)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
