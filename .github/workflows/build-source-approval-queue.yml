@@ -8,6 +8,8 @@ on:
       - lab/sentence_learning/build_source_approval_queue.py
       - lab/sentence_learning/verify_source_reference_candidates.py
       - lab/sentence_learning/test_source_reference_verifier.py
+      - lab/sentence_learning/enrich_pending_review_queue.py
+      - lab/sentence_learning/test_enrich_pending_review_queue.py
       - lab/source-approval-queue-trigger.txt
   workflow_dispatch:
 permissions:
@@ -80,11 +82,35 @@ jobs:
           print("REQUIRES_HUMAN_REVIEW:", report["requires_human_review_count"])
           print("APPROVED_MEMORY_RECORDS_CREATED:", report["approved_memory_records_created"])
           PY
+      - name: Create a derived review queue with reference verification metadata
+        run: |
+          python lab/sentence_learning/enrich_pending_review_queue.py \
+            --queue lab/sentence_learning/pending_source_approval_queue.jsonl \
+            --validation-report lab/sentence_learning/source_reference_validation_report.json \
+            --output lab/sentence_learning/validated_pending_source_approval_queue.jsonl \
+            --summary lab/sentence_learning/validated_pending_source_approval_summary.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("lab/sentence_learning/validated_pending_source_approval_summary.json").read_text(encoding="utf-8"))
+          rows = [json.loads(line) for line in Path("lab/sentence_learning/validated_pending_source_approval_queue.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+          if summary.get("status") != "validated_pending_source_review_queue_created":
+              raise SystemExit(f"Validated queue build failed: {summary}")
+          if summary.get("record_count") != 20 or len(rows) != 20:
+              raise SystemExit("Expected 20 derived pending review records.")
+          if summary.get("approved_memory_records_created") != 0:
+              raise SystemExit("The derived queue must not create approved-memory records.")
+          if not all(row.get("status") == "pending_human_review" and row.get("human_decision") is None for row in rows):
+              raise SystemExit("A derived queue record left pending human review.")
+          if any(not row.get("source_text") == row.get("proposed_text") for row in rows):
+              raise SystemExit("Derived queue changed the verbatim source text.")
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          PY
       - name: Commit pending review queue to research branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lab/sentence_learning/pending_source_approval_queue.jsonl lab/sentence_learning/pending_source_approval_report.json lab/sentence_learning/source_reference_validation_report.json
+          git add lab/sentence_learning/pending_source_approval_queue.jsonl lab/sentence_learning/pending_source_approval_report.json lab/sentence_learning/source_reference_validation_report.json lab/sentence_learning/validated_pending_source_approval_queue.jsonl lab/sentence_learning/validated_pending_source_approval_summary.json
           if git diff --cached --quiet; then
             echo "SOURCE_REVIEW_QUEUE_UNCHANGED=true"
           else
@@ -99,4 +125,6 @@ jobs:
             lab/sentence_learning/pending_source_approval_queue.jsonl
             lab/sentence_learning/pending_source_approval_report.json
             lab/sentence_learning/source_reference_validation_report.json
+            lab/sentence_learning/validated_pending_source_approval_queue.jsonl
+            lab/sentence_learning/validated_pending_source_approval_summary.json
           retention-days: 30
