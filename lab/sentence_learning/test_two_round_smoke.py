@@ -37,6 +37,21 @@ class FakeModel:
         return json.dumps({"reviews": []}, ensure_ascii=False)
 
 
+class DuplicateMemoryModel:
+    model = "fake-duplicate-memory-model"
+
+    def complete(self, system, user, temperature=0.2):
+        if system == GENERATION_SYSTEM:
+            return json.dumps({
+                "candidates": [{
+                    "text": "המשתמש סיפק את המשפט המקורי, והמערכת תציע לו כמה דרכי ניסוח בלי להוסיף מידע חדש.",
+                    "style": "העתק מאושר",
+                }],
+                "cannot_rewrite": False,
+            }, ensure_ascii=False)
+        return json.dumps({"reviews": []}, ensure_ascii=False)
+
+
 class TwoRoundMemoryFlowTests(unittest.TestCase):
     def test_ci_memory_fixture_is_not_mislabeled_as_human_approval(self):
         self.assertTrue(CI_FIXTURE_REVIEWER.startswith("CI_FIXTURE_ONLY"))
@@ -59,6 +74,27 @@ class TwoRoundMemoryFlowTests(unittest.TestCase):
             self.assertFalse(report["intermediate_decision"]["is_torah_content_approval"])
             self.assertEqual(report["round_two"]["approved_memory_examples_used"], 1)
             self.assertEqual(report["round_two"]["new_candidates_remain_pending"], 1)
+
+    def test_exact_approved_memory_echo_is_a_successful_round_two_when_deduped(self):
+        with tempfile.TemporaryDirectory() as temp:
+            store = SentenceStore(Path(temp) / "duplicate-smoke.sqlite3")
+            raw = DuplicateMemoryModel()
+            client = RecordingClient(raw)
+            report = run_smoke_with_client(
+                store, client, raw.model, "http://127.0.0.1:8080/v1/chat/completions"
+            )
+            self.assertEqual(report["status"], "two_round_memory_flow_verified")
+            self.assertEqual(report["round_one"]["anchor_gate"]["passed"], True)
+            self.assertEqual(report["round_two"]["approved_memory_examples_used"], 1)
+            self.assertTrue(report["round_two"]["exact_approved_variant_found_in_generation_prompt"])
+            self.assertTrue(report["round_two"]["exact_approved_variant_reproduced_in_raw_response"])
+            self.assertTrue(report["round_two"]["duplicate_approved_variant_suppressed"])
+            self.assertEqual(report["round_two"]["persisted_candidate_count"], 0)
+            self.assertEqual(report["round_two"]["new_candidates_remain_pending"], 0)
+            self.assertEqual(
+                report["round_two"]["memory_outcome"],
+                "exact_approved_memory_reproduced_and_duplicate_suppressed",
+            )
 
     def test_fixture_approval_is_confined_to_the_temporary_store(self):
         with tempfile.TemporaryDirectory() as temp:
