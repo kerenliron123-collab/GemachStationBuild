@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      HF_TOKEN: \${{ secrets.HF_TOKEN }}
+      HF_TOKEN: \${{ secrets.NF_ }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
