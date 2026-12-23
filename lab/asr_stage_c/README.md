@@ -92,3 +92,14 @@ This tool remaps the temporary runner paths by hashed audio filename, checks all
 Current full-scan result (2026-12-23): 8,286 source rows scanned; 434 accepted source rows; 694 timestamp-aligned chunks; 2.2526 audio hours. Recording-disjoint split: 549 train chunks (1.7852 h), 72 validation chunks (0.2341 h), 73 held-out test chunks (0.2333 h). There are 434 unique source recordings and 43 recording groups in each split. Rejections: 4,061 below quality threshold, 633 source-flagged bad segments, 99 not marked golden, 3,045 duplicate entry IDs, and 14 invalid timestamp alignments. Labels are still marked labels_verified_by_operator=false; this is not a human re-audit of every utterance.
 
 No acoustic weights have yet been fine-tuned. The next decision depends on the held-out baseline, a manual audit of sample labels, a larger amount of independent Torah audio, and a CUDA-capable training runner. The 2.25-hour corpus is a useful pilot, not a sufficient basis for claiming reliable improvement.
+
+
+## Selected Gimmel model: held-out post-processing test
+
+The text-correction layer is evaluated separately from the acoustic model. The workflow loads the already-selected `hebrew-gimmel-model` ONNX package and applies editor-compatible masked pseudo-log-likelihood candidate scoring to the raw GigaAM predictions for the same 73 held-out clips. Candidate words come only from the recording-disjoint Stage-C `train.tsv` transcript vocabulary (minimum frequency 2), using Hebrew bigram retrieval and bounded edit distance. The held-out reference text is not exposed to candidate generation or Gimmel scoring; it is used only by the final WER/CER scorer. Multiple score margins are reported as diagnostics, not selected as a production threshold. This is a post-processing test and does not retrain or alter GigaAM-He or Gimmel weights.
+
+The initial acoustic baseline on 73 held-out Gemara clips completed on 2026-12-23 with GigaAM-He base_raw WER 79.67% and CER 32.72%. This is the untouched acoustic starting point. The Gimmel workflow tests whether the selected text model can reduce errors on top of that same baseline; any reported reduction must be evaluated on identical IDs and without using the test references as candidates.
+
+Reproduce the correction comparison after downloading the Stage-C and baseline artifacts:
+
+    python lab/asr_stage_c/eval_gimmel_postprocess.py --train-manifest data/splits/train.tsv --baseline-predictions baseline/gemara_test_predictions.jsonl --gimmel-dir gimmel --output-dir gimmel-report

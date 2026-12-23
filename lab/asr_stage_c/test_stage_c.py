@@ -3,6 +3,7 @@ from pathlib import Path
 from argparse import Namespace
 from stage_c import SYSTEMS, edit_ops, normalize, prepare, score
 from import_hf_audio import parse_timestamp_intervals, group_timestamp_intervals
+from eval_gimmel_postprocess import levenshtein, build_lexicon_index, candidate_words, words_from_text
 
 class Tests(unittest.TestCase):
     def test_hebrew_normalization_preserves_letters(self):
@@ -136,6 +137,22 @@ class Tests(unittest.TestCase):
         transcript = "<|2.00|>שלום <|1.00|>"
         with self.assertRaises(ValueError):
             parse_timestamp_intervals(transcript, 5.0)
+
+
+    def test_gimmel_candidate_generation_uses_train_lexicon_only_and_is_bounded(self):
+        from collections import Counter
+        counts = Counter({"רבי": 20, "רבה": 8, "רבן": 4, "אמר": 30, "אומר": 12})
+        vocab, by_length, by_first, by_bigram = build_lexicon_index(counts)
+        found = candidate_words("רבי", vocab, by_length, by_first, by_bigram, max_candidates=4)
+        self.assertEqual(found[0], "רבי")
+        self.assertIn("רבה", found)
+        self.assertLessEqual(len(found), 5)
+        self.assertNotIn("רבי", found[1:])
+
+    def test_gimmel_edit_distance_and_hebrew_tokenization(self):
+        self.assertEqual(levenshtein("רבי", "רבה"), 1)
+        self.assertEqual(levenshtein("שלום", "שלם"), 1)
+        self.assertEqual(words_from_text("בְּרֵאשִׁית, אמר־רב!"), ["בראשית", "אמר", "רב"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
