@@ -199,7 +199,7 @@ class TwoRoundMemoryFlowTests(unittest.TestCase):
             self.assertEqual(approved[0]["decided_by"], CI_FIXTURE_REVIEWER)
             self.assertIn("not human-reviewed", approved[0]["decision_note"])
             self.assertEqual(report["round_one"]["approved_memory_examples_used"], 0)
-            self.assertTrue(report["round_one"]["model_candidates_remain_pending"] or report["round_one"]["model_candidate_count"] == 0)
+            self.assertTrue(report["round_one"]["model_candidates_left_pending"] or report["round_one"]["model_candidate_count"] == 0)
 
 
 if __name__ == "__main__":
