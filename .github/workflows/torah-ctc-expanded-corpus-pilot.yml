@@ -1,9 +1,6 @@
 name: Torah CTC beam with expanded canonical text corpus
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - torah-lab-stage-c
 permissions:
   contents: read
   actions: read
