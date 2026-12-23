@@ -14,6 +14,7 @@ from sentence_lab import (
     source_anchor_check,
     source_mark_gate,
     source_letter_sequence_gate,
+    source_exact_text_gate,
     normalize_text,
     normalize_source_identity,
     parse_json_object,
@@ -395,6 +396,30 @@ class SentenceLabTests(unittest.TestCase):
         self.assertIn("source_letter_sequence_gate", review["mechanical_gate_failures"])
         self.assertEqual(review["model_review_role"], "generator_self_review_advisory")
         self.assertTrue(review["human_approval_required"])
+
+    def test_exact_text_gate_detects_punctuation_and_spacing_changes(self):
+        source = "יתגבר כארי, לעמוד בבוקר."
+        candidate = "יתגבר כארי לעמוד בבוקר"
+        letter_gate = source_letter_sequence_gate(source, candidate)
+        exact_gate = source_exact_text_gate(source, candidate)
+        self.assertTrue(letter_gate["passed"])
+        self.assertFalse(exact_gate["passed"])
+        self.assertNotEqual(exact_gate["first_mismatch_index"], None)
+
+    def test_strict_exact_text_gate_blocks_approval_without_override(self):
+        source = "יתגבר כארי, לעמוד בבוקר."
+        candidate = "יתגבר כארי לעמוד בבוקר"
+        source_id = self.store.get_or_create_source(
+            source, "shulchan_aruch", "strict-exact-text-gate-test"
+        )
+        exact_gate = source_exact_text_gate(source, candidate)
+        (variant_id,) = self.store.add_proposals(
+            source_id,
+            [{"text": candidate, "review": {"source_exact_text_gate": exact_gate}}],
+            "test-model",
+        )
+        with self.assertRaisesRegex(ValueError, "not an exact copy"):
+            self.store.decide(variant_id, True, "human-reviewer")
 
     def test_source_anchor_gate_accepts_required_phrase(self):
         result = source_anchor_check(
