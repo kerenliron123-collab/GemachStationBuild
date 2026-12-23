@@ -2,6 +2,7 @@ import csv, json, tempfile, unittest
 from pathlib import Path
 from argparse import Namespace
 from stage_c import SYSTEMS, edit_ops, normalize, prepare, score
+from import_hf_audio import parse_timestamp_intervals, group_timestamp_intervals
 
 class Tests(unittest.TestCase):
     def test_hebrew_normalization_preserves_letters(self):
@@ -100,6 +101,41 @@ class Tests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 prepare(Namespace(input=inp,audio_root=None,output=root/"out",max_duration=20,
                                   min_quality=0,seed=42,split_mode="recording"))
+
+
+    def test_portal_timestamp_intervals_preserve_text_and_support_trailing_end_marker(self):
+        transcript = "<|0.32|>שלום, <|4.22|><|4.72|>עולם<|7.28|>"
+        intervals = parse_timestamp_intervals(transcript, 30.0, expected_segments=2)
+        self.assertEqual(len(intervals), 2)
+        self.assertEqual(intervals[0]["text"], "שלום,")
+        self.assertEqual(intervals[1]["text"], "עולם")
+        self.assertEqual((intervals[0]["start"], intervals[0]["end"]), (0.32, 4.22))
+        self.assertEqual((intervals[1]["start"], intervals[1]["end"]), (4.72, 7.28))
+
+    def test_portal_timestamp_groups_never_exceed_gigaam_twenty_seconds(self):
+        transcript = (
+            "<|0.32|>אחד <|4.22|><|4.72|>שתיים <|7.28|>"
+            "<|7.80|>שלוש <|11.80|><|12.18|>ארבע <|14.32|>"
+            "<|15.00|>חמש <|19.26|><|19.80|>שש <|25.42|>"
+            "<|26.06|>שבע <|27.76|><|28.28|>שמונה <|29.46|>"
+        )
+        intervals = parse_timestamp_intervals(transcript, 30.0, expected_segments=8)
+        chunks = group_timestamp_intervals(intervals, max_duration=20.0, max_gap=1.25)
+        self.assertEqual(len(chunks), 2)
+        self.assertTrue(all(chunk["duration"] <= 20.0 for chunk in chunks))
+        self.assertEqual(sum(chunk["interval_count"] for chunk in chunks), 8)
+        self.assertEqual(" ".join(chunk["text"] for chunk in chunks),
+                         "אחד שתיים שלוש ארבע חמש שש שבע שמונה")
+
+    def test_portal_timestamp_metadata_count_mismatch_is_rejected(self):
+        transcript = "<|0.00|>שלום <|2.00|><|2.20|>עולם <|4.00|>"
+        with self.assertRaises(ValueError):
+            parse_timestamp_intervals(transcript, 5.0, expected_segments=3)
+
+    def test_portal_timestamp_out_of_order_is_rejected(self):
+        transcript = "<|2.00|>שלום <|1.00|>"
+        with self.assertRaises(ValueError):
+            parse_timestamp_intervals(transcript, 5.0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
