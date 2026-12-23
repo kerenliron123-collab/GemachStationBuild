@@ -1,6 +1,9 @@
 name: Torah CTC beam decoder validation and locked test
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - torah-lab-stage-c
 permissions:
   contents: read
   actions: read
@@ -29,7 +32,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: portal-gemara-stage-c-data
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: kerenliron123-collab/GemachStationBuild
           run-id: 51290229063
           path: data
@@ -37,7 +40,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: gemara-gigaam-he-cpu-finetune-pilot
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: kerenliron123-collab/GemachStationBuild
           run-id: 51302813354
           path: adapted
@@ -60,7 +63,7 @@ jobs:
         run: |
           python lab/asr_stage_c/decode_gigaam_ctc.py \
             --purpose validation \
-            --checkpoint "\${{ steps.checkpoint.outputs.checkpoint }}" \
+            --checkpoint "${{ steps.checkpoint.outputs.checkpoint }}" \
             --train-manifest data/splits/train.tsv \
             --manifest data/splits/val.tsv \
             --audio-root data/audio \
@@ -76,7 +79,7 @@ jobs:
         run: |
           python lab/asr_stage_c/decode_gigaam_ctc.py \
             --purpose locked-test \
-            --checkpoint "\${{ steps.checkpoint.outputs.checkpoint }}" \
+            --checkpoint "${{ steps.checkpoint.outputs.checkpoint }}" \
             --train-manifest data/splits/train.tsv \
             --manifest data/splits/test.jsonl \
             --audio-root data/audio \
