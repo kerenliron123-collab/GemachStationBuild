@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 import unicodedata
 import urllib.error
@@ -112,6 +113,12 @@ def _single_leaf(value: Any) -> str | None:
 
 def _normalise_text(value: str) -> str:
     return " ".join(unicodedata.normalize("NFC", value).split())
+
+
+def _normalise_punctuation_spacing(value: str) -> str:
+    # Diagnostic-only comparison: preserve all letters, marks and punctuation,
+    # while removing whitespace immediately before punctuation.
+    return re.sub(r"\\s+([,.;:!?׃])", r"\\1", _normalise_text(value))
 
 
 def _is_hebrew_version(row: dict[str, Any]) -> bool:
@@ -230,6 +237,8 @@ def diagnose_one(
             "license": version.get("license"),
             "version_source": version.get("versionSource"),
             "text_match": False,
+            "matches_after_punctuation_whitespace_normalization": False,
+            "text_difference_classification": "not_compared",
             "text_available_as_single_segment": False,
         }
         try:
@@ -245,6 +254,17 @@ def diagnose_one(
                     entry["text_available_as_single_segment"] = True
                     entry["text_match"] = (
                         _normalise_text(api_text) == _normalise_text(source_text)
+                    )
+                    entry["matches_after_punctuation_whitespace_normalization"] = (
+                        _normalise_punctuation_spacing(api_text)
+                        == _normalise_punctuation_spacing(source_text)
+                    )
+                    entry["text_difference_classification"] = (
+                        "exact_after_NFC_and_whitespace_normalization"
+                        if entry["text_match"] else
+                        "punctuation_adjacent_whitespace_only"
+                        if entry["matches_after_punctuation_whitespace_normalization"] else
+                        "substantive_or_other_text_difference"
                     )
                     entry["text_diff"] = _diff_summary(api_text, source_text)
                     entry["api_text_sha256"] = __import__("hashlib").sha256(
@@ -301,8 +321,9 @@ def build_report(
         "note": (
             "The diagnostic enumerates available Hebrew editions and tests every edition "
             "when the index has no more than the configured cap; otherwise it tests the "
-            "highest-ranked candidates. Mismatch summaries include only short local contexts. "
-            "It does not change a "
+            "highest-ranked candidates. It separately classifies punctuation-adjacent "
+            "whitespace differences without treating them as exact matches. Mismatch "
+            "summaries include only short local contexts. It does not change a "
             "reference, edition, license, approval status, or memory record."
         ),
     }
