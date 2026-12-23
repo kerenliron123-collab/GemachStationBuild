@@ -23,6 +23,9 @@ from sentence_lab import (
     parse_json_object,
     source_fingerprint,
     source_anchor_check,
+    source_mark_gate,
+    source_letter_sequence_gate,
+    source_exact_text_gate,
 )
 
 
@@ -72,6 +75,39 @@ def extract_model_generated_candidates(raw_response: str) -> list[dict[str, str]
             style = ""
         output.append({"text": text, "style": style})
     return output
+
+
+def score_candidate_fidelity(
+    source_text: str,
+    candidate_text: str,
+    required_terms: list[str] | None = None,
+) -> dict[str, Any]:
+    """Measure mechanical source fidelity; this is not semantic or halakhic verification."""
+    terms = list(required_terms or [])
+    anchor = source_anchor_check(candidate_text, terms)
+    anchor = {
+        **anchor,
+        "applicable": bool(terms),
+        # No operator-supplied anchors means the anchor gate is not applicable.
+        "passed": (anchor.get("passed") is True) if terms else True,
+    }
+    gates = {
+        "exact_text": source_exact_text_gate(source_text, candidate_text),
+        "letter_sequence": source_letter_sequence_gate(source_text, candidate_text),
+        "source_marks": source_mark_gate(source_text, candidate_text),
+        "required_phrases": anchor,
+    }
+    return {
+        "all_mechanical_gates_passed": all(
+            gate.get("passed") is True for gate in gates.values()
+        ),
+        "gates": gates,
+        "interpretation_limit": (
+            "These checks measure exact text, Hebrew-letter order, source marks, and "
+            "declared phrase presence only. They do not verify meaning, interpretation, "
+            "historical context, or halakhic correctness."
+        ),
+    }
 
 
 def load_approval_records(path: Path) -> list[dict[str, Any]]:
@@ -218,6 +254,40 @@ def _run_arm(
     model_generated_candidates = extract_model_generated_candidates(
         raw_generation_response
     )
+    candidate_fidelity = [
+        {
+            "candidate_index": index,
+            "text": item["text"],
+            "style": item["style"],
+            **score_candidate_fidelity(
+                source_text, item["text"], list(approval["required_terms"])
+            ),
+        }
+        for index, item in enumerate(model_generated_candidates)
+    ]
+    fidelity_summary = {
+        "candidate_count": len(candidate_fidelity),
+        "exact_text_match_count": sum(
+            1 for item in candidate_fidelity
+            if item["gates"]["exact_text"]["passed"] is True
+        ),
+        "letter_sequence_pass_count": sum(
+            1 for item in candidate_fidelity
+            if item["gates"]["letter_sequence"]["passed"] is True
+        ),
+        "source_marks_pass_count": sum(
+            1 for item in candidate_fidelity
+            if item["gates"]["source_marks"]["passed"] is True
+        ),
+        "required_phrases_pass_count": sum(
+            1 for item in candidate_fidelity
+            if item["gates"]["required_phrases"]["passed"] is True
+        ),
+        "all_mechanical_gates_pass_count": sum(
+            1 for item in candidate_fidelity
+            if item["all_mechanical_gates_passed"]
+        ),
+    }
 
     prompt_payload = json.loads(client.generation_prompts[0])
     expected_memory = [str(approval["approved_text"])] if include_memory else []
@@ -261,6 +331,8 @@ def _run_arm(
         "model_generation_response_raw": raw_generation_response,
         "model_generated_candidate_count": len(model_generated_candidates),
         "model_generated_candidates": model_generated_candidates,
+        "candidate_fidelity": candidate_fidelity,
+        "candidate_fidelity_summary": fidelity_summary,
         "candidate_count": len(candidates),
         "persisted_candidate_count": len(candidates),
         "candidates": candidates,
