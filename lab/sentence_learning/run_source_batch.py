@@ -92,6 +92,7 @@ def run_batch(
             count=2,
             gimmel_scorer=gimmel_scorer,
             required_terms=list(source.get("required_terms", [])),
+            strict_source_fidelity=True,
         )
         by_id = {int(row["id"]): row for row in store.list_variants("all", limit=1000)}
         candidates = []
@@ -136,6 +137,7 @@ def run_batch(
             "source_segment_path": source.get("segment_path"),
             "source_text": source_text,
             "required_terms": list(source.get("required_terms", [])),
+            "strict_source_fidelity": True,
             "source_gimmel_score": source_gimmel_score,
             "result": result,
             "candidates": candidates,
@@ -151,6 +153,9 @@ def run_batch(
         "source_count": len(output),
         "domains": sorted({str(row["domain"]) for row in output}),
         "candidate_count": len(candidate_rows),
+        "source_fidelity_mode": (
+            "strict_ordered_hebrew_letter_sequence_plus_anchor_and_mark_gates"
+        ),
         "sources_without_saved_candidates": [
             row["source_id"] for row in output if not row["candidates"]
         ],
