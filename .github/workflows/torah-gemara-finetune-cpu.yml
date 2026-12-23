@@ -1,7 +1,5 @@
 name: Fine-tune selected GigaAM-He on Gemara audio (CPU pilot)
 on:
-  push:
-    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read

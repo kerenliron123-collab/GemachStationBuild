@@ -7,6 +7,7 @@ from eval_gimmel_postprocess import levenshtein, build_lexicon_index, candidate_
 from eval_gigaam_baseline import read_test_manifest
 from infer_gigaam_pair import resolve_audio_paths
 from relocate_stage_c_tsv import relocate_manifest
+from select_gimmel_margin import select_margin
 
 class Tests(unittest.TestCase):
     def test_hebrew_normalization_preserves_letters(self):
@@ -221,6 +222,38 @@ class Tests(unittest.TestCase):
             rows = [{"id": "x", "path": "/old/runner/audio/abc.wav", "transcript": "שלום"}]
             resolved = resolve_audio_paths(rows, audio)
             self.assertEqual(Path(resolved[0]["_local_audio_path"]), local.resolve())
+
+
+    def test_gimmel_margin_selection_uses_validation_wer_and_prefers_higher_margin_on_tie(self):
+        report = {
+            "status": "gimmel_postprocessing_evaluation_complete",
+            "base_raw": {"wer": 0.80, "cer_no_spaces": 0.32},
+            "test_samples": 72,
+            "test_recording_groups": 43,
+            "gimmel_sum_by_score_margin": {
+                "0.0": {"wer": 0.84, "cer_no_spaces": 0.36, "changed_word_occurrences": 750},
+                "2.0": {"wer": 0.80, "cer_no_spaces": 0.34, "changed_word_occurrences": 500},
+                "4.0": {"wer": 0.77, "cer_no_spaces": 0.33, "changed_word_occurrences": 290}
+            }
+        }
+        selected = select_margin(report)
+        self.assertEqual(selected["selected_margin"], 4.0)
+        self.assertEqual(selected["validation_delta_wer"], -0.03)
+        self.assertFalse(selected["deployment_approved"])
+
+    def test_gimmel_margin_selection_never_reads_test_metrics(self):
+        report = {
+            "status": "gimmel_postprocessing_evaluation_complete",
+            "base_raw": {"wer": 0.80, "cer_no_spaces": 0.32},
+            "test_samples": 72,
+            "test_recording_groups": 43,
+            "gimmel_sum_by_score_margin": {
+                "1.0": {"wer": 0.78, "cer_no_spaces": 0.34, "changed_word_occurrences": 500},
+                "4.0": {"wer": 0.79, "cer_no_spaces": 0.33, "changed_word_occurrences": 200}
+            },
+            "test_wer": 0.01
+        }
+        self.assertEqual(select_margin(report)["selected_margin"], 1.0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

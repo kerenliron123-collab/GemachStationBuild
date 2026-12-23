@@ -117,3 +117,10 @@ Threshold selection will be performed on the recording-disjoint validation split
 The Stage-C training manifests were created on an ephemeral runner, so their absolute audio paths must be relocated to the downloaded artifact before training. Use `lab/asr_stage_c/relocate_stage_c_tsv.py` to verify and rewrite every `train.tsv`/`val.tsv` path against the local `audio/` folder. The paired acoustic evaluator similarly accepts `--audio-root` to remap test audio paths by their stable hashed filenames.
 
 A bounded CPU pilot uses the selected GigaAM-He checkpoint, the 549 training chunks, and the separate 72-row validation manifest. It performs 80 optimizer steps, freezing the encoder for the first virtual epoch and then unfreezing, at learning rate 1e-5. This is an exploratory fine-tuning run only; deployment requires an independent held-out evaluation and an accuracy improvement over the untouched checkpoint. No editor/production file is changed.
+
+
+## Validation-locked Gimmel test
+
+The editor-compatible score-sum Gimmel method is first scored on the 72-row validation split. `select_gimmel_margin.py` selects the lowest validation WER (ties prefer the larger margin) and writes a locked margin record. The selected margin is then applied unchanged to the independent 73-row test prediction set. The test references are used only for final scoring, never to choose the margin. Because the test set was previously inspected during the initial mean-scoring diagnostic, this result is reported as a pilot, not a pristine confirmatory benchmark.
+
+Validation score-sum results (2026-12-23): raw GigaAM WER 80.44%, CER 32.81%; selected margin 4.0 gave validation WER 77.06%, CER 32.98%. The validation-selected threshold is not approved for production unless the independent test confirms the improvement and the character metric is acceptable.
