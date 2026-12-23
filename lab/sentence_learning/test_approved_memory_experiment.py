@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -105,6 +106,97 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
         bad["approved_text"] = "נוסח אחר"
         with self.assertRaises(ValueError):
             load_approval_from_object(bad)
+
+    def test_assistant_audited_exact_source_requires_hash_checks_consent_and_attribution(self):
+        row = approval_record()
+        digest = hashlib.sha256(SOURCE.encode("utf-8")).hexdigest()
+        row.update({
+            "source_text_sha256": digest,
+            "approval_scope": "exact_source_preservation_only",
+            "model_rewrite_approval": False,
+            "attribution_url": "https://example.org/canonical",
+            "source_checks": {
+                "reference_checked": True,
+                "edition_checked": True,
+                "source_text_checked": True,
+                "license_checked": True,
+                "attribution_checked": True,
+            },
+            "source_verification_provenance": {
+                "reviewer_type": "assistant_independent_source_audit",
+                "reviewer_id": "GPT-6",
+                "source_text_sha256": digest,
+                "canonical_attribution_url": "https://example.org/canonical",
+                "evidence_by_check": {
+                    "reference_checked": ["https://example.org/ref"],
+                    "edition_checked": ["https://example.org/edition"],
+                    "source_text_checked": ["https://example.org/text"],
+                    "license_checked": ["https://example.org/license"],
+                    "attribution_checked": ["https://example.org/attribution"],
+                },
+            },
+            "user_consent": {
+                "received": True,
+                "scope": "exact_source_preservation_only",
+                "source_text_sha256": digest,
+            },
+        })
+        self.assertEqual(load_approval_from_object(row)["approved_text"], SOURCE)
+
+    def test_assistant_audited_approval_rejects_tampered_source_hash(self):
+        row = approval_record()
+        row.update({
+            "source_text_sha256": "not-the-canonical-hash",
+            "source_verification_provenance": {
+                "reviewer_type": "assistant_independent_source_audit",
+                "source_text_sha256": "not-the-canonical-hash",
+            },
+        })
+        with self.assertRaisesRegex(ValueError, "does not match the exact source text"):
+            load_approval_from_object(row)
+
+    def test_assistant_audited_approval_rejects_missing_source_check(self):
+        row = approval_record()
+        row.update({
+            "source_verification_provenance": {
+                "reviewer_type": "assistant_independent_source_audit",
+                "source_text_sha256": hashlib.sha256(SOURCE.encode("utf-8")).hexdigest(),
+            },
+            "source_checks": {"reference_checked": True},
+        })
+        with self.assertRaisesRegex(ValueError, "missing one or more verified source checks"):
+            load_approval_from_object(row)
+
+    def test_assistant_audited_approval_rejects_consent_hash_mismatch(self):
+        row = approval_record()
+        digest = hashlib.sha256(SOURCE.encode("utf-8")).hexdigest()
+        row.update({
+            "source_verification_provenance": {
+                "reviewer_type": "assistant_independent_source_audit",
+                "source_text_sha256": digest,
+                "canonical_attribution_url": "https://example.org/canonical",
+                "evidence_by_check": {},
+            },
+            "source_text_sha256": digest,
+            "attribution_url": "https://example.org/canonical",
+            "source_checks": {
+                "reference_checked": True, "edition_checked": True,
+                "source_text_checked": True, "license_checked": True,
+                "attribution_checked": True,
+            },
+            "user_consent": {
+                "received": True, "scope": "exact_source_preservation_only",
+                "source_text_sha256": "different-hash",
+            },
+        })
+        with self.assertRaisesRegex(ValueError, "User consent hash does not match"):
+            load_approval_from_object(row)
+
+    def test_exact_source_approval_rejects_model_rewrite_permission(self):
+        row = approval_record()
+        row["model_rewrite_approval"] = True
+        with self.assertRaisesRegex(ValueError, "Model rewrite permission"):
+            load_approval_from_object(row)
 
     def test_exact_copy_approval_does_not_require_manually_selected_anchor_phrases(self):
         row = approval_record()
