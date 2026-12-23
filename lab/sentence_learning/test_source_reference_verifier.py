@@ -21,11 +21,11 @@ def queue_row():
         "attribution_url": "https://example.org/source",
         "source_text": SOURCE,
         "source_structure": {
-            "jagged_array_nodes": [{
-                "depth": 2,
-                "section_names": ["Chapter", "Verse"],
-                "address_types": ["Integer", "Integer"],
-            }],
+            "schema_url": "https://example.org/schema.json",
+            "schema_status": "single_jagged_array_node",
+            "depth": 2,
+            "section_names": ["Chapter", "Verse"],
+            "address_types": ["Integer", "Integer"],
         },
     }
 
