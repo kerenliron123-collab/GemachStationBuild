@@ -202,6 +202,8 @@ def build_approval_candidate(
             )
 
         approved_by = _required_text(decision, "approved_by", review_id)
+        confirmed_reference = _required_text(decision, "confirmed_reference", review_id)
+        confirmed_version = _required_text(decision, "confirmed_version_title", review_id)
         provenance = decision.get("verification_provenance")
         assistant_audit = False
         if provenance is not None:
@@ -249,8 +251,6 @@ def build_approval_candidate(
         if source.get("proposed_text") != source_text:
             raise ValueError(f"Queue proposed_text differs from canonical source_text for {review_id}.")
 
-        confirmed_reference = _required_text(decision, "confirmed_reference", review_id)
-        confirmed_version = _required_text(decision, "confirmed_version_title", review_id)
         approved_at = _required_text(decision, "approved_at", review_id)
         decision_note = _required_text(decision, "decision_note", review_id)
         try:
