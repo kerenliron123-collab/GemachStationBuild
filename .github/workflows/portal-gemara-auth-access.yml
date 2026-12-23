@@ -1,0 +1,30 @@
+name: Probe approved access to focused Gemara citation data
+on:
+  push:
+    branches: [torah-lab-stage-c]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gemara-access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dataset client
+        run: python -m pip install --disable-pip-version-check "datasets==3.3.2" pyarrow
+      - name: Check only three paired examples with approved token
+        run: python lab/asr_stage_c/probe_portal_gemara_access.py
+      - name: Upload access report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-gemara-auth-probe
+          path: portal-gemara-auth-probe.json
+          if-no-files-found: warn
+          retention-days: 30
