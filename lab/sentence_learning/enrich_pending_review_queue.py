@@ -99,6 +99,8 @@ def enrich_queue(
             "reference_structure_matches": result.get("structure_matches") is True,
             "reference_license_matches": result.get("license_matches") is True,
             "reference_segment_text_matches": result.get("source_text_matches_exactly") is True,
+            "reference_attribution_matches": result.get("version_source_matches") is True,
+            "canonical_attribution_url": result.get("version_source_resolved"),
             "reference_validation_reasons": list(result.get("failure_reasons") or []),
             "api_validation_note": (
                 "Sefaria API verified the reference, source structure, exact requested "
@@ -110,7 +112,7 @@ def enrich_queue(
             ),
             "approval_note": (
                 "Pending human review. Sefaria API verification passed for reference, "
-                "structure, exact edition, license, and text; no human approval is implied "
+                "structure, exact edition, license, attribution, and text; no human approval is implied "
                 "and the record is not approved memory."
                 if verified else
                 "Pending human review. Sefaria API verification is incomplete; review the "
