@@ -8,6 +8,8 @@ on:
       - lab/sentence_learning/run_two_round_smoke.py
       - lab/sentence_learning/run_source_batch.py
       - lab/sentence_learning/initial_test_sources.jsonl
+      - lab/sentence_learning/expanded_test_sources.jsonl
+      - lab/sentence_learning/test_source_batch.py
       - lab/sentence_learning/human_approvals.jsonl
       - lab/sentence_learning/run_approved_memory_experiment.py
       - lab/sentence_learning/run_repeated_approved_memory_experiment.py
@@ -112,29 +114,50 @@ jobs:
           else:
               raise SystemExit("DictaLM server did not become ready.")
           PY
-      - name: Run DictaLM on Torah, Bavli and Shulchan Aruch source samples
+      - name: Download and verify the already-selected Gimmel language scorer
+        run: |
+          python -m pip install --disable-pip-version-check numpy onnxruntime tokenizers==0.21.4
+          curl --fail --location --retry 3 --output gimmel.zip https://github.com/netivdosIL/style-editor-models/releases/download/models-v1/hebrew-gimmel-model.zip
+          echo "74089682932c8a609a974122aeb03c50c290d72b4c472417ded16f7c17a198a5  gimmel.zip" | sha256sum --check
+          test "$(stat -c%s gimmel.zip)" = "190361101"
+          mkdir -p models/gimmel
+          unzip -q gimmel.zip -d models/gimmel
+          test -n "$(find models/gimmel -name model.onnx -type f -print -quit)"
+          test -n "$(find models/gimmel -name tokenizer.json -type f -print -quit)"
+      - name: Run DictaLM with Gimmel scoring on five Torah domains
         run: |
           python lab/sentence_learning/run_source_batch.py \
-            --sources lab/sentence_learning/initial_test_sources.jsonl \
-            --db smoke/torah-source-batch.sqlite3 \
-            --output torah-source-batch-result.json \
+            --sources lab/sentence_learning/expanded_test_sources.jsonl \
+            --db smoke/torah-five-domain.sqlite3 \
+            --output torah-five-domain-model-collaboration.json \
             --endpoint http://127.0.0.1:8080/v1/chat/completions \
             --model dicta-il/DictaLM-3.0-1.7B-Instruct \
-            | tee torah-source-batch-console.json
+            --gimmel-dir models/gimmel \
+            | tee torah-five-domain-console.json
           python - <<'PY'
           import json
           from pathlib import Path
-          report = json.loads(Path("torah-source-batch-result.json").read_text(encoding="utf-8"))
-          if report.get("status") != "source_batch_completed" or report.get("source_count") != 3:
-              raise SystemExit(f"Three-source DictaLM run failed: {report}")
+          report = json.loads(Path("torah-five-domain-model-collaboration.json").read_text(encoding="utf-8"))
+          expected = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "rambam", "shulchan_aruch"}
+          if report.get("status") != "source_batch_completed" or report.get("source_count") != 5:
+              raise SystemExit(f"Five-domain DictaLM/Gimmel run failed: {report}")
+          if not expected.issubset(set(report.get("domains", []))):
+              raise SystemExit(f"Not all five domains were tested: {report.get('domains')}")
+          if report.get("model_roles", {}).get("hebrew-gimmel-model") == "not enabled":
+              raise SystemExit("Gimmel scoring was not enabled.")
           if not report.get("all_candidates_pending"):
-              raise SystemExit("Every Torah-domain proposal must remain pending for human review.")
+              raise SystemExit("Every proposal must remain pending for human review.")
           if any(candidate.get("status") != "pending" for source in report["sources"] for candidate in source["candidates"]):
               raise SystemExit("A proposal was not left pending.")
-          print("THREE_SOURCE_REAL_MODEL_RUN_VERIFIED")
+          if any(source.get("reference_status") != "candidate_unverified" for source in report["sources"]):
+              raise SystemExit("Unverified candidate references must remain labelled unverified.")
+          print("FIVE_DOMAIN_DICTALM_GIMMEL_RUN_VERIFIED")
           print("SOURCE_COUNT:", report["source_count"])
-          print("CANDIDATE_COUNT:", sum(len(source["candidates"]) for source in report["sources"]))
-          print("QUALITY_IMPROVEMENT_CLAIM: none; human review required")
+          print("DOMAINS:", report["domains"])
+          print("CANDIDATE_COUNT:", report["candidate_count"])
+          print("SOURCE_GIMMEL_SCORES:", sum(1 for source in report["sources"] if source.get("source_gimmel_score") and source["source_gimmel_score"].get("pll_mean") is not None))
+          print("CANDIDATES_WITH_GIMMEL_SCORE:", sum(1 for source in report["sources"] for c in source["candidates"] if c.get("gimmel_score")))
+          print("QUALITY_IMPROVEMENT_CLAIM: none; fluency scoring is not semantic verification")
           PY
       - name: Compare baseline with explicitly approved Torah source memory
         run: |
@@ -234,6 +257,9 @@ jobs:
             torah-source-batch-result.json
             torah-source-batch-console.json
             smoke/torah-source-batch.sqlite3
+            torah-five-domain-model-collaboration.json
+            torah-five-domain-console.json
+            smoke/torah-five-domain.sqlite3
             berakhot-memory-experiment.json
             smoke/berakhot-baseline.sqlite3
             smoke/berakhot-memory.sqlite3
