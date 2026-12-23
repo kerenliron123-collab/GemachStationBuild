@@ -124,3 +124,10 @@ A bounded CPU pilot uses the selected GigaAM-He checkpoint, the 549 training chu
 The editor-compatible score-sum Gimmel method is first scored on the 72-row validation split. `select_gimmel_margin.py` selects the lowest validation WER (ties prefer the larger margin) and writes a locked margin record. The selected margin is then applied unchanged to the independent 73-row test prediction set. The test references are used only for final scoring, never to choose the margin. Because the test set was previously inspected during the initial mean-scoring diagnostic, this result is reported as a pilot, not a pristine confirmatory benchmark.
 
 Validation score-sum results (2026-12-23): raw GigaAM WER 80.44%, CER 32.81%; selected margin 4.0 gave validation WER 77.06%, CER 32.98%. The validation-selected threshold is not approved for production unless the independent test confirms the improvement and the character metric is acceptable.
+
+
+## Validation-locked Gimmel pilot result (2026-12-23)
+
+Using the exact editor-compatible sum of subword masked-token log probabilities and a margin of 4.0 selected on the 72-row validation split only, the sealed 73-clip Gemara test pilot scored GigaAM base_raw WER 79.6721% / CER-no-spaces 32.7237%, versus GigaAM + Gimmel WER 75.8033% / CER-no-spaces 33.0666%. This is 59 fewer word errors (1,215 to 1,156) but 21 more character errors (2,004 to 2,025). The text layer improves word-level score in this pilot, but character error rises slightly; it is not approved for automatic production use. The same test set was previously inspected in an earlier diagnostic run with a non-editor-equivalent mean scoring method, so this is not a pristine independent confirmatory benchmark. Do not use this result to choose or tune the margin.
+
+The first bounded CPU fine-tuning attempt reached GigaAM validation but failed because Torchaudio 2.10 required TorchCodec for WAV decoding. A retry now includes `torchcodec==0.10`; no acoustic weight update has yet completed.
