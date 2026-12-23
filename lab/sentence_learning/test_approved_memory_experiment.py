@@ -9,6 +9,7 @@ from run_approved_memory_experiment import (
     load_approval_from_object,
     load_approval_records,
     run_experiment,
+    score_candidate_fidelity,
 )
 from run_repeated_approved_memory_experiment import run_repeated_experiment
 
@@ -270,6 +271,33 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
         self.assertEqual(report["memory"]["candidate_count"], 0)
         self.assertEqual(report["evidence"]["output_quality_improvement"], "not_evaluated")
         self.assertFalse(report["evidence"]["model_weights_changed"])
+
+
+    def test_exact_source_candidate_passes_all_mechanical_fidelity_gates(self):
+        result = score_candidate_fidelity(SOURCE, SOURCE, approval_record()["required_terms"])
+        self.assertTrue(result["all_mechanical_gates_passed"])
+        self.assertTrue(result["gates"]["exact_text"]["passed"])
+        self.assertTrue(result["gates"]["letter_sequence"]["passed"])
+        self.assertTrue(result["gates"]["source_marks"]["passed"])
+        self.assertTrue(result["gates"]["required_phrases"]["passed"])
+
+    def test_punctuation_change_fails_exact_text_but_preserves_letter_sequence(self):
+        candidate = SOURCE.replace("בערבין.", "בערבין,").replace("הראשונה דברי", "הראשונה, דברי")
+        result = score_candidate_fidelity(SOURCE, candidate, approval_record()["required_terms"])
+        self.assertFalse(result["gates"]["exact_text"]["passed"])
+        self.assertTrue(result["gates"]["letter_sequence"]["passed"])
+        self.assertTrue(result["gates"]["source_marks"]["passed"])
+        self.assertTrue(result["gates"]["required_phrases"]["passed"])
+        self.assertFalse(result["all_mechanical_gates_passed"])
+
+    def test_genesis_candidate_with_missing_niqqud_and_changed_words_fails_fidelity(self):
+        source = "טְרֵפָה֙ לֹא־הֵבֵ֣אתִי אֵלֶ֔יךָ אָנֹכִ֣י אֲחַטֶּ֔נָּה מִיָּדִ֖י תְּבַקְשֶׁ֑נָּה גְּנֻֽבְתִ֣י י֔וֹם וּגְנֻֽבְתִ֖י לָֽיְלָה׃"
+        candidate = "טרפה לא הובאת לי אליך אני אחטנה מיד תבקשנה גנובתי יום וגנובתי לילה׃"
+        result = score_candidate_fidelity(source, candidate, [])
+        self.assertFalse(result["gates"]["exact_text"]["passed"])
+        self.assertFalse(result["gates"]["letter_sequence"]["passed"])
+        self.assertFalse(result["gates"]["source_marks"]["passed"])
+        self.assertFalse(result["all_mechanical_gates_passed"])
 
 
 if __name__ == "__main__":
