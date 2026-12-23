@@ -36,7 +36,7 @@ jobs:
       - name: Run original GigaAM-He on the validation split only
         run: |
           python lab/asr_stage_c/eval_gigaam_baseline.py \
-            --test data/splits/val.jsonl \
+            --test data/splits/val.tsv \
             --audio-root data/audio \
             --base-checkpoint models/fast-hebrew-asr/gigaam-he-twostage.ckpt \
             --output-predictions validation/gemara_val_predictions.jsonl \

@@ -4,6 +4,7 @@ from argparse import Namespace
 from stage_c import SYSTEMS, edit_ops, normalize, prepare, score
 from import_hf_audio import parse_timestamp_intervals, group_timestamp_intervals
 from eval_gimmel_postprocess import levenshtein, build_lexicon_index, candidate_words, words_from_text, score_decisions
+from eval_gigaam_baseline import read_test_manifest
 
 class Tests(unittest.TestCase):
     def test_hebrew_normalization_preserves_letters(self):
@@ -170,6 +171,24 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["best_candidate"], "רבי")
         self.assertEqual(result["delta_sum_score"], 0.0)
         self.assertEqual(result["sum_scores"], [-10.0, -15.0])
+
+
+    def test_gigaam_baseline_reads_stage_c_validation_tsv(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "val.tsv"
+            path.write_text(
+                "path\tduration\ttranscription_raw\trecording_hash\tspeaker_hash\tdataset\tsource\tlicense\tdomain\n"
+                "/tmp/audio-a.wav\t8.5\tאמר רב יהודה\trec-a\t\tportal\t\tCC-BY-4.0\tgemara_reading\n"
+                "/tmp/audio-b.wav\t9.0\tרבי מאיר אומר\trec-b\t\tportal\t\tCC-BY-4.0\tgemara_reading\n",
+                encoding="utf-8",
+            )
+            rows = read_test_manifest(path)
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]["transcript"], "אמר רב יהודה")
+            self.assertEqual(rows[0]["duration"], 8.5)
+            self.assertEqual(rows[0]["recording_hash"], "rec-a")
+            self.assertEqual(rows[0]["domain"], "gemara_reading")
+            self.assertNotEqual(rows[0]["id"], rows[1]["id"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

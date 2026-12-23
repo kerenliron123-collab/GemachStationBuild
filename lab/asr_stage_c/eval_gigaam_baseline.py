@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -19,6 +21,39 @@ def transcription_text(result) -> str:
             if isinstance(value, str):
                 return value
     raise RuntimeError(f"Unknown GigaAM result type: {type(result).__name__}")
+
+
+
+
+def read_test_manifest(path: Path) -> list[dict]:
+    """Read Stage-C JSONL test manifests or the train/validation TSV format."""
+    if path.suffix.lower() == ".tsv":
+        rows = []
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle, delimiter="\t")
+            required = {"path", "duration", "transcription_raw", "domain", "recording_hash"}
+            missing = required - set(reader.fieldnames or [])
+            if missing:
+                raise SystemExit(f"Validation TSV is missing required columns: {sorted(missing)}")
+            for index, row in enumerate(reader):
+                audio_path = str(row["path"])
+                stable_id = hashlib.sha256(
+                    f"{index}|{audio_path}|{row['recording_hash']}".encode("utf-8")
+                ).hexdigest()[:20]
+                rows.append({
+                    "id": stable_id,
+                    "path": audio_path,
+                    "duration": float(row["duration"]),
+                    "transcript": row["transcription_raw"],
+                    "domain": row["domain"],
+                    "recording_hash": row["recording_hash"],
+                })
+        return rows
+    return [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 
 
 def main() -> int:
@@ -42,11 +77,7 @@ def main() -> int:
     if not args.base_checkpoint.is_file():
         raise SystemExit(f"Checkpoint not found: {args.base_checkpoint}")
 
-    rows = [
-        json.loads(line)
-        for line in args.test.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
+    rows = read_test_manifest(args.test)
     if args.max_samples:
         rows = rows[:args.max_samples]
     if not rows:

@@ -1,7 +1,5 @@
 name: Probe public Portal Gemara audio alternatives
 on:
-  push:
-    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read
