@@ -232,13 +232,11 @@ class ReferenceVerifierTests(unittest.TestCase):
     def test_api_http_wikisource_version_source_records_https_canonical_attribution(self):
         row = queue_row()
         row["attribution_url"] = "http://he.wikisource.org/wiki/תלמוד_בבלי"
-        payloads = {
-            "https://www.sefaria.org/api/ref/Genesis%201%3A1": ref_response(),
-            "https://www.sefaria.org/api/v3/texts/Genesis%201%3A1?version=hebrew%7CEdition+A&return_format=text_only&fill_in_missing_segments=0": text_response(
-                versionSource="http://he.wikisource.org/wiki/תלמוד_בבלי"
-            ),
-        }
-        result = verify_one(row, fetcher=self.fake_fetcher(payloads))
+        fetcher, _ = self.fake_fetcher([
+            ref_response(),
+            text_response(versionSource="http://he.wikisource.org/wiki/תלמוד_בבלי"),
+        ])
+        result = verify_one(row, fetcher=fetcher)
         self.assertTrue(result["verified_against_ref_and_exact_version"])
         self.assertTrue(result["version_source_matches"])
         self.assertEqual(
