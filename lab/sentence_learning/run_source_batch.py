@@ -54,6 +54,7 @@ def run_batch(
             source_ref=f'{source["work"]} — {source["reference"]}',
             context=context,
             count=2,
+            required_terms=list(source.get("required_terms", [])),
         )
         by_id = {int(row["id"]): row for row in store.list_variants("all", limit=500)}
         candidates = []
@@ -74,6 +75,7 @@ def run_batch(
             "work": source["work"],
             "reference": source["reference"],
             "source_text": source["text"],
+            "required_terms": list(source.get("required_terms", [])),
             "result": result,
             "candidates": candidates,
             "human_approval_required": True,
