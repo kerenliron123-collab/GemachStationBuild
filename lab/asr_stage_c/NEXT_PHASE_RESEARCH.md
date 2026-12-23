@@ -222,7 +222,7 @@ The generator prompt forbids introducing new facts, conclusions, citations, or c
 
 ### Validation status
 
-- Sentence-memory / approval test workflow passed 9 unit tests.
+- Sentence-memory / approval test workflow passed 10 unit tests, including separate-reviewer metadata.
 - The tests cover stable source identity, candidate de-duplication, pending-by-default behavior, human approval and rejection, non-overwrite version memory, approved-only export, and remote-endpoint opt-in.
 - A separate GitHub Actions smoke workflow was added to download a quantized DICTA Instruct model, run it locally with llama.cpp, generate candidate sentences, run the review pass, and confirm that candidates are saved as pending. Its result must be checked before claiming the real model integration passed.
 
