@@ -340,6 +340,19 @@ class SentenceStore:
                         "Approval is blocked; compare the candidate with the source "
                         "and use an explicit 'override:' note only after human review."
                     )
+                letter_gate = review.get("source_letter_sequence_gate", {})
+                if (
+                    isinstance(letter_gate, dict)
+                    and letter_gate.get("applicable") is True
+                    and letter_gate.get("passed") is False
+                    and not override
+                ):
+                    raise ValueError(
+                        "The ordered Hebrew letter sequence differs from the source. "
+                        "Approval is blocked in strict source-fidelity mode; compare "
+                        "the candidate with the source or record a deliberate human "
+                        "exception using an 'override:' note."
+                    )
             conn.execute(
                 """UPDATE sentence_variants
                    SET status = ?, decided_at = ?, decided_by = ?, decision_note = ?
@@ -514,8 +527,43 @@ def source_mark_gate(source_text: str, candidate_text: str) -> dict[str, Any]:
     }
 
 
-def build_generation_prompt(
-    source_text: str,
+def source_letter_sequence_gate(source_text: str, candidate_text: str) -> dict[str, Any]:
+    """Require the complete Hebrew consonant sequence to remain unchanged.
+
+    This intentionally strict gate catches substitutions or omissions that are
+    outside a short operator-supplied anchor list. It ignores punctuation,
+    spacing and vowel/cantillation marks (the latter have their own gate).
+    It is a lexical-identity check, not a semantic verifier.
+    """
+    def hebrew_letters(value: str) -> list[str]:
+        normalized = unicodedata.normalize("NFKC", str(value))
+        return [char for char in normalized if "\\u05d0" <= char <= "\\u05ea"]
+
+    source_letters = hebrew_letters(source_text)
+    candidate_letters = hebrew_letters(candidate_text)
+    mismatch = None
+    for index, (source_char, candidate_char) in enumerate(
+        zip(source_letters, candidate_letters)
+    ):
+        if source_char != candidate_char:
+            mismatch = index
+            break
+    if mismatch is None and len(source_letters) != len(candidate_letters):
+        mismatch = min(len(source_letters), len(candidate_letters))
+
+    return {
+        "applicable": bool(source_letters),
+        "passed": source_letters == candidate_letters if source_letters else True,
+        "source_letter_count": len(source_letters),
+        "candidate_letter_count": len(candidate_letters),
+        "first_mismatch_index": mismatch,
+        "source_excerpt": "".join(source_letters[max(0, (mismatch or 0) - 8):(mismatch or 0) + 16]) if mismatch is not None else "",
+        "candidate_excerpt": "".join(candidate_letters[max(0, (mismatch or 0) - 8):(mismatch or 0) + 16]) if mismatch is not None else "",
+        "gate_type": "ordered_hebrew_letter_sequence",
+    }
+
+
+def build_generation_prompt(    source_text: str,
     domain: str,
     context: str,
     memory: list[str],
@@ -650,6 +698,7 @@ def create_sentence_proposals(
     gimmel_scorer: GimmelSentenceScorer | None = None,
     reviewer: ChatClient | None = None,
     required_terms: list[str] | None = None,
+    strict_source_fidelity: bool = False,
 ) -> dict[str, Any]:
     source_text = str(source_text).strip()
     if not source_text:
@@ -723,6 +772,10 @@ def create_sentence_proposals(
             "review_is_separate_model": review_is_separate_model,
             "human_approval_required": True,
         }
+        if strict_source_fidelity:
+            item["review"]["source_letter_sequence_gate"] = source_letter_sequence_gate(
+                source_text, item["text"]
+            )
         if gimmel_scorer is not None:
             try:
                 item["gimmel_score"] = gimmel_scorer.score(item["text"])
@@ -738,6 +791,7 @@ def create_sentence_proposals(
         "candidate_count": len(candidates),
         "saved_ids": saved_ids,
         "approved_memory_examples_used": len(memory),
+        "strict_source_fidelity": bool(strict_source_fidelity),
         "generator_model": client.model,
         "reviewer_model": review_client.model,
         "review_is_separate_model": review_is_separate_model,
