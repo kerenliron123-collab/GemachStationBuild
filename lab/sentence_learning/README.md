@@ -265,3 +265,31 @@ python lab/sentence_learning/build_source_approval_queue.py \
 ```
 
 **הסתייגות מחייבת:** תור זה הוא חומר לבדיקה בלבד. מועמדי מראי המקום מסומנים `candidate_unverified`; לפני אישור יש לאמת את המראה מול המקור והמהדורה. התור אינו יוצר אישורים, אינו משנה את `human_approvals.jsonl`, ואינו מוסיף שום רשומה לזיכרון המאושר.
+
+
+## אימות מראה מקום ומהדורה מול Sefaria
+
+נוסף `verify_source_reference_candidates.py`, שמבצע שתי בקשות לכל מועמד:
+1. `GET /api/ref/{tref}` — בדיקת תקינות מראה המקום ומבנה הכתובת.
+2. `GET /api/v3/texts/{tref}?version=hebrew|{versionTitle}` — בקשת המהדורה המדויקת שהוגדרה במאגר, והשוואת הטקסט שהוחזר לטקסט המקורי.
+
+הכלי משווה את עומק המבנה, שמות הסעיפים וסוגי הכתובות. הוא מתרגם את `Integer` של ייצוא המקור לסוגי Sefaria המתאימים לפי שם הסעיף (למשל `Chapter → Perek`, `Verse → Pasuk`, `Siman → Siman`, `Seif → Seif`). בהשוואת הטקסט נעשה נרמול NFC ורווחים בלבד; ניקוד וטעמים אינם מוסרים.
+
+הכלי דורש התאמה של ההפניה, המהדורה, משפחת הרישיון והטקסט עצמו. הוא כותב דוח נפרד ואינו מאשר מקורות או משנה את התור המקורי.
+
+נוסף `enrich_pending_review_queue.py`, שיוצר קובץ נגזר עם סטטוס האימות הטכני:
+- `api_verified_exact_reference_edition_license_and_text` — עבר את כל בדיקות ה-API.
+- `api_check_requires_human_review` — לא עבר לפחות בדיקה אחת או שהמהדורה אינה זמינה.
+
+גם אחרי מעבר כל בדיקות ה-API, המצב נשאר `pending_human_review` והחלטת האדם נשארת ריקה.
+
+הרצת CI מלאה: [Build pending source approval queue — 51390050254](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51390050254).
+תוצאה: 17 מתוך 20 עברו אימות API מלא; שלושה נשארו לבירור; אפס אישורים נוצרו. הרשומות נשמרות ב-`validated_pending_source_approval_queue.jsonl`, לצד `source_reference_validation_report.json`.
+
+## בדיקות עדכניות
+
+הרצת מעבדת הלמידה האחרונה כוללת 80 בדיקות ועוברת. היא מכסה שערי נאמנות, זיכרון מצטבר, תור מקורות, אימות מראה מקום ומהדורה, וחיבור תוצאות בדיקה לתור הנגזר. בדיקות ASR Stage C עברו גם הן באותו שלב עבודה.
+
+הפניות לתיעוד API:
+- [Sefaria Ref API](https://developers.sefaria.org/reference/get-ref) — מאמת Ref ומחזיר מבנה טקסט.
+- [Sefaria Texts v3 API](https://developers.sefaria.org/reference/get-v3-texts) — מאפשר לבקש שפה ומהדורה מדויקת לפי `versionTitle`.
