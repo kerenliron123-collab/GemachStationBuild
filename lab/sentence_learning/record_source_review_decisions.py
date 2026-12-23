@@ -92,7 +92,7 @@ def build_approval_candidate(
     }
 
     approved_new: list[dict[str, Any]] = []
-    counts = {"approved": 0, "rejected": 0, "needs_clarification": 0, "pending": 0}
+    counts = {"approved": 0, "rejected": 0, "needs_clarification": 0, "pending": 0, "consented_pending": 0}
 
     for review_id, source in queue_by_id.items():
         decision = decisions_by_id[review_id]
@@ -108,6 +108,25 @@ def build_approval_candidate(
                 f"Unsupported decision for {review_id}: {selected!r}; "
                 "use approved, rejected, needs_clarification, or null."
             )
+
+        consent = decision.get("user_consent")
+        if consent is not None:
+            if not isinstance(consent, dict):
+                raise ValueError(f"User consent for {review_id} must be an object.")
+            if consent.get("received") is not True:
+                raise ValueError(f"User consent for {review_id} must be explicitly received.")
+            if consent.get("scope") != "exact_source_preservation_only":
+                raise ValueError(f"User consent for {review_id} has an unsupported scope.")
+            if consent.get("source_text_sha256") != source.get("source_text_sha256"):
+                raise ValueError(f"User consent source hash mismatch for {review_id}.")
+            received_at = _required_text(consent, "received_at", review_id)
+            try:
+                date.fromisoformat(received_at)
+            except ValueError as exc:
+                raise ValueError(f"user_consent.received_at for {review_id} must be YYYY-MM-DD.") from exc
+            _required_text(consent, "evidence", review_id)
+            if selected is None:
+                counts["consented_pending"] += 1
 
         if selected is None:
             counts["pending"] += 1
@@ -191,6 +210,7 @@ def build_approval_candidate(
         "queue_record_count": len(queue_rows),
         "decision_record_count": len(decision_rows),
         "decision_counts": counts,
+        "explicit_exact_copy_consents_waiting_for_checks": counts["consented_pending"],
         "new_approved_memory_records_created": len(approved_new),
         "existing_approved_records_preserved": len(existing_approvals),
         "combined_approval_record_count": len(combined),
