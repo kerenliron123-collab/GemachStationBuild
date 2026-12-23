@@ -25,7 +25,7 @@ from typing import Any, Protocol
 
 DEFAULT_MODEL = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 DEFAULT_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions"
-PROMPT_VERSION = "sentence-lab-v1"
+PROMPT_VERSION = "sentence-lab-v2"
 MAX_SOURCE_CHARS = 8000
 MAX_VARIANTS = 8
 
@@ -355,6 +355,11 @@ GENERATION_SYSTEM = """אתה מנוע עזר לעריכת משפטים בעבר
 5. מותר לשנות סדר מילים, תחביר, פיסוק ורמת בהירות בלבד.
 6. הצע כמה גרסאות שונות אך נאמנות למקור.
 7. אם אין אפשרות לשמור על המשמעות בביטחון, החזר candidates ריק והסבר זאת.
+8. אם סופקו required_source_phrases, כל ביטוי חייב להופיע בכל מועמד בדיוק כרצף מילים, ללא החלפה במילים נרדפות וללא שינויי נטייה.
+9. אל תוסיף שאלות, תשובות, הנחות, הסברים או סעיפים שאינם מופיעים במקור.
+10. אל תהפוך משפט לשאלה חדשה ואל תסיק מהמקור טענה נוספת.
+11. כאשר exact_source_preservation_mode הוא true, החזר רק את נוסח המקור המאושר בדיוק כפי שהוא, ללא שינוי, או החזר candidates ריק אם אינך יכול לעשות זאת בביטחון.
+12. אם אינך יכול לקיים את כל תנאי השימור, החזר candidates ריק ו-cannot_rewrite=true.
 החזר אובייקט JSON בלבד, במבנה:
 {"candidates":[{"text":"...","style":"..."}],"cannot_rewrite":false,"note":""}
 אין להציג טקסט מחוץ ל-JSON."""
@@ -411,17 +416,37 @@ def source_anchor_check(candidate_text: str, required_terms: list[str]) -> dict[
 
 
 def build_generation_prompt(
-    source_text: str, domain: str, context: str, memory: list[str], count: int
+    source_text: str,
+    domain: str,
+    context: str,
+    memory: list[str],
+    count: int,
+    required_terms: list[str] | None = None,
 ) -> str:
+    exact_source_memory = any(item == source_text for item in memory)
     payload = {
         "domain": domain,
         "context_supplied_by_user": context,
         "source_text_to_rewrite": source_text,
         "number_of_variants": count,
+        "required_source_phrases": list(required_terms or []),
+        "exact_source_preservation_mode": exact_source_memory,
         "previous_human_approved_versions_of_this_exact_source": memory,
+        "source_faithfulness_rule": (
+            "Every required_source_phrase must appear unchanged and contiguously in every candidate. "
+            "Do not replace these phrases with synonyms, alter their morphology, or remove them. "
+            "Do not add a question, claim, explanation, or clause absent from the source. "
+            "If the requirements cannot all be met, return an empty candidates array."
+        ),
         "memory_rule": (
-            "Use approved versions only as examples of preferred phrasing. "
-            "Do not treat them as additional source facts."
+            "Use approved versions only as examples of human-approved source-faithful wording. "
+            "Do not treat them as additional source facts. "
+            + (
+                "The approved memory is an exact copy of this source. Return that exact text only, "
+                "without adding questions or clauses, or abstain with no candidates."
+                if exact_source_memory
+                else "Do not add any content that is not supported by the source text."
+            )
         ),
     }
     return json.dumps(payload, ensure_ascii=False, indent=2)
@@ -536,7 +561,10 @@ def create_sentence_proposals(
     memory = store.approved_memory(source_id)
     generated_raw = client.complete(
         GENERATION_SYSTEM,
-        build_generation_prompt(source_text, domain, context, memory, int(count)),
+        build_generation_prompt(
+            source_text, domain, context, memory, int(count),
+            required_terms=list(required_terms or []),
+        ),
         temperature=0.45,
     )
     generated = parse_json_object(generated_raw)

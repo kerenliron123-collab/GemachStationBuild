@@ -5,7 +5,9 @@ from pathlib import Path
 
 from sentence_lab import (
     GENERATION_SYSTEM,
+    PROMPT_VERSION,
     OpenAICompatibleClient,
+    build_generation_prompt,
     SentenceStore,
     _candidate_rows,
     create_sentence_proposals,
@@ -239,6 +241,32 @@ class SentenceLabTests(unittest.TestCase):
         result = source_anchor_check("וַיְהִי־אוֹר׃", ["ויהי אור"])
         self.assertTrue(result["passed"])
         self.assertEqual(result["missing_required_terms"], [])
+
+    def test_prompt_v2_includes_required_phrases_and_exact_memory_mode(self):
+        source = "מאימתי קורין את שמע בערבין."
+        required = ["מאימתי קורין את שמע בערבין"]
+        payload = json.loads(build_generation_prompt(
+            source, "gemara_bavli", "בדיקת נאמנות", [source], 2,
+            required_terms=required,
+        ))
+        self.assertEqual(PROMPT_VERSION, "sentence-lab-v2")
+        self.assertEqual(payload["required_source_phrases"], required)
+        self.assertTrue(payload["exact_source_preservation_mode"])
+        self.assertIn("Return that exact text only", payload["memory_rule"])
+        self.assertIn("Do not add a question", payload["source_faithfulness_rule"])
+        self.assertIn("אל תהפוך משפט לשאלה חדשה", GENERATION_SYSTEM)
+
+    def test_prompt_v2_without_exact_memory_still_requires_anchors(self):
+        payload = json.loads(build_generation_prompt(
+            "מאימתי קורין את שמע בערבין.",
+            "gemara_bavli", "בדיקת נאמנות", [], 2,
+            required_terms=["מאימתי קורין את שמע בערבין"],
+        ))
+        self.assertFalse(payload["exact_source_preservation_mode"])
+        self.assertEqual(
+            payload["required_source_phrases"],
+            ["מאימתי קורין את שמע בערבין"],
+        )
 
     def test_source_anchor_gate_accepts_required_phrase(self):
         result = source_anchor_check(

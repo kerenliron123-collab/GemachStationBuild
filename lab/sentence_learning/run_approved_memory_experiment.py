@@ -16,6 +16,7 @@ from sentence_lab import (
     DEFAULT_ENDPOINT,
     DEFAULT_MODEL,
     GENERATION_SYSTEM,
+    PROMPT_VERSION,
     OpenAICompatibleClient,
     SentenceStore,
     create_sentence_proposals,
@@ -252,7 +253,7 @@ def _run_arm(
         ).hexdigest(),
         "generator_model": model,
         "generation_temperature": client.generation_temperatures[0],
-        "prompt_version": "sentence-lab-v1",
+        "prompt_version": PROMPT_VERSION,
         "proposal_status": result.get("status"),
         # Raw output is recorded separately from rows retained after deduplication.
         "model_generation_response_raw": raw_generation_response,
@@ -303,7 +304,7 @@ def run_experiment(
 
     return {
         "status": "approved_memory_comparison_completed",
-        "experiment_id": "berakhot-2a-exact-source-memory-2026-12-23",
+        "experiment_id": "berakhot-2a-exact-source-memory-2026-12-23-prompt-v2",
         "approval_id": approval["approval_id"],
         "approval_scope": "Exact source preservation only; no AI-generated paraphrase approved.",
         "source": {
