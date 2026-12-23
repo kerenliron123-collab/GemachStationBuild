@@ -1,6 +1,6 @@
 import unittest
 
-from verify_source_reference_candidates import build_report, verify_one
+from verify_source_reference_candidates import build_report, verify_one, _expected_api_address_types
 
 
 SOURCE = "מִקְרָא מְדֻיָּק לִבְדִיקָה׃"
@@ -24,7 +24,7 @@ def queue_row():
             "jagged_array_nodes": [{
                 "depth": 2,
                 "section_names": ["Chapter", "Verse"],
-                "address_types": ["Integer", "Integer"],
+                "address_types": ["Perek", "Pasuk"],
             }],
         },
     }
@@ -69,6 +69,29 @@ class ReferenceVerifierTests(unittest.TestCase):
             return value
 
         return fetcher, calls
+
+    def test_export_integer_addresses_map_to_semantic_sefaria_address_types(self):
+        self.assertEqual(
+            _expected_api_address_types({
+                "section_names": ["Chapter", "Verse"],
+                "address_types": ["Integer", "Integer"],
+            }),
+            ["Perek", "Pasuk"],
+        )
+        self.assertEqual(
+            _expected_api_address_types({
+                "section_names": ["Daf", "Line"],
+                "address_types": ["Talmud", "Integer"],
+            }),
+            ["Talmud", "Integer"],
+        )
+        self.assertEqual(
+            _expected_api_address_types({
+                "section_names": ["Siman", "Seif"],
+                "address_types": ["Integer", "Integer"],
+            }),
+            ["Siman", "Seif"],
+        )
 
     def test_accepts_exact_ref_structure_version_license_and_text(self):
         fetcher, calls = self.fake_fetcher([
