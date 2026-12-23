@@ -20,6 +20,21 @@ jobs:
         run: python -m pip install --disable-pip-version-check "datasets==3.3.2" pyarrow soundfile av
       - name: Check only three paired examples with approved token
         run: python lab/asr_stage_c/probe_portal_gemara_access.py
+      - name: Import first three rows and test timestamp-aligned chunking
+        run: >-
+          python lab/asr_stage_c/import_hf_audio.py
+          --output ./portal-gemara-smoke
+          --limit 3
+          --min-quality 0.40
+          --rights-confirmed
+      - name: Upload timestamped import report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-gemara-import-smoke
+          path: portal-gemara-smoke/import_report.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Upload access report
         if: always()
         uses: actions/upload-artifact@v4
