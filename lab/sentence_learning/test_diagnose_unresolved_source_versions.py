@@ -68,6 +68,34 @@ class VersionDiagnosticTests(unittest.TestCase):
         self.assertFalse(result["source_queue_changed"])
         self.assertFalse(result["human_approval_created"])
 
+    def test_all_available_hebrew_editions_are_probed_even_without_keyword_match(self):
+        versions = [
+            {"versionTitle": "Unrelated Edition A", "language": "he"},
+            {"versionTitle": "Unrelated Edition B", "language": "he"},
+        ]
+        def fetcher(url):
+            if "/api/texts/versions/" in url:
+                return versions
+            if "Unrelated+Edition+B" in url or "Unrelated%20Edition%20B" in url:
+                return {"versions": [{"versionTitle": "Unrelated Edition B", "text": [SOURCE]}]}
+            return {"versions": [{"versionTitle": "Unrelated Edition A", "text": ["other"]}]}
+        result = diagnose_one(row(), fetcher=fetcher)
+        self.assertEqual(result["available_hebrew_version_count"], 2)
+        self.assertEqual(len(result["versions_probed"]), 2)
+        self.assertEqual(result["exact_source_text_matches"], ["Unrelated Edition B"])
+
+    def test_mismatch_includes_short_diff_context(self):
+        versions = [{"versionTitle": "Lemberg 1898", "language": "he"}]
+        def fetcher(url):
+            if "/api/texts/versions/" in url:
+                return versions
+            return {"versions": [{"versionTitle": "Lemberg 1898", "text": ["נוסח שונה לגמרי"]}]}
+        result = diagnose_one(row(), fetcher=fetcher)
+        diff = result["versions_probed"][0]["text_diff"]
+        self.assertIsNotNone(diff["first_difference_index"])
+        self.assertIn("api_context", diff)
+        self.assertIn("source_context", diff)
+
     def test_no_match_does_not_produce_a_false_approval(self):
         versions = [{"versionTitle": "Lemberg 1898", "language": "he"}]
         def fetcher(url):
