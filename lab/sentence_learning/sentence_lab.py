@@ -278,12 +278,29 @@ class SentenceStore:
         status = "approved" if approve else "rejected"
         with self.connect() as conn:
             row = conn.execute(
-                "SELECT status FROM sentence_variants WHERE id = ?", (int(variant_id),)
+                "SELECT status, review_json FROM sentence_variants WHERE id = ?",
+                (int(variant_id),),
             ).fetchone()
             if row is None:
                 raise KeyError(f"Variant {variant_id} does not exist.")
             if row["status"] != "pending":
                 raise ValueError("Only pending variants can receive a human decision.")
+            if approve:
+                try:
+                    review = json.loads(row["review_json"])
+                except (TypeError, json.JSONDecodeError):
+                    review = {}
+                anchor_gate = review.get("source_anchor_gate", {})
+                if (
+                    isinstance(anchor_gate, dict)
+                    and anchor_gate.get("passed") is False
+                    and not note.strip().lower().startswith("override:")
+                ):
+                    raise ValueError(
+                        "Required source terms are missing. Approval is blocked; "
+                        "re-propose with corrected wording or record a deliberate "
+                        "human exception using a note that begins with 'override:'."
+                    )
             conn.execute(
                 """UPDATE sentence_variants
                    SET status = ?, decided_at = ?, decided_by = ?, decision_note = ?
@@ -370,6 +387,25 @@ def _candidate_rows(data: dict[str, Any], requested: int) -> list[dict[str, str]
         if len(result) >= requested:
             break
     return result
+
+
+def source_anchor_check(candidate_text: str, required_terms: list[str]) -> dict[str, Any]:
+    """Deterministic exact-phrase gate for operator-specified meaning anchors."""
+    normalized_candidate = " " + normalize_text(candidate_text) + " "
+    terms = [
+        (str(term).strip(), normalize_text(term))
+        for term in required_terms if str(term).strip() and normalize_text(term)
+    ]
+    missing = [
+        original for original, normalized in terms
+        if (" " + normalized + " ") not in normalized_candidate
+    ]
+    return {
+        "required_terms": [original for original, _ in terms],
+        "missing_required_terms": missing,
+        "passed": len(missing) == 0 if terms else None,
+        "gate_type": "operator_supplied_exact_phrase_presence",
+    }
 
 
 def build_generation_prompt(
@@ -484,6 +520,7 @@ def create_sentence_proposals(
     count: int = 4,
     gimmel_scorer: GimmelSentenceScorer | None = None,
     reviewer: ChatClient | None = None,
+    required_terms: list[str] | None = None,
 ) -> dict[str, Any]:
     source_text = str(source_text).strip()
     if not source_text:
@@ -545,6 +582,9 @@ def create_sentence_proposals(
     for index, item in enumerate(candidates):
         item["review"] = {
             **review_by_index.get(index, {}),
+            "source_anchor_gate": source_anchor_check(
+                item["text"], list(required_terms or [])
+            ),
             "review_status": "model_review_only" if index in review_by_index else "unavailable",
             "reviewer_model": review_client.model,
             "review_is_separate_model": review_is_separate_model,
@@ -600,6 +640,10 @@ def build_parser() -> argparse.ArgumentParser:
     propose.add_argument("--domain", default="general_hebrew")
     propose.add_argument("--source-ref", default="")
     propose.add_argument("--context", default="")
+    propose.add_argument(
+        "--required-term", action="append", default=[],
+        help="Exact source phrase that must remain in each approved candidate; repeat as needed.",
+    )
     propose.add_argument("--count", type=int, default=4)
     propose.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     propose.add_argument("--model", default=DEFAULT_MODEL)
@@ -647,7 +691,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         result = create_sentence_proposals(
             store, client, args.text, args.domain, args.source_ref, args.context,
-            args.count, scorer, reviewer,
+            args.count, scorer, reviewer, args.required_term,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
