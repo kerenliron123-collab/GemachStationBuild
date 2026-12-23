@@ -1,5 +1,12 @@
 name: Build pending source approval queue
 on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/build-source-approval-queue.yml
+      - lab/sentence_learning/build_source_approval_queue.py
+      - lab/source-approval-queue-trigger.txt
   workflow_dispatch:
 permissions:
   contents: write
