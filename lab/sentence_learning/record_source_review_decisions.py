@@ -57,6 +57,61 @@ def _required_text(row: dict[str, Any], field: str, label: str) -> str:
     return value.strip()
 
 
+def _validate_verification_provenance(
+    provenance: dict[str, Any],
+    checks: dict[str, Any],
+    consent: dict[str, Any] | None,
+    approved_by: str,
+    review_id: str,
+) -> bool:
+    """Validate a traceable assistant audit backed by explicit user exact-copy consent.
+
+    Returns True for an assistant audit. Legacy human-reviewed rows continue to
+    use the original five-check path.
+    """
+    if provenance.get("reviewer_type") != "assistant_independent_source_audit":
+        return False
+    reviewer_id = _required_text(provenance, "reviewer_id", review_id)
+    if reviewer_id != "GPT-6":
+        raise ValueError(f"Unsupported source-audit reviewer for {review_id}: {reviewer_id}")
+    checked_at = _required_text(provenance, "checked_at", review_id)
+    try:
+        date.fromisoformat(checked_at)
+    except ValueError as exc:
+        raise ValueError(f"verification_provenance.checked_at for {review_id} must be YYYY-MM-DD.") from exc
+    evidence = provenance.get("evidence_by_check")
+    if not isinstance(evidence, dict):
+        raise ValueError(f"Assistant source audit for {review_id} requires evidence_by_check.")
+    missing = [
+        name for name in REQUIRED_CHECKS
+        if not isinstance(evidence.get(name), list)
+        or not evidence.get(name)
+        or any(not isinstance(url, str) or not url.startswith(("https://", "http://")) for url in evidence[name])
+    ]
+    if missing:
+        raise ValueError(
+            f"Assistant source audit for {review_id} has missing evidence URLs: "
+            + ", ".join(missing)
+        )
+    limitations = _required_text(provenance, "limitations", review_id)
+    canonical_attribution = _required_text(provenance, "canonical_attribution_url", review_id)
+    if not canonical_attribution.startswith("https://"):
+        raise ValueError(f"Canonical attribution URL for {review_id} must use HTTPS.")
+    if not isinstance(consent, dict) or consent.get("received") is not True:
+        raise ValueError(f"Assistant source audit for {review_id} requires explicit user consent.")
+    if consent.get("scope") != "exact_source_preservation_only":
+        raise ValueError(f"Assistant source audit for {review_id} has incorrect consent scope.")
+    if approved_by != "user_explicit_chat_approval":
+        raise ValueError(
+            f"Assistant source audit for {review_id} must use the recorded explicit user approval."
+        )
+    if provenance.get("source_text_sha256") != consent.get("source_text_sha256"):
+        raise ValueError(f"Assistant audit and user consent hashes differ for {review_id}.")
+    if not limitations.strip():
+        raise ValueError(f"Assistant source audit for {review_id} must state its limitations.")
+    return True
+
+
 def _validate_existing_approvals(rows: list[dict[str, Any]]) -> None:
     indexed = _index_unique(rows, "approval_id", "Existing approvals")
     seen_sources: set[str] = set()
@@ -141,9 +196,25 @@ def build_approval_candidate(
         failed = [name for name in REQUIRED_CHECKS if checks.get(name) is not True]
         if failed:
             raise ValueError(
-                f"Cannot approve {review_id}; required human checks are not true: "
+                f"Cannot approve {review_id}; required source checks are not true: "
                 + ", ".join(failed)
             )
+
+        approved_by = _required_text(decision, "approved_by", review_id)
+        provenance = decision.get("verification_provenance")
+        assistant_audit = False
+        if provenance is not None:
+            if not isinstance(provenance, dict):
+                raise ValueError(f"Verification provenance for {review_id} must be an object.")
+            assistant_audit = _validate_verification_provenance(
+                provenance, checks, consent, approved_by, review_id
+            )
+        if not assistant_audit:
+            # Legacy human approval remains valid only with a named reviewer.
+            if approved_by == "user_explicit_chat_approval" and consent is None:
+                raise ValueError(
+                    f"User approval for {review_id} has no matching user_consent record."
+                )
 
         if source.get("approval_type") != "exact_source_preservation":
             raise ValueError(f"Unsupported approval type for {review_id}.")
@@ -157,7 +228,6 @@ def build_approval_candidate(
 
         confirmed_reference = _required_text(decision, "confirmed_reference", review_id)
         confirmed_version = _required_text(decision, "confirmed_version_title", review_id)
-        approved_by = _required_text(decision, "approved_by", review_id)
         approved_at = _required_text(decision, "approved_at", review_id)
         decision_note = _required_text(decision, "decision_note", review_id)
         try:
@@ -174,7 +244,7 @@ def build_approval_candidate(
 
         # The approved text is copied from the immutable canonical queue, never from
         # a user-editable decision field. This approval is exact-source preservation only.
-        approved_new.append({
+        approval_record = {
             "approval_id": approval_id,
             "status": "approved",
             "approval_type": "exact_source_preservation",
@@ -187,7 +257,10 @@ def build_approval_candidate(
             "reference_verified_in_source_api": source.get("reference_verified_in_source_api") is True,
             "version_title": confirmed_version,
             "license": source.get("license"),
-            "attribution_url": source.get("attribution_url"),
+            "attribution_url": (
+                provenance.get("canonical_attribution_url")
+                if assistant_audit else source.get("attribution_url")
+            ),
             "source_url": source.get("source_url"),
             "source_text_sha256": source.get("source_text_sha256"),
             "source_text": source_text,
@@ -196,10 +269,17 @@ def build_approval_candidate(
             "approved_by": approved_by,
             "approved_at": approved_at,
             "decision_note": decision_note,
-            "human_checks": {name: True for name in REQUIRED_CHECKS},
+            "source_checks": {name: True for name in REQUIRED_CHECKS},
             "approval_scope": "exact_source_preservation_only",
             "model_rewrite_approval": False,
-        })
+        }
+        if assistant_audit:
+            approval_record["source_verification_provenance"] = provenance
+            approval_record["user_consent"] = consent
+            approval_record["declared_attribution_url"] = source.get("attribution_url")
+        else:
+            approval_record["human_checks"] = {name: True for name in REQUIRED_CHECKS}
+        approved_new.append(approval_record)
         existing_ids.add(approval_id)
         existing_sources.add(source_id)
         counts["approved"] += 1
@@ -220,8 +300,10 @@ def build_approval_candidate(
         "generated_text_approved": False,
         "model_weights_changed": False,
         "note": (
-            "Only explicit human approvals with all five checks become exact-copy memory "
-            "records. Rejected, unresolved, and pending decisions are not exported."
+            "Only explicit user consent or a named human approval, together with all five "
+            "source checks, becomes an exact-copy memory record. Assistant-audited records "
+            "retain provenance and are not mislabeled as human-checked. Rejected, unresolved, "
+            "and pending decisions are not exported."
         ),
     }
     return combined, summary
