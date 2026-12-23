@@ -1,4 +1,4 @@
-name: Probe approved access to focused Gemara citation data
+name: Import timestamp-aligned Portal Gemara data
 on:
   push:
     branches: [torah-lab-stage-c]
@@ -8,9 +8,9 @@ permissions:
 jobs:
   gemara-access:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_TOKEN: \${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,28 +18,31 @@ jobs:
           python-version: "3.11"
       - name: Install dataset client and audio decoder
         run: python -m pip install --disable-pip-version-check "datasets==3.3.2" pyarrow soundfile av
-      - name: Check only three paired examples with approved token
+      - name: Verify approved access and three real audio examples
         run: python lab/asr_stage_c/probe_portal_gemara_access.py
-      - name: Import first three rows and test timestamp-aligned chunking
+      - name: Import up to 300 source rows into aligned <=20s WAV chunks
         run: >-
           python lab/asr_stage_c/import_hf_audio.py
-          --output ./portal-gemara-smoke
-          --limit 3
+          --output ./portal-gemara-stage-c
+          --limit 300
           --min-quality 0.40
+          --max-duration 20
+          --max-gap 1.25
           --rights-confirmed
-      - name: Upload timestamped import report only
+      - name: Build source-recording-disjoint train/validation/test splits
+        continue-on-error: true
+        run: >-
+          python lab/asr_stage_c/stage_c.py prepare
+          --input ./portal-gemara-stage-c/portal_gemara.jsonl
+          --output ./portal-gemara-stage-c/splits
+          --split-mode recording
+          --min-quality 0.40
+      - name: Upload imported dataset bundle and split report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: portal-gemara-import-smoke
-          path: portal-gemara-smoke/import_report.json
+          name: portal-gemara-stage-c-data
+          path: portal-gemara-stage-c/
           if-no-files-found: warn
           retention-days: 30
-      - name: Upload access report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: portal-gemara-auth-probe
-          path: portal-gemara-auth-probe.json
-          if-no-files-found: warn
-          retention-days: 30
+          compression-level: 1
