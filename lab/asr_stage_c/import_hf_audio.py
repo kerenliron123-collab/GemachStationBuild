@@ -20,7 +20,9 @@ TIMESTAMP_TOKEN = re.compile(re.escape("<|") + r"\s*(\d+(?:\.\d+)?)\s*" + re.esc
 DEFAULT_DATASET = "portal-daf-yomi/daf-yomi-whisper-talmud-reading-1"
 
 
-def sha(value: bytes) -> str:
+def sha(value: bytes | str) -> str:
+    if isinstance(value, str):
+        value = value.encode("utf-8")
     return hashlib.sha256(value).hexdigest()
 
 
@@ -460,4 +462,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    exit_code = main()
+    import sys
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # Avoid native PyAV thread teardown crashes after all files are closed/written.
+    os._exit(exit_code)
