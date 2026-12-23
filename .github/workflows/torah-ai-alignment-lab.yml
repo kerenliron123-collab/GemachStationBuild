@@ -1,0 +1,27 @@
+name: Torah AI alignment lab validation
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/ai_alignment/**
+      - .github/workflows/torah-ai-alignment-lab.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run agent-cycle guard tests
+        run: |
+          python -m py_compile lab/ai_alignment/agent_cycle.py
+          python -m unittest discover -s lab/ai_alignment -p "test_*.py" -v
+      - name: Run existing sentence-learning regression tests
+        run: |
+          python -m unittest discover -s lab/sentence_learning -p "test_*.py" -v
