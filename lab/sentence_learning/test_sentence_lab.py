@@ -1,0 +1,146 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from sentence_lab import (
+    OpenAICompatibleClient,
+    SentenceStore,
+    _candidate_rows,
+    create_sentence_proposals,
+    parse_json_object,
+    source_fingerprint,
+)
+
+
+class FakeClient:
+    model = "fake-hebrew-model"
+
+    def __init__(self):
+        self.calls = []
+
+    def complete(self, system, user, temperature=0.2):
+        self.calls.append((system, user, temperature))
+        if len(self.calls) == 1:
+            return json.dumps({
+                "candidates": [
+                    {"text": "המשפט הראשון נוסח מחדש.", "style": "בהיר"},
+                    {"text": "ניסוח חלופי של אותו משפט.", "style": "תמציתי"},
+                    {"text": "ניסוח חלופי של אותו משפט.", "style": "כפול"},
+                ],
+                "cannot_rewrite": False,
+            }, ensure_ascii=False)
+        return json.dumps({
+            "reviews": [
+                {
+                    "index": 0, "meaning_preserved": True,
+                    "adds_information": False, "omits_information": False,
+                    "changes_key_terms": False, "risk": "low", "notes": "בדיקה לדוגמה"
+                },
+                {
+                    "index": 1, "meaning_preserved": False,
+                    "adds_information": True, "omits_information": False,
+                    "changes_key_terms": False, "risk": "uncertain", "notes": "חשד לתוספת"
+                }
+            ]
+        }, ensure_ascii=False)
+
+
+class SentenceLabTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.db = Path(self.temp.name) / "memory.sqlite3"
+        self.store = SentenceStore(self.db)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_fingerprint_is_stable_and_separates_source_context(self):
+        a = source_fingerprint("שלום, עולם!", "gemara", "Berakhot 2a")
+        b = source_fingerprint("שלום עולם", "gemara", "Berakhot 2a")
+        c = source_fingerprint("שלום עולם", "gemara", "Berakhot 2b")
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, c)
+
+    def test_parse_json_object(self):
+        parsed = parse_json_object('{"candidates":[{"text":"נוסח"}]}')
+        self.assertEqual(parsed["candidates"][0]["text"], "נוסח")
+
+    def test_candidate_deduplication_and_limit(self):
+        rows = _candidate_rows({
+            "candidates": [
+                "נוסח אחד",
+                {"text": "נוסח אחד!", "style": "כפול"},
+                {"text": "נוסח שני", "style": "אחר"},
+                "נוסח שלישי"
+            ]
+        }, 2)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["text"], "נוסח אחד")
+        self.assertEqual(rows[1]["text"], "נוסח שני")
+
+    def test_proposals_are_pending_until_human_approval(self):
+        client = FakeClient()
+        result = create_sentence_proposals(
+            self.store, client, "משפט מקור שהמשתמש סיפק.",
+            domain="gemara", source_ref="Test 1a", count=3
+        )
+        self.assertEqual(result["status"], "proposals_saved_for_human_review")
+        self.assertEqual(result["candidate_count"], 2)
+        rows = self.store.list_variants("pending")
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all(row["status"] == "pending" for row in rows))
+        self.assertEqual(len(client.calls), 2)
+        self.assertIn("human_approval_required", rows[0]["review_json"])
+
+    def test_approved_variants_are_remembered_as_versions_without_overwrite(self):
+        source_id = self.store.get_or_create_source("מקור", "tanakh", "Book 1")
+        ids = self.store.add_proposals(source_id, [
+            {"text": "גרסה ראשונה", "review": {}},
+            {"text": "גרסה שנייה", "review": {}},
+        ], "test-model")
+        self.store.decide(ids[0], True, "reviewer")
+        self.store.decide(ids[1], True, "reviewer")
+        memory = self.store.approved_memory(source_id)
+        self.assertEqual(memory, ["גרסה שנייה", "גרסה ראשונה"])
+        rows = self.store.list_variants("approved")
+        self.assertEqual([row["version"] for row in rows], [2, 1])
+
+    def test_rejected_variant_never_enters_approved_export(self):
+        source_id = self.store.get_or_create_source("מקור", "gemara")
+        ids = self.store.add_proposals(source_id, [
+            {"text": "נוסח מאושר", "review": {}},
+            {"text": "נוסח נדחה", "review": {}},
+        ], "test-model")
+        self.store.decide(ids[0], True, "reviewer")
+        self.store.decide(ids[1], False, "reviewer", "לא שומר על המשמעות")
+        output = Path(self.temp.name) / "approved.jsonl"
+        count = self.store.export_approved(output)
+        rows = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(count, 1)
+        self.assertEqual(rows[0]["variant_text"], "נוסח מאושר")
+
+    def test_only_pending_variants_can_be_decided_once(self):
+        source_id = self.store.get_or_create_source("מקור", "general")
+        (variant_id,) = self.store.add_proposals(source_id, [{"text": "נוסח", "review": {}}], "model")
+        self.store.decide(variant_id, True, "reviewer")
+        with self.assertRaises(ValueError):
+            self.store.decide(variant_id, False, "reviewer")
+
+    def test_human_identifier_is_mandatory(self):
+        source_id = self.store.get_or_create_source("מקור", "general")
+        (variant_id,) = self.store.add_proposals(source_id, [{"text": "נוסח", "review": {}}], "model")
+        with self.assertRaises(ValueError):
+            self.store.decide(variant_id, True, " ")
+
+    def test_remote_endpoint_requires_explicit_opt_in(self):
+        with self.assertRaises(ValueError):
+            OpenAICompatibleClient("https://example.com/v1/chat/completions")
+        client = OpenAICompatibleClient(
+            "https://example.com/v1/chat/completions", allow_remote=True
+        )
+        self.assertEqual(client.endpoint, "https://example.com/v1/chat/completions")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
