@@ -112,3 +112,15 @@ python lab/sentence_learning/run_source_batch.py \
 DictaLM יוצר הצעות; Gimmel מוסיף ציון pseudo-likelihood לשוני. הציון נועד לאבחון שטף בלבד ואינו מחליף השוואה למקור. שער ביטויי המקור הוא בקרה לקסיקלית, לא בדיקת משמעות מלאה. כל הצעה נשארת `pending` עד החלטה אנושית מפורשת.
 
 תוצאות הריצה מ-23 בדצמבר 2026 מתועדות ב-`MULTI_MODEL_FIVE_DOMAIN_RESULTS.md`.
+
+
+## שער שימור ניקוד וטעמים במקור עברי
+
+נוסף `source_mark_gate` לצד שער ביטויי המקור. אם מקור מכיל ניקוד או טעמי מקרא, השער משווה את רצף האותיות שעליהן מופיעים סימני ניקוד/טעם ואת הסימנים הצמודים לכל אות. השער חוסם אישור רגיל כאשר הסימנים הוסרו או שויכו באופן שונה.
+
+- שער ביטויי המקור בודק רצפי מילים מפורשים.
+- שער הסימנים בודק שימור טיפוגרפי של אותיות מסומנות וסימניהן.
+- אף אחד מהשערים אינו בודק משמעות או נכונות תורנית.
+- חריגה משער שנכשל מחייבת החלטה אנושית מפורשת והערה שמתחילה ב-`override:`.
+
+בדיקות: `test_source_mark_gate_detects_dropped_niqqud_and_taamim`, `test_source_mark_gate_accepts_exact_marked_source_and_ignores_unmarked_text`, `test_source_mark_gate_blocks_normal_approval_but_allows_recorded_human_override`.
