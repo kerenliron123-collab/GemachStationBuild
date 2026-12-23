@@ -106,6 +106,26 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_approval_from_object(bad)
 
+    def test_exact_copy_approval_does_not_require_manually_selected_anchor_phrases(self):
+        row = approval_record()
+        row["required_terms"] = []
+        approval = load_approval_from_object(row)
+        self.assertEqual(approval["required_terms"], [])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = run_experiment(
+                approval,
+                root / "baseline.sqlite3",
+                root / "memory.sqlite3",
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-dicta-model",
+                client_factory=FakeDictaClient,
+            )
+        self.assertEqual(report["status"], "approved_memory_comparison_completed")
+        self.assertTrue(report["controls"]["memory_injection_verified"])
+        self.assertEqual(report["baseline"]["approved_memory_examples_in_prompt"], 0)
+        self.assertEqual(report["memory"]["approved_memory_examples_in_prompt"], 1)
+
     def test_repeated_experiment_counts_exact_source_reproduction_by_arm(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = run_repeated_experiment(
