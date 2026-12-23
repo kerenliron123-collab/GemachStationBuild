@@ -94,6 +94,28 @@ class BlindReviewTests(unittest.TestCase):
             self.assertEqual({row["arm"] for row in mapped}, {"baseline", "memory"})
             self.assertTrue(all(row["prompt_version"] == "sentence-lab-v3" for row in mapped))
 
+    def test_blind_packet_accepts_multi_source_experiment_bundle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "multi-source.json"
+            import json
+            first = sample_report("source-1", "טקסט מקור ראשון")
+            second = sample_report("source-2", "טקסט מקור שני")
+            bundle = {
+                "status": "multi_source_memory_comparison_completed",
+                "study_id": "study-multi",
+                "reports": [first, second],
+            }
+            path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+            packet, key = build_blind_packet([path], "study-multi", seed=23)
+            self.assertEqual(len(packet), 4)
+            self.assertEqual(key["source_count"], 2)
+            self.assertEqual(key["rating_count"], 4)
+            self.assertEqual(
+                {row["source_id"] for row in packet},
+                {"source-1", "source-2"},
+            )
+            self.assertTrue(all("arm" not in row for row in packet))
+
     def test_mismatched_source_or_model_controls_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             import json
