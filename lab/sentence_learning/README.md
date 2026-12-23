@@ -92,3 +92,23 @@ http://127.0.0.1:8080/v1/chat/completions
 - חלוקה מראש לסט פיתוח וסט בדיקה שלא משמש לבחירת ניסוח או לשינוי פרומפט.
 
 אין להכריז על שיפור עד שמתקבלת תוצאה חוזרת ועקבית על סט בדיקה שלא שימש את המערכת ללמידה. אישור אנושי של משפט הוא זיכרון ניסוח, ולא אימון מחדש של משקולות המודל.
+
+
+## ניסוי שיתוף פעולה בין DictaLM ל-Gimmel
+
+הקובץ `expanded_test_sources.jsonl` כולל חמישה מקורות ניסוי — אחד לכל תחום: תנ״ך, בבלי, ירושלמי, רמב״ם ושולחן ערוך. הם נשמרים כנתוני ניסוי ולא כאישורים אנושיים.
+
+הרצה:
+```bash
+python lab/sentence_learning/run_source_batch.py \
+  --sources lab/sentence_learning/expanded_test_sources.jsonl \
+  --db smoke/torah-five-domain.sqlite3 \
+  --output torah-five-domain-model-collaboration.json \
+  --endpoint http://127.0.0.1:8080/v1/chat/completions \
+  --model dicta-il/DictaLM-3.0-1.7B-Instruct \
+  --gimmel-dir models/gimmel
+```
+
+DictaLM יוצר הצעות; Gimmel מוסיף ציון pseudo-likelihood לשוני. הציון נועד לאבחון שטף בלבד ואינו מחליף השוואה למקור. שער ביטויי המקור הוא בקרה לקסיקלית, לא בדיקת משמעות מלאה. כל הצעה נשארת `pending` עד החלטה אנושית מפורשת.
+
+תוצאות הריצה מ-23 בדצמבר 2026 מתועדות ב-`MULTI_MODEL_FIVE_DOMAIN_RESULTS.md`.
