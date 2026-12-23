@@ -53,17 +53,14 @@ def normalize_source_identity(value: str) -> str:
     value = unicodedata.normalize("NFKC", str(value)).lower()
     chars: list[str] = []
     for char in value:
-        if (
-            "\\u0591" <= char <= "\\u05c7"
-            and unicodedata.category(char).startswith("M")
-        ):
+        codepoint = ord(char)
+        if 0x0591 <= codepoint <= 0x05C7 and unicodedata.category(char).startswith("M"):
             chars.append(char)
-        elif char.isalnum() or "\\u05d0" <= char <= "\\u05ea" or char.isspace():
+        elif char.isalnum() or 0x05D0 <= codepoint <= 0x05EA or char.isspace():
             chars.append(char)
         else:
             chars.append(" ")
     return " ".join("".join(chars).split())
-
 
 def source_fingerprint(
     source_text: str, domain: str, source_ref: str = "", context: str = ""
