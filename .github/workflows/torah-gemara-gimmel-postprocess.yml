@@ -1,7 +1,5 @@
 name: Torah Gemara Gimmel text-correction evaluation
 on:
-  push:
-    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read

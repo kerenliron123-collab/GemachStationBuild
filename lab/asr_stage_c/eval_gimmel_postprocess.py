@@ -258,22 +258,27 @@ def run_scoring(session, query_groups, candidate_records, batch_size=32):
 
 
 def score_decisions(candidate_records):
+    """Use the same sum-of-masked-token log probabilities as the editor."""
     decisions = []
     for record in candidate_records:
+        sums = list(record["score_sums"])
         means = [
             total / max(1, pieces)
-            for total, pieces in zip(record["score_sums"], record["piece_counts"])
+            for total, pieces in zip(sums, record["piece_counts"])
         ]
-        best_index = max(range(len(means)), key=lambda index: means[index])
+        # The production editor's score_candidates() adds each subword's
+        # cand_logp and chooses argmax(sum). Do not substitute a mean here.
+        best_index = max(range(len(sums)), key=lambda index: sums[index])
         decisions.append({
             "row_index": record["row_index"],
             "word_index": record["word_index"],
             "original": record["original"],
             "candidates": record["candidates"],
-            "mean_scores": [round(value, 6) for value in means],
+            "sum_scores": [round(value, 6) for value in sums],
+            "mean_scores_diagnostic_only": [round(value, 6) for value in means],
             "best_candidate": record["candidates"][best_index],
             "best_index": best_index,
-            "delta_mean_score": round(means[best_index] - means[0], 6),
+            "delta_sum_score": round(sums[best_index] - sums[0], 6),
         })
     return decisions
 
@@ -285,7 +290,9 @@ def main() -> int:
     parser.add_argument("--gimmel-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--margins", default="0,0.05,0.10,0.25")
+    parser.add_argument("--margins", default="0,0.25,0.5,1,2,4")
+    parser.add_argument("--apply-margin", type=float, default=None,
+                        help="Write predictions using this preselected score-sum margin; references never affect selection.")
     args = parser.parse_args()
 
     import onnxruntime as ort
@@ -354,14 +361,14 @@ def main() -> int:
         changes = []
         for decision in decisions:
             selected = decision["best_candidate"]
-            if selected != decision["original"] and decision["delta_mean_score"] > margin:
+            if selected != decision["original"] and decision["delta_sum_score"] > margin:
                 outputs[decision["row_index"]][decision["word_index"]] = selected
                 changes.append({
                     "row": decision["row_index"],
                     "word_index": decision["word_index"],
                     "from": decision["original"],
                     "to": selected,
-                    "delta_mean_score": decision["delta_mean_score"],
+                    "delta_sum_score": decision["delta_sum_score"],
                 })
         texts = [" ".join(words) for words in outputs]
         variant_metrics = metrics(references, texts)
@@ -371,13 +378,14 @@ def main() -> int:
         )
         variant_metrics["changed_word_occurrences"] = len(changes)
         variants[str(margin)] = variant_metrics
-        if margin == min(margins):
+        selected_margin = args.apply_margin if args.apply_margin is not None else min(margins)
+        if abs(margin - selected_margin) < 1e-9:
             corrected_rows = [
                 {
                     "id": str(row["id"]),
                     "reference": row["reference"],
                     "base_raw": row["prediction"],
-                    "gimmel_mean": texts[index],
+                    "gimmel_sum": texts[index],
                     "domain": row.get("domain", "unknown"),
                     "recording_hash": row.get("recording_hash", ""),
                 }
@@ -388,7 +396,7 @@ def main() -> int:
         "status": "gimmel_postprocessing_evaluation_complete",
         "acoustic_model": "asfberlin/fast-hebrew-asr",
         "text_model": "editor-selected hebrew-gimmel-model",
-        "gimmel_method": "editor-compatible masked pseudo-log-likelihood candidate scoring",
+        "gimmel_method": "editor-compatible masked pseudo-log-likelihood; sum of subword cand_logp scores, exactly matching editor score_candidates()",
         "candidate_source": "Stage-C train.tsv transcript words only; no held-out reference was used to generate or rank candidates",
         "candidate_generation": "Hebrew character bigram retrieval + bounded Levenshtein distance; only words occurring >=2 times in train split admitted",
         "test_samples": len(predictions),
@@ -400,7 +408,7 @@ def main() -> int:
         "masked_queries": total_queries,
         "reference_vector_check": vector_report,
         "base_raw": base_metrics,
-        "gimmel_mean_by_score_margin": variants,
+        "gimmel_sum_by_score_margin": variants,
         "decisions": decisions,
         "limitations": [
             "This measures text correction only; it does not change acoustic weights.",

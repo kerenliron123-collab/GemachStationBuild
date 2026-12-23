@@ -1,7 +1,5 @@
 name: Import full timestamp-aligned Portal Gemara train split
 on:
-  push:
-    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read

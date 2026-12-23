@@ -103,3 +103,10 @@ The initial acoustic baseline on 73 held-out Gemara clips completed on 2026-12-2
 Reproduce the correction comparison after downloading the Stage-C and baseline artifacts:
 
     python lab/asr_stage_c/eval_gimmel_postprocess.py --train-manifest data/splits/train.tsv --baseline-predictions baseline/gemara_test_predictions.jsonl --gimmel-dir gimmel --output-dir gimmel-report
+
+
+## Gimmel scoring correction: match the editor exactly
+
+The first held-out text-correction run used the mean masked-token log probability per word. That did not match the existing editor implementation: `lab/torah_model_integration.py` sums each subword's `cand_logp` in `score_candidates()`. The evaluator has therefore been corrected to rank candidates by the same sum. The previous mean-scored result (WER 84.20% at margin 0.00; 83.80% at margin 0.25 versus 79.67% raw) is retained as a diagnostic and must not be treated as the editor's actual Gimmel behaviour. The corrected score-sum implementation is checked by a regression test that distinguishes sum from mean ranking.
+
+Threshold selection will be performed on the recording-disjoint validation split only. The test split is not used to select the score margin. The earlier test has already been inspected during implementation, so it remains a pilot set rather than a pristine final confirmatory benchmark.

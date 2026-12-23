@@ -1,7 +1,5 @@
 name: Probe authenticated access to larger Gemara corpora
 on:
-  push:
-    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read

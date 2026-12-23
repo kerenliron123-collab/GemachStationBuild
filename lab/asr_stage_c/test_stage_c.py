@@ -3,7 +3,7 @@ from pathlib import Path
 from argparse import Namespace
 from stage_c import SYSTEMS, edit_ops, normalize, prepare, score
 from import_hf_audio import parse_timestamp_intervals, group_timestamp_intervals
-from eval_gimmel_postprocess import levenshtein, build_lexicon_index, candidate_words, words_from_text
+from eval_gimmel_postprocess import levenshtein, build_lexicon_index, candidate_words, words_from_text, score_decisions
 
 class Tests(unittest.TestCase):
     def test_hebrew_normalization_preserves_letters(self):
@@ -153,6 +153,23 @@ class Tests(unittest.TestCase):
         self.assertEqual(levenshtein("רבי", "רבה"), 1)
         self.assertEqual(levenshtein("שלום", "שלם"), 1)
         self.assertEqual(words_from_text("בְּרֵאשִׁית, אמר־רב!"), ["בראשית", "אמר", "רב"])
+
+
+    def test_gimmel_decision_matches_editor_sum_not_mean(self):
+        record = {
+            "row_index": 0,
+            "word_index": 0,
+            "original": "רבי",
+            "candidates": ["רבי", "רבה"],
+            "piece_counts": [1, 3],
+            "score_sums": [-10.0, -15.0],
+        }
+        result = score_decisions([record])[0]
+        # The mean would favour -5.0 over -10.0, but editor-compatible
+        # sum scoring must retain the candidate with the higher total (-10).
+        self.assertEqual(result["best_candidate"], "רבי")
+        self.assertEqual(result["delta_sum_score"], 0.0)
+        self.assertEqual(result["sum_scores"], [-10.0, -15.0])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
