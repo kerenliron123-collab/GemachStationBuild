@@ -49,6 +49,41 @@ class RecordingClient:
         return self.inner.complete(system, user, temperature)
 
 
+def load_approval_records(path: Path) -> list[dict[str, Any]]:
+    """Read either a JSON object/array or newline-delimited JSON objects."""
+    raw = path.read_text(encoding="utf-8").strip()
+    if not raw:
+        raise ValueError("The approval file is empty.")
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        records = []
+        for line_number, line in enumerate(raw.splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(
+                    f"Approval JSONL line {line_number} is invalid: {exc}"
+                ) from exc
+            if not isinstance(item, dict):
+                raise ValueError(
+                    f"Approval JSONL line {line_number} must contain a JSON object."
+                )
+            records.append(item)
+    else:
+        if isinstance(parsed, dict):
+            records = [parsed]
+        elif isinstance(parsed, list) and all(isinstance(row, dict) for row in parsed):
+            records = parsed
+        else:
+            raise ValueError("Approval JSON must be an object or an array of objects.")
+    if not records:
+        raise ValueError("No approval records were found.")
+    return records
+
+
 def load_approval(path: Path) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     required = (
@@ -282,11 +317,7 @@ def main() -> int:
     parser.add_argument("--model", default=DEFAULT_MODEL)
     args = parser.parse_args()
     try:
-        approval_rows = [
-            json.loads(line)
-            for line in args.approval.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        ]
+        approval_rows = load_approval_records(args.approval)
         matches = [
             item for item in approval_rows
             if item.get("approval_id") == "user-approval-berakhot-2a-preserve-source-2026-12-23"

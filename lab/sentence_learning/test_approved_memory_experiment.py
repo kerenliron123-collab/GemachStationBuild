@@ -6,6 +6,7 @@ from pathlib import Path
 from sentence_lab import GENERATION_SYSTEM
 from run_approved_memory_experiment import (
     load_approval_from_object,
+    load_approval_records,
     run_experiment,
 )
 
@@ -76,6 +77,24 @@ class FakeDictaClient:
 
 
 class ApprovedMemoryExperimentTests(unittest.TestCase):
+    def test_approval_loader_accepts_pretty_json_and_jsonl(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "approvals.jsonl"
+            row = approval_record()
+            path.write_text(json.dumps(row, ensure_ascii=False, indent=2), encoding="utf-8")
+            self.assertEqual(load_approval_records(path), [row])
+
+            second = dict(row, approval_id="second-test-approval")
+            path.write_text(
+                json.dumps(row, ensure_ascii=False) + "\n"
+                + json.dumps(second, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                [item["approval_id"] for item in load_approval_records(path)],
+                ["test-approval", "second-test-approval"],
+            )
+
     def test_only_exact_approved_source_can_seed_memory(self):
         approval = load_approval_from_object(approval_record())
         self.assertEqual(approval["approved_text"], approval["source_text"])
