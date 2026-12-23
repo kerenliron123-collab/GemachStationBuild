@@ -93,6 +93,7 @@ def run_repeated_experiment(
             controls.get("same_prompt_version"),
             controls.get("same_generation_temperature"),
             controls.get("memory_injection_verified"),
+            controls.get("strict_source_fidelity_enabled_in_both_arms"),
         )):
             raise RuntimeError(f"Pair {pair_number} failed its experiment controls.")
 
@@ -124,6 +125,7 @@ def run_repeated_experiment(
             "generation_temperature": single["baseline"]["generation_temperature"],
             "same_source_fingerprint": controls["same_source_fingerprint"],
             "memory_injection_verified": controls["memory_injection_verified"],
+            "strict_source_fidelity_enabled": controls["strict_source_fidelity_enabled_in_both_arms"],
             "outcome": outcome,
             "baseline": baseline,
             "memory": memory,
@@ -170,6 +172,9 @@ def run_repeated_experiment(
             "same_temperature_in_every_pair": len({
                 x["generation_temperature"] for x in pair_results
             }) == 1,
+            "strict_source_fidelity_enabled_in_every_pair": all(
+                x["strict_source_fidelity_enabled"] for x in pair_results
+            ),
             "only_intended_arm_difference": "one explicitly approved exact-source memory example",
         },
         "summary": {
