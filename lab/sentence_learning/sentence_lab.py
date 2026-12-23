@@ -103,6 +103,7 @@ class OpenAICompatibleClient:
                 {"role": "user", "content": user},
             ],
             "temperature": float(temperature),
+            "response_format": {"type": "json_object"},
             "max_tokens": 1800,
             "stream": False,
         }
@@ -482,6 +483,7 @@ def create_sentence_proposals(
     context: str = "",
     count: int = 4,
     gimmel_scorer: GimmelSentenceScorer | None = None,
+    reviewer: ChatClient | None = None,
 ) -> dict[str, Any]:
     source_text = str(source_text).strip()
     if not source_text:
@@ -508,9 +510,10 @@ def create_sentence_proposals(
             "saved_ids": [],
         }
 
+    review_client = reviewer or client
     review_data: dict[str, Any] = {}
     try:
-        review_raw = client.complete(
+        review_raw = review_client.complete(
             REVIEW_SYSTEM,
             build_review_prompt(source_text, candidates),
             temperature=0.05,
@@ -535,6 +538,8 @@ def create_sentence_proposals(
         item["review"] = {
             **review_by_index.get(index, {}),
             "review_status": "model_review_only" if index in review_by_index else "unavailable",
+            "reviewer_model": review_client.model,
+            "review_is_separate_model": review_client is not client,
             "human_approval_required": True,
         }
         if gimmel_scorer is not None:
@@ -553,9 +558,11 @@ def create_sentence_proposals(
         "saved_ids": saved_ids,
         "approved_memory_examples_used": len(memory),
         "generator_model": client.model,
-        "reviewer_model": client.model,
+        "reviewer_model": review_client.model,
+        "review_is_separate_model": review_client is not client,
         "review_note": (
-            "The model review is an advisory check, not independent verification. "
+            "The model review is advisory, not proof of meaning preservation. "
+            "It is not an independent model unless a different reviewer model is configured. "
             "No candidate was automatically approved."
         ),
     }
@@ -589,6 +596,9 @@ def build_parser() -> argparse.ArgumentParser:
     propose.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     propose.add_argument("--model", default=DEFAULT_MODEL)
     propose.add_argument("--allow-remote", action="store_true")
+    propose.add_argument("--review-endpoint", default=None)
+    propose.add_argument("--review-model", default=None)
+    propose.add_argument("--review-allow-remote", action="store_true")
     propose.add_argument("--gimmel-dir", type=Path, default=None)
 
     approve = sub.add_parser("approve", help="Human-approve one pending variant.")
@@ -620,9 +630,16 @@ def main(argv: list[str] | None = None) -> int:
             endpoint=args.endpoint, model=args.model, allow_remote=args.allow_remote
         )
         scorer = GimmelSentenceScorer(args.gimmel_dir) if args.gimmel_dir else None
+        reviewer = None
+        if args.review_endpoint or args.review_model:
+            reviewer = OpenAICompatibleClient(
+                endpoint=args.review_endpoint or args.endpoint,
+                model=args.review_model or args.model,
+                allow_remote=args.review_allow_remote,
+            )
         result = create_sentence_proposals(
             store, client, args.text, args.domain, args.source_ref, args.context,
-            args.count, scorer,
+            args.count, scorer, reviewer,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
