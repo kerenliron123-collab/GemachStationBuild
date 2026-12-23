@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from build_sefaria_domain_corpus import build, classify, allowed_license, extract_segments, priority
+from build_sefaria_domain_corpus import build, classify, allowed_license, extract_segments, extract_segment_records, priority
 
 class CorpusTests(unittest.TestCase):
     def test_primary_tanakh_only(self):
@@ -37,6 +37,19 @@ class CorpusTests(unittest.TestCase):
         rows=extract_segments(data)
         self.assertEqual(len(rows),2)
         self.assertTrue(all(any("\u05d0"<=c<="\u05ea" for c in row) for row in rows))
+
+    def test_extract_segment_records_preserves_nested_json_path(self):
+        data = {
+            "text": [
+                ["מאימתי קורין את שמע בערבין", "משעה שהכהנים נכנסים לאכול בתרומתן"],
+            ]
+        }
+        records = extract_segment_records(data)
+        self.assertEqual([row["segment_path"] for row in records], [[0, 0], [0, 1]])
+        self.assertEqual(
+            [row["text"] for row in records],
+            ["מאימתי קורין את שמע בערבין", "משעה שהכהנים נכנסים לאכול בתרומתן"],
+        )
 
     def test_build_writes_provenance_preserving_jsonl_for_cc_by_sa_bavli(self):
         index = {
@@ -89,7 +102,10 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual(rows[0]["source_url"], "https://example.invalid/berakhot.json")
         self.assertEqual(rows[0]["segment_index"], 0)
         self.assertFalse(rows[0]["formal_reference_available"])
+        self.assertEqual(rows[0]["segment_path"], [0, 0])
         self.assertEqual(rows[1]["segment_index"], 1)
+        self.assertEqual(rows[1]["segment_path"], [0, 1])
+        self.assertEqual(rows[0]["locator_type"], "source_json_nested_path")
         self.assertTrue(rows[0]["segment_id"])
         self.assertTrue(rows[0]["text_sha256"])
 

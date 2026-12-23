@@ -59,7 +59,9 @@ jobs:
           print("BY_DOMAIN:", json.dumps(report["by_domain"], ensure_ascii=False))
           print("BY_LICENSE:", json.dumps(report["by_license"], ensure_ascii=False))
           print("BAVLI_SEGMENTS:", bavli.get("segments", 0))
-          print("NOTE: segment_index is a source-version ordinal, not a formal daf/verse/siman citation.")
+          sample = data[0] if data else {}
+          print("SAMPLE_SEGMENT_PATH:", sample.get("segment_path"))
+          print("NOTE: nested JSON paths are structural locators, not formal daf/verse/siman citations.")
           PY
       - name: Upload corpus, source inventory and attribution
         if: always()

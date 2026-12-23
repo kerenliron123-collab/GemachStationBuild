@@ -72,22 +72,31 @@ def fetch_json(url, timeout):
     if not isinstance(data,dict): raise ValueError("Expected JSON object")
     return data
 
-def walk_strings(node):
-    if isinstance(node,str): yield node
+def walk_strings_with_path(node,path=()):
+    """Yield strings with their nested JSON path; this is structural, not a citation."""
+    if isinstance(node,str):
+        yield node,list(path)
     elif isinstance(node,list):
-        for item in node: yield from walk_strings(item)
+        for index,item in enumerate(node):
+            yield from walk_strings_with_path(item,path+(index,))
     elif isinstance(node,dict):
-        for item in node.values(): yield from walk_strings(item)
+        for key,item in node.items():
+            yield from walk_strings_with_path(item,path+(str(key),))
 
-def extract_segments(data):
+def extract_segment_records(data):
     output=[]; seen=set()
-    for raw in walk_strings(data.get("text")):
+    for raw,path in walk_strings_with_path(data.get("text")):
         value=html_text(raw).replace("\u00a0"," ").strip()
         if not value or not has_hebrew(value): continue
         key=normalize(value)
         if len(re.findall(r"[\u05d0-\u05ea]",key))<3 or key in seen: continue
-        seen.add(key); output.append(value)
+        seen.add(key)
+        output.append({"text":value,"segment_path":path})
     return output
+
+def extract_segments(data):
+    """Backward-compatible text-only view of extract_segment_records()."""
+    return [row["text"] for row in extract_segment_records(data)]
 
 def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers=4, timeout=60):
     output_dir.mkdir(parents=True,exist_ok=True)
@@ -113,12 +122,14 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
             lic=allowed_license(raw_license,allow_sa)
             if lic is None:
                 attempts.append({"version":version,"status":"license_rejected","license":str(raw_license or "missing/unknown")}); continue
-            segments=extract_segments(data)
+            segment_records=extract_segment_records(data)
+            segments=[row["text"] for row in segment_records]
             if not segments:
                 attempts.append({"version":version,"status":"no_hebrew_text"}); continue
             return {"domain":domain,"title":title,"version_title":version,"url":url,"license":lic,
               "license_raw":raw_license,"source":data.get("versionSource") or data.get("source") or "",
-              "segments":segments,"sha256":hashlib.sha256("\n".join(segments).encode()).hexdigest(),
+              "segments":segments,"segment_records":segment_records,
+              "sha256":hashlib.sha256("\n".join(segments).encode()).hexdigest(),
               "attempts":attempts}
         return {"domain":domain,"title":title,"attempts":attempts}
 
@@ -155,10 +166,12 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
         for result in results:
             if not result.get("segments"):
                 continue
-            for segment_index,segment in enumerate(result["segments"]):
+            for segment_index,segment_record in enumerate(result["segment_records"]):
+                segment=segment_record["text"]
+                segment_path=segment_record["segment_path"]
                 identity=json.dumps([
                     result["domain"],result["title"],result["version_title"],
-                    result["url"],segment_index,segment
+                    result["url"],segment_index,segment_path,segment
                 ],ensure_ascii=False,separators=(",",":"))
                 record={
                     "segment_id":hashlib.sha256(identity.encode("utf-8")).hexdigest(),
@@ -172,7 +185,8 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
                     "version_source":result["source"],
                     "source_url":result["url"],
                     "segment_index":segment_index,
-                    "locator_type":"source_version_segment_index",
+                    "segment_path":segment_path,
+                    "locator_type":"source_json_nested_path",
                     "formal_reference_available":False
                 }
                 handle.write(json.dumps(record,ensure_ascii=False)+"\n")
@@ -193,9 +207,9 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
       "extra_text_sha256":hashlib.sha256(corpus.read_bytes()).hexdigest(),
       "jsonl_corpus_lines":jsonl_record_count,
       "jsonl_corpus_sha256":hashlib.sha256(jsonl_corpus.read_bytes()).hexdigest(),
-      "jsonl_locator_note":"segment_index is an ordinal within the extracted source-version segment list, not a formal daf, verse, chapter, siman or se'if citation.",
+      "jsonl_locator_note":"segment_path preserves the nested JSON keys and array indexes, while segment_index is a source-version ordinal. Neither is asserted to be a formal daf, verse, chapter, siman or se'if citation.",
       "selected_sources":selected,
-      "note":"Only Hebrew canonical primary-text paths were considered. Each downloaded version was individually license-checked. CC-BY-NC and unknown/missing licenses were rejected. extra_text.jsonl retains work, version, license, attribution and URL per segment; its segment_index is not a formal canonical reference. Text files are generated outside Git and are not committed."
+      "note":"Only Hebrew canonical primary-text paths were considered. Each downloaded version was individually license-checked. CC-BY-NC and unknown/missing licenses were rejected. extra_text.jsonl retains work, version, license, attribution, URL and the nested JSON path per segment; that path is structural and is not asserted to be a formal canonical reference. Text files are generated outside Git and are not committed."
     }
     (output_dir/"import_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     credits=[
@@ -209,7 +223,7 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
         credits.append(f"- {src['domain']}: {src['title']} | {src['version_title']} | {src['license']} | {src['json_url']}")
     credits.extend(["","CC-BY sources require attribution. CC-BY-SA sources, when enabled, carry attribution and share-alike requirements for redistributed adaptations.",
       "CC-BY-NC and missing/unknown-license versions were not used. Corpus is experimental language-model input only.",
-      "extra_text.jsonl preserves segment-level work/version/license/source URL. segment_index is an extraction-order locator, not a formal canonical citation."])
+      "extra_text.jsonl preserves segment-level work/version/license/source URL and nested JSON paths. These are structural locators, not formal canonical citations."])
     (output_dir/"ATTRIBUTION.txt").write_text("\n".join(credits)+"\n",encoding="utf-8")
     return report
 
