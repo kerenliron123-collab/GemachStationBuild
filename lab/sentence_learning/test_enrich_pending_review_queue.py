@@ -33,6 +33,8 @@ def result(review_id, verified=True, reasons=None):
         "source_text_matches_exactly": verified,
         "verified_against_ref_and_exact_version": verified,
         "failure_reasons": reasons or ([] if verified else ["api_segment_text_differs_from_corpus_source"]),
+        "version_source_matches": verified,
+        "version_source_resolved": "https://example.org/source" if verified else None,
     }
 
 
