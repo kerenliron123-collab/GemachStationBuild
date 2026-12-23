@@ -1,11 +1,11 @@
-import json, os, signal, sys, time, io
+import json, os, signal, sys, time, io, re
 from pathlib import Path
 import requests
 
 DATASET = "portal-daf-yomi/daf-yomi-whisper-talmud-reading-1"
 MAX_ROWS = 3
 AUTH_TIMEOUT = (10, 20)
-SAMPLE_TIMEOUT_SECONDS = 180
+SAMPLE_TIMEOUT_SECONDS = 180\nTIMESTAMP_TOKEN = re.compile(r"<\\|\\s*(\\d+(?:\\.\\d+)?)\\s*\\|>")
 
 class SampleTimeout(TimeoutError):
     pass
