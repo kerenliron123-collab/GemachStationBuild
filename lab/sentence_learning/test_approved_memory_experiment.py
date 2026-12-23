@@ -1,0 +1,110 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from sentence_lab import GENERATION_SYSTEM
+from run_approved_memory_experiment import (
+    load_approval_from_object,
+    run_experiment,
+)
+
+
+SOURCE = (
+    "מאימתי קורין את שמע בערבין. משעה שהכהנים נכנסים לאכול בתרומתן "
+    "עד סוף האשמורה הראשונה דברי רבי אליעזר."
+)
+
+
+def approval_record():
+    return {
+        "approval_id": "test-approval",
+        "status": "approved",
+        "approval_type": "exact_source_preservation",
+        "domain": "gemara_bavli",
+        "work": "ברכות",
+        "reference": "ברכות ב ע״א, משנה",
+        "source_text": SOURCE,
+        "approved_text": SOURCE,
+        "required_terms": [
+            "מאימתי קורין את שמע בערבין",
+            "משעה שהכהנים נכנסים לאכול בתרומתן",
+            "עד סוף האשמורה הראשונה",
+            "דברי רבי אליעזר",
+        ],
+        "approved_by": "test-human",
+        "approved_at": "2026-12-23",
+        "decision_note": "Test only.",
+    }
+
+
+class FakeDictaClient:
+    model = "fake-dicta-model"
+
+    def __init__(self, endpoint="http://127.0.0.1:8080/v1/chat/completions", model=None):
+        self.model = model or self.model
+
+    def complete(self, system, user, temperature=0.2):
+        if system == GENERATION_SYSTEM:
+            return json.dumps({
+                "candidates": [
+                    {"text": SOURCE, "style": "שימור מדויק"},
+                    {
+                        "text": (
+                            "מאימתי קורין את שמע בערבין — משעה שהכהנים נכנסים "
+                            "לאכול בתרומתן; עד סוף האשמורה הראשונה, דברי רבי אליעזר."
+                        ),
+                        "style": "פיסוק בלבד",
+                    },
+                ],
+                "cannot_rewrite": False,
+            }, ensure_ascii=False)
+        return json.dumps({
+            "reviews": [
+                {
+                    "index": 0, "meaning_preserved": True,
+                    "adds_information": False, "omits_information": False,
+                    "changes_key_terms": False, "risk": "low", "notes": "test only"
+                },
+                {
+                    "index": 1, "meaning_preserved": True,
+                    "adds_information": False, "omits_information": False,
+                    "changes_key_terms": False, "risk": "low", "notes": "test only"
+                },
+            ]
+        }, ensure_ascii=False)
+
+
+class ApprovedMemoryExperimentTests(unittest.TestCase):
+    def test_only_exact_approved_source_can_seed_memory(self):
+        approval = load_approval_from_object(approval_record())
+        self.assertEqual(approval["approved_text"], approval["source_text"])
+        bad = approval_record()
+        bad["approved_text"] = "נוסח אחר"
+        with self.assertRaises(ValueError):
+            load_approval_from_object(bad)
+
+    def test_real_arm_logic_keeps_source_same_and_injects_memory_only_in_second_arm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = run_experiment(
+                approval_record(),
+                root / "baseline.sqlite3",
+                root / "memory.sqlite3",
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-dicta-model",
+                client_factory=FakeDictaClient,
+            )
+        self.assertEqual(report["status"], "approved_memory_comparison_completed")
+        self.assertTrue(report["controls"]["same_source_fingerprint"])
+        self.assertTrue(report["controls"]["memory_injection_verified"])
+        self.assertEqual(report["baseline"]["approved_memory_examples_in_prompt"], 0)
+        self.assertEqual(report["memory"]["approved_memory_examples_in_prompt"], 1)
+        self.assertTrue(report["baseline"]["all_generated_candidates_pending"])
+        self.assertTrue(report["memory"]["all_generated_candidates_pending"])
+        self.assertEqual(report["evidence"]["output_quality_improvement"], "not_evaluated")
+        self.assertFalse(report["evidence"]["model_weights_changed"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
