@@ -24,7 +24,39 @@ jobs:
           python -m pip install --no-cache-dir torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
           git clone https://github.com/salute-developers/GigaAM.git gigaam_src
           git -C gigaam_src checkout 7447938d791c4f3e643386ee22c33777004293a5
+          # GigaAM caches rotary position tables during Lightning's validation sanity pass.
+          # PyTorch 2.10 treats those tensors as inference tensors; clone them before
+          # autograd uses them after the encoder is unfrozen.
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("gigaam_src/gigaam/utils.py")
+          source = path.read_text()
+          old = "    cos = cos.to(dtype=q.dtype)\n    sin = sin.to(dtype=q.dtype)\n"
+          new = (
+              "    # Convert cached inference-mode rotary tables into ordinary tensors "
+              "before autograd saves them.\n"
+              "    cos = cos.to(dtype=q.dtype).clone()\n"
+              "    sin = sin.to(dtype=q.dtype).clone()\n"
+          )
+          if old not in source:
+              raise SystemExit("Pinned GigaAM rotary helper changed; refusing an unsafe patch.")
+          path.write_text(source.replace(old, new, 1))
+          print("Applied PyTorch inference-tensor compatibility patch to rotary embeddings.")
+          PY
           python -m pip install --no-cache-dir -e "gigaam_src[train,torch]" huggingface_hub "torchcodec==0.10"
+          python - <<'PY'
+          import torch
+          from gigaam.utils import apply_rotary_pos_emb
+          q = torch.randn(4, 1, 1, 8, requires_grad=True)
+          k = torch.randn(4, 1, 1, 8, requires_grad=True)
+          with torch.inference_mode():
+              cos = torch.ones(4, 1, 1, 8)
+              sin = torch.zeros(4, 1, 1, 8)
+          q_out, k_out = apply_rotary_pos_emb(q, k, cos, sin)
+          (q_out.sum() + k_out.sum()).backward()
+          assert q.grad is not None and k.grad is not None
+          print("ROTARY_AUTOGRAD_COMPATIBILITY: PASS")
+          PY
       - name: Download the exact recording-disjoint Stage-C dataset bundle
         uses: actions/download-artifact@v4
         with:
@@ -68,7 +100,7 @@ jobs:
             --raw_text \
             --max_steps 80 \
             --val_check_steps 40 \
-            --freeze_encoder_epochs 1 \
+            --freeze_encoder_epochs 0 \
             --lr 1e-5 \
             --weight_decay 1e-2 \
             --batch_size 4 \
