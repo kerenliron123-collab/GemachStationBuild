@@ -89,7 +89,8 @@ def prepare(args):
             q=first(row.get("quality_score"),meta.get("quality_score"))
             if q is not None and float(q)<args.min_quality: raise ValueError("quality score below threshold")
             gold=first(row.get("golden_segment"),row.get("golden_segments"),meta.get("golden_segment"),meta.get("golden_segments"))
-            if gold is not None and not truthy(gold): raise ValueError("segment is not marked golden")
+            labels_verified=truthy(row.get("labels_verified"))
+            if not labels_verified and not truthy(gold): raise ValueError("training requires golden_segment=true or labels_verified=true")
             bad=first(row.get("bad_segments"),meta.get("bad_segments"))
             if bad is not None and int(bad)>0: raise ValueError("source flags bad segments")
             p=Path(str(path)).expanduser(); p=(args.audio_root/p) if not p.is_absolute() and args.audio_root else p; p=p.resolve()
@@ -99,7 +100,7 @@ def prepare(args):
             sh=digest("speaker:"+str(sp)) if sp is not None else ""; rh=digest("recording:"+str(rec)) if rec is not None else ""
             if not rh: raise ValueError("original recording_id is required; segment file paths alone cannot prevent recording leakage")
             if args.split_mode=="speaker_recording" and not sh: raise ValueError("speaker_id is required for speaker_recording split mode; use recording mode only when speaker labels are unavailable")
-            records.append({"id":digest(f"{dataset}|{p}|{line_no}"),"path":str(p),"duration":dur,"transcript":clean_label(text),"domain":domain,"dataset":str(dataset),"source":str(source or ""),"license":str(lic),"speaker_hash":sh,"recording_hash":rh})
+            records.append({"id":digest(f"{dataset}|{p}|{line_no}"),"path":str(p),"duration":dur,"transcript":clean_label(text),"domain":domain,"dataset":str(dataset),"source":str(source or ""),"license":str(lic),"golden_segment":bool(gold) if gold is not None else None,"quality_score":float(q) if q is not None else None,"labels_verified":labels_verified,"speaker_hash":sh,"recording_hash":rh})
         except Exception as e: rejected.append({"line":line_no,"reason":str(e)[:300]})
     if len(records)<3: raise SystemExit(f"Only {len(records)} accepted rows; at least 3 required. Rejected={len(rejected)}")
     d=DSU(len(records)); seen={}
