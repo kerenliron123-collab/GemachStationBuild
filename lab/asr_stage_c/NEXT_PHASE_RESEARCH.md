@@ -190,3 +190,44 @@ Next work should prioritise:
 4. Keep decoder, acoustic checkpoint, and Gimmel corrections as separately measurable layers. Report WER and CER together, with per-recording and per-domain breakdowns.
 
 No production editor files, selected-model identity, or `main` branch were changed by these experiments.
+
+
+---
+
+## 2026-12-23 — parallel sentence construction and approved-variant memory
+
+A separate research package was added under `lab/sentence_learning/`. It is isolated from the production editor and from the acoustic ASR pipeline.
+
+### Purpose and model roles
+
+- **Generator:** DICTA's Hebrew-focused `DictaLM-3.0-1.7B-Instruct` is the default candidate generator. A local GGUF build can be served through llama.cpp using an OpenAI-compatible localhost endpoint. The original DICTA model card describes a Hebrew/English 1.7B instruction model and Apache 2.0 license.
+- **Optional second reviewer:** a separately configured chat model can inspect each candidate against the supplied source for additions, omissions, or changes to important terms. If the same model is used for both roles, the result is explicitly marked as self-review, not independent verification.
+- **Existing Gimmel:** optional masked pseudo-likelihood score for sentence fluency. This score is not a semantic verifier and cannot approve any candidate.
+- **Human approval:** every proposed version begins in `pending`. Only a human decision moves it to `approved` or `rejected`.
+- **Persistent memory:** an SQLite store retains all versions for the same source and context. New variants do not overwrite previous ones. Previously approved variants from the exact same source group may be supplied as phrasing examples, not as additional facts.
+- **Future learning data:** only approved variants are exported to JSONL. This forms a curated dataset for a separately evaluated fine-tuning experiment; it does not change model weights by itself.
+
+### Methods transferred into the editor workflow
+
+The module applies the following repeatable steps:
+1. Keep a stable source identity and record the domain/reference/context.
+2. Generate several constrained candidates instead of taking the first answer.
+3. Run a separate critique pass and record explicit risk flags.
+4. Add optional Gimmel fluency scores as a distinct signal.
+5. Require a human decision and record who made it and why.
+6. Preserve all approved alternatives and their versions.
+7. Export a reproducible approved-only dataset for later training/evaluation.
+
+The generator prompt forbids introducing new facts, conclusions, citations, or completing missing material. It only rewrites user-supplied text. Model review remains advisory; it is not proof that meaning was preserved.
+
+### Validation status
+
+- Sentence-memory / approval test workflow passed 9 unit tests.
+- The tests cover stable source identity, candidate de-duplication, pending-by-default behavior, human approval and rejection, non-overwrite version memory, approved-only export, and remote-endpoint opt-in.
+- A separate GitHub Actions smoke workflow was added to download a quantized DICTA Instruct model, run it locally with llama.cpp, generate candidate sentences, run the review pass, and confirm that candidates are saved as pending. Its result must be checked before claiming the real model integration passed.
+
+### Latest canonical-CTC + Gimmel cooperation result
+
+Run `51331513253` completed successfully using the expanded canonical Torah text corpus. On validation, CTC beam alone scored WER 49.75% and CER 19.04%. The Gimmel margin 4.0 improved validation WER to 48.875% but worsened CER to 20.38%; every other tested margin worsened both metrics. The new safety gate correctly disabled Gimmel and preserved the original CTC output for the test split. This is why Gimmel remains optional fluency/correction assistance, not a final arbiter of sentence meaning.
+
+No production editor files, selected-model identity, acoustic weights, or the `main` branch were changed by the sentence-learning experiment.
