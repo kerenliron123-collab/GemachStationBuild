@@ -108,6 +108,15 @@ def enrich_queue(
                 "Sefaria API did not fully verify the reference, edition, license, and "
                 "segment text. Human/source review is required; the source is not approved memory."
             ),
+            "approval_note": (
+                "Pending human review. Sefaria API verification passed for reference, "
+                "structure, exact edition, license, and text; no human approval is implied "
+                "and the record is not approved memory."
+                if verified else
+                "Pending human review. Sefaria API verification is incomplete; review the "
+                "reference, edition, license, and text before any decision. This record is "
+                "not approved memory."
+            ),
             # Explicitly preserve the pending decision state.
             "status": "pending_human_review",
             "human_decision": None,
