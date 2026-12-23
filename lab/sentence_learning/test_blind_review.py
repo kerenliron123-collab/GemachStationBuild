@@ -15,16 +15,28 @@ def sample_report(source_id="source-1", source_text="טקסט מקור לבדי�
             "reference": "מקום לדוגמה",
             "text": source_text,
         },
+        "controls": {
+            "same_source_fingerprint": True,
+            "same_generator_model": True,
+            "same_prompt_version": True,
+            "same_generation_temperature": True,
+            "memory_injection_verified": True,
+            "strict_source_fidelity_enabled_in_both_arms": True,
+        },
         "baseline": {
             "source_fingerprint": source_id,
             "generator_model": "dicta-test",
             "prompt_version": "sentence-lab-v3",
+            "strict_source_fidelity": True,
+            "approved_memory_examples_in_prompt": 0,
             "model_generated_candidates": [{"text": "נוסח בסיס"}],
         },
         "memory": {
             "source_fingerprint": source_id,
             "generator_model": "dicta-test",
             "prompt_version": "sentence-lab-v3",
+            "strict_source_fidelity": True,
+            "approved_memory_examples_in_prompt": 1,
             "model_generated_candidates": [{"text": "נוסח זיכרון"}],
         },
     }
@@ -53,6 +65,17 @@ class BlindReviewTests(unittest.TestCase):
                 self.assertNotIn("arm", row)
                 self.assertNotIn("generator_model", row)
                 self.assertNotIn("prompt_version", row)
+
+    def test_non_strict_or_uncontrolled_experiments_are_rejected(self):
+        import json
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "old-non-strict.json"
+            report = sample_report()
+            report["controls"]["strict_source_fidelity_enabled_in_both_arms"] = False
+            report["baseline"]["strict_source_fidelity"] = False
+            path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "strict-fidelity paired experiments"):
+                build_blind_packet([path], "study-old")
 
     def test_packet_is_reproducible_and_discards_control_sentinels(self):
         with tempfile.TemporaryDirectory() as temp:

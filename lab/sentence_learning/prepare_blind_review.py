@@ -77,6 +77,37 @@ def build_blind_packet(
             if baseline.get("source_fingerprint") != memory.get("source_fingerprint"):
                 raise ValueError(f"{path}: source fingerprints differ between arms.")
 
+            controls = report.get("controls", {})
+            required_controls = (
+                "same_source_fingerprint",
+                "same_generator_model",
+                "same_prompt_version",
+                "same_generation_temperature",
+                "memory_injection_verified",
+                "strict_source_fidelity_enabled_in_both_arms",
+            )
+            missing_controls = [
+                field for field in required_controls
+                if controls.get(field) is not True
+            ]
+            if missing_controls:
+                raise ValueError(
+                    f"{path}: blind review accepts only verified strict-fidelity "
+                    f"paired experiments; missing controls: {', '.join(missing_controls)}."
+                )
+            if baseline.get("strict_source_fidelity") is not True or memory.get("strict_source_fidelity") is not True:
+                raise ValueError(
+                    f"{path}: both baseline and memory arms must explicitly use strict source fidelity."
+                )
+            if baseline.get("approved_memory_examples_in_prompt") != 0:
+                raise ValueError(
+                    f"{path}: baseline arm must have zero approved-memory examples."
+                )
+            if memory.get("approved_memory_examples_in_prompt") != 1:
+                raise ValueError(
+                    f"{path}: memory arm must have exactly one approved-memory example."
+                )
+
             baseline_model = str(baseline.get("generator_model", "")).strip()
             memory_model = str(memory.get("generator_model", "")).strip()
             baseline_prompt = str(baseline.get("prompt_version", "")).strip()
