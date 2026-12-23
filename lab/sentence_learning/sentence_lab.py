@@ -336,11 +336,6 @@ class SentenceStore:
                     strict_fidelity_for_domain(str(row["domain"]))
                     or review.get("strict_source_fidelity") is True
                 )
-                if strict_required and row["variant_text"] != row["source_text"]:
-                    raise ValueError(
-                        "This Torah source is restricted to exact-copy preservation. "
-                        "A changed candidate cannot be approved, even with an override note."
-                    )
                 anchor_gate = review.get("source_anchor_gate", {})
                 if (
                     isinstance(anchor_gate, dict)
@@ -388,6 +383,11 @@ class SentenceStore:
                         "The candidate is not an exact copy of the source text. "
                         "Strict source-fidelity approval is blocked; compare it "
                         "directly with the source or record an explicit human override."
+                    )
+                if strict_required and row["variant_text"] != row["source_text"]:
+                    raise ValueError(
+                        "This Torah source is restricted to exact-copy preservation. "
+                        "A changed candidate cannot be approved, even with an override note."
                     )
             conn.execute(
                 """UPDATE sentence_variants

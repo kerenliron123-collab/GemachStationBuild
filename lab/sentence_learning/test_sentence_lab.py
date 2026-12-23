@@ -215,7 +215,7 @@ class SentenceLabTests(unittest.TestCase):
         client = MemoryLoopClient()
         source = "משפט מקור קבוע לניסוי המצטבר."
         first = create_sentence_proposals(
-            self.store, client, source, domain="tanakh",
+            self.store, client, source, domain="general_hebrew",
             source_ref="approved-memory-loop", count=2
         )
         self.assertEqual(first["approved_memory_examples_used"], 0)
@@ -226,7 +226,7 @@ class SentenceLabTests(unittest.TestCase):
         self.store.decide(first["saved_ids"][0], True, "human-reviewer", "נוסח שנבחר")
 
         second = create_sentence_proposals(
-            self.store, client, source, domain="tanakh",
+            self.store, client, source, domain="general_hebrew",
             source_ref="approved-memory-loop", count=2
         )
         self.assertEqual(second["approved_memory_examples_used"], 1)
@@ -244,7 +244,7 @@ class SentenceLabTests(unittest.TestCase):
         self.assertFalse(review["review_is_separate_model"])
 
     def test_approved_variants_are_remembered_as_versions_without_overwrite(self):
-        source_id = self.store.get_or_create_source("מקור", "tanakh", "Book 1")
+        source_id = self.store.get_or_create_source("מקור", "general_hebrew", "Book 1")
         ids = self.store.add_proposals(source_id, [
             {"text": "גרסה ראשונה", "review": {}},
             {"text": "גרסה שנייה", "review": {}},
@@ -261,7 +261,7 @@ class SentenceLabTests(unittest.TestCase):
         result = create_sentence_proposals(
             self.store, client,
             "משפט מקור קבוע לניסוי המצטבר ובו ביטוי שחייב להישאר.",
-            domain="tanakh", source_ref="anchor-gate-test", count=2,
+            domain="general_hebrew", source_ref="anchor-gate-test", count=2,
             required_terms=["ביטוי שחייב להישאר"],
         )
         rows = {row["id"]: row for row in self.store.list_variants("pending")}
@@ -401,10 +401,11 @@ class SentenceLabTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "ordered Hebrew letter sequence"):
             self.store.decide(variant_id, True, "human-reviewer")
-        self.store.decide(
-            variant_id, True, "human-reviewer",
-            "override: הושווה ידנית למקור והוחלט לאשר שינוי זה",
-        )
+        with self.assertRaisesRegex(ValueError, "even with an override note"):
+            self.store.decide(
+                variant_id, True, "human-reviewer",
+                "override: הושווה ידנית למקור והוחלט לאשר שינוי זה",
+            )
 
     def test_hebrew_maqaf_is_a_word_boundary_not_a_diacritic(self):
         self.assertEqual(normalize_text("ויהי־אור׃"), normalize_text("ויהי אור"))
@@ -497,7 +498,7 @@ class SentenceLabTests(unittest.TestCase):
         self.assertEqual(result["missing_required_terms"], [])
 
     def test_rejected_variant_never_enters_approved_export(self):
-        source_id = self.store.get_or_create_source("מקור", "gemara")
+        source_id = self.store.get_or_create_source("מקור", "general_hebrew")
         ids = self.store.add_proposals(source_id, [
             {"text": "נוסח מאושר", "review": {}},
             {"text": "נוסח נדחה", "review": {}},
