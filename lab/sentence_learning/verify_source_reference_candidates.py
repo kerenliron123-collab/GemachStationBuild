@@ -144,6 +144,30 @@ def _text_url(candidate: str, version_title: str) -> str:
     return f"{BASE_URL}/api/v3/texts/{urllib.parse.quote(candidate, safe='')}?{query}"
 
 
+def _expected_api_address_types(node: dict[str, Any]) -> list[str]:
+    """Translate export's generic Integer addresses to Sefaria's semantic Ref types."""
+    names = list(node.get("section_names") or [])
+    source_types = list(node.get("address_types") or [])
+    if len(names) != len(source_types):
+        return []
+    integer_aliases = {
+        "Chapter": "Perek",
+        "Verse": "Pasuk",
+        "Line": "Integer",
+        "Segment": "Integer",
+        "Halakhah": "Halakhah",
+        "Siman": "Siman",
+        "Seif": "Seif",
+    }
+    expected: list[str] = []
+    for section_name, source_type in zip(names, source_types):
+        if source_type == "Integer":
+            expected.append(integer_aliases.get(section_name, source_type))
+        else:
+            expected.append(source_type)
+    return expected
+
+
 def verify_one(
     row: dict[str, Any],
     timeout: int = 30,
@@ -214,7 +238,7 @@ def verify_one(
     returned_depth = ref_data.get("depth")
     expected_sections = expected_node.get("section_names") or []
     returned_sections = ref_data.get("section_names") or ref_data.get("sectionNames") or []
-    expected_addresses = expected_node.get("address_types") or []
+    expected_addresses = _expected_api_address_types(expected_node)
     returned_addresses = ref_data.get("address_types") or ref_data.get("addressTypes") or []
     structure_ok = (
         isinstance(expected_depth, int)
@@ -225,6 +249,7 @@ def verify_one(
     result["structure_matches"] = bool(structure_ok)
     result["returned_depth"] = returned_depth
     result["returned_section_names"] = list(returned_sections)
+    result["expected_api_address_types"] = list(expected_addresses)
     result["returned_address_types"] = list(returned_addresses)
     if not structure_ok:
         result["failure_reasons"].append("sefaria_ref_structure_differs_from_source_export_schema")
