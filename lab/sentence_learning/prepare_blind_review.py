@@ -52,7 +52,6 @@ def build_blind_packet(
 
     rng = random.Random(seed)
     packet: list[dict[str, Any]] = []
-    key_rows: list[dict[str, Any]] = []
     excluded: list[dict[str, str]] = []
     model_versions: set[tuple[str, str]] = set()
     source_ids_seen: set[str] = set()
@@ -115,16 +114,6 @@ def build_blind_packet(
         ]
         rng.shuffle(pair)
         packet.extend(pair)
-        key_rows.extend([
-            {
-                "source_id": row["source_id"],
-                "arm": row["_arm"],
-                "generator_model": row["_model"],
-                "prompt_version": row["_prompt"],
-                "source_experiment_id": row["_source_experiment_id"],
-            }
-            for row in pair
-        ])
 
     if len(model_versions) > 1:
         raise ValueError(
@@ -137,11 +126,6 @@ def build_blind_packet(
     # Shuffle the complete packet so rows from the same source are not adjacent.
     rng.shuffle(packet)
     ids = [f"BLIND-{index:04d}" for index in range(1, len(packet) + 1)]
-    # Rebuild key by the immutable tuple used to match the shuffled packet.
-    key_by_tuple: dict[tuple[str, str], dict[str, Any]] = {}
-    for row in key_rows:
-        key_by_tuple[(row["source_id"], row["arm"])] = row
-
     output_packet: list[dict[str, Any]] = []
     output_key: list[dict[str, Any]] = []
     seen_arm_per_source: dict[str, set[str]] = {}
