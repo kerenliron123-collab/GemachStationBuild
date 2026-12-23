@@ -13,6 +13,7 @@ from sentence_lab import (
     create_sentence_proposals,
     source_anchor_check,
     source_mark_gate,
+    source_letter_sequence_gate,
     normalize_text,
     normalize_source_identity,
     parse_json_object,
@@ -298,6 +299,43 @@ class SentenceLabTests(unittest.TestCase):
         self.store.decide(
             result["saved_ids"][0], True, "human-reviewer",
             "override: הושווה ידנית למקור המנוקד והוחלט לשנות את הצורה",
+        )
+
+    def test_source_letter_sequence_gate_detects_unanchored_word_omission(self):
+        source = "יתגבר כארי לעמוד בבוקר לעבודת בוראו שיהא הוא מעורר השחר"
+        candidate = "יתגבר כארי לעמוד בבוקר לעבודת בוראו הוא מעורר השחר"
+        result = source_letter_sequence_gate(source, candidate)
+        self.assertTrue(result["applicable"])
+        self.assertFalse(result["passed"])
+        self.assertEqual(
+            result["source_letter_count"] - result["candidate_letter_count"],
+            len("שיהא"),
+        )
+
+    def test_source_letter_sequence_gate_ignores_spacing_punctuation_and_vowels(self):
+        source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י־אוֹר׃"
+        candidate = "ויאמר אלהים יהי אור"
+        result = source_letter_sequence_gate(source, candidate)
+        self.assertTrue(result["applicable"])
+        self.assertTrue(result["passed"])
+
+    def test_strict_source_letter_gate_blocks_approval_after_unanchored_change(self):
+        source = "יתגבר כארי לעמוד בבוקר לעבודת בוראו שיהא הוא מעורר השחר"
+        candidate = "יתגבר כארי לעמוד בבוקר לעבודת בוראו הוא מעורר השחר"
+        source_id = self.store.get_or_create_source(
+            source, "shulchan_aruch", "strict-letter-gate-test"
+        )
+        gate = source_letter_sequence_gate(source, candidate)
+        (variant_id,) = self.store.add_proposals(
+            source_id,
+            [{"text": candidate, "review": {"source_letter_sequence_gate": gate}}],
+            "test-model",
+        )
+        with self.assertRaisesRegex(ValueError, "ordered Hebrew letter sequence"):
+            self.store.decide(variant_id, True, "human-reviewer")
+        self.store.decide(
+            variant_id, True, "human-reviewer",
+            "override: הושווה ידנית למקור והוחלט לאשר שינוי זה",
         )
 
     def test_hebrew_maqaf_is_a_word_boundary_not_a_diacritic(self):
