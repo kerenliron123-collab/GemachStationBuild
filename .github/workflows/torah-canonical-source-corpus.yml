@@ -49,9 +49,18 @@ jobs:
               raise SystemExit("JSONL segment count does not match the manifest.")
           data = [json.loads(line) for line in records]
           for row in data:
-              for field in ("text", "domain", "work", "version_title", "license", "source_url", "segment_id", "segment_path", "source_structure", "canonical_ref_verified"):
+              for field in ("text", "domain", "work", "version_title", "license", "source_url", "segment_id", "segment_path"):
                   if not row.get(field):
                       raise SystemExit(f"Segment record is missing provenance field: {field}")
+              if not isinstance(row.get("source_structure"), dict) or not row["source_structure"].get("schema_status"):
+                  raise SystemExit("Segment record is missing explicit source schema status.")
+              if "canonical_ref_verified" not in row:
+                  raise SystemExit("Segment record must distinguish unverified ref candidates from verified refs.")
+          schema_statuses = {}
+          for row in data:
+              status = row["source_structure"]["schema_status"]
+              schema_statuses[status] = schema_statuses.get(status, 0) + 1
+          candidates = sum(1 for row in data if row.get("canonical_ref_candidate"))
           bavli = report.get("by_domain", {}).get("Gemara Bavli", {})
           print("CORPUS_BUILD_VERIFIED")
           print("SELECTED_WORKS:", report["selected_works"])
@@ -63,8 +72,8 @@ jobs:
           print("SAMPLE_SEGMENT_PATH:", sample.get("segment_path"))
           print("SAMPLE_SOURCE_STRUCTURE:", json.dumps(sample.get("source_structure", {}), ensure_ascii=False))
           print("SAMPLE_CANONICAL_REF_CANDIDATE:", sample.get("canonical_ref_candidate"))
-          print("REFERENCE_CANDIDATES:", sum(1 for row in data if row.get("canonical_ref_candidate")))
-          print("NOTE: nested JSON paths are structural locators, not formal daf/verse/siman citations.")
+          print("REFERENCE_CANDIDATES:", candidates)\n          print("SCHEMA_STATUSES:", json.dumps(schema_statuses, ensure_ascii=False))
+          print("NOTE: canonical_ref_candidate is unverified until checked against Sefaria /api/ref; structural paths are not citations by themselves.")
           PY
       - name: Upload corpus, source inventory and attribution
         if: always()
