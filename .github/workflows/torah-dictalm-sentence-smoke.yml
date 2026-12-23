@@ -1,0 +1,101 @@
+name: DictaLM local sentence generation smoke test
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/sentence_learning/**
+      - .github/workflows/torah-dictalm-sentence-smoke.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-model-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install llama.cpp build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential libopenblas-dev
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git llama.cpp
+          cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=ON
+          cmake --build llama.cpp/build --config Release --target llama-server -j 2
+      - name: Download the quantized Dicta Hebrew Instruct model
+        run: |
+          python -m pip install --disable-pip-version-check huggingface_hub
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          path = hf_hub_download(
+              repo_id="Aminadaven/DictaLM-3.0-1.7B-Instruct-GGUF",
+              filename="dictalm-1.7b-q4km.gguf",
+              local_dir="models/dictalm",
+          )
+          print("LOCAL_MODEL_FILE:", path)
+          PY
+      - name: Start local model server and wait for readiness
+        run: |
+          MODEL=$(find models/dictalm -name 'dictalm-1.7b-q4km.gguf' -type f | head -n 1)
+          test -n "$MODEL"
+          nohup ./llama.cpp/build/bin/llama-server \
+            --model "$MODEL" \
+            --host 127.0.0.1 \
+            --port 8080 \
+            --alias dicta-il/DictaLM-3.0-1.7B-Instruct \
+            --ctx-size 4096 \
+            --n-predict 1400 \
+            --threads 4 \
+            > dictalm-server.log 2>&1 &
+          python - <<'PY'
+          import time
+          import urllib.request
+          url = "http://127.0.0.1:8080/health"
+          for attempt in range(120):
+              try:
+                  with urllib.request.urlopen(url, timeout=2) as response:
+                      if response.status == 200:
+                          print("DICTALM_LOCAL_SERVER_READY")
+                          break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise SystemExit("DictaLM server did not become ready.")
+          PY
+      - name: Generate, review and persist sentence variants
+        run: |
+          python lab/sentence_learning/sentence_lab.py \
+            --db smoke/sentence_memory.sqlite3 \
+            propose \
+            --text "המשתמש סיפק את המשפט המקורי, והמערכת תציע לו כמה דרכי ניסוח בלי להוסיף מידע חדש." \
+            --domain general_hebrew \
+            --source-ref local-model-smoke-test \
+            --count 3 \
+            --endpoint http://127.0.0.1:8080/v1/chat/completions \
+            --model dicta-il/DictaLM-3.0-1.7B-Instruct \
+            | tee sentence-smoke-result.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("sentence-smoke-result.json").read_text(encoding="utf-8"))
+          if result.get("status") != "proposals_saved_for_human_review":
+              raise SystemExit(f"Unexpected sentence-lab result: {result}")
+          if not result.get("saved_ids"):
+              raise SystemExit("No candidate IDs were saved.")
+          print("REAL_MODEL_CANDIDATES_SAVED_PENDING:", result["saved_ids"])
+          print("HUMAN_APPROVAL_REQUIRED: true")
+          PY
+      - name: Upload model smoke output and local server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dicta-sentence-generation-smoke
+          path: |
+            sentence-smoke-result.json
+            dictalm-server.log
+            smoke/sentence_memory.sqlite3
+          if-no-files-found: warn
+          retention-days: 14
