@@ -172,8 +172,10 @@ class SentenceLabTests(unittest.TestCase):
             source_ref="approved-memory-loop", count=2
         )
         self.assertEqual(first["approved_memory_examples_used"], 0)
-        first_rows = self.store.list_variants("pending")
-        approved_text = first_rows[0]["variant_text"]
+        first_rows = {
+            row["id"]: row for row in self.store.list_variants("pending")
+        }
+        approved_text = first_rows[first["saved_ids"][0]]["variant_text"]
         self.store.decide(first["saved_ids"][0], True, "human-reviewer", "נוסח שנבחר")
 
         second = create_sentence_proposals(
