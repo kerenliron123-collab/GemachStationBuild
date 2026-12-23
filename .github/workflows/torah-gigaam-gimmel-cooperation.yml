@@ -1,0 +1,91 @@
+name: GigaAM CTC beam plus Gimmel cooperative correction
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cooperative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Gimmel inference dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          python -m pip install --disable-pip-version-check numpy onnxruntime tokenizers==0.21.4
+      - name: Download source-disjoint Stage-C train and validation manifests
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-gemara-stage-c-data
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51290229063
+          path: data
+      - name: Download GigaAM CTC beam predictions and validation-selected configuration
+        uses: actions/download-artifact@v4
+        with:
+          name: torah-ctc-beam-pilot
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51314317007
+          path: ctc
+      - name: Download and verify the already-selected Hebrew Gimmel model
+        run: |
+          curl --fail --location --retry 3 --output gimmel.zip https://github.com/netivdosIL/style-editor-models/releases/download/models-v1/hebrew-gimmel-model.zip
+          echo "74089682932c8a609a974122aeb03c50c290d72b4c472417ded16f7c17a198a5  gimmel.zip" | sha256sum --check
+          mkdir -p gimmel
+          unzip -q gimmel.zip -d gimmel
+      - name: Convert validation-selected CTC beam output for Gimmel (validation)
+        run: |
+          python lab/asr_stage_c/combine_ctc_gimmel_predictions.py \
+            --input ctc/validation_predictions.jsonl \
+            --selected-config ctc/selected_decoder_config.json \
+            --train-manifest data/splits/train.tsv \
+            --output cooperative/validation_beam.jsonl
+      - name: Let Gimmel rerank word alternatives on validation only
+        run: |
+          python lab/asr_stage_c/eval_gimmel_postprocess.py \
+            --train-manifest data/splits/train.tsv \
+            --baseline-predictions cooperative/validation_beam.jsonl \
+            --gimmel-dir gimmel \
+            --margins 0,0.25,0.5,1,2,4 \
+            --output-dir cooperative/validation_gimmel
+      - name: Select the Gimmel correction margin from validation only
+        run: |
+          python lab/asr_stage_c/select_gimmel_margin.py \
+            --report cooperative/validation_gimmel/gimmel_postprocess_report.json \
+            --output cooperative/selected_gimmel_margin.json
+          MARGIN=$(python -c 'import json; print(json.load(open("cooperative/selected_gimmel_margin.json"))["selected_margin"])')
+          echo "LOCKED_GIMMEL_MARGIN=$MARGIN" | tee cooperative/selected_gimmel_margin.txt
+          echo "GIMMEL_MARGIN=$MARGIN" >> "$GITHUB_ENV"
+      - name: Convert the already-locked CTC beam output for Gimmel (test)
+        run: |
+          python lab/asr_stage_c/combine_ctc_gimmel_predictions.py \
+            --input ctc/test_predictions.jsonl \
+            --selected-config ctc/selected_decoder_config.json \
+            --train-manifest data/splits/train.tsv \
+            --output cooperative/test_beam.jsonl
+      - name: Apply the validation-locked Gimmel correction to the same 73 test clips
+        run: |
+          python lab/asr_stage_c/eval_gimmel_postprocess.py \
+            --train-manifest data/splits/train.tsv \
+            --baseline-predictions cooperative/test_beam.jsonl \
+            --gimmel-dir gimmel \
+            --margins "$GIMMEL_MARGIN" \
+            --apply-margin "$GIMMEL_MARGIN" \
+            --output-dir cooperative/test_gimmel
+      - name: Upload paired model-cooperation metrics and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-gigaam-gimmel-cooperation-pilot
+          path: |
+            cooperative/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6

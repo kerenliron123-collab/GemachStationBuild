@@ -191,3 +191,21 @@ Sources:
 - License details for each version: https://help.sefaria.org/hc/en-us/articles/18490043237148-How-to-Find-and-Understand-Licensing-or-Copyright-Information
 
 Do not treat the corpus as human-verified speech labels. It is additional text-only data for the CTC language model; its value must be measured on the same validation and locked-test protocol.
+
+
+## GigaAM + Gimmel cooperative pilot
+
+The selected models have complementary roles:
+- GigaAM-He CTC converts the audio into candidate Hebrew text.
+- The CTC prefix beam + transcript-derived character LM searches for a better sequence than greedy decoding.
+- The already-selected \`hebrew-gimmel-model\` is then used as a masked-language-model text reranker. For each uncertain word, it compares the ASR token with nearby words drawn only from the Stage-C training-transcript vocabulary and scores them in the sentence context using the exact editor-compatible sum of subword log probabilities.
+
+\`combine_ctc_gimmel_predictions.py\` selects only the CTC beam weight stored in the validation-selected decoder configuration. It verifies the train-manifest SHA-256 before converting the predictions, so a changed vocabulary source or a test-selected CTC configuration is rejected.
+
+Run \`.github/workflows/torah-gigaam-gimmel-cooperation.yml\` to:
+1. Evaluate Gimmel after the validation-selected GigaAM CTC beam on validation.
+2. Select the Gimmel edit margin on validation only.
+3. Apply the unchanged CTC configuration and Gimmel margin once to the same held-out test clips.
+4. Compare CTC beam alone with CTC beam + Gimmel using WER and CER.
+
+This is an evaluation of sequential cooperation, not joint neural training. Gimmel never receives audio, and GigaAM weights are not changed. The test clips were already used in earlier pilot diagnostics, so this remains an engineering pilot. Enable neither model for production based on this set alone; require a new, human-verified test set and acceptable improvement in both WER and CER.
