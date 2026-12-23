@@ -126,8 +126,20 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
             segments=[row["text"] for row in segment_records]
             if not segments:
                 attempts.append({"version":version,"status":"no_hebrew_text"}); continue
+            structure_keys=(
+                "textDepth","sectionNames","addressTypes","lengths",
+                "firstSectionRef","indexTitle","index_offsets_by_depth"
+            )
+            source_structure={}
+            for key in structure_keys:
+                value=data.get(key)
+                if value is None:
+                    value=v.get(key)
+                if value is not None:
+                    source_structure[key]=value
             return {"domain":domain,"title":title,"version_title":version,"url":url,"license":lic,
               "license_raw":raw_license,"source":data.get("versionSource") or data.get("source") or "",
+              "source_structure":source_structure,
               "segments":segments,"segment_records":segment_records,
               "sha256":hashlib.sha256("\n".join(segments).encode()).hexdigest(),
               "attempts":attempts}
@@ -153,7 +165,8 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
         selected.append({
           "domain":result["domain"],"title":result["title"],"version_title":result["version_title"],
           "json_url":result["url"],"license":result["license"],"license_raw":result["license_raw"],
-          "version_source":result["source"],"segments":count,"text_sha256":result["sha256"]
+          "version_source":result["source"],"segments":count,"text_sha256":result["sha256"],
+          "source_structure":result.get("source_structure",{})
         })
     corpus=output_dir/"extra_text.txt"
     corpus.write_text("\n".join(lines)+("\n" if lines else ""),encoding="utf-8")
@@ -184,6 +197,7 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
                     "license_raw":result["license_raw"],
                     "version_source":result["source"],
                     "source_url":result["url"],
+                    "source_structure":result.get("source_structure",{}),
                     "segment_index":segment_index,
                     "segment_path":segment_path,
                     "locator_type":"source_json_nested_path",
@@ -207,9 +221,9 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
       "extra_text_sha256":hashlib.sha256(corpus.read_bytes()).hexdigest(),
       "jsonl_corpus_lines":jsonl_record_count,
       "jsonl_corpus_sha256":hashlib.sha256(jsonl_corpus.read_bytes()).hexdigest(),
-      "jsonl_locator_note":"segment_path preserves the nested JSON keys and array indexes, while segment_index is a source-version ordinal. Neither is asserted to be a formal daf, verse, chapter, siman or se'if citation.",
+      "jsonl_locator_note":"segment_path preserves nested JSON keys and array indexes; source_structure preserves available textDepth, sectionNames, addressTypes, lengths and index offset metadata. These are source-structure clues, not automatically verified formal daf, verse, chapter, siman or se'if citations.",
       "selected_sources":selected,
-      "note":"Only Hebrew canonical primary-text paths were considered. Each downloaded version was individually license-checked. CC-BY-NC and unknown/missing licenses were rejected. extra_text.jsonl retains work, version, license, attribution, URL and the nested JSON path per segment; that path is structural and is not asserted to be a formal canonical reference. Text files are generated outside Git and are not committed."
+      "note":"Only Hebrew canonical primary-text paths were considered. Each downloaded version was individually license-checked. CC-BY-NC and unknown/missing licenses were rejected. extra_text.jsonl retains work, version, license, attribution, URL, nested JSON path and available source section/address metadata per segment; these are structural clues and are not asserted to be formal canonical references. Text files are generated outside Git and are not committed."
     }
     (output_dir/"import_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     credits=[

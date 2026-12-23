@@ -49,7 +49,7 @@ jobs:
               raise SystemExit("JSONL segment count does not match the manifest.")
           data = [json.loads(line) for line in records]
           for row in data:
-              for field in ("text", "domain", "work", "version_title", "license", "source_url", "segment_id"):
+              for field in ("text", "domain", "work", "version_title", "license", "source_url", "segment_id", "segment_path", "source_structure"):
                   if not row.get(field):
                       raise SystemExit(f"Segment record is missing provenance field: {field}")
           bavli = report.get("by_domain", {}).get("Gemara Bavli", {})
@@ -61,6 +61,7 @@ jobs:
           print("BAVLI_SEGMENTS:", bavli.get("segments", 0))
           sample = data[0] if data else {}
           print("SAMPLE_SEGMENT_PATH:", sample.get("segment_path"))
+          print("SAMPLE_SOURCE_STRUCTURE:", json.dumps(sample.get("source_structure", {}), ensure_ascii=False))
           print("NOTE: nested JSON paths are structural locators, not formal daf/verse/siman citations.")
           PY
       - name: Upload corpus, source inventory and attribution

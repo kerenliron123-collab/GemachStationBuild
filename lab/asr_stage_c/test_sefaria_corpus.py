@@ -60,6 +60,10 @@ class CorpusTests(unittest.TestCase):
                 "title": "Berakhot",
                 "versionTitle": "Wikisource Talmud Bavli",
                 "json_url": "https://example.invalid/berakhot.json",
+                "textDepth": 2,
+                "sectionNames": ["Daf", "Line"],
+                "addressTypes": ["Talmud", "Integer"],
+                "lengths": [4, 12],
             }],
         }
         source_doc = {
@@ -100,6 +104,9 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual(rows[0]["version_title"], "Wikisource Talmud Bavli")
         self.assertEqual(rows[0]["license"], "CC-BY-SA")
         self.assertEqual(rows[0]["source_url"], "https://example.invalid/berakhot.json")
+        self.assertEqual(rows[0]["source_structure"]["sectionNames"], ["Daf", "Line"])
+        self.assertEqual(rows[0]["source_structure"]["addressTypes"], ["Talmud", "Integer"])
+        self.assertEqual(rows[0]["source_structure"]["textDepth"], 2)
         self.assertEqual(rows[0]["segment_index"], 0)
         self.assertFalse(rows[0]["formal_reference_available"])
         self.assertEqual(rows[0]["segment_path"], [0, 0])
