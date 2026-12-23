@@ -117,9 +117,21 @@ def _normalise_source_text(value: str) -> str:
     return " ".join(value.split())
 
 
-def _normalise_url(value: str) -> str:
-    """Compare URL aliases without scheme case, percent-encoding, or trailing-slash noise."""
+def _canonical_transport_url(value: str) -> str:
+    """Use the verified HTTPS page for Wikisource's legacy HTTP versionSource URLs."""
     parts = urllib.parse.urlsplit(str(value or "").strip())
+    if (
+        parts.scheme.casefold() == "http"
+        and parts.netloc.casefold() == "he.wikisource.org"
+        and parts.path.startswith("/wiki/")
+    ):
+        parts = parts._replace(scheme="https")
+    return urllib.parse.urlunsplit(parts)
+
+
+def _normalise_url(value: str) -> str:
+    """Compare URL aliases after safe Wikisource HTTP-to-HTTPS canonicalization."""
+    parts = urllib.parse.urlsplit(_canonical_transport_url(value))
     path = urllib.parse.unquote(parts.path).rstrip("/")
     return urllib.parse.urlunsplit((
         parts.scheme.casefold(),
@@ -146,6 +158,7 @@ def resolve_source_url(
     if not isinstance(final_url, str) or not final_url.strip():
         raise ValueError(f"Attribution URL did not resolve to a final URL: {url}")
 
+    final_url = _canonical_transport_url(final_url)
     parts = urllib.parse.urlsplit(final_url)
     if (
         parts.netloc.casefold().endswith("wikisource.org")
@@ -372,7 +385,7 @@ def verify_one(
     result["version_source_returned"] = returned_source or None
     if returned_source and declared_source:
         if _normalise_url(returned_source) == _normalise_url(declared_source):
-            result["version_source_resolved"] = declared_source
+            result["version_source_resolved"] = _canonical_transport_url(declared_source)
             result["version_source_matches"] = True
         else:
             try:

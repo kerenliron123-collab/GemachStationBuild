@@ -121,6 +121,31 @@ class ReferenceVerifierTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertIn("redirects=1", calls[1])
 
+    def test_legacy_http_wikisource_attribution_is_canonicalized_to_https(self):
+        calls = []
+        old_url = "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99"
+        api_payload = {
+            "query": {
+                "pages": {
+                    "1": {"pageid": 1, "ns": 0, "title": "תלמוד בבלי"}
+                }
+            }
+        }
+
+        def opener(request, timeout=30):
+            calls.append(request.full_url)
+            if len(calls) == 1:
+                return FakeResponse(old_url)
+            return FakeResponse(request.full_url, api_payload)
+
+        resolved = resolve_source_url(old_url, opener=opener)
+        self.assertEqual(
+            resolved,
+            "https://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
+        )
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(calls[1].startswith("https://he.wikisource.org/w/api.php"))
+
     def test_export_integer_addresses_map_to_semantic_sefaria_address_types(self):
         self.assertEqual(
             _expected_api_address_types({
@@ -203,6 +228,23 @@ class ReferenceVerifierTests(unittest.TestCase):
         self.assertFalse(result["source_text_matches_exactly"])
         self.assertFalse(result["verified_against_ref_and_exact_version"])
         self.assertIn("api_segment_text_differs_from_corpus_source", result["failure_reasons"])
+
+    def test_api_http_wikisource_version_source_records_https_canonical_attribution(self):
+        row = queue_row()
+        row["attribution_url"] = "http://he.wikisource.org/wiki/תלמוד_בבלי"
+        payloads = {
+            "https://www.sefaria.org/api/ref/Genesis%201%3A1": ref_response(),
+            "https://www.sefaria.org/api/v3/texts/Genesis%201%3A1?version=hebrew%7CEdition+A&return_format=text_only&fill_in_missing_segments=0": text_response(
+                versionSource="http://he.wikisource.org/wiki/תלמוד_בבלי"
+            ),
+        }
+        result = verify_one(row, fetcher=self.fake_fetcher(payloads))
+        self.assertTrue(result["verified_against_ref_and_exact_version"])
+        self.assertTrue(result["version_source_matches"])
+        self.assertEqual(
+            result["version_source_resolved"],
+            "https://he.wikisource.org/wiki/תלמוד_בבלי",
+        )
 
     def test_accepts_attribution_url_alias_that_redirects_to_api_source(self):
         fetcher, _ = self.fake_fetcher([
