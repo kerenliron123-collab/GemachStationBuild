@@ -15,13 +15,24 @@ from pathlib import Path
 from typing import Any
 
 
-def read_json(path: Path) -> dict[str, Any]:
+def read_reports(path: Path) -> list[dict[str, Any]]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
         raise ValueError(f"{path}: experiment report must be a JSON object.")
-    if value.get("status") != "approved_memory_comparison_completed":
-        raise ValueError(f"{path}: experiment is not a completed baseline/memory comparison.")
-    return value
+    if value.get("status") == "approved_memory_comparison_completed":
+        return [value]
+    if value.get("status") == "multi_source_memory_comparison_completed":
+        reports = value.get("reports")
+        if not isinstance(reports, list) or not reports:
+            raise ValueError(f"{path}: multi-source report contains no source reports.")
+        if any(
+            not isinstance(row, dict)
+            or row.get("status") != "approved_memory_comparison_completed"
+            for row in reports
+        ):
+            raise ValueError(f"{path}: multi-source bundle contains an invalid source report.")
+        return reports
+    raise ValueError(f"{path}: report is not a completed baseline/memory comparison.")
 
 
 def first_candidate(arm_data: dict[str, Any]) -> str | None:
@@ -57,63 +68,63 @@ def build_blind_packet(
     source_ids_seen: set[str] = set()
 
     for path in input_paths:
-        report = read_json(path)
-        baseline = report.get("baseline", {})
-        memory = report.get("memory", {})
-        source = report.get("source", {})
-        if not isinstance(baseline, dict) or not isinstance(memory, dict):
-            raise ValueError(f"{path}: missing baseline/memory arms.")
-        if baseline.get("source_fingerprint") != memory.get("source_fingerprint"):
-            raise ValueError(f"{path}: source fingerprints differ between arms.")
+        for report in read_reports(path):
+            baseline = report.get("baseline", {})
+            memory = report.get("memory", {})
+            source = report.get("source", {})
+            if not isinstance(baseline, dict) or not isinstance(memory, dict):
+                raise ValueError(f"{path}: missing baseline/memory arms.")
+            if baseline.get("source_fingerprint") != memory.get("source_fingerprint"):
+                raise ValueError(f"{path}: source fingerprints differ between arms.")
 
-        baseline_model = str(baseline.get("generator_model", "")).strip()
-        memory_model = str(memory.get("generator_model", "")).strip()
-        baseline_prompt = str(baseline.get("prompt_version", "")).strip()
-        memory_prompt = str(memory.get("prompt_version", "")).strip()
-        if not baseline_model or baseline_model != memory_model:
-            raise ValueError(f"{path}: generator model is missing or differs between arms.")
-        if not baseline_prompt or baseline_prompt != memory_prompt:
-            raise ValueError(f"{path}: prompt version is missing or differs between arms.")
-        model_versions.add((baseline_model, baseline_prompt))
+            baseline_model = str(baseline.get("generator_model", "")).strip()
+            memory_model = str(memory.get("generator_model", "")).strip()
+            baseline_prompt = str(baseline.get("prompt_version", "")).strip()
+            memory_prompt = str(memory.get("prompt_version", "")).strip()
+            if not baseline_model or baseline_model != memory_model:
+                raise ValueError(f"{path}: generator model is missing or differs between arms.")
+            if not baseline_prompt or baseline_prompt != memory_prompt:
+                raise ValueError(f"{path}: prompt version is missing or differs between arms.")
+            model_versions.add((baseline_model, baseline_prompt))
 
-        source_id = str(baseline.get("source_fingerprint", "")).strip()
-        if not source_id:
-            source_text = str(source.get("text", ""))
-            source_id = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
-        if source_id in source_ids_seen:
-            raise ValueError(f"{path}: duplicate source supplied more than once.")
-        source_ids_seen.add(source_id)
+            source_id = str(baseline.get("source_fingerprint", "")).strip()
+            if not source_id:
+                source_text = str(source.get("text", ""))
+                source_id = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+            if source_id in source_ids_seen:
+                raise ValueError(f"{path}: duplicate source supplied more than once.")
+            source_ids_seen.add(source_id)
 
-        source_text = str(source.get("text", "")).strip()
-        if not source_text:
-            excluded.append({"source_id": source_id, "reason": "source_text_missing"})
-            continue
-        reference = " — ".join(
-            str(source.get(key, "")).strip()
-            for key in ("work", "reference")
-            if str(source.get(key, "")).strip()
-        )
-        baseline_text = first_candidate(baseline)
-        memory_text = first_candidate(memory)
-        if baseline_text is None or memory_text is None:
-            excluded.append({
-                "source_id": source_id,
-                "reason": "one_or_both_arms_abstained_or_returned_no_candidate",
-            })
-            continue
+            source_text = str(source.get("text", "")).strip()
+            if not source_text:
+                excluded.append({"source_id": source_id, "reason": "source_text_missing"})
+                continue
+            reference = " — ".join(
+                str(source.get(key, "")).strip()
+                for key in ("work", "reference")
+                if str(source.get(key, "")).strip()
+            )
+            baseline_text = first_candidate(baseline)
+            memory_text = first_candidate(memory)
+            if baseline_text is None or memory_text is None:
+                excluded.append({
+                    "source_id": source_id,
+                    "reason": "one_or_both_arms_abstained_or_returned_no_candidate",
+                })
+                continue
 
-        pair = [
-            {"source_id": source_id, "source_reference": reference,
-             "source_text": source_text, "candidate_text": baseline_text,
-             "_arm": "baseline", "_model": baseline_model, "_prompt": baseline_prompt,
-             "_source_experiment_id": str(report.get("experiment_id", ""))},
-            {"source_id": source_id, "source_reference": reference,
-             "source_text": source_text, "candidate_text": memory_text,
-             "_arm": "memory", "_model": memory_model, "_prompt": memory_prompt,
-             "_source_experiment_id": str(report.get("experiment_id", ""))},
-        ]
-        rng.shuffle(pair)
-        packet.extend(pair)
+            pair = [
+                {"source_id": source_id, "source_reference": reference,
+                 "source_text": source_text, "candidate_text": baseline_text,
+                 "_arm": "baseline", "_model": baseline_model, "_prompt": baseline_prompt,
+                 "_source_experiment_id": str(report.get("experiment_id", ""))},
+                {"source_id": source_id, "source_reference": reference,
+                 "source_text": source_text, "candidate_text": memory_text,
+                 "_arm": "memory", "_model": memory_model, "_prompt": memory_prompt,
+                 "_source_experiment_id": str(report.get("experiment_id", ""))},
+            ]
+            rng.shuffle(pair)
+            packet.extend(pair)
 
     if len(model_versions) > 1:
         raise ValueError(
@@ -123,7 +134,6 @@ def build_blind_packet(
     if not packet:
         raise ValueError("No complete paired sources were available for blind review.")
 
-    # Shuffle the complete packet so rows from the same source are not adjacent.
     rng.shuffle(packet)
     ids = [f"BLIND-{index:04d}" for index in range(1, len(packet) + 1)]
     output_packet: list[dict[str, Any]] = []
