@@ -404,6 +404,49 @@ def load_approval_from_object(data: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Only exact-source-preservation approvals are accepted.")
     if data["approved_text"] != data["source_text"]:
         raise ValueError("Approval is not an exact source copy.")
+
+    source_text = str(data["source_text"])
+    actual_hash = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+    declared_hash = data.get("source_text_sha256")
+    if declared_hash is not None and declared_hash != actual_hash:
+        raise ValueError("Approved source_text_sha256 does not match the exact source text.")
+
+    rewrite_approval = data.get("model_rewrite_approval")
+    if rewrite_approval is not None and rewrite_approval is not False:
+        raise ValueError("Model rewrite permission must remain false for exact-source memory.")
+    approval_scope = data.get("approval_scope")
+    if approval_scope is not None and approval_scope != "exact_source_preservation_only":
+        raise ValueError("Approval scope must remain exact-source preservation only.")
+
+    provenance = data.get("source_verification_provenance")
+    if provenance is not None:
+        if not isinstance(provenance, dict):
+            raise ValueError("source_verification_provenance must be an object.")
+        if provenance.get("reviewer_type") != "assistant_independent_source_audit":
+            raise ValueError("Unsupported source verification provenance type.")
+        if provenance.get("source_text_sha256") != actual_hash:
+            raise ValueError("Source-audit provenance hash does not match the approved text.")
+        if "human_checks" in data:
+            raise ValueError("Assistant audit must not be mislabeled as human checks.")
+        checks = data.get("source_checks")
+        required_checks = (
+            "reference_checked", "edition_checked", "source_text_checked",
+            "license_checked", "attribution_checked",
+        )
+        if not isinstance(checks, dict) or any(checks.get(name) is not True for name in required_checks):
+            raise ValueError("Assistant-audited source is missing one or more verified source checks.")
+        consent = data.get("user_consent")
+        if not isinstance(consent, dict) or consent.get("received") is not True:
+            raise ValueError("Assistant-audited source requires explicit user consent.")
+        if consent.get("scope") != "exact_source_preservation_only":
+            raise ValueError("User consent does not authorize exact-source preservation.")
+        if consent.get("source_text_sha256") != actual_hash:
+            raise ValueError("User consent hash does not match the approved source text.")
+        if provenance.get("canonical_attribution_url") != data.get("attribution_url"):
+            raise ValueError("Canonical attribution URL does not match source-audit provenance.")
+        if not isinstance(provenance.get("evidence_by_check"), dict):
+            raise ValueError("Source-audit evidence_by_check is missing.")
+
     if required_terms and source_anchor_check(data["approved_text"], required_terms)["passed"] is not True:
         raise ValueError("The approved text failed its source-anchor gate.")
     return data
