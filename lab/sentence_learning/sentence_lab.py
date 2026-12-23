@@ -451,6 +451,10 @@ def _candidate_rows(data: dict[str, Any], requested: int) -> list[dict[str, str]
         text = item.get("text", "") if isinstance(item, dict) else item
         text = str(text).strip()
         key = normalize_text(text)
+        # Some generations emit the control sentinel as a candidate string
+        # instead of setting the top-level cannot_rewrite flag. Never store it.
+        if key in {"cannot rewrite", "cannot_rewrite"}:
+            continue
         if not key or key in seen:
             continue
         seen.add(key)
