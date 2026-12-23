@@ -1,0 +1,36 @@
+name: Diagnose unresolved Torah source editions
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/sentence_learning/diagnose_unresolved_source_versions.py
+      - lab/sentence_learning/test_diagnose_unresolved_source_versions.py
+      - lab/sentence_learning/validated_pending_source_approval_queue.jsonl
+      - .github/workflows/diagnose-unresolved-source-editions.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline diagnostic tests
+        run: |
+          cd lab/sentence_learning
+          python -m unittest -v test_diagnose_unresolved_source_versions.py
+      - name: Diagnose unresolved editions against live Sefaria APIs
+        run: |
+          python lab/sentence_learning/diagnose_unresolved_source_versions.py \
+            --queue lab/sentence_learning/validated_pending_source_approval_queue.jsonl \
+            --output source-edition-diagnostic.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unresolved-source-edition-diagnostic
+          path: source-edition-diagnostic.json
+          if-no-files-found: error
+          retention-days: 30
