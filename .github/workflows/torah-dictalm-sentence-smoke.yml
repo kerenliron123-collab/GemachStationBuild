@@ -38,7 +38,7 @@ jobs:
         run: |
           missing=()
           for package in cmake build-essential libopenblas-dev; do
-            if ! dpkg-query -W -f='\u0024{Status}' "$package" 2>/dev/null | grep -q 'install ok installed'; then
+            if ! dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed'; then
               missing+=("$package")
             fi
           done
