@@ -65,7 +65,7 @@ class EnrichPendingQueueTests(unittest.TestCase):
             enrich_queue([row("review-1", "מקור")], {"status": "failed", "results": []})
 
     def test_rejects_validation_report_with_missing_queue_review(self):
-        with self.assertRaisesRegex(ValueError, "missing for review ID"):
+        with self.assertRaisesRegex(ValueError, "missing for source queue review IDs"):
             enrich_queue(
                 [row("review-1", "מקור")],
                 {"status": "source_reference_validation_completed", "results": []},
