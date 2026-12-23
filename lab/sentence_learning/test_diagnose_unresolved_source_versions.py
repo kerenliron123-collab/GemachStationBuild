@@ -107,6 +107,25 @@ class VersionDiagnosticTests(unittest.TestCase):
         self.assertEqual(result["exact_source_text_matches"], [])
         self.assertFalse(result["human_approval_created"])
 
+    def test_space_before_colon_is_classified_as_spacing_only_not_exact(self):
+        versions = [{"versionTitle": "Lemberg 1898", "language": "he"}]
+        def fetcher(url):
+            if "/api/texts/versions/" in url:
+                return versions
+            return {"versions": [{
+                "versionTitle": "Lemberg 1898",
+                "text": [SOURCE + " :"],
+            }]}
+        result = diagnose_one(row(), fetcher=fetcher)
+        version = result["versions_probed"][0]
+        self.assertFalse(version["text_match"])
+        self.assertTrue(version["matches_after_punctuation_whitespace_normalization"])
+        self.assertEqual(
+            version["text_difference_classification"],
+            "punctuation_adjacent_whitespace_only",
+        )
+        self.assertFalse(result["human_approval_created"])
+
     def test_missing_requested_edition_is_reported(self):
         versions = [{"versionTitle": "Other Lemberg", "language": "he"}]
         def fetcher(url):
