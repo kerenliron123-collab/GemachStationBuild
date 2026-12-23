@@ -306,7 +306,7 @@ def run_experiment(
 
     return {
         "status": "approved_memory_comparison_completed",
-        "experiment_id": "berakhot-2a-exact-source-memory-2026-12-23-prompt-v2",
+        "experiment_id": f"exact-source-memory-{approval['approval_id']}-{PROMPT_VERSION}",
         "approval_id": approval["approval_id"],
         "approval_scope": "Exact source preservation only; no AI-generated paraphrase approved.",
         "source": {
