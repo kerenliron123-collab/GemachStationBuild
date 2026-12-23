@@ -70,8 +70,14 @@ jobs:
           new_records = [row for row in candidate if row.get("approval_id", "").startswith("human-source-preservation-")]
           if summary.get("status") != "human_source_decisions_validated":
               raise SystemExit(f"Decision validation failed: {summary}")
-          if len(approved_decisions) != len(new_records) or not new_records:
+          if len(approved_decisions) != len(new_records):
               raise SystemExit("Approved decisions and generated exact-copy memory records do not match.")
+          if not new_records:
+              if candidate != previous:
+                  raise SystemExit("No new approval exists, but the candidate differs from previous approvals.")
+              print("NO_NEW_APPROVALS_TO_PUBLISH")
+              print("PREVIOUS_APPROVALS_PRESERVED:", len(previous))
+              raise SystemExit(0)
           if len(candidate) != len(previous) + len(new_records):
               raise SystemExit("The candidate did not preserve every previous approval exactly.")
 
