@@ -178,6 +178,8 @@ jobs:
           controls = report["controls"]
           if not controls.get("same_source_fingerprint") or not controls.get("memory_injection_verified"):
               raise SystemExit("Baseline/memory controls or memory injection were not verified.")
+          if not controls.get("strict_source_fidelity_enabled_in_both_arms"):
+              raise SystemExit("Strict source-fidelity mode must be identical and enabled in both paired arms.")
           if report["baseline"]["approved_memory_examples_in_prompt"] != 0:
               raise SystemExit("Baseline unexpectedly received approved memory.")
           if report["memory"]["approved_memory_examples_in_prompt"] != 1:
@@ -213,6 +215,7 @@ jobs:
               "same_prompt_version_in_every_pair",
               "memory_condition_verified_in_every_pair",
               "same_temperature_in_every_pair",
+              "strict_source_fidelity_enabled_in_every_pair",
           )):
               raise SystemExit("Repeated trial controls were not satisfied.")
           print("FIVE_PAIRED_REPETITIONS_VERIFIED")
@@ -256,6 +259,11 @@ jobs:
               raise SystemExit("Multi-source runner did not enforce explicit approvals.")
           if not report.get("all_new_candidates_pending"):
               raise SystemExit("A generated candidate did not remain pending.")
+          if any(
+              not item.get("controls", {}).get("strict_source_fidelity_enabled_in_both_arms")
+              for item in report.get("reports", [])
+          ):
+              raise SystemExit("At least one source comparison did not use strict fidelity in both arms.")
           if report.get("model_weights_changed") or report.get("human_blind_ratings_collected"):
               raise SystemExit("The smoke test must not claim weight training or human ratings.")
           print("REAL_MODEL_MULTI_SOURCE_RUNNER_VERIFIED")
