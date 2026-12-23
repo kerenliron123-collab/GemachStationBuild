@@ -1,0 +1,22 @@
+{
+  "status": "human_source_decisions_validated",
+  "queue_record_count": 20,
+  "decision_record_count": 20,
+  "decision_counts": {
+    "approved": 1,
+    "rejected": 0,
+    "needs_clarification": 0,
+    "pending": 19,
+    "consented_pending": 0
+  },
+  "explicit_exact_copy_consents_waiting_for_checks": 0,
+  "new_approved_memory_records_created": 1,
+  "existing_approved_records_preserved": 1,
+  "combined_approval_record_count": 2,
+  "canonical_queue_modified": false,
+  "existing_approvals_file_modified": false,
+  "source_texts_modified": false,
+  "generated_text_approved": false,
+  "model_weights_changed": false,
+  "note": "Only explicit user consent or a named human approval, together with all five source checks, becomes an exact-copy memory record. Assistant-audited records retain provenance and are not mislabeled as human-checked. Rejected, unresolved, and pending decisions are not exported."
+}
