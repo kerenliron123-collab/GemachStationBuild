@@ -231,3 +231,24 @@ The generator prompt forbids introducing new facts, conclusions, citations, or c
 Run `51331513253` completed successfully using the expanded canonical Torah text corpus. On validation, CTC beam alone scored WER 49.75% and CER 19.04%. The Gimmel margin 4.0 improved validation WER to 48.875% but worsened CER to 20.38%; every other tested margin worsened both metrics. The new safety gate correctly disabled Gimmel and preserved the original CTC output for the test split. This is why Gimmel remains optional fluency/correction assistance, not a final arbiter of sentence meaning.
 
 No production editor files, selected-model identity, acoustic weights, or the `main` branch were changed by the sentence-learning experiment.
+
+
+## סדר עדיפויות מחייב להמשך העבודה — 2026-12-23
+
+הסדר נקבע לפי בקשת בעל התוכנה, והוא גובר על סדר הנושאים הטכני הקודם:
+
+### עדיפות 1 — הוכחת למידה מצטברת במעבדה
+1. להריץ סבב יצירה על מקור מזוהה.
+2. להציג את החלופות לביקורת מודל נוספת ולאישור אנושי.
+3. לשמור גרסאות מאושרות בזיכרון, ללא דריסת גרסאות קודמות.
+4. להריץ סבב חוזר על אותו מקור, ולוודא שהמודל מקבל את הדוגמאות שאושרו.
+5. להשוות מול מסלול בסיס ללא זיכרון בעזרת הערכה עיוורת ומדדים קבועים.
+6. לדווח בנפרד על הוכחת זרימת הזיכרון, איכות הניסוח, ושינוי משקולות מודל. אלה שלוש טענות שונות.
+
+### עדיפות 2 — שילוב בעורך
+רק לאחר שיש ראיה איכותית ללמידה מצטברת, לשלב את המעבדה בממשק העורך, עם אזורי תורה, גמרא ושולחן ערוך, מקור/הפניה, גרסאות, תיעוד אישורים והפרדה בין מקורות.
+
+### עדיפות 3 — בדיקת מוצר מלאה
+לבצע בדיקות רגרסיה, דיוק, יציבות, ביצועים, שמירה ושחזור נתונים, ונוחות שימוש. אין לשחרר גרסה לפני מעבר שערי הקבלה.
+
+חיבור הממשק אינו יעד השלב הראשון. בשלב הראשון אין שינוי ב-`main` או בקובצי הייצור.
