@@ -18,15 +18,14 @@
 המודול משתמש בממשק OpenAI-compatible מקומי, כברירת מחדל:
 http://127.0.0.1:8080/v1/chat/completions
 
-אפשר להשתמש ב-llama.cpp ולהגיש מודל GGUF מקומי. מודל ניסוי מוצע:
-dicta-il/DictaLM-3.0-1.7B-Thinking-GGUF:Q4_K_M
+מודל ברירת המחדל בקוד הוא DictaLM-3.0-1.7B-Instruct הרשמי של DICTA. הוא זמין בגרסה מלאה, ויש גם המרת GGUF של צד שלישי למודל Instruct, בגודל כ-1.11GB ב-Q4_K_M. ההמרה אינה פרסום רשמי של DICTA, ולכן יש לתעד את מקור הקובץ ואת בדיקת ה-hash בהורדה.
 
-לפי כרטיס המודל ב-Hugging Face אפשר להתקין llama.cpp באמצעות WinGet ולהפעיל שרת מקומי. יש גם מודל Instruct רשמי בגודל 1.7B; אפשר לחבר כל שרת שתואם לממשק Chat Completions.
-
-דוגמה להתקנה ולהפעלה ב-Windows:
+דוגמה להפעלת גרסת GGUF המומרת ב-Windows:
 
     winget install llama.cpp
-    llama serve -hf dicta-il/DictaLM-3.0-1.7B-Thinking-GGUF:Q4_K_M --port 8080
+    llama serve -hf Aminadaven/DictaLM-3.0-1.7B-Instruct-GGUF:Q4_K_M --alias dicta-il/DictaLM-3.0-1.7B-Instruct --port 8080
+
+אם משתמשים בשרת או במודל אחר, מעבירים את שם המודל המתאים באמצעות --model ואת הכתובת באמצעות --endpoint. כרטיסי המודל מציינים תמיכה ב-Hebrew, משימת Text Generation ורישיון Apache 2.0 למודל המקורי.
 
 המודל והשרת מורדים ומופעלים במחשב המקומי; אין צורך לשלוח את טקסטי המקור לשרת מרוחק. כברירת מחדל הקוד חוסם endpoint שאינו localhost. הפעלה מרחוק דורשת --allow-remote מפורש.
 
@@ -54,6 +53,12 @@ dicta-il/DictaLM-3.0-1.7B-Thinking-GGUF:Q4_K_M
 אפשר לחבר את חבילת Gimmel המקומית לציון לשוני משני:
 
     python lab/sentence_learning/sentence_lab.py propose --text "טקסט מקור" --domain gemara --gimmel-dir "models/hebrew-gimmel-model"
+
+אפשר גם להפעיל מודל שני בתפקיד מבקר, בנפרד ממודל שמציע את הניסוחים:
+
+    python lab/sentence_learning/sentence_lab.py propose --text "טקסט מקור" --domain gemara --review-model "review-model-name" --review-endpoint "http://127.0.0.1:8090/v1/chat/completions"
+
+אם לא מוגדר מודל שני, אותו מודל מבצע גם הצעה וגם ביקורת, והדוח מציין שהביקורת אינה בלתי תלויה.
 
 ## עקרונות בטיחות ומדידה
 
