@@ -72,7 +72,8 @@ jobs:
           print("SAMPLE_SEGMENT_PATH:", sample.get("segment_path"))
           print("SAMPLE_SOURCE_STRUCTURE:", json.dumps(sample.get("source_structure", {}), ensure_ascii=False))
           print("SAMPLE_CANONICAL_REF_CANDIDATE:", sample.get("canonical_ref_candidate"))
-          print("REFERENCE_CANDIDATES:", candidates)\n          print("SCHEMA_STATUSES:", json.dumps(schema_statuses, ensure_ascii=False))
+          print("REFERENCE_CANDIDATES:", candidates)
+          print("SCHEMA_STATUSES:", json.dumps(schema_statuses, ensure_ascii=False))
           from urllib.parse import quote
           from urllib.request import Request, urlopen
           samples = {}
