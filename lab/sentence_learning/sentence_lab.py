@@ -598,7 +598,7 @@ def build_generation_prompt(
             "Do not replace these phrases with synonyms, alter their morphology, or remove them. "
             "Do not add a question, claim, explanation, or clause absent from the source. "
             "If the requirements cannot all be met, return an empty candidates array. " +
-            ("In strict source-fidelity mode, do not paraphrase: return an exact copy of the source or abstain." if strict_source_fidelity else ""),
+            ("In strict source-fidelity mode, do not paraphrase: return an exact copy of the source or abstain." if strict_source_fidelity else "")
         ),
         "memory_rule": (
             "Use approved versions only as examples of human-approved source-faithful wording. "
