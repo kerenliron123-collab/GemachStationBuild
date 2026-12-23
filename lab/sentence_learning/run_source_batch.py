@@ -121,6 +121,7 @@ def run_batch(
                 "text": row["variant_text"],
                 "gimmel_score": candidate_score,
                 "gimmel_mean_delta_vs_source": delta_from_source,
+                "strict_source_fidelity": review.get("strict_source_fidelity") is True,
                 "advisory_review": review,
                 "mechanical_gates_passed": review.get("mechanical_gates_passed"),
                 "mechanical_gate_failures": review.get("mechanical_gate_failures", []),
@@ -169,8 +170,11 @@ def run_batch(
         "candidates_with_mechanical_gate_failures": len(gate_failures),
         "mechanical_gate_failures": gate_failures,
         "model_self_review_is_independent_evidence": False,
+        "strict_source_fidelity_enforced": all(
+            row.get("strict_source_fidelity") is True for row in output
+        ),
         "source_fidelity_mode": (
-            "strict_ordered_hebrew_letter_sequence_plus_anchor_and_mark_gates"
+            "strict_exact_unicode_text_plus_ordered_hebrew_letters_niqqud_taamim_and_anchor_gates"
         ),
         "sources_without_saved_candidates": [
             row["source_id"] for row in output if not row["candidates"]

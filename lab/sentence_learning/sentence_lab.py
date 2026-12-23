@@ -28,6 +28,18 @@ DEFAULT_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions"
 PROMPT_VERSION = "sentence-lab-v3"
 MAX_SOURCE_CHARS = 8000
 MAX_VARIANTS = 8
+TORAH_SOURCE_DOMAINS = frozenset({
+    "tanakh", "torah", "neviim", "ketuvim",
+    "gemara", "gemara_bavli", "gemara_yerushalmi",
+    "talmud_bavli", "talmud_yerushalmi", "bavli", "yerushalmi",
+    "rambam", "shulchan_aruch",
+})
+
+
+def strict_fidelity_for_domain(domain: str, explicitly_requested: bool = False) -> bool:
+    """Enable exact-copy-or-abstain by default for canonical Torah source domains."""
+    normalized = re.sub(r"[\\s-]+", "_", str(domain).strip().casefold())
+    return bool(explicitly_requested) or normalized in TORAH_SOURCE_DOMAINS
 
 
 def utc_now() -> str:
@@ -304,7 +316,10 @@ class SentenceStore:
         status = "approved" if approve else "rejected"
         with self.connect() as conn:
             row = conn.execute(
-                "SELECT status, review_json FROM sentence_variants WHERE id = ?",
+                """SELECT v.status, v.review_json, s.domain, s.source_text, v.variant_text
+                   FROM sentence_variants AS v
+                   JOIN source_groups AS s ON s.id = v.source_id
+                   WHERE v.id = ?""",
                 (int(variant_id),),
             ).fetchone()
             if row is None:
@@ -317,6 +332,15 @@ class SentenceStore:
                 except (TypeError, json.JSONDecodeError):
                     review = {}
                 override = note.strip().lower().startswith("override:")
+                strict_required = (
+                    strict_fidelity_for_domain(str(row["domain"]))
+                    or review.get("strict_source_fidelity") is True
+                )
+                if strict_required and row["variant_text"] != row["source_text"]:
+                    raise ValueError(
+                        "This Torah source is restricted to exact-copy preservation. "
+                        "A changed candidate cannot be approved, even with an override note."
+                    )
                 anchor_gate = review.get("source_anchor_gate", {})
                 if (
                     isinstance(anchor_gate, dict)
@@ -841,6 +865,11 @@ def create_sentence_proposals(
                 if review_is_separate_model
                 else "generator_self_review_advisory"
             ),
+            "strict_source_fidelity": bool(strict_source_fidelity),
+            "approval_scope": (
+                "exact_source_preservation_only"
+                if strict_source_fidelity else "human_review_required"
+            ),
             "human_approval_required": True,
         }
         if gimmel_scorer is not None:
@@ -906,6 +935,11 @@ def build_parser() -> argparse.ArgumentParser:
     propose.add_argument("--review-model", default=None)
     propose.add_argument("--review-allow-remote", action="store_true")
     propose.add_argument("--gimmel-dir", type=Path, default=None)
+    propose.add_argument(
+        "--strict-source-fidelity",
+        action="store_true",
+        help="Require exact source text or abstention; no wording, punctuation, or mark changes.",
+    )
 
     approve = sub.add_parser("approve", help="Human-approve one pending variant.")
     approve.add_argument("--id", type=int, required=True)
@@ -943,9 +977,13 @@ def main(argv: list[str] | None = None) -> int:
                 model=args.review_model or args.model,
                 allow_remote=args.review_allow_remote,
             )
+        strict_mode = strict_fidelity_for_domain(
+            args.domain, explicitly_requested=args.strict_source_fidelity
+        )
         result = create_sentence_proposals(
             store, client, args.text, args.domain, args.source_ref, args.context,
             args.count, scorer, reviewer, args.required_term,
+            strict_source_fidelity=strict_mode,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0

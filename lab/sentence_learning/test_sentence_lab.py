@@ -19,6 +19,7 @@ from sentence_lab import (
     normalize_source_identity,
     parse_json_object,
     source_fingerprint,
+    strict_fidelity_for_domain,
 )
 
 
@@ -277,6 +278,49 @@ class SentenceLabTests(unittest.TestCase):
             result["saved_ids"][0], True, "human-reviewer",
             "override: נבדק ידנית מול המקור",
         )
+
+    def test_torah_domains_enable_strict_copy_mode_by_default(self):
+        for domain in (
+            "tanakh", "torah", "neviim", "ketuvim",
+            "gemara", "gemara_bavli", "gemara_yerushalmi",
+            "rambam", "shulchan_aruch", "Shulchan Aruch",
+        ):
+            with self.subTest(domain=domain):
+                self.assertTrue(strict_fidelity_for_domain(domain))
+        self.assertFalse(strict_fidelity_for_domain("general_hebrew"))
+        self.assertTrue(strict_fidelity_for_domain("custom_domain", True))
+
+    def test_torah_source_cannot_be_approved_with_override_when_text_changed(self):
+        source_text = "נוסח המקור"
+        source_id = self.store.get_or_create_source(
+            source_text, "tanakh", "Genesis 1:3"
+        )
+        saved = self.store.add_proposals(
+            source_id,
+            [{"text": "נוסח ששונה", "review": {}}],
+            model_name="fake-hebrew-model",
+        )
+        with self.assertRaisesRegex(ValueError, "even with an override note"):
+            self.store.decide(
+                saved[0], True, "human-reviewer",
+                "override: נבדק ידנית",
+            )
+        self.assertEqual(self.store.list_variants("pending")[0]["status"], "pending")
+
+    def test_exact_source_copy_can_be_human_approved_in_torah_domain(self):
+        source_text = "וַיְהִי אוֹר׃"
+        source_id = self.store.get_or_create_source(
+            source_text, "tanakh", "Genesis 1:3"
+        )
+        saved = self.store.add_proposals(
+            source_id,
+            [{"text": source_text, "review": {"strict_source_fidelity": True}}],
+            model_name="fake-hebrew-model",
+        )
+        self.store.decide(saved[0], True, "human-reviewer", "העתק מדויק נבדק")
+        rows = self.store.list_variants("approved")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["variant_text"], source_text)
 
     def test_source_mark_gate_detects_dropped_niqqud_and_taamim(self):
         source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר"
