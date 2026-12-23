@@ -125,6 +125,13 @@ def build_report(
         raise ValueError("bootstrap_samples must be at least 100.")
     for index, record in enumerate(records, 1):
         validate_record(record, index)
+    if len({row["experiment_id"] for row in records}) != 1:
+        raise ValueError("One scorecard report must contain exactly one experiment_id.")
+    for field in ("generator_model", "prompt_version"):
+        if len({row[field] for row in records}) != 1:
+            raise ValueError(
+                f"{field} changed within the experiment; comparison is confounded."
+            )
 
     source_arm: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(
         lambda: {"baseline": [], "memory": []}
