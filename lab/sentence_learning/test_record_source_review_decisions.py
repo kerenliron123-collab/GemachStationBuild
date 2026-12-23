@@ -81,6 +81,29 @@ class SourceReviewDecisionTests(unittest.TestCase):
                 self.assertEqual(summary["decision_counts"][expected], 1)
                 self.assertEqual(summary["new_approved_memory_records_created"], 0)
 
+    def test_explicit_exact_copy_consent_is_recorded_but_does_not_create_memory(self):
+        row = decision_row(decision=None)
+        row["checks"] = {
+            "reference_checked": False,
+            "edition_checked": False,
+            "source_text_checked": False,
+            "license_checked": False,
+            "attribution_checked": False,
+        }
+        row["user_consent"] = {
+            "received": True,
+            "scope": "exact_source_preservation_only",
+            "received_at": "2026-12-23",
+            "evidence": "Explicit user consent to exact-copy preservation.",
+            "source_text_sha256": "opaque-canonical-source-hash",
+        }
+        combined, summary = build_approval_candidate([queue_row()], [row], [])
+        self.assertEqual(combined, [])
+        self.assertEqual(summary["decision_counts"]["pending"], 1)
+        self.assertEqual(summary["decision_counts"]["consented_pending"], 1)
+        self.assertEqual(summary["explicit_exact_copy_consents_waiting_for_checks"], 1)
+        self.assertEqual(summary["new_approved_memory_records_created"], 0)
+
     def test_approval_fails_if_any_human_check_is_missing(self):
         row = decision_row()
         row["checks"]["source_text_checked"] = False
