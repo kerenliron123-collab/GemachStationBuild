@@ -42,6 +42,32 @@ def _decode_duration(raw, av):
             raise RuntimeError("No decodable audio samples or sample rate")
         return total_samples / sample_rate, sample_rate
 
+def _timestamp_structure(transcript, duration):
+    matches = list(TIMESTAMP_TOKEN.finditer(transcript or ""))
+    values = [float(m.group(1)) for m in matches]
+    text_intervals = []
+    for left, right in zip(matches, matches[1:]):
+        snippet = (transcript or "")[left.end():right.start()]
+        if snippet.strip():
+            text_intervals.append({
+                "start": float(left.group(1)),
+                "end": float(right.group(1)),
+                "text_chars": len(snippet.strip()),
+                "valid": float(right.group(1)) > float(left.group(1)),
+            })
+    return {
+        "timestamp_count": len(values),
+        "timestamp_values": values,
+        "timestamp_text_intervals": text_intervals,
+        "nonempty_text_intervals": len(text_intervals),
+        "valid_text_intervals": sum(1 for x in text_intervals if x["valid"]),
+        "leading_text_chars": len((transcript or "")[:matches[0].start()].strip()) if matches else len((transcript or "").strip()),
+        "trailing_text_chars": len((transcript or "")[matches[-1].end():].strip()) if matches else 0,
+        "monotonic": all(a <= z for a, z in zip(values, values[1:])),
+        "last_timestamp_seconds": max(values) if values else None,
+        "last_timestamp_within_audio": bool(duration is not None and values and max(values) <= duration + 0.5),
+    }
+
 def main():
     token = os.environ.get("HF_TOKEN")
     report = {
@@ -58,7 +84,7 @@ def main():
         "durations_seconds": [],
         "sample_rates": [],
         "quality_scores": [],
-        "timestamp_analysis": [],
+        "row_structure": [],
         "status": "blocked_or_unavailable",
     }
 
@@ -87,7 +113,7 @@ def main():
                 try:
                     ds = load_dataset(DATASET, split="train", streaming=True, token=token)
                     if not ds.features or "audio" not in ds.features:
-                        raise RuntimeError("Dataset schema has no audio column")
+                        raise RuntimeError("Dataset has no audio feature")
                     report["feature_keys"] = list(ds.features.keys())
                     ds = ds.cast_column("audio", Audio(decode=False))
 
@@ -113,6 +139,7 @@ def main():
 
                         decoded = False
                         duration = None
+                        sample_rate = None
                         if raw:
                             duration, sample_rate = _decode_duration(raw, av)
                             report["decoded_audio_rows"] += 1
@@ -120,34 +147,34 @@ def main():
                             report["sample_rates"].append(sample_rate)
                             decoded = True
 
-                        ts_values = [float(x) for x in TIMESTAMP_TOKEN.findall(transcript)]
-                        intervals = list(zip(ts_values[::2], ts_values[1::2]))
-                        report["timestamp_analysis"].append({
+                        structure = _timestamp_structure(transcript, duration)
+                        structure.update({
                             "has_timestamps_flag": bool(row.get("has_timestamps")),
-                            "timestamp_count": len(ts_values),
-                            "timestamp_values": ts_values,
-                            "paired_intervals": len(intervals),
-                            "valid_intervals": sum(1 for start, end in intervals if end > start),
-                            "monotonic": all(a <= z for a, z in zip(ts_values, ts_values[1:])),
-                            "last_timestamp_seconds": max(ts_values) if ts_values else None,
-                            "last_timestamp_within_audio": (
-                                bool(duration is not None and ts_values and max(ts_values) <= duration + 0.5)
-                            ),
-                            "transcript_chars": len(transcript),
+                            "audio_duration_seconds": round(duration, 4) if duration is not None else None,
+                            "sample_rate": sample_rate,
+                            "metadata_number_of_segments": meta.get("number_of_segments"),
+                            "metadata_seek_seconds": meta.get("seek"),
+                            "metadata_source": meta.get("source"),
+                            "entry_id_present": bool(meta.get("entry_id")),
+                            "has_previous_context": bool(row.get("has_prev")),
+                            "golden": golden,
+                            "bad_segments": bad_segments,
+                            "quality_score": round(float(quality), 4) if quality is not None else None,
                         })
+                        report["row_structure"].append(structure)
 
                         if paired and decoded and golden and bad_segments == 0:
                             report["eligible_rows"] += 1
 
-                    timestamp_rows = report["timestamp_analysis"]
                     report["status"] = (
                         "authenticated_audio_decoded_and_paired"
                         if report["decoded_audio_rows"] == report["rows_checked"] == MAX_ROWS
                         and report["eligible_rows"] > 0
                         else "authorized_but_sample_quality_check_incomplete"
                     )
-                    report["timestamp_rows_with_tokens"] = sum(x["timestamp_count"] > 0 for x in timestamp_rows)
-                    report["timestamp_rows_monotonic"] = sum(x["monotonic"] for x in timestamp_rows)
+                    report["timestamp_rows_with_tokens"] = sum(x["timestamp_count"] > 0 for x in report["row_structure"])
+                    report["timestamp_rows_monotonic"] = sum(x["monotonic"] for x in report["row_structure"])
+                    report["timestamp_rows_with_text_intervals"] = sum(x["nonempty_text_intervals"] > 0 for x in report["row_structure"])
                 finally:
                     signal.alarm(0)
         except SampleTimeout as exc:
