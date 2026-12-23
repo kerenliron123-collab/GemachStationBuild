@@ -8,7 +8,7 @@ permissions:
 jobs:
   gemara-access:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
@@ -16,8 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dataset client
-        run: python -m pip install --disable-pip-version-check "datasets==3.3.2" pyarrow
+      - name: Install dataset client and audio decoder
+        run: python -m pip install --disable-pip-version-check "datasets==3.3.2" pyarrow soundfile
       - name: Check only three paired examples with approved token
         run: python lab/asr_stage_c/probe_portal_gemara_access.py
       - name: Upload access report
