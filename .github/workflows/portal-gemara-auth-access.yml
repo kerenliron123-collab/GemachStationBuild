@@ -1,4 +1,4 @@
-name: Import timestamp-aligned Portal Gemara data
+name: Import full timestamp-aligned Portal Gemara train split
 on:
   push:
     branches: [torah-lab-stage-c]
@@ -21,11 +21,11 @@ jobs:
         run: python -m pip install --disable-pip-version-check "datasets==3.3.2" pyarrow soundfile av
       - name: Verify approved access and three real audio examples
         run: python lab/asr_stage_c/probe_portal_gemara_access.py
-      - name: Import up to 300 source rows into aligned <=20s WAV chunks
+      - name: Import all 8,286 train rows with quality and label filters into aligned <=20s WAV chunks
         run: >-
           python lab/asr_stage_c/import_hf_audio.py
           --output ./portal-gemara-stage-c
-          --limit 300
+          --limit 8286
           --min-quality 0.40
           --max-duration 20
           --max-gap 1.25
