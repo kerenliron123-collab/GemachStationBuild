@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""Compare the same Torah source with and without an explicitly approved memory.
+
+This experiment verifies memory delivery to a second real-model generation call.
+It does not prove improved wording, validate Torah content, or train model weights.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Callable
+
+from sentence_lab import (
+    DEFAULT_ENDPOINT,
+    DEFAULT_MODEL,
+    GENERATION_SYSTEM,
+    OpenAICompatibleClient,
+    SentenceStore,
+    create_sentence_proposals,
+    source_fingerprint,
+    source_anchor_check,
+)
+
+
+EXPERIMENT_CONTEXT = (
+    "Controlled cumulative-memory experiment. Treat the cited source as the sole "
+    "authority. Do not add explanation, commentary, interpretation, or facts. "
+    "Preserve every source term. If a faithful wording change is not safe, return "
+    "no candidates. The approved memory example is guidance for source preservation, "
+    "not permission to alter the source."
+)
+
+
+class RecordingClient:
+    """Capture generation prompts while forwarding all requests to the model."""
+
+    def __init__(self, inner: Any) -> None:
+        self.inner = inner
+        self.model = inner.model
+        self.generation_prompts: list[str] = []
+        self.generation_temperatures: list[float] = []
+
+    def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
+        if system == GENERATION_SYSTEM:
+            self.generation_prompts.append(user)
+            self.generation_temperatures.append(float(temperature))
+        return self.inner.complete(system, user, temperature)
+
+
+def load_approval(path: Path) -> dict[str, Any]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    required = (
+        "approval_id", "status", "approval_type", "domain", "work",
+        "reference", "source_text", "approved_text", "required_terms",
+        "approved_by", "approved_at", "decision_note",
+    )
+    missing = [key for key in required if not data.get(key)]
+    if missing:
+        raise ValueError("Approval record missing: " + ", ".join(missing))
+    if data["status"] != "approved":
+        raise ValueError("Only an explicitly approved record may seed memory.")
+    if data["approval_type"] != "exact_source_preservation":
+        raise ValueError("This runner accepts only exact-source-preservation approvals.")
+    if data["approved_text"] != data["source_text"]:
+        raise ValueError("This experiment requires a verbatim copy of the canonical source.")
+    if not isinstance(data["required_terms"], list) or not data["required_terms"]:
+        raise ValueError("Approval must include required source anchors.")
+    gate = source_anchor_check(data["approved_text"], data["required_terms"])
+    if gate["passed"] is not True:
+        raise ValueError("The approved text does not pass its declared source-anchor gate.")
+    return data
+
+
+def _candidate_rows(store: SentenceStore, saved_ids: list[int]) -> list[dict[str, Any]]:
+    by_id = {int(row["id"]): row for row in store.list_variants("all", limit=500)}
+    output = []
+    for item_id in saved_ids:
+        row = by_id.get(int(item_id))
+        if row is None:
+            continue
+        review = json.loads(row.get("review_json") or "{}")
+        output.append({
+            "variant_id": int(item_id),
+            "version": int(row["version"]),
+            "status": row["status"],
+            "text": row["variant_text"],
+            "source_anchor_gate": review.get("source_anchor_gate", {}),
+            "model_review_is_independent": review.get("review_is_separate_model", False),
+        })
+    return output
+
+
+def _run_arm(
+    approval: dict[str, Any],
+    db_path: Path,
+    endpoint: str,
+    model: str,
+    include_memory: bool,
+    client_factory: Callable[..., Any],
+) -> dict[str, Any]:
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    store = SentenceStore(db_path)
+    source_text = str(approval["source_text"])
+    domain = str(approval["domain"])
+    source_ref = f'{approval["work"]} — {approval["reference"]}'
+    source_id = store.get_or_create_source(
+        source_text, domain, source_ref, EXPERIMENT_CONTEXT
+    )
+
+    seeded_memory_id = None
+    if include_memory:
+        review = {
+            "review_status": "human_approved_exact_source_preservation",
+            "human_approval_required": False,
+            "approval_id": approval["approval_id"],
+            "source_anchor_gate": source_anchor_check(
+                str(approval["approved_text"]), list(approval["required_terms"])
+            ),
+            "review_is_separate_model": False,
+            "note": "Verbatim source copy approved by the user; no paraphrase was approved.",
+        }
+        ids = store.add_proposals(
+            source_id,
+            [{"text": str(approval["approved_text"]), "review": review}],
+            model_name="user-approved-source-preservation",
+        )
+        if len(ids) != 1:
+            raise RuntimeError("Could not insert the approved source-preservation memory.")
+        seeded_memory_id = ids[0]
+        store.decide(
+            seeded_memory_id,
+            True,
+            str(approval["approved_by"]),
+            str(approval["decision_note"]),
+        )
+
+    client = RecordingClient(client_factory(endpoint=endpoint, model=model))
+    result = create_sentence_proposals(
+        store=store,
+        client=client,
+        source_text=source_text,
+        domain=domain,
+        source_ref=source_ref,
+        context=EXPERIMENT_CONTEXT,
+        count=2,
+        required_terms=list(approval["required_terms"]),
+    )
+    if len(client.generation_prompts) != 1:
+        raise RuntimeError(
+            f"Expected one generation prompt for this arm; found {len(client.generation_prompts)}."
+        )
+
+    prompt_payload = json.loads(client.generation_prompts[0])
+    expected_memory = [str(approval["approved_text"])] if include_memory else []
+    actual_memory = prompt_payload.get(
+        "previous_human_approved_versions_of_this_exact_source"
+    )
+    if actual_memory != expected_memory:
+        raise RuntimeError(
+            "The generation prompt did not contain the expected approved-memory condition."
+        )
+
+    candidates = _candidate_rows(store, list(result.get("saved_ids", [])))
+    if any(row["status"] != "pending" for row in candidates):
+        raise RuntimeError("A generated candidate was not left pending for human review.")
+
+    approved_rows = store.list_variants("approved", limit=100)
+    if include_memory:
+        seeded = [row for row in approved_rows if int(row["id"]) == int(seeded_memory_id)]
+        if len(seeded) != 1 or seeded[0]["variant_text"] != source_text:
+            raise RuntimeError("Approved memory entry was not persisted exactly.")
+    elif approved_rows:
+        raise RuntimeError("Baseline arm unexpectedly contains approved memory.")
+
+    return {
+        "arm": "memory" if include_memory else "baseline",
+        "database": str(db_path),
+        "source_fingerprint": source_fingerprint(
+            source_text, domain, source_ref, EXPERIMENT_CONTEXT
+        ),
+        "source_id": source_id,
+        "seeded_approval_variant_id": seeded_memory_id,
+        "approved_memory_examples_in_prompt": len(actual_memory),
+        "generation_prompt_sha256": hashlib.sha256(
+            client.generation_prompts[0].encode("utf-8")
+        ).hexdigest(),
+        "generator_model": model,
+        "generation_temperature": client.generation_temperatures[0],
+        "prompt_version": "sentence-lab-v1",
+        "proposal_status": result.get("status"),
+        "candidate_count": len(candidates),
+        "candidates": candidates,
+        "all_generated_candidates_pending": all(
+            row["status"] == "pending" for row in candidates
+        ),
+        "review_is_independent": False,
+        "review_note": (
+            "The configured generator also performed the advisory review; "
+            "this is self-review, not independent verification."
+        ),
+    }
+
+
+def run_experiment(
+    approval: dict[str, Any],
+    baseline_db: Path,
+    memory_db: Path,
+    endpoint: str = DEFAULT_ENDPOINT,
+    model: str = DEFAULT_MODEL,
+    client_factory: Callable[..., Any] = OpenAICompatibleClient,
+) -> dict[str, Any]:
+    if baseline_db.resolve() == memory_db.resolve():
+        raise ValueError("Baseline and memory arms must use separate disposable databases.")
+
+    baseline = _run_arm(
+        approval, baseline_db, endpoint, model, False, client_factory
+    )
+    memory = _run_arm(
+        approval, memory_db, endpoint, model, True, client_factory
+    )
+
+    same_source = baseline["source_fingerprint"] == memory["source_fingerprint"]
+    same_model = baseline["generator_model"] == memory["generator_model"]
+    same_prompt_version = baseline["prompt_version"] == memory["prompt_version"]
+    same_temperature = baseline["generation_temperature"] == memory["generation_temperature"]
+    memory_injected = (
+        baseline["approved_memory_examples_in_prompt"] == 0
+        and memory["approved_memory_examples_in_prompt"] == 1
+    )
+    if not all((same_source, same_model, same_prompt_version, same_temperature, memory_injected)):
+        raise RuntimeError("The paired experiment controls or memory-injection check failed.")
+
+    return {
+        "status": "approved_memory_comparison_completed",
+        "experiment_id": "berakhot-2a-exact-source-memory-2026-12-23",
+        "approval_id": approval["approval_id"],
+        "approval_scope": "Exact source preservation only; no AI-generated paraphrase approved.",
+        "source": {
+            "work": approval["work"],
+            "reference": approval["reference"],
+            "text": approval["source_text"],
+        },
+        "controls": {
+            "same_source_fingerprint": same_source,
+            "same_generator_model": same_model,
+            "same_prompt_version": same_prompt_version,
+            "same_generation_temperature": same_temperature,
+            "only_intended_arm_difference": "previous human-approved exact-source memory",
+            "memory_injection_verified": memory_injected,
+        },
+        "baseline": baseline,
+        "memory": memory,
+        "evidence": {
+            "cumulative_memory_mechanics": "verified" if memory_injected else "not_verified",
+            "output_quality_improvement": "not_evaluated",
+            "human_blind_ratings_collected": False,
+            "independent_semantic_review": False,
+            "model_weights_changed": False,
+            "claim_limit": (
+                "This run proves that the user-approved exact-source memory was persisted "
+                "and supplied to a second controlled generation arm. It does not prove "
+                "better wording, semantic correctness, Torah correctness, or weight training. "
+                "All new model proposals remain pending human review."
+            ),
+        },
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--approval",
+        type=Path,
+        default=Path("lab/sentence_learning/human_approvals.jsonl"),
+    )
+    parser.add_argument("--baseline-db", type=Path, default=Path("smoke/berakhot-baseline.sqlite3"))
+    parser.add_argument("--memory-db", type=Path, default=Path("smoke/berakhot-memory.sqlite3"))
+    parser.add_argument("--output", type=Path, default=Path("berakhot-memory-experiment.json"))
+    parser.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    args = parser.parse_args()
+    try:
+        approval_rows = [
+            json.loads(line)
+            for line in args.approval.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        matches = [
+            item for item in approval_rows
+            if item.get("approval_id") == "user-approval-berakhot-2a-preserve-source-2026-12-23"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Expected exactly one matching Berakhot user-approval record.")
+        approval = load_approval_from_object(matches[0])
+        report = run_experiment(
+            approval, args.baseline_db, args.memory_db, args.endpoint, args.model
+        )
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+    except Exception as exc:
+        report = {
+            "status": "failed",
+            "error": f"{type(exc).__name__}: {exc}",
+            "claim_limit": "No cumulative-learning or quality claim may be made from a failed run.",
+        }
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 2
+
+
+def load_approval_from_object(data: dict[str, Any]) -> dict[str, Any]:
+    """Validate an already-decoded JSONL row with the same rules as file input."""
+    required = (
+        "approval_id", "status", "approval_type", "domain", "work",
+        "reference", "source_text", "approved_text", "required_terms",
+        "approved_by", "approved_at", "decision_note",
+    )
+    missing = [key for key in required if not data.get(key)]
+    if missing:
+        raise ValueError("Approval record missing: " + ", ".join(missing))
+    if data["status"] != "approved":
+        raise ValueError("Only an explicitly approved record may seed memory.")
+    if data["approval_type"] != "exact_source_preservation":
+        raise ValueError("Only exact-source-preservation approvals are accepted.")
+    if data["approved_text"] != data["source_text"]:
+        raise ValueError("Approval is not an exact source copy.")
+    if not isinstance(data["required_terms"], list) or not data["required_terms"]:
+        raise ValueError("Approval must include required source anchors.")
+    if source_anchor_check(data["approved_text"], data["required_terms"])["passed"] is not True:
+        raise ValueError("The approved text failed its source-anchor gate.")
+    return data
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
