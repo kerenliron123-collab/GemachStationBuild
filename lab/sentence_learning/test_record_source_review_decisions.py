@@ -50,6 +50,34 @@ def decision_row(review_id="review-1", decision="approved"):
     }
 
 
+def assistant_audited_decision_row():
+    row = decision_row()
+    row["approved_by"] = "user_explicit_chat_approval"
+    row["user_consent"] = {
+        "received": True,
+        "scope": "exact_source_preservation_only",
+        "received_at": "2026-12-23",
+        "evidence": "User explicitly approved exact-copy preservation in chat.",
+        "source_text_sha256": "opaque-canonical-source-hash",
+    }
+    row["verification_provenance"] = {
+        "reviewer_type": "assistant_independent_source_audit",
+        "reviewer_id": "GPT-6",
+        "checked_at": "2026-12-23",
+        "canonical_attribution_url": "https://example.org/source",
+        "source_text_sha256": "opaque-canonical-source-hash",
+        "evidence_by_check": {
+            "reference_checked": ["https://example.org/ref"],
+            "edition_checked": ["https://example.org/edition"],
+            "source_text_checked": ["https://example.org/text"],
+            "license_checked": ["https://example.org/license"],
+            "attribution_checked": ["https://example.org/attribution"],
+        },
+        "limitations": "Exact source text was compared by the source API; no model rewrite was approved.",
+    }
+    return row
+
+
 class SourceReviewDecisionTests(unittest.TestCase):
     def test_explicit_approval_creates_only_exact_source_copy(self):
         combined, summary = build_approval_candidate(
@@ -65,6 +93,47 @@ class SourceReviewDecisionTests(unittest.TestCase):
         self.assertEqual(approval["approved_by"], "human-reviewer")
         self.assertFalse(approval["model_rewrite_approval"])
         self.assertEqual(summary["new_approved_memory_records_created"], 1)
+
+    def test_assistant_audit_plus_explicit_user_consent_creates_verbatim_memory(self):
+        combined, summary = build_approval_candidate(
+            [queue_row()], [assistant_audited_decision_row()], []
+        )
+        self.assertEqual(len(combined), 1)
+        approval = combined[0]
+        self.assertEqual(approval["approved_text"], SOURCE)
+        self.assertEqual(approval["source_text_sha256"], "opaque-canonical-source-hash")
+        self.assertEqual(approval["approved_by"], "user_explicit_chat_approval")
+        self.assertEqual(approval["attribution_url"], "https://example.org/source")
+        self.assertEqual(approval["declared_attribution_url"], "https://example.org/attribution")
+        self.assertEqual(approval["source_checks"], {name: True for name in (
+            "reference_checked", "edition_checked", "source_text_checked",
+            "license_checked", "attribution_checked"
+        )})
+        self.assertNotIn("human_checks", approval)
+        self.assertEqual(
+            approval["source_verification_provenance"]["reviewer_type"],
+            "assistant_independent_source_audit",
+        )
+        self.assertTrue(approval["user_consent"]["received"])
+        self.assertEqual(summary["new_approved_memory_records_created"], 1)
+
+    def test_assistant_audit_cannot_approve_without_explicit_user_consent(self):
+        row = assistant_audited_decision_row()
+        row.pop("user_consent")
+        with self.assertRaisesRegex(ValueError, "requires explicit user consent"):
+            build_approval_candidate([queue_row()], [row], [])
+
+    def test_assistant_audit_requires_evidence_for_every_check(self):
+        row = assistant_audited_decision_row()
+        row["verification_provenance"]["evidence_by_check"].pop("license_checked")
+        with self.assertRaisesRegex(ValueError, "license_checked"):
+            build_approval_candidate([queue_row()], [row], [])
+
+    def test_assistant_audit_rejects_wrong_reviewer_identity(self):
+        row = assistant_audited_decision_row()
+        row["verification_provenance"]["reviewer_id"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "Unsupported source-audit reviewer"):
+            build_approval_candidate([queue_row()], [row], [])
 
     def test_pending_rejected_and_clarification_do_not_create_memory(self):
         for selected, expected in (
