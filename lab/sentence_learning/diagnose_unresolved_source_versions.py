@@ -119,6 +119,32 @@ def _is_hebrew_version(row: dict[str, Any]) -> bool:
     return language in {"he", "hebrew"} or language.startswith("he-")
 
 
+def _diff_summary(api_text: str, source_text: str) -> dict[str, Any]:
+    api_normal = _normalise_text(api_text)
+    source_normal = _normalise_text(source_text)
+    common = min(len(api_normal), len(source_normal))
+    first_diff = next(
+        (index for index in range(common) if api_normal[index] != source_normal[index]),
+        common if len(api_normal) != len(source_normal) else None,
+    )
+    if first_diff is None:
+        return {
+            "api_text_length": len(api_normal),
+            "source_text_length": len(source_normal),
+            "first_difference_index": None,
+        }
+    start = max(0, first_diff - 45)
+    end_api = min(len(api_normal), first_diff + 75)
+    end_source = min(len(source_normal), first_diff + 75)
+    return {
+        "api_text_length": len(api_normal),
+        "source_text_length": len(source_normal),
+        "first_difference_index": first_diff,
+        "api_context": api_normal[start:end_api],
+        "source_context": source_normal[start:end_source],
+    }
+
+
 def _rank_version(version: dict[str, Any], requested_title: str) -> tuple[int, str]:
     title = str(version.get("versionTitle", "")).strip()
     folded = title.casefold()
@@ -179,28 +205,23 @@ def diagnose_one(
     result["requested_edition_found_in_versions_api"] = any(
         str(v.get("versionTitle", "")).strip() == requested_title for v in versions
     )
+    result["available_hebrew_versions"] = [
+        {
+            "version_title": str(v.get("versionTitle", "")).strip(),
+            "license": v.get("license"),
+            "version_source": v.get("versionSource"),
+        }
+        for v in versions if str(v.get("versionTitle", "")).strip()
+    ]
 
     ranked = sorted(
         [v for v in versions if str(v.get("versionTitle", "")).strip()],
         key=lambda v: _rank_version(v, requested_title),
         reverse=True,
     )
-    # Always include the requested edition if the versions endpoint lists it;
-    # then inspect relevant named editions, with a fixed cap to protect the API.
-    selected: list[dict[str, Any]] = []
-    for version in ranked:
-        title = str(version.get("versionTitle", "")).strip()
-        score, _ = _rank_version(version, requested_title)
-        if title == requested_title or score > 0:
-            selected.append(version)
-    selected = selected[:max_probes]
-    if not any(str(v.get("versionTitle", "")).strip() == requested_title for v in selected):
-        requested = next(
-            (v for v in versions if str(v.get("versionTitle", "")).strip() == requested_title),
-            None,
-        )
-        if requested is not None:
-            selected = ([requested] + selected)[:max_probes]
+    # Probe every Hebrew edition when the index has at most max_probes editions.
+    # If there are more, rank likely editions but retain a hard request cap.
+    selected = ranked[:max_probes]
 
     for version in selected:
         title = str(version.get("versionTitle", "")).strip()
@@ -225,6 +246,7 @@ def diagnose_one(
                     entry["text_match"] = (
                         _normalise_text(api_text) == _normalise_text(source_text)
                     )
+                    entry["text_diff"] = _diff_summary(api_text, source_text)
                     entry["api_text_sha256"] = __import__("hashlib").sha256(
                         _normalise_text(api_text).encode("utf-8")
                     ).hexdigest()
@@ -277,8 +299,10 @@ def build_report(
         "approval_records_created": 0,
         "human_approval_required": True,
         "note": (
-            "The diagnostic enumerates available Hebrew editions and tests a capped set of "
-            "relevant editions against the exact pending source text. It does not change a "
+            "The diagnostic enumerates available Hebrew editions and tests every edition "
+            "when the index has no more than the configured cap; otherwise it tests the "
+            "highest-ranked candidates. Mismatch summaries include only short local contexts. "
+            "It does not change a "
             "reference, edition, license, approval status, or memory record."
         ),
     }
