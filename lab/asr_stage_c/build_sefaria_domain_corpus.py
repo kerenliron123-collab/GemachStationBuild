@@ -146,6 +146,37 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
         })
     corpus=output_dir/"extra_text.txt"
     corpus.write_text("\n".join(lines)+("\n" if lines else ""),encoding="utf-8")
+
+    # Keep one provenance-preserving record per source-version segment. The
+    # ordinal is not a formal daf/verse/chapter/siman/se'if citation.
+    jsonl_corpus=output_dir/"extra_text.jsonl"
+    jsonl_record_count=0
+    with jsonl_corpus.open("w",encoding="utf-8") as handle:
+        for result in results:
+            if not result.get("segments"):
+                continue
+            for segment_index,segment in enumerate(result["segments"]):
+                identity=json.dumps([
+                    result["domain"],result["title"],result["version_title"],
+                    result["url"],segment_index,segment
+                ],ensure_ascii=False,separators=(",",":"))
+                record={
+                    "segment_id":hashlib.sha256(identity.encode("utf-8")).hexdigest(),
+                    "text_sha256":hashlib.sha256(segment.encode("utf-8")).hexdigest(),
+                    "text":segment,
+                    "domain":result["domain"],
+                    "work":result["title"],
+                    "version_title":result["version_title"],
+                    "license":result["license"],
+                    "license_raw":result["license_raw"],
+                    "version_source":result["source"],
+                    "source_url":result["url"],
+                    "segment_index":segment_index,
+                    "locator_type":"source_version_segment_index",
+                    "formal_reference_available":False
+                }
+                handle.write(json.dumps(record,ensure_ascii=False)+"\n")
+                jsonl_record_count+=1
     by_domain={}
     for domain in sorted({x["domain"] for x in selected}):
         rows=[x for x in selected if x["domain"]==domain]
@@ -160,8 +191,11 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
       "allowed_licenses":["Public Domain","CC0","CC-BY"]+(["CC-BY-SA"] if allow_sa else []),
       "cc_by_sa_enabled":allow_sa,
       "extra_text_sha256":hashlib.sha256(corpus.read_bytes()).hexdigest(),
+      "jsonl_corpus_lines":jsonl_record_count,
+      "jsonl_corpus_sha256":hashlib.sha256(jsonl_corpus.read_bytes()).hexdigest(),
+      "jsonl_locator_note":"segment_index is an ordinal within the extracted source-version segment list, not a formal daf, verse, chapter, siman or se'if citation.",
       "selected_sources":selected,
-      "note":"Only Hebrew canonical primary-text paths were considered. Each downloaded version was individually license-checked. CC-BY-NC and unknown/missing licenses were rejected. Text files are generated outside Git and are not committed."
+      "note":"Only Hebrew canonical primary-text paths were considered. Each downloaded version was individually license-checked. CC-BY-NC and unknown/missing licenses were rejected. extra_text.jsonl retains work, version, license, attribution and URL per segment; its segment_index is not a formal canonical reference. Text files are generated outside Git and are not committed."
     }
     (output_dir/"import_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     credits=[
@@ -174,7 +208,8 @@ def build(output_dir, index_url=INDEX_URL, allow_sa=False, max_titles=0, workers
     for src in selected:
         credits.append(f"- {src['domain']}: {src['title']} | {src['version_title']} | {src['license']} | {src['json_url']}")
     credits.extend(["","CC-BY sources require attribution. CC-BY-SA sources, when enabled, carry attribution and share-alike requirements for redistributed adaptations.",
-      "CC-BY-NC and missing/unknown-license versions were not used. Corpus is experimental language-model input only."])
+      "CC-BY-NC and missing/unknown-license versions were not used. Corpus is experimental language-model input only.",
+      "extra_text.jsonl preserves segment-level work/version/license/source URL. segment_index is an extraction-order locator, not a formal canonical citation."])
     (output_dir/"ATTRIBUTION.txt").write_text("\n".join(credits)+"\n",encoding="utf-8")
     return report
 

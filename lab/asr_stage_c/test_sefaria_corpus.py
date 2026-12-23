@@ -1,5 +1,9 @@
+import json
+import tempfile
 import unittest
-from build_sefaria_domain_corpus import classify, allowed_license, extract_segments, priority
+from pathlib import Path
+from unittest.mock import patch
+from build_sefaria_domain_corpus import build, classify, allowed_license, extract_segments, priority
 
 class CorpusTests(unittest.TestCase):
     def test_primary_tanakh_only(self):
@@ -33,6 +37,61 @@ class CorpusTests(unittest.TestCase):
         rows=extract_segments(data)
         self.assertEqual(len(rows),2)
         self.assertTrue(all(any("\u05d0"<=c<="\u05ea" for c in row) for row in rows))
+
+    def test_build_writes_provenance_preserving_jsonl_for_cc_by_sa_bavli(self):
+        index = {
+            "generated_at": "2026-12-02T06:04:40Z",
+            "books": [{
+                "language": "Hebrew",
+                "categories": ["Talmud", "Bavli", "Seder Zeraim"],
+                "title": "Berakhot",
+                "versionTitle": "Wikisource Talmud Bavli",
+                "json_url": "https://example.invalid/berakhot.json",
+            }],
+        }
+        source_doc = {
+            "license": "CC-BY-SA 4.0",
+            "versionSource": "https://he.wikisource.org/wiki/תלמוד_בבלי",
+            "text": [[
+                "מאימתי קורין את שמע בערבין",
+                "משעה שהכהנים נכנסים לאכול בתרומתן",
+            ]],
+        }
+
+        def fake_fetch(url, timeout):
+            if url == "fake-index":
+                return index
+            if url == "https://example.invalid/berakhot.json":
+                return source_doc
+            raise AssertionError(f"Unexpected URL: {url}")
+
+        with tempfile.TemporaryDirectory() as tmp, patch(
+            "build_sefaria_domain_corpus.fetch_json", side_effect=fake_fetch
+        ):
+            report = build(
+                Path(tmp), index_url="fake-index", allow_sa=True,
+                workers=1, timeout=3,
+            )
+            rows = [
+                json.loads(line)
+                for line in (Path(tmp) / "extra_text.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["by_domain"]["Gemara Bavli"]["segments"], 2)
+        self.assertEqual(report["by_license"]["CC-BY-SA"], 1)
+        self.assertEqual(report["jsonl_corpus_lines"], 2)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["domain"], "Gemara Bavli")
+        self.assertEqual(rows[0]["work"], "Berakhot")
+        self.assertEqual(rows[0]["version_title"], "Wikisource Talmud Bavli")
+        self.assertEqual(rows[0]["license"], "CC-BY-SA")
+        self.assertEqual(rows[0]["source_url"], "https://example.invalid/berakhot.json")
+        self.assertEqual(rows[0]["segment_index"], 0)
+        self.assertFalse(rows[0]["formal_reference_available"])
+        self.assertEqual(rows[1]["segment_index"], 1)
+        self.assertTrue(rows[0]["segment_id"])
+        self.assertTrue(rows[0]["text_sha256"])
 
     def test_preferred_editions_rank_first(self):
         a={"versionTitle":"Miqra according to the Masorah","json_url":"https://example.invalid/a"}

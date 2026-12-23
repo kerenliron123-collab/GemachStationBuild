@@ -1,0 +1,75 @@
+name: Build attributed canonical Torah source corpus with optional CC-BY-SA
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/asr_stage_c/build_sefaria_domain_corpus.py
+      - lab/asr_stage_c/test_sefaria_corpus.py
+      - .github/workflows/torah-canonical-source-corpus.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-canonical-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test source classification and license controls
+        run: |
+          python -m unittest discover -s lab/asr_stage_c -p 'test_sefaria_corpus.py' -v
+      - name: Build Hebrew primary-text corpus with explicit CC-BY-SA opt-in
+        run: |
+          python lab/asr_stage_c/build_sefaria_domain_corpus.py \
+            --output-dir licensed_canonical_corpus \
+            --allow-cc-by-sa \
+            --workers 4 \
+            --timeout 60
+      - name: Validate attribution and segment-level provenance outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("licensed_canonical_corpus")
+          report = json.loads((root / "import_report.json").read_text(encoding="utf-8"))
+          required = ["extra_text.txt", "extra_text.jsonl", "ATTRIBUTION.txt"]
+          for name in required:
+              if not (root / name).is_file() or (root / name).stat().st_size == 0:
+                  raise SystemExit(f"Missing or empty corpus output: {name}")
+          if report.get("status") != "complete":
+              raise SystemExit(f"Corpus build did not complete: {report.get('status')}")
+          if report.get("cc_by_sa_enabled") is not True:
+              raise SystemExit("The report did not record the explicit CC-BY-SA opt-in.")
+          records = (root / "extra_text.jsonl").read_text(encoding="utf-8").splitlines()
+          if len(records) != report.get("jsonl_corpus_lines"):
+              raise SystemExit("JSONL segment count does not match the manifest.")
+          data = [json.loads(line) for line in records]
+          for row in data:
+              for field in ("text", "domain", "work", "version_title", "license", "source_url", "segment_id"):
+                  if not row.get(field):
+                      raise SystemExit(f"Segment record is missing provenance field: {field}")
+          bavli = report.get("by_domain", {}).get("Gemara Bavli", {})
+          print("CORPUS_BUILD_VERIFIED")
+          print("SELECTED_WORKS:", report["selected_works"])
+          print("JSONL_SEGMENTS:", report["jsonl_corpus_lines"])
+          print("BY_DOMAIN:", json.dumps(report["by_domain"], ensure_ascii=False))
+          print("BY_LICENSE:", json.dumps(report["by_license"], ensure_ascii=False))
+          print("BAVLI_SEGMENTS:", bavli.get("segments", 0))
+          print("NOTE: segment_index is a source-version ordinal, not a formal daf/verse/siman citation.")
+          PY
+      - name: Upload corpus, source inventory and attribution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: licensed-canonical-torah-text-corpus
+          path: |
+            licensed_canonical_corpus/extra_text.txt
+            licensed_canonical_corpus/extra_text.jsonl
+            licensed_canonical_corpus/import_report.json
+            licensed_canonical_corpus/ATTRIBUTION.txt
+          if-no-files-found: warn
+          retention-days: 30
