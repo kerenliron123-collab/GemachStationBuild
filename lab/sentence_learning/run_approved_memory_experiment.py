@@ -19,6 +19,7 @@ from sentence_lab import (
     OpenAICompatibleClient,
     SentenceStore,
     create_sentence_proposals,
+    parse_json_object,
     source_fingerprint,
     source_anchor_check,
 )
@@ -41,12 +42,35 @@ class RecordingClient:
         self.model = inner.model
         self.generation_prompts: list[str] = []
         self.generation_temperatures: list[float] = []
+        self.generation_responses: list[str] = []
 
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
+        response = self.inner.complete(system, user, temperature)
         if system == GENERATION_SYSTEM:
             self.generation_prompts.append(user)
             self.generation_temperatures.append(float(temperature))
-        return self.inner.complete(system, user, temperature)
+            # Preserve the exact model response before SentenceStore deduplicates
+            # candidates against already approved versions.
+            self.generation_responses.append(str(response))
+        return response
+
+
+def extract_model_generated_candidates(raw_response: str) -> list[dict[str, str]]:
+    """Extract candidates from the untouched model response before persistence/deduplication."""
+    payload = parse_json_object(raw_response)
+    raw_candidates = payload.get("candidates", payload.get("variants", []))
+    if not isinstance(raw_candidates, list):
+        raise ValueError("The raw model response must contain a candidates array.")
+    output: list[dict[str, str]] = []
+    for item in raw_candidates:
+        if isinstance(item, dict):
+            text = str(item.get("text", ""))
+            style = str(item.get("style", ""))
+        else:
+            text = str(item)
+            style = ""
+        output.append({"text": text, "style": style})
+    return output
 
 
 def load_approval_records(path: Path) -> list[dict[str, Any]]:
@@ -187,6 +211,11 @@ def _run_arm(
             f"Expected one generation prompt for this arm; found {len(client.generation_prompts)}."
         )
 
+    raw_generation_response = client.generation_responses[0]
+    model_generated_candidates = extract_model_generated_candidates(
+        raw_generation_response
+    )
+
     prompt_payload = json.loads(client.generation_prompts[0])
     expected_memory = [str(approval["approved_text"])] if include_memory else []
     actual_memory = prompt_payload.get(
@@ -225,7 +254,12 @@ def _run_arm(
         "generation_temperature": client.generation_temperatures[0],
         "prompt_version": "sentence-lab-v1",
         "proposal_status": result.get("status"),
+        # Raw output is recorded separately from rows retained after deduplication.
+        "model_generation_response_raw": raw_generation_response,
+        "model_generated_candidate_count": len(model_generated_candidates),
+        "model_generated_candidates": model_generated_candidates,
         "candidate_count": len(candidates),
+        "persisted_candidate_count": len(candidates),
         "candidates": candidates,
         "all_generated_candidates_pending": all(
             row["status"] == "pending" for row in candidates

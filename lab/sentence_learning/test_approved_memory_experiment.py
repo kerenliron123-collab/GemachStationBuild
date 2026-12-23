@@ -47,18 +47,20 @@ class FakeDictaClient:
 
     def complete(self, system, user, temperature=0.2):
         if system == GENERATION_SYSTEM:
+            prompt = json.loads(user)
+            memory = prompt.get(
+                "previous_human_approved_versions_of_this_exact_source", []
+            )
+            if memory:
+                # Simulate the model returning the already-approved exact source.
+                return json.dumps({
+                    "candidates": [{"text": SOURCE, "style": "שימור מדויק"}],
+                    "cannot_rewrite": False,
+                }, ensure_ascii=False)
             return json.dumps({
-                "candidates": [
-                    {"text": SOURCE, "style": "שימור מדויק"},
-                    {
-                        "text": (
-                            "מאימתי קורין את שמע בערבין — משעה שהכהנים נכנסים "
-                            "לאכול בתרומתן; עד סוף האשמורה הראשונה, דברי רבי אליעזר."
-                        ),
-                        "style": "פיסוק בלבד",
-                    },
-                ],
-                "cannot_rewrite": False,
+                "candidates": [],
+                "cannot_rewrite": True,
+                "note": "Baseline test fixture: no candidate.",
             }, ensure_ascii=False)
         return json.dumps({
             "reviews": [
@@ -121,6 +123,17 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
         self.assertEqual(report["memory"]["approved_memory_examples_in_prompt"], 1)
         self.assertTrue(report["baseline"]["all_generated_candidates_pending"])
         self.assertTrue(report["memory"]["all_generated_candidates_pending"])
+        self.assertEqual(report["baseline"]["model_generated_candidate_count"], 0)
+        self.assertEqual(report["baseline"]["model_generated_candidates"], [])
+        self.assertEqual(report["memory"]["model_generated_candidate_count"], 1)
+        self.assertEqual(
+            report["memory"]["model_generated_candidates"][0]["text"], SOURCE
+        )
+        self.assertEqual(report["baseline"]["persisted_candidate_count"], 0)
+        # The exact candidate is visible in the raw response but deduplicated
+        # against the human-approved source copy before pending rows are stored.
+        self.assertEqual(report["memory"]["persisted_candidate_count"], 0)
+        self.assertEqual(report["memory"]["candidate_count"], 0)
         self.assertEqual(report["evidence"]["output_quality_improvement"], "not_evaluated")
         self.assertFalse(report["evidence"]["model_weights_changed"])
 
