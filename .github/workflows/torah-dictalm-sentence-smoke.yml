@@ -31,11 +31,16 @@ jobs:
       - name: Run sentence-learning lab unit tests
         run: |
           python -m unittest discover -s lab/sentence_learning -p 'test_*.py' -v
-      - name: Clone llama.cpp and identify its revision
+      - name: Checkout llama.cpp revision with a verified build cache
         id: llama
         run: |
-          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git llama.cpp
-          echo "revision=$(git -C llama.cpp rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git init llama.cpp
+          git -C llama.cpp remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C llama.cpp fetch --depth 1 origin 70138320ccbce7c21f6a59cb34c2d01f786dbbbe
+          git -C llama.cpp checkout --detach FETCH_HEAD
+          revision=$(git -C llama.cpp rev-parse HEAD)
+          test "$revision" = "70138320ccbce7c21f6a59cb34c2d01f786dbbbe"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
       - name: Restore llama.cpp build cache
         uses: actions/cache@v4
         with:
