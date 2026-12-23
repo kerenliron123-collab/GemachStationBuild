@@ -133,6 +133,25 @@ class SourceReviewDecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "license_checked"):
             build_approval_candidate([queue_row()], [row], [])
 
+    def test_assistant_audit_must_match_verified_queue_attribution(self):
+        source = queue_row()
+        source["reference_attribution_matches"] = False
+        with self.assertRaisesRegex(ValueError, "verified attribution URL"):
+            build_approval_candidate([source], [assistant_audited_decision_row()], [])
+
+    def test_assistant_audit_must_match_canonical_attribution_from_queue(self):
+        source = queue_row()
+        row = assistant_audited_decision_row()
+        row["verification_provenance"]["canonical_attribution_url"] = "https://example.org/other"
+        with self.assertRaisesRegex(ValueError, "canonical attribution differs"):
+            build_approval_candidate([source], [row], [])
+
+    def test_assistant_audit_must_match_exact_verified_edition(self):
+        source = queue_row()
+        source["verified_version_title"] = "Different Edition"
+        with self.assertRaisesRegex(ValueError, "edition differs"):
+            build_approval_candidate([source], [assistant_audited_decision_row()], [])
+
     def test_assistant_audit_rejects_wrong_reviewer_identity(self):
         row = assistant_audited_decision_row()
         row["verification_provenance"]["reviewer_id"] = "unknown"
