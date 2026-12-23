@@ -43,11 +43,38 @@ def normalize_text(value: str) -> str:
     return " ".join(value.split())
 
 
+def normalize_source_identity(value: str) -> str:
+    """Normalize source identity while preserving Hebrew niqqud and ta'amim.
+
+    Punctuation and whitespace are normalized to word boundaries, but Hebrew
+    combining marks remain in the identity so differently pointed editions do
+    not share an approved-memory fingerprint.
+    """
+    value = unicodedata.normalize("NFKC", str(value)).lower()
+    chars: list[str] = []
+    for char in value:
+        if (
+            "\\u0591" <= char <= "\\u05c7"
+            and unicodedata.category(char).startswith("M")
+        ):
+            chars.append(char)
+        elif char.isalnum() or "\\u05d0" <= char <= "\\u05ea" or char.isspace():
+            chars.append(char)
+        else:
+            chars.append(" ")
+    return " ".join("".join(chars).split())
+
+
 def source_fingerprint(
     source_text: str, domain: str, source_ref: str = "", context: str = ""
 ) -> str:
     payload = json.dumps(
-        [domain.strip(), source_ref.strip(), normalize_text(source_text), context.strip()],
+        [
+            domain.strip(),
+            source_ref.strip(),
+            normalize_source_identity(source_text),
+            context.strip(),
+        ],
         ensure_ascii=False,
         separators=(",", ":"),
     )

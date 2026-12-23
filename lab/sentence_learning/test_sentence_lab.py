@@ -14,6 +14,7 @@ from sentence_lab import (
     source_anchor_check,
     source_mark_gate,
     normalize_text,
+    normalize_source_identity,
     parse_json_object,
     source_fingerprint,
 )
@@ -123,6 +124,34 @@ class SentenceLabTests(unittest.TestCase):
         c = source_fingerprint("שלום עולם", "gemara", "Berakhot 2b")
         self.assertEqual(a, b)
         self.assertNotEqual(a, c)
+
+    def test_source_fingerprint_keeps_vocalized_and_unvocalized_editions_separate(self):
+        pointed = "וַיְהִי־אוֹר"
+        unpointed = "ויהי אור"
+        self.assertNotEqual(
+            source_fingerprint(pointed, "tanakh", "Genesis 1:3"),
+            source_fingerprint(unpointed, "tanakh", "Genesis 1:3"),
+        )
+        with_taamim = "וַיֹּ֥אמֶר אֱלֹהִ֖ים"
+        without_taamim = "וַיֹּאמֶר אֱלֹהִים"
+        self.assertNotEqual(
+            source_fingerprint(with_taamim, "tanakh", "Genesis 1:3"),
+            source_fingerprint(without_taamim, "tanakh", "Genesis 1:3"),
+        )
+
+    def test_source_identity_normalizes_punctuation_but_preserves_marks(self):
+        self.assertEqual(
+            normalize_source_identity("שלום, עולם!"),
+            normalize_source_identity("שלום עולם"),
+        )
+        self.assertEqual(
+            normalize_source_identity("וַיְהִי־אוֹר׃"),
+            normalize_source_identity("וַיְהִי אוֹר"),
+        )
+        self.assertNotEqual(
+            normalize_source_identity("וַיְהִי אוֹר"),
+            normalize_source_identity("ויהי אור"),
+        )
 
     def test_parse_json_object(self):
         parsed = parse_json_object('{"candidates":[{"text":"נוסח"}]}')

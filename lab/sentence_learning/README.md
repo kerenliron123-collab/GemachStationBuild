@@ -124,3 +124,8 @@ DictaLM יוצר הצעות; Gimmel מוסיף ציון pseudo-likelihood לשו
 - חריגה משער שנכשל מחייבת החלטה אנושית מפורשת והערה שמתחילה ב-`override:`.
 
 בדיקות: `test_source_mark_gate_detects_dropped_niqqud_and_taamim`, `test_source_mark_gate_accepts_exact_marked_source_and_ignores_unmarked_text`, `test_source_mark_gate_blocks_normal_approval_but_allows_recorded_human_override`.
+
+
+## בידוד זיכרון לפי נוסח מנוקד
+
+טביעת האצבע של מקור משתמשת ב-`normalize_source_identity`: פיסוק ורווחים מנורמלים, אך ניקוד וטעמי מקרא נשמרים. כך מקור מנוקד ומקור לא מנוקד, או שני נוסחים עם סימני מקרא שונים, אינם משתפים בטעות את אותו זיכרון מאושר. נרמול ביטויי העוגן ממשיך להיות נפרד ומסיר סימני ניקוד לצורך איתור ביטויים בלבד; שער שימור הסימנים בודק אותם בנפרד.
