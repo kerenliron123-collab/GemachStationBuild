@@ -25,7 +25,7 @@ from typing import Any, Protocol
 
 DEFAULT_MODEL = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 DEFAULT_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions"
-PROMPT_VERSION = "sentence-lab-v2"
+PROMPT_VERSION = "sentence-lab-v3"
 MAX_SOURCE_CHARS = 8000
 MAX_VARIANTS = 8
 
@@ -412,6 +412,7 @@ GENERATION_SYSTEM = """אתה מנוע עזר לעריכת משפטים בעבר
 12. אם אינך יכול לקיים את כל תנאי השימור, החזר candidates ריק ו-cannot_rewrite=true.
 13. אם מקור הטקסט כולל ניקוד עברי או טעמי מקרא, שמור את הסימנים ואת שיוכם לאותיות בדיוק; אל תסיר ניקוד או טעמים כדי לפשט את הנוסח.
 14. אם אינך יכול לשמר את סימני המקור במדויק, החזר candidates ריק במקום להשמיט אותם.
+15. כאשר strict_source_fidelity_mode הוא true, אין לשכתב כלל: החזר את source_text_to_rewrite בדיוק, ללא שינוי של אות, סימן או סדר, או החזר candidates ריק עם cannot_rewrite=true.
 החזר אובייקט JSON בלבד, במבנה:
 {"candidates":[{"text":"...","style":"..."}],"cannot_rewrite":false,"note":""}
 אין להציג טקסט מחוץ ל-JSON."""
@@ -573,6 +574,7 @@ def build_generation_prompt(
     memory: list[str],
     count: int,
     required_terms: list[str] | None = None,
+    strict_source_fidelity: bool = False,
 ) -> str:
     exact_source_memory = any(item == source_text for item in memory)
     payload = {
@@ -582,6 +584,11 @@ def build_generation_prompt(
         "number_of_variants": count,
         "required_source_phrases": list(required_terms or []),
         "exact_source_preservation_mode": exact_source_memory,
+        "strict_source_fidelity_mode": bool(strict_source_fidelity),
+        "strict_source_fidelity_rule": (
+            "Return source_text_to_rewrite exactly as provided, with no changes to letters, marks, order, wording, or punctuation, or abstain with an empty candidates array."
+            if strict_source_fidelity else ""
+        ),
         "preserve_hebrew_niqqud_and_taamim": bool(
             re.search(r"[\\u0591-\\u05C7]", source_text)
         ),
@@ -590,7 +597,8 @@ def build_generation_prompt(
             "Every required_source_phrase must appear unchanged and contiguously in every candidate. "
             "Do not replace these phrases with synonyms, alter their morphology, or remove them. "
             "Do not add a question, claim, explanation, or clause absent from the source. "
-            "If the requirements cannot all be met, return an empty candidates array."
+            "If the requirements cannot all be met, return an empty candidates array. " +
+            ("In strict source-fidelity mode, do not paraphrase: return an exact copy of the source or abstain." if strict_source_fidelity else ""),
         ),
         "memory_rule": (
             "Use approved versions only as examples of human-approved source-faithful wording. "
@@ -719,6 +727,7 @@ def create_sentence_proposals(
         build_generation_prompt(
             source_text, domain, context, memory, int(count),
             required_terms=list(required_terms or []),
+            strict_source_fidelity=bool(strict_source_fidelity),
         ),
         temperature=0.45,
     )
@@ -765,21 +774,35 @@ def create_sentence_proposals(
     }
 
     for index, item in enumerate(candidates):
-        item["review"] = {
-            **review_by_index.get(index, {}),
+        gate_results: dict[str, dict[str, Any]] = {
             "source_anchor_gate": source_anchor_check(
                 item["text"], list(required_terms or [])
             ),
             "source_mark_gate": source_mark_gate(source_text, item["text"]),
+        }
+        if strict_source_fidelity:
+            gate_results["source_letter_sequence_gate"] = source_letter_sequence_gate(
+                source_text, item["text"]
+            )
+        mechanical_gate_failures = [
+            name for name, result in gate_results.items()
+            if result.get("passed") is False
+        ]
+        item["review"] = {
+            **review_by_index.get(index, {}),
+            **gate_results,
+            "mechanical_gates_passed": not mechanical_gate_failures,
+            "mechanical_gate_failures": mechanical_gate_failures,
             "review_status": "model_review_only" if index in review_by_index else "unavailable",
             "reviewer_model": review_client.model,
             "review_is_separate_model": review_is_separate_model,
+            "model_review_role": (
+                "separate_model_advisory"
+                if review_is_separate_model
+                else "generator_self_review_advisory"
+            ),
             "human_approval_required": True,
         }
-        if strict_source_fidelity:
-            item["review"]["source_letter_sequence_gate"] = source_letter_sequence_gate(
-                source_text, item["text"]
-            )
         if gimmel_scorer is not None:
             try:
                 item["gimmel_score"] = gimmel_scorer.score(item["text"])
