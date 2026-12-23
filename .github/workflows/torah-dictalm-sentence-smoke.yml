@@ -74,6 +74,11 @@ jobs:
             --domain general_hebrew \
             --source-ref local-model-smoke-test \
             --count 3 \
+            --required-term "המשתמש" \
+            --required-term "המשפט המקורי" \
+            --required-term "המערכת" \
+            --required-term "ניסוח" \
+            --required-term "בלי להוסיף מידע חדש" \
             --endpoint http://127.0.0.1:8080/v1/chat/completions \
             --model dicta-il/DictaLM-3.0-1.7B-Instruct \
             | tee sentence-smoke-result.json
@@ -87,6 +92,17 @@ jobs:
               raise SystemExit("No candidate IDs were saved.")
           print("REAL_MODEL_CANDIDATES_SAVED_PENDING:", result["saved_ids"])
           print("HUMAN_APPROVAL_REQUIRED: true")
+          import sqlite3
+          db = sqlite3.connect("smoke/sentence_memory.sqlite3")
+          rows = db.execute("SELECT status, review_json FROM sentence_variants ORDER BY id").fetchall()
+          if len(rows) != 3 or any(status != "pending" for status, _ in rows):
+              raise SystemExit("Expected three pending candidates and no automatic approvals.")
+          gates = [json.loads(review).get("source_anchor_gate", {}) for _, review in rows]
+          failed = sum(gate.get("passed") is False for gate in gates)
+          print("SOURCE_ANCHOR_GATES_FAILED:", failed)
+          if failed < 1:
+              raise SystemExit("Expected the sample's required-term gate to catch at least one weak candidate.")
+          db.close()
           PY
       - name: Upload model smoke output and local server log
         if: always()
