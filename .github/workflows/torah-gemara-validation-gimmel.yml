@@ -1,7 +1,5 @@
 name: Select Gimmel correction threshold on Gemara validation split
 on:
-  push:
-    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read

@@ -5,6 +5,8 @@ from stage_c import SYSTEMS, edit_ops, normalize, prepare, score
 from import_hf_audio import parse_timestamp_intervals, group_timestamp_intervals
 from eval_gimmel_postprocess import levenshtein, build_lexicon_index, candidate_words, words_from_text, score_decisions
 from eval_gigaam_baseline import read_test_manifest
+from infer_gigaam_pair import resolve_audio_paths
+from relocate_stage_c_tsv import relocate_manifest
 
 class Tests(unittest.TestCase):
     def test_hebrew_normalization_preserves_letters(self):
@@ -189,6 +191,36 @@ class Tests(unittest.TestCase):
             self.assertEqual(rows[0]["recording_hash"], "rec-a")
             self.assertEqual(rows[0]["domain"], "gemara_reading")
             self.assertNotEqual(rows[0]["id"], rows[1]["id"])
+
+
+    def test_stage_c_path_relocation_maps_old_runner_paths_by_hashed_filename(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            audio = root / "audio"
+            audio.mkdir()
+            (audio / "abc.wav").write_bytes(b"RIFFdata")
+            src = root / "val.tsv"
+            dst = root / "local" / "val.tsv"
+            src.write_text(
+                "path\tduration\ttranscription_raw\trecording_hash\tspeaker_hash\tdataset\tsource\tlicense\tdomain\n"
+                "/old/runner/audio/abc.wav\t8.2\tאמר רב\trec1\t\tportal\t\tCC-BY-4.0\tgemara_reading\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(relocate_manifest(src, audio, dst), 1)
+            with dst.open(encoding="utf-8", newline="") as handle:
+                row = next(csv.DictReader(handle, delimiter="\t"))
+            self.assertEqual(Path(row["path"]), (audio / "abc.wav").resolve())
+
+    def test_paired_inference_resolves_artifact_audio_paths(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            audio = root / "audio"
+            audio.mkdir()
+            local = audio / "abc.wav"
+            local.write_bytes(b"RIFFdata")
+            rows = [{"id": "x", "path": "/old/runner/audio/abc.wav", "transcript": "שלום"}]
+            resolved = resolve_audio_paths(rows, audio)
+            self.assertEqual(Path(resolved[0]["_local_audio_path"]), local.resolve())
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

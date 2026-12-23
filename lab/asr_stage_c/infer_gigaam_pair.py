@@ -16,9 +16,26 @@ def text_from_result(result):
                 return result[key]
     raise RuntimeError(f"Unknown GigaAM transcription result type: {type(result).__name__}")
 
+def resolve_audio_paths(rows, audio_root=None):
+    """Resolve artifact audio by stable hashed basename when original runner paths expired."""
+    resolved = []
+    root = Path(audio_root).resolve() if audio_root else None
+    for row in rows:
+        audio_path = Path(row["path"])
+        if not audio_path.is_file() and root is not None:
+            audio_path = root / audio_path.name
+        if not audio_path.is_file():
+            raise SystemExit(f"Missing held-out audio: {row['path']} (audio_root={root})")
+        copy = dict(row)
+        copy["_local_audio_path"] = str(audio_path.resolve())
+        resolved.append(copy)
+    return resolved
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--test",type=Path,required=True)
+    p.add_argument("--audio-root",type=Path,default=None,help="Resolve old runner paths by hashed audio filename.")
     p.add_argument("--base-checkpoint",required=True)
     p.add_argument("--adapted-checkpoint",required=True)
     p.add_argument("--output-predictions",type=Path,required=True)
@@ -45,9 +62,7 @@ def main():
     ids=[str(r["id"]) for r in rows]
     if len(ids)!=len(set(ids)):
         raise SystemExit("Duplicate test IDs found.")
-    for r in rows:
-        if not Path(r["path"]).is_file():
-            raise SystemExit(f"Missing held-out audio: {r['path']}")
+    rows = resolve_audio_paths(rows, args.audio_root)
 
     print("Loading original selected GigaAM-He weights…",flush=True)
     base=gigaam.load_model(str(Path(args.base_checkpoint).resolve()),device=args.device,fp16_encoder=False)
@@ -57,7 +72,7 @@ def main():
     predictions=[]
     base_times=[]; adapted_times=[]
     for index,row in enumerate(rows,1):
-        audio=row["path"]
+        audio=row["_local_audio_path"]
         start=time.perf_counter()
         with torch.inference_mode():
             b=text_from_result(base.transcribe(audio))

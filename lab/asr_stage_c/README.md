@@ -110,3 +110,10 @@ Reproduce the correction comparison after downloading the Stage-C and baseline a
 The first held-out text-correction run used the mean masked-token log probability per word. That did not match the existing editor implementation: `lab/torah_model_integration.py` sums each subword's `cand_logp` in `score_candidates()`. The evaluator has therefore been corrected to rank candidates by the same sum. The previous mean-scored result (WER 84.20% at margin 0.00; 83.80% at margin 0.25 versus 79.67% raw) is retained as a diagnostic and must not be treated as the editor's actual Gimmel behaviour. The corrected score-sum implementation is checked by a regression test that distinguishes sum from mean ranking.
 
 Threshold selection will be performed on the recording-disjoint validation split only. The test split is not used to select the score margin. The earlier test has already been inspected during implementation, so it remains a pilot set rather than a pristine final confirmatory benchmark.
+
+
+## Experimental acoustic fine-tuning pilot (CPU)
+
+The Stage-C training manifests were created on an ephemeral runner, so their absolute audio paths must be relocated to the downloaded artifact before training. Use `lab/asr_stage_c/relocate_stage_c_tsv.py` to verify and rewrite every `train.tsv`/`val.tsv` path against the local `audio/` folder. The paired acoustic evaluator similarly accepts `--audio-root` to remap test audio paths by their stable hashed filenames.
+
+A bounded CPU pilot uses the selected GigaAM-He checkpoint, the 549 training chunks, and the separate 72-row validation manifest. It performs 80 optimizer steps, freezing the encoder for the first virtual epoch and then unfreezing, at learning rate 1e-5. This is an exploratory fine-tuning run only; deployment requires an independent held-out evaluation and an accuracy improvement over the untouched checkpoint. No editor/production file is changed.

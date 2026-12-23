@@ -1,0 +1,111 @@
+name: Fine-tune selected GigaAM-He on Gemara audio (CPU pilot)
+on:
+  push:
+    branches: [torah-lab-stage-c]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  finetune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch and pinned GigaAM training implementation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsndfile1 ffmpeg
+          python -m pip install --upgrade pip wheel setuptools
+          python -m pip install --no-cache-dir torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          git clone https://github.com/salute-developers/GigaAM.git gigaam_src
+          git -C gigaam_src checkout 7447938d791c4f3e643386ee22c33777004293a5
+          python -m pip install --no-cache-dir -e "gigaam_src[train,torch]"
+      - name: Download the exact recording-disjoint Stage-C dataset bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-gemara-stage-c-data
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51290229063
+          path: data
+      - name: Relocate train and validation manifests to this runner
+        run: |
+          python lab/asr_stage_c/relocate_stage_c_tsv.py --input data/splits/train.tsv --audio-root data/audio --output training_manifests/train.tsv
+          python lab/asr_stage_c/relocate_stage_c_tsv.py --input data/splits/val.tsv --audio-root data/audio --output training_manifests/val.tsv
+          python - <<'PY'
+          import torch
+          print("CUDA_AVAILABLE:", torch.cuda.is_available())
+          print("DEVICE: CPU (intentional bounded pilot)")
+          PY
+      - name: Download the exact selected pretrained GigaAM-He checkpoint
+        run: |
+          hf download asfberlin/fast-hebrew-asr gigaam-he-twostage.ckpt --revision f374969f14a6c7b9d5a829f8bfb80de041931f8b --local-dir ./models/fast-hebrew-asr
+          cp models/fast-hebrew-asr/gigaam-he-twostage.ckpt ./gigaam-he-twostage.ckpt
+      - name: Fine-tune for 80 optimizer steps with validation-only model selection
+        id: train
+        run: |
+          set -o pipefail
+          python gigaam_src/train_utils/train.py \
+            --model_name gigaam-he-twostage.ckpt \
+            --train_manifest training_manifests/train.tsv \
+            --val_manifest training_manifests/val.tsv \
+            --output_dir ./runs \
+            --exp_name gigaam_he_gemara_cpu_pilot \
+            --raw_text \
+            --max_steps 80 \
+            --val_check_steps 40 \
+            --freeze_encoder_epochs 1 \
+            --lr 1e-5 \
+            --weight_decay 1e-2 \
+            --batch_size 4 \
+            --eval_batch_size 4 \
+            --num_workers 2 \
+            --accumulate_grad_batches 2 \
+            --precision 32 \
+            --accelerator cpu \
+            --devices 1 \
+            --activation_checkpointing \
+            --max_duration 20 \
+            --min_duration 0.5 \
+            --save_top_k 2 \
+            --log_every_n_steps 10 \
+            2>&1 | tee training.log
+          BEST_PATH=$(sed -n 's/^Best:[[:space:]]*//p' training.log | tail -n 1)
+          if [ -z "$BEST_PATH" ] || [ ! -f "$BEST_PATH" ]; then
+            echo "Training did not produce a readable best checkpoint: $BEST_PATH"
+            find runs -maxdepth 8 -name '*.ckpt' -type f || true
+            exit 1
+          fi
+          BEST_PATH=$(realpath "$BEST_PATH")
+          echo "best_checkpoint=$BEST_PATH" >> "$GITHUB_OUTPUT"
+          echo "Best checkpoint: $BEST_PATH"
+      - name: Compare original and fine-tuned weights on the sealed test recordings
+        run: |
+          python lab/asr_stage_c/infer_gigaam_pair.py \
+            --test data/splits/test.jsonl \
+            --audio-root data/audio \
+            --base-checkpoint models/fast-hebrew-asr/gigaam-he-twostage.ckpt \
+            --adapted-checkpoint ${{ steps.train.outputs.best_checkpoint }} \
+            --output-predictions acoustic_eval/gemara_test_paired_predictions.jsonl \
+            --output-report acoustic_eval/gemara_acoustic_paired_report.json \
+            --device cpu
+      - name: Upload training checkpoint, logs and paired WER/CER report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemara-gigaam-he-cpu-finetune-pilot
+          path: |
+            runs/
+            training.log
+            training_manifests/
+            acoustic_eval/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6
