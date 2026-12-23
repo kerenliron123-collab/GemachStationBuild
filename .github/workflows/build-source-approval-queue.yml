@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/build-source-approval-queue.yml
       - lab/sentence_learning/build_source_approval_queue.py
+      - lab/sentence_learning/verify_source_reference_candidates.py
+      - lab/sentence_learning/test_source_reference_verifier.py
       - lab/source-approval-queue-trigger.txt
   workflow_dispatch:
 permissions:
@@ -54,11 +56,35 @@ jobs:
               raise SystemExit("Unverified source references must remain explicitly labelled.")
           print(json.dumps(report, ensure_ascii=False, indent=2))
           PY
+      - name: Verify candidate references and exact editions with Sefaria APIs
+        run: |
+          python lab/sentence_learning/verify_source_reference_candidates.py \
+            --input lab/sentence_learning/pending_source_approval_queue.jsonl \
+            --output lab/sentence_learning/source_reference_validation_report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("lab/sentence_learning/source_reference_validation_report.json").read_text(encoding="utf-8"))
+          if report.get("status") != "source_reference_validation_completed":
+              raise SystemExit(f"Reference verification failed: {report}")
+          if report.get("source_count") != 20:
+              raise SystemExit(f"Expected 20 reference candidates, got {report.get('source_count')}")
+          if report.get("approved_memory_records_created") != 0:
+              raise SystemExit("Reference validation must never create approved memory.")
+          if report.get("all_references_remain_pending_human_review") is not True:
+              raise SystemExit("All queue entries must remain pending human review.")
+          if report.get("requires_human_review_count") != 20:
+              raise SystemExit("Every item must remain in the human review queue.")
+          print("SEFARIA_REF_AND_EXACT_EDITION_VALIDATION_COMPLETED")
+          print("REF_AND_EDITION_VERIFIED:", report["reference_and_exact_version_verified_count"])
+          print("REQUIRES_HUMAN_REVIEW:", report["requires_human_review_count"])
+          print("APPROVED_MEMORY_RECORDS_CREATED:", report["approved_memory_records_created"])
+          PY
       - name: Commit pending review queue to research branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lab/sentence_learning/pending_source_approval_queue.jsonl lab/sentence_learning/pending_source_approval_report.json
+          git add lab/sentence_learning/pending_source_approval_queue.jsonl lab/sentence_learning/pending_source_approval_report.json lab/sentence_learning/source_reference_validation_report.json
           if git diff --cached --quiet; then
             echo "SOURCE_REVIEW_QUEUE_UNCHANGED=true"
           else
@@ -72,4 +98,5 @@ jobs:
           path: |
             lab/sentence_learning/pending_source_approval_queue.jsonl
             lab/sentence_learning/pending_source_approval_report.json
+            lab/sentence_learning/source_reference_validation_report.json
           retention-days: 30
