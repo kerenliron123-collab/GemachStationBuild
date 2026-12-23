@@ -16,8 +16,10 @@ def sha(value: bytes) -> str:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--dataset", default="portal-daf-yomi/portal-daf-yomi-whisper-training")
+    p.add_argument("--dataset", default="portal-daf-yomi/daf-yomi-whisper-talmud-reading-1")
     p.add_argument("--split", default="train")
+    p.add_argument("--domain", choices=("gemara_reading","gemara_shiur","torah_reading"), default="gemara_reading")
+    p.add_argument("--min-quality", type=float, default=0.0)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--limit", type=int, default=5000)
     p.add_argument("--license", default="cc-by-4.0")
@@ -131,22 +133,37 @@ def main() -> int:
             if not cleaned:
                 rejected["empty_after_timestamp_strip"] += 1
                 continue
+            quality = metadata.get("quality_score")
+            bad_segments = metadata.get("bad_segments")
+            golden = metadata.get("golden_segments")
+            if quality is not None and float(quality) < args.min_quality:
+                rejected["quality_below_threshold"] += 1
+                continue
+            if bad_segments is not None and int(bad_segments) > 0:
+                rejected["source_flags_bad_segments"] += 1
+                continue
+            if golden is not None and not bool(golden) and not args.labels_verified:
+                rejected["not_marked_golden"] += 1
+                continue
             source = str(metadata.get("source") or "")
             source_counts[hashlib.sha256(source.encode("utf-8")).hexdigest()[:12] if source else "unknown"] += 1
             record = {
                 "audio_path": str(wav_path.resolve()),
                 "transcript": cleaned,
                 "duration_seconds": round(duration, 4),
-                "domain": "gemara_shiur",
+                "domain": args.domain,
                 "dataset": args.dataset,
                 "source_dataset": args.dataset,
                 "source": source,
                 "license": args.license,
                 "rights_confirmed": True,
-                "golden_segment": bool(args.labels_verified),
-                "label_verification": "operator_verified" if args.labels_verified else "unverified",
+                "golden_segment": bool(golden) if golden is not None else None,
+                "quality_score": float(quality) if quality is not None else None,
+                "bad_segments": int(bad_segments) if bad_segments is not None else None,
+                "labels_verified": bool(args.labels_verified),
+                "label_verification": "operator_verified" if args.labels_verified else ("dataset_marked_golden" if golden else "unverified"),
                 "recording_id": str(recording_id),
-                "speaker_id": metadata.get("speaker_id"),
+                "speaker_id": metadata.get("speaker_id") or metadata.get("creator"),
                 "has_prev": bool(row.get("has_prev")),
                 "prev_transcript": row.get("prev_transcript") or "",
                 "has_timestamps": bool(row.get("has_timestamps")),
@@ -167,6 +184,8 @@ def main() -> int:
         "dataset": args.dataset,
         "split": args.split,
         "license_asserted_by_operator": args.license,
+        "domain": args.domain,
+        "minimum_quality_score": args.min_quality,
         "rights_confirmed_by_operator": True,
         "labels_verified_by_operator": bool(args.labels_verified),
         "training_eligible_only_after_label_verification": bool(args.labels_verified),
