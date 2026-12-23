@@ -117,6 +117,37 @@ def _normalise_source_text(value: str) -> str:
     return " ".join(value.split())
 
 
+def _normalise_url(value: str) -> str:
+    """Compare URL aliases without scheme case, percent-encoding, or trailing-slash noise."""
+    parts = urllib.parse.urlsplit(str(value or "").strip())
+    path = urllib.parse.unquote(parts.path).rstrip("/")
+    return urllib.parse.urlunsplit((
+        parts.scheme.casefold(),
+        parts.netloc.casefold(),
+        path,
+        parts.query,
+        "",
+    ))
+
+
+def resolve_source_url(
+    url: str,
+    timeout: int = 30,
+    opener: Callable[..., Any] = urllib.request.urlopen,
+) -> str:
+    """Follow HTTP redirects and return the final attribution URL."""
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "GemachStation-SourceReferenceValidator/1.0"},
+        method="GET",
+    )
+    with opener(request, timeout=timeout) as response:
+        final_url = response.geturl()
+    if not isinstance(final_url, str) or not final_url.strip():
+        raise ValueError(f"Attribution URL did not resolve to a final URL: {url}")
+    return final_url
+
+
 def _single_text_leaf(value: Any) -> str | None:
     leaves: list[str] = []
 
@@ -172,6 +203,7 @@ def verify_one(
     row: dict[str, Any],
     timeout: int = 30,
     fetcher: Callable[..., dict[str, Any]] = fetch_json_with_retry,
+    source_resolver: Callable[..., str] = resolve_source_url,
 ) -> dict[str, Any]:
     review_id = str(row.get("review_id", "")).strip()
     candidate = str(row.get("reference_candidate", "")).strip()
@@ -207,8 +239,10 @@ def verify_one(
         "license_returned": None,
         "license_matches": False,
         "source_text_matches_exactly": False,
+        "version_source_declared": str(row.get("attribution_url", "") or "").strip() or None,
         "version_source_returned": None,
-        "version_source_matches": None,
+        "version_source_resolved": None,
+        "version_source_matches": False,
         "verified_against_ref_and_exact_version": False,
         "requires_human_review": True,
         "failure_reasons": [],
@@ -298,10 +332,27 @@ def verify_one(
     returned_source = str(version.get("versionSource", version.get("heversionSource", "")) or "").strip()
     declared_source = str(row.get("attribution_url", "") or "").strip()
     result["version_source_returned"] = returned_source or None
-    result["version_source_matches"] = (
-        returned_source.rstrip("/") == declared_source.rstrip("/")
-        if returned_source and declared_source else None
-    )
+    if returned_source and declared_source:
+        if _normalise_url(returned_source) == _normalise_url(declared_source):
+            result["version_source_resolved"] = declared_source
+            result["version_source_matches"] = True
+        else:
+            try:
+                resolved_source = source_resolver(declared_source, timeout=timeout)
+                result["version_source_resolved"] = resolved_source
+                result["version_source_matches"] = (
+                    _normalise_url(resolved_source) == _normalise_url(returned_source)
+                )
+            except Exception as exc:
+                result["version_source_resolution_error"] = (
+                    f"{type(exc).__name__}: {exc}"
+                )
+        if not result["version_source_matches"]:
+            result["failure_reasons"].append(
+                "declared_attribution_url_does_not_resolve_to_api_version_source"
+            )
+    else:
+        result["failure_reasons"].append("missing_declared_or_api_attribution_source")
 
     api_text = _single_text_leaf(version.get("text"))
     if api_text is None:
@@ -321,6 +372,7 @@ def verify_one(
         and result["structure_matches"]
         and result["version_found"]
         and result["license_matches"]
+        and result["version_source_matches"] is True
         and result["source_text_matches_exactly"]
     )
     result["verified_against_ref_and_exact_version"] = bool(verified)
@@ -366,6 +418,7 @@ def build_report(
                 "Ref node depth, section names and address types match the exported source schema",
                 "Sefaria /api/v3/texts returns the exact requested edition title",
                 "API version license family matches the corpus license",
+                "Declared attribution URL resolves to the API versionSource URL (including HTTP redirects)",
                 "API segment text matches the corpus source after NFC composition and whitespace-only normalization",
             ],
             "niqqud_and_taamim_preserved_during_text_comparison": True,
@@ -373,8 +426,8 @@ def build_report(
         },
         "results": results,
         "note": (
-            "This report validates a candidate reference and a matching Sefaria edition only. "
-            "All source records remain pending human review; it does not approve the text for memory."
+            "This report validates the reference, exact Sefaria edition, license family, attribution URL, "
+            "and source text. All source records remain pending human review; it does not approve text for memory."
         ),
     }
 
