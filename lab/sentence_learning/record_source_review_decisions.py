@@ -210,7 +210,29 @@ def build_approval_candidate(
             assistant_audit = _validate_verification_provenance(
                 provenance, checks, consent, approved_by, review_id
             )
-        if not assistant_audit:
+        if assistant_audit:
+            if source.get("reference_verified_in_source_api") is not True:
+                raise ValueError(
+                    f"Assistant audit for {review_id} requires a verified source reference, edition, license, and text."
+                )
+            if source.get("reference_attribution_matches") is not True:
+                raise ValueError(
+                    f"Assistant audit for {review_id} requires a verified attribution URL."
+                )
+            canonical_source = _required_text(source, "canonical_attribution_url", review_id)
+            if provenance.get("canonical_attribution_url") != canonical_source:
+                raise ValueError(
+                    f"Assistant audit canonical attribution differs from the validated queue for {review_id}."
+                )
+            if confirmed_reference != source.get("normalized_reference"):
+                raise ValueError(
+                    f"Assistant audit reference differs from the normalized API reference for {review_id}."
+                )
+            if confirmed_version != source.get("verified_version_title"):
+                raise ValueError(
+                    f"Assistant audit edition differs from the exact API edition for {review_id}."
+                )
+        else:
             # Legacy human approval remains valid only with a named reviewer.
             if approved_by == "user_explicit_chat_approval" and consent is None:
                 raise ValueError(
