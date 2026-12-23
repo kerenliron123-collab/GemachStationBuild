@@ -48,6 +48,7 @@
         "Chapter",
         "Verse"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Pasuk"
@@ -83,6 +84,7 @@
         "Chapter",
         "Verse"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Pasuk"
@@ -118,6 +120,7 @@
         "Chapter",
         "Verse"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Pasuk"
@@ -153,6 +156,7 @@
         "Chapter",
         "Verse"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Pasuk"
@@ -188,6 +192,7 @@
         "Daf",
         "Line"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Talmud",
         "Integer"
@@ -223,6 +228,7 @@
         "Daf",
         "Line"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Talmud",
         "Integer"
@@ -258,6 +264,7 @@
         "Daf",
         "Line"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Talmud",
         "Integer"
@@ -293,6 +300,7 @@
         "Daf",
         "Line"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Talmud",
         "Integer"
@@ -329,6 +337,7 @@
         "Halakhah",
         "Segment"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Halakhah",
@@ -366,6 +375,7 @@
         "Halakhah",
         "Segment"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Halakhah",
@@ -403,6 +413,7 @@
         "Halakhah",
         "Segment"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Halakhah",
@@ -440,6 +451,7 @@
         "Halakhah",
         "Segment"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Halakhah",
@@ -476,6 +488,7 @@
         "Chapter",
         "Halakhah"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Halakhah"
@@ -511,6 +524,7 @@
         "Chapter",
         "Halakhah"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Halakhah"
@@ -546,6 +560,7 @@
         "Chapter",
         "Halakhah"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Halakhah"
@@ -581,6 +596,7 @@
         "Chapter",
         "Halakhah"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Perek",
         "Halakhah"
@@ -617,6 +633,7 @@
         "Siman",
         "Seif"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Siman",
         "Seif"
@@ -653,6 +670,7 @@
         "Siman",
         "Seif"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Siman",
         "Seif"
@@ -688,6 +706,7 @@
         "Siman",
         "Seif"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Siman",
         "Seif"
@@ -724,6 +743,7 @@
         "Siman",
         "Seif"
       ],
+      "expected_api_address_types": [],
       "returned_address_types": [
         "Siman",
         "Seif"
