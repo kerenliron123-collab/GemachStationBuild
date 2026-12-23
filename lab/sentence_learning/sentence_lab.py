@@ -537,7 +537,7 @@ def source_letter_sequence_gate(source_text: str, candidate_text: str) -> dict[s
     """
     def hebrew_letters(value: str) -> list[str]:
         normalized = unicodedata.normalize("NFKC", str(value))
-        return [char for char in normalized if "\\u05d0" <= char <= "\\u05ea"]
+        return [char for char in normalized if "\u05d0" <= char <= "\u05ea"]
 
     source_letters = hebrew_letters(source_text)
     candidate_letters = hebrew_letters(candidate_text)
@@ -563,7 +563,8 @@ def source_letter_sequence_gate(source_text: str, candidate_text: str) -> dict[s
     }
 
 
-def build_generation_prompt(    source_text: str,
+def build_generation_prompt(
+    source_text: str,
     domain: str,
     context: str,
     memory: list[str],
