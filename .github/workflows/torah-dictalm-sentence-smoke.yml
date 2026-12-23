@@ -265,7 +265,6 @@ jobs:
           print("QUALITY_CLAIM: none; human blind ratings still required")
           PY
       - name: Run two real generation rounds with a disposable memory fixture
-        continue-on-error: true
         run: |
           python lab/sentence_learning/run_two_round_smoke.py \
             --db smoke/two-round-memory.sqlite3 \
@@ -285,6 +284,9 @@ jobs:
               raise SystemExit("Approved memory variant was not passed to round two.")
           print("REAL_MODEL_TWO_ROUNDS_VERIFIED")
           print("MEMORY_EXAMPLES_USED:", report["round_two"]["approved_memory_examples_used"])
+          print("EXACT_MEMORY_REPRODUCED:", report["round_two"]["exact_approved_variant_reproduced_in_raw_response"])
+          print("DUPLICATE_SUPPRESSED:", report["round_two"]["duplicate_approved_variant_suppressed"])
+          print("NEW_PENDING_CANDIDATES:", report["round_two"]["new_candidates_remain_pending"])
           print("QUALITY_IMPROVEMENT_CLAIM: none")
           PY
       - name: Upload two-round model run and local database
