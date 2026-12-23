@@ -6,6 +6,8 @@ on:
     paths:
       - lab/sentence_learning/sentence_lab.py
       - lab/sentence_learning/run_two_round_smoke.py
+      - lab/sentence_learning/run_source_batch.py
+      - lab/sentence_learning/initial_test_sources.jsonl
       - .github/workflows/torah-dictalm-sentence-smoke.yml
   workflow_dispatch:
 permissions:
@@ -105,6 +107,30 @@ jobs:
           print("MEMORY_EXAMPLES_USED:", report["round_two"]["approved_memory_examples_used"])
           print("QUALITY_IMPROVEMENT_CLAIM: none")
           PY
+      - name: Run DictaLM on Torah, Bavli and Shulchan Aruch source samples
+        run: |
+          python lab/sentence_learning/run_source_batch.py \
+            --sources lab/sentence_learning/initial_test_sources.jsonl \
+            --db smoke/torah-source-batch.sqlite3 \
+            --output torah-source-batch-result.json \
+            --endpoint http://127.0.0.1:8080/v1/chat/completions \
+            --model dicta-il/DictaLM-3.0-1.7B-Instruct \
+            | tee torah-source-batch-console.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("torah-source-batch-result.json").read_text(encoding="utf-8"))
+          if report.get("status") != "source_batch_completed" or report.get("source_count") != 3:
+              raise SystemExit(f"Three-source DictaLM run failed: {report}")
+          if not report.get("all_candidates_pending"):
+              raise SystemExit("Every Torah-domain proposal must remain pending for human review.")
+          if any(candidate.get("status") != "pending" for source in report["sources"] for candidate in source["candidates"]):
+              raise SystemExit("A proposal was not left pending.")
+          print("THREE_SOURCE_REAL_MODEL_RUN_VERIFIED")
+          print("SOURCE_COUNT:", report["source_count"])
+          print("CANDIDATE_COUNT:", sum(len(source["candidates"]) for source in report["sources"]))
+          print("QUALITY_IMPROVEMENT_CLAIM: none; human review required")
+          PY
       - name: Upload two-round model run and local database
         if: always()
         uses: actions/upload-artifact@v4
@@ -115,5 +141,8 @@ jobs:
             two-round-memory-console.json
             dictalm-server.log
             smoke/two-round-memory.sqlite3
+            torah-source-batch-result.json
+            torah-source-batch-console.json
+            smoke/torah-source-batch.sqlite3
           if-no-files-found: warn
           retention-days: 14
