@@ -14,4 +14,4 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m unittest discover -s lab/asr_stage_c -p 'test_*.py' -v
-      - run: python -m py_compile lab/asr_stage_c/stage_c.py lab/asr_stage_c/import_hf_audio.py lab/asr_stage_c/probe_portal_audio.py lab/asr_stage_c/infer_gigaam_pair.py lab/asr_stage_c/eval_gigaam_baseline.py lab/asr_stage_c/probe_portal_gemara_access.py lab/asr_stage_c/probe_portal_large_gemara.py lab/asr_stage_c/eval_gimmel_postprocess.py lab/asr_stage_c/relocate_stage_c_tsv.py lab/asr_stage_c/select_gimmel_margin.py lab/asr_stage_c/relocate_stage_c_tsv.py
+      - run: python -m py_compile lab/asr_stage_c/stage_c.py lab/asr_stage_c/import_hf_audio.py lab/asr_stage_c/probe_portal_audio.py lab/asr_stage_c/infer_gigaam_pair.py lab/asr_stage_c/eval_gigaam_baseline.py lab/asr_stage_c/probe_portal_gemara_access.py lab/asr_stage_c/probe_portal_large_gemara.py lab/asr_stage_c/eval_gimmel_postprocess.py lab/asr_stage_c/relocate_stage_c_tsv.py lab/asr_stage_c/select_gimmel_margin.py lab/asr_stage_c/relocate_stage_c_tsv.py lab/asr_stage_c/ctc_beam.py lab/asr_stage_c/decode_gigaam_ctc.py

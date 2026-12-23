@@ -78,7 +78,7 @@ The previously successful Actions run named “Torah audio benchmark” actually
 
 The Portal sample-decode and timestamp audit completed successfully. All three inspected records were 30-second, 16 kHz MP3 clips with monotonic timestamp tokens; their 8, 6 and 7 non-empty text intervals exactly matched metadata number_of_segments. The bounded importer then decoded these MP3 files and wrote four <=20-second timestamp-aligned WAV chunks from the two golden, quality-qualified rows. The low-quality third row was correctly rejected. The audio was created only on the ephemeral Actions runner and was not committed to the repository.
 
-The successful 300-row run is a pipeline smoke test only: it contains 0.1839 hours of audio and only 32 source recordings. The next data step is a full scan of the 8,286-row training split, preserving source-level recording-disjoint partitions and the attribution notice. The importer does not manually verify the dataset's golden transcripts; the report records labels_verified_by_operator=false. No acoustic weights have yet been fine-tuned. The selected GigaAM-He + hebrew-gimmel-model stack remains unchanged. Fine-tuning will start only after the larger corpus is checked for size, label quality, independent recordings, and CUDA-runner availability.
+The successful 300-row run is a pipeline smoke test only: it contains 0.1839 hours of audio and only 32 source recordings. The next data step is a full scan of the 8,286-row training split, preserving source-level recording-disjoint partitions and the attribution notice. The importer does not manually verify the dataset's golden transcripts; the report records labels_verified_by_operator=false. A bounded 80-step CPU fine-tuning pilot subsequently completed and produced a measured paired improvement on the same 73 held-out clips; this remains a pilot, not a final independent confirmation. The selected GigaAM-He + hebrew-gimmel-model stack remains unchanged. Fine-tuning will start only after the larger corpus is checked for size, label quality, independent recordings, and CUDA-runner availability.
 
 
 ## Unadapted acoustic baseline evaluation
@@ -91,7 +91,7 @@ This tool remaps the temporary runner paths by hashed audio filename, checks all
 
 Current full-scan result (2026-12-23): 8,286 source rows scanned; 434 accepted source rows; 694 timestamp-aligned chunks; 2.2526 audio hours. Recording-disjoint split: 549 train chunks (1.7852 h), 72 validation chunks (0.2341 h), 73 held-out test chunks (0.2333 h). There are 434 unique source recordings and 43 recording groups in each split. Rejections: 4,061 below quality threshold, 633 source-flagged bad segments, 99 not marked golden, 3,045 duplicate entry IDs, and 14 invalid timestamp alignments. Labels are still marked labels_verified_by_operator=false; this is not a human re-audit of every utterance.
 
-No acoustic weights have yet been fine-tuned. The next decision depends on the held-out baseline, a manual audit of sample labels, a larger amount of independent Torah audio, and a CUDA-capable training runner. The 2.25-hour corpus is a useful pilot, not a sufficient basis for claiming reliable improvement.
+The 80-step CPU acoustic pilot has now completed, with the paired results documented above. The next decision depends on a manual audit of sample labels, a larger amount of independent Torah audio, and a new locked test set. The 2.25-hour corpus is a useful pilot, not a sufficient basis for claiming reliable improvement.
 
 
 ## Selected Gimmel model: held-out post-processing test
@@ -116,7 +116,7 @@ Threshold selection will be performed on the recording-disjoint validation split
 
 The Stage-C training manifests were created on an ephemeral runner, so their absolute audio paths must be relocated to the downloaded artifact before training. Use `lab/asr_stage_c/relocate_stage_c_tsv.py` to verify and rewrite every `train.tsv`/`val.tsv` path against the local `audio/` folder. The paired acoustic evaluator similarly accepts `--audio-root` to remap test audio paths by their stable hashed filenames.
 
-A bounded CPU pilot uses the selected GigaAM-He checkpoint, the 549 training chunks, and the separate 72-row validation manifest. It performs 80 optimizer steps, freezing the encoder for the first virtual epoch and then unfreezing, at learning rate 1e-5. This is an exploratory fine-tuning run only; deployment requires an independent held-out evaluation and an accuracy improvement over the untouched checkpoint. No editor/production file is changed.
+The first corrected CPU fine-tuning pilot used the selected GigaAM-He checkpoint, 549 training chunks (1.7852 hours), and the separate 72-row validation manifest. It completed exactly 80 optimizer steps with the full encoder trainable from the start, at learning rate 1e-5. The pinned GigaAM rotary-position cache was patched at runner setup to clone inference-mode tensors before autograd use; a targeted gradient regression test passed. Run 51302813354 completed successfully. On the same 73 held-out clips, base_raw WER/CER changed from 79.6721% / 32.7237% to adapted_raw 58.2295% / 21.5056%: 327 fewer word errors (1,215 to 888) and 687 fewer character errors (2,004 to 1,317). Validation WER at step 80 was 59.94%. The checkpoint and paired report are retained in the Actions artifact. This is a promising pilot only: this test set had already been inspected in earlier Gimmel diagnostics, the transcript labels were not fully re-audited by a human, and an independent manually checked test is still required. No editor/production file is changed.
 
 
 ## Validation-locked Gimmel test
@@ -136,3 +136,38 @@ The first bounded CPU fine-tuning attempt reached GigaAM validation but failed b
 ## GigaAM TSV field compatibility
 
 The Stage-C audit manifest retains `transcription_raw`. Upstream GigaAM `AudioDataset` reads the label only from a TSV column literally named `transcription`. The relocation helper now writes both: `transcription` is an exact copy of `transcription_raw`, while all original audit fields remain intact. A regression test verifies the alias. This prevents `AudioDatasetSample.tokens` from being left `None` during CTC fine-tuning.
+
+
+## Experimental CTC prefix beam + domain text LM
+
+The selected GigaAM-He CTC head emits frame-level class log probabilities. The pinned upstream greedy decoder chooses one highest-scoring class per frame; it does not search multiple candidate output prefixes. The isolated ctc_beam.py module implements standard CTC prefix beam search and an add-alpha-smoothed character n-gram language model. The companion decode_gigaam_ctc.py script reads acoustic probabilities directly from the already selected checkpoint and leaves its weights unchanged.
+
+The experiment has two explicit modes:
+
+1. Validation mode evaluates a fixed beam/token-pruning configuration over an LM-weight grid and writes one selected configuration based on validation WER (then CER, then the smaller LM weight).
+2. Locked-test mode requires that configuration. It refuses to run if the train manifest or optional extra text corpus differs from the exact sources used during validation.
+
+Example validation command:
+
+    python lab/asr_stage_c/decode_gigaam_ctc.py --purpose validation \
+      --checkpoint ./models/fast-hebrew-asr/gigaam-he-twostage.ckpt \
+      --train-manifest ./training_manifests/train.tsv \
+      --manifest ./training_manifests/val.tsv --audio-root ./data/audio \
+      --output-predictions ./ctc_validation_predictions.jsonl \
+      --output-report ./ctc_validation_report.json \
+      --selected-config ./ctc_selected_config.json --beam-width 16 --token-topk 24 \
+      --lm-order 4 --lm-weights 0,0.05,0.1,0.2,0.3,0.4
+
+After reviewing validation, use only the resulting locked config for a test run:
+
+    python lab/asr_stage_c/decode_gigaam_ctc.py --purpose locked-test \
+      --checkpoint ./models/fast-hebrew-asr/gigaam-he-twostage.ckpt \
+      --train-manifest ./training_manifests/train.tsv \
+      --manifest ./data/splits/test.jsonl --audio-root ./data/audio \
+      --locked-config ./ctc_selected_config.json \
+      --output-predictions ./ctc_test_predictions.jsonl \
+      --output-report ./ctc_test_report.json
+
+The initial character LM is intentionally trained only from the Stage-C training transcripts, optionally augmented with a separately supplied, rights-cleared text corpus using --extra-text. It is not yet the full Torah/Gemara/Shulchan-Aruch language model. Any additional corpus needs documented provenance and permission. The test split is never used to build the LM or select its weight. The beam module has synthetic tests for blank handling, repeated labels, LM re-scoring, SentencePiece word boundaries and Hebrew niqqud normalization.
+
+This implementation is a research prototype, not a production decoder. Its output must be compared with the existing greedy decode, acoustic-only beam and the validation-locked LM beam on identical IDs. Do not enable it in the editor unless both WER and CER improve acceptably on a new independent test set and decoding latency is acceptable.
