@@ -353,6 +353,18 @@ class SentenceStore:
                         "the candidate with the source or record a deliberate human "
                         "exception using an 'override:' note."
                     )
+                exact_gate = review.get("source_exact_text_gate", {})
+                if (
+                    isinstance(exact_gate, dict)
+                    and exact_gate.get("applicable") is True
+                    and exact_gate.get("passed") is False
+                    and not override
+                ):
+                    raise ValueError(
+                        "The candidate is not an exact copy of the source text. "
+                        "Strict source-fidelity approval is blocked; compare it "
+                        "directly with the source or record an explicit human override."
+                    )
             conn.execute(
                 """UPDATE sentence_variants
                    SET status = ?, decided_at = ?, decided_by = ?, decision_note = ?
@@ -564,6 +576,27 @@ def source_letter_sequence_gate(source_text: str, candidate_text: str) -> dict[s
         "source_excerpt": "".join(source_letters[max(0, (mismatch or 0) - 8):(mismatch or 0) + 16]) if mismatch is not None else "",
         "candidate_excerpt": "".join(candidate_letters[max(0, (mismatch or 0) - 8):(mismatch or 0) + 16]) if mismatch is not None else "",
         "gate_type": "ordered_hebrew_letter_sequence",
+    }
+
+
+def source_exact_text_gate(source_text: str, candidate_text: str) -> dict[str, Any]:
+    """Require byte-for-byte-equivalent Unicode text for strict source trials."""
+    source = str(source_text)
+    candidate = str(candidate_text)
+    mismatch = None
+    for index, (left, right) in enumerate(zip(source, candidate)):
+        if left != right:
+            mismatch = index
+            break
+    if mismatch is None and len(source) != len(candidate):
+        mismatch = min(len(source), len(candidate))
+    return {
+        "applicable": bool(source),
+        "passed": source == candidate if source else True,
+        "source_char_count": len(source),
+        "candidate_char_count": len(candidate),
+        "first_mismatch_index": mismatch,
+        "gate_type": "exact_unicode_text",
     }
 
 
@@ -782,6 +815,9 @@ def create_sentence_proposals(
         }
         if strict_source_fidelity:
             gate_results["source_letter_sequence_gate"] = source_letter_sequence_gate(
+                source_text, item["text"]
+            )
+            gate_results["source_exact_text_gate"] = source_exact_text_gate(
                 source_text, item["text"]
             )
         mechanical_gate_failures = [
