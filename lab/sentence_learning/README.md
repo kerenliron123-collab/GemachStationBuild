@@ -161,3 +161,47 @@ DictaLM יוצר הצעות; Gimmel מוסיף ציון pseudo-likelihood לשו
 - מעבר של השערים המכניים אינו אישור איכות או משמעות; כל הצעה עדיין דורשת בדיקה אנושית ישירה מול המקור.
 
 גרסת הפרומפט עודכנה ל-`sentence-lab-v3` כדי שכל הצעה תתויג בגרסת ההוראות המדויקת ששימשה להפקתה.
+
+
+## הכנת בדיקה אנושית עיוורת — בסיס לניסוי רב־מקורי
+
+נוספו שני כלים:
+- `prepare_blind_review.py` יוצר חבילת בדיקה למעריך ובה מקור ומועמד בלבד, עם מזהים אטומים. מפתח המיפוי שמבדיל בין זרוע `baseline` ל-`memory` נשמר בקובץ נפרד ואין למסור אותו למעריך לפני השלמת הדירוג.
+- `apply_blind_reviews.py` מחבר את הדירוגים למפתח הפרטי ומפיק JSONL בפורמט של `learning_scorecard.py`.
+
+דוגמת הכנה למקור אחד:
+```bash
+python lab/sentence_learning/prepare_blind_review.py \
+  --input berakhot-memory-experiment.json \
+  --study-id torah-memory-blind-study-01 \
+  --packet smoke/blind-review-packet.jsonl \
+  --key private/blind-review-key.json
+```
+
+המעריך ממלא JSONL בלי שדה `arm`, לדוגמה:
+```json
+{"blind_id":"BLIND-0001","reviewer_id":"reviewer-1","faithfulness":5,"clarity":4,"terminology":5,"approved":true,"edits_required":0}
+```
+
+לאחר השלמת הדירוג:
+```bash
+python lab/sentence_learning/apply_blind_reviews.py \
+  --ratings smoke/blind-human-ratings.jsonl \
+  --key private/blind-review-key.json \
+  --output smoke/mapped-human-ratings.jsonl
+
+python lab/sentence_learning/learning_scorecard.py \
+  --input smoke/mapped-human-ratings.jsonl \
+  --output smoke/blind-learning-scorecard.json \
+  --min-paired-sources 20
+```
+
+כללים:
+- הכלי בוחר את המועמד הראשון שהמודל החזיר בכל זרוע, לפני סינון כפילויות; אין בחירה בדיעבד של "המועמד הטוב ביותר".
+- מקור שאין לו מועמד תקף בשתי הזרועות מדווח כמקור שהוחרג, ולא מקבל דירוג מלאכותי.
+- כל קובצי המיפוי הפרטיים נשמרים בנפרד מחבילת המעריך.
+- יש לשמור על אותו מודל ואותה גרסת prompt בכל המקורות של מחקר אחד.
+- ברירת המחדל בדו"ח דורשת לפחות 20 מקורות מזווגים לפני אות חיובי.
+- דירוג אנושי בודק איכות פלט. הוא אינו מאמן מחדש את משקולות DictaLM.
+
+הכלים נועדו להרחיב את המחקר כאשר יהיו אישורים אנושיים מפורשים למקורות נוספים. כרגע יש רשומת אישור משתמש אחת בלבד, והיא מוגבלת להעתקה מדויקת של קטע ברכות; אין להרחיב ממנה אישור לנוסחים אחרים.
