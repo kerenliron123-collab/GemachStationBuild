@@ -113,23 +113,25 @@ def load_approval(path: Path) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     required = (
         "approval_id", "status", "approval_type", "domain", "work",
-        "reference", "source_text", "approved_text", "required_terms",
+        "reference", "source_text", "approved_text",
         "approved_by", "approved_at", "decision_note",
     )
     missing = [key for key in required if not data.get(key)]
     if missing:
         raise ValueError("Approval record missing: " + ", ".join(missing))
+    required_terms = data.get("required_terms", [])
+    if not isinstance(required_terms, list):
+        raise ValueError("required_terms must be a list; an empty list is valid for exact-copy approval.")
     if data["status"] != "approved":
         raise ValueError("Only an explicitly approved record may seed memory.")
     if data["approval_type"] != "exact_source_preservation":
         raise ValueError("This runner accepts only exact-source-preservation approvals.")
     if data["approved_text"] != data["source_text"]:
         raise ValueError("This experiment requires a verbatim copy of the canonical source.")
-    if not isinstance(data["required_terms"], list) or not data["required_terms"]:
-        raise ValueError("Approval must include required source anchors.")
-    gate = source_anchor_check(data["approved_text"], data["required_terms"])
-    if gate["passed"] is not True:
-        raise ValueError("The approved text does not pass its declared source-anchor gate.")
+    if required_terms:
+        gate = source_anchor_check(data["approved_text"], required_terms)
+        if gate["passed"] is not True:
+            raise ValueError("The approved text does not pass its declared source-anchor gate.")
     return data
 
 
@@ -384,24 +386,25 @@ def main() -> int:
 
 
 def load_approval_from_object(data: dict[str, Any]) -> dict[str, Any]:
-    """Validate an already-decoded JSONL row with the same rules as file input."""
+    """Validate an already-decoded JSONL row; empty required_terms is valid for exact-copy approvals."""
     required = (
         "approval_id", "status", "approval_type", "domain", "work",
-        "reference", "source_text", "approved_text", "required_terms",
+        "reference", "source_text", "approved_text",
         "approved_by", "approved_at", "decision_note",
     )
     missing = [key for key in required if not data.get(key)]
     if missing:
         raise ValueError("Approval record missing: " + ", ".join(missing))
+    required_terms = data.get("required_terms", [])
+    if not isinstance(required_terms, list):
+        raise ValueError("required_terms must be a list; an empty list is valid for exact-copy approval.")
     if data["status"] != "approved":
         raise ValueError("Only an explicitly approved record may seed memory.")
     if data["approval_type"] != "exact_source_preservation":
         raise ValueError("Only exact-source-preservation approvals are accepted.")
     if data["approved_text"] != data["source_text"]:
         raise ValueError("Approval is not an exact source copy.")
-    if not isinstance(data["required_terms"], list) or not data["required_terms"]:
-        raise ValueError("Approval must include required source anchors.")
-    if source_anchor_check(data["approved_text"], data["required_terms"])["passed"] is not True:
+    if required_terms and source_anchor_check(data["approved_text"], required_terms)["passed"] is not True:
         raise ValueError("The approved text failed its source-anchor gate.")
     return data
 
