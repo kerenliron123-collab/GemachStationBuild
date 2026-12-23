@@ -24,13 +24,13 @@ The first targeted source is the smaller **Citing of the Gemara** corpus:
 
 [portal-daf-yomi/daf-yomi-whisper-talmud-reading-1](https://huggingface.co/datasets/portal-daf-yomi/daf-yomi-whisper-talmud-reading-1)
 
-Its dataset card shows 8.29k audio/text rows, MP3 at 16 kHz, timestamped Hebrew transcripts, source entry IDs, quality_score, bad_segments and golden_segments fields, and declares CC-BY-4.0. The page requires the user to log in and accept Hugging Face access conditions before files can be downloaded. This is an explicit access gate, not an anonymous public download; the tooling must not bypass it.
+Its dataset card shows 8.29k audio/text rows, MP3 at 16 kHz, timestamped Hebrew transcripts, source entry IDs, quality_score, bad_segments and golden_segments fields, and declares CC-BY-4.0. The page requires the user to log in and accept Hugging Face access conditions before files can be downloaded. This is an explicit access gate, not an anonymous public download; the tooling must not bypass it. An authenticated three-row probe now tests whether the already-configured HF_TOKEN belongs to an account that has accepted this exact dataset's conditions.
 
 After accepting the dataset conditions using the Hugging Face account whose read token is already configured as the repository secret, import a bounded sample:
 
     python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara_citations --limit 300 --rights-confirmed --min-quality 0.40
 
-The importer defaults to this 8.29k-row citation corpus and tags it as gemara_reading. It converts MP3 clips to mono 16 kHz WAV, keeps entry_id as the original recording ID, imports creator as a speaker hint, and preserves quality_score, golden_segments and bad_segments. Rows explicitly marked golden_segments=true can pass the label-quality gate; bad_segments>0 and non-golden rows are rejected unless the operator explicitly verifies them. For manually checked rows, pass --labels-verified. Review the underlying audio/source rights before using --rights-confirmed.
+The importer defaults to this 8.29k-row citation corpus and tags it as gemara_reading. It converts MP3 clips to mono 16 kHz WAV, keeps entry_id as the original recording ID, stores creator separately (it is not assumed to be the lecturer), uses only an explicit speaker/name field as a speaker hint, and preserves quality_score, golden_segments and bad_segments. Rows explicitly marked golden_segments=true can pass the label-quality gate; bad_segments>0 and non-golden rows are rejected unless the operator explicitly verifies them. For manually checked rows, pass --labels-verified. Review the underlying audio/source rights before using --rights-confirmed.
 
 Prepare recording-disjoint splits:
 
