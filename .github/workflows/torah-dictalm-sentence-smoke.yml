@@ -1,14 +1,18 @@
-name: DictaLM local sentence generation smoke test
+name: DictaLM local two-round memory smoke test
 on:
   push:
     branches:
       - torah-lab-stage-c
     paths:
-      - lab/sentence_learning/**
+      - lab/sentence_learning/sentence_lab.py
+      - lab/sentence_learning/run_two_round_smoke.py
       - .github/workflows/torah-dictalm-sentence-smoke.yml
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: dicta-two-round-smoke-\${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   local-model-smoke:
     runs-on: ubuntu-latest
@@ -18,14 +22,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install llama.cpp build tools
+      - name: Clone llama.cpp and identify its revision
+        id: llama
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git llama.cpp
+          echo "revision=$(git -C llama.cpp rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Restore llama.cpp build cache
+        uses: actions/cache@v4
+        with:
+          path: llama.cpp/build
+          key: llama-cpp-\${{ runner.os }}-\${{ steps.llama.outputs.revision }}-openblas-cpu
+      - name: Install build tools and compile llama-server
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake build-essential libopenblas-dev
-          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git llama.cpp
-          cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=ON
+          cmake -S llama.cpp -B llama.cpp/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGGML_NATIVE=OFF \
+            -DGGML_OPENMP=ON \
+            -DGGML_BLAS=ON \
+            -DGGML_BLAS_VENDOR=OpenBLAS
           cmake --build llama.cpp/build --config Release --target llama-server -j 2
-      - name: Download the quantized Dicta Hebrew Instruct model
+      - name: Download quantized Dicta Hebrew Instruct model
         run: |
           python -m pip install --disable-pip-version-check huggingface_hub
           python - <<'PY'
@@ -37,7 +55,7 @@ jobs:
           )
           print("LOCAL_MODEL_FILE:", path)
           PY
-      - name: Start local model server and wait for readiness
+      - name: Start local DictaLM server
         run: |
           MODEL=$(find models/dictalm -name 'dictalm-1.7b-q4km.gguf' -type f | head -n 1)
           test -n "$MODEL"
@@ -65,53 +83,37 @@ jobs:
           else:
               raise SystemExit("DictaLM server did not become ready.")
           PY
-      - name: Generate, review and persist sentence variants
+      - name: Run two real generation rounds with a disposable memory fixture
         run: |
-          python lab/sentence_learning/sentence_lab.py \
-            --db smoke/sentence_memory.sqlite3 \
-            propose \
-            --text "המשתמש סיפק את המשפט המקורי, והמערכת תציע לו כמה דרכי ניסוח בלי להוסיף מידע חדש." \
-            --domain general_hebrew \
-            --source-ref local-model-smoke-test \
-            --count 3 \
-            --required-term "המשתמש" \
-            --required-term "המשפט המקורי" \
-            --required-term "המערכת" \
-            --required-term "ניסוח" \
-            --required-term "בלי להוסיף מידע חדש" \
+          python lab/sentence_learning/run_two_round_smoke.py \
+            --db smoke/two-round-memory.sqlite3 \
+            --output two-round-memory-result.json \
             --endpoint http://127.0.0.1:8080/v1/chat/completions \
             --model dicta-il/DictaLM-3.0-1.7B-Instruct \
-            | tee sentence-smoke-result.json
+            | tee two-round-memory-console.json
           python - <<'PY'
           import json
           from pathlib import Path
-          result = json.loads(Path("sentence-smoke-result.json").read_text(encoding="utf-8"))
-          if result.get("status") != "proposals_saved_for_human_review":
-              raise SystemExit(f"Unexpected sentence-lab result: {result}")
-          if not result.get("saved_ids"):
-              raise SystemExit("No candidate IDs were saved.")
-          print("REAL_MODEL_CANDIDATES_SAVED_PENDING:", result["saved_ids"])
-          print("HUMAN_APPROVAL_REQUIRED: true")
-          import sqlite3
-          db = sqlite3.connect("smoke/sentence_memory.sqlite3")
-          rows = db.execute("SELECT status, review_json FROM sentence_variants ORDER BY id").fetchall()
-          if len(rows) != 3 or any(status != "pending" for status, _ in rows):
-              raise SystemExit("Expected three pending candidates and no automatic approvals.")
-          gates = [json.loads(review).get("source_anchor_gate", {}) for _, review in rows]
-          failed = sum(gate.get("passed") is False for gate in gates)
-          print("SOURCE_ANCHOR_GATES_FAILED:", failed)
-          if failed < 1:
-              raise SystemExit("Expected the sample's required-term gate to catch at least one weak candidate.")
-          db.close()
+          report = json.loads(Path("two-round-memory-result.json").read_text(encoding="utf-8"))
+          if report.get("status") != "two_round_memory_flow_verified":
+              raise SystemExit(f"Two-round memory smoke failed: {report}")
+          if report["intermediate_decision"]["is_real_human_approval"]:
+              raise SystemExit("CI fixture must never be reported as human approval.")
+          if not report["round_two"]["exact_approved_variant_found_in_generation_prompt"]:
+              raise SystemExit("Approved memory variant was not passed to round two.")
+          print("REAL_MODEL_TWO_ROUNDS_VERIFIED")
+          print("MEMORY_EXAMPLES_USED:", report["round_two"]["approved_memory_examples_used"])
+          print("QUALITY_IMPROVEMENT_CLAIM: none")
           PY
-      - name: Upload model smoke output and local server log
+      - name: Upload two-round model run and local database
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dicta-sentence-generation-smoke
+          name: dicta-two-round-memory-smoke
           path: |
-            sentence-smoke-result.json
+            two-round-memory-result.json
+            two-round-memory-console.json
             dictalm-server.log
-            smoke/sentence_memory.sqlite3
+            smoke/two-round-memory.sqlite3
           if-no-files-found: warn
           retention-days: 14
