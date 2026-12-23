@@ -48,7 +48,11 @@ class EnrichPendingQueueTests(unittest.TestCase):
 
         self.assertEqual(enriched[0]["reference_status"], "api_verified_exact_reference_edition_license_and_text")
         self.assertTrue(enriched[0]["reference_verified_in_source_api"])
+        self.assertIn("Sefaria API verified", enriched[0]["api_validation_note"])
+        self.assertIn("not approved memory", enriched[0]["api_validation_note"])
         self.assertFalse(enriched[1]["reference_verified_in_source_api"])
+        self.assertIn("did not fully verify", enriched[1]["api_validation_note"])
+        self.assertIn("not approved memory", enriched[1]["api_validation_note"])
         self.assertEqual(enriched[1]["reference_validation_reasons"], ["api_segment_text_differs_from_corpus_source"])
         self.assertEqual([x["source_text"] for x in enriched], original_texts)
         self.assertEqual([x["proposed_text"] for x in enriched], original_texts)
