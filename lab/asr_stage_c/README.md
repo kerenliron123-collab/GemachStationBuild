@@ -79,3 +79,16 @@ The previously successful Actions run named “Torah audio benchmark” actually
 The Portal sample-decode and timestamp audit completed successfully. All three inspected records were 30-second, 16 kHz MP3 clips with monotonic timestamp tokens; their 8, 6 and 7 non-empty text intervals exactly matched metadata number_of_segments. The bounded importer then decoded these MP3 files and wrote four <=20-second timestamp-aligned WAV chunks from the two golden, quality-qualified rows. The low-quality third row was correctly rejected. The audio was created only on the ephemeral Actions runner and was not committed to the repository.
 
 The successful 300-row run is a pipeline smoke test only: it contains 0.1839 hours of audio and only 32 source recordings. The next data step is a full scan of the 8,286-row training split, preserving source-level recording-disjoint partitions and the attribution notice. The importer does not manually verify the dataset's golden transcripts; the report records labels_verified_by_operator=false. No acoustic weights have yet been fine-tuned. The selected GigaAM-He + hebrew-gimmel-model stack remains unchanged. Fine-tuning will start only after the larger corpus is checked for size, label quality, independent recordings, and CUDA-runner availability.
+
+
+## Unadapted acoustic baseline evaluation
+
+The complete Stage-C import is stored as a GitHub Actions artifact. Before any fine-tuning, run the original selected acoustic checkpoint on every sealed test clip:
+
+    python lab/asr_stage_c/eval_gigaam_baseline.py --test ./portal-gemara-stage-c/splits/test.jsonl --audio-root ./portal-gemara-stage-c/audio --base-checkpoint ./models/fast-hebrew-asr/gigaam-he-twostage.ckpt --output-predictions ./baseline/gemara_test_predictions.jsonl --output-report ./baseline/gemara_baseline_report.json --device cpu
+
+This tool remaps the temporary runner paths by hashed audio filename, checks all held-out audio is present, evaluates base_raw only, and reports WER/CER overall, by domain and by recording group. It does not apply Gimmel/TorahLex/TalmudFix and does not use held-out references for training. The pinned Actions workflow downloads the previously prepared data artifact and the exact selected base checkpoint to perform this evaluation.
+
+Current full-scan result (2026-12-23): 8,286 source rows scanned; 434 accepted source rows; 694 timestamp-aligned chunks; 2.2526 audio hours. Recording-disjoint split: 549 train chunks (1.7852 h), 72 validation chunks (0.2341 h), 73 held-out test chunks (0.2333 h). There are 434 unique source recordings and 43 recording groups in each split. Rejections: 4,061 below quality threshold, 633 source-flagged bad segments, 99 not marked golden, 3,045 duplicate entry IDs, and 14 invalid timestamp alignments. Labels are still marked labels_verified_by_operator=false; this is not a human re-audit of every utterance.
+
+No acoustic weights have yet been fine-tuned. The next decision depends on the held-out baseline, a manual audit of sample labels, a larger amount of independent Torah audio, and a CUDA-capable training runner. The 2.25-hour corpus is a useful pilot, not a sufficient basis for claiming reliable improvement.
