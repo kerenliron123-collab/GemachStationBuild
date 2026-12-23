@@ -11,7 +11,6 @@ import unicodedata
 from collections import Counter, defaultdict
 from typing import Iterable, Sequence
 
-import numpy as np
 
 
 def _logadd(a: float, b: float) -> float:
@@ -124,21 +123,26 @@ def ctc_prefix_beam_search(
     lm_weight=0 gives acoustic-only prefix beam search.
     """
     if hasattr(log_probs, "detach"):
-        values = log_probs.detach().float().cpu().numpy()
+        values = log_probs.detach().float().cpu().tolist()
+    elif hasattr(log_probs, "tolist"):
+        values = log_probs.tolist()
     else:
-        values = np.asarray(log_probs, dtype=np.float64)
-    if values.ndim != 2:
-        raise ValueError(f"log_probs must have shape [time, classes], got {values.shape}")
-    if values.shape[1] != len(token_symbols):
-        raise ValueError("token_symbols length must equal the CTC class count")
-    if not 0 <= blank_id < values.shape[1]:
+        values = [list(frame) for frame in log_probs]
+    if not isinstance(values, list) or not values or not isinstance(values[0], (list, tuple)):
+        raise ValueError("log_probs must have shape [time, classes]")
+    class_count = len(token_symbols)
+    if any(len(frame) != class_count for frame in values):
+        raise ValueError("every log_probs frame must have the CTC class count")
+    if not 0 <= blank_id < class_count:
         raise ValueError("blank_id is outside the CTC class range")
     if token_symbols[blank_id] is not None:
         raise ValueError("the blank token symbol must be None")
     if beam_width < 1 or token_topk < 1:
         raise ValueError("beam_width and token_topk must be >= 1")
-    if not np.isfinite(values).any():
+    if not any(math.isfinite(float(value)) for frame in values for value in frame):
         raise ValueError("log_probs contains no finite values")
+    if any(math.isnan(float(value)) or float(value) == math.inf for frame in values for value in frame):
+        raise ValueError("log_probs cannot contain NaN or positive infinity")
 
     # Entry layout: [probability_ending_blank, probability_ending_nonblank,
     #                cumulative_LM_log_score, LM_state].
@@ -153,12 +157,8 @@ def ctc_prefix_beam_search(
         entry[slot] = _logadd(entry[slot], contribution)
 
     for frame in values:
-        k = min(int(token_topk), frame.shape[0])
-        if k == frame.shape[0]:
-            candidates = np.argsort(frame)[::-1].tolist()
-        else:
-            candidates = np.argpartition(frame, -k)[-k:].tolist()
-            candidates.sort(key=lambda item: float(frame[item]), reverse=True)
+        k = min(int(token_topk), len(frame))
+        candidates = sorted(range(len(frame)), key=lambda item: float(frame[item]), reverse=True)[:k]
         if blank_id not in candidates:
             candidates.append(blank_id)
 

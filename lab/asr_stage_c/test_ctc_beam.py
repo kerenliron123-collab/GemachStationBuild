@@ -1,24 +1,25 @@
 import unittest
-import numpy as np
+import math
 
 from ctc_beam import CharacterNGramLM, ctc_prefix_beam_search
 
 
 class CTCBeamTests(unittest.TestCase):
     def test_repeated_letters_require_a_blank_between_them(self):
-        probabilities = np.asarray([
+        probabilities = [
             [0.90, 0.05, 0.05],
             [0.05, 0.05, 0.90],
             [0.90, 0.05, 0.05],
-        ])
-        decoded = ctc_prefix_beam_search(np.log(probabilities), ["א", "ב", None], 2,
+        ]
+        log_probs = [[math.log(value) for value in frame] for frame in probabilities]
+        decoded = ctc_prefix_beam_search(log_probs, ["א", "ב", None], 2,
                                          beam_width=8, token_topk=3)
         self.assertEqual(decoded["text"], "אא")
         self.assertEqual(decoded["token_ids"], [0, 0])
 
     def test_character_lm_can_rescore_ambiguous_acoustic_candidates(self):
-        probabilities = np.asarray([[0.55, 0.44, 0.01]])
-        log_probs = np.log(probabilities)
+        probabilities = [[0.55, 0.44, 0.01]]
+        log_probs = [[math.log(value) for value in probabilities[0]]]
         symbols = ["א", "ב", None]
         acoustic = ctc_prefix_beam_search(log_probs, symbols, 2, beam_width=8, token_topk=3)
         lm = CharacterNGramLM(["ב ב ב"], order=1, alpha=0.01)
@@ -35,11 +36,11 @@ class CTCBeamTests(unittest.TestCase):
 
     def test_blank_class_must_have_no_symbol(self):
         with self.assertRaises(ValueError):
-            ctc_prefix_beam_search(np.log(np.asarray([[0.5, 0.5]])), ["א", "ב"], 1)
+            ctc_prefix_beam_search([[math.log(0.5), math.log(0.5)]], ["א", "ב"], 1)
 
     def test_wrong_matrix_rank_is_rejected(self):
         with self.assertRaises(ValueError):
-            ctc_prefix_beam_search(np.zeros((1, 2, 3)), ["א", "ב", None], 2)
+            ctc_prefix_beam_search([[[0.0, 0.0, 0.0]]], ["א", "ב", None], 2)
 
     def test_additive_lm_does_not_remove_hebrew_letters_from_training_text(self):
         lm = CharacterNGramLM(["בְּרֵאשִׁית אמר רב"], order=3)
