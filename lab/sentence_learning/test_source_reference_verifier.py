@@ -1,0 +1,165 @@
+import unittest
+
+from verify_source_reference_candidates import build_report, verify_one
+
+
+SOURCE = "מִקְרָא מְדֻיָּק לִבְדִיקָה׃"
+
+
+def queue_row():
+    return {
+        "review_id": "review-one",
+        "source_id": "tanakh-test-one",
+        "status": "pending_human_review",
+        "approval_type": "exact_source_preservation",
+        "domain": "tanakh",
+        "work": "Genesis",
+        "reference_candidate": "Genesis 1:1",
+        "reference_status": "candidate_unverified",
+        "version_title": "Edition A",
+        "license": "CC-BY-SA",
+        "attribution_url": "https://example.org/source",
+        "source_text": SOURCE,
+        "source_structure": {
+            "jagged_array_nodes": [{
+                "depth": 2,
+                "section_names": ["Chapter", "Verse"],
+                "address_types": ["Integer", "Integer"],
+            }],
+        },
+    }
+
+
+def ref_response(**changes):
+    value = {
+        "is_ref": True,
+        "normalized": "Genesis 1:1",
+        "node_type": "JaggedArrayNode",
+        "depth": 2,
+        "section_names": ["Chapter", "Verse"],
+        "address_types": ["Integer", "Integer"],
+    }
+    value.update(changes)
+    return value
+
+
+def text_response(text=SOURCE, **version_changes):
+    version = {
+        "versionTitle": "Edition A",
+        "license": "CC-BY-SA 4.0",
+        "versionSource": "https://example.org/source",
+        "text": [text],
+    }
+    version.update(version_changes)
+    return {"versions": [version], "warnings": []}
+
+
+class ReferenceVerifierTests(unittest.TestCase):
+    def fake_fetcher(self, payloads):
+        calls = []
+
+        def fetcher(url, timeout=30):
+            calls.append(url)
+            index = len(calls) - 1
+            if index >= len(payloads):
+                raise AssertionError("Unexpected additional API request.")
+            value = payloads[index]
+            if isinstance(value, Exception):
+                raise value
+            return value
+
+        return fetcher, calls
+
+    def test_accepts_exact_ref_structure_version_license_and_text(self):
+        fetcher, calls = self.fake_fetcher([
+            ref_response(),
+            text_response(),
+        ])
+        result = verify_one(queue_row(), fetcher=fetcher)
+
+        self.assertTrue(result["is_ref"])
+        self.assertTrue(result["structure_matches"])
+        self.assertTrue(result["version_found"])
+        self.assertTrue(result["license_matches"])
+        self.assertTrue(result["source_text_matches_exactly"])
+        self.assertTrue(result["verified_against_ref_and_exact_version"])
+        self.assertTrue(result["requires_human_review"])
+        self.assertEqual(len(calls), 2)
+        self.assertIn("/api/ref/", calls[0])
+        self.assertIn("/api/v3/texts/", calls[1])
+
+    def test_rejects_invalid_ref_without_fetching_text_version(self):
+        fetcher, calls = self.fake_fetcher([ref_response(is_ref=False)])
+        result = verify_one(queue_row(), fetcher=fetcher)
+        self.assertFalse(result["verified_against_ref_and_exact_version"])
+        self.assertIn("sefaria_ref_api_rejected_candidate", result["failure_reasons"])
+        self.assertEqual(len(calls), 1)
+
+    def test_rejects_ref_structure_mismatch(self):
+        fetcher, _ = self.fake_fetcher([
+            ref_response(section_names=["Chapter", "Halakhah"]),
+            text_response(),
+        ])
+        result = verify_one(queue_row(), fetcher=fetcher)
+        self.assertFalse(result["structure_matches"])
+        self.assertFalse(result["verified_against_ref_and_exact_version"])
+        self.assertIn(
+            "sefaria_ref_structure_differs_from_source_export_schema",
+            result["failure_reasons"],
+        )
+
+    def test_rejects_missing_exact_version(self):
+        fetcher, _ = self.fake_fetcher([
+            ref_response(),
+            {"versions": [], "warnings": ["requested version unavailable"]},
+        ])
+        result = verify_one(queue_row(), fetcher=fetcher)
+        self.assertFalse(result["version_found"])
+        self.assertIn(
+            "exact_requested_edition_missing_or_ambiguous_in_text_api",
+            result["failure_reasons"],
+        )
+
+    def test_rejects_text_mismatch_including_missing_niqqud(self):
+        fetcher, _ = self.fake_fetcher([
+            ref_response(),
+            text_response(text="מקרא מדויק לבדיקה"),
+        ])
+        result = verify_one(queue_row(), fetcher=fetcher)
+        self.assertFalse(result["source_text_matches_exactly"])
+        self.assertFalse(result["verified_against_ref_and_exact_version"])
+        self.assertIn("api_segment_text_differs_from_corpus_source", result["failure_reasons"])
+
+    def test_rejects_license_family_mismatch(self):
+        fetcher, _ = self.fake_fetcher([
+            ref_response(),
+            text_response(license="CC-BY 4.0"),
+        ])
+        result = verify_one(queue_row(), fetcher=fetcher)
+        self.assertFalse(result["license_matches"])
+        self.assertIn("api_license_does_not_match_corpus_license", result["failure_reasons"])
+
+    def test_never_reports_human_approval_or_mutates_queue_status(self):
+        row = queue_row()
+        report = build_report(
+            [row],
+            fetcher=self.fake_fetcher([ref_response(), text_response()])[0],
+            sleeper=lambda _: None,
+        )
+        self.assertEqual(report["approved_memory_records_created"], 0)
+        self.assertFalse(report["source_queue_records_modified"])
+        self.assertEqual(row["status"], "pending_human_review")
+        self.assertTrue(report["all_references_remain_pending_human_review"])
+        self.assertTrue(report["results"][0]["requires_human_review"])
+
+    def test_refusal_to_verify_non_pending_input(self):
+        row = queue_row()
+        row["status"] = "approved"
+        fetcher, calls = self.fake_fetcher([])
+        result = verify_one(row, fetcher=fetcher)
+        self.assertEqual(result["api_status"], "input_rejected")
+        self.assertEqual(calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
