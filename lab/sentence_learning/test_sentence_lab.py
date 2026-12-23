@@ -10,6 +10,7 @@ from sentence_lab import (
     _candidate_rows,
     create_sentence_proposals,
     source_anchor_check,
+    normalize_text,
     parse_json_object,
     source_fingerprint,
 )
@@ -232,6 +233,12 @@ class SentenceLabTests(unittest.TestCase):
             result["saved_ids"][0], True, "human-reviewer",
             "override: נבדק ידנית מול המקור",
         )
+
+    def test_hebrew_maqaf_is_a_word_boundary_not_a_diacritic(self):
+        self.assertEqual(normalize_text("ויהי־אור׃"), normalize_text("ויהי אור"))
+        result = source_anchor_check("וַיְהִי־אוֹר׃", ["ויהי אור"])
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["missing_required_terms"], [])
 
     def test_source_anchor_gate_accepts_required_phrase(self):
         result = source_anchor_check(

@@ -36,7 +36,9 @@ def utc_now() -> str:
 
 def normalize_text(value: str) -> str:
     value = unicodedata.normalize("NFKC", str(value)).lower()
-    value = re.sub(r"[\u0591-\u05C7]", "", value)
+    # Remove Hebrew vowel/cantillation marks, but keep punctuation such as
+    # maqaf (U+05BE) so the following punctuation pass treats it as a word boundary.
+    value = re.sub(r"[\u0591-\u05BD\u05BF\u05C1-\u05C2\u05C4-\u05C5\u05C7]", "", value)
     value = re.sub(r"[^\w\u05D0-\u05EA]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
