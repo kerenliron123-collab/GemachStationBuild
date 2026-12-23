@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Prepare blinded paired human-review packets for baseline-vs-memory experiments.
+
+The reviewer-facing packet contains source/candidate text and opaque IDs only.
+The arm/model/prompt mapping is written separately and must not be shared with
+the reviewer until ratings have been submitted.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+from pathlib import Path
+from typing import Any
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"{path}: experiment report must be a JSON object.")
+    if value.get("status") != "approved_memory_comparison_completed":
+        raise ValueError(f"{path}: experiment is not a completed baseline/memory comparison.")
+    return value
+
+
+def first_candidate(arm_data: dict[str, Any]) -> str | None:
+    rows = arm_data.get("model_generated_candidates")
+    if not isinstance(rows, list):
+        rows = arm_data.get("candidates", [])
+    if not isinstance(rows, list):
+        return None
+    for item in rows:
+        value = item.get("text", "") if isinstance(item, dict) else item
+        text = str(value).strip()
+        token = " ".join(text.casefold().replace("_", " ").split())
+        if not text or token in {"cannot rewrite", "none", "null"}:
+            continue
+        return text
+    return None
+
+
+def build_blind_packet(
+    input_paths: list[Path],
+    study_id: str,
+    seed: int = 42,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    if not study_id.strip():
+        raise ValueError("A non-empty study_id is required.")
+    if not input_paths:
+        raise ValueError("At least one experiment report is required.")
+
+    rng = random.Random(seed)
+    packet: list[dict[str, Any]] = []
+    key_rows: list[dict[str, Any]] = []
+    excluded: list[dict[str, str]] = []
+    model_versions: set[tuple[str, str]] = set()
+    source_ids_seen: set[str] = set()
+
+    for path in input_paths:
+        report = read_json(path)
+        baseline = report.get("baseline", {})
+        memory = report.get("memory", {})
+        source = report.get("source", {})
+        if not isinstance(baseline, dict) or not isinstance(memory, dict):
+            raise ValueError(f"{path}: missing baseline/memory arms.")
+        if baseline.get("source_fingerprint") != memory.get("source_fingerprint"):
+            raise ValueError(f"{path}: source fingerprints differ between arms.")
+
+        baseline_model = str(baseline.get("generator_model", "")).strip()
+        memory_model = str(memory.get("generator_model", "")).strip()
+        baseline_prompt = str(baseline.get("prompt_version", "")).strip()
+        memory_prompt = str(memory.get("prompt_version", "")).strip()
+        if not baseline_model or baseline_model != memory_model:
+            raise ValueError(f"{path}: generator model is missing or differs between arms.")
+        if not baseline_prompt or baseline_prompt != memory_prompt:
+            raise ValueError(f"{path}: prompt version is missing or differs between arms.")
+        model_versions.add((baseline_model, baseline_prompt))
+
+        source_id = str(baseline.get("source_fingerprint", "")).strip()
+        if not source_id:
+            source_text = str(source.get("text", ""))
+            source_id = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+        if source_id in source_ids_seen:
+            raise ValueError(f"{path}: duplicate source supplied more than once.")
+        source_ids_seen.add(source_id)
+
+        source_text = str(source.get("text", "")).strip()
+        if not source_text:
+            excluded.append({"source_id": source_id, "reason": "source_text_missing"})
+            continue
+        reference = " — ".join(
+            str(source.get(key, "")).strip()
+            for key in ("work", "reference")
+            if str(source.get(key, "")).strip()
+        )
+        baseline_text = first_candidate(baseline)
+        memory_text = first_candidate(memory)
+        if baseline_text is None or memory_text is None:
+            excluded.append({
+                "source_id": source_id,
+                "reason": "one_or_both_arms_abstained_or_returned_no_candidate",
+            })
+            continue
+
+        pair = [
+            {"source_id": source_id, "source_reference": reference,
+             "source_text": source_text, "candidate_text": baseline_text,
+             "_arm": "baseline", "_model": baseline_model, "_prompt": baseline_prompt,
+             "_source_experiment_id": str(report.get("experiment_id", ""))},
+            {"source_id": source_id, "source_reference": reference,
+             "source_text": source_text, "candidate_text": memory_text,
+             "_arm": "memory", "_model": memory_model, "_prompt": memory_prompt,
+             "_source_experiment_id": str(report.get("experiment_id", ""))},
+        ]
+        rng.shuffle(pair)
+        packet.extend(pair)
+        key_rows.extend([
+            {
+                "source_id": row["source_id"],
+                "arm": row["_arm"],
+                "generator_model": row["_model"],
+                "prompt_version": row["_prompt"],
+                "source_experiment_id": row["_source_experiment_id"],
+            }
+            for row in pair
+        ])
+
+    if len(model_versions) > 1:
+        raise ValueError(
+            "All source comparisons in one blind study must use the same generator model "
+            "and prompt version."
+        )
+    if not packet:
+        raise ValueError("No complete paired sources were available for blind review.")
+
+    # Shuffle the complete packet so rows from the same source are not adjacent.
+    rng.shuffle(packet)
+    ids = [f"BLIND-{index:04d}" for index in range(1, len(packet) + 1)]
+    # Rebuild key by the immutable tuple used to match the shuffled packet.
+    key_by_tuple: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in key_rows:
+        key_by_tuple[(row["source_id"], row["arm"])] = row
+
+    output_packet: list[dict[str, Any]] = []
+    output_key: list[dict[str, Any]] = []
+    seen_arm_per_source: dict[str, set[str]] = {}
+    for blind_id, row in zip(ids, packet):
+        arm = row.pop("_arm")
+        model = row.pop("_model")
+        prompt = row.pop("_prompt")
+        source_experiment_id = row.pop("_source_experiment_id")
+        output_packet.append({
+            "blind_id": blind_id,
+            "source_id": row["source_id"],
+            "source_reference": row["source_reference"],
+            "source_text": row["source_text"],
+            "candidate_text": row["candidate_text"],
+        })
+        output_key.append({
+            "blind_id": blind_id,
+            "source_id": row["source_id"],
+            "arm": arm,
+            "generator_model": model,
+            "prompt_version": prompt,
+            "source_experiment_id": source_experiment_id,
+        })
+        seen_arm_per_source.setdefault(row["source_id"], set()).add(arm)
+
+    if any(arms != {"baseline", "memory"} for arms in seen_arm_per_source.values()):
+        raise RuntimeError("Internal error: a source did not produce exactly one row per arm.")
+
+    key = {
+        "study_id": study_id,
+        "seed": int(seed),
+        "source_count": len(seen_arm_per_source),
+        "rating_count": len(output_packet),
+        "blind_mapping": output_key,
+        "excluded_sources": excluded,
+        "privacy_note": (
+            "Keep this mapping private until blind ratings are complete. "
+            "It reveals which candidate came from baseline or approved memory."
+        ),
+    }
+    return output_packet, key
+
+
+def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+        encoding="utf-8",
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, action="append", required=True,
+                        help="Completed run_approved_memory_experiment JSON; repeat per source.")
+    parser.add_argument("--study-id", required=True)
+    parser.add_argument("--packet", type=Path, required=True,
+                        help="Reviewer-facing JSONL. Do not include the mapping key.")
+    parser.add_argument("--key", type=Path, required=True,
+                        help="Private mapping JSON. Do not share with the reviewer.")
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    try:
+        packet, key = build_blind_packet(args.input, args.study_id, args.seed)
+        write_jsonl(args.packet, packet)
+        args.key.parent.mkdir(parents=True, exist_ok=True)
+        args.key.write_text(json.dumps(key, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps({
+            "status": "blind_packet_created",
+            "study_id": args.study_id,
+            "source_count": key["source_count"],
+            "rating_count": key["rating_count"],
+            "excluded_sources": key["excluded_sources"],
+            "packet": str(args.packet),
+            "private_key": str(args.key),
+        }, ensure_ascii=False, indent=2))
+        return 0
+    except Exception as exc:
+        print(json.dumps({"status": "failed", "error": f"{type(exc).__name__}: {exc}"},
+                         ensure_ascii=False, indent=2))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
