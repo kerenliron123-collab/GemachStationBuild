@@ -180,7 +180,14 @@ def verify_one(
     structure = row.get("source_structure")
     structure = structure if isinstance(structure, dict) else {}
     expected_nodes = structure.get("jagged_array_nodes") or []
-    expected_node = expected_nodes[0] if len(expected_nodes) == 1 and isinstance(expected_nodes[0], dict) else {}
+    if len(expected_nodes) == 1 and isinstance(expected_nodes[0], dict):
+        expected_node = expected_nodes[0]
+    elif all(key in structure for key in ("depth", "section_names", "address_types")):
+        # The approval-queue builder deliberately flattens the single-node schema
+        # into these fields; accept that exact queue representation as well.
+        expected_node = structure
+    else:
+        expected_node = {}
 
     result: dict[str, Any] = {
         "review_id": review_id,
