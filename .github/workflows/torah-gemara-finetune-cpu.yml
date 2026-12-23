@@ -1,5 +1,7 @@
 name: Fine-tune selected GigaAM-He on Gemara audio (CPU pilot)
 on:
+  push:
+    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +26,7 @@ jobs:
           python -m pip install --no-cache-dir torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
           git clone https://github.com/salute-developers/GigaAM.git gigaam_src
           git -C gigaam_src checkout 7447938d791c4f3e643386ee22c33777004293a5
-          python -m pip install --no-cache-dir -e "gigaam_src[train,torch]" huggingface_hub
+          python -m pip install --no-cache-dir -e "gigaam_src[train,torch]" huggingface_hub "torchcodec==0.10"
       - name: Download the exact recording-disjoint Stage-C dataset bundle
         uses: actions/download-artifact@v4
         with:
