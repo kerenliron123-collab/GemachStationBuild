@@ -18,23 +18,25 @@ The tool rejects missing audio, missing/empty transcripts, clips outside 0.5–2
 
 The default split_mode speaker_recording keeps both every speaker and each original recording inside one partition. For a single lecturer with several independent shiur recordings, split_mode recording is available: recording-level leakage is still prevented, but the same lecturer may appear in multiple partitions. The summary clearly reports whether speaker-disjoint evaluation is supported.
 
-## Authorized Portal audio import
+## Authorized Portal Gemara audio import
 
-A bounded importer is provided for the Portal dataset's published audio/transcript schema:
+The first targeted source is the smaller **Citing of the Gemara** corpus:
 
-    python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara --limit 300 --rights-confirmed
+[portal-daf-yomi/daf-yomi-whisper-talmud-reading-1](https://huggingface.co/datasets/portal-daf-yomi/daf-yomi-whisper-talmud-reading-1)
 
-It uses standard Hugging Face authentication only if an approved HF_TOKEN is present in the environment. It does not bypass dataset gating. It converts MP3 clips to mono 16 kHz WAV, keeps the source entry_id as the original recording ID, preserves previous-context/timestamp flags, and records the declared license and operator confirmation. It filters clips to 0.5–20 seconds.
+Its dataset card shows 8.29k audio/text rows, MP3 at 16 kHz, timestamped Hebrew transcripts, source entry IDs, quality_score, bad_segments and golden_segments fields, and declares CC-BY-4.0. The page requires the user to log in and accept Hugging Face access conditions before files can be downloaded. This is an explicit access gate, not an anonymous public download; the tooling must not bypass it.
 
-Important: the dataset card describes transcripts and timestamps, but does not state that every transcript was human-verified against the audio. Imported rows are therefore marked unverified by default; Stage-C prepare rejects them as training data. Only after checking each included transcript against its recording should the operator pass --labels-verified. For a verified subset, use:
+After accepting the dataset conditions using the Hugging Face account whose read token is already configured as the repository secret, import a bounded sample:
 
-    python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara_verified --limit 300 --rights-confirmed --labels-verified
+    python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara_citations --limit 300 --rights-confirmed --min-quality 0.40
 
-Then prepare leakage-safe splits:
+The importer defaults to this 8.29k-row citation corpus and tags it as gemara_reading. It converts MP3 clips to mono 16 kHz WAV, keeps entry_id as the original recording ID, imports creator as a speaker hint, and preserves quality_score, golden_segments and bad_segments. Rows explicitly marked golden_segments=true can pass the label-quality gate; bad_segments>0 and non-golden rows are rejected unless the operator explicitly verifies them. For manually checked rows, pass --labels-verified. Review the underlying audio/source rights before using --rights-confirmed.
 
-    python lab/asr_stage_c/stage_c.py prepare --input ./portal_gemara/portal_gemara.jsonl --output ./stage_c --split-mode recording
+Prepare recording-disjoint splits:
 
-No speaker ID is declared by the Portal schema, so recording-level separation is the strongest currently available split. The importer requires the operator to review the dataset's license and underlying source terms before passing `--rights-confirmed`.
+    python lab/asr_stage_c/stage_c.py prepare --input ./portal_gemara_citations/portal_gemara.jsonl --output ./stage_c --split-mode recording --min-quality 0.40
+
+The dataset schema does not expose a reliable speaker ID for every row, so original recording separation is guaranteed; speaker-disjoint separation cannot be claimed. The larger 101k-row shiur corpus remains a separate source and still requires its own accepted access and label-quality review.
 
 ## Fine-tuning the selected acoustic model
 
