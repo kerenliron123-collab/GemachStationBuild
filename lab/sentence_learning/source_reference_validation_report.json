@@ -1,0 +1,734 @@
+{
+  "status": "source_reference_validation_completed",
+  "source_count": 20,
+  "reference_and_exact_version_verified_count": 0,
+  "requires_human_review_count": 20,
+  "approved_memory_records_created": 0,
+  "source_queue_records_modified": false,
+  "all_references_remain_pending_human_review": true,
+  "verification_policy": {
+    "checks": [
+      "Sefaria /api/ref accepts the candidate and returns a text node",
+      "Ref node depth, section names and address types match the exported source schema",
+      "Sefaria /api/v3/texts returns the exact requested edition title",
+      "API version license family matches the corpus license",
+      "API segment text matches the corpus source after NFC composition and whitespace-only normalization"
+    ],
+    "niqqud_and_taamim_preserved_during_text_comparison": true,
+    "no_automatic_human_approval": true
+  },
+  "results": [
+    {
+      "review_id": "source-preservation-tanakh-d898ea63697883bb",
+      "source_id": "tanakh-d898ea63697883bb01a8",
+      "domain": "tanakh",
+      "work": "Genesis",
+      "reference_candidate": "Genesis 31.39",
+      "version_title_requested": "Miqra according to the Masorah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Genesis 31:39",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Miqra according to the Masorah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94",
+      "version_source_matches": false,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Verse"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Pasuk"
+      ]
+    },
+    {
+      "review_id": "source-preservation-tanakh-75c8b23f534463c7",
+      "source_id": "tanakh-75c8b23f534463c7b0c9",
+      "domain": "tanakh",
+      "work": "Ezekiel",
+      "reference_candidate": "Ezekiel 27.11",
+      "version_title_requested": "Miqra according to the Masorah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Ezekiel 27:11",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Miqra according to the Masorah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94",
+      "version_source_matches": false,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Verse"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Pasuk"
+      ]
+    },
+    {
+      "review_id": "source-preservation-tanakh-f0dc58c811cecc5b",
+      "source_id": "tanakh-f0dc58c811cecc5be9c1",
+      "domain": "tanakh",
+      "work": "Isaiah",
+      "reference_candidate": "Isaiah 11.14",
+      "version_title_requested": "Miqra according to the Masorah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Isaiah 11:14",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Miqra according to the Masorah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94",
+      "version_source_matches": false,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Verse"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Pasuk"
+      ]
+    },
+    {
+      "review_id": "source-preservation-tanakh-93f55d26fbecc1ba",
+      "source_id": "tanakh-93f55d26fbecc1ba3654",
+      "domain": "tanakh",
+      "work": "Jeremiah",
+      "reference_candidate": "Jeremiah 38.10",
+      "version_title_requested": "Miqra according to the Masorah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Jeremiah 38:10",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Miqra according to the Masorah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94",
+      "version_source_matches": false,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Verse"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Pasuk"
+      ]
+    },
+    {
+      "review_id": "source-preservation-gemara_bavli-867f1ff2dafcfcdc",
+      "source_id": "gemara_bavli-867f1ff2dafcfcdc9b58",
+      "domain": "gemara_bavli",
+      "work": "Yoma",
+      "reference_candidate": "Yoma 38a.6",
+      "version_title_requested": "Wikisource Talmud Bavli",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Yoma 38a:6",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Wikisource Talmud Bavli",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Daf",
+        "Line"
+      ],
+      "returned_address_types": [
+        "Talmud",
+        "Integer"
+      ]
+    },
+    {
+      "review_id": "source-preservation-gemara_bavli-8c6b91ce92d51402",
+      "source_id": "gemara_bavli-8c6b91ce92d51402d086",
+      "domain": "gemara_bavli",
+      "work": "Berakhot",
+      "reference_candidate": "Berakhot 36b.17",
+      "version_title_requested": "Wikisource Talmud Bavli",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Berakhot 36b:17",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Wikisource Talmud Bavli",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Daf",
+        "Line"
+      ],
+      "returned_address_types": [
+        "Talmud",
+        "Integer"
+      ]
+    },
+    {
+      "review_id": "source-preservation-gemara_bavli-65c3bb2dddb2b693",
+      "source_id": "gemara_bavli-65c3bb2dddb2b69356ff",
+      "domain": "gemara_bavli",
+      "work": "Sanhedrin",
+      "reference_candidate": "Sanhedrin 7a.8",
+      "version_title_requested": "Wikisource Talmud Bavli",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Sanhedrin 7a:8",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Wikisource Talmud Bavli",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Daf",
+        "Line"
+      ],
+      "returned_address_types": [
+        "Talmud",
+        "Integer"
+      ]
+    },
+    {
+      "review_id": "source-preservation-gemara_bavli-c9ed9b3aae6acfa0",
+      "source_id": "gemara_bavli-c9ed9b3aae6acfa0a814",
+      "domain": "gemara_bavli",
+      "work": "Chullin",
+      "reference_candidate": "Chullin 94a.7",
+      "version_title_requested": "Wikisource Talmud Bavli",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Chullin 94a:7",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Wikisource Talmud Bavli",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "http://he.wikisource.org/wiki/%D7%AA%D7%9C%D7%9E%D7%95%D7%93_%D7%91%D7%91%D7%9C%D7%99",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Daf",
+        "Line"
+      ],
+      "returned_address_types": [
+        "Talmud",
+        "Integer"
+      ]
+    },
+    {
+      "review_id": "source-preservation-gemara_yerushalmi-2722de7dd33de4e4",
+      "source_id": "gemara_yerushalmi-2722de7dd33de4e4859a",
+      "domain": "gemara_yerushalmi",
+      "work": "Jerusalem Talmud Terumot",
+      "reference_candidate": "Jerusalem Talmud Terumot 11.4.3",
+      "version_title_requested": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "source_license_declared": "CC-BY",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Jerusalem Talmud Terumot 11:4:3",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "license_returned": "CC-BY",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://www.nli.org.il/he/books/NNL_ALEPH001901012/NLI",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 3,
+      "returned_section_names": [
+        "Chapter",
+        "Halakhah",
+        "Segment"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Halakhah",
+        "Integer"
+      ]
+    },
+    {
+      "review_id": "source-preservation-gemara_yerushalmi-6999f28370d32826",
+      "source_id": "gemara_yerushalmi-6999f28370d328260dc0",
+      "domain": "gemara_yerushalmi",
+      "work": "Jerusalem Talmud Sukkah",
+      "reference_candidate": "Jerusalem Talmud Sukkah 2.7.1",
+      "version_title_requested": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "source_license_declared": "CC-BY",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Jerusalem Talmud Sukkah 2:7:1",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "license_returned": "CC-BY",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://www.nli.org.il/he/books/NNL_ALEPH001901012/NLI",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 3,
+      "returned_section_names": [
+        "Chapter",
+        "Halakhah",
+        "Segment"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Halakhah",
+        "Integer"
+      ]
+    },
+    {
+      "review_id": "source-preservation-gemara_yerushalmi-96b8fa495c672941",
+      "source_id": "gemara_yerushalmi-96b8fa495c67294126ae",
+      "domain": "gemara_yerushalmi",
+      "work": "Jerusalem Talmud Pesachim",
+      "reference_candidate": "Jerusalem Talmud Pesachim 6.1.16",
+      "version_title_requested": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "source_license_declared": "CC-BY",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Jerusalem Talmud Pesachim 6:1:16",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "license_returned": "CC-BY",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://www.nli.org.il/he/books/NNL_ALEPH001901012/NLI",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 3,
+      "returned_section_names": [
+        "Chapter",
+        "Halakhah",
+        "Segment"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Halakhah",
+        "Integer"
+      ]
+    },
+    {
+      "review_id": "source-preservation-gemara_yerushalmi-0cea43ba30caedb7",
+      "source_id": "gemara_yerushalmi-0cea43ba30caedb73342",
+      "domain": "gemara_yerushalmi",
+      "work": "Jerusalem Talmud Bava Kamma",
+      "reference_candidate": "Jerusalem Talmud Bava Kamma 5.2.2",
+      "version_title_requested": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "source_license_declared": "CC-BY",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Jerusalem Talmud Bava Kamma 5:2:2",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "license_returned": "CC-BY",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://www.nli.org.il/he/books/NNL_ALEPH001901012/NLI",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 3,
+      "returned_section_names": [
+        "Chapter",
+        "Halakhah",
+        "Segment"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Halakhah",
+        "Integer"
+      ]
+    },
+    {
+      "review_id": "source-preservation-rambam-cbd2cd997cb2aad9",
+      "source_id": "rambam-cbd2cd997cb2aad9034c",
+      "domain": "rambam",
+      "work": "Mishneh Torah, Sales",
+      "reference_candidate": "Mishneh Torah, Sales 19.1",
+      "version_title_requested": "Wikisource Mishneh Torah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Mishneh Torah, Sales 19:1",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Wikisource Mishneh Torah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "http://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Halakhah"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Halakhah"
+      ]
+    },
+    {
+      "review_id": "source-preservation-rambam-3b2155fcce1a08a3",
+      "source_id": "rambam-3b2155fcce1a08a3bf5b",
+      "domain": "rambam",
+      "work": "Mishneh Torah, Second Tithes and Fourth Year's Fruit",
+      "reference_candidate": "Mishneh Torah, Second Tithes and Fourth Year's Fruit 7.2",
+      "version_title_requested": "Wikisource Mishneh Torah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Mishneh Torah, Second Tithes and Fourth Year's Fruit 7:2",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Wikisource Mishneh Torah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "http://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Halakhah"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Halakhah"
+      ]
+    },
+    {
+      "review_id": "source-preservation-rambam-01d3a81648ce5276",
+      "source_id": "rambam-01d3a81648ce5276f727",
+      "domain": "rambam",
+      "work": "Mishneh Torah, Appraisals and Devoted Property",
+      "reference_candidate": "Mishneh Torah, Appraisals and Devoted Property 4.28",
+      "version_title_requested": "Wikisource Mishneh Torah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Mishneh Torah, Appraisals and Devoted Property 4:28",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Wikisource Mishneh Torah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "http://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Halakhah"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Halakhah"
+      ]
+    },
+    {
+      "review_id": "source-preservation-rambam-e26d206d4963e10b",
+      "source_id": "rambam-e26d206d4963e10b2a84",
+      "domain": "rambam",
+      "work": "Mishneh Torah, One Who Injures a Person or Property",
+      "reference_candidate": "Mishneh Torah, One Who Injures a Person or Property 3.11",
+      "version_title_requested": "Wikisource Mishneh Torah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Mishneh Torah, One Who Injures a Person or Property 3:11",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Wikisource Mishneh Torah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "http://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%9C%D7%A8%D7%9E%D7%91%22%D7%9D",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Halakhah"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Halakhah"
+      ]
+    },
+    {
+      "review_id": "source-preservation-shulchan_aruch-8b59fda9120fb9e9",
+      "source_id": "shulchan_aruch-8b59fda9120fb9e9f49d",
+      "domain": "shulchan_aruch",
+      "work": "Shulchan Arukh, Orach Chayim",
+      "reference_candidate": "Shulchan Arukh, Orach Chayim 117.4",
+      "version_title_requested": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "source_license_declared": "Public Domain",
+      "api_status": "ref_api_checked",
+      "is_ref": true,
+      "normalized_reference": "Shulchan Arukh, Orach Chayim 117:4",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": false,
+      "version_title_returned": null,
+      "license_returned": null,
+      "license_matches": false,
+      "source_text_matches_exactly": false,
+      "version_source_returned": null,
+      "version_source_matches": null,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema",
+        "exact_requested_edition_missing_or_ambiguous_in_text_api"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "returned_address_types": [
+        "Siman",
+        "Seif"
+      ]
+    },
+    {
+      "review_id": "source-preservation-shulchan_aruch-2de9124684bcdccd",
+      "source_id": "shulchan_aruch-2de9124684bcdccd46a1",
+      "domain": "shulchan_aruch",
+      "work": "Shulchan Arukh, Choshen Mishpat",
+      "reference_candidate": "Shulchan Arukh, Choshen Mishpat 312.14",
+      "version_title_requested": "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898",
+      "source_license_declared": "Public Domain",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Shulchan Arukh, Choshen Mishpat 312:14",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898",
+      "license_returned": "Public Domain",
+      "license_matches": true,
+      "source_text_matches_exactly": false,
+      "version_source_returned": "https://www.nli.org.il/he/books/NNL_ALEPH002097773",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema",
+        "api_segment_text_differs_from_corpus_source"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "returned_address_types": [
+        "Siman",
+        "Seif"
+      ]
+    },
+    {
+      "review_id": "source-preservation-shulchan_aruch-a932a57ff15306a0",
+      "source_id": "shulchan_aruch-a932a57ff15306a05af8",
+      "domain": "shulchan_aruch",
+      "work": "Shulchan Arukh, Choshen Mishpat",
+      "reference_candidate": "Shulchan Arukh, Choshen Mishpat 388.3",
+      "version_title_requested": "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898",
+      "source_license_declared": "Public Domain",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Shulchan Arukh, Choshen Mishpat 388:3",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898",
+      "license_returned": "Public Domain",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_returned": "https://www.nli.org.il/he/books/NNL_ALEPH002097773",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "returned_address_types": [
+        "Siman",
+        "Seif"
+      ]
+    },
+    {
+      "review_id": "source-preservation-shulchan_aruch-096efd674909f7da",
+      "source_id": "shulchan_aruch-096efd674909f7da6ab9",
+      "domain": "shulchan_aruch",
+      "work": "Shulchan Arukh, Choshen Mishpat",
+      "reference_candidate": "Shulchan Arukh, Choshen Mishpat 34.34",
+      "version_title_requested": "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898",
+      "source_license_declared": "Public Domain",
+      "api_status": "requires_human_review",
+      "is_ref": true,
+      "normalized_reference": "Shulchan Arukh, Choshen Mishpat 34:34",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": false,
+      "version_found": true,
+      "version_title_returned": "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898",
+      "license_returned": "Public Domain",
+      "license_matches": true,
+      "source_text_matches_exactly": false,
+      "version_source_returned": "https://www.nli.org.il/he/books/NNL_ALEPH002097773",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": false,
+      "requires_human_review": true,
+      "failure_reasons": [
+        "sefaria_ref_structure_differs_from_source_export_schema",
+        "api_segment_text_differs_from_corpus_source"
+      ],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "returned_address_types": [
+        "Siman",
+        "Seif"
+      ]
+    }
+  ],
+  "note": "This report validates a candidate reference and a matching Sefaria edition only. All source records remain pending human review; it does not approve the text for memory."
+}
