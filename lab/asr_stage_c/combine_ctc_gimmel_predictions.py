@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""Convert validation-locked GigaAM CTC beam outputs into Gimmel's input schema."""
+"""Convert validation-locked GigaAM CTC beam outputs into Gimmel's input schema.
+
+When the CTC decoder used an external text corpus, its exact SHA-256 must be
+verified here before the predictions are passed to Gimmel.
+"""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -15,15 +20,32 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def convert(input_path: Path, config_path: Path, train_manifest: Path, output_path: Path) -> dict:
+def convert(
+    input_path: Path,
+    config_path: Path,
+    train_manifest: Path,
+    output_path: Path,
+    extra_text_path: Path | None = None,
+) -> dict:
     config = json.loads(config_path.read_text(encoding="utf-8"))
     if config.get("selection_source") != "validation_manifest":
         raise ValueError("CTC config must have been selected on the validation manifest.")
+
     actual_train_hash = sha256(train_manifest)
     if config.get("train_manifest_sha256") != actual_train_hash:
         raise ValueError("Train manifest hash differs from the CTC validation-selected config.")
-    if config.get("extra_text_sha256") is not None:
-        raise ValueError("This adapter expects the transcript-only CTC LM config; extra text hash is present.")
+
+    expected_extra_hash = config.get("extra_text_sha256")
+    if expected_extra_hash is None:
+        if extra_text_path is not None:
+            raise ValueError("An extra-text file was supplied but the CTC config did not use one.")
+        actual_extra_hash = None
+    else:
+        if extra_text_path is None:
+            raise ValueError("The CTC config requires the exact --extra-text corpus used during validation.")
+        actual_extra_hash = sha256(extra_text_path)
+        if actual_extra_hash != expected_extra_hash:
+            raise ValueError("Extra-text corpus hash differs from the CTC validation-selected config.")
 
     weight = float(config["selected_lm_weight"])
     key = f"beam_lm_{weight:g}"
@@ -52,9 +74,12 @@ def convert(input_path: Path, config_path: Path, train_manifest: Path, output_pa
             "recording_hash": item.get("recording_hash", ""),
             "prediction_source": "GigaAM-He adapted acoustic checkpoint + validation-locked CTC beam",
             "ctc_selected_lm_weight": weight,
+            "ctc_extra_text_sha256": actual_extra_hash,
         })
+
     if not rows:
         raise ValueError("No CTC predictions were converted.")
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
         "\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n",
@@ -66,6 +91,8 @@ def convert(input_path: Path, config_path: Path, train_manifest: Path, output_pa
         "prediction_key": key,
         "selected_lm_weight": weight,
         "train_manifest_sha256": actual_train_hash,
+        "extra_text_sha256": actual_extra_hash,
+        "extra_text_verified": actual_extra_hash is not None,
         "source_predictions_sha256": sha256(input_path),
         "output_sha256": sha256(output_path),
         "output": str(output_path),
@@ -77,9 +104,14 @@ def main() -> int:
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--selected-config", type=Path, required=True)
     parser.add_argument("--train-manifest", type=Path, required=True)
+    parser.add_argument("--extra-text", type=Path, default=None,
+                        help="Exact text corpus used to build this validation-selected CTC decoder.")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    report = convert(args.input, args.selected_config, args.train_manifest, args.output)
+    report = convert(
+        args.input, args.selected_config, args.train_manifest,
+        args.output, extra_text_path=args.extra_text
+    )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
