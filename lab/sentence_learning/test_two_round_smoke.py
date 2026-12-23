@@ -96,6 +96,52 @@ class TwoRoundMemoryFlowTests(unittest.TestCase):
                 "exact_approved_memory_reproduced_and_duplicate_suppressed",
             )
 
+    def test_duplicate_and_new_candidates_are_reported_as_both_outcomes(self):
+        class MixedMemoryModel:
+            model = "fake-mixed-memory-model"
+            calls = 0
+
+            def complete(self, system, user, temperature=0.2):
+                if system != GENERATION_SYSTEM:
+                    return json.dumps({"reviews": []}, ensure_ascii=False)
+                self.calls += 1
+                if self.calls == 1:
+                    candidates = [{
+                        "text": "המשתמש סיפק את המשפט המקורי, והמערכת תציע לו כמה דרכי ניסוח בלי להוסיף מידע חדש.",
+                        "style": "העתק מקור",
+                    }]
+                else:
+                    candidates = [
+                        {
+                            "text": "המשתמש סיפק את המשפט המקורי, והמערכת תציע לו כמה דרכי ניסוח בלי להוסיף מידע חדש.",
+                            "style": "חזרה על זיכרון מאושר",
+                        },
+                        {
+                            "text": "המשתמש מסר משפט מקורי והמערכת תציע ניסוח מסודר ללא מידע חדש.",
+                            "style": "חלופה חדשה",
+                        },
+                    ]
+                return json.dumps({"candidates": candidates, "cannot_rewrite": False}, ensure_ascii=False)
+
+        with tempfile.TemporaryDirectory() as temp:
+            store = SentenceStore(Path(temp) / "mixed-smoke.sqlite3")
+            raw = MixedMemoryModel()
+            report = run_smoke_with_client(
+                store, RecordingClient(raw), raw.model,
+                "http://127.0.0.1:8080/v1/chat/completions"
+            )
+            round_two = report["round_two"]
+            self.assertEqual(report["status"], "two_round_memory_flow_verified")
+            self.assertTrue(round_two["exact_approved_variant_reproduced_in_raw_response"])
+            self.assertTrue(round_two["duplicate_approved_variant_suppressed"])
+            self.assertEqual(round_two["raw_generated_candidate_count"], 2)
+            self.assertEqual(round_two["persisted_candidate_count"], 1)
+            self.assertEqual(round_two["new_candidates_remain_pending"], 1)
+            self.assertEqual(
+                round_two["memory_outcome"],
+                "approved_memory_echo_reproduced_and_duplicate_suppressed_with_new_pending_candidates",
+            )
+
     def test_fixture_approval_is_confined_to_the_temporary_store(self):
         with tempfile.TemporaryDirectory() as temp:
             db = Path(temp) / "smoke.sqlite3"

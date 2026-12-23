@@ -132,8 +132,15 @@ def run_smoke_with_client(
         row for row in final_rows
         if row["status"] == "pending" and int(row["id"]) in round_two_ids
     ]
+    persisted_round_two_texts = [
+        str(row["variant_text"]).strip() for row in pending_round_two
+    ]
     duplicate_approved_reproduced = any(
         text == first_variant for text in raw_second_texts
+    )
+    duplicate_approved_suppressed = (
+        duplicate_approved_reproduced
+        and first_variant not in persisted_round_two_texts
     )
     if len(approved) != 1:
         raise RuntimeError("Expected exactly one approved CI fixture memory entry.")
@@ -143,11 +150,14 @@ def run_smoke_with_client(
             "reproduced the approved memory exactly."
         )
 
-    second_memory_outcome = (
-        "new_pending_candidates"
-        if pending_round_two
-        else "exact_approved_memory_reproduced_and_duplicate_suppressed"
-    )
+    if pending_round_two and duplicate_approved_suppressed:
+        second_memory_outcome = (
+            "approved_memory_echo_reproduced_and_duplicate_suppressed_with_new_pending_candidates"
+        )
+    elif pending_round_two:
+        second_memory_outcome = "new_pending_candidates"
+    else:
+        second_memory_outcome = "exact_approved_memory_reproduced_and_duplicate_suppressed"
 
     return {
         "status": "two_round_memory_flow_verified",
@@ -175,9 +185,7 @@ def run_smoke_with_client(
             "approved_memory_examples_used": second.get("approved_memory_examples_used", 0),
             "exact_approved_variant_found_in_generation_prompt": True,
             "exact_approved_variant_reproduced_in_raw_response": duplicate_approved_reproduced,
-            "duplicate_approved_variant_suppressed": (
-                duplicate_approved_reproduced and not pending_round_two
-            ),
+            "duplicate_approved_variant_suppressed": duplicate_approved_suppressed,
             "new_candidates_remain_pending": len(pending_round_two),
             "memory_outcome": second_memory_outcome,
         },
