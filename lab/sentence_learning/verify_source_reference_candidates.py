@@ -135,7 +135,7 @@ def resolve_source_url(
     timeout: int = 30,
     opener: Callable[..., Any] = urllib.request.urlopen,
 ) -> str:
-    """Follow HTTP redirects and return the final attribution URL."""
+    """Follow HTTP redirects and MediaWiki page redirects to a canonical source URL."""
     request = urllib.request.Request(
         url,
         headers={"User-Agent": "GemachStation-SourceReferenceValidator/1.0"},
@@ -145,6 +145,44 @@ def resolve_source_url(
         final_url = response.geturl()
     if not isinstance(final_url, str) or not final_url.strip():
         raise ValueError(f"Attribution URL did not resolve to a final URL: {url}")
+
+    parts = urllib.parse.urlsplit(final_url)
+    if (
+        parts.netloc.casefold().endswith("wikisource.org")
+        and parts.path.startswith("/wiki/")
+    ):
+        # MediaWiki page moves often leave an in-wiki redirect (HTTP 200),
+        # which a normal HTTP redirect handler cannot see. Ask MediaWiki itself.
+        requested_title = urllib.parse.unquote(parts.path[len("/wiki/"):]).replace("_", " ")
+        api_query = urllib.parse.urlencode({
+            "action": "query",
+            "redirects": "1",
+            "titles": requested_title,
+            "format": "json",
+        })
+        api_url = urllib.parse.urlunsplit((
+            parts.scheme,
+            parts.netloc,
+            "/w/api.php",
+            api_query,
+            "",
+        ))
+        api_data = fetch_json(api_url, timeout=timeout, opener=opener)
+        pages = (api_data.get("query") or {}).get("pages") or {}
+        page_values = [value for value in pages.values() if isinstance(value, dict)]
+        if page_values:
+            canonical_title = str(page_values[0].get("title", "")).strip()
+            if canonical_title:
+                canonical_path = "/wiki/" + urllib.parse.quote(
+                    canonical_title.replace(" ", "_"), safe="/:()"
+                )
+                return urllib.parse.urlunsplit((
+                    parts.scheme,
+                    parts.netloc,
+                    canonical_path,
+                    "",
+                    "",
+                ))
     return final_url
 
 
