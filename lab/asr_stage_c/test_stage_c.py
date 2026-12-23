@@ -238,7 +238,7 @@ class Tests(unittest.TestCase):
         }
         selected = select_margin(report)
         self.assertEqual(selected["selected_margin"], 4.0)
-        self.assertEqual(selected["validation_delta_wer"], -0.03)
+        self.assertAlmostEqual(selected["validation_delta_wer"], -0.03, places=6)
         self.assertFalse(selected["deployment_approved"])
 
     def test_gimmel_margin_selection_never_reads_test_metrics(self):

@@ -1,7 +1,5 @@
 name: Apply validation-locked Gimmel threshold to sealed Gemara test
 on:
-  push:
-    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read

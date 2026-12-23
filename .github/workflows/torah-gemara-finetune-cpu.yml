@@ -1,5 +1,7 @@
 name: Fine-tune selected GigaAM-He on Gemara audio (CPU pilot)
 on:
+  push:
+    branches: [torah-lab-stage-c]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +26,7 @@ jobs:
           python -m pip install --no-cache-dir torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
           git clone https://github.com/salute-developers/GigaAM.git gigaam_src
           git -C gigaam_src checkout 7447938d791c4f3e643386ee22c33777004293a5
-          python -m pip install --no-cache-dir -e "gigaam_src[train,torch]"
+          python -m pip install --no-cache-dir -e "gigaam_src[train,torch]" huggingface_hub
       - name: Download the exact recording-disjoint Stage-C dataset bundle
         uses: actions/download-artifact@v4
         with:
@@ -44,7 +46,16 @@ jobs:
           PY
       - name: Download the exact selected pretrained GigaAM-He checkpoint
         run: |
-          hf download asfberlin/fast-hebrew-asr gigaam-he-twostage.ckpt --revision f374969f14a6c7b9d5a829f8bfb80de041931f8b --local-dir ./models/fast-hebrew-asr
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          path = hf_hub_download(
+              repo_id="asfberlin/fast-hebrew-asr",
+              filename="gigaam-he-twostage.ckpt",
+              revision="f374969f14a6c7b9d5a829f8bfb80de041931f8b",
+              local_dir="./models/fast-hebrew-asr",
+          )
+          print("CHECKPOINT:", path)
+          PY
           cp models/fast-hebrew-asr/gigaam-he-twostage.ckpt ./gigaam-he-twostage.ckpt
       - name: Fine-tune for 80 optimizer steps with validation-only model selection
         id: train
