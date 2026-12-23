@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Validate explicit human source-preservation decisions without changing the source queue.
+"""Validate source-preservation decisions without changing the source queue.
 
-Only an explicit 'approved' decision plus all five human checks can be converted
-into an exact-copy memory approval. The canonical queue remains read-only and
-the existing approvals file is never overwritten.
+A new exact-copy memory record requires five source checks and explicit user
+consent or a named human approval. Assistant audits must retain their evidence
+provenance and must not be mislabeled as human checks. The canonical queue and
+existing approvals file remain read-only; output is always a separate candidate.
 """
 from __future__ import annotations
 
