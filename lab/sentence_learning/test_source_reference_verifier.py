@@ -153,6 +153,56 @@ class ReferenceVerifierTests(unittest.TestCase):
         self.assertFalse(result["verified_against_ref_and_exact_version"])
         self.assertIn("api_segment_text_differs_from_corpus_source", result["failure_reasons"])
 
+    def test_accepts_attribution_url_alias_that_redirects_to_api_source(self):
+        fetcher, _ = self.fake_fetcher([
+            ref_response(),
+            text_response(),
+        ])
+        row = queue_row()
+        row["attribution_url"] = "https://example.org/old-attribution"
+        result = verify_one(
+            row,
+            fetcher=fetcher,
+            source_resolver=lambda url, timeout=30: "https://example.org/source",
+        )
+        self.assertTrue(result["version_source_matches"])
+        self.assertEqual(result["version_source_resolved"], "https://example.org/source")
+        self.assertTrue(result["verified_against_ref_and_exact_version"])
+
+    def test_rejects_attribution_url_that_resolves_to_another_source(self):
+        fetcher, _ = self.fake_fetcher([
+            ref_response(),
+            text_response(),
+        ])
+        row = queue_row()
+        row["attribution_url"] = "https://example.org/old-attribution"
+        result = verify_one(
+            row,
+            fetcher=fetcher,
+            source_resolver=lambda url, timeout=30: "https://example.org/other-source",
+        )
+        self.assertFalse(result["version_source_matches"])
+        self.assertFalse(result["verified_against_ref_and_exact_version"])
+        self.assertIn(
+            "declared_attribution_url_does_not_resolve_to_api_version_source",
+            result["failure_reasons"],
+        )
+
+    def test_missing_attribution_url_prevents_full_verification(self):
+        fetcher, _ = self.fake_fetcher([
+            ref_response(),
+            text_response(versionSource=""),
+        ])
+        row = queue_row()
+        row["attribution_url"] = ""
+        result = verify_one(row, fetcher=fetcher)
+        self.assertFalse(result["version_source_matches"])
+        self.assertFalse(result["verified_against_ref_and_exact_version"])
+        self.assertIn(
+            "missing_declared_or_api_attribution_source",
+            result["failure_reasons"],
+        )
+
     def test_rejects_license_family_mismatch(self):
         fetcher, _ = self.fake_fetcher([
             ref_response(),
