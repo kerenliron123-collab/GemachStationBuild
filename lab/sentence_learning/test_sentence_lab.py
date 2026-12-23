@@ -172,6 +172,16 @@ class SentenceLabTests(unittest.TestCase):
         self.assertEqual(rows[0]["text"], "נוסח אחד")
         self.assertEqual(rows[1]["text"], "נוסח שני")
 
+    def test_cannot_rewrite_sentinel_is_not_saved_as_a_candidate(self):
+        rows = _candidate_rows({
+            "candidates": [
+                {"text": "cannot_rewrite", "style": "control"},
+                {"text": "נוסח תקין", "style": "candidate"},
+            ]
+        }, 2)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["text"], "נוסח תקין")
+
     def test_proposals_are_pending_until_human_approval(self):
         client = FakeClient()
         result = create_sentence_proposals(
