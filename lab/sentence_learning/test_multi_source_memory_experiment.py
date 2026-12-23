@@ -87,6 +87,7 @@ class MultiSourceMemoryTests(unittest.TestCase):
                 Path(tmp),
                 endpoint="http://127.0.0.1:8080/v1/chat/completions",
                 model="fake-multi-source-model",
+                client_factory=MultiSourceFakeClient,
             )
         self.assertEqual(report["status"], "multi_source_memory_comparison_completed")
         self.assertEqual(report["source_count"], 2)
