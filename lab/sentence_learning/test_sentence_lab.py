@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from sentence_lab import (
+    GENERATION_SYSTEM,
     OpenAICompatibleClient,
     SentenceStore,
     _candidate_rows,
@@ -61,6 +62,45 @@ class FakeReviewer:
                 "notes": "second-model review"
             }]
         }, ensure_ascii=False)
+
+
+
+class MemoryLoopClient:
+    model = "memory-loop-generator"
+
+    def __init__(self):
+        self.generation_prompts = []
+        self.generation_number = 0
+
+    def complete(self, system, user, temperature=0.2):
+        if system == GENERATION_SYSTEM:
+            self.generation_prompts.append(user)
+            self.generation_number += 1
+            number = self.generation_number
+            return json.dumps({
+                "candidates": [
+                    {"text": f"נוסח מאושר מסבב {number}", "style": "מדוד"},
+                    {"text": f"חלופה נוספת מסבב {number}", "style": "נוסף"},
+                ],
+                "cannot_rewrite": False,
+            }, ensure_ascii=False)
+        return json.dumps({
+            "reviews": [
+                {
+                    "index": index, "meaning_preserved": True,
+                    "adds_information": False, "omits_information": False,
+                    "changes_key_terms": False, "risk": "low", "notes": "בדיקת מעבדה"
+                }
+                for index in range(2)
+            ]
+        }, ensure_ascii=False)
+
+
+class SameNameReviewer:
+    model = "fake-hebrew-model"
+
+    def complete(self, system, user, temperature=0.2):
+        return json.dumps({"reviews": []}, ensure_ascii=False)
 
 
 class SentenceLabTests(unittest.TestCase):
@@ -123,6 +163,36 @@ class SentenceLabTests(unittest.TestCase):
         review = json.loads(rows[0]["review_json"])
         self.assertEqual(review["reviewer_model"], "separate-review-model")
         self.assertTrue(review["review_is_separate_model"])
+
+    def test_approved_memory_is_injected_into_the_next_generation_round(self):
+        client = MemoryLoopClient()
+        source = "משפט מקור קבוע לניסוי המצטבר."
+        first = create_sentence_proposals(
+            self.store, client, source, domain="tanakh",
+            source_ref="approved-memory-loop", count=2
+        )
+        self.assertEqual(first["approved_memory_examples_used"], 0)
+        first_rows = self.store.list_variants("pending")
+        approved_text = first_rows[0]["variant_text"]
+        self.store.decide(first["saved_ids"][0], True, "human-reviewer", "נוסח שנבחר")
+
+        second = create_sentence_proposals(
+            self.store, client, source, domain="tanakh",
+            source_ref="approved-memory-loop", count=2
+        )
+        self.assertEqual(second["approved_memory_examples_used"], 1)
+        self.assertIn(approved_text, client.generation_prompts[1])
+        self.assertEqual(second["status"], "proposals_saved_for_human_review")
+
+    def test_same_model_name_is_not_recorded_as_a_separate_reviewer(self):
+        result = create_sentence_proposals(
+            self.store, FakeClient(), "משפט מקור לבדיקת מבקר.",
+            domain="general_hebrew", reviewer=SameNameReviewer(), count=2
+        )
+        self.assertFalse(result["review_is_separate_model"])
+        rows = self.store.list_variants("pending")
+        review = json.loads(rows[0]["review_json"])
+        self.assertFalse(review["review_is_separate_model"])
 
     def test_approved_variants_are_remembered_as_versions_without_overwrite(self):
         source_id = self.store.get_or_create_source("מקור", "tanakh", "Book 1")
