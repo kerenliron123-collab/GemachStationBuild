@@ -39,7 +39,7 @@ CI_FIXTURE_NOTE = (
 
 
 class RecordingClient:
-    def __init__(self, inner: OpenAICompatibleClient) -> None:
+    def __init__(self, inner: Any) -> None:
         self.inner = inner
         self.model = inner.model
         self.generation_prompts: list[str] = []
@@ -50,12 +50,10 @@ class RecordingClient:
         return self.inner.complete(system, user, temperature)
 
 
-def run_smoke(db_path: Path, endpoint: str, model: str) -> dict[str, Any]:
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    store = SentenceStore(db_path)
-    raw_client = OpenAICompatibleClient(endpoint=endpoint, model=model)
-    client = RecordingClient(raw_client)
-
+def run_smoke_with_client(
+    store: SentenceStore, client: RecordingClient,
+    model: str, endpoint: str,
+) -> dict[str, Any]:
     first = create_sentence_proposals(
         store, client, SOURCE_TEXT,
         domain="general_hebrew",
@@ -107,11 +105,12 @@ def run_smoke(db_path: Path, endpoint: str, model: str) -> dict[str, Any]:
             "The exact approved CI fixture variant was absent from the second prompt."
         )
 
+    round_two_ids = {int(item) for item in second.get("saved_ids", [])}
     final_rows = store.list_variants("all", limit=100)
     approved = [row for row in final_rows if row["status"] == "approved"]
     pending_round_two = [
         row for row in final_rows
-        if row["status"] == "pending" and row["version"] > 3
+        if row["status"] == "pending" and int(row["id"]) in round_two_ids
     ]
     if len(approved) != 1:
         raise RuntimeError("Expected exactly one approved CI fixture memory entry.")
@@ -148,6 +147,14 @@ def run_smoke(db_path: Path, endpoint: str, model: str) -> dict[str, Any]:
             "and memory injection. It does not prove better wording or human acceptance."
         ),
     }
+
+
+def run_smoke(db_path: Path, endpoint: str, model: str) -> dict[str, Any]:
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    store = SentenceStore(db_path)
+    raw_client = OpenAICompatibleClient(endpoint=endpoint, model=model)
+    client = RecordingClient(raw_client)
+    return run_smoke_with_client(store, client, model, endpoint)
 
 
 def main() -> int:
