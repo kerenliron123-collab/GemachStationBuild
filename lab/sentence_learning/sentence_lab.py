@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
+from source_preservation_output_gate import evaluate_source_preservation
+
 
 DEFAULT_MODEL = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 DEFAULT_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions"
@@ -84,7 +86,7 @@ def source_fingerprint(
     different textual form at the same reference.
     """
     source_identity = (
-        str(source_text).strip()
+        str(source_text)
         if strict_fidelity_for_domain(domain)
         else normalize_source_identity(source_text)
     )
@@ -246,6 +248,8 @@ class SentenceStore:
         self, source_text: str, domain: str, source_ref: str = "", context: str = ""
     ) -> int:
         fingerprint = source_fingerprint(source_text, domain, source_ref, context)
+        preserve_exact = strict_fidelity_for_domain(domain)
+        stored_source_text = str(source_text) if preserve_exact else str(source_text).strip()
         with self.connect() as conn:
             row = conn.execute(
                 "SELECT id FROM source_groups WHERE source_hash = ?", (fingerprint,)
@@ -256,7 +260,7 @@ class SentenceStore:
                 """INSERT INTO source_groups
                    (source_hash, domain, source_text, source_ref, context, created_at)
                    VALUES (?, ?, ?, ?, ?, ?)""",
-                (fingerprint, domain.strip(), source_text.strip(), source_ref.strip(),
+                (fingerprint, domain.strip(), stored_source_text, source_ref.strip(),
                  context.strip(), utc_now()),
             )
             return int(cursor.lastrowid)
@@ -280,6 +284,12 @@ class SentenceStore:
     ) -> list[int]:
         inserted: list[int] = []
         with self.connect() as conn:
+            source_row = conn.execute(
+                "SELECT domain FROM source_groups WHERE id = ?", (int(source_id),)
+            ).fetchone()
+            if source_row is None:
+                raise KeyError(f"Source group {source_id} does not exist.")
+            preserve_exact = strict_fidelity_for_domain(str(source_row["domain"]))
             existing = conn.execute(
                 "SELECT COALESCE(MAX(version), 0) AS n FROM sentence_variants WHERE source_id = ?",
                 (int(source_id),),
@@ -287,16 +297,19 @@ class SentenceStore:
             next_version = int(existing["n"]) + 1
             seen: set[str] = set()
             for item in variants:
-                text = str(item.get("text", "")).strip()
-                key = normalize_text(text)
-                if not key or key in seen:
+                raw_text = item.get("text", "")
+                text = str(raw_text) if preserve_exact else str(raw_text).strip()
+                key = text if preserve_exact else normalize_text(text)
+                if not text.strip() or key in seen:
                     continue
                 seen.add(key)
+                duplicate_query = (
+                    "SELECT 1 FROM sentence_variants WHERE source_id = ? AND variant_text = ? LIMIT 1"
+                    if preserve_exact else
+                    "SELECT 1 FROM sentence_variants WHERE source_id = ? AND lower(trim(variant_text)) = lower(trim(?)) LIMIT 1"
+                )
                 duplicate = conn.execute(
-                    """SELECT 1 FROM sentence_variants
-                       WHERE source_id = ? AND lower(trim(variant_text)) = lower(trim(?))
-                       LIMIT 1""",
-                    (int(source_id), text),
+                    duplicate_query, (int(source_id), text)
                 ).fetchone()
                 if duplicate:
                     continue
@@ -476,21 +489,24 @@ REVIEW_SYSTEM = """אתה מבקר שמרני של ניסוח עברי.
 אם אינך בטוח, השתמש ב-risk "uncertain" וב-meaning_preserved false."""
 
 
-def _candidate_rows(data: dict[str, Any], requested: int) -> list[dict[str, str]]:
+def _candidate_rows(
+    data: dict[str, Any], requested: int, preserve_exact_text: bool = False
+) -> list[dict[str, str]]:
     raw = data.get("candidates", data.get("variants", []))
     if not isinstance(raw, list):
         raise ValueError("Generator JSON must contain a candidates array.")
     result: list[dict[str, str]] = []
     seen: set[str] = set()
     for item in raw:
-        text = item.get("text", "") if isinstance(item, dict) else item
-        text = str(text).strip()
-        key = normalize_text(text)
+        raw_text = item.get("text", "") if isinstance(item, dict) else item
+        text = str(raw_text) if preserve_exact_text else str(raw_text).strip()
+        normalized = normalize_text(text)
+        key = text if preserve_exact_text else normalized
         # Some generations emit the control sentinel as a candidate string
         # instead of setting the top-level cannot_rewrite flag. Never store it.
-        if key in {"cannot rewrite", "cannot_rewrite"}:
+        if normalized in {"cannot rewrite", "cannot_rewrite"}:
             continue
-        if not key or key in seen:
+        if not text.strip() or key in seen:
             continue
         seen.add(key)
         style = str(item.get("style", "")) if isinstance(item, dict) else ""
@@ -784,17 +800,19 @@ def create_sentence_proposals(
     required_terms: list[str] | None = None,
     strict_source_fidelity: bool = False,
 ) -> dict[str, Any]:
-    source_text = str(source_text).strip()
-    if not source_text:
+    strict_source_fidelity = strict_fidelity_for_domain(
+        domain, explicitly_requested=bool(strict_source_fidelity)
+    )
+    source_text = str(source_text)
+    if not source_text.strip():
         raise ValueError("Source text is required.")
+    if not strict_source_fidelity:
+        source_text = source_text.strip()
     if len(source_text) > MAX_SOURCE_CHARS:
         raise ValueError(f"Source text is too long; maximum is {MAX_SOURCE_CHARS} characters.")
     if not 2 <= int(count) <= MAX_VARIANTS:
         raise ValueError(f"Variant count must be between 2 and {MAX_VARIANTS}.")
 
-    strict_source_fidelity = strict_fidelity_for_domain(
-        domain, explicitly_requested=bool(strict_source_fidelity)
-    )
     source_id = store.get_or_create_source(source_text, domain, source_ref, context)
     memory = store.approved_memory(source_id)
     generated_raw = client.complete(
@@ -807,7 +825,9 @@ def create_sentence_proposals(
         temperature=0.45,
     )
     generated = parse_json_object(generated_raw)
-    candidates = _candidate_rows(generated, int(count))
+    candidates = _candidate_rows(
+        generated, int(count), preserve_exact_text=bool(strict_source_fidelity)
+    )
     if generated.get("cannot_rewrite") or not candidates:
         return {
             "status": "no_candidates",
@@ -815,6 +835,40 @@ def create_sentence_proposals(
             "note": str(generated.get("note", "The generator did not offer safe variants.")),
             "saved_ids": [],
         }
+
+    blocked_candidates: list[dict[str, Any]] = []
+    if strict_source_fidelity:
+        exact_candidates: list[dict[str, Any]] = []
+        for candidate_index, item in enumerate(candidates):
+            gate = evaluate_source_preservation(source_text, item["text"])
+            if gate["passed"]:
+                item["source_preservation_output_gate"] = gate
+                exact_candidates.append(item)
+            else:
+                blocked_candidates.append({
+                    "candidate_index": candidate_index,
+                    "failure_reasons": gate["failure_reasons"],
+                    "first_mismatch_index": gate["first_mismatch_index"],
+                    "source_mismatch_character": gate["source_mismatch_character"],
+                    "candidate_mismatch_character": gate["candidate_mismatch_character"],
+                })
+        candidates = exact_candidates
+        if not candidates:
+            return {
+                "status": "source_preservation_gate_blocked",
+                "source_id": source_id,
+                "candidate_count": 0,
+                "generated_candidate_count": len(blocked_candidates),
+                "output_gate": {
+                    "mode": "exact_source_preservation",
+                    "passed_candidate_count": 0,
+                    "blocked_candidate_count": len(blocked_candidates),
+                    "auto_approved": False,
+                    "human_approval_required": True,
+                },
+                "blocked_candidates": blocked_candidates,
+                "saved_ids": [],
+            }
 
     review_client = reviewer or client
     # A second object pointing to the same configured model is still self-review.
@@ -856,6 +910,9 @@ def create_sentence_proposals(
             "source_mark_gate": source_mark_gate(source_text, item["text"]),
         }
         if strict_source_fidelity:
+            gate_results["source_preservation_output_gate"] = item[
+                "source_preservation_output_gate"
+            ]
             gate_results["source_letter_sequence_gate"] = source_letter_sequence_gate(
                 source_text, item["text"]
             )
@@ -899,6 +956,14 @@ def create_sentence_proposals(
         "status": "proposals_saved_for_human_review",
         "source_id": source_id,
         "candidate_count": len(candidates),
+        "output_gate": {
+            "mode": "exact_source_preservation" if strict_source_fidelity else "paraphrase",
+            "passed_candidate_count": len(candidates) if strict_source_fidelity else None,
+            "blocked_candidate_count": len(blocked_candidates),
+            "auto_approved": False,
+            "human_approval_required": True,
+        },
+        "blocked_candidates": blocked_candidates,
         "saved_ids": saved_ids,
         "approved_memory_examples_used": len(memory),
         "strict_source_fidelity": bool(strict_source_fidelity),
