@@ -254,7 +254,9 @@ def prepare_dataset(
     for split in partitions:
         dataset_rows[split].sort(
             key=lambda item: _sha256(
-                item["messages"][1]["content"] + "\0" + item["messages"][2]["content"]
+                json.dumps(item["prompt"], ensure_ascii=False, sort_keys=True)
+                + "\0"
+                + json.dumps(item["completion"], ensure_ascii=False, sort_keys=True)
             )
         )
         partitions[split] = dataset_rows[split]
