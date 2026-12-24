@@ -19,6 +19,6 @@ jobs:
           python-version: "3.11"
       - name: Compile and run sentence memory / approval tests
         run: |
-          python -m py_compile lab/sentence_learning/sentence_lab.py
+          python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py
           cd lab/sentence_learning
           python -m unittest -v
