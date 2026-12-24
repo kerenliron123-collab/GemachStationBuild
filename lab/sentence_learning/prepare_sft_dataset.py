@@ -259,6 +259,23 @@ def prepare_dataset(
         if not partitions[split]:
             raise ValueError(f"The {split} partition is empty.")
 
+    source_groups_by_split: dict[str, list[dict[str, Any]]] = {
+        split: [] for split in partitions
+    }
+    for group_key, group_rows in by_group.items():
+        split = assignments[group_key]
+        first = group_rows[0]
+        source_groups_by_split[split].append({
+            "source_group_sha256": _sha256(group_key),
+            "domain": first["domain"],
+            "work": first["work"],
+            "reference": first["reference"],
+            "source_text_sha256": sorted({item["source_hash"] for item in group_rows}),
+            "approval_ids": sorted(item["approval_id"] for item in group_rows),
+        })
+    for split in source_groups_by_split:
+        source_groups_by_split[split].sort(key=lambda row: row["source_group_sha256"])
+
     fingerprints = {
         split: _sha256(json.dumps(dataset_rows[split], ensure_ascii=False, sort_keys=True))
         for split in dataset_rows
@@ -277,6 +294,7 @@ def prepare_dataset(
         "approval_ids_by_split": {
             split: sorted(approval_ids[split]) for split in partitions
         },
+        "source_groups_by_split": source_groups_by_split,
         "dataset_fingerprints": fingerprints,
         "source_groups_are_disjoint": (
             manifest_groups["train"].isdisjoint(manifest_groups["validation"])
