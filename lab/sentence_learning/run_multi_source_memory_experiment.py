@@ -3,6 +3,8 @@
 
 Every approved source is tested in isolated baseline and memory databases.
 This runner never creates approvals and never claims semantic-quality improvement.
+The DictaLM smoke workflow runs this paired test against every approved record currently
+in human_approvals.jsonl; pending items and model-generated candidates are excluded.
 """
 from __future__ import annotations
 
