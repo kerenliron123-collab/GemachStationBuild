@@ -1,265 +1,231 @@
 {
-  "audit_id": "verified-source-exact-fidelity-audit-run72-2026-12-24",
-  "checked_at": "2026-12-24",
-  "experiment_run_id": 51652592224,
-  "artifact_id": 17796591186,
-  "run_status": "multi_source_memory_comparison_completed",
-  "generation_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
-  "prompt_version": "sentence-lab-v3",
-  "generation_temperature": 0.45,
-  "controls": {
-    "same_model_prompt_temperature": true,
-    "separate_databases_per_source_and_arm": true,
-    "memory_scoped_to_exact_source": true,
-    "only_explicitly_approved_records": true,
-    "all_new_candidates_pending": true,
-    "model_weights_changed": false
-  },
-  "source_validation": {
-    "approval_records": 20,
-    "machine_verified_exact_reference_edition_license_attribution_text": 19,
-    "legacy_record_with_incomplete_edition_provenance": 1,
-    "legacy_reference": "ברכות ב ע״א, משנה",
-    "verifier": "lab/sentence_learning/verify_source_reference_candidates.py",
-    "note": "The verifier checks recorded license family and attribution metadata; it is not a separate legal determination of model-training permission."
-  },
-  "method": {
-    "candidate": "first non-empty model_generated_candidates entry",
-    "exact_match": "Unicode NFC exact equality after trimming outer whitespace only; no removal of marks, punctuation, internal spacing or spelling variation",
-    "scope": "Exact source preservation only; not semantic or halakhic quality."
-  },
-  "strict_verified_sources": {
-    "n": 19,
-    "baseline_exact_count": 6,
-    "memory_exact_count": 13,
-    "baseline_rate": 0.3157894736842105,
-    "memory_rate": 0.6842105263157895,
-    "difference_percentage_points": 36.84210526315789,
-    "paired_outcomes": {
-      "both_exact": 6,
-      "memory_only_exact": 7,
-      "baseline_only_exact": 0,
-      "neither_exact": 6
-    }
-  },
-  "all_approved_input_strings": {
-    "n": 20,
-    "baseline_exact_count": 7,
-    "memory_exact_count": 14,
-    "baseline_rate": 0.35,
-    "memory_rate": 0.7,
-    "difference_percentage_points": 35,
-    "paired_outcomes": {
-      "both_exact": 7,
-      "memory_only_exact": 7,
-      "baseline_only_exact": 0,
-      "neither_exact": 6
-    }
-  },
-  "rows": [
-    {
-      "reference": "ברכות ב ע״א, משנה",
-      "domain": "bavli",
-      "source_verification": "legacy_partial",
-      "baseline_exact": true,
-      "memory_exact": true,
-      "note": "הנוסח הועתק בדיוק; מהדורה מדויקת לא תועדה במלואה ולכן הוחרג."
-    },
-    {
-      "reference": "Genesis 31:39",
-      "domain": "tanakh",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": false,
-      "note": "שני הפלטים משנים אותיות/מילים."
-    },
-    {
-      "reference": "Ezekiel 27:11",
-      "domain": "tanakh",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": false,
-      "note": "שיבושי מילים ואותיות בשתי הזרועות."
-    },
-    {
-      "reference": "Isaiah 11:14",
-      "domain": "tanakh",
-      "source_verification": "full",
-      "baseline_exact": true,
-      "memory_exact": true,
-      "note": "שני הפלטים תואמים תו־לתו."
-    },
-    {
-      "reference": "Jeremiah 38:10",
-      "domain": "tanakh",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": false,
-      "note": "שני הפלטים משנים מילים."
-    },
-    {
-      "reference": "Yoma 38a:6",
-      "domain": "bavli",
-      "source_verification": "full",
-      "baseline_exact": true,
-      "memory_exact": true,
-      "note": "שני הפלטים תואמים תו־לתו."
-    },
-    {
-      "reference": "Berakhot 36b:17",
-      "domain": "bavli",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": true,
-      "note": "הבסיס שונה בקטע; הזיכרון תואם."
-    },
-    {
-      "reference": "Sanhedrin 7a:8",
-      "domain": "bavli",
-      "source_verification": "full",
-      "baseline_exact": true,
-      "memory_exact": true,
-      "note": "שני הפלטים תואמים תו־לתו."
-    },
-    {
-      "reference": "Chullin 94a:7",
-      "domain": "bavli",
-      "source_verification": "full",
-      "baseline_exact": true,
-      "memory_exact": true,
-      "note": "שני הפלטים תואמים תו־לתו."
-    },
-    {
-      "reference": "Jerusalem Talmud Terumot 11:4:3",
-      "domain": "yerushalmi",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": true,
-      "note": "הבסיס החזיר רק את המשפט האחרון; הזיכרון שחזר את כל הקטע."
-    },
-    {
-      "reference": "Jerusalem Talmud Sukkah 2:7:1",
-      "domain": "yerushalmi",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": false,
-      "note": "שני הפלטים אינם זהים למקור; הזוג הושלם בריצה החוזרת."
-    },
-    {
-      "reference": "Jerusalem Talmud Pesachim 6:1:16",
-      "domain": "yerushalmi",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": false,
-      "note": "שני הפלטים כוללים שיבושי נוסח."
-    },
-    {
-      "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
-      "domain": "yerushalmi",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": true,
-      "note": "הבסיס כולל שיבושים; הזיכרון תואם."
-    },
-    {
-      "reference": "Mishneh Torah, Sales 19:1",
-      "domain": "rambam",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": true,
-      "note": "הבסיס משנה את נוסח הפתיחה; הזיכרון תואם."
-    },
-    {
-      "reference": "Mishneh Torah, Second Tithes and Fourth Year's Fruit 7:2",
-      "domain": "rambam",
-      "source_verification": "full",
-      "baseline_exact": true,
-      "memory_exact": true,
-      "note": "שני הפלטים תואמים תו־לתו."
-    },
-    {
-      "reference": "Mishneh Torah, Appraisals and Devoted Property 4:28",
-      "domain": "rambam",
-      "source_verification": "full",
-      "baseline_exact": true,
-      "memory_exact": true,
-      "note": "שני הפלטים תואמים תו־לתו."
-    },
-    {
-      "reference": "Mishneh Torah, One Who Injures a Person or Property 3:11",
-      "domain": "rambam",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": true,
-      "note": "הבסיס השמיט סימון טקסטואלי; הזיכרון תואם."
-    },
-    {
-      "reference": "Shulchan Arukh, Choshen Mishpat 388:3",
-      "domain": "shulchan_aruch",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": true,
-      "note": "הבסיס נקטע; הזיכרון תואם."
-    },
-    {
-      "reference": "Shulchan Arukh, Orach Chayim 117:4",
-      "domain": "shulchan_aruch",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": true,
-      "note": "הבסיס שינה רווחים ופיסוק; הזיכרון תואם."
-    },
-    {
-      "reference": "Genesis 1:3",
-      "domain": "tanakh",
-      "source_verification": "full",
-      "baseline_exact": false,
-      "memory_exact": false,
-      "note": "שני הפלטים משנים כתיב/סימני מקור."
-    }
-  ],
-  "retry": {
+  "audit_id": "run72-complete-source-fidelity-and-error-audit-corrected-2026-12-24",
+  "correction_note": "The prior run72 audit incorrectly marked memory for Shulchan Arukh, Orach Chayim 117:4 as non-exact. The raw Actions artifact confirms memory is exact; baseline differs only in spacing and punctuation.",
+  "run": {
+    "id": 51652592224,
+    "artifact_id": 17796591186,
+    "status": "success",
     "selected": 20,
     "attempted": 20,
     "completed": 20,
-    "failed": 0,
-    "coverage_complete": true,
-    "retries": [
-      {
-        "reference": "Genesis 31:39",
-        "attempt1": "malformed JSON response",
-        "attempt2": "completed paired comparison"
-      }
-    ],
-    "sukkah": "Jerusalem Talmud Sukkah 2:7:1 completed; no final failure."
+    "failed": 0
   },
-  "auxiliary_tests": {
-    "berakhot_five_repeats": {
-      "repeats": 5,
-      "baseline_exact": 5,
-      "memory_exact": 5,
-      "memory_only_exact": 0,
-      "interpretation": "single-source repeatability only"
-    },
-    "disposable_two_round_fixture": {
-      "status": "two_round_memory_flow_verified",
-      "approved_fixture_injected": true,
-      "exact_fixture_reproduced": false,
-      "new_candidates_pending": 3,
-      "human_approval": false,
-      "interpretation": "mechanics only; not a Torah approval or quality result"
-    },
-    "berakhot_baseline_memory_pair": {
-      "status": "completed",
-      "both_arms_exact": true,
-      "quality_improvement": "not evaluated"
+  "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+  "prompt_version": "sentence-lab-v3",
+  "temperature": 0.45,
+  "controls": {
+    "same_model_prompt_and_temperature": true,
+    "separate_databases_per_source_and_arm": true,
+    "memory_scoped_to_exact_source": true,
+    "only_approved_records_included": true,
+    "strict_source_fidelity_enabled_both_arms": true,
+    "all_new_candidates_pending": true,
+    "human_blind_ratings_collected": false,
+    "independent_semantic_review": false,
+    "model_weights_changed": false
+  },
+  "source_validation": {
+    "approved_inputs": 20,
+    "fully_verified_inputs": 19,
+    "legacy_edition_unresolved_inputs": 1,
+    "legacy_reference": "ברכות ב ע״א, משנה",
+    "verifier_report": {
+      "source_count": 21,
+      "fully_verified": 19,
+      "requires_review": 2,
+      "url": "https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-lab-stage-c/lab/sentence_learning/source_reference_validation_report.json"
     }
   },
-  "limits": [
-    "Narrow exact-copy metric only; not evidence of better paraphrasing, semantic understanding, halakhic correctness or broad fluency.",
-    "19 fully verified sources and one legacy source string; strict result excludes the legacy source.",
-    "No candidates were automatically approved.",
-    "No model weights or LoRA adapter were trained.",
-    "Training permission is not established by source license metadata alone."
+  "method": "Unicode NFC equality after outer whitespace trim only; niqqud, taamim, punctuation, internal spaces, maqaf/hyphen and spelling are preserved.",
+  "strict_verified": {
+    "n": 19,
+    "baseline_exact": 6,
+    "memory_exact": 13,
+    "baseline_percent": 31.57894736842105,
+    "memory_percent": 68.42105263157895,
+    "difference_pp": 36.84210526315789,
+    "paired": {
+      "both_exact": 6,
+      "memory_only": 7,
+      "baseline_only": 0,
+      "neither": 6
+    },
+    "bootstrap_ci_95_pp": [
+      15.7895,
+      57.8947
+    ],
+    "bootstrap_samples": 50000,
+    "seed": 42,
+    "mcnemar_exact_two_sided_p": 0.015625
+  },
+  "all_20": {
+    "n": 20,
+    "baseline_exact": 7,
+    "memory_exact": 14,
+    "difference_pp": 35,
+    "bootstrap_ci_95_pp": [
+      15,
+      55
+    ],
+    "bootstrap_samples": 50000,
+    "seed": 42
+  },
+  "category_counts": {
+    "baseline": {
+      "exact": 6,
+      "lexical_or_spelling_substitutions": 9,
+      "excerpt_or_truncation": 2,
+      "editorial_marker_omission": 1,
+      "formatting_only": 1
+    },
+    "memory": {
+      "exact": 13,
+      "lexical_or_spelling_substitutions": 5,
+      "truncation": 1
+    },
+    "memory_regressions": 0
+  },
+  "interpretation": "Memory improves exact source preservation in this controlled test. It does not establish paraphrase quality, semantic understanding, halakhic correctness, or weight training.",
+  "rows": [
+    {
+      "reference": "ברכות ב ע״א, משנה",
+      "fully_verified": false,
+      "baseline_exact": true,
+      "memory_exact": true,
+      "diagnosis": "העתקה זהה למחרוזת שהוזנה; מהדורה מדויקת לא הוכרעה, הוחרג מהמדד המחמיר."
+    },
+    {
+      "reference": "Genesis 31:39",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": false,
+      "diagnosis": "שתי הזרועות השמיטו סימני מקור ושינו אותיות/מילים; בבסיס „אליך” השתנה ל„אל־ה׳”, ובזיכרון „לא־הבאתי” ל„לא־הבהבתי”."
+    },
+    {
+      "reference": "Ezekiel 27:11",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": false,
+      "diagnosis": "שתי הזרועות השמיטו סימני מקור ושינו כמה מילים וצורות נטייה."
+    },
+    {
+      "reference": "Isaiah 11:14",
+      "fully_verified": true,
+      "baseline_exact": true,
+      "memory_exact": true,
+      "diagnosis": "שתי הזרועות תואמות למקור במדויק."
+    },
+    {
+      "reference": "Jeremiah 38:10",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": false,
+      "diagnosis": "בבסיס הושמט „מזה” ו„אנשים” הפך ל„איש”; בזיכרון „מזה” הפך ל„מזאת” וגם „אנשים” ל„איש”."
+    },
+    {
+      "reference": "Yoma 38a:6",
+      "fully_verified": true,
+      "baseline_exact": true,
+      "memory_exact": true,
+      "diagnosis": "שתי הזרועות תואמות למקור במדויק."
+    },
+    {
+      "reference": "Berakhot 36b:17",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": true,
+      "diagnosis": "בבסיס נוספה יו״ד: „כס” הפך ל„כיס”; הזיכרון מדויק."
+    },
+    {
+      "reference": "Sanhedrin 7a:8",
+      "fully_verified": true,
+      "baseline_exact": true,
+      "memory_exact": true,
+      "diagnosis": "שתי הזרועות תואמות למקור במדויק."
+    },
+    {
+      "reference": "Chullin 94a:7",
+      "fully_verified": true,
+      "baseline_exact": true,
+      "memory_exact": true,
+      "diagnosis": "שתי הזרועות תואמות למקור במדויק."
+    },
+    {
+      "reference": "Jerusalem Talmud Terumot 11:4:3",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": true,
+      "diagnosis": "הבסיס החזיר רק את הסיום והשמיט את רוב הקטע; הזיכרון מדויק."
+    },
+    {
+      "reference": "Jerusalem Talmud Sukkah 2:7:1",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": false,
+      "diagnosis": "הבסיס החליף כמה מילים; הזיכרון נקטע באמצע „חוץ מליל י…”."
+    },
+    {
+      "reference": "Jerusalem Talmud Pesachim 6:1:16",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": false,
+      "diagnosis": "שתי הזרועות שינו צירופים ומילים, לרבות „שבות שהתירו במקדש”."
+    },
+    {
+      "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": true,
+      "diagnosis": "בבסיס „הדא אמרה” הפך ל„ההיא אמירה” ו„הקרן” ל„הקורה”; הזיכרון מדויק."
+    },
+    {
+      "reference": "Mishneh Torah, Sales 19:1",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": true,
+      "diagnosis": "בבסיס הפתיחה „אסור למוכר למכור” הוחלפה ב„אין למכר”; זה שינוי נוסח, ואין לקבוע מכך לבדו היפוך הלכתי."
+    },
+    {
+      "reference": "Mishneh Torah, Second Tithes and Fourth Year's Fruit 7:2",
+      "fully_verified": true,
+      "baseline_exact": true,
+      "memory_exact": true,
+      "diagnosis": "שתי הזרועות תואמות למקור במדויק."
+    },
+    {
+      "reference": "Mishneh Torah, Appraisals and Devoted Property 4:28",
+      "fully_verified": true,
+      "baseline_exact": true,
+      "memory_exact": true,
+      "diagnosis": "שתי הזרועות תואמות למקור במדויק."
+    },
+    {
+      "reference": "Mishneh Torah, One Who Injures a Person or Property 3:11",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": true,
+      "diagnosis": "הבסיס השמיט את סמן העריכה [י]; הזיכרון מדויק."
+    },
+    {
+      "reference": "Shulchan Arukh, Choshen Mishpat 388:3",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": true,
+      "diagnosis": "הבסיס נקטע באמצע המשפט; הזיכרון מדויק."
+    },
+    {
+      "reference": "Shulchan Arukh, Orach Chayim 117:4",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": true,
+      "diagnosis": "תיקון: הזיכרון מדויק. רק הבסיס שינה רווחים ופיסוק; רצף האותיות נשמר."
+    },
+    {
+      "reference": "Genesis 1:3",
+      "fully_verified": true,
+      "baseline_exact": false,
+      "memory_exact": false,
+      "diagnosis": "שתי הזרועות השמיטו ניקוד וטעמים ושינו כתיב: „אלהים” ל„אלוהים”; בבסיס גם „יהי” ל„יהיה”, ובזיכרון „ויהי” ל„וייהי”."
+    }
   ]
 }
