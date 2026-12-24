@@ -239,11 +239,13 @@ def prepare_dataset(
         for item in sorted(group_rows, key=lambda value: value["approval_id"]):
             user_message = "הוראה:\n" + item["instruction"] + "\n\nהמקור:\n" + item["source_text"]
             dataset_rows[split].append({
-                "messages": [
+                "prompt": [
                     {"role": "system", "content": SYSTEM_INSTRUCTION},
                     {"role": "user", "content": user_message},
+                ],
+                "completion": [
                     {"role": "assistant", "content": item["target_text"]},
-                ]
+                ],
             })
             manifest_groups[split].add(group_key)
             split_domain_counts[split][item["domain"]] += 1

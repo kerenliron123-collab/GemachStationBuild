@@ -26,14 +26,19 @@ def _read_split(path: Path) -> list[dict[str, Any]]:
             row = json.loads(raw)
         except json.JSONDecodeError as exc:
             raise ValueError(f"{path.name}:{line_no}: invalid JSON: {exc}") from exc
-        messages = row.get("messages") if isinstance(row, dict) else None
-        if not isinstance(messages, list) or len(messages) != 3:
-            raise ValueError(f"{path.name}:{line_no}: expected three chat messages.")
-        if [message.get("role") for message in messages] != ["system", "user", "assistant"]:
-            raise ValueError(f"{path.name}:{line_no}: invalid chat roles.")
+        prompt = row.get("prompt") if isinstance(row, dict) else None
+        completion = row.get("completion") if isinstance(row, dict) else None
+        if not isinstance(prompt, list) or len(prompt) != 2:
+            raise ValueError(f"{path.name}:{line_no}: expected system/user prompt messages.")
+        if not isinstance(completion, list) or len(completion) != 1:
+            raise ValueError(f"{path.name}:{line_no}: expected one assistant completion.")
+        if [message.get("role") for message in prompt] != ["system", "user"]:
+            raise ValueError(f"{path.name}:{line_no}: invalid prompt roles.")
+        if completion[0].get("role") != "assistant":
+            raise ValueError(f"{path.name}:{line_no}: completion must be an assistant message.")
         if any(not isinstance(message.get("content"), str) or not message["content"].strip()
-               for message in messages):
-            raise ValueError(f"{path.name}:{line_no}: empty message content.")
+               for message in [*prompt, *completion]):
+            raise ValueError(f"{path.name}:{line_no}: empty prompt/completion content.")
         rows.append(row)
     if not rows:
         raise ValueError(f"{path.name}: split is empty.")
@@ -205,6 +210,7 @@ def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_g
         gradient_checkpointing=True,
         max_length=2048,
         packing=False,
+        completion_only_loss=True,
         report_to="none",
         save_total_limit=2,
     )

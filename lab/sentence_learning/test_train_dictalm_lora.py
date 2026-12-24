@@ -34,6 +34,9 @@ class TrainDictalmLoraTests(unittest.TestCase):
             self.assertEqual(len(bundle["validation_rows"]), 5)
             self.assertEqual(bundle["test_example_count"], 5)
             self.assertFalse(bundle["test_split_loaded_for_training"])
+            sample = bundle["train_rows"][0]
+            self.assertEqual([m["role"] for m in sample["prompt"]], ["system", "user"])
+            self.assertEqual([m["role"] for m in sample["completion"]], ["assistant"])
 
     def test_rejects_tampered_split_fingerprint(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -65,10 +65,11 @@ class PrepareSftDatasetTests(unittest.TestCase):
         self.assertTrue(all(splits_a[name] for name in splits_a))
         for split_rows in splits_a.values():
             for row in split_rows:
-                self.assertEqual(
-                    [message["role"] for message in row["messages"]],
-                    ["system", "user", "assistant"],
-                )
+                self.assertEqual(set(row), {"prompt", "completion"})
+                self.assertEqual([message["role"] for message in row["prompt"]], ["system", "user"])
+                self.assertEqual([message["role"] for message in row["completion"]], ["assistant"])
+                self.assertTrue(row["prompt"][1]["content"].startswith("הוראה:"))
+                self.assertTrue(row["completion"][0]["content"].strip())
 
     def test_requires_explicit_training_permission(self):
         rows = make_rows()
