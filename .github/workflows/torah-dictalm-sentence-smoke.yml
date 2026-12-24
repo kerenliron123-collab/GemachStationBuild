@@ -322,6 +322,32 @@ jobs:
               "incomplete_database_pair_count": index["incomplete_database_pair_count"],
           }, ensure_ascii=False, indent=2))
           PY
+      - name: Assert the approved-source corpus is exact and complete
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          path = Path("lab/sentence_learning/human_approvals.jsonl")
+          rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+          approved = [
+              row for row in rows
+              if row.get("status") == "approved"
+              and row.get("approval_type") == "exact_source_preservation"
+          ]
+          if len(approved) != 20:
+              raise SystemExit(f"Expected 20 exact-source approvals, found {len(approved)}")
+          for row in approved:
+              if not row.get("source_text") or row.get("source_text") != row.get("approved_text"):
+                  raise SystemExit(f"Approved text is not an exact source copy: {row.get('approval_id')}")
+              if row.get("model_rewrite_approval", False) is not False:
+                  raise SystemExit(f"Model rewrite approval is not disabled: {row.get('approval_id')}")
+              digest = row.get("source_text_sha256")
+              if digest and hashlib.sha256(row["source_text"].encode("utf-8")).hexdigest() != digest:
+                  raise SystemExit(f"Source hash mismatch: {row.get('approval_id')}")
+          print("APPROVED_EXACT_SOURCE_RECORDS:", len(approved))
+          print("ALL_APPROVED_TEXTS_ARE_VERBATIM_SOURCE_COPIES")
+          PY
       - name: Run the multi-source memory runner with all explicitly approved sources
         id: multi_source
         run: |
