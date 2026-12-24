@@ -24,8 +24,8 @@ jobs:
           python-version: "3.11"
       - name: Verify references, exact editions, licensing, attribution and verbatim text
         run: |
-          python lab/sentence_learning/verify_source_reference_candidates.py \\
-            --input lab/sentence_learning/additional_pending_source_candidates.jsonl \\
+          python lab/sentence_learning/verify_source_reference_candidates.py \
+            --input lab/sentence_learning/additional_pending_source_candidates.jsonl \
             --output additional-source-validation.json
           python - <<'PY'
           import json
