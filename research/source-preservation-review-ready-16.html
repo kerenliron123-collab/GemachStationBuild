@@ -151,7 +151,7 @@ document.getElementById("download").addEventListener("click",()=>{
  try{
   const text=jsonl(),blob=new Blob([text],{type:"application/x-ndjson;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="human_source_review_decisions.jsonl";a.click();URL.revokeObjectURL(url);
+  a.href=url;a.download="human_source_review_decisions.jsonl";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
   document.getElementById("message").textContent="קובץ ההחלטות הופק. יש להעלות אותו לבדיקה.";
  }catch(e){document.getElementById("message").textContent=e.message;}
 });
