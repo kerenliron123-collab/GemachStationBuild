@@ -1,8 +1,8 @@
 {
   "status": "validated_pending_source_review_queue_created",
-  "record_count": 20,
-  "api_verified_reference_and_exact_version_count": 17,
-  "requires_human_reference_review_count": 3,
+  "record_count": 21,
+  "api_verified_reference_and_exact_version_count": 19,
+  "requires_human_reference_review_count": 2,
   "counts_by_domain": {
     "gemara_bavli": {
       "api_verified": 4
@@ -14,11 +14,11 @@
       "api_verified": 4
     },
     "shulchan_aruch": {
-      "requires_human_review": 3,
-      "api_verified": 1
+      "requires_human_review": 2,
+      "api_verified": 2
     },
     "tanakh": {
-      "api_verified": 4
+      "api_verified": 5
     }
   },
   "all_records_pending_human_review": true,

@@ -1,8 +1,8 @@
 {
   "status": "source_reference_validation_completed",
-  "source_count": 20,
-  "reference_and_exact_version_verified_count": 17,
-  "requires_human_review_count": 20,
+  "source_count": 21,
+  "reference_and_exact_version_verified_count": 19,
+  "requires_human_review_count": 21,
   "approved_memory_records_created": 0,
   "source_queue_records_modified": false,
   "all_references_remain_pending_human_review": true,
@@ -661,27 +661,25 @@
       "domain": "shulchan_aruch",
       "work": "Shulchan Arukh, Orach Chayim",
       "reference_candidate": "Shulchan Arukh, Orach Chayim 117.4",
-      "version_title_requested": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "version_title_requested": "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893",
       "source_license_declared": "Public Domain",
-      "api_status": "ref_api_checked",
+      "api_status": "reference_and_exact_version_verified",
       "is_ref": true,
       "normalized_reference": "Shulchan Arukh, Orach Chayim 117:4",
       "node_type": "JaggedArrayNode",
       "structure_matches": true,
-      "version_found": false,
-      "version_title_returned": null,
-      "license_returned": null,
-      "license_matches": false,
-      "source_text_matches_exactly": false,
+      "version_found": true,
+      "version_title_returned": "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "license_returned": "Public Domain",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
       "version_source_declared": "https://www.nli.org.il/he/books/NNL_ALEPH002084080",
-      "version_source_returned": null,
-      "version_source_resolved": null,
-      "version_source_matches": false,
-      "verified_against_ref_and_exact_version": false,
+      "version_source_returned": "https://www.nli.org.il/he/books/NNL_ALEPH002084080",
+      "version_source_resolved": "https://www.nli.org.il/he/books/NNL_ALEPH002084080",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": true,
       "requires_human_review": true,
-      "failure_reasons": [
-        "exact_requested_edition_missing_or_ambiguous_in_text_api"
-      ],
+      "failure_reasons": [],
       "returned_depth": 2,
       "returned_section_names": [
         "Siman",
@@ -816,7 +814,46 @@
         "Siman",
         "Seif"
       ]
+    },
+    {
+      "review_id": "source-preservation-additional-tanakh-genesis-1-3-20261224",
+      "source_id": "tanakh-genesis-1-3-additional-20261224",
+      "domain": "tanakh",
+      "work": "בראשית",
+      "reference_candidate": "Genesis 1.3",
+      "version_title_requested": "Miqra according to the Masorah",
+      "source_license_declared": "CC-BY-SA",
+      "api_status": "reference_and_exact_version_verified",
+      "is_ref": true,
+      "normalized_reference": "Genesis 1:3",
+      "node_type": "JaggedArrayNode",
+      "structure_matches": true,
+      "version_found": true,
+      "version_title_returned": "Miqra according to the Masorah",
+      "license_returned": "CC-BY-SA",
+      "license_matches": true,
+      "source_text_matches_exactly": true,
+      "version_source_declared": "https://he.wikisource.org/wiki/מקרא_על_פי_המסורה",
+      "version_source_returned": "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94",
+      "version_source_resolved": "https://he.wikisource.org/wiki/מקרא_על_פי_המסורה",
+      "version_source_matches": true,
+      "verified_against_ref_and_exact_version": true,
+      "requires_human_review": true,
+      "failure_reasons": [],
+      "returned_depth": 2,
+      "returned_section_names": [
+        "Chapter",
+        "Verse"
+      ],
+      "expected_api_address_types": [
+        "Perek",
+        "Pasuk"
+      ],
+      "returned_address_types": [
+        "Perek",
+        "Pasuk"
+      ]
     }
   ],
-  "note": "This report validates the reference, exact Sefaria edition, license family, attribution URL, and source text. All source records remain pending human review; it does not approve text for memory."
+  "note": "The Sefaria API validated 21 candidate records, including Genesis 1:3 and Shulchan Arukh Orach Chayim 117:4. At verification time all source decisions remained in the pending-review queue; this report does not approve model-generated text."
 }

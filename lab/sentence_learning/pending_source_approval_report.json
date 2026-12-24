@@ -1,9 +1,9 @@
 {
   "status": "pending_source_review_queue_created",
-  "selected_count": 20,
+  "selected_count": 21,
   "requested_per_domain": 4,
   "counts_by_domain": {
-    "tanakh": 4,
+    "tanakh": 5,
     "gemara_bavli": 4,
     "gemara_yerushalmi": 4,
     "rambam": 4,
@@ -29,5 +29,5 @@
     "topic_exclusions_applied": true,
     "reference_verification_required_before_approval": true
   },
-  "note": "Review queue only: no source is approved, no reference is asserted as verified, and no record is eligible for approved memory until explicit human approval."
+  "note": "Twenty-one exact-source candidates are listed for review. API verification is recorded in the derived validation report; approval remains a separate decision."
 }
