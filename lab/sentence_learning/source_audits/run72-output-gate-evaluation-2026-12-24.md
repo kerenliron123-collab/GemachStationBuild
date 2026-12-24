@@ -11,6 +11,8 @@
 | baseline | 7/20 | 13 | 35.0% |
 | memory | 14/20 | 6 | 70.0% |
 
+For the primary subset with fully verified source edition provenance (19 sources), baseline passed 6/19 (31.6%) and memory passed 13/19 (68.4%). The 20-source totals above are secondary and include one legacy Berakhot entry whose exact edition provenance remains unresolved.
+
 ## Block reasons (non-exclusive)
 
 ### baseline
