@@ -59,12 +59,14 @@ class BlindReviewTests(unittest.TestCase):
             )
             for row in packet:
                 self.assertEqual(set(row), {
-                    "blind_id", "source_id", "source_reference",
-                    "source_text", "candidate_text",
+                    "blind_id", "pair_code", "candidate_label",
+                    "source_reference", "source_text", "candidate_text",
                 })
                 self.assertNotIn("arm", row)
                 self.assertNotIn("generator_model", row)
                 self.assertNotIn("prompt_version", row)
+            self.assertEqual({row["candidate_label"] for row in packet}, {"A", "B"})
+            self.assertEqual({row["pair_code"] for row in packet}, {"PAIR-001"})
 
     def test_non_strict_or_uncontrolled_experiments_are_rejected(self):
         import json
@@ -138,6 +140,14 @@ class BlindReviewTests(unittest.TestCase):
                 {"source-1", "source-2"},
             )
             self.assertTrue(all("arm" not in row for row in packet))
+            self.assertEqual(
+                {row["candidate_label"] for row in packet},
+                {"A", "B"},
+            )
+            self.assertEqual(
+                {row["pair_code"] for row in packet},
+                {"PAIR-001", "PAIR-002"},
+            )
 
     def test_mismatched_source_or_model_controls_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:

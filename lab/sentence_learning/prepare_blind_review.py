@@ -170,27 +170,41 @@ def build_blind_packet(
     output_packet: list[dict[str, Any]] = []
     output_key: list[dict[str, Any]] = []
     seen_arm_per_source: dict[str, set[str]] = {}
+    pair_codes: dict[str, str] = {}
+    pair_label_counts: dict[str, int] = {}
     for blind_id, row in zip(ids, packet):
         arm = row.pop("_arm")
         model = row.pop("_model")
         prompt = row.pop("_prompt")
         source_experiment_id = row.pop("_source_experiment_id")
+        source_id = row["source_id"]
+        if source_id not in pair_codes:
+            pair_codes[source_id] = f"PAIR-{len(pair_codes) + 1:03d}"
+            pair_label_counts[source_id] = 0
+        pair_label_counts[source_id] += 1
+        if pair_label_counts[source_id] > 2:
+            raise RuntimeError("Internal error: a source produced more than two blind rows.")
+        pair_code = pair_codes[source_id]
+        candidate_label = "A" if pair_label_counts[source_id] == 1 else "B"
         output_packet.append({
             "blind_id": blind_id,
-            "source_id": row["source_id"],
+            "pair_code": pair_code,
+            "candidate_label": candidate_label,
             "source_reference": row["source_reference"],
             "source_text": row["source_text"],
             "candidate_text": row["candidate_text"],
         })
         output_key.append({
             "blind_id": blind_id,
-            "source_id": row["source_id"],
+            "pair_code": pair_code,
+            "candidate_label": candidate_label,
+            "source_id": source_id,
             "arm": arm,
             "generator_model": model,
             "prompt_version": prompt,
             "source_experiment_id": source_experiment_id,
         })
-        seen_arm_per_source.setdefault(row["source_id"], set()).add(arm)
+        seen_arm_per_source.setdefault(source_id, set()).add(arm)
 
     if any(arms != {"baseline", "memory"} for arms in seen_arm_per_source.values()):
         raise RuntimeError("Internal error: a source did not produce exactly one row per arm.")
