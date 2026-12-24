@@ -117,9 +117,15 @@ class PrepareSftDatasetTests(unittest.TestCase):
         rows = [row for row in make_rows() if row["domain"] != "rambam"]
         with self.assertRaisesRegex(ValueError, "must cover all five approved domains"):
             prepare_dataset(rows, min_examples=15, min_source_groups=15)
-        rows = make_rows(groups_per_domain=2)
+        rows = [
+            row for row in make_rows()
+            if not (
+                row["domain"] == "rambam"
+                and row["source_group_id"] in {"rambam-source-2", "rambam-source-3"}
+            )
+        ]
         with self.assertRaisesRegex(ValueError, "at least 3 are required"):
-            prepare_dataset(rows, min_examples=10, min_source_groups=15)
+            prepare_dataset(rows, min_examples=18, min_source_groups=15)
 
     def test_rejects_duplicate_approval_ids(self):
         rows = make_rows()
