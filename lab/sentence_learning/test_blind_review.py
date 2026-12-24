@@ -136,8 +136,8 @@ class BlindReviewTests(unittest.TestCase):
             self.assertEqual(key["source_count"], 2)
             self.assertEqual(key["rating_count"], 4)
             self.assertEqual(
-                {row["source_id"] for row in packet},
-                {"source-1", "source-2"},
+                {row["pair_code"] for row in packet},
+                {"PAIR-001", "PAIR-002"},
             )
             self.assertTrue(all("arm" not in row for row in packet))
             self.assertEqual(
