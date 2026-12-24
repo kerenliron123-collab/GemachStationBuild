@@ -351,3 +351,28 @@ python lab/sentence_learning/prepare_sft_dataset.py \
 ```
 
 התוצרים הם `train.jsonl`, `validation.jsonl`, `test.jsonl` ו-`manifest.json`. מחיצת test נשמרת לבחינה סופית בלבד. קובצי האישור והנתונים נשארים מחוץ למאגר הציבורי. הכלי מכין נתונים בלבד; שלב אימון המשקולות ייפתח רק לאחר מעבר שער האיכות והשלמת הדירוג העיוור.
+
+
+## מסלול אימון LoRA ל-DictaLM — מוכן להפעלה אך נעול בשער איכות
+
+נוסף `train_dictalm_lora.py`. ברירת המחדל היא בדיקת מוכנות בלבד; כדי להתחיל אימון נדרשים במפורש `--execute`, דו״ח בדיקה עיוורת עם לפחות 20 זוגות, אות חיובי ורווח סמך תחתון מעל אפס, וכן מערך SFT נפרד שעבר את כל אישורי האימון וזכויות השימוש.
+
+המסלול משתמש ב-LoRA על בסיס DictaLM-3.0-1.7B-Instruct, משאיר את משקולות הבסיס קפואות, מאמן רק adapter, ומשתמש במחיצות train ו-validation. מחיצת test נבדקת לחתימה ולתקינות אך אינה מועברת למאמן. האימון דורש CUDA וזיכרון GPU מתאים; אין להניח ש-GitHub runner רגיל מסוגל להריצו.
+
+בדיקת מוכנות בלבד:
+```bash
+python lab/sentence_learning/train_dictalm_lora.py \
+  --dataset-dir private/torah-sft-dataset \
+  --output-dir private/dictalm-lora-run
+```
+
+אימון בפועל, רק לאחר שהדו״ח העיוור עבר את שער האיכות:
+```bash
+python lab/sentence_learning/train_dictalm_lora.py \
+  --dataset-dir private/torah-sft-dataset \
+  --output-dir private/dictalm-lora-run \
+  --quality-gate private/blind-learning-scorecard.json \
+  --execute
+```
+
+הפלט הוא adapter חדש לצד דו״ח אימון; אין שינוי ב-checkpoint המקורי. לאחר האימון עדיין נדרשת השוואת base מול adapter על מחיצת test הנעולה ובדיקה אנושית עיוורת לפני שילוב בעורך.

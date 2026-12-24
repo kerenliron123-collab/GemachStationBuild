@@ -52,6 +52,12 @@ class PrepareSftDatasetTests(unittest.TestCase):
         self.assertEqual(manifest_a["total_examples"], 20)
         self.assertEqual(manifest_a["unique_source_groups"], 20)
         self.assertTrue(manifest_a["source_groups_are_disjoint"])
+        self.assertEqual(set(manifest_a["source_groups_by_split"]), set(splits_a))
+        for split in splits_a:
+            self.assertEqual(
+                len(manifest_a["source_groups_by_split"][split]),
+                manifest_a["split_source_groups"][split],
+            )
         self.assertTrue(manifest_a["test_split_reserved_for_final_evaluation"])
         self.assertFalse(manifest_a["training_started"])
         self.assertEqual(set(splits_a), {"train", "validation", "test"})
