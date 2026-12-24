@@ -149,6 +149,47 @@ class MultiSourceMemoryTests(unittest.TestCase):
         self.assertEqual(report["completed_source_count"], 2)
         self.assertEqual(report["failed_source_count"], 0)
 
+
+    def test_timeout_gets_one_retry_and_both_attempts_are_retained(self):
+        first_source = self.rows()[0]["source_text"]
+
+        class TimeoutOnceClient(MultiSourceFakeClient):
+            timed_out_sources = set()
+
+            def complete(self, system, user, temperature=0.2):
+                if system == GENERATION_SYSTEM:
+                    prompt = json.loads(user)
+                    source = prompt["source_text_to_rewrite"]
+                    memory = prompt.get("previous_human_approved_versions_of_this_exact_source", [])
+                    if source == first_source and not memory and source not in self.timed_out_sources:
+                        self.timed_out_sources.add(source)
+                        raise TimeoutError("timed out")
+                return super().complete(system, user, temperature)
+
+        TimeoutOnceClient.timed_out_sources = set()
+        approvals = select_approved_records(self.rows())
+        with tempfile.TemporaryDirectory() as tmp:
+            report = run_multi_source_experiment(
+                approvals,
+                Path(tmp),
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-multi-source-model",
+                client_factory=TimeoutOnceClient,
+                max_json_retries=1,
+            )
+            first = report["reports"][0]
+            self.assertEqual(first["approval_id"], "approval-a")
+            self.assertEqual(len(first["runner_attempts"]), 2)
+            self.assertEqual(first["runner_attempts"][0]["status"], "failed")
+            self.assertTrue(first["runner_attempts"][0]["retryable_timeout"])
+            self.assertTrue(first["runner_attempts"][0]["retryable_transient_failure"])
+            self.assertFalse(first["runner_attempts"][0]["retryable_malformed_json"])
+            self.assertEqual(first["runner_attempts"][1]["status"], "completed")
+
+        self.assertEqual(report["status"], "multi_source_memory_comparison_completed")
+        self.assertEqual(report["completed_source_count"], 2)
+        self.assertEqual(report["failed_source_count"], 0)
+
     def test_failed_source_does_not_stop_later_sources_and_checkpoint_is_incremental(self):
         rows = self.rows()
         first_source = rows[0]["source_text"]

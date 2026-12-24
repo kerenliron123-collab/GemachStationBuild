@@ -3,7 +3,7 @@
 
 A source-level model failure is recorded and does not stop later sources. Each source
 gets isolated baseline/memory databases, atomic progress checkpoints, and an attempt
-record. Only malformed-JSON model responses receive one controlled retry by default.
+record. Malformed JSON and transient request timeouts receive one controlled retry by default.
 No approval is created and no semantic-quality or weight-training claim is made.
 """
 from __future__ import annotations
@@ -46,6 +46,19 @@ def _is_malformed_json_failure(exc: Exception) -> bool:
         "model response did not contain a json object" in message
         or "response did not contain a json object" in message
     )
+
+
+def _is_timeout_failure(exc: Exception) -> bool:
+    message = str(exc).casefold()
+    return (
+        isinstance(exc, TimeoutError)
+        or "timeouterror" in message
+        or "timed out" in message
+    )
+
+
+def _is_retryable_failure(exc: Exception) -> bool:
+    return _is_malformed_json_failure(exc) or _is_timeout_failure(exc)
 
 
 def select_approved_records(
@@ -162,14 +175,15 @@ def _build_report(
             "each_source_has_separate_baseline_and_memory_databases": True,
             "memory_is_scoped_to_exact_source_only": True,
             "only_explicitly_approved_records_included": True,
-            "one_retry_only_for_malformed_json": True,
+            "one_retry_for_malformed_json_or_transient_timeout": True,
             "failure_of_one_source_does_not_stop_remaining_sources": True,
             "progress_is_written_after_each_source": True,
         },
         "retry_policy": (
-            "One retry is allowed only when the model response cannot be parsed as a JSON object. "
+            "One retry is allowed for a malformed JSON response or a transient request timeout. "
             "The retry uses the same source, model, prompt version, temperature, and controls, "
-            "in a fresh isolated pair of databases. Both attempts remain recorded."
+            "in a fresh isolated pair of databases. Both attempts remain recorded. "
+            "Other failures are not automatically retried."
         ),
         "all_new_candidates_pending": bool(reports) and all(
             arm["all_generated_candidates_pending"]
@@ -278,6 +292,8 @@ def run_multi_source_experiment(
                     "status": "failed",
                     "error": f"{type(exc).__name__}: {exc}",
                     "retryable_malformed_json": _is_malformed_json_failure(exc),
+                    "retryable_timeout": _is_timeout_failure(exc),
+                    "retryable_transient_failure": _is_retryable_failure(exc),
                     "baseline_db_exists": baseline_db.exists(),
                     "memory_db_exists": memory_db.exists(),
                     "diagnostic": diagnostic,
@@ -292,7 +308,7 @@ def run_multi_source_experiment(
                         "status": "failed",
                     },
                 )
-                if _is_malformed_json_failure(exc) and attempt_number < max_attempts:
+                if _is_retryable_failure(exc) and attempt_number < max_attempts:
                     attempt_record["retry_scheduled"] = True
                     continue
                 source_failure = {
@@ -374,7 +390,7 @@ def main() -> int:
     parser.add_argument("--progress-output", type=Path, default=None,
                         help="Atomic JSON checkpoint rewritten after every source.")
     parser.add_argument("--max-json-retries", type=int, default=1,
-                        help="Retries only malformed-JSON responses; default is one retry.")
+                        help="Retries malformed-JSON responses and transient timeouts; default is one retry.")
     parser.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     args = parser.parse_args()
