@@ -14,6 +14,7 @@ on:
       - lab/sentence_learning/human_approvals.jsonl
       - lab/sentence_learning/run_approved_memory_experiment.py
       - lab/sentence_learning/run_multi_source_memory_experiment.py
+      - lab/sentence_learning/test_multi_source_memory_experiment.py
       - lab/sentence_learning/run_repeated_approved_memory_experiment.py
       - lab/sentence_learning/test_approved_memory_experiment.py
       - lab/sentence_learning/MANUAL_REVIEW_BERAKHOT_2A.md
@@ -21,13 +22,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: dicta-two-round-smoke-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   local-model-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -249,12 +251,86 @@ jobs:
           print("BASELINE_ONLY_EXACT:", report["summary"]["baseline_only_exact_pairs"])
           print("QUALITY_IMPROVEMENT_CLAIM: none; human semantic review not collected")
           PY
+      - name: Preserve the previous partial-run artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: dicta-two-round-memory-smoke
+          run-id: 51628396363
+          github-token: \${{ github.token }}
+          path: prior-run-artifact
+      - name: Index the preserved prior-run databases
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import sqlite3
+          from pathlib import Path
+
+          root = Path("prior-run-artifact")
+          pairs = []
+          for baseline in sorted(root.rglob("*-baseline.sqlite3")) if root.exists() else []:
+              memory = baseline.with_name(baseline.name.replace("-baseline.sqlite3", "-memory.sqlite3"))
+
+              def inspect(path):
+                  if not path.exists():
+                      return {"present": False}
+                  with sqlite3.connect(path) as db:
+                      source = db.execute(
+                          "SELECT domain, source_text, source_ref FROM source_groups LIMIT 1"
+                      ).fetchone()
+                      variants = db.execute(
+                          "SELECT status, COUNT(*) FROM sentence_variants GROUP BY status"
+                      ).fetchall()
+                  return {
+                      "present": True,
+                      "source": {
+                          "domain": source[0], "text": source[1], "reference": source[2]
+                      } if source else None,
+                      "variant_status_counts": {row[0]: row[1] for row in variants},
+                  }
+
+              base_data = inspect(baseline)
+              memory_data = inspect(memory)
+              pairs.append({
+                  "pair_id": baseline.name.removesuffix("-baseline.sqlite3"),
+                  "baseline": base_data,
+                  "memory": memory_data,
+                  "both_database_arms_present": base_data["present"] and memory_data["present"],
+              })
+
+          index = {
+              "prior_run_id": 51628396363,
+              "artifact_name": "dicta-two-round-memory-smoke",
+              "artifact_restored": root.exists() and any(root.iterdir()),
+              "database_pair_count": len(pairs),
+              "complete_database_pair_count": sum(1 for item in pairs if item["both_database_arms_present"]),
+              "incomplete_database_pair_count": sum(1 for item in pairs if not item["both_database_arms_present"]),
+              "database_pairs": pairs,
+              "interpretation": (
+                  "These are retained records from the earlier partial attempt. They are not counted "
+                  "as newly completed pairs in this rerun. The original artifact is included unchanged."
+              ),
+          }
+          Path("prior-run-preservation-index.json").write_text(
+              json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print(json.dumps({
+              "artifact_restored": index["artifact_restored"],
+              "database_pair_count": index["database_pair_count"],
+              "complete_database_pair_count": index["complete_database_pair_count"],
+              "incomplete_database_pair_count": index["incomplete_database_pair_count"],
+          }, ensure_ascii=False, indent=2))
+          PY
       - name: Run the multi-source memory runner with all explicitly approved sources
+        id: multi_source
         run: |
           python lab/sentence_learning/run_multi_source_memory_experiment.py \
             --approvals lab/sentence_learning/human_approvals.jsonl \
             --db-root smoke/multi-source-memory \
             --output multi-source-memory-experiment.json \
+            --progress-output multi-source-memory-experiment.progress.json \
+            --max-json-retries 1 \
             --endpoint http://127.0.0.1:8080/v1/chat/completions \
             --model dicta-il/DictaLM-3.0-1.7B-Instruct
           python - <<'PY'
@@ -272,12 +348,20 @@ jobs:
               if row.get("status") == "approved"
               and row.get("approval_type") == "exact_source_preservation"
           )
-          if report.get("status") != "multi_source_memory_comparison_completed":
-              raise SystemExit(f"Multi-source memory runner failed: {report}")
-          if report.get("source_count") != expected_source_count:
+          if report.get("status") not in (
+              "multi_source_memory_comparison_completed",
+              "multi_source_memory_comparison_partial",
+          ):
+              raise SystemExit(f"Multi-source memory runner failed before completion: {report}")
+          if report.get("selected_source_count") != expected_source_count:
               raise SystemExit(
-                  f"Expected {expected_source_count} explicitly approved sources; "
-                  f"got {report.get('source_count')}"
+                  f"Expected {expected_source_count} explicitly approved sources selected; "
+                  f"got {report.get('selected_source_count')}"
+              )
+          if report.get("attempted_source_count") != expected_source_count:
+              raise SystemExit(
+                  f"Not every approved source was attempted: expected {expected_source_count}, "
+                  f"got {report.get('attempted_source_count')}"
               )
           if not report.get("controls", {}).get("only_explicitly_approved_records_included"):
               raise SystemExit("Multi-source runner did not enforce explicit approvals.")
@@ -290,8 +374,11 @@ jobs:
               raise SystemExit("At least one source comparison did not use strict fidelity in both arms.")
           if report.get("model_weights_changed") or report.get("human_blind_ratings_collected"):
               raise SystemExit("The smoke test must not claim weight training or human ratings.")
-          print("REAL_MODEL_MULTI_SOURCE_RUNNER_VERIFIED")
-          print("EXPLICIT_APPROVED_SOURCES:", report["source_count"])
+          print("REAL_MODEL_MULTI_SOURCE_RUNNER_COMPLETED_ALL_SOURCE_ATTEMPTS")
+          print("SELECTED_APPROVED_SOURCES:", report["selected_source_count"])
+          print("ATTEMPTED_APPROVED_SOURCES:", report["attempted_source_count"])
+          print("COMPLETED_PAIRS:", report["completed_source_count"])
+          print("FAILED_SOURCE_PAIRS:", report["failed_source_count"])
           print("MODEL:", report["generator_model"])
           print("PROMPT:", report["prompt_version"])
           print("QUALITY_CLAIM: none; human blind ratings still required")
@@ -343,6 +430,31 @@ jobs:
             berakhot-memory-repeats.json
             smoke/berakhot-repeats/
             multi-source-memory-experiment.json
+            multi-source-memory-experiment.progress.json
             smoke/multi-source-memory/
+            prior-run-artifact/
+            prior-run-preservation-index.json
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
+      - name: Final completeness gate for all approved source pairs
+        if: \${{ always() && steps.multi_source.outcome == 'success' }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("multi-source-memory-experiment.json").read_text(encoding="utf-8"))
+          if report.get("status") != "multi_source_memory_comparison_completed":
+              raise SystemExit(
+                  "The runner reached every source, but at least one paired comparison failed. "
+                  f"Completed={report.get('completed_source_count')}, "
+                  f"failed={report.get('failed_source_count')}, "
+                  f"attempted={report.get('attempted_source_count')}."
+              )
+          if report.get("failed_source_count") != 0:
+              raise SystemExit("A source-level failure remains.")
+          if report.get("attempted_source_count") != report.get("selected_source_count"):
+              raise SystemExit("Not every selected approved source was attempted.")
+          print("ALL_EXPLICITLY_APPROVED_SOURCE_PAIRS_COMPLETED")
+          print("COMPLETED:", report["completed_source_count"])
+          PY

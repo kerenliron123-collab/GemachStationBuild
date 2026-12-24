@@ -190,6 +190,14 @@ def _candidate_rows(store: SentenceStore, saved_ids: list[int]) -> list[dict[str
     return output
 
 
+class ExperimentArmError(RuntimeError):
+    """Generation-arm failure with the exact prompt/response retained for diagnostics."""
+
+    def __init__(self, message: str, diagnostic: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.diagnostic = diagnostic
+
+
 def _run_arm(
     approval: dict[str, Any],
     db_path: Path,
@@ -235,19 +243,41 @@ def _run_arm(
         )
 
     client = RecordingClient(client_factory(endpoint=endpoint, model=model))
-    result = create_sentence_proposals(
-        store=store,
-        client=client,
-        source_text=source_text,
-        domain=domain,
-        source_ref=source_ref,
-        context=EXPERIMENT_CONTEXT,
-        count=2,
-        required_terms=list(approval["required_terms"]),
-        # Both arms must receive identical exact-copy instructions. Memory is
-        # the only experimental difference between the paired prompts.
-        strict_source_fidelity=True,
-    )
+    try:
+        result = create_sentence_proposals(
+            store=store,
+            client=client,
+            source_text=source_text,
+            domain=domain,
+            source_ref=source_ref,
+            context=EXPERIMENT_CONTEXT,
+            count=2,
+            required_terms=list(approval["required_terms"]),
+            # Both arms must receive identical exact-copy instructions. Memory is
+            # the only experimental difference between the paired prompts.
+            strict_source_fidelity=True,
+        )
+    except Exception as exc:
+        captured_prompt = client.generation_prompts[-1] if client.generation_prompts else None
+        captured_response = client.generation_responses[-1] if client.generation_responses else None
+        diagnostic = {
+            "arm": "memory" if include_memory else "baseline",
+            "database": str(db_path),
+            "generator_model": client.model,
+            "error_type": type(exc).__name__,
+            "error_message": str(exc),
+            "generation_prompt_sha256": (
+                hashlib.sha256(captured_prompt.encode("utf-8")).hexdigest()
+                if captured_prompt is not None else None
+            ),
+            "generation_prompt_raw": captured_prompt,
+            "model_generation_response_raw": captured_response,
+            "response_captured_before_parse_failure": captured_response is not None,
+        }
+        raise ExperimentArmError(
+            f"{type(exc).__name__}: {exc}",
+            diagnostic,
+        ) from exc
     if len(client.generation_prompts) != 1:
         raise RuntimeError(
             f"Expected one generation prompt for this arm; found {len(client.generation_prompts)}."

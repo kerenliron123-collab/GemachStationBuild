@@ -91,6 +91,8 @@ class MultiSourceMemoryTests(unittest.TestCase):
             )
         self.assertEqual(report["status"], "multi_source_memory_comparison_completed")
         self.assertEqual(report["source_count"], 2)
+        self.assertEqual(report["attempted_source_count"], 2)
+        self.assertEqual(report["failed_source_count"], 0)
         self.assertTrue(report["controls"]["same_model_prompt_and_temperature_across_sources"])
         self.assertTrue(report["controls"]["each_source_has_separate_baseline_and_memory_databases"])
         self.assertTrue(report["all_new_candidates_pending"])
@@ -108,6 +110,106 @@ class MultiSourceMemoryTests(unittest.TestCase):
             {item["memory"]["approved_memory_examples_in_prompt"] for item in report["reports"]},
             {1},
         )
+
+    def test_malformed_json_gets_one_retry_and_both_attempts_are_retained(self):
+        first_source = self.rows()[0]["source_text"]
+
+        class FailOnceClient(MultiSourceFakeClient):
+            failed_sources = set()
+
+            def complete(self, system, user, temperature=0.2):
+                if system == GENERATION_SYSTEM:
+                    prompt = json.loads(user)
+                    source = prompt["source_text_to_rewrite"]
+                    memory = prompt.get("previous_human_approved_versions_of_this_exact_source", [])
+                    if source == first_source and not memory and source not in self.failed_sources:
+                        self.failed_sources.add(source)
+                        return "The model returned a malformed response without a JSON object."
+                return super().complete(system, user, temperature)
+
+        FailOnceClient.failed_sources = set()
+        approvals = select_approved_records(self.rows())
+        with tempfile.TemporaryDirectory() as tmp:
+            report = run_multi_source_experiment(
+                approvals,
+                Path(tmp),
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-multi-source-model",
+                client_factory=FailOnceClient,
+            )
+            first = report["reports"][0]
+            self.assertEqual(first["approval_id"], "approval-a")
+            self.assertEqual(len(first["runner_attempts"]), 2)
+            self.assertEqual(first["runner_attempts"][0]["status"], "failed")
+            self.assertTrue(first["runner_attempts"][0]["retryable_malformed_json"])
+            self.assertEqual(first["runner_attempts"][1]["status"], "completed")
+            self.assertTrue((Path(tmp) / "attempt-reports").exists())
+
+        self.assertEqual(report["status"], "multi_source_memory_comparison_completed")
+        self.assertEqual(report["completed_source_count"], 2)
+        self.assertEqual(report["failed_source_count"], 0)
+
+    def test_failed_source_does_not_stop_later_sources_and_checkpoint_is_incremental(self):
+        rows = self.rows()
+        first_source = rows[0]["source_text"]
+        second_source = rows[1]["source_text"]
+
+        class ProgressCheckingClient(MultiSourceFakeClient):
+            progress_path = None
+            observed = []
+
+            def complete(self, system, user, temperature=0.2):
+                if system == GENERATION_SYSTEM:
+                    prompt = json.loads(user)
+                    source = prompt["source_text_to_rewrite"]
+                    if source == second_source and self.progress_path is not None and not self.observed:
+                        checkpoint = json.loads(self.progress_path.read_text(encoding="utf-8"))
+                        self.observed.append(checkpoint)
+                        assert checkpoint["attempted_source_count"] == 1
+                        assert checkpoint["failed_source_count"] == 1
+                        assert checkpoint["source_attempts"][0]["approval_id"] == "approval-a"
+                if system == GENERATION_SYSTEM and json.loads(user)["source_text_to_rewrite"] == first_source:
+                    return "permanently malformed response; no JSON object"
+                return super().complete(system, user, temperature)
+
+        ProgressCheckingClient.observed = []
+        with tempfile.TemporaryDirectory() as tmp:
+            progress = Path(tmp) / "checkpoint.json"
+
+            def factory(endpoint=None, model=None):
+                client = ProgressCheckingClient(endpoint, model)
+                client.progress_path = progress
+                return client
+
+            report = run_multi_source_experiment(
+                select_approved_records(rows),
+                Path(tmp) / "db",
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-multi-source-model",
+                client_factory=factory,
+                progress_path=progress,
+                max_json_retries=1,
+            )
+            self.assertTrue(progress.exists())
+            checkpoint = json.loads(progress.read_text(encoding="utf-8"))
+            self.assertEqual(checkpoint["attempted_source_count"], 2)
+            self.assertEqual(checkpoint["failed_source_count"], 1)
+            self.assertEqual(len(ProgressCheckingClient.observed), 1)
+            self.assertEqual(report["status"], "multi_source_memory_comparison_partial")
+            self.assertEqual(report["selected_source_count"], 2)
+            self.assertEqual(report["attempted_source_count"], 2)
+            self.assertEqual(report["completed_source_count"], 1)
+            self.assertEqual(report["failed_source_count"], 1)
+            self.assertEqual(report["reports"][0]["approval_id"], "approval-b")
+            failed = report["failures"][0]
+            self.assertEqual(failed["approval_id"], "approval-a")
+            self.assertEqual(len(failed["attempts"]), 2)
+            self.assertIn(
+                "permanently malformed response",
+                failed["attempts"][0]["diagnostic"]["model_generation_response_raw"],
+            )
+            source_report = Path(tmp) / "db" / "reports" / "approval-a-" + Path("unused")
+            self.assertTrue((Path(tmp) / "db" / "reports").exists())
 
     def test_duplicate_source_approvals_are_rejected(self):
         first = self.rows()[0]
