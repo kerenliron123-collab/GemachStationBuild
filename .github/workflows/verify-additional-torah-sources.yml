@@ -1,0 +1,65 @@
+name: Verify two additional exact Torah sources
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/sentence_learning/additional_pending_source_candidates.jsonl
+      - lab/sentence_learning/verify_source_reference_candidates.py
+      - .github/workflows/verify-additional-torah-sources.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  verify-additional-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify references, exact editions, licensing, attribution and verbatim text
+        run: |
+          python lab/sentence_learning/verify_source_reference_candidates.py \\
+            --input lab/sentence_learning/additional_pending_source_candidates.jsonl \\
+            --output additional-source-validation.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("additional-source-validation.json").read_text(encoding="utf-8"))
+          print("SOURCE_COUNT:", report.get("source_count"))
+          print("VERIFIED:", report.get("reference_and_exact_version_verified_count"))
+          print("REQUIRES_HUMAN_REVIEW:", report.get("requires_human_review_count"))
+          print("APPROVALS_CREATED:", report.get("approved_memory_records_created"))
+          for row in report.get("results", []):
+              print(json.dumps({
+                  "review_id": row.get("review_id"),
+                  "reference": row.get("normalized_reference"),
+                  "edition": row.get("version_title_returned"),
+                  "status": row.get("api_status"),
+                  "exact_text": row.get("source_text_matches_exactly"),
+                  "license": row.get("license_matches"),
+                  "attribution": row.get("version_source_matches"),
+                  "failures": row.get("failure_reasons"),
+              }, ensure_ascii=False))
+          if report.get("status") != "source_reference_validation_completed":
+              raise SystemExit("Source validation did not complete.")
+          if report.get("source_count") != 2:
+              raise SystemExit("Expected exactly two pending source candidates.")
+          if report.get("approved_memory_records_created") != 0:
+              raise SystemExit("This verification workflow must never approve a source.")
+          PY
+      - name: Upload the independent source-validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: additional-source-validation
+          path: |
+            additional-source-validation.json
+            lab/sentence_learning/additional_pending_source_candidates.jsonl
+          if-no-files-found: warn
+          retention-days: 14
