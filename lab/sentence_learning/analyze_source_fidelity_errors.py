@@ -123,7 +123,7 @@ def compare_text(source: str, output: str) -> dict[str, Any]:
         not exact
         and not format_only
         and length_ratio < 0.80
-        and max(prefix_similarity, window_similarity) >= 0.75
+        and max(prefix_similarity, window_similarity) >= 0.66
     )
 
     if exact:

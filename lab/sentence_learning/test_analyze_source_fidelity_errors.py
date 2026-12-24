@@ -28,6 +28,13 @@ class SourceFidelityDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["category"], "lexical_or_spelling_changes")
         self.assertTrue(result["word_changes"])
 
+    def test_short_source_excerpt_is_detected(self):
+        result = compare_text(
+            "ואלו הן החדשות כל זמן שהבריות רגילים לחבוט רבי אחא אמר עד שלשים יום",
+            "עד שלושים יום",
+        )
+        self.assertEqual(result["category"], "excerpt_or_truncation")
+
     def test_truncated_prefix(self):
         result = compare_text(
             "אנסו המלך למוסר זה עד שיראה לו ממון חבירו שהוא בורח מלפניו "
