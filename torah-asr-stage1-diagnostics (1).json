@@ -1,0 +1,2021 @@
+{
+  "format": "torah-asr-two-step-file-audio-v1",
+  "createdAt": "2026-12-24T12:46:19.429Z",
+  "phase": "stage-1-diagnosis",
+  "domain": "torah-reading",
+  "engine": {
+    "path": "OfflineVoiceReplay",
+    "modelName": "not exposed by engine message",
+    "offlineLicenseChecked": true
+  },
+  "audio": {
+    "fileName": "t0101.mp3",
+    "fileSizeBytes": 2912384,
+    "mimeType": "audio/mpeg",
+    "seconds": 364.0424375,
+    "sourceRate": 48000,
+    "channels": 1,
+    "targetRate": 16000,
+    "segments": 48,
+    "beamSegments": 48,
+    "segmentInfo": [
+      {
+        "device": "cpu",
+        "seconds": 4.672,
+        "frames": 466,
+        "beamMs": 9.799999997019768,
+        "beamWidth": 10,
+        "uncertaintyRatio": 0.05128205128205128,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 2.304,
+        "frames": 229,
+        "beamMs": null,
+        "beamWidth": null,
+        "uncertaintyRatio": null,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 5.856,
+        "frames": 584,
+        "beamMs": 8.799999997019768,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.0821917808219178,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 11.744,
+        "frames": 1173,
+        "beamMs": 24,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.09523809523809523,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 5.664,
+        "frames": 565,
+        "beamMs": 6.5999999940395355,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.08450704225352113,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 3.584,
+        "frames": 357,
+        "beamMs": 7.100000008940697,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.1111111111111111,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 4.352,
+        "frames": 434,
+        "beamMs": 4.0999999940395355,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.08256880733944955,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 3.328,
+        "frames": 331,
+        "beamMs": 4.4000000059604645,
+        "beamWidth": 10,
+        "uncertaintyRatio": 0.04819277108433735,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 5.6,
+        "frames": 559,
+        "beamMs": 6.799999997019768,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.14285714285714285,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 1.536,
+        "frames": 152,
+        "beamMs": null,
+        "beamWidth": null,
+        "uncertaintyRatio": 0.02631578947368421,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 9.088,
+        "frames": 907,
+        "beamMs": 7.399999991059303,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.10572687224669604,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 8.576,
+        "frames": 856,
+        "beamMs": 13.099999994039536,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.102803738317757,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 4.992,
+        "frames": 498,
+        "beamMs": 3,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.072,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 3.968,
+        "frames": 395,
+        "beamMs": 3.6000000089406967,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.1111111111111111,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 3.712,
+        "frames": 370,
+        "beamMs": 15.700000002980232,
+        "beamWidth": 24,
+        "uncertaintyRatio": 0.16129032258064516,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 12,
+        "frames": 1199,
+        "beamMs": 8.5,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.06333333333333334,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 9.952,
+        "frames": 994,
+        "beamMs": 15.399999991059303,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.0642570281124498,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 2.176,
+        "frames": 216,
+        "beamMs": 0.7000000029802322,
+        "beamWidth": 10,
+        "uncertaintyRatio": 0.05555555555555555,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 14.24,
+        "frames": 1423,
+        "beamMs": 11.099999994039536,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.0898876404494382,
+        "cutReason": "soft-pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 14.336,
+        "frames": 1432,
+        "beamMs": 23.799999997019768,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.12011173184357542,
+        "cutReason": "soft-pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 4.064,
+        "frames": 405,
+        "beamMs": 3.5,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.1568627450980392,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 2.176,
+        "frames": 216,
+        "beamMs": 1.7999999970197678,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.14814814814814814,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 7.168,
+        "frames": 715,
+        "beamMs": 4.800000011920929,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.0670391061452514,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 5.216,
+        "frames": 520,
+        "beamMs": 82.40000000596046,
+        "beamWidth": 10,
+        "uncertaintyRatio": 0.046153846153846156,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 4.192,
+        "frames": 418,
+        "beamMs": 3.7000000029802322,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.09523809523809523,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 3.968,
+        "frames": 395,
+        "beamMs": 5.200000002980232,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.10101010101010101,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 8.192,
+        "frames": 818,
+        "beamMs": 8,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.12682926829268293,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 6.528,
+        "frames": 651,
+        "beamMs": 2.5,
+        "beamWidth": 10,
+        "uncertaintyRatio": 0.04294478527607362,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 7.296,
+        "frames": 728,
+        "beamMs": 4.9000000059604645,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.07142857142857142,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 9.28,
+        "frames": 927,
+        "beamMs": 29.5,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.07758620689655173,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 3.712,
+        "frames": 370,
+        "beamMs": 8.5,
+        "beamWidth": 24,
+        "uncertaintyRatio": 0.20430107526881722,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 1.92,
+        "frames": 191,
+        "beamMs": 1.3999999910593033,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.08333333333333333,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 18.016,
+        "frames": 1847,
+        "beamMs": 26,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.06753246753246753,
+        "cutReason": "max-duration",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 9.664,
+        "frames": 965,
+        "beamMs": 7.700000002980232,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.08677685950413223,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 2.944,
+        "frames": 293,
+        "beamMs": 8.200000002980232,
+        "beamWidth": 24,
+        "uncertaintyRatio": 0.17567567567567569,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 7.808,
+        "frames": 779,
+        "beamMs": 12.900000005960464,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.09743589743589744,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 4.096,
+        "frames": 408,
+        "beamMs": 6.200000002980232,
+        "beamWidth": 24,
+        "uncertaintyRatio": 0.17647058823529413,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 2.048,
+        "frames": 203,
+        "beamMs": 1.4000000059604645,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.13725490196078433,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 3.936,
+        "frames": 392,
+        "beamMs": 2.2000000029802322,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.061224489795918366,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 5.92,
+        "frames": 591,
+        "beamMs": 5.4000000059604645,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.10135135135135136,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 15.008,
+        "frames": 1499,
+        "beamMs": 23.299999997019768,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.08533333333333333,
+        "cutReason": "soft-pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 15.488,
+        "frames": 1547,
+        "beamMs": 16.799999997019768,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.06459948320413436,
+        "cutReason": "soft-pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 14.848,
+        "frames": 1483,
+        "beamMs": 37.599999994039536,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.0889487870619946,
+        "cutReason": "soft-pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 13.536,
+        "frames": 1352,
+        "beamMs": 24.5,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.12721893491124261,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 9.824,
+        "frames": 981,
+        "beamMs": 10,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.1016260162601626,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 8.704,
+        "frames": 869,
+        "beamMs": 8.700000002980232,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.08256880733944955,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 13.824,
+        "frames": 1381,
+        "beamMs": 12.700000002980232,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.08959537572254335,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      },
+      {
+        "device": "cpu",
+        "seconds": 10.496,
+        "frames": 1048,
+        "beamMs": 12.900000005960464,
+        "beamWidth": 16,
+        "uncertaintyRatio": 0.0916030534351145,
+        "cutReason": "pause",
+        "latticeCaptured": true
+      }
+    ]
+  },
+  "reference": {
+    "exactText": "בראשית ברא אלהים את השמים ואת הארץ והארץ היתה תהו ובהו וחושך על פני תהום ורוח אלהים מרחפת על פני המים ויאמר אלהים יהי אור ויהי אור וירא אלהים את האור כי טוב ויבדל אלהים בין האור ובין החושך ויקרא אלהים לאור יום ולחושך קרא לילה ויהי ערב ויהי בוקר יום אחד ויאמר אלהים יהי רקיע בתוך המים ויהי מבדיל בין מים למים ויעש אלהים את הרקיע ויבדל בין המים אשר מתחת לרקיע ובין המים אשר מעל לרקיע ויהי כן ויקרא אלהים לרקיע שמים ויהי ערב ויהי בוקר יום שני ויאמר אלהים יקוו המים מתחת השמים אל מקום אחד ותראה היבשה ויהי כן ויקרא אלהים ליבשה ארץ ולמקוה המים קרא ימים וירא אלהים כי טוב ויאמר אלהים תדשא הארץ דשא עשב מזריע זרע עץ פרי עושה פרי למינו אשר זרעו בו על הארץ ויהי כן ותוצא הארץ דשא עשב מזריע זרע למינהו ועץ עושה פרי אשר זרעו בו למינהו וירא אלהים כי טוב ויהי ערב ויהי בוקר יום שלישי ויאמר אלהים יהי מאורות ברקיע השמים להבדיל בין היום ובין הלילה והיו לאותות ולמועדים ולימים ושנים והיו למאורות ברקיע השמים להאיר על הארץ ויהי כן ויעש אלהים את שני המאורות הגדולים את המאור הגדול לממשלת היום ואת המאור הקטן לממשלת הלילה ואת הכוכבים ויתן אותם אלהים ברקיע השמים להאיר על הארץ ולמשול ביום ובלילה ולהבדיל בין האור ובין החושך וירא אלהים כי טוב ויהי ערב ויהי בוקר יום רביעי ויאמר אלהים ישרצו המים שרץ נפש חיה ועוף יעופף על הארץ על פני רקיע השמים ויברא אלהים את התנינים הגדולים ואת כל נפש החיה הרומשת אשר שרצו המים למיניהם ואת כל עוף כנף למינהו וירא אלהים כי טוב ויברך אותם אלהים לאמור פרו ורבו ומלאו את המים בימים והעוף ירב בארץ ויהי ערב ויהי בוקר יום חמישי ויאמר אלהים תוצא הארץ נפש חיה למינה בהמה ורמש וחיתו ארץ למינה ויהי כן ויעש אלהים את חית הארץ למינה ואת הבהמה למינה ואת כל רמש האדמה למינהו וירא אלהים כי טוב ויאמר אלהים נעשה אדם בצלמנו כדמותנו וירדו בדגת הים ובעוף השמים ובבהמה ובכל הארץ ובכל הרמש הרומש על הארץ ויברא אלהים את האדם בצלמו בצלם אלהים ברא אותו זכר ונקבה ברא אותם ויברך אותם אלהים ויאמר להם אלהים פרו ורבו ומלאו את הארץ וכבשוה ורדו בדגת הים ובעוף השמים ובכל חיה הרומשת על הארץ ויאמר אלהים הנה נתתי לכם את כל עשב זורע זרע אשר על פני כל הארץ ואת כל העץ אשר בו פרי עץ זורע זרע לכם יהיה לאכלה ולכל חית הארץ ולכל עוף השמים ולכל רומש על הארץ אשר בו נפש חיה את כל ירק עשב לאכלה ויהי כן וירא אלהים את כל אשר עשה והנה טוב מאד ויהי ערב ויהי בוקר יום הששי",
+    "normalizedText": "בראשית ברא אלהים את השמים ואת הארץ והארץ היתה תהו ובהו וחושך על פני תהום ורוח אלהים מרחפת על פני המים ויאמר אלהים יהי אור ויהי אור וירא אלהים את האור כי טוב ויבדל אלהים בין האור ובין החושך ויקרא אלהים לאור יום ולחושך קרא לילה ויהי ערב ויהי בוקר יום אחד ויאמר אלהים יהי רקיע בתוך המים ויהי מבדיל בין מים למים ויעש אלהים את הרקיע ויבדל בין המים אשר מתחת לרקיע ובין המים אשר מעל לרקיע ויהי כן ויקרא אלהים לרקיע שמים ויהי ערב ויהי בוקר יום שני ויאמר אלהים יקוו המים מתחת השמים אל מקום אחד ותראה היבשה ויהי כן ויקרא אלהים ליבשה ארץ ולמקוה המים קרא ימים וירא אלהים כי טוב ויאמר אלהים תדשא הארץ דשא עשב מזריע זרע עץ פרי עושה פרי למינו אשר זרעו בו על הארץ ויהי כן ותוצא הארץ דשא עשב מזריע זרע למינהו ועץ עושה פרי אשר זרעו בו למינהו וירא אלהים כי טוב ויהי ערב ויהי בוקר יום שלישי ויאמר אלהים יהי מאורות ברקיע השמים להבדיל בין היום ובין הלילה והיו לאותות ולמועדים ולימים ושנים והיו למאורות ברקיע השמים להאיר על הארץ ויהי כן ויעש אלהים את שני המאורות הגדולים את המאור הגדול לממשלת היום ואת המאור הקטן לממשלת הלילה ואת הכוכבים ויתן אותם אלהים ברקיע השמים להאיר על הארץ ולמשול ביום ובלילה ולהבדיל בין האור ובין החושך וירא אלהים כי טוב ויהי ערב ויהי בוקר יום רביעי ויאמר אלהים ישרצו המים שרץ נפש חיה ועוף יעופף על הארץ על פני רקיע השמים ויברא אלהים את התנינים הגדולים ואת כל נפש החיה הרומשת אשר שרצו המים למיניהם ואת כל עוף כנף למינהו וירא אלהים כי טוב ויברך אותם אלהים לאמור פרו ורבו ומלאו את המים בימים והעוף ירב בארץ ויהי ערב ויהי בוקר יום חמישי ויאמר אלהים תוצא הארץ נפש חיה למינה בהמה ורמש וחיתו ארץ למינה ויהי כן ויעש אלהים את חית הארץ למינה ואת הבהמה למינה ואת כל רמש האדמה למינהו וירא אלהים כי טוב ויאמר אלהים נעשה אדם בצלמנו כדמותנו וירדו בדגת הים ובעוף השמים ובבהמה ובכל הארץ ובכל הרמש הרומש על הארץ ויברא אלהים את האדם בצלמו בצלם אלהים ברא אותו זכר ונקבה ברא אותם ויברך אותם אלהים ויאמר להם אלהים פרו ורבו ומלאו את הארץ וכבשוה ורדו בדגת הים ובעוף השמים ובכל חיה הרומשת על הארץ ויאמר אלהים הנה נתתי לכם את כל עשב זורע זרע אשר על פני כל הארץ ואת כל העץ אשר בו פרי עץ זורע זרע לכם יהיה לאכלה ולכל חית הארץ ולכל עוף השמים ולכל רומש על הארץ אשר בו נפש חיה את כל ירק עשב לאכלה ויהי כן וירא אלהים את כל אשר עשה והנה טוב מאד ויהי ערב ויהי בוקר יום הששי",
+    "source": "visible reference text field"
+  },
+  "normalization": "NFC; removed Hebrew niqqud/taamim; maqaf and punctuation converted to spaces; whitespace collapsed; no spelling aliases",
+  "stages": [
+    {
+      "id": "greedy",
+      "name": "Greedy — פלט אקוסטי",
+      "source": "m.greedyText",
+      "text": "חמישה חומשי תורה ספר בראשית פרשת בראשית בראשית ברא אלוהים את השמיים ואת הארץ והארץ היתאתו הו ובוהו וחושך על פני תהום ורוח אלוהים מרחפת על פני המים ויאמר אלוהים יהי אור ויהיא אור ויר אלוהים את האור כטוב ויבדל אלוהים בין האור ובין החושך ויקרא אלוהים לאוריום ולחושך קר הלילה והיערב ויהיווקר יום אחד ויאמר אלוהים יהירכיה בתוך המים והיא מבדיל בין מים למים ויעס אלוהים את הרקיה ויבדל בין המים אשר מתחת לרקיה ובין המים אשר מעל לרקיע ויכן ויקרא אלוהים לרקיע אשמיים והיערב והבוקר יום שני ויאמר אלוהים יקבו המים מתחת השמיים אל מקום אחד ותראה היבשה וייכן ויקרא אלוהים ליבשה ארץ ולמקווי המים קרה ימים ויגר אלוהים כטוב ויאמר אלוהים תש הארץ דשא עשב מזריע זרע עץ פרי אושה פרי למינו אשר זרעו וו על הארץ ויהיכן ותוצא הארץ דשא עסב מזריע עזרע למיניהו ועץ אוסה פרי אשר זרעו בו למיניהו ויר אלוהים כיתו והיא ערב ויהי בוקר יום של אישי ויאמר אלוהים יהי מאורות ברכיה השמיים להבדיל בין היום ובין הלילה והיו לאותות ולמועדים ולימים ושנים והיו למאורות ברתיה השמיים להעיר על הארץ ויהיכן ויהעס אלוהים את שני המאורות הגדולים את המאור הגדול לממשלת היום ואת המאור הקטון לממשלת הלילה ואת הכוכבים ויתן אותם אלוהים ברכי השמיים להעיר על הארץ ולמשור ביום ובלילה ולהבגיל בין האור ובין החושך ויר אלוהים כטוב ויהיא ערב ויהי בוקר יום רביעי ויאמר אלוהים ישרצו המים שרץ נפש היה ואוף יעופף על הארץ על פני רקיע השמיים ויברא אלוהים את התנינים הגדולים אשר שררצו המים למיניהם ואת כל עוף כנף למיניהו ויר אלוהים כטוב ויב אך אותם אלוהים לאמור פרו עורבו ומילאו את המים בימים והאף ירב בארץ ויהי ערב וייבוקר יום חמישי ויאמר אלוהים תוצא הארץ נפש חיה למנה בהמה ורמש וחייתו ארץ למנה והיכן ויעש אלוהים את חייית הארץ למינה ואת הבהמה למינה ואת כל רמש האדמה למיניהו ויער אלוהים כיטוב ויאמר אלוהים מעשה אדם וצלמנו כדמותינו וירדו ודגת הים ובעוף השמיים ובבהמה ובכל הארץ ובכל הרמס הרומס על הארץ ויברא אלוהים את האדם וצלמו בצלם אלוהים ברא אותו זכר ונקבה ברא אותם ויב רךאותם אלוהים ויאמר להם אלוהים פירו עורבו ומילאו את הארץ וחיבשו הורדו בדגת הים ובעוף השמיים ובכל חייה הרומסת על הארץ ויאמר אלוהים הנה נתתי לכם את כל עסב זורי עזרע אשר על פני כל הארץ ואת כל העץ אשר בו פרי עץ זורע זרע לכם יהיה לאוכלה הוא לכל חיית הארץ הוא לכל עוף השמיים הוא לכל רומס על הארץ אשר בו נפש חיה את כל ירק עשב לאוכלה וייכן ויער אלוהים את כל אשר עשה והנה טוב מאוד ויערב והבוקר יום השישי",
+      "metrics": {
+        "referenceWords": 434,
+        "hypothesisWords": 420,
+        "wordEdits": 181,
+        "substitutions": 145,
+        "deletions": 25,
+        "insertions": 11,
+        "WER": 41.71,
+        "referenceCharsWithSpaces": 2141,
+        "charEditsWithSpaces": 255,
+        "CERWithSpaces": 11.91,
+        "referenceCharsWithoutSpaces": 1708,
+        "charEditsWithoutSpaces": 209,
+        "CERWithoutSpaces": 12.24,
+        "wordEditsDetail": [
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "חמישה",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "חומשי",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "תורה",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "ספר",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "בראשית",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "פרשת",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "בראשית",
+            "index": 0
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 2
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 4
+          },
+          {
+            "op": "S",
+            "expected": "היתה",
+            "actual": "היתאתו",
+            "index": 8
+          },
+          {
+            "op": "S",
+            "expected": "תהו",
+            "actual": "הו",
+            "index": 9
+          },
+          {
+            "op": "S",
+            "expected": "ובהו",
+            "actual": "ובוהו",
+            "index": 10
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 16
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 22
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "ויהיא",
+            "index": 25
+          },
+          {
+            "op": "S",
+            "expected": "וירא",
+            "actual": "ויר",
+            "index": 27
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 28
+          },
+          {
+            "op": "D",
+            "expected": "כי",
+            "actual": "",
+            "index": 31
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כטוב",
+            "index": 32
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 34
+          },
+          {
+            "op": "D",
+            "expected": "אלהים",
+            "actual": "",
+            "index": 40
+          },
+          {
+            "op": "S",
+            "expected": "לאור",
+            "actual": "אלוהים",
+            "index": 41
+          },
+          {
+            "op": "S",
+            "expected": "יום",
+            "actual": "לאוריום",
+            "index": 42
+          },
+          {
+            "op": "D",
+            "expected": "קרא",
+            "actual": "",
+            "index": 44
+          },
+          {
+            "op": "D",
+            "expected": "לילה",
+            "actual": "",
+            "index": 45
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "קר",
+            "index": 46
+          },
+          {
+            "op": "S",
+            "expected": "ערב",
+            "actual": "הלילה",
+            "index": 47
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיערב",
+            "index": 48
+          },
+          {
+            "op": "S",
+            "expected": "בוקר",
+            "actual": "ויהיווקר",
+            "index": 49
+          },
+          {
+            "op": "D",
+            "expected": "אלהים",
+            "actual": "",
+            "index": 53
+          },
+          {
+            "op": "S",
+            "expected": "יהי",
+            "actual": "אלוהים",
+            "index": 54
+          },
+          {
+            "op": "S",
+            "expected": "רקיע",
+            "actual": "יהירכיה",
+            "index": 55
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיא",
+            "index": 58
+          },
+          {
+            "op": "S",
+            "expected": "ויעש",
+            "actual": "ויעס",
+            "index": 63
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 64
+          },
+          {
+            "op": "S",
+            "expected": "הרקיע",
+            "actual": "הרקיה",
+            "index": 66
+          },
+          {
+            "op": "S",
+            "expected": "לרקיע",
+            "actual": "לרקיה",
+            "index": 72
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 78
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "ויכן",
+            "index": 79
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 81
+          },
+          {
+            "op": "D",
+            "expected": "שמים",
+            "actual": "",
+            "index": 83
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 84
+          },
+          {
+            "op": "S",
+            "expected": "ערב",
+            "actual": "אשמיים",
+            "index": 85
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיערב",
+            "index": 86
+          },
+          {
+            "op": "S",
+            "expected": "בוקר",
+            "actual": "והבוקר",
+            "index": 87
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 91
+          },
+          {
+            "op": "S",
+            "expected": "יקוו",
+            "actual": "יקבו",
+            "index": 92
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 95
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 101
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "וייכן",
+            "index": 102
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 104
+          },
+          {
+            "op": "S",
+            "expected": "ולמקוה",
+            "actual": "ולמקווי",
+            "index": 107
+          },
+          {
+            "op": "S",
+            "expected": "קרא",
+            "actual": "קרה",
+            "index": 109
+          },
+          {
+            "op": "D",
+            "expected": "וירא",
+            "actual": "",
+            "index": 111
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "ויגר",
+            "index": 112
+          },
+          {
+            "op": "S",
+            "expected": "כי",
+            "actual": "אלוהים",
+            "index": 113
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כטוב",
+            "index": 114
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 116
+          },
+          {
+            "op": "S",
+            "expected": "תדשא",
+            "actual": "תש",
+            "index": 117
+          },
+          {
+            "op": "S",
+            "expected": "עושה",
+            "actual": "אושה",
+            "index": 125
+          },
+          {
+            "op": "S",
+            "expected": "בו",
+            "actual": "וו",
+            "index": 130
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 133
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "ויהיכן",
+            "index": 134
+          },
+          {
+            "op": "S",
+            "expected": "עשב",
+            "actual": "עסב",
+            "index": 138
+          },
+          {
+            "op": "S",
+            "expected": "זרע",
+            "actual": "עזרע",
+            "index": 140
+          },
+          {
+            "op": "S",
+            "expected": "למינהו",
+            "actual": "למיניהו",
+            "index": 141
+          },
+          {
+            "op": "S",
+            "expected": "עושה",
+            "actual": "אוסה",
+            "index": 143
+          },
+          {
+            "op": "D",
+            "expected": "למינהו",
+            "actual": "",
+            "index": 148
+          },
+          {
+            "op": "S",
+            "expected": "וירא",
+            "actual": "למיניהו",
+            "index": 149
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "ויר",
+            "index": 150
+          },
+          {
+            "op": "S",
+            "expected": "כי",
+            "actual": "אלוהים",
+            "index": 151
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כיתו",
+            "index": 152
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיא",
+            "index": 153
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "של",
+            "index": 158
+          },
+          {
+            "op": "S",
+            "expected": "שלישי",
+            "actual": "אישי",
+            "index": 158
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 160
+          },
+          {
+            "op": "S",
+            "expected": "ברקיע",
+            "actual": "ברכיה",
+            "index": 163
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 164
+          },
+          {
+            "op": "S",
+            "expected": "ברקיע",
+            "actual": "ברתיה",
+            "index": 177
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 178
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctc_beam",
+      "name": "CTC/Beam — פלט המנוע לפני תיקוני העורך",
+      "source": "m.text after selective CTC decode",
+      "text": "חמישה חומשי תורה ספר בראשית פרשת בראשית בראשית ברא אלוהים את השמיים ואת הארץ והארץ היתה תו הוא ובוהו וחושך על פני תהום ורוח אלוהים מרחפת על פני המים ויאמר אלוהים יהי אור ויהי אור ויר אלוהים את האור כטוב ויבדל אלוהים בין האור ובין החושך ויקרא אלוהים לאור יום ולחושך קר הלילה והיערב ויהיווקר יום אחד ויאמר אלוהים יהירכיה בתוך המים והיא מבדיל בין מים למים ויעש אלוהים את הרקיע ויבדל בין המים אשר מתחת לרקיע ובין המים אשר מעל לרקיע וכן ויקרא אלוהים לרקיע אשמיים והיערב והבוקר יום שני ויאמר אלוהים יכבו המים מתחת השמיים אל מקום אחד ותראה היבשה וייכן ויקרא אלוהים ליבשה ארץ ולמקווה המים קרא ימים ויגר אלוהים כטוב ויאמר אלוהים תש הארץ דשא עשב מזריע זרע עץ פרי עושה פרי למינו אשר זרעו וו על הארץ ויהיכן ותוצא הארץ דשא עשב מזריע עזרע למיניהו ועץ עושה פרי אשר זרעו בו למיניהו ויר אלוהים כיטו והיא ערב ויהי בוקר יום של אישי ויאמר אלוהים יהי מאורות ברכיה השמיים להבדיל בין היום ובין הלילה והיו לאותו ולמועדים ולימים ושנים והיו למאורות ברתיה השמיים להעיר על הארץ ויהי כן ויעש אלוהים את שני המאורות הגדולים את המאור הגדול לממשלת היום ואת המאור הקטון לממשלת הלילה ואת הכוכבים ויתן אותם אלוהים ברכי השמיים להעיר על הארץ ולמשור ביום ובלילה ולהבגיל בין האור ובין החושך ויר אלוהים כטוב ויהי ערב ויהי בוקר יום רביעי ויאמר אלוהים ישרצו המים שרץ נפש היה ועוף יעופף על הארץ על פני רקיע השמיים ויברא אלוהים את התנינים הגדולים אשר שרצו המים למיניהם ואת כל עוף כנף למיניהו ויר אלוהים כטוב ויבא איך אותם אלוהים לאמור פרו עורבו ומילאו את המים בימים והאוף ירב בארץ ויהי ערב וייבוקר יום חמישי ויאמר אלוהים תוצא הארץ נפש חיה למנה בהמה ורמש וחייתו ארץ למנה והיכן ויעש אלוהים את חיית הארץ למינה ואת הבהמה למינה ואת כל רמז האדמה למיניהו ויער אלוהים כי טוב ויאמר אלוהים מעשה אדם וצלמנו כדמותינו וירדו ודגת הים ובעוף השמיים ובבהמה ובכל הארץ ובכל הרמס הרומס על הארץ ויברא אלוהים את האדם וצלמו בצלם אלוהים ברא אותו זכר ונקבה ברא אותם ויב רךאותם אלוהים ויאמר להם אלוהים פירו עורבו ומילאו את הארץ וחיבשו הורדו בדגת הים ובעוף השמיים ובכל חייה הרומסת על הארץ ויאמר אלוהים הנה נתתי לכם את כל עשב זורי עזרע אשר על פני כל הארץ ואת כל העץ אשר בו פרי עץ זורע זרע לכם יהיה לאוכלה הוא לכל חיית הארץ הוא לכל עוף השמיים הוא לכל רומס על הארץ אשר בו נפש חיה את כל ירק עשב לאוכלה ויחן ויער אלוהים את כל אשר עשה והנה טוב מאוד ויערב והבוקר יום השישי",
+      "metrics": {
+        "referenceWords": 434,
+        "hypothesisWords": 424,
+        "wordEdits": 164,
+        "substitutions": 130,
+        "deletions": 22,
+        "insertions": 12,
+        "WER": 37.79,
+        "referenceCharsWithSpaces": 2141,
+        "charEditsWithSpaces": 242,
+        "CERWithSpaces": 11.3,
+        "referenceCharsWithoutSpaces": 1708,
+        "charEditsWithoutSpaces": 200,
+        "CERWithoutSpaces": 11.71,
+        "wordEditsDetail": [
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "חמישה",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "חומשי",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "תורה",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "ספר",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "בראשית",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "פרשת",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "בראשית",
+            "index": 0
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 2
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 4
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "תו",
+            "index": 9
+          },
+          {
+            "op": "S",
+            "expected": "תהו",
+            "actual": "הוא",
+            "index": 9
+          },
+          {
+            "op": "S",
+            "expected": "ובהו",
+            "actual": "ובוהו",
+            "index": 10
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 16
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 22
+          },
+          {
+            "op": "S",
+            "expected": "וירא",
+            "actual": "ויר",
+            "index": 27
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 28
+          },
+          {
+            "op": "D",
+            "expected": "כי",
+            "actual": "",
+            "index": 31
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כטוב",
+            "index": 32
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 34
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 40
+          },
+          {
+            "op": "D",
+            "expected": "קרא",
+            "actual": "",
+            "index": 44
+          },
+          {
+            "op": "D",
+            "expected": "לילה",
+            "actual": "",
+            "index": 45
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "קר",
+            "index": 46
+          },
+          {
+            "op": "S",
+            "expected": "ערב",
+            "actual": "הלילה",
+            "index": 47
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיערב",
+            "index": 48
+          },
+          {
+            "op": "S",
+            "expected": "בוקר",
+            "actual": "ויהיווקר",
+            "index": 49
+          },
+          {
+            "op": "D",
+            "expected": "אלהים",
+            "actual": "",
+            "index": 53
+          },
+          {
+            "op": "S",
+            "expected": "יהי",
+            "actual": "אלוהים",
+            "index": 54
+          },
+          {
+            "op": "S",
+            "expected": "רקיע",
+            "actual": "יהירכיה",
+            "index": 55
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיא",
+            "index": 58
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 64
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 78
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "וכן",
+            "index": 79
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 81
+          },
+          {
+            "op": "D",
+            "expected": "שמים",
+            "actual": "",
+            "index": 83
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 84
+          },
+          {
+            "op": "S",
+            "expected": "ערב",
+            "actual": "אשמיים",
+            "index": 85
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיערב",
+            "index": 86
+          },
+          {
+            "op": "S",
+            "expected": "בוקר",
+            "actual": "והבוקר",
+            "index": 87
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 91
+          },
+          {
+            "op": "S",
+            "expected": "יקוו",
+            "actual": "יכבו",
+            "index": 92
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 95
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 101
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "וייכן",
+            "index": 102
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 104
+          },
+          {
+            "op": "S",
+            "expected": "ולמקוה",
+            "actual": "ולמקווה",
+            "index": 107
+          },
+          {
+            "op": "D",
+            "expected": "וירא",
+            "actual": "",
+            "index": 111
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "ויגר",
+            "index": 112
+          },
+          {
+            "op": "S",
+            "expected": "כי",
+            "actual": "אלוהים",
+            "index": 113
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כטוב",
+            "index": 114
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 116
+          },
+          {
+            "op": "S",
+            "expected": "תדשא",
+            "actual": "תש",
+            "index": 117
+          },
+          {
+            "op": "S",
+            "expected": "בו",
+            "actual": "וו",
+            "index": 130
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 133
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "ויהיכן",
+            "index": 134
+          },
+          {
+            "op": "S",
+            "expected": "זרע",
+            "actual": "עזרע",
+            "index": 140
+          },
+          {
+            "op": "S",
+            "expected": "למינהו",
+            "actual": "למיניהו",
+            "index": 141
+          },
+          {
+            "op": "D",
+            "expected": "למינהו",
+            "actual": "",
+            "index": 148
+          },
+          {
+            "op": "S",
+            "expected": "וירא",
+            "actual": "למיניהו",
+            "index": 149
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "ויר",
+            "index": 150
+          },
+          {
+            "op": "S",
+            "expected": "כי",
+            "actual": "אלוהים",
+            "index": 151
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כיטו",
+            "index": 152
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיא",
+            "index": 153
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "של",
+            "index": 158
+          },
+          {
+            "op": "S",
+            "expected": "שלישי",
+            "actual": "אישי",
+            "index": 158
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 160
+          },
+          {
+            "op": "S",
+            "expected": "ברקיע",
+            "actual": "ברכיה",
+            "index": 163
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 164
+          },
+          {
+            "op": "S",
+            "expected": "לאותות",
+            "actual": "לאותו",
+            "index": 171
+          },
+          {
+            "op": "S",
+            "expected": "ברקיע",
+            "actual": "ברתיה",
+            "index": 177
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 178
+          },
+          {
+            "op": "S",
+            "expected": "להאיר",
+            "actual": "להעיר",
+            "index": 179
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 185
+          },
+          {
+            "op": "S",
+            "expected": "הקטן",
+            "actual": "הקטון",
+            "index": 197
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלוהים",
+            "index": 204
+          },
+          {
+            "op": "S",
+            "expected": "ברקיע",
+            "actual": "ברכי",
+            "index": 205
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 206
+          },
+          {
+            "op": "S",
+            "expected": "להאיר",
+            "actual": "להעיר",
+            "index": 207
+          },
+          {
+            "op": "S",
+            "expected": "ולמשול",
+            "actual": "ולמשור",
+            "index": 210
+          },
+          {
+            "op": "S",
+            "expected": "ולהבדיל",
+            "actual": "ולהבגיל",
+            "index": 213
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor_final",
+      "name": "תוצאה סופית — אחרי תיקוני העורך",
+      "source": "TestSink.take final text",
+      "text": "חמישה חומשי תורה ספר בראשית פרשת בראשית בראשית ברא אלקים את השמיים ואת הארץ והארץ היתה תו הוא ובוהו וחושך על פני תהום ורוח אלקים מרחפת על פני המים ויאמר אלקים יהי אור ויהי אור ויר אלקים את האור כטוב ויבדל אלקים בין האור ובין החושך ויקרא אלקים לאור יום ולחושך קר הלילה והיערב ויהיווקר יום אחד ויאמר אלקים יהירכיה בתוך המים והיא מבדיל בין מים למים ויעש אלקים את הרקיע ויבדל בין המים אשר מתחת לרקיע ובין המים אשר מעל לרקיע וכן ויקרא אלקים לרקיע אשמיים והיערב והבוקר יום שני ויאמר אלקים יכבו המים מתחת השמיים אל מקום אחד ותראה היבשה וייכן ויקרא אלקים ליבשה ארץ ולמקווה המים קרא ימים ויגר אלקים כטוב ויאמר אלקים תש הארץ דשא עשב מזריע זרע עץ פרי עושה פרי למינו אשר זרעו וו על הארץ ויהיכן ותוצא הארץ דשא עשב מזריע עזרע למיניהו ועץ עושה פרי אשר זרעו בו למיניהו ויר אלקים כיטו והיא ערב ויהי בוקר יום של אישי ויאמר אלקים יהי מאורות ברכיה השמיים להבדיל בין היום ובין הלילה והיו לאותו ולמועדים ולימים ושנים והיו למאורות ברתיה השמיים להעיר על הארץ ויהי כן ויעש אלקים את שני המאורות הגדולים את המאור הגדול לממשלת היום ואת המאור הקטון לממשלת הלילה ואת הכוכבים ויתן אותם אלקים ברכי השמיים להעיר על הארץ ולמשור ביום ובלילה ולהבגיל בין האור ובין החושך ויר אלקים כטוב ויהי ערב ויהי בוקר יום רביעי ויאמר אלקים ישרצו המים שרץ נפש היה ועוף יעופף על הארץ על פני רקיע השמיים ויברא אלקים את התנינים הגדולים אשר שרצו המים למיניהם ואת כל עוף כנף למיניהו ויר אלקים כטוב ויבא איך אותם אלקים לאמור פרו עורבו ומילאו את המים בימים והאוף ירב בארץ ויהי ערב וייבוקר יום חמישי ויאמר אלקים תוצא הארץ נפש חיה למנה בהמה ורמש וחייתו ארץ למנה והיכן ויעש אלקים את חיית הארץ למינה ואת הבהמה למינה ואת כל רמז האדמה למיניהו ויער אלקים כי טוב ויאמר אלקים מעשה אדם וצלמנו כדמותינו וירדו ודגת הים ובעוף השמיים ובבהמה ובכל הארץ ובכל הרמס הרומס על הארץ ויברא אלקים את האדם וצלמו בצלם אלקים ברא אותו זכר ונקבה ברא אותם ויב רךאותם אלקים ויאמר להם אלקים פירו עורבו ומילאו את הארץ וחיבשו הורדו בדגת הים ובעוף השמיים ובכל חייה הרומסת על הארץ ויאמר אלקים הנה נתתי לכם את כל עשב זורי עזרע אשר על פני כל הארץ ואת כל העץ אשר בו פרי עץ זורע זרע לכם יהיה לאוכלה הוא לכל חיית הארץ הוא לכל עוף השמיים הוא לכל רומס על הארץ אשר בו נפש חיה את כל ירק עשב לאוכלה ויחן ויער אלקים את כל אשר עשה והנה טוב מאוד ויערב והבוקר יום השישי",
+      "metrics": {
+        "referenceWords": 434,
+        "hypothesisWords": 424,
+        "wordEdits": 164,
+        "substitutions": 130,
+        "deletions": 22,
+        "insertions": 12,
+        "WER": 37.79,
+        "referenceCharsWithSpaces": 2141,
+        "charEditsWithSpaces": 242,
+        "CERWithSpaces": 11.3,
+        "referenceCharsWithoutSpaces": 1708,
+        "charEditsWithoutSpaces": 200,
+        "CERWithoutSpaces": 11.71,
+        "wordEditsDetail": [
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "חמישה",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "חומשי",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "תורה",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "ספר",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "בראשית",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "פרשת",
+            "index": 0
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "בראשית",
+            "index": 0
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 2
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 4
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "תו",
+            "index": 9
+          },
+          {
+            "op": "S",
+            "expected": "תהו",
+            "actual": "הוא",
+            "index": 9
+          },
+          {
+            "op": "S",
+            "expected": "ובהו",
+            "actual": "ובוהו",
+            "index": 10
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 16
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 22
+          },
+          {
+            "op": "S",
+            "expected": "וירא",
+            "actual": "ויר",
+            "index": 27
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 28
+          },
+          {
+            "op": "D",
+            "expected": "כי",
+            "actual": "",
+            "index": 31
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כטוב",
+            "index": 32
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 34
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 40
+          },
+          {
+            "op": "D",
+            "expected": "קרא",
+            "actual": "",
+            "index": 44
+          },
+          {
+            "op": "D",
+            "expected": "לילה",
+            "actual": "",
+            "index": 45
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "קר",
+            "index": 46
+          },
+          {
+            "op": "S",
+            "expected": "ערב",
+            "actual": "הלילה",
+            "index": 47
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיערב",
+            "index": 48
+          },
+          {
+            "op": "S",
+            "expected": "בוקר",
+            "actual": "ויהיווקר",
+            "index": 49
+          },
+          {
+            "op": "D",
+            "expected": "אלהים",
+            "actual": "",
+            "index": 53
+          },
+          {
+            "op": "S",
+            "expected": "יהי",
+            "actual": "אלקים",
+            "index": 54
+          },
+          {
+            "op": "S",
+            "expected": "רקיע",
+            "actual": "יהירכיה",
+            "index": 55
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיא",
+            "index": 58
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 64
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 78
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "וכן",
+            "index": 79
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 81
+          },
+          {
+            "op": "D",
+            "expected": "שמים",
+            "actual": "",
+            "index": 83
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 84
+          },
+          {
+            "op": "S",
+            "expected": "ערב",
+            "actual": "אשמיים",
+            "index": 85
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיערב",
+            "index": 86
+          },
+          {
+            "op": "S",
+            "expected": "בוקר",
+            "actual": "והבוקר",
+            "index": 87
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 91
+          },
+          {
+            "op": "S",
+            "expected": "יקוו",
+            "actual": "יכבו",
+            "index": 92
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 95
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 101
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "וייכן",
+            "index": 102
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 104
+          },
+          {
+            "op": "S",
+            "expected": "ולמקוה",
+            "actual": "ולמקווה",
+            "index": 107
+          },
+          {
+            "op": "D",
+            "expected": "וירא",
+            "actual": "",
+            "index": 111
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "ויגר",
+            "index": 112
+          },
+          {
+            "op": "S",
+            "expected": "כי",
+            "actual": "אלקים",
+            "index": 113
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כטוב",
+            "index": 114
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 116
+          },
+          {
+            "op": "S",
+            "expected": "תדשא",
+            "actual": "תש",
+            "index": 117
+          },
+          {
+            "op": "S",
+            "expected": "בו",
+            "actual": "וו",
+            "index": 130
+          },
+          {
+            "op": "D",
+            "expected": "ויהי",
+            "actual": "",
+            "index": 133
+          },
+          {
+            "op": "S",
+            "expected": "כן",
+            "actual": "ויהיכן",
+            "index": 134
+          },
+          {
+            "op": "S",
+            "expected": "זרע",
+            "actual": "עזרע",
+            "index": 140
+          },
+          {
+            "op": "S",
+            "expected": "למינהו",
+            "actual": "למיניהו",
+            "index": 141
+          },
+          {
+            "op": "D",
+            "expected": "למינהו",
+            "actual": "",
+            "index": 148
+          },
+          {
+            "op": "S",
+            "expected": "וירא",
+            "actual": "למיניהו",
+            "index": 149
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "ויר",
+            "index": 150
+          },
+          {
+            "op": "S",
+            "expected": "כי",
+            "actual": "אלקים",
+            "index": 151
+          },
+          {
+            "op": "S",
+            "expected": "טוב",
+            "actual": "כיטו",
+            "index": 152
+          },
+          {
+            "op": "S",
+            "expected": "ויהי",
+            "actual": "והיא",
+            "index": 153
+          },
+          {
+            "op": "I",
+            "expected": "",
+            "actual": "של",
+            "index": 158
+          },
+          {
+            "op": "S",
+            "expected": "שלישי",
+            "actual": "אישי",
+            "index": 158
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 160
+          },
+          {
+            "op": "S",
+            "expected": "ברקיע",
+            "actual": "ברכיה",
+            "index": 163
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 164
+          },
+          {
+            "op": "S",
+            "expected": "לאותות",
+            "actual": "לאותו",
+            "index": 171
+          },
+          {
+            "op": "S",
+            "expected": "ברקיע",
+            "actual": "ברתיה",
+            "index": 177
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 178
+          },
+          {
+            "op": "S",
+            "expected": "להאיר",
+            "actual": "להעיר",
+            "index": 179
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 185
+          },
+          {
+            "op": "S",
+            "expected": "הקטן",
+            "actual": "הקטון",
+            "index": 197
+          },
+          {
+            "op": "S",
+            "expected": "אלהים",
+            "actual": "אלקים",
+            "index": 204
+          },
+          {
+            "op": "S",
+            "expected": "ברקיע",
+            "actual": "ברכי",
+            "index": 205
+          },
+          {
+            "op": "S",
+            "expected": "השמים",
+            "actual": "השמיים",
+            "index": 206
+          },
+          {
+            "op": "S",
+            "expected": "להאיר",
+            "actual": "להעיר",
+            "index": 207
+          },
+          {
+            "op": "S",
+            "expected": "ולמשול",
+            "actual": "ולמשור",
+            "index": 210
+          },
+          {
+            "op": "S",
+            "expected": "ולהבדיל",
+            "actual": "ולהבגיל",
+            "index": 213
+          }
+        ]
+      }
+    }
+  ]
+}
