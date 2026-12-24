@@ -74,6 +74,28 @@ class FakeReviewer:
 
 
 
+class ExactCopyClient:
+    model = "exact-copy-test-model"
+
+    def complete(self, system, user, temperature=0.2):
+        if system == GENERATION_SYSTEM:
+            source = json.loads(user)["source_text_to_rewrite"]
+            return json.dumps({
+                "candidates": [
+                    {"text": source, "style": "exact"},
+                    {"text": source[:-1], "style": "truncated"},
+                ],
+                "cannot_rewrite": False,
+            }, ensure_ascii=False)
+        return json.dumps({
+            "reviews": [{
+                "index": 0, "meaning_preserved": True,
+                "adds_information": False, "omits_information": False,
+                "changes_key_terms": False, "risk": "low", "notes": "reviewed"
+            }]
+        }, ensure_ascii=False)
+
+
 class MemoryLoopClient:
     model = "memory-loop-generator"
 
@@ -202,7 +224,7 @@ class SentenceLabTests(unittest.TestCase):
         client = FakeClient()
         result = create_sentence_proposals(
             self.store, client, "משפט מקור שהמשתמש סיפק.",
-            domain="gemara", source_ref="Test 1a", count=3
+            domain="general_hebrew", source_ref="Test 1a", count=3
         )
         self.assertEqual(result["status"], "proposals_saved_for_human_review")
         self.assertEqual(result["candidate_count"], 2)
@@ -217,7 +239,7 @@ class SentenceLabTests(unittest.TestCase):
         reviewer = FakeReviewer()
         result = create_sentence_proposals(
             self.store, client, "משפט מקור שהמשתמש סיפק.",
-            domain="gemara", count=3, reviewer=reviewer
+            domain="general_hebrew", count=3, reviewer=reviewer
         )
         self.assertEqual(result["reviewer_model"], "separate-review-model")
         self.assertTrue(result["review_is_separate_model"])
@@ -343,12 +365,30 @@ class SentenceLabTests(unittest.TestCase):
             self.store, client, "טקסט מקור לניסוי", domain="tanakh",
             source_ref="tanakh-default-strict", count=3,
         )
-        self.assertTrue(result["strict_source_fidelity"])
-        rows = {row["id"]: row for row in self.store.list_variants("pending")}
-        saved = rows[result["saved_ids"][0]]
-        review = json.loads(saved["review_json"])
-        self.assertTrue(review["strict_source_fidelity"])
-        self.assertFalse(review["source_exact_text_gate"]["passed"])
+        self.assertEqual(result["status"], "source_preservation_gate_blocked")
+        self.assertEqual(result["output_gate"]["mode"], "exact_source_preservation")
+        self.assertEqual(result["output_gate"]["blocked_candidate_count"], 2)
+        self.assertFalse(result["output_gate"]["auto_approved"])
+        self.assertEqual(self.store.list_variants("pending"), [])
+
+    def test_strict_output_gate_keeps_only_exact_copy_and_preserves_whitespace(self):
+        source = "וַיְהִי אוֹר׃\n"
+        result = create_sentence_proposals(
+            self.store, ExactCopyClient(), source,
+            domain="tanakh", source_ref="exact-output-gate-test", count=2,
+        )
+        self.assertEqual(result["status"], "proposals_saved_for_human_review")
+        self.assertEqual(result["candidate_count"], 1)
+        self.assertEqual(result["output_gate"]["passed_candidate_count"], 1)
+        self.assertEqual(result["output_gate"]["blocked_candidate_count"], 1)
+        self.assertFalse(result["output_gate"]["auto_approved"])
+        rows = self.store.list_variants("pending")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["source_text"], source)
+        self.assertEqual(rows[0]["variant_text"], source)
+        review = json.loads(rows[0]["review_json"])
+        self.assertTrue(review["source_preservation_output_gate"]["passed"])
+        self.assertTrue(review["human_approval_required"])
 
     def test_source_mark_gate_detects_dropped_niqqud_and_taamim(self):
         source = "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר"
@@ -464,21 +504,20 @@ class SentenceLabTests(unittest.TestCase):
         self.assertIn("Return source_text_to_rewrite exactly", payload["strict_source_fidelity_rule"])
         self.assertIn("אין לשכתב כלל", GENERATION_SYSTEM)
 
-    def test_strict_source_fidelity_reports_gate_failures_and_self_review_role(self):
+    def test_strict_source_fidelity_reports_gate_failures_and_blocks_output(self):
         client = FakeClient()
         result = create_sentence_proposals(
             self.store, client, "יתגבר כארי לעמוד בבוקר",
             domain="shulchan_aruch", source_ref="strict-report-test",
             count=2, strict_source_fidelity=True,
         )
-        row = self.store.list_variants("pending")[0]
-        review = json.loads(row["review_json"])
-        self.assertEqual(result["status"], "proposals_saved_for_human_review")
-        self.assertFalse(review["source_letter_sequence_gate"]["passed"])
-        self.assertFalse(review["mechanical_gates_passed"])
-        self.assertIn("source_letter_sequence_gate", review["mechanical_gate_failures"])
-        self.assertEqual(review["model_review_role"], "generator_self_review_advisory")
-        self.assertTrue(review["human_approval_required"])
+        self.assertEqual(result["status"], "source_preservation_gate_blocked")
+        self.assertEqual(result["output_gate"]["blocked_candidate_count"], 2)
+        self.assertIn(
+            "letters_or_terms_changed",
+            result["blocked_candidates"][0]["failure_reasons"],
+        )
+        self.assertEqual(self.store.list_variants("pending"), [])
 
     def test_exact_text_gate_detects_punctuation_and_spacing_changes(self):
         source = "יתגבר כארי, לעמוד בבוקר."
