@@ -86,6 +86,7 @@ class SourceBatchRetryTests(unittest.TestCase):
                 "http://127.0.0.1:8080/v1/chat/completions",
                 client.model,
             )
+            stored_variants = store.list_variants("pending")
 
         self.assertEqual(report["status"], "source_batch_completed")
         self.assertEqual(report["source_generation_status"], "partial")
@@ -99,9 +100,8 @@ class SourceBatchRetryTests(unittest.TestCase):
         self.assertEqual(len(failure["attempts"]), 2)
         self.assertTrue(failure["attempts"][0]["response_excerpt"])
         self.assertTrue(report["all_candidates_pending"])
-        rows = store.list_variants("pending")
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["variant_text"], "מקור תקין")
+        self.assertEqual(len(stored_variants), 1)
+        self.assertEqual(stored_variants[0]["variant_text"], "מקור תקין")
 
 
 if __name__ == "__main__":
