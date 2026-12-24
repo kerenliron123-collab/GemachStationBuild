@@ -293,3 +293,40 @@ python lab/sentence_learning/build_source_approval_queue.py \
 הפניות לתיעוד API:
 - [Sefaria Ref API](https://developers.sefaria.org/reference/get-ref) — מאמת Ref ומחזיר מבנה טקסט.
 - [Sefaria Texts v3 API](https://developers.sefaria.org/reference/get-v3-texts) — מאפשר לבקש שפה ומהדורה מדויקת לפי `versionTitle`.
+## דף HTML לבדיקה עיוורת בזוגות A/B
+
+לאחר השלמת ניסוי מזווג, אפשר ליצור חבילת בדיקה שבה שתי ההצעות של כל מקור מוצגות כ-A ו-B בסדר אקראי. דף ה-HTML עצמאי ואינו זקוק לשרת או לחיבור אינטרנט. הוא מאפשר לדרג נאמנות למקור, בהירות, שמירת מונחים, אישור ומספר תיקונים נדרשים, ולהוריד קובץ דירוגים.
+
+יצירת חבילת הבדיקה ומפתח המיפוי הפרטי:
+```bash
+python lab/sentence_learning/prepare_blind_review.py \
+  --input multi-source-memory-experiment.json \
+  --study-id torah-memory-blind-study-01 \
+  --packet smoke/blind-review-packet.jsonl \
+  --key private/blind-review-key.json
+```
+
+יצירת דף הבדיקה:
+```bash
+python lab/sentence_learning/prepare_blind_review_html.py \
+  --input smoke/blind-review-packet.jsonl \
+  --output smoke/blind-review.html \
+  --study-id torah-memory-blind-study-01
+```
+
+מוסרים למעריך רק את blind-review.html. אין למסור את blind-review-key.json לפני שהדירוגים הושלמו. יש לשמור את המפתח מחוץ למאגר הציבורי ולכל חבילת תוצרים ציבורית. דף ה-HTML אינו כולל את המפתח או את שיוך A/B לתנאי הניסוי.
+
+לאחר שהמעריך הוריד blind-ratings.jsonl, ממפים את הדירוגים בעזרת המפתח הפרטי ומחשבים את הדוח:
+```bash
+python lab/sentence_learning/apply_blind_reviews.py \
+  --ratings blind-ratings.jsonl \
+  --key private/blind-review-key.json \
+  --output smoke/mapped-human-ratings.jsonl
+
+python lab/sentence_learning/learning_scorecard.py \
+  --input smoke/mapped-human-ratings.jsonl \
+  --output smoke/blind-learning-scorecard.json \
+  --min-paired-sources 20
+```
+
+כל מקור מוצג פעם אחת עם שתי הצעות, והמעריך מדרג כל הצעה בנפרד. אם אחת הזרועות לא הפיקה הצעה תקפה, המקור מוחרג ומופיע ברשימת ההחרגות של מפתח המיפוי; אין ליצור לו ציון מלאכותי.
