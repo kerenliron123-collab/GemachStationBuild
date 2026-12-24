@@ -257,7 +257,7 @@ jobs:
         with:
           name: dicta-two-round-memory-smoke
           run-id: 51628396363
-          github-token: \${{ github.token }}
+          github-token: ${{ github.token }}
           path: prior-run-artifact
       - name: Index the preserved prior-run databases
         if: always()
@@ -437,7 +437,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Final completeness gate for all approved source pairs
-        if: \${{ always() && steps.multi_source.outcome == 'success' }}
+        if: ${{ always() && steps.multi_source.outcome == 'success' }}
         run: |
           python - <<'PY'
           import json

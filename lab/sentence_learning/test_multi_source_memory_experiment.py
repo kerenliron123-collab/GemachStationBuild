@@ -208,7 +208,6 @@ class MultiSourceMemoryTests(unittest.TestCase):
                 "permanently malformed response",
                 failed["attempts"][0]["diagnostic"]["model_generation_response_raw"],
             )
-            source_report = Path(tmp) / "db" / "reports" / "approval-a-" + Path("unused")
             self.assertTrue((Path(tmp) / "db" / "reports").exists())
 
     def test_duplicate_source_approvals_are_rejected(self):
