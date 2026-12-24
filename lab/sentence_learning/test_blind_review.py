@@ -149,6 +149,38 @@ class BlindReviewTests(unittest.TestCase):
                 {"PAIR-001", "PAIR-002"},
             )
 
+    def test_blind_packet_accepts_completed_pairs_from_partial_multi_source_bundle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "partial-multi-source.json"
+            import json
+            first = sample_report("source-1", "טקסט מקור ראשון")
+            second = sample_report("source-2", "טקסט מקור שני")
+            bundle = {
+                "status": "multi_source_memory_comparison_partial",
+                "study_id": "study-partial",
+                "selected_source_count": 3,
+                "attempted_source_count": 3,
+                "completed_source_count": 2,
+                "failed_source_count": 1,
+                "reports": [first, second],
+                "failures": [{
+                    "approval_id": "approval-failed",
+                    "status": "failed",
+                    "error": "malformed JSON after retry",
+                }],
+            }
+            path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+            packet, key = build_blind_packet([path], "study-partial", seed=31)
+            self.assertEqual(key["source_count"], 2)
+            self.assertEqual(len(packet), 4)
+            self.assertEqual(key["excluded_sources"][0]["source_id"], "approval-failed")
+            self.assertEqual(key["input_coverage"][0]["status"], "multi_source_memory_comparison_partial")
+            self.assertFalse(key["quality_claim_gate"]["enough_sources_for_positive_quality_claim"])
+            self.assertEqual(
+                {row["pair_code"] for row in packet},
+                {"PAIR-001", "PAIR-002"},
+            )
+
     def test_mismatched_source_or_model_controls_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             import json

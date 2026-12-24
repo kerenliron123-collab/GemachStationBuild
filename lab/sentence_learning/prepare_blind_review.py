@@ -21,16 +21,19 @@ def read_reports(path: Path) -> list[dict[str, Any]]:
         raise ValueError(f"{path}: experiment report must be a JSON object.")
     if value.get("status") == "approved_memory_comparison_completed":
         return [value]
-    if value.get("status") == "multi_source_memory_comparison_completed":
+    if value.get("status") in {
+        "multi_source_memory_comparison_completed",
+        "multi_source_memory_comparison_partial",
+    }:
         reports = value.get("reports")
         if not isinstance(reports, list) or not reports:
-            raise ValueError(f"{path}: multi-source report contains no source reports.")
+            raise ValueError(f"{path}: multi-source report contains no completed source pairs.")
         if any(
             not isinstance(row, dict)
             or row.get("status") != "approved_memory_comparison_completed"
             for row in reports
         ):
-            raise ValueError(f"{path}: multi-source bundle contains an invalid source report.")
+            raise ValueError(f"{path}: multi-source bundle contains an invalid completed source report.")
         return reports
     raise ValueError(f"{path}: report is not a completed baseline/memory comparison.")
 
@@ -66,8 +69,37 @@ def build_blind_packet(
     excluded: list[dict[str, str]] = []
     model_versions: set[tuple[str, str]] = set()
     source_ids_seen: set[str] = set()
+    input_coverage: list[dict[str, Any]] = []
 
     for path in input_paths:
+        outer = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(outer, dict) and outer.get("status") in {
+            "multi_source_memory_comparison_completed",
+            "multi_source_memory_comparison_partial",
+        }:
+            input_coverage.append({
+                "input": path.name,
+                "status": outer.get("status"),
+                "selected_source_count": outer.get("selected_source_count"),
+                "attempted_source_count": outer.get("attempted_source_count"),
+                "completed_source_count": outer.get("completed_source_count"),
+                "failed_source_count": outer.get("failed_source_count"),
+            })
+            for failure in outer.get("failures", []):
+                if isinstance(failure, dict):
+                    excluded.append({
+                        "source_id": str(failure.get("approval_id", "")),
+                        "reason": "paired_experiment_failed: " + str(failure.get("error", "unknown error")),
+                    })
+        else:
+            input_coverage.append({
+                "input": path.name,
+                "status": "single_source_pair",
+                "selected_source_count": 1,
+                "attempted_source_count": 1,
+                "completed_source_count": 1,
+                "failed_source_count": 0,
+            })
         for report in read_reports(path):
             baseline = report.get("baseline", {})
             memory = report.get("memory", {})
@@ -216,6 +248,16 @@ def build_blind_packet(
         "rating_count": len(output_packet),
         "blind_mapping": output_key,
         "excluded_sources": excluded,
+        "input_coverage": input_coverage,
+        "quality_claim_gate": {
+            "minimum_paired_sources": 20,
+            "paired_sources_in_packet": len(seen_arm_per_source),
+            "enough_sources_for_positive_quality_claim": len(seen_arm_per_source) >= 20,
+            "note": (
+                "A partial packet can be used for diagnostic human review. "
+                "Fewer than 20 complete paired sources cannot support the predefined positive quality claim."
+            ),
+        },
         "privacy_note": (
             "Keep this mapping private until blind ratings are complete. "
             "It reveals which candidate came from baseline or approved memory."
