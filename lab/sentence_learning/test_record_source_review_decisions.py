@@ -305,5 +305,14 @@ class SourceReviewDecisionTests(unittest.TestCase):
             build_approval_candidate([source], [decision_row()], [])
 
 
+    def test_license_metadata_conflict_blocks_approval(self):
+        source = queue_row()
+        source["license_conflict_detected"] = True
+        source["license_review_status"] = "conflicting_metadata_pending"
+        with self.assertRaisesRegex(ValueError, "license metadata conflict is unresolved"):
+            build_approval_candidate([source], [decision_row()], [])
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
