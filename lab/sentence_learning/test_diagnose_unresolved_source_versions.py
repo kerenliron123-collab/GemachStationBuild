@@ -144,5 +144,63 @@ class VersionDiagnosticTests(unittest.TestCase):
         self.assertIn("Other Lemberg", result["exact_source_text_matches"])
 
 
+    def test_choshen_mishpat_export_rows_differ_only_by_space_before_final_colon(self):
+        edition = "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898"
+        cases = [
+            {
+                "reference": "Shulchan Arukh, Choshen Mishpat 312:14",
+                "source_text": "מקום שנוהגין שיש להם ראש שנה קבוע לשכירות הבתים וראובן שכר בית משמעון לשנה אחת ואחר שכלתה השנה  נשאר בבית  חדש אחד ולא דברו זה עם זה כלום בשכירות שנה הבאה ורצה ראובן לצאת מהבית ושמעון מעכב על ידו שלא לצאת עד תשלום שנה שניה  הדין עם  שמעון:  הגה  שנים שהיו דרים בבית והיו חולקים על הבית ואח\\"כ נתחייב אחד בדין צריך לצאת אפי' באמצע החורף  אע\\"פ שלא הודיעו חבירו  מקודם (עיין ב\\"י) :",
+                "api_text": "מקום שנוהגין שיש להם ראש שנה קבוע לשכירות הבתים וראובן שכר בית משמעון לשנה אחת ואחר שכלתה השנה נשאר בבית חדש אחד ולא דברו זה עם זה כלום בשכירות שנה הבאה ורצה ראובן לצאת מהבית ושמעון מעכב על ידו שלא לצאת עד תשלום שנה שניה הדין עם שמעון: הגה שנים שהיו דרים בבית והיו חולקים על הבית ואח\\"כ נתחייב אחד בדין צריך לצאת אפי' באמצע החורף אע\\"פ שלא הודיעו חבירו מקודם (עיין ב\\"י):",
+            },
+            {
+                "reference": "Shulchan Arukh, Choshen Mishpat 34:34",
+                "source_text": "חזרת טבח שהיה בודק לעצמו ומוכר ויצא טריפה מתחת ידו  שילבש  שחורים ויתכסה שחורים  וילך למקום שאין מכירים אותו ויחזיר אבידה בדבר חשוב או יוציא טריפה מתחת ידו בדבר חשוב  (וע' בי\\"ד סי' קי\\"ט) :",
+                "api_text": "חזרת טבח שהיה בודק לעצמו ומוכר ויצא טריפה מתחת ידו שילבש שחורים ויתכסה שחורים וילך למקום שאין מכירים אותו ויחזיר אבידה בדבר חשוב או יוציא טריפה מתחת ידו בדבר חשוב (וע' בי\\"ד סי' קי\\"ט):",
+            },
+        ]
+        for case in cases:
+            with self.subTest(reference=case["reference"]):
+                source_row = {
+                    "review_id": case["reference"],
+                    "work": "Shulchan Arukh, Choshen Mishpat",
+                    "normalized_reference": case["reference"],
+                    "reference_candidate": case["reference"].replace(":", "."),
+                    "version_title": edition,
+                    "source_text": case["source_text"],
+                }
+
+                def fetcher(url):
+                    if "/api/texts/versions/" in url:
+                        return [{
+                            "versionTitle": edition,
+                            "language": "he",
+                            "license": "Public Domain",
+                            "versionSource": "https://www.nli.org.il/he/books/NNL_ALEPH002097773",
+                        }]
+                    return {"versions": [{
+                        "versionTitle": edition,
+                        "text": [case["api_text"]],
+                    }]}
+
+                result = diagnose_one(source_row, fetcher=fetcher)
+                self.assertEqual(
+                    result["diagnostic_status"],
+                    "punctuation_spacing_only_difference",
+                )
+                self.assertEqual(result["requested_edition_text_matches"], False)
+                self.assertEqual(result["exact_source_text_matches"], [])
+                self.assertEqual(
+                    result["punctuation_spacing_only_matches"],
+                    [edition],
+                )
+                version = result["versions_probed"][0]
+                self.assertEqual(
+                    version["text_difference_classification"],
+                    "punctuation_adjacent_whitespace_only",
+                )
+                self.assertFalse(result["source_queue_changed"])
+                self.assertFalse(result["human_approval_created"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
