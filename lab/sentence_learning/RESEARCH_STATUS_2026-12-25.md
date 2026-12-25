@@ -37,7 +37,7 @@ PR מחקר: [#1](https://github.com/kerenliron123-collab/GemachStationBuild/pul
 1. שולחן ערוך, חושן משפט 312:14 — `api_segment_text_differs_from_corpus_source`.
 2. שולחן ערוך, חושן משפט 34:34 — `api_segment_text_differs_from_corpus_source`.
 
-שתיהן משויכות למהדורת `Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898`. אבחון חי של Sefaria (run [51759386405](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386405), הצלחה) בדק את כל ארבע המהדורות העבריות הזמינות לכל סעיף. במהדורת למברג 1898 נמצאה התאמה מלאה במילים ובסימני הפיסוק, כשההבדל היחיד בשני המקרים הוא רווח אחד לפני הנקודתיים הסופיות: `... (עיין ב"י) :` לעומת `... (עיין ב"י):`, וכן `... קי"ט) :` לעומת `... קי"ט):`. הבדיקה המחמירה (NFC ואיחוד רצפי רווחים בלבד) עדיין מסמנת אי-זהות; בדיקת אבחון שמסירה רווח הצמוד לפיסוק מסמנת התאמה. המהדורה, רישיון Public Domain וייחוס NLI אומתו. גרסאות חלופיות שנבדקו אינן תחליף נקי: אחת עם רישיון לא ידוע ואחת עם CC-BY-NC, וגם בהן יש הבדלי טקסט נוספים. לכן שתי הרשומות נשארות `pending` ולא הוכנסו לזיכרון המאושר. [דוח ריווח מפורט](source_audits/ch-mishpat-whitespace-resolution-2026-12-25.md).
+שתיהן משויכות למהדורת `Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898`. אבחון חי של Sefaria (run [51759386405](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386405), הצלחה) בדק את כל ארבע המהדורות העבריות הזמינות לכל סעיף. במהדורת למברג 1898 נמצאה התאמה מלאה במילים ובסימני הפיסוק, כשההבדל היחיד בשני המקרים הוא רווח אחד לפני הנקודתיים הסופיות: `... (עיין ב"י) :` לעומת `... (עיין ב"י):`, וכן `... קי"ט) :` לעומת `... קי"ט):`. הבדיקה המחמירה (NFC ואיחוד רצפי רווחים בלבד) עדיין מסמנת אי-זהות; בדיקת אבחון שמסירה רווח הצמוד לפיסוק מסמנת התאמה. בדיקת רישוי משלימה חשפה סתירה: דף הגרסה של Sefaria מציג Public Domain, אך דף NLI שאליו מפנה שדה המקור מציג "כפוף לזכויות יוצרים – אין רישיון שימוש". מדריך Sefaria מדגיש שהרישיון הוא לכל גרסה בנפרד. עד להבהרה, הרישיון אינו נחשב מאומת. גרסאות חלופיות שנבדקו אינן תחליף נקי: אחת עם רישיון לא ידוע ואחת עם CC-BY-NC, וגם בהן יש הבדלי טקסט נוספים. לכן שתי הרשומות נשארות `pending` ולא הוכנסו לזיכרון המאושר. [דוח ריווח מפורט](source_audits/ch-mishpat-whitespace-resolution-2026-12-25.md).
 
 קישורי ביקורת משלימים:
 - [שולחן ערוך חו״מ 312 — תצוגת הסעיפים](https://kavanot.co.il/shulchan-aruch/choshen-mishpat/312)
@@ -56,6 +56,21 @@ PR מחקר: [#1](https://github.com/kerenliron123-collab/GemachStationBuild/pul
 - [Unresolved Torah source editions — run #14](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386405): הצלחה; בדיקות יחידה ובדיקת Sefaria live API הושלמו.
 
 ההרצה הראשונה של בדיקת הרגרסיה נכשלה עקב שגיאת תחביר במחרוזת הבדיקה, לפני קריאה ל-API. היא תוקנה ונבדקה מחדש בהצלחה. לא שונו קובצי המקור או החלטות האישור.
+
+## חסימת אישור עקב סתירת רישוי — עדכון 25 בדצמבר
+
+נוספה הגנה בקוד רישום האישורים: כל רשומה שמסומנת `license_conflict_detected=true` נדחית אם מנסים להכניס אותה כ-`approved`, גם אם ערך ה-API לבדו מציין רישיון. נוספה בדיקת יחידה ייעודית.
+
+אימות CI על הגרסה הכוללת את ההגנה:
+- [Validate and publish explicitly approved exact-source memory — run #14](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51762520904): הצלחה; 25 בדיקות עברו.
+- תוצאת הפרסום: `NO_NEW_APPROVALS_TO_PUBLISH`; כל 21 רשומות הזיכרון הקודמות נשמרו ללא שינוי.
+- תור ההחלטות נותר 20 `approved` ו-2 `pending`; שתי רשומות חו״מ נשארו ממתינות ולא נכנסו לזיכרון.
+
+בדיקות נוספות על אותו commit:
+- [Torah sentence learning lab validation — run #224](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51762520973): הצלחה.
+- [Torah ASR Stage C validation — run #358](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51762520909): הצלחה.
+
+ההגנה היא חסימת תהליך ולא הכרעה משפטית. נדרשת הבהרה של הסתירה בין מקור המהדורה ב-NLI לבין תווית Public Domain של Sefaria לפני שניתן לסמן את שתי הרשומות כמאושרות.
 
 ## 2. מנגנון הזיכרון — ניסוי זוגי חדש
 
