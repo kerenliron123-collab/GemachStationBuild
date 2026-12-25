@@ -37,7 +37,7 @@ PR מחקר: [#1](https://github.com/kerenliron123-collab/GemachStationBuild/pul
 1. שולחן ערוך, חושן משפט 312:14 — `api_segment_text_differs_from_corpus_source`.
 2. שולחן ערוך, חושן משפט 34:34 — `api_segment_text_differs_from_corpus_source`.
 
-שתיהן משויכות למהדורת `Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898`. נמצאה תצוגה חיצונית של שני הסעיפים באתר כוונות התואמת לנוסח הרשומות לאחר נרמול רווחים. דף המהדורה של ספריא מציין מקור NLI, דיגיטציה של Sefaria ורישיון Public Domain. עם זאת, ההצלבה המשנית אינה מבטלת את ממצאי ה-API הקודמים על אי-התאמת הטקסט. לכן שתי הרשומות לא אושרו ולא הוכנסו לזיכרון המאושר.
+שתיהן משויכות למהדורת `Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898`. אבחון חי של Sefaria (run [51759386405](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386405), הצלחה) בדק את כל ארבע המהדורות העבריות הזמינות לכל סעיף. במהדורת למברג 1898 נמצאה התאמה מלאה במילים ובסימני הפיסוק, כשההבדל היחיד בשני המקרים הוא רווח אחד לפני הנקודתיים הסופיות: `... (עיין ב"י) :` לעומת `... (עיין ב"י):`, וכן `... קי"ט) :` לעומת `... קי"ט):`. הבדיקה המחמירה (NFC ואיחוד רצפי רווחים בלבד) עדיין מסמנת אי-זהות; בדיקת אבחון שמסירה רווח הצמוד לפיסוק מסמנת התאמה. המהדורה, רישיון Public Domain וייחוס NLI אומתו. גרסאות חלופיות שנבדקו אינן תחליף נקי: אחת עם רישיון לא ידוע ואחת עם CC-BY-NC, וגם בהן יש הבדלי טקסט נוספים. לכן שתי הרשומות נשארות `pending` ולא הוכנסו לזיכרון המאושר. [דוח ריווח מפורט](source_audits/ch-mishpat-whitespace-resolution-2026-12-25.md).
 
 קישורי ביקורת משלימים:
 - [שולחן ערוך חו״מ 312 — תצוגת הסעיפים](https://kavanot.co.il/shulchan-aruch/choshen-mishpat/312)
@@ -47,6 +47,15 @@ PR מחקר: [#1](https://github.com/kerenliron123-collab/GemachStationBuild/pul
 ### פער בין דוחות המקור
 
 `source_reference_validation_report.json` הוא דוח בסיס מוקדם יותר: הוא מכיל 21 רשומות, מהן 19 אומתו ושתי רשומות חו״מ סומנו עם אי-התאמת טקסט. הוא לא נבנה מחדש לאחר הוספת בראשית א׳:א׳. הספירה המעודכנת של 22 רשומות ו-20 החלטות מאושרות נשענת על תור המקורות ועל `source_decision_validation_summary.json`, ולא על שינוי בדוח הישן. יש לשמור על ההבחנה הזו עד לאיחוד פורמלי של הדוחות.
+
+## עדכון בדיקת רגרסיה ואבחון סעיפי חושן משפט — 25 בדצמבר
+
+נוספה בדיקת רגרסיה ממוקדת שמדמה את שני סעיפי חושן משפט עם המחרוזות שנשלפו מה-API. לאחר תיקון syntax error ב-fixture, בדיקות המעבדה, ASR ואבחון המקורות עברו באותו commit:
+- [Torah sentence learning lab validation — run #217](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386391): הצלחה.
+- [Torah ASR Stage C validation — run #352](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759387478): הצלחה.
+- [Unresolved Torah source editions — run #14](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386405): הצלחה; בדיקות יחידה ובדיקת Sefaria live API הושלמו.
+
+ההרצה הראשונה של בדיקת הרגרסיה נכשלה עקב שגיאת תחביר במחרוזת הבדיקה, לפני קריאה ל-API. היא תוקנה ונבדקה מחדש בהצלחה. לא שונו קובצי המקור או החלטות האישור.
 
 ## 2. מנגנון הזיכרון — ניסוי זוגי חדש
 
