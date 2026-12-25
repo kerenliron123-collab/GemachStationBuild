@@ -51,8 +51,8 @@ PR מחקר: [#1](https://github.com/kerenliron123-collab/GemachStationBuild/pul
 ## עדכון בדיקת רגרסיה ואבחון סעיפי חושן משפט — 25 בדצמבר
 
 נוספה בדיקת רגרסיה ממוקדת שמדמה את שני סעיפי חושן משפט עם המחרוזות שנשלפו מה-API. לאחר תיקון syntax error ב-fixture, בדיקות המעבדה, ASR ואבחון המקורות עברו באותו commit:
-- [Torah sentence learning lab validation — run #217](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386391): הצלחה.
-- [Torah ASR Stage C validation — run #352](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759387478): הצלחה.
+- [Torah sentence learning lab validation — run #216](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386391): הצלחה.
+- [Torah ASR Stage C validation — run #350](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759387478): הצלחה.
 - [Unresolved Torah source editions — run #14](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51759386405): הצלחה; בדיקות יחידה ובדיקת Sefaria live API הושלמו.
 
 ההרצה הראשונה של בדיקת הרגרסיה נכשלה עקב שגיאת תחביר במחרוזת הבדיקה, לפני קריאה ל-API. היא תוקנה ונבדקה מחדש בהצלחה. לא שונו קובצי המקור או החלטות האישור.
