@@ -140,7 +140,7 @@ class EditorSourcePreservationAdapterTests(unittest.TestCase):
     def test_empty_candidate_is_blocked(self):
         record = approved_record()
         result = evaluate_editor_candidate(record, "")
-        self.assertEqual(result["status"], "blocked_invalid_candidate")
+        self.assertEqual(result["status"], "blocked_candidate_not_exact")
 
 
 if __name__ == "__main__":
