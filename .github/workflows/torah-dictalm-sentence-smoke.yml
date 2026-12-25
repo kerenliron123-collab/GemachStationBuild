@@ -11,14 +11,12 @@ on:
       - lab/sentence_learning/expanded_test_sources.jsonl
       - lab/sentence_learning/test_source_batch.py
       - lab/sentence_learning/test_sentence_lab.py
-      - lab/sentence_learning/human_approvals.jsonl
       - lab/sentence_learning/run_approved_memory_experiment.py
       - lab/sentence_learning/run_multi_source_memory_experiment.py
       - lab/sentence_learning/test_multi_source_memory_experiment.py
       - lab/sentence_learning/run_repeated_approved_memory_experiment.py
       - lab/sentence_learning/test_approved_memory_experiment.py
       - lab/sentence_learning/MANUAL_REVIEW_BERAKHOT_2A.md
-      - .github/workflows/torah-dictalm-sentence-smoke.yml
   workflow_dispatch:
 permissions:
   contents: read
