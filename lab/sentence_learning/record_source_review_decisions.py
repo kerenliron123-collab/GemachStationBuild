@@ -162,6 +162,10 @@ def build_approval_candidate(
         if "source_text" in decision and decision.get("source_text") != source.get("source_text"):
             raise ValueError(f"Source text was edited in the decision file for {review_id}.")
         selected = decision.get("decision")
+        if selected == "approved" and source.get("license_conflict_detected") is True:
+            raise ValueError(
+                f"Cannot approve {review_id}; license metadata conflict is unresolved."
+            )
         if selected not in ALLOWED_DECISIONS:
             raise ValueError(
                 f"Unsupported decision for {review_id}: {selected!r}; "
