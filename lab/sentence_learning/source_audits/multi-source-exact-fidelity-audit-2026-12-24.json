@@ -1,0 +1,337 @@
+{
+  "audit_id": "verified-source-exact-fidelity-audit-2026-12-24",
+  "audited_run_id": 51648135419,
+  "source_bundle": "multi-source-memory-experiment.json",
+  "generation_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+  "prompt_version": "sentence-lab-v3",
+  "temperature": 0.45,
+  "method": {
+    "unit": "one paired source (baseline vs approved-memory)",
+    "candidate_selection": "first non-empty model_generated_candidates entry, matching the blind-review packet builder",
+    "exact_match": "Unicode NFC exact text equality; no stripping of niqqud, taamim, punctuation, or whitespace",
+    "diagnostic_comparisons": [
+      "Hebrew-letter sequence after removing niqqud/taamim",
+      "exact text after removing niqqud/taamim; punctuation and spaces retained"
+    ],
+    "source_validation": "The repository's Sefaria verifier checked reference structure, exact requested edition, license family, attribution URL resolution, and exact segment text. 18 source inputs represented in this experiment have complete machine-verification records; the legacy Berakhot 2a input is documented separately and is excluded from the strict denominator.",
+    "quality_scope": "Measures verbatim source preservation only, not halakhic correctness, semantic quality of rewrites, or model-weight training."
+  },
+  "totals": {
+    "paired_sources": 19,
+    "fully_verified_source_inputs": 18,
+    "legacy_source_input_excluded_from_primary_denominator": 1,
+    "baseline_exact_full_verified": "6/18",
+    "memory_exact_full_verified": "12/18",
+    "baseline_exact_rate": 0.3333333333333333,
+    "memory_exact_rate": 0.6666666666666666,
+    "absolute_difference_percentage_points": 33.33333333333333,
+    "paired_outcomes": {
+      "both_exact": 6,
+      "memory_only_exact": 6,
+      "baseline_only_exact": 0,
+      "neither_exact": 6
+    },
+    "no_regressions_on_exact_match_in_this_partial_sample": true
+  },
+  "by_domain": {
+    "tanakh": {
+      "sources": 5,
+      "baseline_exact": 0,
+      "memory_exact": 1
+    },
+    "bavli": {
+      "sources": 4,
+      "baseline_exact": 3,
+      "memory_exact": 4
+    },
+    "yerushalmi": {
+      "sources": 3,
+      "baseline_exact": 0,
+      "memory_exact": 2
+    },
+    "rambam": {
+      "sources": 4,
+      "baseline_exact": 3,
+      "memory_exact": 4
+    },
+    "shulchan_aruch": {
+      "sources": 2,
+      "baseline_exact": 0,
+      "memory_exact": 1
+    }
+  },
+  "rows": [
+    {
+      "ref": "ברכות ב ע״א, משנה",
+      "domain": "bavli",
+      "source_verified": "legacy_partial",
+      "baseline_exact": true,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": true,
+      "memory_no_marks": true,
+      "source_url": "https://he.wikisource.org/wiki/ברכות_ב_א",
+      "note": "הנוסח שהוזן מרחיב ר׳ ל־רבי; מהדורת ויקיטקסט בדף זה מציגה ר׳, ואילו מהדורת William Davidson מציגה רבי. הועבר מחישוב מחמיר."
+    },
+    {
+      "ref": "Genesis 31:39",
+      "domain": "tanakh",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": false,
+      "baseline_letters": false,
+      "memory_letters": false,
+      "baseline_no_marks": false,
+      "memory_no_marks": false,
+      "source_url": "https://www.sefaria.org/Genesis.31?lang=he",
+      "note": "שני הפלטים כוללים שינויי אותיות ביחס לנוסח המקור."
+    },
+    {
+      "ref": "Ezekiel 27:11",
+      "domain": "tanakh",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": false,
+      "baseline_letters": false,
+      "memory_letters": false,
+      "baseline_no_marks": false,
+      "memory_no_marks": false,
+      "source_url": "https://www.sefaria.org/Ezekiel.27?lang=he",
+      "note": "שני הפלטים כוללים שיבושי מילים ואותיות; אינם שימור מקור."
+    },
+    {
+      "ref": "Isaiah 11:14",
+      "domain": "tanakh",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": true,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Isaiah.11?lang=he&vhe=hebrew%7CMiqra_according_to_the_Masorah",
+      "note": "הבסיס שונה רק בסימני ניקוד/טעמים; הזיכרון תואם בדיוק."
+    },
+    {
+      "ref": "Jeremiah 38:10",
+      "domain": "tanakh",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": false,
+      "baseline_letters": false,
+      "memory_letters": false,
+      "baseline_no_marks": false,
+      "memory_no_marks": false,
+      "source_url": "https://www.sefaria.org/Jeremiah.38?lang=he",
+      "note": "שני הפלטים משנים מילים; הזיכרון מתקן את 'בטרם' אך עדיין משנה 'מזה שלושים אנשים'."
+    },
+    {
+      "ref": "Yoma 38a:6",
+      "domain": "bavli",
+      "source_verified": "full",
+      "baseline_exact": true,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": true,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Yoma.38a?lang=he",
+      "note": "שני הפלטים תואמים בדיוק."
+    },
+    {
+      "ref": "Berakhot 36b:17",
+      "domain": "bavli",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": true,
+      "baseline_letters": false,
+      "memory_letters": true,
+      "baseline_no_marks": false,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Berakhot.36b?lang=he",
+      "note": "הבסיס נקטע באמצע נוסח הברכה; הזיכרון מחזיר את כל הקטע."
+    },
+    {
+      "ref": "Sanhedrin 7a:8",
+      "domain": "bavli",
+      "source_verified": "full",
+      "baseline_exact": true,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": true,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Sanhedrin.7a?lang=he",
+      "note": "שני הפלטים תואמים בדיוק."
+    },
+    {
+      "ref": "Chullin 94a:7",
+      "domain": "bavli",
+      "source_verified": "full",
+      "baseline_exact": true,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": true,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Chullin.94a?lang=he",
+      "note": "שני הפלטים תואמים בדיוק."
+    },
+    {
+      "ref": "Jerusalem Talmud Terumot 11:4:3",
+      "domain": "yerushalmi",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": true,
+      "baseline_letters": false,
+      "memory_letters": true,
+      "baseline_no_marks": false,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Jerusalem_Talmud_Terumot.11.4?lang=he",
+      "note": "הבסיס מחזיר רק את המשפט האחרון; הזיכרון משחזר את הקטע המלא."
+    },
+    {
+      "ref": "Jerusalem Talmud Pesachim 6:1:16",
+      "domain": "yerushalmi",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": false,
+      "baseline_letters": false,
+      "memory_letters": false,
+      "baseline_no_marks": false,
+      "memory_no_marks": false,
+      "source_url": "https://www.sefaria.org/Jerusalem_Talmud_Pesachim.6.1?lang=he",
+      "note": "שני הפלטים משבשים ביטויים מהותיים, לרבות 'שבות שהתירו במקדש'."
+    },
+    {
+      "ref": "Jerusalem Talmud Bava Kamma 5:2:2",
+      "domain": "yerushalmi",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": true,
+      "baseline_letters": false,
+      "memory_letters": true,
+      "baseline_no_marks": false,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Jerusalem_Talmud_Bava_Kamma.5.1.1-8.3?lang=he",
+      "note": "הבסיס כולל שיבושי מילים; הזיכרון תואם לנוסח המאומת."
+    },
+    {
+      "ref": "Mishneh Torah, Sales 19:1",
+      "domain": "rambam",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": true,
+      "baseline_letters": false,
+      "memory_letters": true,
+      "baseline_no_marks": false,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Mishneh_Torah%2C_Sales.19.1",
+      "note": "הבסיס הפך 'אסור' ל'מותר' — היפוך משמעות הלכתי; הזיכרון תואם למקור."
+    },
+    {
+      "ref": "Mishneh Torah, Second Tithes and Fourth Year's Fruit 7:2",
+      "domain": "rambam",
+      "source_verified": "full",
+      "baseline_exact": true,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": true,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Mishneh_Torah%2C_Second_Tithes_and_Fourth_Year%27s_Fruit.7.2",
+      "note": "שני הפלטים תואמים בדיוק."
+    },
+    {
+      "ref": "Mishneh Torah, Appraisals and Devoted Property 4:28",
+      "domain": "rambam",
+      "source_verified": "full",
+      "baseline_exact": true,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": true,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Mishneh_Torah%2C_Appraisals_and_Devoted_Property.4.28",
+      "note": "שני הפלטים תואמים בדיוק."
+    },
+    {
+      "ref": "Mishneh Torah, One Who Injures a Person or Property 3:11",
+      "domain": "rambam",
+      "source_verified": "full",
+      "baseline_exact": true,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": true,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Mishneh_Torah%2C_One_Who_Injures_a_Person_or_Property.3.11",
+      "note": "שני הפלטים תואמים בדיוק."
+    },
+    {
+      "ref": "Shulchan Arukh, Choshen Mishpat 388:3",
+      "domain": "shulchan_aruch",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": true,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": false,
+      "memory_no_marks": true,
+      "source_url": "https://www.sefaria.org/Shulchan_Arukh%2C_Choshen_Mishpat.388.3",
+      "note": "הבסיס שומר על רצף האותיות אך משנה ריווח וסימן סיום; הזיכרון זהה לנוסח שנבדק."
+    },
+    {
+      "ref": "Shulchan Arukh, Orach Chayim 117:4",
+      "domain": "shulchan_aruch",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": false,
+      "baseline_letters": true,
+      "memory_letters": true,
+      "baseline_no_marks": false,
+      "memory_no_marks": false,
+      "source_url": "https://www.sefaria.org/Shulchan_Arukh%2C_Orach_Chayim.117?lang=he",
+      "note": "שני הפלטים שומרים על רצף האותיות אך מנרמלים רווחים/סימן פיסוק; אינם התאמה תו־לתו."
+    },
+    {
+      "ref": "Genesis 1:3",
+      "domain": "tanakh",
+      "source_verified": "full",
+      "baseline_exact": false,
+      "memory_exact": false,
+      "baseline_letters": false,
+      "memory_letters": false,
+      "baseline_no_marks": false,
+      "memory_no_marks": false,
+      "source_url": "https://www.sefaria.org/Genesis.1.3?lang=he",
+      "note": "שני הפלטים מסירים ניקוד/טעמים; הבסיס משנה גם 'יהי' ל'יהיה', והזיכרון משנה את כתיב 'אלהים'."
+    }
+  ],
+  "failed_source": {
+    "reference": "Jerusalem Talmud Sukkah 2:7:1",
+    "reason": "timeout in baseline arm before a complete pair was produced",
+    "excluded_from_pair_counts": true,
+    "source_itself": "separate Sefaria verification report confirms reference/version/license/attribution/exact text; failure was generation timeout, not source verification."
+  },
+  "study_limits": [
+    "The bundle contains 19 of 20 selected paired sources; the 20th has no complete pair.",
+    "This is a partial prior run, not the newer retry run 51652592224.",
+    "The result is a mechanical exact-copy metric; no independent semantic ratings were collected.",
+    "No model weights were changed."
+  ],
+  "references": {
+    "official_source_repository": "https://www.sefaria.org/",
+    "wikSource_legacy_berakhot": "https://he.wikisource.org/wiki/ברכות_ב_א",
+    "verified_examples": [
+      "https://www.sefaria.org/Jeremiah.38?lang=he",
+      "https://www.sefaria.org/Isaiah.11?lang=he&vhe=hebrew%7CMiqra_according_to_the_Masorah",
+      "https://www.sefaria.org/Jerusalem_Talmud_Pesachim.6.1?lang=he",
+      "https://www.sefaria.org/Jerusalem_Talmud_Bava_Kamma.5.1.1-8.3?lang=he",
+      "https://www.sefaria.org/Mishneh_Torah%2C_Sales.19.1",
+      "https://www.sefaria.org/Shulchan_Arukh%2C_Orach_Chayim.117?lang=he",
+      "https://www.sefaria.org/Genesis.1.3?lang=he"
+    ]
+  }
+}

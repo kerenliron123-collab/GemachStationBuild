@@ -1,0 +1,132 @@
+name: Inspect Torah editor archive
+
+on:
+  push:
+    branches:
+      - torah-lab-inspection
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-archive:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download and verify uploaded archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "default.rar"
+          $url = "https://github.com/kerenliron123-collab/GemachStationBuild/releases/download/r/default.rar"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $expected = "bf6e2076b2aa19ff6f50781bd2f4f89a6922c5ce3c3ac3510995e9126010d604"
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Downloaded bytes: $((Get-Item $archive).Length)"
+          Write-Host "SHA256: $actual"
+          if ($actual -ne $expected) { throw "SHA256 mismatch. Archive will not be inspected." }
+          "SHA256 verified: $actual" | Out-File -FilePath "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+
+      - name: Install 7-Zip if needed
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) {
+            choco install 7zip -y --no-progress
+          }
+          if (-not (Test-Path $sevenZip)) {
+            $cmd = Get-Command 7z.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $sevenZip = $cmd.Source }
+          }
+          if (-not (Test-Path $sevenZip)) { throw "7-Zip executable was not found." }
+          "7-Zip: $sevenZip" | Out-File -FilePath "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+
+      - name: List, safely extract, and create a read-only inventory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "default.rar"
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) {
+            $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source
+          }
+
+          $listing = & $sevenZip l -slt $archive 2>&1
+          if ($LASTEXITCODE -ne 0) { throw "7-Zip could not read the archive." }
+          $paths = @($listing | ForEach-Object {
+            if ("$_" -match '^Path = (.*)$') { $Matches[1] }
+          } | Where-Object { $_ -and $_ -ne $archive -and $_ -ne "default.rar" })
+
+          $unsafe = @($paths | Where-Object {
+            $_.StartsWith("/") -or $_ -match '^[A-Za-z]:' -or
+            (($_ -replace '\\','/') -split '/') -contains '..'
+          })
+          if ($unsafe.Count -gt 0) {
+            $unsafe | ForEach-Object { Write-Host "UNSAFE PATH: $_" }
+            throw "Archive contains paths that could escape the extraction folder."
+          }
+
+          $out = Join-Path $env:RUNNER_TEMP "archive_contents"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          & $sevenZip x "-o$out" -y $archive
+          if ($LASTEXITCODE -ne 0) { throw "Archive extraction failed." }
+
+          $files = @(Get-ChildItem -LiteralPath $out -Recurse -File | Sort-Object FullName)
+          $report = Join-Path $env:GITHUB_WORKSPACE "archive-inspection-report.txt"
+          $lines = [System.Collections.Generic.List[string]]::new()
+          $lines.Add("ARCHIVE INSPECTION — FILES WERE NOT EXECUTED")
+          $lines.Add("File count: $($files.Count)")
+          $lines.Add("")
+          $lines.Add("=== FILE INVENTORY ===")
+          foreach ($file in $files) {
+            $relative = $file.FullName.Substring($out.Length).TrimStart('\')
+            $lines.Add(("{0}" -f $relative) + [char]9 + "$($file.Length) bytes")
+          }
+
+          $lines.Add("")
+          $lines.Add("=== HTML ENTRY POINTS ===")
+          $htmlFiles = @($files | Where-Object { $_.Extension -in @(".html", ".htm") })
+          foreach ($file in $htmlFiles | Select-Object -First 30) {
+            $relative = $file.FullName.Substring($out.Length).TrimStart('\')
+            $title = ""
+            if ($file.Length -lt 2000000) {
+              $head = [System.IO.File]::ReadAllText($file.FullName)
+              if ($head -match '(?is)<title[^>]*>(.*?)</title>') { $title = ($Matches[1] -replace '\s+', ' ').Trim() }
+            }
+            $lines.Add($relative + [char]9 + "TITLE=$title")
+          }
+
+          $lines.Add("")
+          $lines.Add("=== PROJECT METADATA PREVIEWS (TEXT ONLY; NO SCRIPTS EXECUTED) ===")
+          $metadata = @($files | Where-Object {
+            $_.Name -match '^(README|requirements|package|pyproject|Cargo|config|manifest|electron-builder)' -or
+            $_.Extension -in @(".md", ".txt", ".json", ".toml", ".yml", ".yaml", ".ini", ".cfg")
+          } | Where-Object { $_.Length -le 150000 } | Select-Object -First 15)
+          $shownLines = 0
+          foreach ($file in $metadata) {
+            if ($shownLines -ge 500) { break }
+            $relative = $file.FullName.Substring($out.Length).TrimStart('\')
+            $lines.Add("")
+            $lines.Add("--- $relative ---")
+            $remaining = 500 - $shownLines
+            $preview = @(Get-Content -LiteralPath $file.FullName -TotalCount ([Math]::Min(80, $remaining)))
+            foreach ($line in $preview) { $lines.Add($line); $shownLines++ }
+          }
+
+          $lines | Out-File -LiteralPath $report -Encoding utf8
+          Write-Host "Archive file count: $($files.Count)"
+          Write-Host "HTML entry points:"
+          foreach ($file in $htmlFiles | Select-Object -First 30) {
+            Write-Host ($file.FullName.Substring($out.Length).TrimStart('\'))
+          }
+          Write-Host "Inspection report created: $report"
+          Get-Content -LiteralPath $report -TotalCount 300 | ForEach-Object { Write-Host $_ }
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-editor-archive-inspection
+          path: archive-inspection-report.txt
+          if-no-files-found: error
+          retention-days: 7

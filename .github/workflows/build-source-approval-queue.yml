@@ -1,0 +1,130 @@
+name: Build pending source approval queue
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/build-source-approval-queue.yml
+      - lab/sentence_learning/build_source_approval_queue.py
+      - lab/sentence_learning/verify_source_reference_candidates.py
+      - lab/sentence_learning/test_source_reference_verifier.py
+      - lab/sentence_learning/enrich_pending_review_queue.py
+      - lab/sentence_learning/test_enrich_pending_review_queue.py
+      - lab/source-approval-queue-trigger.txt
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: source-approval-queue-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-queue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download existing licensed canonical Torah corpus artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: licensed-canonical-torah-text-corpus
+          repository: ${{ github.repository }}
+          run-id: 51358867399
+          github-token: ${{ github.token }}
+      - name: Locate corpus and build 20-record review queue
+        run: |
+          CORPUS=$(find . -name extra_text.jsonl -type f -print -quit)
+          test -n "$CORPUS"
+          python lab/sentence_learning/build_source_approval_queue.py \
+            --input "$CORPUS" \
+            --output lab/sentence_learning/pending_source_approval_queue.jsonl \
+            --report lab/sentence_learning/pending_source_approval_report.json \
+            --per-domain 4
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("lab/sentence_learning/pending_source_approval_report.json").read_text(encoding="utf-8"))
+          if report.get("status") != "pending_source_review_queue_created":
+              raise SystemExit(f"Queue creation failed: {report}")
+          if report.get("selected_count") != 20:
+              raise SystemExit(f"Expected 20 review candidates, got {report.get('selected_count')}")
+          if report.get("approved_memory_records_created") != 0:
+              raise SystemExit("The queue builder must not create approved records.")
+          if not report.get("all_references_unverified"):
+              raise SystemExit("Unverified source references must remain explicitly labelled.")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+      - name: Verify candidate references and exact editions with Sefaria APIs
+        run: |
+          python lab/sentence_learning/verify_source_reference_candidates.py \
+            --input lab/sentence_learning/pending_source_approval_queue.jsonl \
+            --output lab/sentence_learning/source_reference_validation_report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("lab/sentence_learning/source_reference_validation_report.json").read_text(encoding="utf-8"))
+          if report.get("status") != "source_reference_validation_completed":
+              raise SystemExit(f"Reference verification failed: {report}")
+          if report.get("source_count") != 20:
+              raise SystemExit(f"Expected 20 reference candidates, got {report.get('source_count')}")
+          if report.get("approved_memory_records_created") != 0:
+              raise SystemExit("Reference validation must never create approved memory.")
+          if report.get("all_references_remain_pending_human_review") is not True:
+              raise SystemExit("All queue entries must remain pending human review.")
+          if report.get("requires_human_review_count") != 20:
+              raise SystemExit("Every item must remain in the human review queue.")
+          print("SEFARIA_REF_AND_EXACT_EDITION_VALIDATION_COMPLETED")
+          print("REF_AND_EDITION_VERIFIED:", report["reference_and_exact_version_verified_count"])
+          print("REQUIRES_HUMAN_REVIEW:", report["requires_human_review_count"])
+          print("APPROVED_MEMORY_RECORDS_CREATED:", report["approved_memory_records_created"])
+          PY
+      - name: Create a derived review queue with reference verification metadata
+        run: |
+          python lab/sentence_learning/enrich_pending_review_queue.py \
+            --queue lab/sentence_learning/pending_source_approval_queue.jsonl \
+            --validation-report lab/sentence_learning/source_reference_validation_report.json \
+            --output lab/sentence_learning/validated_pending_source_approval_queue.jsonl \
+            --summary lab/sentence_learning/validated_pending_source_approval_summary.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("lab/sentence_learning/validated_pending_source_approval_summary.json").read_text(encoding="utf-8"))
+          rows = [json.loads(line) for line in Path("lab/sentence_learning/validated_pending_source_approval_queue.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+          if summary.get("status") != "validated_pending_source_review_queue_created":
+              raise SystemExit(f"Validated queue build failed: {summary}")
+          if summary.get("record_count") != 20 or len(rows) != 20:
+              raise SystemExit("Expected 20 derived pending review records.")
+          if summary.get("approved_memory_records_created") != 0:
+              raise SystemExit("The derived queue must not create approved-memory records.")
+          if not all(row.get("status") == "pending_human_review" and row.get("human_decision") is None for row in rows):
+              raise SystemExit("A derived queue record left pending human review.")
+          if any(not row.get("source_text") == row.get("proposed_text") for row in rows):
+              raise SystemExit("Derived queue changed the verbatim source text.")
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          PY
+      - name: Commit pending review queue to research branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/sentence_learning/pending_source_approval_queue.jsonl lab/sentence_learning/pending_source_approval_report.json lab/sentence_learning/source_reference_validation_report.json lab/sentence_learning/validated_pending_source_approval_queue.jsonl lab/sentence_learning/validated_pending_source_approval_summary.json
+          if git diff --cached --quiet; then
+            echo "SOURCE_REVIEW_QUEUE_UNCHANGED=true"
+          else
+            git commit -m "Add pending five-domain source review queue"
+            git push origin HEAD:torah-lab-stage-c
+          fi
+      - name: Upload queue snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: pending-source-review-queue
+          path: |
+            lab/sentence_learning/pending_source_approval_queue.jsonl
+            lab/sentence_learning/pending_source_approval_report.json
+            lab/sentence_learning/source_reference_validation_report.json
+            lab/sentence_learning/validated_pending_source_approval_queue.jsonl
+            lab/sentence_learning/validated_pending_source_approval_summary.json
+          retention-days: 30

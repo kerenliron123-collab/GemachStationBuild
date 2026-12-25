@@ -1,0 +1,24 @@
+name: Torah sentence learning lab validation
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/sentence_learning/**
+      - .github/workflows/torah-sentence-learning-lab.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run sentence memory / approval tests
+        run: |
+          python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py
+          cd lab/sentence_learning
+          python -m unittest -v

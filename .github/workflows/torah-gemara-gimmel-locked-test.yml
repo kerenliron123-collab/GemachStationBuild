@@ -1,0 +1,77 @@
+name: Apply validation-locked Gimmel threshold to sealed Gemara test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  locked-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Gimmel inference dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          python -m pip install --disable-pip-version-check numpy onnxruntime tokenizers==0.21.4
+      - name: Download Stage-C training vocabulary
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-gemara-stage-c-data
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51290229063
+          path: data
+      - name: Download original test predictions
+        uses: actions/download-artifact@v4
+        with:
+          name: gemara-gigaam-baseline-report
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51291774550
+          path: baseline
+      - name: Download completed validation-only Gimmel report
+        uses: actions/download-artifact@v4
+        with:
+          name: gemara-gimmel-validation-thresholds
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51295962112
+          path: validation
+      - name: Lock the score margin from validation data only
+        run: |
+          python lab/asr_stage_c/select_gimmel_margin.py \
+            --report validation/gimmel/gimmel_postprocess_report.json \
+            --output locked_margin/selected_margin.json
+          MARGIN=$(python -c 'import json; print(json.load(open("locked_margin/selected_margin.json"))["selected_margin"])')
+          echo "LOCKED_GIMMEL_MARGIN=$MARGIN" | tee locked_margin/selected_margin.txt
+          echo "GIMMEL_MARGIN=$MARGIN" >> "$GITHUB_ENV"
+      - name: Download and verify the already-selected Hebrew Gimmel model
+        run: |
+          curl --fail --location --retry 3 --output gimmel.zip https://github.com/netivdosIL/style-editor-models/releases/download/models-v1/hebrew-gimmel-model.zip
+          echo "74089682932c8a609a974122aeb03c50c290d72b4c472417ded16f7c17a198a5  gimmel.zip" | sha256sum --check
+          mkdir -p gimmel
+          unzip -q gimmel.zip -d gimmel
+      - name: Evaluate locked Gimmel correction on the independent test IDs
+        run: |
+          python lab/asr_stage_c/eval_gimmel_postprocess.py \
+            --train-manifest data/splits/train.tsv \
+            --baseline-predictions baseline/gemara_test_predictions.jsonl \
+            --gimmel-dir gimmel \
+            --margins "$GIMMEL_MARGIN" \
+            --apply-margin "$GIMMEL_MARGIN" \
+            --output-dir test-gimmel
+      - name: Upload locked test comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemara-gimmel-validation-locked-test
+          path: |
+            locked_margin/
+            test-gimmel/
+          if-no-files-found: warn
+          retention-days: 30

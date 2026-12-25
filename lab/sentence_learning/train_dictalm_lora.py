@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Guarded LoRA SFT for DictaLM. Default mode only checks readiness."""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+MODEL_ID = "dicta-il/DictaLM-3.0-1.7B-Instruct"
+DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "rambam", "shulchan_aruch"}
+SPLITS = ("train", "validation", "test")
+
+
+def _fingerprint(rows: list[dict[str, Any]]) -> str:
+    body = json.dumps(rows, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def _read_split(path: Path) -> list[dict[str, Any]]:
+    rows = []
+    for line_no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not raw.strip():
+            continue
+        try:
+            row = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path.name}:{line_no}: invalid JSON: {exc}") from exc
+        prompt = row.get("prompt") if isinstance(row, dict) else None
+        completion = row.get("completion") if isinstance(row, dict) else None
+        if not isinstance(prompt, list) or len(prompt) != 2:
+            raise ValueError(f"{path.name}:{line_no}: expected system/user prompt messages.")
+        if not isinstance(completion, list) or len(completion) != 1:
+            raise ValueError(f"{path.name}:{line_no}: expected one assistant completion.")
+        if [message.get("role") for message in prompt] != ["system", "user"]:
+            raise ValueError(f"{path.name}:{line_no}: invalid prompt roles.")
+        if completion[0].get("role") != "assistant":
+            raise ValueError(f"{path.name}:{line_no}: completion must be an assistant message.")
+        if any(not isinstance(message.get("content"), str) or not message["content"].strip()
+               for message in [*prompt, *completion]):
+            raise ValueError(f"{path.name}:{line_no}: empty prompt/completion content.")
+        rows.append(row)
+    if not rows:
+        raise ValueError(f"{path.name}: split is empty.")
+    return rows
+
+
+def validate_dataset_bundle(
+    dataset_dir: Path | str,
+    min_train_examples: int = 10,
+    min_validation_examples: int = 5,
+    min_test_examples: int = 5,
+) -> dict[str, Any]:
+    root = Path(dataset_dir)
+    manifest_path = root / "manifest.json"
+    if not manifest_path.is_file():
+        raise ValueError("manifest.json is missing; prepare the dataset first.")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("schema_version") != "torah-sft-preflight-v1":
+        raise ValueError("Unsupported SFT dataset schema.")
+    if manifest.get("model_target") != MODEL_ID:
+        raise ValueError("Dataset model_target does not match DictaLM.")
+    if manifest.get("training_started") is not False:
+        raise ValueError("Expected a pre-training dataset manifest.")
+    if manifest.get("test_split_reserved_for_final_evaluation") is not True:
+        raise ValueError("The test split must be reserved for final evaluation.")
+    if manifest.get("source_groups_are_disjoint") is not True:
+        raise ValueError("Manifest does not certify source-group separation.")
+
+    source_groups = manifest.get("source_groups_by_split")
+    if not isinstance(source_groups, dict) or set(source_groups) != set(SPLITS):
+        raise ValueError("Manifest must list source_groups_by_split for all splits.")
+    group_sets = {}
+    for split in SPLITS:
+        entries = source_groups[split]
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(f"No source groups are recorded for {split}.")
+        hashes, domains = set(), set()
+        for entry in entries:
+            digest = entry.get("source_group_sha256") if isinstance(entry, dict) else None
+            domain = entry.get("domain") if isinstance(entry, dict) else None
+            if not isinstance(digest, str) or len(digest) != 64:
+                raise ValueError(f"Invalid source-group fingerprint in {split}.")
+            if digest in hashes:
+                raise ValueError(f"Duplicate source-group fingerprint in {split}.")
+            hashes.add(digest)
+            domains.add(domain)
+        if domains != DOMAINS:
+            raise ValueError(f"{split} must contain all five Torah domains.")
+        if manifest.get("split_source_groups", {}).get(split) != len(hashes):
+            raise ValueError(f"Source-group count mismatch for {split}.")
+        group_sets[split] = hashes
+
+    for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
+        if group_sets[left] & group_sets[right]:
+            raise ValueError(f"Source-group leakage detected between {left} and {right}.")
+
+    minimums = {
+        "train": min_train_examples,
+        "validation": min_validation_examples,
+        "test": min_test_examples,
+    }
+    data = {}
+    for split in SPLITS:
+        rows = _read_split(root / f"{split}.jsonl")
+        if len(rows) != manifest.get("split_examples", {}).get(split):
+            raise ValueError(f"Example count mismatch for {split}.")
+        if len(rows) < minimums[split]:
+            raise ValueError(f"{split} has too few examples: {len(rows)} < {minimums[split]}.")
+        if _fingerprint(rows) != manifest.get("dataset_fingerprints", {}).get(split):
+            raise ValueError(f"Dataset fingerprint mismatch for {split}.")
+        data[split] = rows
+
+    return {
+        "dataset_dir": str(root.resolve()),
+        "manifest": manifest,
+        "train_rows": data["train"],
+        "validation_rows": data["validation"],
+        "test_example_count": len(data["test"]),
+        "test_split_loaded_for_training": False,
+    }
+
+
+def validate_quality_gate(path: Path | str) -> dict[str, Any]:
+    report = json.loads(Path(path).read_text(encoding="utf-8"))
+    if report.get("evidence_status") != "positive_quality_signal":
+        raise ValueError("Training blocked: blind scorecard is not positive_quality_signal.")
+    paired = report.get("paired_source_count")
+    if isinstance(paired, bool) or not isinstance(paired, int) or paired < 20:
+        raise ValueError("Training blocked: at least 20 blind-rated paired sources are required.")
+    quality = report.get("paired_comparison", {}).get("quality_score", {})
+    gain = quality.get("memory_minus_baseline")
+    lower = (quality.get("bootstrap_95_ci") or {}).get("lower_95")
+    if not isinstance(gain, (int, float)) or gain <= 0:
+        raise ValueError("Training blocked: paired quality-score gain is not positive.")
+    if not isinstance(lower, (int, float)) or lower <= 0:
+        raise ValueError("Training blocked: lower 95% confidence bound is not above zero.")
+    return {
+        "evidence_status": report["evidence_status"],
+        "paired_source_count": paired,
+        "quality_score_gain": gain,
+        "quality_score_ci_lower_95": lower,
+    }
+
+
+def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_gb: float = 8.0):
+    try:
+        import torch
+        from datasets import Dataset
+        from peft import LoraConfig, TaskType
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from trl import SFTConfig, SFTTrainer
+    except ImportError as exc:
+        raise RuntimeError("Install torch, transformers, datasets, peft, and trl before training.") from exc
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU required; no model weights were changed.")
+    device = torch.cuda.get_device_properties(0)
+    vram = device.total_memory / (1024 ** 3)
+    if vram < min_vram_gb:
+        raise RuntimeError(f"GPU memory {vram:.1f} GiB is below {min_vram_gb:.1f} GiB.")
+
+    use_bf16 = bool(torch.cuda.is_bf16_supported())
+    dtype = torch.bfloat16 if use_bf16 else torch.float16
+    output = Path(output_dir)
+    if output.exists() and any(output.iterdir()):
+        raise ValueError(f"Output directory is not empty: {output}")
+    output.mkdir(parents=True, exist_ok=True)
+
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=False)
+    if not getattr(tokenizer, "chat_template", None):
+        raise RuntimeError("The selected DictaLM tokenizer has no chat template.")
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_ID, torch_dtype=dtype, trust_remote_code=False, low_cpu_mem_usage=True
+    )
+    model.to("cuda")
+    model.config.use_cache = False
+    model.gradient_checkpointing_enable()
+    if hasattr(model, "enable_input_require_grads"):
+        model.enable_input_require_grads()
+
+    targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    modules = {name.rsplit(".", 1)[-1] for name, _ in model.named_modules()}
+    missing = sorted(set(targets) - modules)
+    if missing:
+        raise RuntimeError("Unrecognized model modules; refusing guessed LoRA targets: " + ", ".join(missing))
+
+    lora = LoraConfig(
+        task_type=TaskType.CAUSAL_LM, r=8, lora_alpha=16, lora_dropout=0.05,
+        target_modules=targets, bias="none",
+    )
+    args = SFTConfig(
+        output_dir=str(output / "trainer_checkpoints"),
+        num_train_epochs=2,
+        per_device_train_batch_size=1,
+        per_device_eval_batch_size=1,
+        gradient_accumulation_steps=8,
+        learning_rate=1e-5,
+        weight_decay=0.01,
+        warmup_ratio=0.05,
+        logging_steps=5,
+        eval_strategy="epoch",
+        save_strategy="epoch",
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        bf16=use_bf16,
+        fp16=not use_bf16,
+        gradient_checkpointing=True,
+        max_length=2048,
+        packing=False,
+        completion_only_loss=True,
+        report_to="none",
+        save_total_limit=2,
+    )
+    trainer = SFTTrainer(
+        model=model,
+        args=args,
+        train_dataset=Dataset.from_list(bundle["train_rows"]),
+        eval_dataset=Dataset.from_list(bundle["validation_rows"]),
+        processing_class=tokenizer,
+        peft_config=lora,
+    )
+    trainable = [
+        name for name, parameter in trainer.model.named_parameters() if parameter.requires_grad
+    ]
+    if not trainable or any("lora_" not in name for name in trainable):
+        raise RuntimeError("Base model parameters are unexpectedly trainable; aborting.")
+
+    state_path = output / "training-state.json"
+    state_path.write_text(json.dumps({
+        "status": "training_started",
+        "base_model": MODEL_ID,
+        "base_model_frozen": True,
+        "test_split_loaded_for_training": False,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        train_result = trainer.train()
+    except Exception as exc:
+        state_path.write_text(json.dumps({
+            "status": "training_failed_after_start",
+            "error": f"{type(exc).__name__}: {exc}",
+            "model_weights_changed": "unknown_partial_adapter_state",
+            "test_split_loaded_for_training": False,
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        raise
+    if trainer.state.global_step < 1:
+        raise RuntimeError("Training produced no optimizer steps.")
+
+    adapter_dir = output / "adapter"
+    trainer.save_model(str(adapter_dir))
+    tokenizer.save_pretrained(str(adapter_dir))
+    validation_metrics = trainer.evaluate()
+    adapter_files = [
+        p for p in adapter_dir.rglob("*")
+        if p.is_file() and p.name in {"adapter_model.safetensors", "adapter_model.bin"}
+    ]
+    if not adapter_files or not any(p.stat().st_size for p in adapter_files):
+        raise RuntimeError("No non-empty LoRA adapter weights were saved.")
+
+    report = {
+        "status": "dictalm_lora_training_completed",
+        "base_model": MODEL_ID,
+        "base_model_revision": getattr(model.config, "_commit_hash", None),
+        "training_method": "LoRA-SFT",
+        "adapter_path": str(adapter_dir),
+        "optimizer_steps": trainer.state.global_step,
+        "train_examples": len(bundle["train_rows"]),
+        "validation_examples": len(bundle["validation_rows"]),
+        "test_examples_verified_but_not_trained": bundle["test_example_count"],
+        "test_split_loaded_for_training": False,
+        "gpu_name": device.name,
+        "gpu_vram_gb": round(vram, 2),
+        "training_dtype": "bfloat16" if use_bf16 else "float16",
+        "trainable_parameter_count": sum(
+            p.numel() for p in trainer.model.parameters() if p.requires_grad
+        ),
+        "base_model_frozen": True,
+        "train_metrics": train_result.metrics,
+        "validation_metrics": validation_metrics,
+        "model_weights_changed": True,
+        "change_scope": "LoRA adapter weights only; original DictaLM base weights remain unchanged.",
+    }
+    (output / "training-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
+    )
+    state_path.write_text(json.dumps({
+        "status": "training_completed",
+        "model_weights_changed": True,
+        "adapter_path": str(adapter_dir),
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset-dir", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--quality-gate", type=Path)
+    parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--min-vram-gb", type=float, default=8.0)
+    args = parser.parse_args()
+    try:
+        bundle = validate_dataset_bundle(args.dataset_dir)
+        report = {
+            "status": "sft_training_preflight_passed",
+            "base_model": MODEL_ID,
+            "train_examples": len(bundle["train_rows"]),
+            "validation_examples": len(bundle["validation_rows"]),
+            "test_examples_verified_but_not_trained": bundle["test_example_count"],
+            "test_split_loaded_for_training": False,
+            "model_weights_changed": False,
+            "training_started": False,
+        }
+        if args.execute:
+            if args.quality_gate is None:
+                raise ValueError("--quality-gate is required with --execute.")
+            report["quality_gate"] = validate_quality_gate(args.quality_gate)
+            report.update(run_lora_training(bundle, args.output_dir, args.min_vram_gb))
+        else:
+            report["note"] = (
+                "Preflight only. Actual training needs --execute and a positive blind scorecard "
+                "with at least 20 paired sources."
+            )
+        print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
+        return 0
+    except Exception as exc:
+        state = None
+        state_path = args.output_dir / "training-state.json"
+        if state_path.is_file():
+            try:
+                state = json.loads(state_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                state = {"status": "training_state_unreadable"}
+        print(json.dumps({
+            "status": "blocked_or_training_failed",
+            "error": f"{type(exc).__name__}: {exc}",
+            "training_started": bool(state),
+            "training_state": state,
+            "model_weights_changed": (
+                state.get("model_weights_changed", "unknown_partial_adapter_state")
+                if state else False
+            ),
+        }, ensure_ascii=False, indent=2, default=str))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

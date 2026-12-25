@@ -1,0 +1,58 @@
+name: Torah Gemara Gimmel text-correction evaluation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gimmel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Gimmel inference dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          python -m pip install --disable-pip-version-check numpy onnxruntime tokenizers==0.21.4
+      - name: Download recording-disjoint Stage-C train manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-gemara-stage-c-data
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51290229063
+          path: data
+      - name: Download held-out GigaAM acoustic baseline predictions
+        uses: actions/download-artifact@v4
+        with:
+          name: gemara-gigaam-baseline-report
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51291774550
+          path: baseline
+      - name: Download and verify the already-selected Hebrew Gimmel model
+        run: |
+          curl --fail --location --retry 3 --output gimmel.zip https://github.com/netivdosIL/style-editor-models/releases/download/models-v1/hebrew-gimmel-model.zip
+          echo "74089682932c8a609a974122aeb03c50c290d72b4c472417ded16f7c17a198a5  gimmel.zip" | sha256sum --check
+          mkdir -p gimmel
+          unzip -q gimmel.zip -d gimmel
+      - name: Run Gimmel correction on exactly the same 73 held-out clips
+        run: |
+          python lab/asr_stage_c/eval_gimmel_postprocess.py \
+            --train-manifest data/splits/train.tsv \
+            --baseline-predictions baseline/gemara_test_predictions.jsonl \
+            --gimmel-dir gimmel \
+            --output-dir gimmel-report
+      - name: Upload Gimmel WER/CER comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemara-gimmel-postprocess-report
+          path: gimmel-report/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6

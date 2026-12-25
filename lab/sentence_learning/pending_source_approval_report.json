@@ -1,0 +1,33 @@
+{
+  "status": "pending_source_review_queue_created",
+  "selected_count": 21,
+  "requested_per_domain": 4,
+  "counts_by_domain": {
+    "tanakh": 5,
+    "gemara_bavli": 4,
+    "gemara_yerushalmi": 4,
+    "rambam": 4,
+    "shulchan_aruch": 4
+  },
+  "shortfall_by_domain": {},
+  "all_records_pending": true,
+  "all_references_unverified": true,
+  "approved_memory_records_created": 0,
+  "selection_policy": {
+    "allowed_licenses": [
+      "CC-BY",
+      "CC-BY-SA",
+      "CC0",
+      "Public Domain"
+    ],
+    "distinct_works_preferred": true,
+    "exact_source_text_preserved": true,
+    "short_text_range": [
+      90,
+      500
+    ],
+    "topic_exclusions_applied": true,
+    "reference_verification_required_before_approval": true
+  },
+  "note": "Twenty-one exact-source candidates are listed for review. API verification is recorded in the derived validation report; approval remains a separate decision."
+}

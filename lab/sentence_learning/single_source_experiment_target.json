@@ -1,0 +1,7 @@
+{
+  "approval_id": "human-source-preservation-source-preservation-additional-tanakh-genesis-1-1-20261225",
+  "reason": "Run only the newly approved Genesis 1:1 paired baseline/memory experiment; do not rerun any prior source pairs.",
+  "expected_reference": "Genesis 1:1",
+  "expected_edition": "Miqra according to the Masorah",
+  "expected_scope": "exact_source_preservation_only"
+}

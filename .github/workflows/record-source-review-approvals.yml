@@ -1,0 +1,169 @@
+name: Validate and publish explicitly approved exact-source memory
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/record-source-review-approvals.yml
+      - lab/sentence_learning/human_source_review_decisions.jsonl
+      - lab/sentence_learning/record_source_review_decisions.py
+      - lab/sentence_learning/test_record_source_review_decisions.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: source-review-memory-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run source decision validation tests
+        run: |
+          python -m unittest discover -s lab/sentence_learning -p 'test_record_source_review_decisions.py' -v
+
+      - name: Build a separate approved-memory candidate
+        run: |
+          python lab/sentence_learning/record_source_review_decisions.py \
+            --queue lab/sentence_learning/validated_pending_source_approval_queue.jsonl \
+            --decisions lab/sentence_learning/human_source_review_decisions.jsonl \
+            --existing-approvals lab/sentence_learning/human_approvals.jsonl \
+            --output lab/sentence_learning/human_approvals.candidate.jsonl \
+            --summary lab/sentence_learning/source_decision_validation_summary.json
+
+      - name: Verify the exact-copy approval and audit provenance
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("lab/sentence_learning")
+
+          def read_jsonl(path):
+              return [
+                  json.loads(line)
+                  for line in path.read_text(encoding="utf-8").splitlines()
+                  if line.strip()
+              ]
+
+          decisions = read_jsonl(root / "human_source_review_decisions.jsonl")
+          queue = read_jsonl(root / "validated_pending_source_approval_queue.jsonl")
+          previous = read_jsonl(root / "human_approvals.jsonl")
+          candidate = read_jsonl(root / "human_approvals.candidate.jsonl")
+          summary = json.loads((root / "source_decision_validation_summary.json").read_text(encoding="utf-8"))
+
+          approved_decisions = [row for row in decisions if row.get("decision") == "approved"]
+          previous_approval_ids = {row.get("approval_id") for row in previous}
+          previous_review_ids = {row.get("review_id") for row in previous if row.get("review_id")}
+          new_records = [
+              row for row in candidate
+              if row.get("approval_id", "").startswith("human-source-preservation-")
+              and row.get("approval_id") not in previous_approval_ids
+          ]
+          new_approved_decisions = [
+              row for row in approved_decisions
+              if row.get("review_id") not in previous_review_ids
+          ]
+          if summary.get("status") != "human_source_decisions_validated":
+              raise SystemExit(f"Decision validation failed: {summary}")
+          if len(new_approved_decisions) != len(new_records):
+              raise SystemExit("New approved decisions and new exact-copy memory records do not match.")
+          if candidate[:len(previous)] != previous:
+              raise SystemExit("The candidate did not preserve all existing approvals unchanged.")
+          if not new_records:
+              if candidate != previous:
+                  raise SystemExit("No new approval exists, but the candidate differs from previous approvals.")
+              print("NO_NEW_APPROVALS_TO_PUBLISH")
+              print("PREVIOUS_APPROVALS_PRESERVED:", len(previous))
+              raise SystemExit(0)
+          if len(candidate) != len(previous) + len(new_records):
+              raise SystemExit("The candidate did not preserve every previous approval exactly.")
+
+          queue_by_id = {row["review_id"]: row for row in queue}
+          decisions_by_id = {row["review_id"]: row for row in new_approved_decisions}
+          for record in new_records:
+              review_id = record["review_id"]
+              source = queue_by_id[review_id]
+              decision = decisions_by_id[review_id]
+              source_text = source["source_text"]
+              digest = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+              if record.get("source_text") != source_text or record.get("approved_text") != source_text:
+                  raise SystemExit(f"{review_id}: approved text is not the canonical verbatim source.")
+              if record.get("source_text_sha256") != digest or digest != source.get("source_text_sha256"):
+                  raise SystemExit(f"{review_id}: source SHA-256 mismatch.")
+              if record.get("status") != "approved" or record.get("approval_type") != "exact_source_preservation":
+                  raise SystemExit(f"{review_id}: invalid approval type or status.")
+              if record.get("approval_scope") != "exact_source_preservation_only":
+                  raise SystemExit(f"{review_id}: approval scope is not exact-copy only.")
+              if record.get("model_rewrite_approval") is not False:
+                  raise SystemExit(f"{review_id}: model rewrite permission must remain false.")
+              if record.get("approved_by") != "user_explicit_chat_approval":
+                  raise SystemExit(f"{review_id}: explicit user approval was not recorded.")
+              provenance = record.get("source_verification_provenance") or {}
+              if provenance.get("reviewer_type") != "assistant_independent_source_audit":
+                  raise SystemExit(f"{review_id}: missing independent source-audit provenance.")
+              if provenance.get("reviewer_id") != "GPT-6":
+                  raise SystemExit(f"{review_id}: unexpected source-audit reviewer.")
+              if not record.get("user_consent", {}).get("received"):
+                  raise SystemExit(f"{review_id}: explicit user consent is missing.")
+              if record.get("user_consent", {}).get("source_text_sha256") != digest:
+                  raise SystemExit(f"{review_id}: user consent is not bound to this source hash.")
+              if "human_checks" in record:
+                  raise SystemExit(f"{review_id}: assistant checks must not be mislabeled as human checks.")
+              required_checks = (
+                  "reference_checked", "edition_checked", "source_text_checked",
+                  "license_checked", "attribution_checked"
+              )
+              if any(record.get("source_checks", {}).get(key) is not True for key in required_checks):
+                  raise SystemExit(f"{review_id}: incomplete source checks.")
+              if record.get("attribution_url") != provenance.get("canonical_attribution_url"):
+                  raise SystemExit(f"{review_id}: canonical attribution URL is not recorded.")
+
+          if summary.get("model_weights_changed") is not False:
+              raise SystemExit("This workflow must never report model-weight changes.")
+          if summary.get("generated_text_approved") is not False:
+              raise SystemExit("Generated text must never be approved by this workflow.")
+
+          print("EXPLICIT_USER_CONSENT_AND_SOURCE_AUDIT_VERIFIED")
+          print("PREVIOUS_APPROVALS_PRESERVED:", len(previous))
+          print("NEW_EXACT_SOURCE_APPROVALS:", len(new_records))
+          print("TOTAL_APPROVED_EXACT_SOURCES:", len(candidate))
+          print("SOURCE_TEXT_MODIFIED: false")
+          print("MODEL_WEIGHTS_CHANGED: false")
+          PY
+
+      - name: Publish the validated exact-copy memory records
+        run: |
+          cp lab/sentence_learning/human_approvals.candidate.jsonl lab/sentence_learning/human_approvals.jsonl
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/sentence_learning/human_approvals.jsonl lab/sentence_learning/source_decision_validation_summary.json
+          if git diff --cached --quiet; then
+            echo "APPROVED_MEMORY_UNCHANGED=true"
+          else
+            git commit -m "Add explicitly approved exact-source Torah memory"
+            git push origin HEAD:torah-lab-stage-c
+          fi
+
+      - name: Upload approval audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-source-approval-audit
+          path: |
+            lab/sentence_learning/human_approvals.candidate.jsonl
+            lab/sentence_learning/source_decision_validation_summary.json
+          retention-days: 30
