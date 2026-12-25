@@ -231,3 +231,27 @@ Commit בדיקה: `23efb3fdeaf3904bb6387b972d4d51f955e9839c`
 - `Shulchan Arukh, Choshen Mishpat 34:34` — נשאר `pending`.
 - סיבות: אימות צילום/מהדורה לא הושלם; הבדלי ריווח/פיסוק/וריאנטים; סתירת זכויות בין מטא-נתוני Sefaria לבין קטלוג NLI המקושר.
 - אין שינוי ב-`source_text`, ב-SHA-256, בתור המקורות או ב-`human_approvals.jsonl`; לא נוסף אישור ולא הופעל מודל.
+
+
+## מסלול IIIF רשמי של הספרייה הלאומית — אימות דרך תיעוד API — 25.12.2026
+
+נבדק התיעוד הרשמי של הספרייה הלאומית:
+- Presentation API: https://www.nli.org.il/en/research-and-teach/open-library/presentation-api
+- Image API: https://www.nli.org.il/en/research-and-teach/open-library/image-api
+
+התיעוד קובע שמניפסט מתקבל במבנה `http://iiif.nli.org.il/IIIFv21/{RecordId}/manifest`, ובשימוש משני לפי מזהה Primo DOCID: `http://iiif.nli.org.il/IIIFv21/DOCID/{DOCID}/manifest`. המניפסט אמור להחזיר רצף canvases ותמונות, וכל מזהה תמונה ניתן לפתיחה דרך Image API במבנה `{identifier}/full/max/0/default.jpg`.
+
+נוסתה הכתובת המדויקת עבור הרשומה שמקושרת מסריקת Commons:
+`https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH001157672/manifest`
+
+הבקשה לא נפתחה בכלי הגלישה (Internal Error). לכן לא התקבלו `RecordId`, מזהי `FL...`, מספרי canvases או תמונות. זהו כשל גישה ולא הוכחה שהרשומה אינה קיימת. לפי תיעוד ה-NLI, מזהי העמודים אמורים להיות במניפסט תחת `sequences[].canvases[].images[].resource.@id`.
+
+## מטא-נתוני PDF נוספים
+
+בדף Commons של כרך א׳ מופיע בשדות metadata `Conversion program: ABBYY FineReader 8.0 Professional Edition`; בכרך ג׳ מופיעה אותה תוכנת המרה. הדבר מלמד שה-PDF עבר עיבוד באמצעות FineReader, אך ללא קובץ PDF מקומי לא ניתן לבדוק אם נשמרה שכבת OCR/טקסט נגישה או לחלץ ממנה מיקומי סעיפים. הורדת ה-PDF המלא נכשלה בסביבת העבודה.
+
+הכתובת הישירה לעמוד 3 בכרך א׳ עובדת כשהשם מועבר לא מקודד:
+https://commons.wikimedia.org/w/index.php?page=3&title=File:שולחן_ערוך_חושן_משפט_חלק_ראשון.pdf
+ניסיונות לאותה תבנית עבור עמודים מאוחרים (עמוד 180 בכרך א׳ ועמוד 350 בכרך ג׳) עדיין החזירו Internal Error. עמוד 3 מציג את פתיחת חלק חושן משפט; הוא אינו אחד משני סעיפי היעד.
+
+**תוצאה:** מסלול IIIF מוגדר רשמית אך לא נגיש בכלי; שכבת OCR אפשרית אך לא נבדקה. שני הסעיפים נשארים `pending`; אין שינוי בטקסט, SHA, תור אישורים או אישורים קיימים.
