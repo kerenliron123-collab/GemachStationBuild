@@ -1,5 +1,7 @@
 import hashlib
+import json
 import unittest
+from pathlib import Path
 
 from editor_source_preservation_adapter import evaluate_editor_candidate
 
@@ -114,6 +116,26 @@ class EditorSourcePreservationAdapterTests(unittest.TestCase):
         record["model_rewrite_approval"] = True
         result = evaluate_editor_candidate(record, record["source_text"])
         self.assertEqual(result["reason"], "model_rewrite_not_explicitly_disallowed")
+
+    def test_current_approval_registry_routes_only_fully_audited_records(self):
+        registry = Path(__file__).resolve().parent / "human_approvals.jsonl"
+        rows = [
+            json.loads(line)
+            for line in registry.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        outcomes = [
+            evaluate_editor_candidate(row, row.get("source_text", ""))
+            for row in rows
+        ]
+        eligible = [row for row in outcomes if row["status"] == "eligible_for_human_review"]
+        blocked = [row for row in outcomes if row["status"] != "eligible_for_human_review"]
+        self.assertEqual(len(rows), 21)
+        self.assertEqual(len(eligible), 20)
+        self.assertEqual(len(blocked), 1)
+        self.assertEqual(blocked[0]["reason"], "approval_scope_missing_or_too_broad")
+        self.assertTrue(all(row["auto_approved"] is False for row in outcomes))
+        self.assertTrue(all(row["persisted"] is False for row in outcomes))
 
     def test_empty_candidate_is_blocked(self):
         record = approved_record()
