@@ -6,6 +6,7 @@ on:
     paths:
       - lab/training_data/build_training_rights_review.py
       - lab/training_data/test_training_rights_review.py
+      - lab/training_data/sft_source_exclusions.jsonl
       - lab/training_data/validate_training_rights_decisions.py
       - lab/training_data/test_validate_training_rights_decisions.py
       - lab/training_data/training_rights_decisions.jsonl
@@ -49,6 +50,7 @@ jobs:
         run: |
           python lab/training_data/build_training_rights_review.py \
             --approvals lab/sentence_learning/human_approvals.jsonl \
+            --exclusions lab/training_data/sft_source_exclusions.jsonl \
             --output training_rights_review_queue.jsonl
           python - <<'PY'
           import json
@@ -58,8 +60,10 @@ jobs:
               raise SystemExit("Existing exact-copy consents must not be upgraded to training permission.")
           if summary.get("training_started") is not False or summary.get("model_weights_changed") is not False:
               raise SystemExit("Rights preflight must not start training or modify model weights.")
-          if summary.get("review_queue_records") != 16:
-              raise SystemExit(f"Expected 16 reviewed sources, got {summary.get('review_queue_records')}")
+          if summary.get("review_queue_records") != 14:
+              raise SystemExit(f"Expected 14 active review sources, got {summary.get('review_queue_records')}")
+          if summary.get("user_excluded_sft_candidates") != 2:
+              raise SystemExit("The two user-requested exclusions were not applied to the review queue.")
           print(json.dumps(summary, ensure_ascii=False, indent=2))
           PY
       - name: Validate submitted rights-review packets (never authorizes training)
@@ -88,16 +92,18 @@ jobs:
           python lab/sentence_learning/adapt_training_corpus_to_sft.py \
             --corpus-dir build/corpus \
             --rights-queue training_rights_review_queue.jsonl \
-            --exclusions lab/training_data/sft_source_exclusions.jsonl \
+            --exclusions training_rights_review_exclusions.jsonl \
             --output-dir build/sft-preflight
           python - <<'PY'
           import json
           from pathlib import Path
           report = json.loads(Path("build/sft-preflight/preflight_report.json").read_text(encoding="utf-8"))
-          if report.get("rights_queue_records") != 16:
-              raise SystemExit("Unexpected rights-queue size.")
+          if report.get("rights_queue_records") != 14:
+              raise SystemExit("Unexpected active rights-queue size.")
           if report.get("sft_exclusion_records") != 2 or report.get("active_rights_queue_records") != 14:
               raise SystemExit("The two user-elected SFT exclusions were not applied exactly.")
+          if report.get("total_reviewed_source_records") != 16:
+              raise SystemExit("The two excluded source records must remain in the audit count.")
           if report.get("corpus_exact_matches") != 14 or report.get("matched_but_pending_training_rights") != 14:
               raise SystemExit("Expected the remaining 14 sources to match and remain pending separate training rights.")
           if report.get("unmatched_or_metadata_mismatch") != 0:
@@ -129,6 +135,7 @@ jobs:
           mkdir -p build/training-rights-review
           cp training_rights_review_queue.jsonl build/training-rights-review/
           cp training_rights_review_summary.json build/training-rights-review/
+          cp training_rights_review_exclusions.jsonl build/training-rights-review/
           cp lab/training_data/training-rights-review.html build/training-rights-review/
           cp build/rights-review/rights_review_submission_report.json build/training-rights-review/
           cp build/rights-review/rights_review_submission_status.jsonl build/training-rights-review/
