@@ -6,6 +6,9 @@ on:
     paths:
       - lab/training_data/build_training_rights_review.py
       - lab/training_data/test_training_rights_review.py
+      - lab/training_data/validate_training_rights_decisions.py
+      - lab/training_data/test_validate_training_rights_decisions.py
+      - lab/training_data/training_rights_decisions.jsonl
       - lab/training_data/training-rights-review.html
       - lab/sentence_learning/human_approvals.jsonl
       - lab/sentence_learning/adapt_training_corpus_to_sft.py
@@ -39,6 +42,7 @@ jobs:
       - name: Validate rights and adapter unit tests
         run: |
           python -m unittest discover -s lab/training_data -p 'test_training_rights_review.py'
+          python -m unittest discover -s lab/training_data -p 'test_validate_training_rights_decisions.py'
           python -m unittest discover -s lab/sentence_learning -p 'test_adapt_training_corpus_to_sft.py'
       - name: Build review queue from current human source approvals
         run: |
@@ -57,6 +61,12 @@ jobs:
               raise SystemExit(f"Expected 16 reviewed sources, got {summary.get('review_queue_records')}")
           print(json.dumps(summary, ensure_ascii=False, indent=2))
           PY
+      - name: Validate submitted rights-review packets (never authorizes training)
+        run: |
+          python lab/training_data/validate_training_rights_decisions.py \
+            --queue training_rights_review_queue.jsonl \
+            --decisions lab/training_data/training_rights_decisions.jsonl \
+            --output-dir build/rights-review
       - name: Download train-validation artifact only
         uses: actions/download-artifact@v4
         with:
@@ -103,9 +113,19 @@ jobs:
               "model_weights_changed": report["model_weights_changed"]
           }, ensure_ascii=False, indent=2))
           PY
-      - name: Upload preflight diagnostics
+      - name: Assemble downloadable source-rights review packet
+        run: |
+          mkdir -p build/training-rights-review
+          cp training_rights_review_queue.jsonl build/training-rights-review/
+          cp training_rights_review_summary.json build/training-rights-review/
+          cp lab/training_data/training-rights-review.html build/training-rights-review/
+          cp build/rights-review/rights_review_submission_report.json build/training-rights-review/
+          cp build/rights-review/rights_review_submission_status.jsonl build/training-rights-review/
+          cp build/sft-preflight/preflight_report.json build/training-rights-review/
+          if [ -f lab/training_data/training_rights_decisions.jsonl ]; then cp lab/training_data/training_rights_decisions.jsonl build/training-rights-review/; fi
+      - name: Upload review packet and preflight diagnostics
         uses: actions/upload-artifact@v4
         with:
-          name: torah-sft-adapter-preflight
-          path: build/sft-preflight/preflight_report.json
+          name: torah-training-rights-review-package
+          path: build/training-rights-review/
           retention-days: 30
