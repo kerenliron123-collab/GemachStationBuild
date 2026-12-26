@@ -437,3 +437,20 @@ https://www.nli.org.il/he/books/NNL_ALEPH002097773
 מדגם Sefaria Ref API: 8/9 התקבלו. ההפניה היחידה שלא הוכרעה — Even HaEzer, Seder HaGet 1 — החזירה HTTP 500 לאחר retries; זהו כשל שרת ולא הוכחה שהמראה שגוי. דוח המדגם נשמר ב-Artifact הדוחות ומסומן partial. אין להסיק מכך שכל מראות המקום בקורפוס אומתו.
 
 ארבעת ה-Artifacts הועלו: אימון/אימות, שאלות מבחן, מפתח תשובות, ודוחות ביקורת. נבדק בהורדתם שהאימון כולל train/validation בלבד, חבילת השאלות כוללת 24,652 שאלות ללא expected_output, ומפתח התשובות מכיל 24,652 תשובות בקובץ נפרד.
+
+
+
+## חסם אימון — שער זכויות והתאמת SFT להיקף הפרויקט — 26 בדצמבר 2026
+
+נוסף `lab/training_data/build_training_rights_review.py`, בדיקות יחידה, workflow נפרד וטופס מקומי `training-rights-review.html`. התהליך בודק רק רשומות העתקה שאושרו במלואן, שומר hash/מקור/מהדורה/ייחוס, ומשאיר כל החלטת אימון במצב pending. אין שדרוג אוטומטי מהיתר העתקה להיתר אימון.
+
+תוצאת ה-Artifact שהורד ונבדק:
+- 16 רשומות בהיקף: תנ״ך 6; בבלי 4; ירושלמי 4; שולחן ערוך 2.
+- 10 רשומות CC BY-SA, 4 CC BY, 2 Public Domain — כולן ממתינות לאימות גרסה/תנאים/ראיה מתאימה.
+- 4 רשומות רמב״ם הוצאו כי הן מחוץ להיקף; רשומת legacy אחת הוצאה כי חסרים בה היקף וראיות.
+- `training_authorized_records=0`; `training_started=false`; `model_weights_changed=false`.
+- CI שער הזכויות עבר: [run 51987565772](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987565772). Artifact: [torah-training-rights-review](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987565772/artifacts/17927209064).
+
+תוקן גם mismatch בקוד SFT: דרישת התחומים הותאמה לחומר שבתכולה הנוכחית (תנ״ך, בבלי, ירושלמי, שולחן ערוך; ארבעה מזהי תחום), והרמב״ם הוסר מדרישת החובה. בדיקות fixture הותאמו ליחס חלוקה 12/4/4. ריצת המעבדה על התיקון האחרון נפתחה ב-run [51987842805](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987842805); יש לדווח על הצלחה רק אחרי שהריצה מסתיימת.
+
+**מה עדיין חוסם אימון בפועל:** אישורי אימון נפרדים עם אסמכתאות לכל מקור; התאמת פורמט/manifest בין קורפוס המקורות החדש לבין קלט SFT; ושער איכות עיוור חיובי של לפחות 20 מקורות מזווגים. המדידות הקיימות של שני מקורות לא עוברות את השער ולא ניתן לעקוף אותו. לא בוצע fine-tuning ולא שונו משקולות.
