@@ -77,6 +77,63 @@ class TrainingRightsQueueTests(unittest.TestCase):
             self.assertEqual(summary["review_queue_records"],0)
             self.assertEqual(summary["excluded_records"]["license_conflict_detected"],1)
 
+
+    def test_user_requested_exclusions_do_not_appear_in_rights_review_queue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = make_record("skip-one")
+            second = make_record("skip-two", source_text="נוסח אחר")
+            active = make_record("keep-one", source_text="נוסח שלישי")
+            approvals_path = self._write(root, [first, second, active])
+            exclusions_path = root / "sft_source_exclusions.jsonl"
+            exclusion_rows = []
+            for source in (first, second):
+                exclusion_rows.append({
+                    "approval_id": source["approval_id"],
+                    "source_text_sha256": source["source_text_sha256"],
+                    "status": "excluded_by_user_request",
+                    "exclusion_scope": "exclude_from_sft_training_candidates_only",
+                    "reason": "User elected to omit this source from the current SFT candidate pipeline.",
+                    "recorded_at": "2026-12-26",
+                    "decision_source": "explicit_user_request_in_conversation",
+                })
+            exclusions_path.write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in exclusion_rows),
+                encoding="utf-8",
+            )
+            summary = build_training_rights_queue(
+                approvals_path, root / "queue.jsonl", exclusions_path
+            )
+            queue = [json.loads(line) for line in (root / "queue.jsonl").read_text(encoding="utf-8").splitlines()]
+            archived = [json.loads(line) for line in (root / "training_rights_review_exclusions.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(summary["review_queue_records"], 1)
+            self.assertEqual(summary["user_excluded_sft_candidates"], 2)
+            self.assertEqual([row["approval_id"] for row in queue], ["keep-one"])
+            self.assertEqual({row["approval_id"] for row in archived}, {"skip-one", "skip-two"})
+            self.assertTrue(all(row["status"] == "excluded_by_user_request" for row in archived))
+            self.assertFalse(any(row["training_authorized"] for row in queue))
+
+    def test_user_exclusion_with_wrong_hash_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = make_record("skip-one")
+            approvals_path = self._write(root, [source])
+            exclusions_path = root / "sft_source_exclusions.jsonl"
+            item = {
+                "approval_id": "skip-one",
+                "source_text_sha256": "0" * 64,
+                "status": "excluded_by_user_request",
+                "exclusion_scope": "exclude_from_sft_training_candidates_only",
+                "reason": "User elected to omit this source.",
+                "recorded_at": "2026-12-26",
+                "decision_source": "explicit_user_request_in_conversation",
+            }
+            exclusions_path.write_text(json.dumps(item) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "source hash does not match"):
+                build_training_rights_queue(
+                    approvals_path, root / "queue.jsonl", exclusions_path
+                )
+
     def test_rejects_changed_source_text_even_when_old_hash_is_present(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
