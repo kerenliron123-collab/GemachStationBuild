@@ -12,7 +12,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 TARGET_DECISION = "approved_for_independent_review"
-TRAINING_SCOPE = "exact_source_retrieval_and_verbatim_reconstruction_only"
+TRAINING_SCOPE = "sft_lora_model_weight_training_for_exact_source_retrieval_verbatim_reconstruction_and_fidelity_evaluation"
 HEX_256 = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 
 
@@ -121,13 +121,24 @@ def _validate_submission(decision: dict[str, Any], source: dict[str, Any]) -> li
     if not _nonempty(decision.get("rights_holder_or_basis")):
         reasons.append("rights_holder_or_basis_missing")
     if decision.get("ai_training_permission_confirmed") is not True:
-        reasons.append("ai_training_permission_not_explicitly_confirmed")
-    if decision.get("commercial_use_status") != "allowed":
-        reasons.append("commercial_use_not_confirmed_allowed")
-    if decision.get("distribution_plan") not in {
-        "internal_only", "open_weights", "commercial_release", "other"
-    }:
+        reasons.append("sft_lora_training_permission_not_explicitly_confirmed")
+    if decision.get("weight_updates_permission_confirmed") is not True:
+        reasons.append("model_weight_updates_permission_not_explicitly_confirmed")
+
+    distribution_plan = decision.get("distribution_plan")
+    commercial_status = decision.get("commercial_use_status")
+    allowed_distribution_plans = {"internal_only", "open_weights", "commercial_release", "other"}
+    if distribution_plan not in allowed_distribution_plans:
         reasons.append("model_distribution_plan_missing")
+    elif distribution_plan in {"open_weights", "commercial_release"} and commercial_status != "allowed":
+        reasons.append("commercial_use_not_confirmed_allowed_for_distribution")
+    elif distribution_plan == "internal_only" and commercial_status not in {"allowed", "prohibited", "not_in_scope"}:
+        reasons.append("commercial_scope_must_be_explicit_for_internal_only")
+    elif distribution_plan == "other":
+        if not _nonempty(decision.get("distribution_plan_details")):
+            reasons.append("other_distribution_plan_details_missing")
+        if commercial_status not in {"allowed", "prohibited", "not_in_scope"}:
+            reasons.append("commercial_scope_must_be_explicit_for_other_distribution")
     if decision.get("attribution_plan_confirmed") is not True:
         reasons.append("attribution_plan_not_confirmed")
     if family in {"cc_by_sa", "cc_by_nc_sa"} and decision.get("share_alike_plan_confirmed") is not True:
