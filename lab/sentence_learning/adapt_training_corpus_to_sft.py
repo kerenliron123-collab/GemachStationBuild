@@ -289,6 +289,57 @@ def to_sft_row(queue_row, corpus_row):
     }
 
 
+def load_user_exclusions(
+    exclusion_path: Path | None,
+    rights_rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    if exclusion_path is None:
+        return []
+    exclusions = read_jsonl(exclusion_path)
+    rights_by_id = {}
+    for row in rights_rows:
+        approval_id = row.get("approval_id")
+        if not isinstance(approval_id, str) or not approval_id:
+            raise ValueError("Rights queue contains a row without approval_id.")
+        if approval_id in rights_by_id:
+            raise ValueError(f"Duplicate approval_id in rights queue: {approval_id}")
+        rights_by_id[approval_id] = row
+
+    seen: set[str] = set()
+    validated = []
+    for line_number, item in enumerate(exclusions, 1):
+        approval_id = item.get("approval_id")
+        if not isinstance(approval_id, str) or approval_id not in rights_by_id:
+            raise ValueError(f"Exclusion line {line_number}: approval_id not found in rights queue.")
+        if approval_id in seen:
+            raise ValueError(f"Exclusion line {line_number}: duplicate approval_id.")
+        seen.add(approval_id)
+        source = rights_by_id[approval_id]
+        if item.get("source_text_sha256") != source.get("source_text_sha256"):
+            raise ValueError(f"Exclusion line {line_number}: source hash mismatch.")
+        if item.get("status") != "excluded_by_user_request":
+            raise ValueError(f"Exclusion line {line_number}: unsupported exclusion status.")
+        if item.get("exclusion_scope") != "exclude_from_sft_training_candidates_only":
+            raise ValueError(f"Exclusion line {line_number}: exclusion scope is not limited to SFT candidates.")
+        if not isinstance(item.get("reason"), str) or not item["reason"].strip():
+            raise ValueError(f"Exclusion line {line_number}: exclusion reason is required.")
+        if not isinstance(item.get("recorded_at"), str) or not item["recorded_at"].strip():
+            raise ValueError(f"Exclusion line {line_number}: recorded_at is required.")
+        if item.get("decision_source") != "explicit_user_request_in_conversation":
+            raise ValueError(f"Exclusion line {line_number}: explicit user request provenance is required.")
+        validated.append({
+            "approval_id": approval_id,
+            "source_text_sha256": item["source_text_sha256"],
+            "domain": source.get("domain"),
+            "work": source.get("work"),
+            "reference": source.get("reference"),
+            "status": item["status"],
+            "reason": item["reason"],
+            "exclusion_scope": item["exclusion_scope"],
+        })
+    return validated
+
+
 def adapt_corpus_to_sft(
     corpus_dir, rights_queue_path, output_dir, seed=42, min_examples=50,
     min_source_groups=20, exclusions_path=None,
