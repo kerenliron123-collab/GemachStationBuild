@@ -3,7 +3,7 @@ import unittest
 from prepare_sft_dataset import prepare_dataset
 
 DOMAINS = [
-    "tanakh", "gemara_bavli", "gemara_yerushalmi", "rambam", "shulchan_aruch",
+    "tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch",
 ]
 
 
@@ -122,7 +122,7 @@ class PrepareSftDatasetTests(unittest.TestCase):
 
     def test_requires_all_five_domains_and_minimum_group_coverage(self):
         rows = [row for row in make_rows() if row["domain"] != "rambam"]
-        with self.assertRaisesRegex(ValueError, "must cover all five approved domains"):
+        with self.assertRaisesRegex(ValueError, "must cover all four in-scope Torah domains"):
             prepare_dataset(rows, min_examples=15, min_source_groups=15)
         rows = [
             row for row in make_rows()
