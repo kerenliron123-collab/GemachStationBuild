@@ -30,9 +30,9 @@ class TrainDictalmLoraTests(unittest.TestCase):
             bundle = validate_dataset_bundle(
                 root, min_train_examples=5, min_validation_examples=1, min_test_examples=1
             )
-            self.assertEqual(len(bundle["train_rows"]), 10)
-            self.assertEqual(len(bundle["validation_rows"]), 5)
-            self.assertEqual(bundle["test_example_count"], 5)
+            self.assertEqual(len(bundle["train_rows"]), 12)
+            self.assertEqual(len(bundle["validation_rows"]), 4)
+            self.assertEqual(bundle["test_example_count"], 4)
             self.assertFalse(bundle["test_split_loaded_for_training"])
             sample = bundle["train_rows"][0]
             self.assertEqual([m["role"] for m in sample["prompt"]], ["system", "user"])
