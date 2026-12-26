@@ -170,7 +170,7 @@ class AdapterTests(unittest.TestCase):
             changed["source_text"] = "נוסח שונה באותו מראה מקום"
             changed["source_text_sha256"] = sha(changed["source_text"])
             rows.append(changed)
-            rights.write_text("".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows), encoding="utf-8")
+            rights.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
             report = adapt_corpus_to_sft(corpus, rights, root / "out")
             self.assertEqual(report["excluded_reasons"]["source_text_mismatch_in_train_validation"], 1)
             detail = next(item for item in report["excluded_records"] if item["approval_id"] == "text-mismatch")
@@ -201,7 +201,7 @@ class AdapterTests(unittest.TestCase):
                 "training_authorized": False,
                 "training_decision": "pending",
             })
-            rights.write_text("".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows), encoding="utf-8")
+            rights.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
             report = adapt_corpus_to_sft(corpus, rights, root / "out")
             detail = next(item for item in report["excluded_records"] if item["approval_id"] == "quarantined-ch-mishpat")
             self.assertEqual(detail["reason"], "source_excluded_by_corpus_rights_quarantine")
