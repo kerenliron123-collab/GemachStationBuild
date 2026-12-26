@@ -39,3 +39,15 @@
 - Training rights + SFT adapter: run 52008153622 — 6 בדיקות זכויות ו-7 בדיקות מתאם, הצלחה; preflight אמיתי העלה 14 התאמות, 14 pending, 2 לא נמצאו ב-train/validation ו-0 דוגמאות כשירות.
 - ASR Stage C: run 52008153608 — 47 בדיקות, הצלחה.
 - דוח preflight: artifact 17935865292. המבחן ומפתח התשובות לא נקראו; לא נוצר SFT dataset ולא הופעל אימון.
+
+
+## אבחון שתי הרשומות שלא נמצאו ב-train/validation — 26 בדצמבר 2026
+
+האבחון המעמיק השתמש רק ב-train (101,539) וב-validation (12,480) וב-manifest; מחיצת test, שאלות ומפתח התשובות לא נקראו.
+
+1. **חושן משפט 388:3:** מהדורת Lemberg 1898. ה-manifest מציין 3,692 רשומות של מהדורה זו שהוצאו בגלל `ch_mishpat_lemberg_1898_rights_conflict`. הסיווג החדש הוא `source_excluded_by_corpus_rights_quarantine`. אין להחזיר אותה לקורפוס לפני פתרון סתירת הזכויות.
+2. **בראשית א׳:א׳:** נמצאה התאמת תחום/חיבור/מראה מקום/מהדורה/רישיון ב-train, אך הטקסט אינו זהה. גיבוב נוסח האישור: `8e5dd6eab35248f889d880d2996f69f6253c016a9e76c394670abe438ec974de`; גיבוב נוסח הקורפוס: `d387a8b387583996cf3cb3b94f4b0e80b286cc192460d1dd3a34674627ecca86`. הסיווג החדש הוא `source_text_mismatch_in_train_validation`. אין לתקן או לנרמל את הטקסט אוטומטית.
+
+נוסף אינדקס metadata אבחוני למתאם, אך שער הקבלה ל-SFT נשאר מחייב: נדרשים טקסט ו-SHA מדויקים, metadata תואם והרשאת אימון נפרדת. נוספו שתי בדיקות ייעודיות.
+
+אימות: [Sentence lab run 52010774881](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52010774881) — 225 Python ו-17 Node, הצלחה. [Rights/SFT run 52010774806](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52010774806) — 6 rights, 12 validator ו-9 adapter tests, הצלחה; preflight אמיתי עבר. עדיין 14 התאמות pending, 2 חסימות מסווגות, 0 דוגמאות כשירות.
