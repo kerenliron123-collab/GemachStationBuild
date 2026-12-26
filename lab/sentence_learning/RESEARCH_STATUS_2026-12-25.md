@@ -334,3 +334,17 @@ https://www.nli.org.il/he/books/NNL_ALEPH002097773
 - [ASR Stage C run 51787131275](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51787131275): 47 בדיקות עברו.
 
 בדיקת היומן האמיתי מאשרת ש-20 רשומות מלאות מועברות ל-human review בלבד; רשומת Berakhot legacy אחת נחסמת. אף רשומה אינה מאושרת אוטומטית או נשמרת על ידי המתאם. שתי רשומות חו״מ pending נשארות מחוץ ליומן המאושר. המתאם עדיין אינו משולב בעורך הפעיל.
+
+
+## סביבת staging מקומית — 26 בדצמבר 2026
+
+נבנה workbench מקומי ומבודד למסלול הצגת מקור → בדיקת Unicode → אישור מפעיל לבדיקה בלבד → שמירה זמנית → ייצוא JSONL:
+- `staging_editor_workbench.py` — שרת מקומי ומסך RTL.
+- `test_staging_editor_workbench.py` — 12 בדיקות חדשות הכוללות מחזור HTTP מלא, חסימת מקור legacy/pending, מניעת שמירה ללא אישור מפורש והוכחה שיומן האישורים המקורי נשאר ללא שינוי.
+- [דוח תוצאות והוראות הפעלה](STAGING_WORKBENCH_RESULT_2026-12-26.md).
+
+תוצאות CI על HEAD `321d60166eceb7feb915404be07a1f4a9b625473`:
+- [מעבדת למידה — run 51977986446](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51977986446): **204 בדיקות עברו**.
+- [ASR Stage C — run 51977986448](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51977986448): **47 בדיקות עברו**.
+
+השרת מוגבל ל-`127.0.0.1`; SQLite בזיכרון בלבד; ייצוא JSONL הוא תוצר staging בלבד. הוא אינו משנה יומן אישורים, תור מקורות, זיכרון או משקולות. זה אינו חיבור למאגר העורך הפעיל. חיבור ממשי עדיין דורש הרשאה כתובה מתאימה למאגר המקורי וסביבת staging מורשית שם.
