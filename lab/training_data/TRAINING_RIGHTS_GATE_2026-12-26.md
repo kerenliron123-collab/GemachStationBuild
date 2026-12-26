@@ -32,3 +32,21 @@ python -m unittest -v lab/training_data/test_training_rights_review.py
 \`\`\`
 
 **סטטוס:** התשתית ליישוב חסם הזכויות הוכנה. לא ניתן לסמן אף מקור כמאושר לאימון לפני קבלת החלטות נפרדות ואסמכתאות. לא בוצע fine-tuning ולא שונו משקולות.
+
+## תוצאה מאומתת מתוך GitHub Actions — 26 בדצמבר 2026
+
+- Workflow: [Torah training-rights gate validation — run 51987565772](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987565772) — הצלחה.
+- Artifact: [torah-training-rights-review](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987565772/artifacts/17927209064), נוצר והורד ונבדק.
+- 16 רשומות בתור הבדיקה: תנ״ך 6, גמרא בבלי 4, גמרא ירושלמי 4, שולחן ערוך 2.
+- מסלולי רישוי: 10 CC BY-SA (נדרשת בדיקת גרסה/ייחוס/ShareAlike), 4 CC BY (נדרשת בדיקת גרסה/ייחוס), 2 Public Domain (נדרשת אסמכתה לנחלת הכלל בתחום השיפוט הרלוונטי).
+- 4 רשומות רמב״ם לא נכללו כי הן מחוץ להיקף שלוש הקטגוריות. רשומת legacy אחת הוצאה כי אין בה את היקף האישור והראיות הנדרשות.
+- מספר רשומות שאושרו לאימון: **0**. לא הופעל אימון ולא שונו משקולות.
+- טופס הבדיקה המקומי: training-rights-review.html. ה-workflow עודכן כך שהריצה הבאה תארוז גם את טופס ה-HTML בתוך ה-Artifact.
+
+## אסמכתאות כלליות לרישוי
+
+- Creative Commons — [Using CC-Licensed Works for AI Training](https://creativecommons.org/using-cc-licensed-works-for-ai-training-2/).
+- Creative Commons — [Frequently Asked Questions](https://creativecommons.org/faq/).
+- Wikisource — [Licensing](https://en.wikisource.org/wiki/Wikisource:Licensing) ו-[Reusing Wikisource content](https://en.wikisource.org/wiki/Wikisource:REUSE).
+
+הנחיות CC עצמן מדגישות שהחלת זכויות יוצרים על אימון AI מורכבת ומשתנה לפי תחום שיפוט וסוג שימוש. לכן הסטטוס בתור הוא מסלול לבדיקת תנאים וראיות, ולא מסקנה משפטית או הרשאת אימון.
