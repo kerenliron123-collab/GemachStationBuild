@@ -1,0 +1,50 @@
+name: Torah training-rights gate validation
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/build_training_rights_review.py
+      - lab/training_data/test_training_rights_review.py
+      - .github/workflows/torah-training-rights-gate.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate separate model-training rights gate
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_training_rights_review.py' -v
+      - name: Build review queue from current human source approvals
+        run: |
+          python lab/training_data/build_training_rights_review.py \
+            --approvals lab/sentence_learning/human_approvals.jsonl \
+            --output training_rights_review_queue.jsonl
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("training_rights_review_summary.json").read_text(encoding="utf-8"))
+          if summary.get("training_authorized_records") != 0:
+              raise SystemExit("Existing exact-copy consents must not be upgraded to training permission.")
+          if summary.get("training_started") is not False or summary.get("model_weights_changed") is not False:
+              raise SystemExit("The rights preflight must not start training or modify model weights.")
+          if summary.get("review_queue_records") != 16:
+              raise SystemExit(f"Expected 16 in-scope reviewed sources, got {summary.get('review_queue_records')}")
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload rights review queue and summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-training-rights-review
+          path: |
+            training_rights_review_queue.jsonl
+            training_rights_review_summary.json
+          retention-days: 30
