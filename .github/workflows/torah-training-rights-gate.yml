@@ -47,4 +47,5 @@ jobs:
           path: |
             training_rights_review_queue.jsonl
             training_rights_review_summary.json
+            lab/training_data/training-rights-review.html
           retention-days: 30
