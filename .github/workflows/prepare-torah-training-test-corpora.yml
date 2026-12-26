@@ -27,8 +27,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Unpack pinned builder and tests
+      - name: Verify and unpack pinned builder and tests
         run: |
+          gzip -t lab/training_data/build_torah_corpora.py.gz
+          gzip -t lab/training_data/test_build_torah_corpora.py.gz
           gzip -dc lab/training_data/build_torah_corpora.py.gz > lab/training_data/build_torah_corpora.py
           gzip -dc lab/training_data/test_build_torah_corpora.py.gz > lab/training_data/test_build_torah_corpora.py
       - name: Run deterministic cleaning and split tests
@@ -71,12 +73,13 @@ jobs:
           path: build/corpora/torah-blind-test-answer-key.zip
           if-no-files-found: error
           retention-days: 30
-      - name: Upload manifests and live reference sample report
+      - name: Upload manifests, source audit and live reference sample report
         uses: actions/upload-artifact@v4
         with:
           name: torah-corpus-build-reports
           path: |
             build/corpora/manifest-summary.json
+            build/corpora/audit/quarantined_variant_conflicts.jsonl
             build/reference-sample-report.json
           if-no-files-found: error
           retention-days: 30

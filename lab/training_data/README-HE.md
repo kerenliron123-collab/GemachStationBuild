@@ -1,18 +1,25 @@
-# מאגרי תנ״ך/תורה, גמרא ושולחן ערוך — Stage C
+# מאגרי תורה, גמרא ושולחן ערוך — Stage C
 
-ה-workflow ב-GitHub Actions מריץ בדיקות, מאמת מדגם מראי מקום מול Sefaria, מוריד את Artifact המקור ומייצר שלושה Artifacts נפרדים:
-1. torah-training-validation-corpus — אימון ואימות בלבד.
-2. torah-blind-test-questions — שאלות מבחן ללא תשובות.
-3. torah-blind-test-answer-key — מפתח תשובות; אין לצרף אותו לאימון.
+## מה נבנה
+תהליך דטרמיניסטי שמנקה כפילויות, מוציא מהדורה עם סתירת רישוי, גוזר מועמדי מראה מקום מנתיבי JSON וסכמות, מחלק לפי קבוצות מקור, ויוצר שלושה Artifacts נפרדים.
 
-להרצה ידנית: Actions → Prepare Torah training and blind-test corpora → Run workflow. ברירת המחדל משתמשת בריצת המקור 51358867399 וב-seed 42.
+**תוצאה מקומית שנבדקה:** 126,345 רשומות; train 101,539; validation 12,480; blind test 12,326; 24,652 שאלות ו-24,652 תשובות. אפס חפיפת טקסט בין החלוקות. 8 בדיקות יחידה עברו.
 
-הבונה והבדיקות שמורים כקובצי gzip כדי לשמר את הגרסה המדויקת שנבדקה. ב-GitHub Actions הם נפרסים לקובצי Python לפני הבדיקה. פקודות מקומיות:
-```bash
-gzip -dc build_torah_corpora.py.gz > build_torah_corpora.py
-gzip -dc test_build_torah_corpora.py.gz > test_build_torah_corpora.py
-python -m unittest -v
-python build_torah_corpora.py --input extra_text.jsonl --output out --seed 42
-```
+## הפעלה ב-GitHub Actions
+Actions → Prepare Torah training and blind-test corpora → Run workflow. ברירת המחדל מורידה את Artifact המקור מריצה 51358867399 עם seed 42.
 
-מראי המקום ברובם schema-derived ולא אומתו פרטנית. שאלות המבחן בודקות העתקה ואיתור מראה מקום בלבד. מפתח המבחן נפרד. אין אימון מודל או שינוי משקולות.
+Artifacts:
+1. `torah-training-validation-corpus` — אימון ואימות בלבד.
+2. `torah-blind-test-questions` — שאלות מבחן בלבד, ללא מפתח תשובות.
+3. `torah-blind-test-answer-key` — מפתח תשובות; אין להכניסו לאימון.
+4. `torah-corpus-build-reports` — דוח build, דוח מדגם API וקובץ ההסגר.
+
+## מראי מקום ומגבלות
+מראי המקום נגזרים מסכמות Sefaria ונתיבי המקור. רק מדגם נבדק חי מול Ref API, לא כל רשומה. 1,988 רשומות אבן העזר נשמרו עם צומתי schema מפוענחים; קבוצות חד-ממדיות נשמרות יחד. חמש התנגשויות נוסח/מראה מקום הוצאו להסגר.
+
+שלושת סעיפי חושן משפט נוספו מתעתיקי Wikisource CC BY-SA 4.0, בדפי סעיף ייעודיים המסומנים „לא נבדק”. מהדורת חושן משפט למברג 1898 (3,692 רשומות) הוצאה בשל סתירת הרישוי מול NLI.
+
+## אבטחת המבחן
+חבילת האימון כוללת רק train/validation. השאלות ומפתח התשובות נשמרים ב-Artifacts נפרדים. אין להשתמש במפתח באימון. הבדיקה מכנית בלבד ואינה מוכיחה הבנה הלכתית/סמנטית.
+
+לא בוצע אימון מודל או שינוי משקולות.
