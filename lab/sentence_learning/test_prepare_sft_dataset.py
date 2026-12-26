@@ -158,7 +158,9 @@ class PrepareSftDatasetTests(unittest.TestCase):
         assigned_split = split_by_approval[first]
         group = next(
             item for item in manifest["source_groups_by_split"][assigned_split]
-            if rows[0]["reference"] in item["references"]
+            if item["domain"] == rows[0]["domain"]
+            and item["work"] == rows[0]["work"]
+            and rows[0]["reference"] in item["references"]
         )
         self.assertEqual(
             set(group["references"]),
