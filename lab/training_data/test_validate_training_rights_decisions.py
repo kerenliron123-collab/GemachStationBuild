@@ -13,6 +13,7 @@ def source(license_name="CC-BY-SA"):
         "domain": "tanakh",
         "reference": "Genesis 1:1",
         "license": license_name,
+        "source_text": "טקסט",
         "training_rights_route": (
             "cc_version_attribution_and_sharealike_review_required"
             if "SA" in license_name else "jurisdiction_and_public_domain_evidence_required"
@@ -75,7 +76,9 @@ class TrainingRightsDecisionValidationTests(unittest.TestCase):
 
     def test_duplicate_decisions_are_rejected(self):
         src = source()
-        report, rows = validate_decisions([src], [decision(src), decision(src)])
+        duplicate = decision(src)
+        second = dict(duplicate)
+        report, rows = validate_decisions([src], [duplicate, second])
         self.assertEqual(report["invalid"], 1)
         self.assertIn("duplicate_decision_for_approval_id", rows[1]["reasons"])
 
@@ -121,11 +124,35 @@ class TrainingRightsDecisionValidationTests(unittest.TestCase):
         src = source()
         pending = {key: src[key] for key in ("approval_id", "source_text_sha256", "domain", "reference", "license")}
         pending["decision"] = "pending"
-        excluded = dict(pending, decision="excluded")
-        report, rows = validate_decisions([src], [pending, excluded])
+        second_source = source()
+        second_source["approval_id"] = "a2"
+        second_source["reference"] = "Genesis 1:2"
+        excluded = {
+            key: second_source[key]
+            for key in ("approval_id", "source_text_sha256", "domain", "reference", "license")
+        }
+        excluded["decision"] = "excluded"
+        report, rows = validate_decisions([src, second_source], [pending, excluded])
         self.assertEqual(report["pending"], 1)
         self.assertEqual(report["excluded"], 1)
         self.assertEqual(report["training_authorized_records"], 0)
+
+
+    def test_noncommercial_cc_license_requires_direct_permission(self):
+        src = source("CC-BY-NC")
+        item = decision(src)
+        item["rights_basis"] = "cc_license_terms_checked"
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 1)
+        self.assertIn("noncommercial_license_requires_separate_direct_permission", rows[0]["reasons"])
+
+    def test_review_queue_source_hash_is_recomputed(self):
+        src = source()
+        src["source_text"] = "נוסח שהשתנה"
+        item = decision(src)
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 1)
+        self.assertIn("review_queue_source_text_hash_mismatch", rows[0]["reasons"])
 
     def test_empty_decision_file_is_a_safe_noop(self):
         report, rows = validate_decisions([source()], [])
