@@ -118,8 +118,51 @@ class TrainingRightsDecisionValidationTests(unittest.TestCase):
         item["distribution_plan"] = "not_assessed"
         report, rows = validate_decisions([src], [item])
         self.assertEqual(report["invalid"], 1)
-        self.assertIn("commercial_use_not_confirmed_allowed", rows[0]["reasons"])
+        self.assertIn("commercial_scope_must_be_explicit_for_internal_only", rows[0]["reasons"])
         self.assertIn("model_distribution_plan_missing", rows[0]["reasons"])
+
+    def test_model_weight_update_permission_is_required(self):
+        src = source()
+        item = decision(src)
+        item["weight_updates_permission_confirmed"] = False
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 1)
+        self.assertIn("model_weight_updates_permission_not_explicitly_confirmed", rows[0]["reasons"])
+
+    def test_legacy_retrieval_only_scope_is_rejected(self):
+        src = source()
+        item = decision(src)
+        item["requested_scope"] = "exact_source_retrieval_and_verbatim_reconstruction_only"
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 1)
+        self.assertIn("training_scope_missing_or_too_broad", rows[0]["reasons"])
+
+    def test_internal_only_permission_can_exclude_commercial_use(self):
+        src = source()
+        item = decision(src)
+        item["commercial_use_status"] = "not_in_scope"
+        item["distribution_plan"] = "internal_only"
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["ready_for_independent_rights_review"], 1)
+        self.assertEqual(report["invalid"], 0)
+
+    def test_open_weights_require_explicit_commercial_permission(self):
+        src = source()
+        item = decision(src)
+        item["commercial_use_status"] = "prohibited"
+        item["distribution_plan"] = "open_weights"
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 1)
+        self.assertIn("commercial_use_not_confirmed_allowed_for_distribution", rows[0]["reasons"])
+
+    def test_other_distribution_requires_details(self):
+        src = source()
+        item = decision(src)
+        item["distribution_plan"] = "other"
+        item["distribution_plan_details"] = ""
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 1)
+        self.assertIn("other_distribution_plan_details_missing", rows[0]["reasons"])
 
     def test_pending_and_excluded_do_not_need_approval_fields(self):
         src = source()
