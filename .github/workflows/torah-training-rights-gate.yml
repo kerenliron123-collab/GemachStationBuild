@@ -56,9 +56,9 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: torah-training-validation-corpus
-          github-token: \${{ github.token }}
-          repository: \${{ github.repository }}
-          run-id: \${{ inputs.corpus_run_id || '51988156675' }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.corpus_run_id || '51988156675' }}
           path: build/corpus-artifact
       - name: Unpack isolated train-validation files
         run: |

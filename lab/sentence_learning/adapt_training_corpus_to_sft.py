@@ -272,7 +272,7 @@ def adapt_corpus_to_sft(corpus_dir, rights_queue_path, output_dir, seed=42, min_
                     approved.append(to_sft_row(row, corpus_row))
                     eligible_by_domain[row["domain"]] += 1
                     groups_by_domain[row["domain"]].add(corpus_row["source_group_key"])
-        if reason != "matched":
+        if reason is not None:
             excluded[reason] += 1
             details.append({
                 "approval_id": str(row.get("approval_id") or ""),
