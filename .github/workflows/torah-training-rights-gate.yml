@@ -9,6 +9,7 @@ on:
       - lab/training_data/validate_training_rights_decisions.py
       - lab/training_data/test_validate_training_rights_decisions.py
       - lab/training_data/training_rights_decisions.jsonl
+      - lab/training_data/sft_source_exclusions.jsonl
       - lab/training_data/training-rights-review.html
       - lab/sentence_learning/human_approvals.jsonl
       - lab/sentence_learning/adapt_training_corpus_to_sft.py
@@ -87,6 +88,7 @@ jobs:
           python lab/sentence_learning/adapt_training_corpus_to_sft.py \
             --corpus-dir build/corpus \
             --rights-queue training_rights_review_queue.jsonl \
+            --exclusions lab/training_data/sft_source_exclusions.jsonl \
             --output-dir build/sft-preflight
           python - <<'PY'
           import json
@@ -94,6 +96,12 @@ jobs:
           report = json.loads(Path("build/sft-preflight/preflight_report.json").read_text(encoding="utf-8"))
           if report.get("rights_queue_records") != 16:
               raise SystemExit("Unexpected rights-queue size.")
+          if report.get("sft_exclusion_records") != 2 or report.get("active_rights_queue_records") != 14:
+              raise SystemExit("The two user-elected SFT exclusions were not applied exactly.")
+          if report.get("corpus_exact_matches") != 14 or report.get("matched_but_pending_training_rights") != 14:
+              raise SystemExit("Expected the remaining 14 sources to match and remain pending separate training rights.")
+          if report.get("unmatched_or_metadata_mismatch") != 0:
+              raise SystemExit("Active rights queue still contains an unmatched source.")
           if report.get("eligible_training_examples") != 0:
               raise SystemExit("No example may qualify without separate training authorization.")
           if report.get("training_started") is not False or report.get("model_weights_changed") is not False:
@@ -105,6 +113,9 @@ jobs:
           print(json.dumps({
               "status": report["status"],
               "rights_queue_records": report["rights_queue_records"],
+              "active_rights_queue_records": report["active_rights_queue_records"],
+              "sft_exclusion_records": report["sft_exclusion_records"],
+              "user_excluded_sources": report["user_excluded_sources"],
               "corpus_exact_matches": report["corpus_exact_matches"],
               "matched_but_pending_training_rights": report["matched_but_pending_training_rights"],
               "unmatched_or_metadata_mismatch": report["unmatched_or_metadata_mismatch"],
@@ -122,6 +133,7 @@ jobs:
           cp build/rights-review/rights_review_submission_report.json build/training-rights-review/
           cp build/rights-review/rights_review_submission_status.jsonl build/training-rights-review/
           cp build/sft-preflight/preflight_report.json build/training-rights-review/
+          cp lab/training_data/sft_source_exclusions.jsonl build/training-rights-review/
           if [ -f lab/training_data/training_rights_decisions.jsonl ]; then cp lab/training_data/training_rights_decisions.jsonl build/training-rights-review/; fi
       - name: Upload review packet and preflight diagnostics
         uses: actions/upload-artifact@v4
