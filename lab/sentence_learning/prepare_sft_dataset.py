@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 DOMAINS = {
-    "tanakh", "gemara_bavli", "gemara_yerushalmi", "rambam", "shulchan_aruch",
+    "tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch",
 }
 TASK_SCOPES = {
     "copy_exact_source": "exact_source_preservation_only",
@@ -223,7 +223,7 @@ def prepare_dataset(
     missing_domains = DOMAINS - set(domain_groups)
     if missing_domains:
         raise ValueError(
-            "The dataset must cover all five approved domains; missing: "
+            "The dataset must cover all four in-scope Torah domains; missing: "
             + ", ".join(sorted(missing_domains))
         )
 
