@@ -41,7 +41,7 @@ python -m unittest -v lab/training_data/test_training_rights_review.py
 - מסלולי רישוי: 10 CC BY-SA (נדרשת בדיקת גרסה/ייחוס/ShareAlike), 4 CC BY (נדרשת בדיקת גרסה/ייחוס), 2 Public Domain (נדרשת אסמכתה לנחלת הכלל בתחום השיפוט הרלוונטי).
 - 4 רשומות רמב״ם לא נכללו כי הן מחוץ להיקף שלוש הקטגוריות. רשומת legacy אחת הוצאה כי אין בה את היקף האישור והראיות הנדרשות.
 - מספר רשומות שאושרו לאימון: **0**. לא הופעל אימון ולא שונו משקולות.
-- טופס הבדיקה המקומי: training-rights-review.html. ה-workflow עודכן כך שהריצה הבאה תארוז גם את טופס ה-HTML בתוך ה-Artifact.
+- טופס הבדיקה המקומי: training-rights-review.html. הטופס נארז ב-Artifact סופי ונבדק; ראו תוצאת האימות בהמשך הדוח.
 
 ## אסמכתאות כלליות לרישוי
 
@@ -50,3 +50,8 @@ python -m unittest -v lab/training_data/test_training_rights_review.py
 - Wikisource — [Licensing](https://en.wikisource.org/wiki/Wikisource:Licensing) ו-[Reusing Wikisource content](https://en.wikisource.org/wiki/Wikisource:REUSE).
 
 הנחיות CC עצמן מדגישות שהחלת זכויות יוצרים על אימון AI מורכבת ומשתנה לפי תחום שיפוט וסוג שימוש. לכן הסטטוס בתור הוא מסלול לבדיקת תנאים וראיות, ולא מסקנה משפטית או הרשאת אימון.
+
+
+## Artifact סופי הכולל את טופס ההחלטות — 26 בדצמבר 2026
+
+ה-workflow המעודכן עבר: [Torah training-rights gate validation — run 51987934669](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987934669). ה-Artifact החדש [17927946193](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987934669/artifacts/17927946193) מכיל שלושה קבצים: תור 16 ההרשאות, סיכום, וטופס `training-rights-review.html`. ה-Artifact הורד, נפרס ונבדק; קובץ ה-HTML וה-JavaScript שבתוכו עברו בדיקת תחביר. אין שינוי במצב ההרשאות: אפס מקורות מאושרים לאימון עד להחלטות נפרדות ומגובה-אסמכתה.
