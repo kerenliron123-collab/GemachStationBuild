@@ -118,7 +118,17 @@ async function init(){
   const select=$("source");select.innerHTML="";
   if(!sources.length){select.innerHTML='<option value="">אין מקורות זמינים</option>';}
   else{
-   select.innerHTML='<option value="">בחרי מקור...</option>'+sources.map((x,i)=>'<option value="'+i+'">'+(x.reference||x.approval_id)+' — '+(x.work||x.domain)+'</option>').join("");
+   select.innerHTML="";
+   const placeholder=document.createElement("option");
+   placeholder.value="";
+   placeholder.textContent="בחרי מקור...";
+   select.appendChild(placeholder);
+   sources.forEach((x,i)=>{
+    const option=document.createElement("option");
+    option.value=String(i);
+    option.textContent=[x.reference||x.approval_id,x.work||x.domain].filter(Boolean).join(" — ");
+    select.appendChild(option);
+   });
    select.addEventListener("change",()=>pickSource(sources[Number(select.value)]?.approval_id||""));
   }
   $("blockedList").textContent=data.blocked.map(x=>(x.reference||x.approval_id)+" — "+x.reason).join("\n")||"אין רשומות חסומות.";
