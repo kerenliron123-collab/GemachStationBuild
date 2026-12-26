@@ -66,3 +66,15 @@ python -m unittest -v lab/training_data/test_training_rights_review.py
 [הרצת CI 52010121365](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52010121365) הסתיימה בהצלחה: 6 בדיקות rights, 12 בדיקות validator, 7 בדיקות adapter, preflight מלא מול train/validation. Artifact מרוכז: [17935892858](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52010121365/artifacts/17935892858).
 
 תוצאות preflight: 14 התאמות מלאות, 14 ממתינות להרשאת אימון, 2 אינן נמצאות ב-train/validation, 0 כשירות. מחיצת המבחן ומפתח התשובות לא נקראו. לא נוצר SFT dataset ולא הופעל אימון.
+
+## החרגת שני מקורות לפי בקשת המשתמש — 26 בדצמבר 2026
+
+המשתמש בחר לוותר על הכללת שתי הרשומות במסלול SFT הנוכחי. הן נשמרות בקובצי המקור ובהיסטוריית הביקורת, אך אינן מופיעות עוד בתור העבודה הפעיל או בטופס בדיקת הזכויות:
+- חושן משפט 388:3.
+- בראשית א׳:א׳.
+
+קובץ ההחלטה: `lab/training_data/sft_source_exclusions.jsonl`. הבונה מאמת מזהה מקור וגיבוב מול רשומת האישור המקורית, מסיר את שתי הרשומות מתור העבודה, ושומר אותן בקובץ ביקורת נפרד. המתאם מאמת שהן אינן בתור הפעיל.
+
+אימות CI: [Rights/SFT run 52012000773](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52012000773) — הצלחה. נבנה תור פעיל של 14 בלבד; 2 נשמרו בביקורת נפרדת. 14/14 התאמות exact ל-train/validation, כולן ממתינות להרשאת אימון נפרדת; אפס אי-התאמות פעילות ואפס דוגמאות כשירות. מעבדת הלמידה: [run 52012000811](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52012000811) — 228 Python ו-17 Node, הצלחה.
+
+אין כאן ויתור על זכויות, ואין המרה של אישור העתקה להרשאת אימון. ההחרגה היא רק הוצאה של שתי הרשומות ממסלול המועמדות ל-SFT. לא נפתחו מבחן העיוור או מפתח התשובות; לא נוצר dataset ולא הופעל אימון.
