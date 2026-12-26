@@ -25,7 +25,7 @@ a{overflow-wrap:anywhere}
 <header>
 <h1>שער בדיקת זכויות אימון — העורך התורני</h1>
 <p>הכלי מרכז אסמכתאות והצהרות לצורך בדיקת זכויות נפרדת. הוא אינו מעניק הרשאת אימון ואינו מפעיל אימון.</p>
-<div class="warn"><strong>חשוב:</strong> אישור לשמירת העתק מדויק אינו הרשאה לאימון. גם החלטה מלאה בטופס אינה אישור משפטי או אישור אימון; כל חבילה עוברת בדיקת זכויות עצמאית לפני כל שימוש.</div>
+<div class="warn"><strong>חשוב:</strong> הבקשה כאן היא לשימוש בטקסט המדויק כדוגמאות SFT, לכיוונון באמצעות LoRA ולעדכון משקולות המודל, לצורך איתור מקור, שחזור מילולי ובדיקת נאמנות בלבד. אישור לשמירת העתק מדויק אינו הרשאה לכך. מילוי הטופס אינו מעניק זכויות; כל חבילה עוברת ביקורת עצמאית.</div>
 <label>בחר קובץ training_rights_review_queue.jsonl
 <input id="file" type="file" accept=".jsonl,.txt"></label>
 <p id="summary" class="muted">טרם נבחר קובץ.</p>
@@ -33,8 +33,8 @@ a{overflow-wrap:anywhere}
 <main id="records"></main>
 <section class="panel">
 <h2>היקף הבדיקה</h2>
-<label><input id="scope" type="checkbox"> אני מבקש/ת לבדוק הרשאה נפרדת ומוגבלת לאיתור מראה מקום ושחזור נוסח מקור מדויק בלבד. אין בכך הרשאה לפרפרזה, פירוש, פסיקה או יצירת תוכן.</label>
-<p class="muted">יש לצרף ראיה מדויקת, להגדיר את שימוש המודל והפצתו, ולציין מי בדק את הזכות. אין לסמן נתון שאינו ידוע כמאומת.</p>
+<label><input id="scope" type="checkbox"> היקף הבקשה ברור: שימוש בקטעי המקור המדויקים כדוגמאות אימון SFT, כיוונון באמצעות LoRA ועדכון משקולות המודל — לצורך איתור מקור, שחזור מילולי ובדיקת נאמנות. לא מתבקשים פרפרזה, פירוש, פסיקה או יצירת תוכן חדש.</label>
+<p class="muted">יש לתעד בנפרד הרשאה לאימון ולהשפעה על משקולות המודל; יש לבחור תוכנית הפצה ולציין במפורש האם שימוש מסחרי נכלל. הרשאה להפצה מסחרית או למשקולות פתוחות תידרש רק אם זו תוכנית ההפצה המבוקשת.</p>
 <button id="export" disabled>ייצוא חבילת בדיקה JSONL</button>
 <button id="clear">ניקוי בחירות</button>
 <p id="result" class="muted"></p>
@@ -55,8 +55,11 @@ function isHttps(value){try{return new URL(value).protocol==="https:"&&!!new URL
 function validPacket(row,d){
  if(d.decision!=="approved_for_independent_review")return true;
  if(!d.rights_basis||!isHttps(d.evidence_reference)||!/^[a-f0-9]{64}$/i.test(d.evidence_sha256||""))return false;
- if(!d.rights_holder_or_basis||!d.ai_training_permission_confirmed||d.commercial_use_status!=="allowed")return false;
+ if(!d.rights_holder_or_basis||!d.ai_training_permission_confirmed||!d.weight_updates_permission_confirmed)return false;
  if(!d.distribution_plan||d.distribution_plan==="not_assessed"||!d.reviewer_name||!d.reviewer_role)return false;
+ if(d.distribution_plan==="internal_only"&&!["allowed","prohibited","not_in_scope"].includes(d.commercial_use_status))return false;
+ if(["open_weights","commercial_release"].includes(d.distribution_plan)&&d.commercial_use_status!=="allowed")return false;
+ if(d.distribution_plan==="other"&&(!d.distribution_plan_details||!["allowed","prohibited","not_in_scope"].includes(d.commercial_use_status)))return false;
  if(!d.attribution_plan_confirmed||!d.authorized_to_submit_for_review||!d.user_scope_acknowledged)return false;
  if(isPd(row.license)){if(d.rights_basis!=="public_domain_verified"||!d.jurisdiction)return false;}
  else if(/^cc/i.test(String(row.license||""))){if(isNc(row.license)){if(d.rights_basis!=="direct_permission")return false;}else if(d.rights_basis!=="cc_license_terms_checked"||!d.license_version)return false;}
@@ -89,19 +92,21 @@ function render(){
   h+=field("בעל הזכויות או מקור הבסיס", "rights_holder_or_basis", "שם גורם או תיאור מקור הזכות");
   h+=field("קישור HTTPS לראיית הזכויות", "evidence_reference", "https://...");
   h+=field("SHA-256 של מסמך/ראיית הזכויות", "evidence_sha256", "64 תווים הקסדצימליים");
-  h+=select("שימוש מסחרי", "commercial_use_status", [["unresolved","לא הוכרע"],["allowed","מותר לפי האסמכתה שנבדקה"],["prohibited","אסור"]]);
+  h+=field("פירוט תוכנית הפצה אחרת (אם נבחרה)", "distribution_plan_details", "פרטו את אופן השימוש וההפצה");
+  h+=select("האם שימוש מסחרי נכלל בהרשאה המבוקשת?", "commercial_use_status", [["unresolved","טרם הוכרע"],["allowed","מותר במפורש"],["prohibited","אינו מותר"],["not_in_scope","אינו נכלל בבקשה — שימוש פנימי בלבד"]]);
   h+=select("תוכנית הפצת המודל", "distribution_plan", [["not_assessed","טרם הוגדרה"],["internal_only","שימוש פנימי בלבד"],["open_weights","הפצת משקולות"],["commercial_release","הפצה מסחרית"],["other","אחר — יש לפרט באסמכתה"]]);
   h+=field("שם הבודק", "reviewer_name", "שם מלא");
   h+=field("תפקיד / סמכות הבודק", "reviewer_role", "בעל זכויות / נציג / בודק זכויות");
   h+='</div>';
-  h+='<label><input type="checkbox" data-field="ai_training_permission_confirmed"> האסמכתה נבדקה והיא מתירה במפורש את היקף אימון המודל המבוקש.</label>';
+  h+='<label><input type="checkbox" data-field="ai_training_permission_confirmed"> בעל הזכויות אישר במפורש שימוש בקטע כדוגמת אימון SFT ובכיוונון באמצעות LoRA.</label>';
+  h+='<label><input type="checkbox" data-field="weight_updates_permission_confirmed"> בעל הזכויות אישר במפורש שהשימוש כולל עדכון משקולות המודל.</label>';
   h+='<label><input type="checkbox" data-field="attribution_plan_confirmed"> תוכנית הייחוס והקרדיט תיושם.</label>';
   h+='<label><input type="checkbox" data-field="share_alike_plan_confirmed"> נבדק וקיים פתרון לתנאי ShareAlike, ככל שהם חלים.</label>';
   h+='<label><input type="checkbox" data-field="authorized_to_submit_for_review"> אני מוסמך/ת להגיש חבילת זכויות זו לבדיקה או מחזיק/ה באסמכתה מתאימה.</label>';
   h+='<p class="status" data-status="'+index+'">טרם הושלמה חבילת הבדיקה.</p>';
   card.innerHTML=h;records.appendChild(card);
   var saved=choices.get(row.approval_id)||{};
-  ["decision","rights_basis","license_version","jurisdiction","rights_holder_or_basis","evidence_reference","evidence_sha256","commercial_use_status","distribution_plan","reviewer_name","reviewer_role","ai_training_permission_confirmed","attribution_plan_confirmed","share_alike_plan_confirmed","authorized_to_submit_for_review"].forEach(function(name){
+  ["decision","rights_basis","license_version","jurisdiction","rights_holder_or_basis","evidence_reference","evidence_sha256","commercial_use_status","distribution_plan","distribution_plan_details","reviewer_name","reviewer_role","ai_training_permission_confirmed","weight_updates_permission_confirmed","attribution_plan_confirmed","share_alike_plan_confirmed","authorized_to_submit_for_review"].forEach(function(name){
    var el=card.querySelector('[data-field="'+name+'"]');if(!el)return;
    if(el.type==="checkbox")el.checked=!!saved[name];else if(saved[name]!==undefined)el.value=saved[name];
   });
@@ -140,13 +145,15 @@ exportButton.addEventListener("click",function(){
    approval_id:row.approval_id,source_text_sha256:row.source_text_sha256,domain:row.domain,
    reference:row.reference,license:row.license,
    decision:d.decision||"pending",
-   requested_scope:"exact_source_retrieval_and_verbatim_reconstruction_only",
+   requested_scope:"sft_lora_model_weight_training_for_exact_source_retrieval_verbatim_reconstruction_and_fidelity_evaluation",
    rights_basis:d.rights_basis||null,license_version:d.license_version||null,
    jurisdiction:d.jurisdiction||null,rights_holder_or_basis:d.rights_holder_or_basis||null,
    evidence_reference:d.evidence_reference||null,evidence_sha256:d.evidence_sha256||null,
    ai_training_permission_confirmed:!!d.ai_training_permission_confirmed,
+   weight_updates_permission_confirmed:!!d.weight_updates_permission_confirmed,
    commercial_use_status:d.commercial_use_status||"unresolved",
    distribution_plan:d.distribution_plan||"not_assessed",
+   distribution_plan_details:d.distribution_plan_details||null,
    attribution_plan_confirmed:!!d.attribution_plan_confirmed,
    share_alike_plan_confirmed:!!d.share_alike_plan_confirmed,
    reviewer_name:d.reviewer_name||null,reviewer_role:d.reviewer_role||null,
