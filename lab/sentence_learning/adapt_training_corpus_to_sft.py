@@ -98,26 +98,84 @@ def validate_corpus(corpus_dir: Path):
     return manifest, paths
 
 
-def index_sources(paths: dict[str, Path], requested_hashes: set[str]):
+def metadata_key(row: dict[str, Any], *, queue_record: bool) -> tuple[str, str, str, str, str] | None:
+    if queue_record:
+        domain = CORPUS_DOMAIN.get(row.get("domain"))
+        work_value = WORK_ALIASES.get(
+            normal(str(row.get("work") or "")), normal(str(row.get("work") or ""))
+        )
+        edition_value = row.get("edition")
+    else:
+        domain = row.get("domain")
+        work_value = normal(str(row.get("work") or ""))
+        edition_value = row.get("version_title")
+    if not isinstance(domain, str):
+        return None
+    return (
+        domain,
+        normal(str(work_value or "")),
+        normal_ref(str(row.get("reference") or "")),
+        normal(str(edition_value or "")),
+        normal_license(str(row.get("license") or "")),
+    )
+
+
+def index_sources(
+    paths: dict[str, Path],
+    requested_hashes: set[str],
+    requested_metadata: set[tuple[str, str, str, str, str]] | None = None,
+):
     index = defaultdict(list)
+    metadata_index = defaultdict(list)
     counts = {}
     for split, path in paths.items():
         count = 0
         for row in iter_jsonl(path):
             count += 1
             digest = row.get("text_sha256")
-            if digest not in requested_hashes:
+            metadata = metadata_key(row, queue_record=False)
+            hash_requested = digest in requested_hashes
+            metadata_requested = requested_metadata is not None and metadata in requested_metadata
+            if not hash_requested and not metadata_requested:
                 continue
             text = row.get("text")
             if not isinstance(text, str) or sha256(text) != digest:
                 raise ValueError(f"Corpus text SHA-256 mismatch in {path.name}.")
-            index[digest].append((split, row))
+            if hash_requested:
+                index[digest].append((split, row))
+            if metadata_requested:
+                metadata_index[metadata].append((split, row))
         counts[split] = count
-    return index, counts
+    return index, metadata_index, counts
 
 
-def find_match(queue_row: dict[str, Any], candidates):
+def quarantine_reason(queue_row: dict[str, Any], manifest: dict[str, Any]) -> str | None:
+    excluded = manifest.get("excluded_counts") or {}
+    work = normal(str(queue_row.get("work") or "")).casefold()
+    edition = normal(str(queue_row.get("edition") or "")).casefold()
+    if (
+        queue_row.get("domain") == "shulchan_aruch"
+        and "choshen" in work
+        and "lemberg, 1898" in edition
+        and excluded.get("ch_mishpat_lemberg_1898_rights_conflict", 0) > 0
+    ):
+        return "source_excluded_by_corpus_rights_quarantine"
+    return None
+
+
+def find_match(
+    queue_row: dict[str, Any],
+    candidates,
+    metadata_candidates=None,
+    manifest: dict[str, Any] | None = None,
+):
     if not candidates:
+        if metadata_candidates:
+            return None, "source_text_mismatch_in_train_validation"
+        if manifest is not None:
+            quarantined = quarantine_reason(queue_row, manifest)
+            if quarantined:
+                return None, quarantined
         return None, "source_not_found_in_train_validation"
     expected_domain = CORPUS_DOMAIN.get(queue_row.get("domain"))
     if expected_domain is None:
@@ -243,7 +301,13 @@ def adapt_corpus_to_sft(corpus_dir, rights_queue_path, output_dir, seed=42, min_
             raise ValueError(f"Rights queue line {line_no}: source_text/hash mismatch.")
         hashes.add(digest)
 
-    index, corpus_counts = index_sources(split_paths, hashes)
+    requested_metadata = {
+        key for row in rights
+        if (key := metadata_key(row, queue_record=True)) is not None
+    }
+    index, metadata_index, corpus_counts = index_sources(
+        split_paths, hashes, requested_metadata
+    )
     expected = manifest.get("split_record_counts") or {}
     for split in ("train", "validation"):
         if isinstance(expected.get(split), int) and expected[split] != corpus_counts[split]:
@@ -255,7 +319,13 @@ def adapt_corpus_to_sft(corpus_dir, rights_queue_path, output_dir, seed=42, min_
     matched_pending = unmatched = 0
     details = []
     for row in rights:
-        candidate, match_status = find_match(row, index.get(row["source_text_sha256"], []))
+        metadata = metadata_key(row, queue_record=True)
+        candidate, match_status = find_match(
+            row,
+            index.get(row["source_text_sha256"], []),
+            metadata_index.get(metadata, []) if metadata is not None else [],
+            manifest,
+        )
         reason = match_status
         if candidate is None:
             unmatched += 1
