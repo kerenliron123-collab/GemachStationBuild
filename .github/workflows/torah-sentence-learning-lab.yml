@@ -17,6 +17,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check and run read-only source bridge tests
+        run: |
+          node --check lab/sentence_learning/editor_source_review_bridge.js
+          node --test lab/sentence_learning/editor_source_review_bridge.test.cjs
       - name: Compile and run sentence memory / approval tests
         run: |
           python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py
