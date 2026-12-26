@@ -129,3 +129,10 @@ jobs:
           name: torah-training-rights-review-package
           path: build/training-rights-review/
           retention-days: 30
+
+      - name: Keep the standalone SFT preflight artifact name for compatibility
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-sft-adapter-preflight
+          path: build/sft-preflight/preflight_report.json
+          retention-days: 30
