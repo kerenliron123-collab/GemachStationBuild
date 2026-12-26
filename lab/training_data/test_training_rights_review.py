@@ -41,7 +41,7 @@ class TrainingRightsQueueTests(unittest.TestCase):
             legacy={"approval_id":"legacy","status":"approved","approval_type":"exact_source_preservation","domain":"gemara_bavli","source_text":"טקסט","approved_text":"טקסט"}
             summary=build_training_rights_queue(self._write(root,[legacy]),root/"queue.jsonl")
             self.assertEqual(summary["review_queue_records"],0)
-            self.assertIn("source_hash_mismatch",summary["excluded_records"])
+            self.assertIn("scope_not_exact_source_only",summary["excluded_records"])
 
     def test_excludes_rambam_from_three_domain_project_scope(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -84,7 +84,7 @@ class TrainingRightsQueueTests(unittest.TestCase):
             row["source_text"]="טקסט שונה"
             summary=build_training_rights_queue(self._write(root,[row]),root/"queue.jsonl")
             self.assertEqual(summary["review_queue_records"],0)
-            self.assertEqual(summary["excluded_records"]["source_hash_mismatch"],1)
+            self.assertEqual(summary["excluded_records"]["approved_text_not_exact_source"],1)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
