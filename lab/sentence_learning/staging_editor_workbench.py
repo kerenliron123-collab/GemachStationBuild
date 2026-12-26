@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+import threading
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -170,6 +171,7 @@ class StagingWorkbench:
         self.records = self._load_registry(self.registry_path)
         self.db = sqlite3.connect(":memory:", check_same_thread=False)
         self.db.row_factory = sqlite3.Row
+        self._db_lock = threading.RLock()
         self.db.execute(
             """
             CREATE TABLE staging_copies (
@@ -250,31 +252,38 @@ class StagingWorkbench:
             raise ValueError("explicit_staging_confirmation_required")
         if not isinstance(reviewer_id, str) or not reviewer_id.strip():
             raise ValueError("reviewer_id_required")
+        reviewer_id = reviewer_id.strip()
+        if len(reviewer_id) > 80 or any(ord(char) < 32 or ord(char) == 127 for char in reviewer_id):
+            raise ValueError("reviewer_id_invalid")
         decision = self.validate(approval_id, candidate_text)
         if decision["status"] != "eligible_for_human_review":
             raise ValueError(f"candidate_blocked:{decision['reason']}")
 
         record = self.records[approval_id]
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        self.db.execute(
-            """
-            INSERT INTO staging_copies
-            (approval_id, reference, source_sha256, source_text,
-             stage_decision, reviewer_id, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                approval_id,
-                str(record.get("reference", "")),
-                decision["source_sha256"],
-                record["source_text"],
-                "accepted_for_staging_only",
-                reviewer_id.strip(),
-                now,
-            ),
-        )
-        self.db.commit()
-        staging_id = self.db.execute("SELECT last_insert_rowid()").fetchone()[0]
+        # One shared SQLite connection is used by the local threaded HTTP server.
+        # Serialize writes and last_insert_rowid() so concurrent requests cannot
+        # receive another request's staging ID.
+        with self._db_lock:
+            with self.db:
+                self.db.execute(
+                    """
+                    INSERT INTO staging_copies
+                    (approval_id, reference, source_sha256, source_text,
+                     stage_decision, reviewer_id, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        approval_id,
+                        str(record.get("reference", "")),
+                        decision["source_sha256"],
+                        record["source_text"],
+                        "accepted_for_staging_only",
+                        reviewer_id,
+                        now,
+                    ),
+                )
+                staging_id = self.db.execute("SELECT last_insert_rowid()").fetchone()[0]
         return {
             "staging_id": staging_id,
             "approval_id": approval_id,
@@ -284,39 +293,95 @@ class StagingWorkbench:
         }
 
     def export_jsonl(self) -> str:
-        rows = self.db.execute(
-            "SELECT * FROM staging_copies ORDER BY staging_id"
-        ).fetchall()
-        return "".join(
-            json.dumps(dict(row), ensure_ascii=False, sort_keys=True) + "\n"
-            for row in rows
-        )
+        with self._db_lock:
+            rows = self.db.execute(
+                "SELECT * FROM staging_copies ORDER BY staging_id"
+            ).fetchall()
+            return "".join(
+                json.dumps(dict(row), ensure_ascii=False, sort_keys=True) + "\n"
+                for row in rows
+            )
 
     def close(self) -> None:
-        self.db.close()
+        with self._db_lock:
+            self.db.close()
 
 
 def make_handler(workbench: StagingWorkbench):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "TorahStaging/1.0"
+        server_version = "LocalStaging"
+        sys_version = ""
+        MAX_REQUEST_BYTES = 128_000
 
-        def _send(self, status: int, body: bytes, content_type: str) -> None:
+        def _security_headers(self) -> None:
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+            )
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+
+        def _send(
+            self,
+            status: int,
+            body: bytes,
+            content_type: str,
+            extra_headers: Mapping[str, str] | None = None,
+        ) -> None:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
+            self._security_headers()
+            for name, value in (extra_headers or {}).items():
+                self.send_header(name, value)
             self.end_headers()
             self.wfile.write(body)
 
-        def _json(self, status: int, payload: Mapping[str, Any]) -> None:
+        def _json(
+            self,
+            status: int,
+            payload: Mapping[str, Any],
+            extra_headers: Mapping[str, str] | None = None,
+        ) -> None:
             self._send(
                 status,
                 json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                 "application/json; charset=utf-8",
+                extra_headers,
             )
 
+        def _is_local_request(self) -> bool:
+            # Host validation mitigates DNS-rebinding access to this loopback service.
+            expected_host = f"127.0.0.1:{self.server.server_port}".lower()
+            host = self.headers.get("Host", "").strip().lower()
+            if host != expected_host:
+                return False
+
+            # Browser requests must originate from this exact local UI origin.
+            expected_origin = f"http://{expected_host}"
+            origin = self.headers.get("Origin")
+            if origin is not None and origin != expected_origin:
+                return False
+
+            fetch_site = self.headers.get("Sec-Fetch-Site", "").lower()
+            if fetch_site and fetch_site not in {"same-origin", "none"}:
+                return False
+            return True
+
+        def _method_not_allowed(self) -> None:
+            self._json(405, {"error": "method_not_allowed"}, {"Allow": "GET, POST"})
+
         def do_GET(self) -> None:
+            if not self._is_local_request():
+                self._json(403, {"error": "local_request_only"})
+                return
+
             route = urlparse(self.path).path
             if route == "/":
                 self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
@@ -326,31 +391,66 @@ def make_handler(workbench: StagingWorkbench):
                 self._json(200, workbench.catalog())
             elif route == "/api/export":
                 body = workbench.export_jsonl().encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
-                self.send_header("Content-Disposition", 'attachment; filename="staging-review.jsonl"')
-                self.send_header("Content-Length", str(len(body)))
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(body)
+                self._send(
+                    200,
+                    body,
+                    "application/x-ndjson; charset=utf-8",
+                    {"Content-Disposition": 'attachment; filename="staging-review.jsonl"'},
+                )
             else:
                 self._json(404, {"error": "not_found"})
 
         def do_POST(self) -> None:
+            if not self._is_local_request():
+                self._json(403, {"error": "local_request_only"})
+                return
+
             route = urlparse(self.path).path
+            if route not in {"/api/validate", "/api/save"}:
+                self._json(404, {"error": "not_found"})
+                return
+
+            if self.headers.get("Transfer-Encoding"):
+                self._json(400, {"error": "transfer_encoding_not_supported"})
+                return
+
+            content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            if content_type != "application/json":
+                self._json(415, {"error": "application_json_required"})
+                return
+
+            content_encoding = self.headers.get("Content-Encoding", "").strip().lower()
+            if content_encoding and content_encoding != "identity":
+                self._json(415, {"error": "content_encoding_not_supported"})
+                return
+
+            raw_length = self.headers.get("Content-Length", "")
+            if not raw_length.isascii() or not raw_length.isdecimal():
+                self._json(400, {"error": "invalid_content_length"})
+                return
+            length = int(raw_length, 10)
+            if length <= 0:
+                self._json(400, {"error": "invalid_request_size"})
+                return
+            if length > self.MAX_REQUEST_BYTES:
+                self.close_connection = True
+                self._json(413, {"error": "request_too_large"})
+                return
+
             try:
-                length = int(self.headers.get("Content-Length", "0"))
-                if length <= 0 or length > 128_000:
-                    raise ValueError("invalid_request_size")
-                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                body = self.rfile.read(length)
+                if len(body) != length:
+                    raise ValueError("incomplete_request_body")
+                payload = json.loads(body.decode("utf-8"))
                 if not isinstance(payload, dict):
                     raise ValueError("request_body_must_be_object")
+
                 if route == "/api/validate":
                     result = workbench.validate(
                         payload.get("approval_id"), payload.get("candidate_text")
                     )
                     self._json(200, result)
-                elif route == "/api/save":
+                else:
                     result = workbench.save(
                         payload.get("approval_id"),
                         payload.get("candidate_text"),
@@ -358,16 +458,25 @@ def make_handler(workbench: StagingWorkbench):
                         payload.get("confirm_staging_only"),
                     )
                     self._json(200, result)
-                else:
-                    self._json(404, {"error": "not_found"})
             except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
                 self._json(400, {"error": str(exc)})
+
+        def do_OPTIONS(self) -> None:
+            self._method_not_allowed()
+
+        def do_PUT(self) -> None:
+            self._method_not_allowed()
+
+        def do_PATCH(self) -> None:
+            self._method_not_allowed()
+
+        def do_DELETE(self) -> None:
+            self._method_not_allowed()
 
         def log_message(self, fmt: str, *args: Any) -> None:
             return
 
     return Handler
-
 
 def serve(registry: Path, port: int = 8765) -> None:
     workbench = StagingWorkbench(registry)

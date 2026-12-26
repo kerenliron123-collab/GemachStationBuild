@@ -1,5 +1,6 @@
 import json
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -155,6 +156,140 @@ class StagingEditorWorkbenchTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=2)
 
+
+
+    def _request_with_server(self, path, data=None, headers=None, method=None):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.workbench))
+        server.daemon_threads = True
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{server.server_port}"
+        try:
+            request = Request(
+                base + path,
+                data=data,
+                headers=headers or {},
+                method=method,
+            )
+            try:
+                with urlopen(request, timeout=5) as response:
+                    return response.status, response.headers, response.read()
+            except HTTPError as error:
+                return error.code, error.headers, error.read()
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
+    def test_http_responses_include_browser_security_headers(self):
+        status, headers, _ = self._request_with_server("/")
+        self.assertEqual(status, 200)
+        self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        self.assertEqual(headers["X-Frame-Options"], "DENY")
+        self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_http_wrong_host_is_rejected(self):
+        status, _, _ = self._request_with_server(
+            "/api/sources", headers={"Host": "untrusted.example"}
+        )
+        self.assertEqual(status, 403)
+
+    def test_http_cross_origin_is_rejected(self):
+        body = json.dumps({"approval_id": self.approval_id, "candidate_text": self.source_text}).encode()
+        status, _, _ = self._request_with_server(
+            "/api/validate",
+            data=body,
+            headers={"Content-Type": "application/json", "Origin": "http://untrusted.example"},
+            method="POST",
+        )
+        self.assertEqual(status, 403)
+
+    def test_http_cross_site_fetch_metadata_is_rejected(self):
+        body = json.dumps({"approval_id": self.approval_id, "candidate_text": self.source_text}).encode()
+        status, _, _ = self._request_with_server(
+            "/api/validate",
+            data=body,
+            headers={"Content-Type": "application/json", "Sec-Fetch-Site": "cross-site"},
+            method="POST",
+        )
+        self.assertEqual(status, 403)
+
+    def test_http_requires_json_content_type(self):
+        before = REGISTRY.read_bytes()
+        status, _, _ = self._request_with_server(
+            "/api/save",
+            data=b'{}',
+            headers={"Content-Type": "text/plain"},
+            method="POST",
+        )
+        self.assertEqual(status, 415)
+        self.assertEqual(self.workbench.export_jsonl(), "")
+        self.assertEqual(REGISTRY.read_bytes(), before)
+
+    def test_http_rejects_malformed_json(self):
+        status, _, body = self._request_with_server(
+            "/api/validate",
+            data=b'not-json',
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        self.assertEqual(status, 400)
+        self.assertIn(b"error", body)
+        self.assertEqual(self.workbench.export_jsonl(), "")
+
+    def test_http_rejects_non_object_json(self):
+        status, _, _ = self._request_with_server(
+            "/api/validate",
+            data=b'[]',
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        self.assertEqual(status, 400)
+
+    def test_http_rejects_oversized_body_before_reading_it(self):
+        status, _, _ = self._request_with_server(
+            "/api/validate",
+            data=b'{}',
+            headers={
+                "Content-Type": "application/json",
+                "Content-Length": str(128_001),
+            },
+            method="POST",
+        )
+        self.assertEqual(status, 413)
+        self.assertEqual(self.workbench.export_jsonl(), "")
+
+    def test_http_unknown_post_route_is_rejected_before_body_parsing(self):
+        status, _, _ = self._request_with_server(
+            "/unknown",
+            data=b'not-json',
+            headers={"Content-Type": "text/plain"},
+            method="POST",
+        )
+        self.assertEqual(status, 404)
+
+    def test_staging_reviewer_identifier_is_bounded_and_control_free(self):
+        for reviewer_id in ("operator\\nforged", "x" * 81):
+            with self.subTest(reviewer_id=reviewer_id[:12]):
+                with self.assertRaisesRegex(ValueError, "reviewer_id_invalid"):
+                    self.workbench.save(
+                        self.approval_id, self.source_text, reviewer_id, True
+                    )
+        self.assertEqual(self.workbench.export_jsonl(), "")
+
+    def test_concurrent_saves_return_unique_staging_ids(self):
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            results = list(executor.map(
+                lambda index: self.workbench.save(
+                    self.approval_id, self.source_text, f"operator-{index}", True
+                ),
+                range(20),
+            ))
+        ids = sorted(item["staging_id"] for item in results)
+        self.assertEqual(ids, list(range(1, 21)))
+        self.assertEqual(len(self.workbench.export_jsonl().splitlines()), 20)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
