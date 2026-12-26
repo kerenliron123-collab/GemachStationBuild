@@ -7,7 +7,7 @@ DOMAINS = [
 ]
 
 
-def make_rows(groups_per_domain=4):
+def make_rows(groups_per_domain=5):
     rows = []
     for domain in DOMAINS:
         for group_index in range(groups_per_domain):
@@ -120,19 +120,19 @@ class PrepareSftDatasetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Identical normalized source text"):
             prepare_dataset(rows, min_examples=20, min_source_groups=20)
 
-    def test_requires_all_five_domains_and_minimum_group_coverage(self):
-        rows = [row for row in make_rows() if row["domain"] != "rambam"]
+    def test_requires_all_four_domains_and_minimum_group_coverage(self):
+        rows = [row for row in make_rows() if row["domain"] != "tanakh"]
         with self.assertRaisesRegex(ValueError, "must cover all four in-scope Torah domains"):
             prepare_dataset(rows, min_examples=15, min_source_groups=15)
         rows = [
             row for row in make_rows()
             if not (
-                row["domain"] == "rambam"
-                and row["source_group_id"] in {"rambam-source-2", "rambam-source-3"}
+                row["domain"] == "tanakh"
+                and row["source_group_id"] in {"tanakh-source-0", "tanakh-source-1", "tanakh-source-2"}
             )
         ]
         with self.assertRaisesRegex(ValueError, "at least 3 are required"):
-            prepare_dataset(rows, min_examples=18, min_source_groups=15)
+            prepare_dataset(rows, min_examples=15, min_source_groups=15)
 
     def test_rejects_duplicate_approval_ids(self):
         rows = make_rows()
