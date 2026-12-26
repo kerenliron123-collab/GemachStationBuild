@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 MODEL_ID = "dicta-il/DictaLM-3.0-1.7B-Instruct"
-DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "rambam", "shulchan_aruch"}
+DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}
 SPLITS = ("train", "validation", "test")
 
 
@@ -86,7 +86,7 @@ def validate_dataset_bundle(
             hashes.add(digest)
             domains.add(domain)
         if domains != DOMAINS:
-            raise ValueError(f"{split} must contain all five Torah domains.")
+            raise ValueError(f"{split} must contain all four in-scope Torah domains.")
         if manifest.get("split_source_groups", {}).get(split) != len(hashes):
             raise ValueError(f"Source-group count mismatch for {split}.")
         group_sets[split] = hashes
