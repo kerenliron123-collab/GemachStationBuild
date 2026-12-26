@@ -289,11 +289,20 @@ def to_sft_row(queue_row, corpus_row):
     }
 
 
-def adapt_corpus_to_sft(corpus_dir, rights_queue_path, output_dir, seed=42, min_examples=50, min_source_groups=20):
+def adapt_corpus_to_sft(
+    corpus_dir, rights_queue_path, output_dir, seed=42, min_examples=50,
+    min_source_groups=20, exclusions_path=None,
+):
     corpus_dir, output_dir = Path(corpus_dir), Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     manifest, split_paths = validate_corpus(corpus_dir)
-    rights = read_jsonl(Path(rights_queue_path))
+    all_rights = read_jsonl(Path(rights_queue_path))
+    user_exclusions = load_user_exclusions(
+        Path(exclusions_path) if exclusions_path is not None else None,
+        all_rights,
+    )
+    excluded_ids = {item["approval_id"] for item in user_exclusions}
+    rights = [row for row in all_rights if row.get("approval_id") not in excluded_ids]
     hashes = set()
     for line_no, row in enumerate(rights, 1):
         source, digest = row.get("source_text"), row.get("source_text_sha256")
@@ -374,7 +383,10 @@ def adapt_corpus_to_sft(corpus_dir, rights_queue_path, output_dir, seed=42, min_
         "corpus_test_partition_read": False,
         "blind_test_questions_read": False,
         "blind_test_answer_key_read": False,
-        "rights_queue_records": len(rights),
+        "rights_queue_records": len(all_rights),
+        "active_rights_queue_records": len(rights),
+        "sft_exclusion_records": len(user_exclusions),
+        "user_excluded_sources": user_exclusions,
         "corpus_exact_matches": sum(matched_by_domain.values()),
         "exact_matches_by_domain": dict(matched_by_domain),
         "matched_but_pending_training_rights": matched_pending,
@@ -436,6 +448,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus-dir", type=Path, required=True)
     parser.add_argument("--rights-queue", type=Path, required=True)
+    parser.add_argument("--exclusions", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--min-examples", type=int, default=50)
@@ -446,6 +459,7 @@ def main():
             args.corpus_dir, args.rights_queue, args.output_dir,
             seed=args.seed, min_examples=args.min_examples,
             min_source_groups=args.min_source_groups,
+            exclusions_path=args.exclusions,
         )
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
