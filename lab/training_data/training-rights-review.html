@@ -50,6 +50,7 @@ function field(label,name,placeholder){return '<label>'+label+'<input type="text
 function select(label,name,options){var h='<label>'+label+'<select data-field="'+name+'">';options.forEach(function(o){h+='<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>';});return h+'</select></label>';}
 function isSa(license){return /cc[-\s]?by[-\s]?sa|by-sa/i.test(String(license||""));}
 function isPd(license){return /public[\s-]?domain|cc0/i.test(String(license||""));}
+function isNc(license){return /nc/i.test(String(license||""));}
 function isHttps(value){try{return new URL(value).protocol==="https:"&&!!new URL(value).hostname;}catch(_){return false;}}
 function validPacket(row,d){
  if(d.decision!=="approved_for_independent_review")return true;
@@ -58,7 +59,7 @@ function validPacket(row,d){
  if(!d.distribution_plan||d.distribution_plan==="not_assessed"||!d.reviewer_name||!d.reviewer_role)return false;
  if(!d.attribution_plan_confirmed||!d.authorized_to_submit_for_review||!d.user_scope_acknowledged)return false;
  if(isPd(row.license)){if(d.rights_basis!=="public_domain_verified"||!d.jurisdiction)return false;}
- else if(/^cc/i.test(String(row.license||""))){if(d.rights_basis!=="cc_license_terms_checked"||!d.license_version)return false;}
+ else if(/^cc/i.test(String(row.license||""))){if(isNc(row.license)){if(d.rights_basis!=="direct_permission")return false;}else if(d.rights_basis!=="cc_license_terms_checked"||!d.license_version)return false;}
  else if(d.rights_basis!=="direct_permission")return false;
  if(isSa(row.license)&&!d.share_alike_plan_confirmed)return false;
  return true;
