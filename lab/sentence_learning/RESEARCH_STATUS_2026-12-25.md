@@ -463,3 +463,27 @@ https://www.nli.org.il/he/books/NNL_ALEPH002097773
 - נוצר גם קובץ ZIP מסודר עם הטופס, ה-JSONL, הסיכום והוראות הפעלה בעברית.
 - בדיקת תחביר JavaScript של הטופס עברה. הטופס עובד מקומית ואינו שולח רשת או מאמן מודל.
 - מצב ההרשאות נשאר 0 approved-for-training; אין fine-tuning ואין שינוי משקולות.
+
+
+## ארבע הרצות מקבילות — אימות חוזר מלא — 26 בדצמבר 2026
+
+בוצעו ארבע הרצות חוזרות במקביל (attempt 2) והכול הסתיים בהצלחה:
+
+| שכבה | GitHub Actions | תוצאה |
+|---|---|---|
+| מעבדת למידה, שערי מקור, staging ו-SFT preflight | [run 51988166695](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51988166695) | 215 בדיקות Python עברו; 17/17 בדיקות Node עברו |
+| ASR Stage C | [run 51988166783](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51988166783) | 47 בדיקות עברו |
+| בניית קורפוס, זכויות ודגימת מראי מקום | [run 51988156675](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51988156675) | 19 בדיקות עברו; 8/9 מראי מקום במדגם API התקבלו; build מלא הושלם |
+| שער הרשאות אימון | [run 51987934669](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987934669) | 6 בדיקות עברו; תור בן 16 מקורות; 0 הרשאות אימון אוטומטיות |
+
+### אימות מקומי מקביל של ה-Artifacts
+
+ארבע בדיקות עצמאיות עברו: מבנה חבילת זכויות והיקף 16 הרשומות; תחביר JavaScript של הטופס והיעדר API רשת/אחסון; גבול חבילת train/validation ללא קובצי test או answer-key; ותקינות gzip/JSONL וספירת 101,539 אימון ו-12,480 אימות. מניפסט הקורפוס מאשר 12,326 רשומות test ו-0 זליגת טקסט בין כל זוג חלוקות.
+
+Artifacts חדשים:
+- אימון/אימות בלבד: [17927781503](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51988156675/artifacts/17927781503)
+- שאלות מבחן בלבד: [17928051325](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51988156675/artifacts/17928051325)
+- מפתח תשובות נפרד: [17927921908](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51988156675/artifacts/17927921908)
+- תור הרשאות אימון + טופס HTML: [17928040681](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987934669/artifacts/17928040681)
+
+**הגבלה שלא השתנתה:** לא הופעל fine-tuning ולא השתנו משקולות DictaLM. כל 16 הרשומות בתור נשארו pending להרשאת אימון נפרדת; מבחן העיוור נשאר מופרד.
