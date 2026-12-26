@@ -296,43 +296,41 @@ def load_user_exclusions(
     if exclusion_path is None:
         return []
     exclusions = read_jsonl(exclusion_path)
-    rights_by_id = {}
-    for row in rights_rows:
-        approval_id = row.get("approval_id")
-        if not isinstance(approval_id, str) or not approval_id:
-            raise ValueError("Rights queue contains a row without approval_id.")
-        if approval_id in rights_by_id:
-            raise ValueError(f"Duplicate approval_id in rights queue: {approval_id}")
-        rights_by_id[approval_id] = row
-
+    active_ids = {
+        row.get("approval_id") for row in rights_rows
+        if isinstance(row.get("approval_id"), str)
+    }
     seen: set[str] = set()
     validated = []
     for line_number, item in enumerate(exclusions, 1):
         approval_id = item.get("approval_id")
-        if not isinstance(approval_id, str) or approval_id not in rights_by_id:
-            raise ValueError(f"Exclusion line {line_number}: approval_id not found in rights queue.")
+        if not isinstance(approval_id, str) or not approval_id:
+            raise ValueError(f"Exclusion line {line_number}: approval_id is required.")
         if approval_id in seen:
             raise ValueError(f"Exclusion line {line_number}: duplicate approval_id.")
         seen.add(approval_id)
-        source = rights_by_id[approval_id]
-        if item.get("source_text_sha256") != source.get("source_text_sha256"):
-            raise ValueError(f"Exclusion line {line_number}: source hash mismatch.")
+        if approval_id in active_ids:
+            raise ValueError(f"Exclusion line {line_number}: excluded source must not remain in active rights queue.")
+        digest = item.get("source_text_sha256")
+        if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest.lower()):
+            raise ValueError(f"Exclusion line {line_number}: source hash is invalid.")
         if item.get("status") != "excluded_by_user_request":
             raise ValueError(f"Exclusion line {line_number}: unsupported exclusion status.")
         if item.get("exclusion_scope") != "exclude_from_sft_training_candidates_only":
             raise ValueError(f"Exclusion line {line_number}: exclusion scope is not limited to SFT candidates.")
-        if not isinstance(item.get("reason"), str) or not item["reason"].strip():
-            raise ValueError(f"Exclusion line {line_number}: exclusion reason is required.")
-        if not isinstance(item.get("recorded_at"), str) or not item["recorded_at"].strip():
-            raise ValueError(f"Exclusion line {line_number}: recorded_at is required.")
         if item.get("decision_source") != "explicit_user_request_in_conversation":
             raise ValueError(f"Exclusion line {line_number}: explicit user request provenance is required.")
+        for key in ("reason", "recorded_at", "domain", "work", "reference", "edition", "license"):
+            if not isinstance(item.get(key), str) or not item[key].strip():
+                raise ValueError(f"Exclusion line {line_number}: {key} is required.")
         validated.append({
             "approval_id": approval_id,
-            "source_text_sha256": item["source_text_sha256"],
-            "domain": source.get("domain"),
-            "work": source.get("work"),
-            "reference": source.get("reference"),
+            "source_text_sha256": digest,
+            "domain": item["domain"],
+            "work": item["work"],
+            "reference": item["reference"],
+            "edition": item["edition"],
+            "license": item["license"],
             "status": item["status"],
             "reason": item["reason"],
             "exclusion_scope": item["exclusion_scope"],
@@ -437,6 +435,7 @@ def adapt_corpus_to_sft(
         "rights_queue_records": len(all_rights),
         "active_rights_queue_records": len(rights),
         "sft_exclusion_records": len(user_exclusions),
+        "total_reviewed_source_records": len(all_rights) + len(user_exclusions),
         "user_excluded_sources": user_exclusions,
         "corpus_exact_matches": sum(matched_by_domain.values()),
         "exact_matches_by_domain": dict(matched_by_domain),
