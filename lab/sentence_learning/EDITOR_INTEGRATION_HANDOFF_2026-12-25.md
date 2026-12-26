@@ -75,3 +75,22 @@ decision = evaluate_editor_candidate(
 - בדיקות מתאם נוספות כיסו שינוי טקסט, pending, רישוי סותר, SHA שגוי, חוסר בדיקות מקור, הסכמה שגויה והרשאת שכתוב.
 
 המתאם נבדק בענף המחקר בלבד ואינו מחובר לעורך הפעיל.
+
+
+## סביבת staging מקומית — הפעלה ותוצאות (26.12.2026)
+
+נוסף workbench מקומי לבדיקת UI וזרימת הנתונים:
+- `staging_editor_workbench.py` — שרת HTTP מקומי ומסך RTL.
+- `test_staging_editor_workbench.py` — בדיקות שמירה/ייצוא ו-HTTP.
+- [דוח תוצאות מלא](STAGING_WORKBENCH_RESULT_2026-12-26.md).
+
+הפעלה מתוך תיקיית המאגר:
+```bash
+python lab/sentence_learning/staging_editor_workbench.py
+```
+
+השרת מאזין רק ל-`127.0.0.1`; ברירת המחדל היא `http://127.0.0.1:8765`. במסך בוחרים מקור שעבר ביקורת, בודקים התאמה, מזינים מזהה מפעיל ומאשרים במפורש שמירה זמנית לבדיקה. הייצוא מוריד JSONL. מסד הנתונים הוא SQLite בזיכרון בלבד ונמחק עם סגירת התהליך.
+
+CI על HEAD `321d60166eceb7feb915404be07a1f4a9b625473` עבר: [204 בדיקות מעבדת למידה — run 51977986446](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51977986446), [47 בדיקות ASR — run 51977986448](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51977986448). 12 בדיקות staging נוספו למעבדה.
+
+הבדיקה מוכיחה רק את מסלול ה-staging המקומי המבודד. אין בו אימות זהות של מפעיל, אין אישור חדש ליומן המקורות, ואין כתיבה לזיכרון מאושר. אין חיבור לעורך הפעיל. חיבור מוצר דורש הרשאה מתאימה וזיהוי סביבת staging מורשית במאגר העורך המקורי.
