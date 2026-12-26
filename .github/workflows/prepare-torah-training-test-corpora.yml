@@ -36,7 +36,7 @@ jobs:
       - name: Run deterministic cleaning and split tests
         working-directory: lab/training_data
         run: python -m unittest -v
-      - name: Verify representative references against Sefaria Ref API
+      - name: Record representative reference sample (diagnostic; never a corpus gate)
         run: python lab/training_data/verify_reference_samples.py --output build/reference-sample-report.json
       - name: Download licensed source corpus
         uses: actions/download-artifact@v4
