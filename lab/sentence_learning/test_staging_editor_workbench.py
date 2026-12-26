@@ -271,7 +271,7 @@ class StagingEditorWorkbenchTests(unittest.TestCase):
         self.assertEqual(status, 404)
 
     def test_staging_reviewer_identifier_is_bounded_and_control_free(self):
-        for reviewer_id in ("operator\\nforged", "x" * 81):
+        for reviewer_id in ("operator\nforged", "x" * 81):
             with self.subTest(reviewer_id=reviewer_id[:12]):
                 with self.assertRaisesRegex(ValueError, "reviewer_id_invalid"):
                     self.workbench.save(
