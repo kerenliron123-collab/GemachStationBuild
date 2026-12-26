@@ -51,3 +51,18 @@
 נוסף אינדקס metadata אבחוני למתאם, אך שער הקבלה ל-SFT נשאר מחייב: נדרשים טקסט ו-SHA מדויקים, metadata תואם והרשאת אימון נפרדת. נוספו שתי בדיקות ייעודיות.
 
 אימות: [Sentence lab run 52010774881](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52010774881) — 225 Python ו-17 Node, הצלחה. [Rights/SFT run 52010774806](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52010774806) — 6 rights, 12 validator ו-9 adapter tests, הצלחה; preflight אמיתי עבר. עדיין 14 התאמות pending, 2 חסימות מסווגות, 0 דוגמאות כשירות.
+
+## עדכון לאחר החרגה יזומה של שתי רשומות — 26 בדצמבר 2026
+
+לפי בקשת המשתמש, חושן משפט 388:3 ובראשית א׳:א׳ הוסרו מתור העבודה הפעיל ל-SFT ולטופס בדיקת הזכויות. רשומות המקור המקוריות נשמרו; נוצר קובץ ביקורת נפרד `lab/training_data/sft_source_exclusions.jsonl` וקובץ audit שנבנה מול אישורי המקור.
+
+מצב preflight מאומת:
+- רשומות בתור הפעיל: 14.
+- רשומות שהוחרגו ונשמרו לביקורת: 2.
+- סך מקורות שנסקרו לפני ההחרגה: 16.
+- התאמות מדויקות ב-train/validation: 14.
+- התאמות הממתינות להרשאת אימון נפרדת: 14.
+- אי-התאמות בתור הפעיל: 0.
+- דוגמאות כשירות ל-SFT: 0.
+
+CI: [52012000773](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52012000773) — הצלחה; 8 בדיקות builder, 12 rights-decision validator ו-12 בדיקות adapter עברו; preflight אמיתי עבר. מחיצת test, שאלות ומפתח התשובות לא נקראו.
