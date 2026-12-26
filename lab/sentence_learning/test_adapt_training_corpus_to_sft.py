@@ -160,6 +160,54 @@ class AdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Blind-test questions or answer material"):
                 adapt_corpus_to_sft(corpus, rights, root / "out")
 
+
+    def test_exact_reference_but_different_source_text_is_reported_as_text_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            corpus, rights, rows = fixture(root)
+            changed = dict(rows[0])
+            changed["approval_id"] = "text-mismatch"
+            changed["source_text"] = "נוסח שונה באותו מראה מקום"
+            changed["source_text_sha256"] = sha(changed["source_text"])
+            rows.append(changed)
+            rights.write_text("".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows), encoding="utf-8")
+            report = adapt_corpus_to_sft(corpus, rights, root / "out")
+            self.assertEqual(report["excluded_reasons"]["source_text_mismatch_in_train_validation"], 1)
+            detail = next(item for item in report["excluded_records"] if item["approval_id"] == "text-mismatch")
+            self.assertEqual(detail["reason"], "source_text_mismatch_in_train_validation")
+            self.assertFalse(report["corpus_test_partition_read"])
+
+    def test_manifest_rights_quarantine_is_distinguished_from_missing_reference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            corpus, rights, rows = fixture(root)
+            manifest_path = corpus / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["excluded_counts"] = {"ch_mishpat_lemberg_1898_rights_conflict": 3692}
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            text = "נוסח חסר בקורפוס"
+            rows.append({
+                "approval_id": "quarantined-ch-mishpat",
+                "domain": "shulchan_aruch",
+                "work": "Shulchan Arukh, Choshen ha-Mishpat",
+                "reference": "Shulchan Arukh, Choshen Mishpat 388:3",
+                "edition": "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898",
+                "license": "Public Domain",
+                "source_url": "https://example.org/source",
+                "attribution_url": "https://example.org/attribution",
+                "source_text": text,
+                "source_text_sha256": sha(text),
+                "training_rights_route": "jurisdiction_and_public_domain_evidence_required",
+                "training_authorized": False,
+                "training_decision": "pending",
+            })
+            rights.write_text("".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows), encoding="utf-8")
+            report = adapt_corpus_to_sft(corpus, rights, root / "out")
+            detail = next(item for item in report["excluded_records"] if item["approval_id"] == "quarantined-ch-mishpat")
+            self.assertEqual(detail["reason"], "source_excluded_by_corpus_rights_quarantine")
+            self.assertEqual(report["excluded_reasons"]["source_excluded_by_corpus_rights_quarantine"], 1)
+            self.assertFalse(report["corpus_test_partition_read"])
+
     def test_queue_text_hash_must_match(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
