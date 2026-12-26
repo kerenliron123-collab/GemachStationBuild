@@ -174,7 +174,6 @@ def prepare_dataset(
 
     validated: list[dict[str, str]] = []
     seen_approvals: set[str] = set()
-    group_to_reference: dict[str, str] = {}
     reference_to_group: dict[str, str] = {}
     source_hash_to_group: dict[str, str] = {}
 
@@ -184,11 +183,8 @@ def prepare_dataset(
             raise ValueError(f"Duplicate approval_id: {item['approval_id']}")
         seen_approvals.add(item["approval_id"])
 
-        old_ref = group_to_reference.setdefault(item["group_key"], item["reference_key"])
-        if old_ref != item["reference_key"]:
-            raise ValueError(
-                f"Source group {row['source_group_id']!r} spans unrelated source references."
-            )
+        # A source group may contain multiple passage references (for example, one daf).
+        # Each individual reference must still map to one group to prevent split leakage.
         old_group = reference_to_group.setdefault(item["reference_key"], item["group_key"])
         if old_group != item["group_key"]:
             raise ValueError(
@@ -274,6 +270,7 @@ def prepare_dataset(
             "domain": first["domain"],
             "work": first["work"],
             "reference": first["reference"],
+            "references": sorted({item["reference"] for item in group_rows}),
             "source_text_sha256": sorted({item["source_hash"] for item in group_rows}),
             "approval_ids": sorted(item["approval_id"] for item in group_rows),
         })

@@ -141,5 +141,30 @@ class PrepareSftDatasetTests(unittest.TestCase):
             prepare_dataset(rows, min_examples=20, min_source_groups=20)
 
 
+    def test_source_group_can_contain_multiple_references_without_split_leakage(self):
+        rows = make_rows()
+        rows[1]["source_group_id"] = rows[0]["source_group_id"]
+        splits, manifest = prepare_dataset(
+            rows, seed=73, min_examples=20, min_source_groups=19
+        )
+        split_by_approval = {
+            approval_id: split
+            for split, ids in manifest["approval_ids_by_split"].items()
+            for approval_id in ids
+        }
+        first = rows[0]["approval_id"]
+        second = rows[1]["approval_id"]
+        self.assertEqual(split_by_approval[first], split_by_approval[second])
+        assigned_split = split_by_approval[first]
+        group = next(
+            item for item in manifest["source_groups_by_split"][assigned_split]
+            if rows[0]["reference"] in item["references"]
+        )
+        self.assertEqual(
+            set(group["references"]),
+            {rows[0]["reference"], rows[1]["reference"]},
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

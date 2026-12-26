@@ -6,10 +6,21 @@ on:
     paths:
       - lab/training_data/build_training_rights_review.py
       - lab/training_data/test_training_rights_review.py
+      - lab/training_data/training-rights-review.html
+      - lab/sentence_learning/adapt_training_corpus_to_sft.py
+      - lab/sentence_learning/test_adapt_training_corpus_to_sft.py
+      - lab/sentence_learning/prepare_sft_dataset.py
+      - lab/sentence_learning/test_prepare_sft_dataset.py
       - .github/workflows/torah-training-rights-gate.yml
   workflow_dispatch:
+    inputs:
+      corpus_run_id:
+        description: Successful run containing the train-validation corpus artifact
+        required: false
+        default: "51988156675"
 permissions:
   contents: read
+  actions: read
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -20,9 +31,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Validate separate model-training rights gate
+      - name: Validate separate model-training rights gate and adapter
         run: |
           python -m unittest discover -s lab/training_data -p 'test_training_rights_review.py' -v
+          python -m unittest discover -s lab/sentence_learning -p 'test_adapt_training_corpus_to_sft.py' -v
       - name: Build review queue from current human source approvals
         run: |
           python lab/training_data/build_training_rights_review.py \
@@ -35,17 +47,60 @@ jobs:
           if summary.get("training_authorized_records") != 0:
               raise SystemExit("Existing exact-copy consents must not be upgraded to training permission.")
           if summary.get("training_started") is not False or summary.get("model_weights_changed") is not False:
-              raise SystemExit("The rights preflight must not start training or modify model weights.")
+              raise SystemExit("Rights preflight must not start training or modify model weights.")
           if summary.get("review_queue_records") != 16:
-              raise SystemExit(f"Expected 16 in-scope reviewed sources, got {summary.get('review_queue_records')}")
+              raise SystemExit(f"Expected 16 reviewed sources, got {summary.get('review_queue_records')}")
           print(json.dumps(summary, ensure_ascii=False, indent=2))
           PY
-      - name: Upload rights review queue and summary
+      - name: Download train-validation artifact only
+        uses: actions/download-artifact@v4
+        with:
+          name: torah-training-validation-corpus
+          github-token: \${{ github.token }}
+          repository: \${{ github.repository }}
+          run-id: \${{ inputs.corpus_run_id || '51988156675' }}
+          path: build/corpus-artifact
+      - name: Unpack isolated train-validation files
+        run: |
+          unzip -q build/corpus-artifact/torah-training-validation.zip -d build/corpus
+          test -f build/corpus/manifest.json
+          test -f build/corpus/train.jsonl.gz
+          test -f build/corpus/validation.jsonl.gz
+          test ! -f build/corpus/test.jsonl.gz
+      - name: Run SFT adapter preflight against the real corpus
+        run: |
+          python lab/sentence_learning/adapt_training_corpus_to_sft.py \
+            --corpus-dir build/corpus \
+            --rights-queue training_rights_review_queue.jsonl \
+            --output-dir build/sft-preflight
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/sft-preflight/preflight_report.json").read_text(encoding="utf-8"))
+          if report.get("rights_queue_records") != 16:
+              raise SystemExit("Unexpected rights-queue size.")
+          if report.get("eligible_training_examples") != 0:
+              raise SystemExit("No example may qualify without separate training authorization.")
+          if report.get("training_started") is not False or report.get("model_weights_changed") is not False:
+              raise SystemExit("Preflight must not start training or alter weights.")
+          if report.get("corpus_test_partition_read") is not False or report.get("blind_test_answer_key_read") is not False:
+              raise SystemExit("Blind-test material must remain isolated.")
+          if report.get("dataset_prepared") is not False or Path("build/sft-preflight/dataset").exists():
+              raise SystemExit("An SFT dataset must not be created while the rights gate is closed.")
+          print(json.dumps({
+              "status": report["status"],
+              "rights_queue_records": report["rights_queue_records"],
+              "corpus_exact_matches": report["corpus_exact_matches"],
+              "matched_but_pending_training_rights": report["matched_but_pending_training_rights"],
+              "unmatched_or_metadata_mismatch": report["unmatched_or_metadata_mismatch"],
+              "eligible_training_examples": report["eligible_training_examples"],
+              "training_started": report["training_started"],
+              "model_weights_changed": report["model_weights_changed"]
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload preflight diagnostics
         uses: actions/upload-artifact@v4
         with:
-          name: torah-training-rights-review
-          path: |
-            training_rights_review_queue.jsonl
-            training_rights_review_summary.json
-            lab/training_data/training-rights-review.html
+          name: torah-sft-adapter-preflight
+          path: build/sft-preflight/preflight_report.json
           retention-days: 30
