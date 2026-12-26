@@ -134,6 +134,108 @@ test('real approval registry has twenty eligible records and one legacy block', 
   assert.ok(decisions.every(item => item.eligible === true || item.eligible === false));
 });
 
+
+
+class FakeElement {
+  constructor(tag) {
+    this.tagName = tag.toUpperCase();
+    this.children = [];
+    this.attributes = {};
+    this.style = {};
+    this.listeners = {};
+    this.parentNode = null;
+    this.textContent = '';
+    this.value = '';
+    this.hidden = false;
+    this.disabled = false;
+    this.readOnly = false;
+  }
+  setAttribute(name, value) {
+    this.attributes[name] = String(value);
+    if (name === 'value') this.value = String(value);
+  }
+  appendChild(child) {
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index >= 0) this.children.splice(index, 1);
+    child.parentNode = null;
+    return child;
+  }
+  replaceChildren(...children) {
+    for (const old of this.children) old.parentNode = null;
+    this.children = [];
+    children.forEach(child => this.appendChild(child));
+  }
+  addEventListener(type, callback) {
+    this.listeners[type] = callback;
+  }
+  focus() {}
+  select() {}
+}
+function fakeDocument() {
+  const body = new FakeElement('body');
+  return {
+    body,
+    createElement: tag => new FakeElement(tag),
+    getElementById: () => null
+  };
+}
+
+test('mount loads verified records, renders text safely, previews, copies, and disposes', async () => {
+  const doc = fakeDocument();
+  let copied = null;
+  const record = await validRecord();
+  record.reference = '<img src=x onerror=alert(1)>';
+  record.work = '<b>unsafe label</b>';
+  const api = bridge.mount({
+    document: doc,
+    subtle: webcrypto.subtle,
+    clipboard: { writeText: async text => { copied = text; } }
+  });
+  const host = doc.body.children[0];
+  const input = host.children.find(node => node.tagName === 'INPUT');
+  const status = host.children.find(node => node.tagName === 'P' && node.textContent.startsWith('בחרי'));
+  const select = host.children.find(node => node.tagName === 'SELECT');
+  const preview = host.children.find(node => node.tagName === 'TEXTAREA');
+  const copy = host.children.find(node => node.tagName === 'BUTTON');
+  const link = host.children.find(node => node.tagName === 'A');
+  assert.ok(status);
+  input.files = [{ size: 1, text: async () => JSON.stringify(record) }];
+  await input.listeners.change();
+  assert.equal(select.disabled, false);
+  assert.equal(select.children.length, 2);
+  assert.equal(select.children[1].textContent, record.reference + ' — ' + record.work);
+  select.value = '0';
+  select.listeners.change();
+  assert.equal(preview.readOnly, true);
+  assert.equal(preview.value, sourceText);
+  assert.equal(copy.disabled, false);
+  assert.equal(link.hidden, false);
+  assert.equal(link.href, record.attribution_url);
+  await copy.listeners.click();
+  assert.equal(copied, sourceText);
+  assert.equal(status.textContent, 'הנוסח המדויק הועתק ללוח בלבד.');
+  api.dispose();
+  assert.equal(doc.body.children.length, 0);
+});
+
+test('standalone HTML embeds the exact tested bridge and disables network access', () => {
+  const bridgePath = path.join(__dirname, 'editor_source_review_bridge.js');
+  const pagePath = path.join(__dirname, 'editor_source_review_standalone.html');
+  const source = fs.readFileSync(bridgePath, 'utf8').trim();
+  const page = fs.readFileSync(pagePath, 'utf8');
+  const match = page.match(/<script id="bridge-source">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'standalone page must contain the bridge source');
+  assert.equal(match[1].trim(), source);
+  assert.match(page, /default-src 'none'/);
+  assert.match(page, /connect-src 'none'/);
+  assert.match(page, /TorahSourceReviewBridge\.mount\(\)/);
+});
+
 test('bridge source has no editor insertion, model, network, or persistent-storage calls', () => {
   const source = fs.readFileSync(path.join(__dirname, 'editor_source_review_bridge.js'), 'utf8');
   assert.doesNotMatch(source, /\b(execCommand|insertText|localStorage|sessionStorage|indexedDB|DocStore|scheduleAutosave|applyState|fetch|XMLHttpRequest)\b/);

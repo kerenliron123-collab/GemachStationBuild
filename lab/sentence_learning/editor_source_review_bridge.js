@@ -83,7 +83,7 @@
         const checked=await Promise.all(parsed.records.map(r=>validate(r,{subtle:o.subtle})));
         const ids=new Set(); approved=checked.filter(x=>x.eligible && !ids.has(x.approval_id) && ids.add(x.approval_id));
         select.appendChild(make('option','בחר מקור',{value:''}));
-        approved.forEach((x,i)=>select.appendChild(make('option',[h.reference,x.work].filter(Boolean).join(' — '),{value:String(i)})));
+        approved.forEach((x,i)=>select.appendChild(make('option',[x.reference,x.work].filter(Boolean).join(' — '),{value:String(i)})));
         select.disabled=!approved.length;
         status.textContent='רשומות: '+parsed.records.length+'; עברו אימות מלא: '+approved.length+'; נחסמו: '+(checked.length-approved.length)+'; שורות פגומות: '+parsed.errors.length+'.';
       } catch(e) { status.textContent='טעינת המקורות נכשלה: '+(e.message || 'שגיאה'); }
