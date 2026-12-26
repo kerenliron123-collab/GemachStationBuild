@@ -65,3 +65,12 @@
 - ASR Stage C: [run 51787131275](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51787131275), 47 בדיקות.
 
 בדיקה מול יומן האישורים האמיתי ניתבה 20 רשומות עם ביקורת מקור מלאה למסלול ביקורת אנושית וחסמה רשומת legacy אחת. לא בוצעה שמירה או אישור אוטומטי. זהו אימות טכני של המתאם בלבד; הוא אינו חיבור למוצר, אינו מוכיח איכות סמנטית ואינו מעניק הרשאה לשנות את מאגר העורך המקורי.
+
+
+## סביבת staging מקומית — תוצאה 26.12.2026
+
+נבנה workbench מבודד לבדיקת תצוגה, אימות, שמירה זמנית וייצוא. כל התוצאות נשארות מחוץ ליומן המקורות ולזיכרון המאושר. דוח: [STAGING_WORKBENCH_RESULT_2026-12-26.md](STAGING_WORKBENCH_RESULT_2026-12-26.md).
+
+בדיקות CI: [204 בדיקות sentence learning — run 51977986446](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51977986446) ו-[47 בדיקות ASR — run 51977986448](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51977986448), שתיהן הצליחו על HEAD `321d60166eceb7feb915404be07a1f4a9b625473`.
+
+**החלטת מוצר לא השתנתה:** ה-workbench הוא הדגמת staging מקומית; אינו חיבור לעורך הפעיל. העתקה למאגר העורך המקורי דורשת הרשאה מתאימה וסביבת staging מאושרת.
