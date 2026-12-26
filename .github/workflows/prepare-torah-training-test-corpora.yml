@@ -4,7 +4,9 @@ on:
     branches:
       - torah-lab-stage-c
     paths:
-      - lab/training_data/**
+      - lab/training_data/build_torah_corpora.py.gz
+      - lab/training_data/test_build_torah_corpora.py.gz
+      - lab/training_data/verify_reference_samples.py
       - .github/workflows/prepare-torah-training-test-corpora.yml
   workflow_dispatch:
     inputs:
@@ -19,9 +21,13 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,23 +41,23 @@ jobs:
           gzip -dc lab/training_data/test_build_torah_corpora.py.gz > lab/training_data/test_build_torah_corpora.py
       - name: Run deterministic cleaning and split tests
         working-directory: lab/training_data
-        run: python -m unittest -v
+        run: python -m unittest
       - name: Record representative reference sample (diagnostic; never a corpus gate)
         run: python lab/training_data/verify_reference_samples.py --output build/reference-sample-report.json
       - name: Download licensed source corpus
         uses: actions/download-artifact@v4
         with:
           name: licensed-canonical-torah-text-corpus
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id || '51358867399' }}
+          github-token: \${{ github.token }}
+          repository: \${{ github.repository }}
+          run-id: \${{ inputs.source_run_id || '51358867399' }}
           path: source
       - name: Build separated training, validation, and blind test datasets
         run: |
           python lab/training_data/build_torah_corpora.py \
             --input source/extra_text.jsonl \
             --output build/corpora \
-            --seed "${{ inputs.seed || '42' }}"
+            --seed "\${{ inputs.seed || '42' }}"
       - name: Upload train and validation corpus only
         uses: actions/upload-artifact@v4
         with:

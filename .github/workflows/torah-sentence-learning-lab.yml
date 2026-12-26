@@ -4,28 +4,42 @@ on:
     branches:
       - torah-lab-stage-c
     paths:
-      - lab/sentence_learning/**
       - .github/workflows/torah-sentence-learning-lab.yml
+      - lab/sentence_learning/**/*.py
+      - lab/sentence_learning/**/*.json
+      - lab/sentence_learning/**/*.jsonl
+      - lab/sentence_learning/**/*.js
+      - lab/sentence_learning/**/*.cjs
+      - lab/sentence_learning/**/*.html
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  validate:
+  python-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Syntax check and run read-only source bridge tests
-        run: |
-          node --check lab/sentence_learning/editor_source_review_bridge.js
-          node --test lab/sentence_learning/editor_source_review_bridge.test.cjs
-      - name: Compile and run sentence memory / approval tests
+      - name: Compile and run Python tests
         run: |
           python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py
           cd lab/sentence_learning
-          python -m unittest -v
+          python -m unittest
+  node-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check and run source bridge tests
+        run: |
+          node --check lab/sentence_learning/editor_source_review_bridge.js
+          node --test --test-reporter=dot lab/sentence_learning/editor_source_review_bridge.test.cjs

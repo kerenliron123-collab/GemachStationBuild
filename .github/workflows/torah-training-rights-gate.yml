@@ -7,6 +7,7 @@ on:
       - lab/training_data/build_training_rights_review.py
       - lab/training_data/test_training_rights_review.py
       - lab/training_data/training-rights-review.html
+      - lab/sentence_learning/human_approvals.jsonl
       - lab/sentence_learning/adapt_training_corpus_to_sft.py
       - lab/sentence_learning/test_adapt_training_corpus_to_sft.py
       - lab/sentence_learning/prepare_sft_dataset.py
@@ -21,9 +22,13 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,10 +36,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Validate separate model-training rights gate and adapter
+      - name: Validate rights and adapter unit tests
         run: |
-          python -m unittest discover -s lab/training_data -p 'test_training_rights_review.py' -v
-          python -m unittest discover -s lab/sentence_learning -p 'test_adapt_training_corpus_to_sft.py' -v
+          python -m unittest discover -s lab/training_data -p 'test_training_rights_review.py'
+          python -m unittest discover -s lab/sentence_learning -p 'test_adapt_training_corpus_to_sft.py'
       - name: Build review queue from current human source approvals
         run: |
           python lab/training_data/build_training_rights_review.py \
@@ -56,9 +61,9 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: torah-training-validation-corpus
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.corpus_run_id || '51988156675' }}
+          github-token: \${{ github.token }}
+          repository: \${{ github.repository }}
+          run-id: \${{ inputs.corpus_run_id || '51988156675' }}
           path: build/corpus-artifact
       - name: Unpack isolated train-validation files
         run: |
