@@ -115,10 +115,17 @@ class TrainingRightsDecisionValidationTests(unittest.TestCase):
         src = source()
         item = decision(src)
         item["commercial_use_status"] = "unresolved"
-        item["distribution_plan"] = "not_assessed"
+        item["distribution_plan"] = "internal_only"
         report, rows = validate_decisions([src], [item])
         self.assertEqual(report["invalid"], 1)
         self.assertIn("commercial_scope_must_be_explicit_for_internal_only", rows[0]["reasons"])
+
+    def test_distribution_plan_must_be_selected(self):
+        src = source()
+        item = decision(src)
+        item["distribution_plan"] = "not_assessed"
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 1)
         self.assertIn("model_distribution_plan_missing", rows[0]["reasons"])
 
     def test_model_weight_update_permission_is_required(self):
