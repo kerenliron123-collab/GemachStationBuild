@@ -208,6 +208,85 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(report["excluded_reasons"]["source_excluded_by_corpus_rights_quarantine"], 1)
             self.assertFalse(report["corpus_test_partition_read"])
 
+
+    def test_user_requested_sft_exclusions_are_applied_by_exact_id_and_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            corpus, rights, rows = fixture(root)
+            excluded_rows = rows[:2]
+            exclusions = root / "exclusions.jsonl"
+            records = []
+            for row in excluded_rows:
+                records.append({
+                    "approval_id": row["approval_id"],
+                    "source_text_sha256": row["source_text_sha256"],
+                    "status": "excluded_by_user_request",
+                    "exclusion_scope": "exclude_from_sft_training_candidates_only",
+                    "reason": "User elected to omit this source from the current SFT candidate pipeline.",
+                    "recorded_at": "2026-12-26",
+                    "decision_source": "explicit_user_request_in_conversation",
+                })
+            exclusions.write_text(
+                "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in records),
+                encoding="utf-8",
+            )
+            report = adapt_corpus_to_sft(
+                corpus, rights, root / "out", exclusions_path=exclusions
+            )
+            self.assertEqual(report["rights_queue_records"], 60)
+            self.assertEqual(report["active_rights_queue_records"], 58)
+            self.assertEqual(report["sft_exclusion_records"], 2)
+            self.assertEqual(report["corpus_exact_matches"], 58)
+            self.assertEqual(report["matched_but_pending_training_rights"], 58)
+            self.assertEqual(report["unmatched_or_metadata_mismatch"], 0)
+            self.assertEqual(report["eligible_training_examples"], 0)
+            self.assertEqual(
+                {item["approval_id"] for item in report["user_excluded_sources"]},
+                {item["approval_id"] for item in excluded_rows},
+            )
+            self.assertFalse(report["dataset_prepared"])
+            self.assertFalse(report["corpus_test_partition_read"])
+
+    def test_user_exclusion_with_wrong_source_hash_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            corpus, rights, rows = fixture(root)
+            exclusions = root / "exclusions.jsonl"
+            item = {
+                "approval_id": rows[0]["approval_id"],
+                "source_text_sha256": "0" * 64,
+                "status": "excluded_by_user_request",
+                "exclusion_scope": "exclude_from_sft_training_candidates_only",
+                "reason": "User elected to omit this source.",
+                "recorded_at": "2026-12-26",
+                "decision_source": "explicit_user_request_in_conversation",
+            }
+            exclusions.write_text(json.dumps(item) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Exclusion line 1: source hash mismatch"):
+                adapt_corpus_to_sft(
+                    corpus, rights, root / "out", exclusions_path=exclusions
+                )
+
+    def test_user_exclusion_for_unknown_source_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            corpus, rights, rows = fixture(root)
+            exclusions = root / "exclusions.jsonl"
+            item = {
+                "approval_id": "not-in-queue",
+                "source_text_sha256": sha("נוסח"),
+                "status": "excluded_by_user_request",
+                "exclusion_scope": "exclude_from_sft_training_candidates_only",
+                "reason": "User elected to omit this source.",
+                "recorded_at": "2026-12-26",
+                "decision_source": "explicit_user_request_in_conversation",
+            }
+            exclusions.write_text(json.dumps(item) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "approval_id not found"):
+                adapt_corpus_to_sft(
+                    corpus, rights, root / "out", exclusions_path=exclusions
+                )
+
     def test_queue_text_hash_must_match(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
