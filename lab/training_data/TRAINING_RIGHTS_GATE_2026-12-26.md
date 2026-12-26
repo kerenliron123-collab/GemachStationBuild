@@ -55,3 +55,14 @@ python -m unittest -v lab/training_data/test_training_rights_review.py
 ## Artifact סופי הכולל את טופס ההחלטות — 26 בדצמבר 2026
 
 ה-workflow המעודכן עבר: [Torah training-rights gate validation — run 51987934669](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987934669). ה-Artifact החדש [17927946193](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51987934669/artifacts/17927946193) מכיל שלושה קבצים: תור 16 ההרשאות, סיכום, וטופס `training-rights-review.html`. ה-Artifact הורד, נפרס ונבדק; קובץ ה-HTML וה-JavaScript שבתוכו עברו בדיקת תחביר. אין שינוי במצב ההרשאות: אפס מקורות מאושרים לאימון עד להחלטות נפרדות ומגובה-אסמכתה.
+
+
+## צינור החלטות זכויות — עדכון 26 בדצמבר 2026
+
+נוסף `validate_training_rights_decisions.py` שמוודא התאמה מדויקת של החלטה לתור המקורות, מחשב מחדש SHA-256 של נוסח התור, ודורש אסמכתה ונתוני זכויות מפורטים. 12 בדיקות יחידה עברו. הטופס המחודש דורש היקף שימוש מצומצם, גרסת רישיון/תחום שיפוט, שימוש מסחרי, תוכנית הפצה, ייחוס, ShareAlike לפי הצורך וזהות בודק.
+
+**הוולידטור אינו מעניק הרשאת אימון.** גם רשומה מלאה מוגדרת רק `ready_for_independent_rights_review`; אמיתות האסמכתה ומספיקותה דורשות ביקורת עצמאית. מספר הרשאות האימון נשאר 0.
+
+[הרצת CI 52010121365](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52010121365) הסתיימה בהצלחה: 6 בדיקות rights, 12 בדיקות validator, 7 בדיקות adapter, preflight מלא מול train/validation. Artifact מרוכז: [17935892858](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52010121365/artifacts/17935892858).
+
+תוצאות preflight: 14 התאמות מלאות, 14 ממתינות להרשאת אימון, 2 אינן נמצאות ב-train/validation, 0 כשירות. מחיצת המבחן ומפתח התשובות לא נקראו. לא נוצר SFT dataset ולא הופעל אימון.
