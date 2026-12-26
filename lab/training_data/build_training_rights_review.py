@@ -79,12 +79,81 @@ def _copy_approval_is_complete(row: dict[str, Any]) -> tuple[bool, str]:
         return False, "edition_or_license_missing"
     return True, "copy_approval_valid_for_exact_preservation_only"
 
-def build_training_rights_queue(approvals_path: Path | str, output_path: Path | str) -> dict[str, Any]:
+def _validated_user_exclusions(
+    approvals: list[dict[str, Any]],
+    exclusions_path: Path | None,
+) -> tuple[set[str], list[dict[str, Any]]]:
+    if exclusions_path is None:
+        return set(), []
+    approvals_by_id = {}
+    for row in approvals:
+        approval_id = row.get("approval_id")
+        if not isinstance(approval_id, str) or not approval_id:
+            continue
+        if approval_id in approvals_by_id:
+            raise ValueError(f"Duplicate approval_id in source approvals: {approval_id}")
+        approvals_by_id[approval_id] = row
+
+    seen: set[str] = set()
+    excluded_ids: set[str] = set()
+    audit_rows: list[dict[str, Any]] = []
+    for line_number, decision in enumerate(_read_jsonl(exclusions_path), 1):
+        approval_id = decision.get("approval_id")
+        if not isinstance(approval_id, str) or approval_id not in approvals_by_id:
+            raise ValueError(f"Exclusion line {line_number}: approval_id not found in source approvals.")
+        if approval_id in seen:
+            raise ValueError(f"Exclusion line {line_number}: duplicate approval_id.")
+        seen.add(approval_id)
+        source = approvals_by_id[approval_id]
+        source_text = source.get("source_text")
+        if not isinstance(source_text, str) or not source_text:
+            raise ValueError(f"Exclusion line {line_number}: original source text is missing.")
+        actual_hash = _sha256(source_text)
+        if decision.get("source_text_sha256") != actual_hash or source.get("source_text_sha256") != actual_hash:
+            raise ValueError(f"Exclusion line {line_number}: source hash does not match original approval.")
+        if decision.get("status") != "excluded_by_user_request":
+            raise ValueError(f"Exclusion line {line_number}: unsupported status.")
+        if decision.get("exclusion_scope") != "exclude_from_sft_training_candidates_only":
+            raise ValueError(f"Exclusion line {line_number}: exclusion scope must be limited to SFT candidates.")
+        if not isinstance(decision.get("reason"), str) or not decision["reason"].strip():
+            raise ValueError(f"Exclusion line {line_number}: reason is required.")
+        if not isinstance(decision.get("recorded_at"), str) or not decision["recorded_at"].strip():
+            raise ValueError(f"Exclusion line {line_number}: recorded_at is required.")
+        if decision.get("decision_source") != "explicit_user_request_in_conversation":
+            raise ValueError(f"Exclusion line {line_number}: explicit user request provenance is required.")
+        excluded_ids.add(approval_id)
+        audit_rows.append({
+            "approval_id": approval_id,
+            "source_id": source.get("source_id"),
+            "source_text_sha256": actual_hash,
+            "domain": source.get("domain"),
+            "work": source.get("work"),
+            "reference": source.get("reference"),
+            "edition": source.get("version_title"),
+            "license": source.get("license"),
+            "status": decision["status"],
+            "exclusion_scope": decision["exclusion_scope"],
+            "reason": decision["reason"],
+            "recorded_at": decision["recorded_at"],
+            "decision_source": decision["decision_source"],
+        })
+    return excluded_ids, audit_rows
+
+
+def build_training_rights_queue(
+    approvals_path: Path | str,
+    output_path: Path | str,
+    exclusions_path: Path | None = None,
+) -> dict[str, Any]:
     rows = _read_jsonl(approvals_path)
+    user_excluded_ids, user_exclusions = _validated_user_exclusions(rows, exclusions_path)
     queue = []
     excluded = Counter()
     license_routes = Counter()
     for row in rows:
+        if row.get("approval_id") in user_excluded_ids:
+            excluded["user_requested_sft_exclusion"] += 1
+            continue
         if row.get("domain") not in TARGET_DOMAINS:
             excluded["outside_requested_scope"] += 1
             continue
@@ -119,10 +188,18 @@ def build_training_rights_queue(approvals_path: Path | str, output_path: Path | 
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in queue), encoding="utf-8")
+    exclusion_output = output.with_name("training_rights_review_exclusions.jsonl")
+    exclusion_output.write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in user_exclusions),
+        encoding="utf-8",
+    )
     summary = {
         "status": "training_rights_review_queue_built",
         "input_approval_records": len(rows),
         "review_queue_records": len(queue),
+        "user_excluded_sft_candidates": len(user_exclusions),
+        "user_excluded_sources": user_exclusions,
+        "exclusion_audit_path": str(exclusion_output),
         "queue_by_domain": dict(Counter(row["domain"] for row in queue)),
         "queue_by_license_route": dict(license_routes),
         "excluded_records": dict(excluded),
@@ -142,8 +219,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--approvals", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--exclusions", type=Path, default=None)
     args = parser.parse_args()
-    build_training_rights_queue(args.approvals, args.output)
+    build_training_rights_queue(args.approvals, args.output, args.exclusions)
     return 0
 
 if __name__ == "__main__":
