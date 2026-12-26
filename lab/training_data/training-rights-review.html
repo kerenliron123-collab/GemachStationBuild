@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>בדיקת הרשאות אימון — העורך התורני</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6fa;color:#172033;max-width:1000px;margin:24px auto;padding:0 16px}
+header,.panel,.item{background:#fff;border:1px solid #d9dfeb;border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:0 0 10px}p{line-height:1.6;margin:8px 0}
+.warn{border-right:4px solid #bd7b21;background:#fff8e9;padding:12px;border-radius:8px}
+.muted{color:#647084;font-size:14px}.small{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+label{display:block;font-size:14px;margin:8px 0}
+select,input[type=text],input[type=file]{font:inherit;padding:9px;border:1px solid #bcc7d8;border-radius:8px;width:100%;background:#fff}
+input[type=checkbox]{width:auto}
+button{font:inherit;border:0;border-radius:9px;padding:11px 16px;background:#173b68;color:white;cursor:pointer;margin:4px}
+button:disabled{opacity:.5;cursor:not-allowed}.status{font-weight:bold;color:#986000}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fb;padding:10px;border-radius:8px;max-height:150px;overflow:auto;font:14px/1.5 Arial}
+</style>
+</head>
+<body>
+<header>
+<h1>שער הרשאות אימון — העורך התורני</h1>
+<p>הכלי מציג את המקורות שכבר אושרו להעתקה מדויקת, ומבקש החלטה נפרדת לגבי אימון מוגבל.</p>
+<div class="warn"><strong>חשוב:</strong> אישור להעתקה מדויקת אינו אישור לאימון מודל. לא מאשרים מקור ללא בסיס זכות מתאים ואסמכתה. הטופס אינו חוות דעת משפטית ואינו מפעיל אימון.</div>
+<label>בחר קובץ training_rights_review_queue.jsonl
+<input id="file" type="file" accept=".jsonl,.txt"></label>
+<p id="summary" class="muted">טרם נבחר קובץ.</p>
+</header>
+<main id="records"></main>
+<section class="panel">
+<h2>היקף הבקשה</h2>
+<label><input id="scope" type="checkbox"> אני מבקש/ת לבדוק הרשאה נפרדת לאימון לצורך איתור מראה מקום ושחזור נוסח מקור מדויק בלבד. אין בכך הרשאה לפרפרזה, פירוש, פסיקה או יצירת תוכן הלכתי.</label>
+<p class="muted">הצהרה זו אינה מחליפה הרשאה של בעל הזכויות. במקרה של ספק יש לבחור "בהמתנה" או "להחריג".</p>
+<button id="export" disabled>ייצוא החלטות JSONL</button>
+<button id="clear">ניקוי בחירות</button>
+<p id="result" class="muted"></p>
+</section>
+<script>
+(function(){
+"use strict";
+var file=document.getElementById("file"), records=document.getElementById("records");
+var summary=document.getElementById("summary"), exportButton=document.getElementById("export");
+var result=document.getElementById("result"), choices=new Map(), rows=[];
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function makeSelect(field,options,index){
+ var html='<label>'+field+'<select data-field="'+field+'" data-index="'+index+'">';
+ options.forEach(function(option){html+='<option value="'+esc(option[0])+'">'+esc(option[1])+'</option>';});
+ return html+'</select></label>';
+}
+function render(){
+ records.textContent="";
+ rows.forEach(function(row,index){
+  var card=document.createElement("article");card.className="item";
+  var html='<h2>'+esc(row.work)+' — '+esc(row.reference)+'</h2>';
+  html+='<p class="muted">'+esc(row.domain)+' · '+esc(row.edition)+' · רישיון: <strong>'+esc(row.license)+'</strong></p>';
+  html+='<p>'+esc(row.rights_note_he)+'</p>';
+  html+='<p class="small"><a href="'+esc(row.source_url)+'" target="_blank" rel="noreferrer">מקור</a> · <a href="'+esc(row.attribution_url)+'" target="_blank" rel="noreferrer">ייחוס ורישיון</a></p>';
+  html+='<details><summary>הצגת נוסח המקור</summary><pre>'+esc(row.source_text)+'</pre><p class="muted small">SHA-256: '+esc(row.source_text_sha256)+'</p></details>';
+  html+='<div class="grid">';
+  html+=makeSelect("decision",[["pending","בהמתנה / לא הוכרע"],["approved_for_training","מאשר/ת אימון למשימה המוגבלת"],["excluded","להחריג"]],index);
+  html+=makeSelect("rights_basis",[["","לא נבחר"],["public_domain_verified","נחלת הכלל — נבדקה בתחום השיפוט המתאים"],["cc_license_terms_checked","רישיון CC — גרסה ותנאים נבדקו"],["direct_permission","אישור ישיר מבעל הזכויות"]],index);
+  html+='<label>קישור או מזהה אסמכתה<input type="text" data-field="evidence_reference" data-index="'+index+'" placeholder="קישור למסמך/רישיון/אישור"></label></div>';
+  html+='<label><input type="checkbox" data-field="attribution_plan_confirmed" data-index="'+index+'"> תכנית הייחוס והקרדיט תיושם.</label>';
+  html+='<label><input type="checkbox" data-field="share_alike_plan_confirmed" data-index="'+index+'"> נבדק וקיים פתרון לתנאי ShareAlike, ככל שהם חלים.</label>';
+  html+='<label><input type="checkbox" data-field="authorized_to_approve" data-index="'+index+'"> אני מוסמך/ת לאשר שימוש זה או יש בידי אסמכתה להרשאה תקפה.</label>';
+  html+='<p class="status" data-status="'+index+'">טרם אושר לאימון.</p>';
+  card.innerHTML=html;records.appendChild(card);
+  var saved=choices.get(row.approval_id)||{};
+  ["decision","rights_basis","evidence_reference","attribution_plan_confirmed","share_alike_plan_confirmed","authorized_to_approve"].forEach(function(field){
+   var el=card.querySelector('[data-field="'+field+'"]');
+   if(field==="attribution_plan_confirmed"||field==="share_alike_plan_confirmed"||field==="authorized_to_approve")el.checked=!!saved[field];
+   else el.value=saved[field]||(field==="decision"?"pending":"");
+  });
+  updateStatus(index,card);
+ });
+ summary.textContent=rows.length+" מקורות בתור. אפס הרשאות אימון נוצרות אוטומטית.";
+ exportButton.disabled=!rows.length;
+}
+function updateStatus(index,card){
+ var saved=choices.get(rows[index].approval_id)||{};
+ var complete=saved.decision==="approved_for_training"&&saved.rights_basis&&saved.evidence_reference&&saved.attribution_plan_confirmed&&saved.authorized_to_approve;
+ if(String(rows[index].license).toLowerCase().indexOf("sa")>=0)complete=complete&&saved.share_alike_plan_confirmed;
+ card.querySelector('[data-status="'+index+'"]').textContent=complete?"החלטה מלאה בטופס — תידרש בדיקת שער נוספת.":"טרם אושר לאימון.";
+}
+records.addEventListener("change",function(event){
+ var el=event.target,index=Number(el.getAttribute("data-index")),field=el.getAttribute("data-field");
+ if(!field||!rows[index])return;
+ var key=rows[index].approval_id,saved=choices.get(key)||{};
+ saved[field]=el.type==="checkbox"?el.checked:el.value;choices.set(key,saved);
+ updateStatus(index,el.closest(".item"));
+});
+file.addEventListener("change",function(){
+ var selected=file.files&&file.files[0];if(!selected)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  try{
+   rows=String(reader.result).split(/\r?\n/).filter(function(line){return line.trim();}).map(function(line){return JSON.parse(line);});
+   choices.clear();render();result.textContent="הקובץ נטען. יש לבדוק את האסמכתה לכל מקור.";
+  }catch(error){rows=[];records.textContent="";exportButton.disabled=true;summary.textContent="שגיאה בטעינת הקובץ.";result.textContent=error.message;}
+ };
+ reader.readAsText(selected,"utf-8");
+});
+exportButton.addEventListener("click",function(){
+ if(!document.getElementById("scope").checked){result.textContent="יש לאשר תחילה את היקף הבקשה המצומצם.";return;}
+ var output=rows.map(function(row){
+  var d=choices.get(row.approval_id)||{};
+  var complete=d.decision==="approved_for_training"&&d.rights_basis&&d.evidence_reference&&d.attribution_plan_confirmed&&d.authorized_to_approve;
+  if(String(row.license).toLowerCase().indexOf("sa")>=0)complete=complete&&d.share_alike_plan_confirmed;
+  return {
+   approval_id:row.approval_id,source_text_sha256:row.source_text_sha256,domain:row.domain,reference:row.reference,
+   license:row.license,decision:complete?"approved_for_training":(d.decision==="excluded"?"excluded":"pending"),
+   training_scope:"exact_source_retrieval_and_verbatim_reconstruction_only",rights_basis:d.rights_basis||null,
+   evidence_reference:d.evidence_reference||null,attribution_plan_confirmed:!!d.attribution_plan_confirmed,
+   share_alike_plan_confirmed:!!d.share_alike_plan_confirmed,authorized_to_approve:!!d.authorized_to_approve,
+   user_scope_acknowledged:true,decided_at:new Date().toISOString()
+  };
+ });
+ var blob=new Blob([output.map(function(row){return JSON.stringify(row);}).join("\n")+"\n"],{type:"application/x-ndjson;charset=utf-8"});
+ var url=URL.createObjectURL(blob),anchor=document.createElement("a");anchor.href=url;anchor.download="training_rights_decisions.jsonl";
+ document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+ var approved=output.filter(function(row){return row.decision==="approved_for_training";}).length;
+ result.textContent="הופק קובץ החלטות: "+approved+" החלטות אימון מלאות מתוך "+rows.length+". כולן עדיין צריכות לעבור בדיקת אימות לפני אימון.";
+});
+document.getElementById("clear").addEventListener("click",function(){choices.clear();document.getElementById("scope").checked=false;render();result.textContent="הבחירות נוקו.";});
+})();
+</script>
+</body>
+</html>
