@@ -58,6 +58,10 @@ def _license_family(license_name: str) -> str:
     normalized = re.sub(r"[^a-z0-9]+", "", license_name.casefold())
     if "publicdomain" in normalized or normalized in {"cc0", "cc01"}:
         return "public_domain"
+    if "by" in normalized and "nc" in normalized and "sa" in normalized:
+        return "cc_by_nc_sa"
+    if "by" in normalized and "nc" in normalized:
+        return "cc_by_nc"
     if "by" in normalized and "sa" in normalized:
         return "cc_by_sa"
     if "by" in normalized:
@@ -70,6 +74,11 @@ def _matches_queue(decision: dict[str, Any], source: dict[str, Any]) -> list[str
     for key in ("approval_id", "source_text_sha256", "domain", "reference", "license"):
         if decision.get(key) != source.get(key):
             reasons.append(f"{key}_does_not_match_review_queue")
+    source_text = source.get("source_text")
+    if isinstance(source_text, str):
+        actual_hash = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+        if source.get("source_text_sha256") != actual_hash:
+            reasons.append("review_queue_source_text_hash_mismatch")
     return reasons
 
 
@@ -99,6 +108,9 @@ def _validate_submission(decision: dict[str, Any], source: dict[str, Any]) -> li
             reasons.append("cc_license_requires_license_terms_review")
         if not _nonempty(decision.get("license_version")):
             reasons.append("cc_license_version_missing")
+    elif family in {"cc_by_nc", "cc_by_nc_sa"}:
+        if basis != "direct_permission":
+            reasons.append("noncommercial_license_requires_separate_direct_permission")
     elif basis != "direct_permission":
         reasons.append("unresolved_license_requires_direct_permission")
 
@@ -118,7 +130,7 @@ def _validate_submission(decision: dict[str, Any], source: dict[str, Any]) -> li
         reasons.append("model_distribution_plan_missing")
     if decision.get("attribution_plan_confirmed") is not True:
         reasons.append("attribution_plan_not_confirmed")
-    if family == "cc_by_sa" and decision.get("share_alike_plan_confirmed") is not True:
+    if family in {"cc_by_sa", "cc_by_nc_sa"} and decision.get("share_alike_plan_confirmed") is not True:
         reasons.append("share_alike_plan_not_confirmed")
     if not _nonempty(decision.get("reviewer_name")):
         reasons.append("reviewer_name_missing")
