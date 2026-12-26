@@ -20,7 +20,7 @@ window.TorahSourceReviewBridge.mount();
 
 ## בדיקות
 
-קובץ הבדיקות משתמש ב-Node built-in test runner. הוא כולל 15 בדיקות ומנסה לקרוא את `human_approvals.jsonl` האמיתי הנמצא לצד הקובץ ב-checkout. בבדיקת המאגר הצפויה: 21 רשומות ביומן, 20 כשירות ורשומת legacy אחת חסומה.
+קובץ הבדיקות משתמש ב-Node built-in test runner. הוא כולל 17 בדיקות ומנסה לקרוא את `human_approvals.jsonl` האמיתי הנמצא לצד הקובץ ב-checkout. בבדיקת המאגר הצפויה: 21 רשומות ביומן, 20 כשירות ורשומת legacy אחת חסומה.
 
 ## מגבלות
 
@@ -53,3 +53,13 @@ window.TorahSourceReviewBridge.mount();
 ## בדיקות CI
 
 על commit זה יופעלו בדיקת תחביר, בדיקות Node כולל UI מדומה ויישור קוד הדף לקובץ המתאם, וכן בדיקות Python/ASR הקיימות.
+
+
+## אימות CI סופי — HEAD `7ea361036911b229a566858cc44195d75bd06c0c`
+
+כל הבדיקות על ה-HEAD הנוכחי עברו:
+- [Torah sentence learning lab validation — run 51979946125](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51979946125): הצלחה. Node 22: **17/17 בדיקות** (`# pass 17, # fail 0`), כולל בדיקת UI מדומה, זהות הקוד המוטמע ב-HTML, ואימות יומן האישורים האמיתי. Python: **215 בדיקות**, `OK`.
+- [Torah ASR Stage C validation — run 51979946208](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51979946208): הצלחה, **47 בדיקות**.
+- בדיקת יומן האישורים האמיתי: 21 רשומות — 20 עברו את בדיקות המתאם; רשומת legacy אחת נשארה חסומה. אין שינוי ביומן או בתור המקורות.
+
+הדף העצמאי: `editor_source_review_standalone.html`. לפתוח מקומית בדפדפן, ללחוץ "פתחי את בודק המקורות", ולבחור את `human_approvals.jsonl` מתוך checkout מקומי. אין צורך לפתוח שרת. לא בוצעה בדיקה ידנית בכרום על מחשב המשתמש, ולא בוצעה הטמעה בעורך המקורי.

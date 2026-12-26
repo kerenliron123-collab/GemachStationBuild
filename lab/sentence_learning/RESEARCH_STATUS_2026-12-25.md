@@ -382,3 +382,13 @@ https://www.nli.org.il/he/books/NNL_ALEPH002097773
 
 נוסף `editor_source_review_standalone.html`: דף HTML יחיד שמכיל את המתאם שנבדק. ניתן לפתוח אותו מקומית בדפדפן ללא שרת ולבחור את `human_approvals.jsonl`. הדף כולל CSP שמונע בקשות רשת (`connect-src 'none'`) וחוסם טעינת משאבים חיצוניים. הקובץ לא משולב בקוד העורך ולא כותב לאחסון או לקבצים. נדרשת תמיכת WebCrypto לחישוב SHA-256; אם אינה זמינה, המקורות לא יאושרו לתצוגה.
 בדיקת UI נוספת גילתה ותיקנה שגיאת שם משתנה בתווית הבחירה (`h.reference` במקום `x.reference`). נוספו בדיקות UI באמצעות DOM מדומה ובדיקת זהות בין הקוד המשולב בדף לבין קובץ המקור. 
+
+
+## אימות CI סופי — HEAD `7ea361036911b229a566858cc44195d75bd06c0c`
+
+כל הבדיקות על ה-HEAD הנוכחי עברו:
+- [Torah sentence learning lab validation — run 51979946125](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51979946125): הצלחה. Node 22: **17/17 בדיקות** (`# pass 17, # fail 0`), כולל בדיקת UI מדומה, זהות הקוד המוטמע ב-HTML, ואימות יומן האישורים האמיתי. Python: **215 בדיקות**, `OK`.
+- [Torah ASR Stage C validation — run 51979946208](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51979946208): הצלחה, **47 בדיקות**.
+- בדיקת יומן האישורים האמיתי: 21 רשומות — 20 עברו את בדיקות המתאם; רשומת legacy אחת נשארה חסומה. אין שינוי ביומן או בתור המקורות.
+
+הדף העצמאי: `editor_source_review_standalone.html`. לפתוח מקומית בדפדפן, ללחוץ "פתחי את בודק המקורות", ולבחור את `human_approvals.jsonl` מתוך checkout מקומי. אין צורך לפתוח שרת. לא בוצעה בדיקה ידנית בכרום על מחשב המשתמש, ולא בוצעה הטמעה בעורך המקורי.
