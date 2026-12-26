@@ -31,3 +31,11 @@
 ## גבולות
 
 לא נוצרה הרשאה חדשה, לא הופעל fine-tuning, לא שונו משקולות, לא נקרא מפתח המבחן ולא בוצע שינוי ב-main או בעורך הפעיל. PR #1 נשאר פתוח ולא מוזג.
+
+
+## אימות CI סופי
+
+- Sentence learning lab: run 52008153611 — 223 Python tests ו-17/17 Node tests, הצלחה.
+- Training rights + SFT adapter: run 52008153622 — 6 בדיקות זכויות ו-7 בדיקות מתאם, הצלחה; preflight אמיתי העלה 14 התאמות, 14 pending, 2 לא נמצאו ב-train/validation ו-0 דוגמאות כשירות.
+- ASR Stage C: run 52008153608 — 47 בדיקות, הצלחה.
+- דוח preflight: artifact 17935865292. המבחן ומפתח התשובות לא נקראו; לא נוצר SFT dataset ולא הופעל אימון.
