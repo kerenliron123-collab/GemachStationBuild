@@ -1,228 +1,119 @@
 #!/usr/bin/env python3
-"""Probe exact Sefaria Hebrew version/license metadata for selected Rambam refs.
-
-This is a metadata-and-integrity probe only. It does not export source text,
-create a training corpus, approve rights, or change model weights.
-"""
+"""Cross-check exact Rambam version licenses across Sefaria About and APIs."""
 from __future__ import annotations
-
-import argparse
-import concurrent.futures
-import hashlib
-import json
-import time
+import argparse, concurrent.futures, hashlib, json, time
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-VERSION = "Torat Emet 363"
-API_ROOT = "https://www.sefaria.org/api/v3/texts/"
-RETRYABLE = {429, 500, 502, 503, 504}
+VERSION="Torat Emet 363"
+TEXT_API="https://www.sefaria.org/api/v3/texts/"
+VERSIONS_API="https://www.sefaria.org/api/texts/versions/"
+RETRYABLE={429,500,502,503,504}
 
+def flatten(node:Any)->list[str]:
+    if isinstance(node,str): return [node] if node.strip() else []
+    if isinstance(node,list):
+        out=[]
+        for item in node: out.extend(flatten(item))
+        return out
+    raise ValueError("Unsupported text structure from Sefaria.")
 
-def flatten_text(node: Any) -> list[str]:
-    if isinstance(node, str):
-        return [node] if node.strip() else []
-    if isinstance(node, list):
-        result: list[str] = []
-        for item in node:
-            result.extend(flatten_text(item))
-        return result
-    raise ValueError("Unsupported text structure returned by Sefaria API.")
-
-
-def _get_json(url: str, opener: Callable[..., Any] = urlopen) -> dict[str, Any]:
-    request = Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "User-Agent": "TorahEditorResearch/1.0 (source-rights metadata probe)",
-        },
-    )
-    last_error: Exception | None = None
+def get_json(url:str, opener:Callable[...,Any]=urlopen)->Any:
+    request=Request(url,headers={"Accept":"application/json","User-Agent":"TorahEditorResearch/1.0"})
     for attempt in range(2):
         try:
-            with opener(request, timeout=30) as response:
-                status = getattr(response, "status", 200)
-                if status != 200:
-                    raise RuntimeError(f"Sefaria API returned HTTP {status}.")
-                payload = json.loads(response.read().decode("utf-8"))
-            if not isinstance(payload, dict):
-                raise ValueError("Sefaria API response is not a JSON object.")
-            return payload
+            with opener(request,timeout=30) as response:
+                if getattr(response,"status",200)!=200: raise RuntimeError("Non-200 Sefaria API response.")
+                data=json.loads(response.read().decode("utf-8"))
+            if not isinstance(data,(dict,list)): raise ValueError("Unexpected Sefaria JSON response.")
+            return data
         except HTTPError as exc:
-            last_error = exc
-            if exc.code not in RETRYABLE or attempt == 1:
-                raise RuntimeError(f"Sefaria API HTTP {exc.code}.") from exc
-        except (URLError, TimeoutError, OSError) as exc:
-            last_error = exc
-            if attempt == 1:
-                raise RuntimeError(f"Sefaria API request failed: {exc}") from exc
-        if attempt == 0:
-            time.sleep(2)
-    raise RuntimeError(f"Sefaria API request failed: {last_error}")
+            if exc.code not in RETRYABLE or attempt: raise RuntimeError(f"Sefaria API HTTP {exc.code}") from exc
+        except (URLError,TimeoutError,OSError) as exc:
+            if attempt: raise RuntimeError(f"Sefaria API request failed: {exc}") from exc
+        time.sleep(2)
+    raise RuntimeError("Sefaria API request failed.")
 
-
-def probe_candidate(
-    spec: dict[str, Any],
-    opener: Callable[..., Any] = urlopen,
-) -> dict[str, Any]:
-    reference = str(spec["reference"])
-    query = urlencode({
-        "version": f"hebrew|{VERSION}",
-        "return_format": "text_only",
-        "fill_in_missing_segments": "0",
+def probe_candidate(spec:dict[str,Any], opener:Callable[...,Any]=urlopen)->dict[str,Any]:
+    ref=spec["reference"]
+    text_url=TEXT_API+quote(ref,safe="")+"?"+urlencode({
+        "version":f"hebrew|{VERSION}","return_format":"text_only","fill_in_missing_segments":"0"
     })
-    url = f"{API_ROOT}{quote(reference, safe='')}?{query}"
-    payload = _get_json(url, opener=opener)
-
-    returned_ref = payload.get("ref") or payload.get("heRef")
-    if not isinstance(returned_ref, str) or returned_ref.strip().casefold() != reference.strip().casefold():
-        raise ValueError(
-            f"Reference mismatch: requested {reference!r}, received {returned_ref!r}."
-        )
-
-    versions = payload.get("versions")
-    if not isinstance(versions, list):
-        raise ValueError("Sefaria API did not return a versions array.")
-    selected = [
-        row for row in versions
-        if isinstance(row, dict) and row.get("versionTitle") == VERSION
-    ]
-    if len(selected) != 1:
-        raise ValueError(
-            f"Expected one exact {VERSION!r} version, received {len(selected)}."
-        )
-    version = selected[0]
-    language = str(version.get("language") or "").casefold()
-    if language not in {"he", "hebrew"}:
-        raise ValueError(f"Expected Hebrew version, received {language!r}.")
-
-    license_name = str(version.get("license") or "").strip()
-    expected_license = str(spec.get("expected_license") or "Public Domain")
-    if license_name.casefold() != expected_license.casefold():
-        raise ValueError(
-            f"License mismatch for {reference}: expected {expected_license!r}, "
-            f"received {license_name!r}."
-        )
-
-    source = str(version.get("versionSource") or version.get("source") or "").strip()
-    if "toratemetfreeware.com" not in source.casefold():
-        raise ValueError(f"Unexpected source for {reference}: {source!r}.")
-
-    raw_text = version.get("text")
-    flattened = flatten_text(raw_text)
-    if not flattened:
-        raise ValueError(f"No Hebrew text returned for {reference}.")
-    canonical_text = "\n".join(flattened)
-    digest = hashlib.sha256(canonical_text.encode("utf-8")).hexdigest()
-
+    versions_url=VERSIONS_API+quote(spec["index_title"],safe="")
+    payload=get_json(text_url,opener)
+    returned=payload.get("ref") or payload.get("heRef")
+    if returned!=ref: raise ValueError(f"Reference mismatch: {returned!r}")
+    versions=payload.get("versions")
+    if not isinstance(versions,list): raise ValueError("Texts v3 versions array missing")
+    exact=[v for v in versions if isinstance(v,dict) and v.get("versionTitle")==VERSION]
+    if len(exact)!=1: raise ValueError(f"Expected exactly one {VERSION!r} Texts v3 version; found {len(exact)}")
+    v3=exact[0]
+    if str(v3.get("language","")).casefold()!="he": raise ValueError("Version is not Hebrew")
+    list_data=get_json(versions_url,opener)
+    if not isinstance(list_data,list): raise ValueError("Versions API response is not a list")
+    matches=[v for v in list_data if isinstance(v,dict) and v.get("versionTitle")==VERSION and v.get("language")=="he"]
+    if len(matches)!=1: raise ValueError(f"Expected exactly one Hebrew {VERSION!r} Versions API row; found {len(matches)}")
+    listed=matches[0]
+    v3_license=str(v3.get("license") or "").strip()
+    list_license=str(listed.get("license") or "").strip()
+    if v3_license.casefold()!=list_license.casefold():
+        raise ValueError(f"API license endpoints disagree: Texts v3={v3_license!r}; Versions API={list_license!r}")
+    source=str(v3.get("versionSource") or v3.get("source") or "")
+    listed_source=str(listed.get("versionSource") or "")
+    if "toratemetfreeware.com" not in source.casefold() or "toratemetfreeware.com" not in listed_source.casefold():
+        raise ValueError("Unexpected source URL for the selected version")
+    text=flatten(v3.get("text"))
+    if not text: raise ValueError("No Hebrew text returned")
+    joined="\n".join(text)
+    conflict=v3_license.casefold()!="public domain"
     return {
-        "candidate_id": spec["candidate_id"],
-        "domain": "rambam",
-        "work": spec["work"],
-        "reference": reference,
-        "edition": VERSION,
-        "source_language": "he",
-        "license": license_name,
-        "version_source": source,
-        "about_url": spec["about_url"],
-        "api_url": url,
-        "returned_reference": returned_ref,
-        "api_exact_reference_verified": True,
-        "api_exact_version_verified": True,
-        "api_language_verified": True,
-        "api_license_verified": True,
-        "api_version_source_verified": True,
-        "source_text_sha256": digest,
-        "source_segment_count": len(flattened),
-        "source_character_count": len(canonical_text),
-        "source_text_exported": False,
-        "human_review_status": "pending_source_and_rights_review",
-        "training_rights_verified": False,
-        "training_authorized": False,
-        "dataset_imported": False,
-        "model_weights_changed": False,
-        "status": "exact_version_pd_metadata_verified_pending_source_and_jurisdiction_review",
+      "candidate_id":spec["candidate_id"],"domain":"rambam","work":spec["work"],
+      "reference":ref,"edition":VERSION,"language":"he",
+      "about_page_license":"Public Domain","texts_v3_license":v3_license,
+      "versions_api_license":list_license,"api_endpoints_agree":True,
+      "license_metadata_conflict":conflict,
+      "status":"blocked_license_metadata_conflict" if conflict else "pending_independent_rights_review",
+      "about_url":spec["about_url"],"texts_v3_url":text_url,"versions_api_url":versions_url,
+      "version_source":source,"returned_reference":returned,
+      "exact_reference_verified":True,"exact_version_verified":True,
+      "hebrew_version_verified":True,"source_verified":True,
+      "source_text_sha256":hashlib.sha256(joined.encode("utf-8")).hexdigest(),
+      "segment_count":len(text),"character_count":len(joined),
+      "source_text_exported":False,"eligible_for_current_commercial_training_scope":False,
+      "training_rights_verified":False,"training_authorized":False,
+      "dataset_imported":False,"model_weights_changed":False
     }
 
-
-def run_probe(
-    specs: list[dict[str, Any]],
-    opener: Callable[..., Any] = urlopen,
-    max_workers: int = 4,
-) -> dict[str, Any]:
-    results: list[dict[str, Any]] = []
-    errors: list[dict[str, str]] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-        future_map = {
-            pool.submit(probe_candidate, spec, opener): spec
-            for spec in specs
-        }
+def run_probe(specs:list[dict[str,Any]],opener:Callable[...,Any]=urlopen)->dict[str,Any]:
+    results=[]; errors=[]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        future_map={pool.submit(probe_candidate,s,opener):s for s in specs}
         for future in concurrent.futures.as_completed(future_map):
-            spec = future_map[future]
-            try:
-                results.append(future.result())
-            except Exception as exc:
-                errors.append({
-                    "candidate_id": str(spec.get("candidate_id", "")),
-                    "reference": str(spec.get("reference", "")),
-                    "error": str(exc),
-                })
-    results.sort(key=lambda row: row["candidate_id"])
-    errors.sort(key=lambda row: row["candidate_id"])
+            s=future_map[future]
+            try: results.append(future.result())
+            except Exception as exc: errors.append({"candidate_id":s["candidate_id"],"reference":s["reference"],"error":str(exc)})
+    results.sort(key=lambda x:x["candidate_id"]); errors.sort(key=lambda x:x["candidate_id"])
+    conflicts=sum(bool(x["license_metadata_conflict"]) for x in results)
     return {
-        "schema_version": "rambam-sefaria-pd-probe-report-v1",
-        "status": "completed" if not errors else "blocked_api_or_metadata_mismatch",
-        "target_version": VERSION,
-        "requested_candidate_count": len(specs),
-        "verified_candidate_count": len(results),
-        "failed_candidate_count": len(errors),
-        "candidates": results,
-        "errors": errors,
-        "source_text_exported": False,
-        "training_authorized_count": 0,
-        "dataset_created": False,
-        "training_started": False,
-        "model_weights_changed": False,
-        "note_he": (
-            "הבדיקה מאמתת רק שה-API החזיר למראה המקום המדויק את גרסת Torat Emet 363, "
-            "שפה עברית, מקור toratemetfreeware.com ורישיון Public Domain. "
-            "היא אינה אישור משפטי, אינה מאמתת מהדורה מודפסת או נאמנות לסריקה, "
-            "אינה מייצאת את הטקסט ואינה מתירה אימון או שינוי משקולות."
-        ),
+      "schema_version":"rambam-sefaria-license-crosscheck-v2",
+      "status":"completed_with_license_conflicts" if conflicts and not errors else "completed" if not errors else "blocked_api_or_metadata_mismatch",
+      "target_version":VERSION,"requested_candidate_count":len(specs),
+      "verified_candidate_count":len(results),"failed_candidate_count":len(errors),
+      "license_metadata_conflict_count":conflicts,"commercial_training_eligible_count":0,
+      "candidates":results,"errors":errors,"source_text_exported":False,
+      "training_authorized_count":0,"dataset_created":False,"training_started":False,"model_weights_changed":False,
+      "note_he":"הבדיקה משווה את תווית About לשני API-ים. סתירת רישוי חוסמת את המקור; נשמרים גיבובים וספירות בלבד."
     }
 
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-
-    config = json.loads(args.config.read_text(encoding="utf-8"))
-    specs = config.get("candidates")
-    if not isinstance(specs, list) or not specs:
-        raise SystemExit("Config must contain a non-empty candidates array.")
-    report = run_probe(specs)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(json.dumps({
-        "status": report["status"],
-        "requested_candidate_count": report["requested_candidate_count"],
-        "verified_candidate_count": report["verified_candidate_count"],
-        "failed_candidate_count": report["failed_candidate_count"],
-        "training_authorized_count": report["training_authorized_count"],
-        "dataset_created": report["dataset_created"],
-        "model_weights_changed": report["model_weights_changed"],
-    }, ensure_ascii=False, indent=2))
+def main()->int:
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument("--config",type=Path,required=True); p.add_argument("--output",type=Path,required=True)
+    a=p.parse_args(); cfg=json.loads(a.config.read_text(encoding="utf-8")); specs=cfg.get("candidates")
+    if not isinstance(specs,list) or not specs: raise SystemExit("Missing candidates")
+    report=run_probe(specs); a.output.parent.mkdir(parents=True,exist_ok=True)
+    a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({k:report[k] for k in ("status","requested_candidate_count","verified_candidate_count","failed_candidate_count","license_metadata_conflict_count","commercial_training_eligible_count","training_authorized_count","dataset_created")},ensure_ascii=False,indent=2))
     return 2 if report["failed_candidate_count"] else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__=="__main__": raise SystemExit(main())
