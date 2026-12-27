@@ -26,9 +26,34 @@ jobs:
         with:
           name: public-domain-text-candidate-corpus
           repository: kerenliron123-collab/GemachStationBuild
-          run-id: 52115339048
+          run-id: 52132750468
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: build/corpus
+      - name: Validate corpus size, source coverage and pending-only gates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("build/corpus/public_domain_text_collection_summary.json").read_text(encoding="utf-8"))
+          integrity = json.loads(Path("build/corpus/public_domain_text_candidate_integrity.json").read_text(encoding="utf-8"))
+          expected = {
+              "unique_pd_text_candidates": 44,
+              "tanakh_full_book_count": 39,
+              "shulchan_aruch_full_section_count": 3,
+              "full_text_root_count": 42,
+              "training_authorized_count": 0,
+              "dataset_created": False,
+              "model_weights_changed": False,
+          }
+          for key, value in expected.items():
+              if summary.get(key) != value:
+                  raise SystemExit(f"Unexpected corpus summary {key}: {summary.get(key)!r} != {value!r}")
+          if integrity.get("candidate_count") != 44 or integrity.get("all_source_hashes_verified") is not True:
+              raise SystemExit("Final corpus integrity report does not match 44 verified-hash candidates.")
+          if integrity.get("all_candidates_pending") is not True or integrity.get("training_authorized_count") != 0:
+              raise SystemExit("Candidates must remain pending and not training-authorized.")
+          print(json.dumps({"candidate_count": integrity["candidate_count"], "full_tanakh_books": summary["tanakh_full_book_count"], "full_shulchan_sections": summary["shulchan_aruch_full_section_count"], "full_text_segments": summary["full_text_root_segment_count"], "full_text_characters": summary["full_text_root_character_count"], "training_authorized_count": 0}, ensure_ascii=False, indent=2))
+          PY
       - name: Validate and copy the exact pending-only corpus and evidence
         shell: bash
         run: |
@@ -59,6 +84,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to the pending candidate corpus."
           else
-            git commit -m "Sync 19 deduplicated Hebrew Public Domain text candidates"
+            git commit -m "Sync 44 deduplicated full-text Hebrew Public Domain candidates"
             git push origin HEAD:torah-lab-stage-c
           fi
