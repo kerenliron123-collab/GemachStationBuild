@@ -315,3 +315,32 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - נוספו גם חמש הרצות עצמאיות לבדיקת מהדורות Sefaria דיגיטליות מדויקות: `sefaria-pd-seed-tanakh.yml`, `...-gemara-bavli.yml`, `...-gemara-yerushalmi.yml`, `...-shulchan-aruch.yml`, `...-rambam.yml`. הן בודקות טקסט לפי מראה מקום ומהדורה מדויקת ומחזירות טקסטי Public Domain כ-pending בלבד; CC-BY/CC-BY-SA נרשמים כחלופת רישיון ולא כנחלת הכלל.
 - מועמדי Sefaria הדיגיטליים שנבדקים: Genesis 18:1 ב-Tanach with Text Only (Public Domain); Orach Chayim 117:4 ב-Maginei Eretz, Lemberg 1893 (Public Domain); Mishneh Torah, Foundations of the Torah 5:1 ב-Torat Emet 363 (Public Domain). לצורך השוואה נבדקים גם Bavli Bava Batra 2a ב-Wikisource (CC-BY-SA) וירושלמי ברכות 1:1 במהדורת Guggenheimer (CC-BY); אלה אינם מסומנים כנחלת הכלל.
 - היקף ההרצות לא כולל אימון. אין הרשאת אימון שאושרה, אין dataset כשיר, לא הופעל SFT/LoRA ולא שונו משקולות.
+
+## עדכון אחרון — הרחבה ל-49 רשומות, הרצות לכל תחום ובדיקות טקסט — 27 בדצמבר 2026
+- מניפסט הקטלוג `public_domain_source_evidence.jsonl` כולל כעת **49 רשומות**: 43 רשומות שסומנו בנחלת הכלל לשימוש חופשי ו-6 רשומות שסומנו לשימוש לא מסחרי בלבד והוחרגו.
+- חלוקה לפי תחום:
+  - תנ״ך: 17 רשומות — 15 מועמדות PD, 2 מוחרגות non-commercial.
+  - תלמוד בבלי: 16 — 14 PD, 2 מוחרגות non-commercial.
+  - תלמוד ירושלמי: 10 — 10 PD.
+  - שולחן ערוך: 5 — 3 PD, 2 מוחרגות non-commercial.
+  - רמב״ם: 1 — PD.
+- כל חמש ההרצות העצמאיות לאחר ההרחבה ל-49 רשומות הסתיימו ב-success:
+  - תנ״ך [52100534537](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534537): 15 PD, 2 מוחרגות.
+  - בבלי [52100534567](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534567): 14 PD, 2 מוחרגות.
+  - ירושלמי [52100534529](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534529): 10 PD.
+  - שולחן ערוך [52100534540](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534540): 3 PD, 2 מוחרגות.
+  - רמב״ם [52100534538](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534538): 1 PD.
+- בדיקת שכבות מעורבות מסמנת 16 רשומות PD להפרדה נוספת לפני תמלול/שימוש: תנ״ך 3, בבלי 4, ירושלמי 8, שולחן ערוך 1, רמב״ם 0. בשולחן ערוך זוהתה רשומת דפוס שכותרתה כוללת לשון יידיש; היא לא מסומנת כטקסט עברי בסיסי, אלא כמועמדת מעורבת עד בדיקת הסריקה.
+- נוספו בבלי פסחים ע״ה–ע״ו, יבמות, קובץ קטעי בבלי ורי״ף, כרכים ישנים של בבלי עם מפרשים; וכן כתבי יד/פריטים משולבים של ירושלמי. כל המועמדים נשארים pending.
+- ב-NLI נמצא גם עותק של משנה תורה לרמב״ם שהרשומה שלו מסומנת Public Domain ולשימוש לכל מטרה. זהו מקור סרוק נפרד. לעומת זאת, בדיקת Sefaria API לקטע מתוך גרסת `Torat Emet 363` החזירה `CC-BY-NC`; הגרסה הדיגיטלית הזו הוחרגה ממסלול PD עד לבירור. אין לערבב בין העותק ההיסטורי שב-NLI לבין גרסת Torat Emet.
+- הופעלו חמש הרצות Sefaria עצמאיות למראות מקום ומהדורות מדויקים — וכל חמשת ה-workflows הסתיימו ב-success:
+  - תנ״ך [52100029241](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029241).
+  - בבלי [52100029213](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029213).
+  - ירושלמי [52100029198](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029198).
+  - שולחן ערוך [52100029237](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029237).
+  - רמב״ם [52100029352](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029352).
+- מתוך בדיקות Sefaria נשלפו שני טקסטים מדויקים ב-Public Domain, שנשמרו בתור מועמדים לבדיקת מקור/מהדורה בלבד: Genesis 18:1 ב-`Tanach with Text Only`, ו-Orach Chayim 117:4 במהדורת Maginei Eretz, למברג 1893.
+- שני הטקסטים עברו בדיקת SHA-256 ותור ה-pending ב-CI [52100653435](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100653435). נוצר הקובץ `public_domain_text_candidates.jsonl`.
+- נמצאו גם שתי חלופות רישוי פתוח שאינן PD: Bava Batra 2a ב-CC-BY-SA, וירושלמי ברכות 1:1 במהדורת Guggenheimer ב-CC-BY. הן נשמרו בנפרד ב-`open_license_text_alternatives.jsonl`; נדרש לבדוק ייחוס ו-ShareAlike/היקף הפצה לפי סוג הרישיון.
+- גרסת Sefaria `Torat Emet 363` לרמב״ם החזירה CC-BY-NC במקום Public Domain. היא לא נכללה בתור PD.
+- כל טקסטים אלה הם מועמדים pending ולא דוגמאות אימון. הרשאות אימון מאומתות: 0; לא נוצר dataset; לא הופעל SFT/LoRA ולא שונו משקולות.
