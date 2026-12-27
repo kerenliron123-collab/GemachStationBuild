@@ -1,0 +1,59 @@
+name: Approved source browser extension smoke test
+on:
+  push:
+    branches: [torah-lab-stage-c]
+    paths:
+      - lab/sentence_learning/editor_feature_integration.js
+      - lab/sentence_learning/editor_runtime_integration.js
+      - lab/sentence_learning/editor_runtime_integration_bootstrap.js
+      - lab/sentence_learning/approved_source_retrieval.js
+      - lab/sentence_learning/approved_pd_source_memory_data.js
+      - lab/sentence_learning/browser_extension/**
+      - lab/sentence_learning/test_build_browser_extension.py
+      - .github/workflows/approved-source-browser-extension.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: approved-source-browser-extension-\${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  extension-package-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test extension builder and permissions
+        run: |
+          cd lab/sentence_learning
+          python -m unittest test_build_browser_extension.py -v
+      - name: Build private install and browser-test extension
+        run: |
+          python lab/sentence_learning/browser_extension/build_browser_extension.py \
+            --output-dir dist/approved-source-extension \
+            --zip dist/approved-source-editor-extension.zip
+          python lab/sentence_learning/browser_extension/build_browser_extension.py \
+            --output-dir dist/approved-source-extension-test \
+            --match-pattern "http://127.0.0.1/*"
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run Chromium extension smoke test
+        run: |
+          xvfb-run -a node lab/sentence_learning/browser_extension/browser_extension_smoke_test.cjs \
+            --extension-dir dist/approved-source-extension-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-source-editor-extension-private
+          path: |
+            dist/approved-source-editor-extension.zip
+            dist/approved-source-extension/manifest.json
+          if-no-files-found: error
+          retention-days: 30

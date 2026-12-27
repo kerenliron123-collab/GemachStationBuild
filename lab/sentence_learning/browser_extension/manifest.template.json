@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Approved Torah Source Retrieval — Private Research",
+  "short_name": "Torah Source",
+  "version": "0.1.0",
+  "description": "Private read-only retrieval of explicitly approved Public Domain Torah source passages.",
+  "minimum_chrome_version": "102",
+  "content_scripts": [
+    {
+      "matches": [
+        "file:///*"
+      ],
+      "js": [
+        "editor_feature_integration.js",
+        "editor_runtime_integration.js",
+        "approved_source_retrieval.js",
+        "approved_pd_source_memory_data.js",
+        "editor_runtime_integration_bootstrap.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
