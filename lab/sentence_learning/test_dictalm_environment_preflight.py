@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 import dictalm_environment_preflight as environment_preflight
 from dictalm_environment_preflight import (
     _probe_nvidia_smi,
+    _probe_windows_system,
     inspect_model_artifacts,
     run_environment_preflight,
 )
@@ -62,6 +63,59 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
         self.assertEqual(report["devices"][0]["free_vram_bytes"], 12288 * 1024 * 1024)
         self.assertEqual(report["devices"][0]["compute_capability"], "8.9")
         self.assertTrue(run.call_args.kwargs["timeout"] <= 15)
+
+    def test_windows_system_probe_reports_intel_graphics_cpu_and_ram(self):
+        payload = {
+            "cpu_name": "Intel Core i5-6300U",
+            "total_ram_bytes": 8 * GIB,
+            "video_controllers": [{
+                "Name": "Intel HD Graphics 520",
+                "VideoProcessor": "Intel HD Graphics Family",
+                "AdapterRAM": 1024 * 1024 * 1024,
+                "DriverVersion": "20.19.15.5126",
+                "PNPDeviceID": "PCI\\\\VEN_8086",
+            }],
+        }
+        completed = SimpleNamespace(
+            returncode=0, stdout=json.dumps(payload), stderr=""
+        )
+        with patch.object(environment_preflight.os, "name", "nt"), \\
+             patch("dictalm_environment_preflight.shutil.which", return_value="powershell.exe"), \\
+             patch("dictalm_environment_preflight.subprocess.run", return_value=completed):
+            report = _probe_windows_system()
+        self.assertTrue(report["available"])
+        self.assertEqual(report["cpu_name"], "Intel Core i5-6300U")
+        self.assertEqual(report["total_ram_bytes"], 8 * GIB)
+        self.assertEqual(report["video_controllers"][0]["name"], "Intel HD Graphics 520")
+
+    def test_hardware_only_mode_recognizes_intel_but_rejects_cuda_training(self):
+        system = {
+            "available": True,
+            "cpu_name": "Intel Core i5-6300U",
+            "total_ram_bytes": 8 * GIB,
+            "video_controllers": [{
+                "name": "Intel HD Graphics 520",
+                "video_processor": "Intel HD Graphics Family",
+                "adapter_ram_bytes": None,
+                "driver_version": "20.19.15.5126",
+                "pnp_device_id": "PCI\\\\VEN_8086",
+            }],
+        }
+        nvidia = {"available": False, "error": "nvidia-smi_not_found", "devices": []}
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(environment_preflight, "_probe_windows_system", return_value=system), \\
+                 patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \\
+                 patch("dictalm_environment_preflight.importlib.import_module", side_effect=ImportError("torch missing")):
+                report = run_environment_preflight(temp, hardware_only=True, min_free_vram_gb=8)
+        self.assertTrue(report["hardware_detected"])
+        self.assertFalse(report["cuda_device_detected"])
+        self.assertFalse(report["hardware_probe_passed"])
+        self.assertFalse(report["ready_for_training"])
+        self.assertIn(
+            "no_cuda_capable_gpu_detected_intel_or_other_integrated_graphics_cannot_run_this_lora_trainer",
+            report["errors"],
+        )
+        self.assertEqual(report["gpu"]["windows_system"]["video_controllers"][0]["name"], "Intel HD Graphics 520")
 
     def test_hardware_only_mode_works_without_torch_or_training_packages(self):
         nvidia = {
