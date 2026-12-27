@@ -49,7 +49,7 @@ def complete_libraries():
 
 class DictaLMEnvironmentPreflightTests(unittest.TestCase):
     def test_nvidia_smi_probe_parses_realistic_csv_output(self):
-        output = "0, NVIDIA RTX Test, 560.94, 16384, 12288, 8.9\\n"
+        output = "0, NVIDIA RTX Test, 560.94, 16384, 12288, 8.9\n"
         completed = SimpleNamespace(returncode=0, stdout=output, stderr="")
         with patch("dictalm_environment_preflight.shutil.which", return_value="nvidia-smi"), \\
              patch("dictalm_environment_preflight.subprocess.run", return_value=completed) as run:
