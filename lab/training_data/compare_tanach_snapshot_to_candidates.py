@@ -185,20 +185,23 @@ def compare_book(candidate: dict[str, Any], archive: zipfile.ZipFile) -> dict[st
     book_report["full_book_consonantal_stream_candidate_length"] = len(candidate_stream)
     book_report["full_book_consonantal_stream_xml_length"] = len(xml_stream)
     if candidate_stream != xml_stream:
-        import difflib
-        matcher = difflib.SequenceMatcher(a=candidate_stream, b=xml_stream, autojunk=False)
-        diffs = []
-        for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-            if tag != "equal":
-                diffs.append({
-                    "operation": tag,
-                    "candidate_position": i1,
-                    "candidate_fragment": candidate_stream[i1:i2][:80],
-                    "xml_fragment": xml_stream[j1:j2][:80],
-                })
-                if len(diffs) >= 8:
-                    break
-        book_report["consonantal_sequence_diff_samples"] = diffs
+        prefix = 0
+        limit = min(len(candidate_stream), len(xml_stream))
+        while prefix < limit and candidate_stream[prefix] == xml_stream[prefix]:
+            prefix += 1
+        suffix = 0
+        max_suffix = min(len(candidate_stream) - prefix, len(xml_stream) - prefix)
+        while suffix < max_suffix and candidate_stream[-(suffix + 1)] == xml_stream[-(suffix + 1)]:
+            suffix += 1
+        candidate_end = len(candidate_stream) - suffix if suffix else len(candidate_stream)
+        xml_end = len(xml_stream) - suffix if suffix else len(xml_stream)
+        book_report["consonantal_sequence_diff_samples"] = [{
+            "operation": "middle_sequence_difference",
+            "common_prefix_length": prefix,
+            "common_suffix_length": suffix,
+            "candidate_fragment": candidate_stream[prefix:candidate_end][:120],
+            "xml_fragment": xml_stream[prefix:xml_end][:120],
+        }]
     else:
         book_report["consonantal_sequence_diff_samples"] = []
     return book_report
