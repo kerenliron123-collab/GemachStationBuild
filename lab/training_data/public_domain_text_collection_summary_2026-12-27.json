@@ -30,17 +30,17 @@
     },
     {
       "domain": "shulchan_aruch",
-      "probe_count": 9,
-      "pd_candidates": 9,
+      "probe_count": 13,
+      "pd_candidates": 12,
       "open_license": 0,
       "noncommercial": 0,
       "license_conflicts": 0,
-      "unresolved": 0
+      "unresolved": 1
     },
     {
       "domain": "tanakh",
-      "probe_count": 15,
-      "pd_candidates": 15,
+      "probe_count": 49,
+      "pd_candidates": 49,
       "open_license": 0,
       "noncommercial": 0,
       "license_conflicts": 0,
@@ -83,53 +83,154 @@
       "domain": "rambam",
       "status": "license_not_as_expected",
       "failure": null
+    },
+    {
+      "candidate_id": "shulchan-aruch-eh-full-apei-1886",
+      "domain": "shulchan_aruch",
+      "status": "reference_failed",
+      "failure": "Sefaria Ref API did not confirm a text reference"
     }
   ],
   "status": "sefaria_public_domain_text_candidate_collection_completed",
-  "candidate_count_before_full_book_overlap_dedup": 24,
+  "candidate_count_before_full_book_overlap_dedup": 61,
   "overlapping_segment_candidates_removed": [
     {
+      "removed_candidate_id": "shulchan-aruch-oc-117-4-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 117:4",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "shulchan-aruch-oc-156-1-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 156:1",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "shulchan-aruch-oc-1-1-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 1:1",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "shulchan-aruch-oc-271-1-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 271:1",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "shulchan-aruch-oc-2-1-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 2:1",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "shulchan-aruch-oc-39-1-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 39:1",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "shulchan-aruch-oc-585-1-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 585:1",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "shulchan-aruch-oc-6-1-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 6:1",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "shulchan-aruch-oc-90-1-maginei-1893",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 90:1",
+      "covered_by_candidate_id": "shulchan-aruch-oc-full-maginei-1893",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
       "removed_candidate_id": "tanakh-deuteronomy-6-4-tanach-text-only",
+      "domain": "tanakh",
       "reference": "Deuteronomy 6:4",
       "covered_by_candidate_id": "tanakh-deuteronomy-full-text-only",
-      "reason": "Exact Hebrew text segment is already present in the same-edition full-book source."
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
     },
     {
       "removed_candidate_id": "tanakh-exodus-12-1-tanach-text-only",
+      "domain": "tanakh",
       "reference": "Exodus 12:1",
       "covered_by_candidate_id": "tanakh-exodus-full-text-only",
-      "reason": "Exact Hebrew text segment is already present in the same-edition full-book source."
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
     },
     {
       "removed_candidate_id": "tanakh-exodus-20-1-tanach-text-only",
+      "domain": "tanakh",
       "reference": "Exodus 20:1",
       "covered_by_candidate_id": "tanakh-exodus-full-text-only",
-      "reason": "Exact Hebrew text segment is already present in the same-edition full-book source."
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
     },
     {
       "removed_candidate_id": "tanakh-genesis-18-1-tanach-with-text-only",
+      "domain": "tanakh",
       "reference": "Genesis 18:1",
       "covered_by_candidate_id": "tanakh-genesis-full-text-only",
-      "reason": "Exact Hebrew text segment is already present in the same-edition full-book source."
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
     },
     {
       "removed_candidate_id": "tanakh-genesis-1-1-tanach-text-only",
+      "domain": "tanakh",
       "reference": "Genesis 1:1",
       "covered_by_candidate_id": "tanakh-genesis-full-text-only",
-      "reason": "Exact Hebrew text segment is already present in the same-edition full-book source."
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "tanakh-jeremiah-1-1-tanach-text-only",
+      "domain": "tanakh",
+      "reference": "Jeremiah 1:1",
+      "covered_by_candidate_id": "tanakh-full-jeremiah",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "tanakh-proverbs-1-1-tanach-text-only",
+      "domain": "tanakh",
+      "reference": "Proverbs 1:1",
+      "covered_by_candidate_id": "tanakh-full-proverbs",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
+    },
+    {
+      "removed_candidate_id": "tanakh-psalms-1-1-tanach-text-only",
+      "domain": "tanakh",
+      "reference": "Psalms 1:1",
+      "covered_by_candidate_id": "tanakh-full-psalms",
+      "reason": "The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
     }
   ],
-  "overlapping_segment_candidates_removed_count": 5,
-  "unique_pd_text_candidates": 19,
+  "overlapping_segment_candidates_removed_count": 17,
+  "unique_pd_text_candidates": 44,
   "open_license_alternative_count": 2,
   "noncommercial_excluded_count": 0,
   "license_conflict_count": 1,
-  "unresolved_count": 2,
+  "unresolved_count": 3,
   "training_authorized_count": 0,
   "dataset_created": false,
   "model_weights_changed": false,
-  "full_book_candidates": 5,
-  "full_book_segment_count": 5846,
-  "full_book_character_count": 385364,
+  "full_text_root_count": 42,
+  "tanakh_full_book_count": 39,
+  "shulchan_aruch_full_section_count": 3,
+  "full_text_root_segment_count": 34770,
+  "full_text_root_character_count": 4669233,
+  "overlap_dedup_removed_by_domain": {
+    "shulchan_aruch": 9,
+    "tanakh": 8
+  },
   "note": "Only exact-version, Hebrew, API-returned Public Domain segments are collected. Book-level nested verse/chapter structure is preserved. Exact segment duplicates already covered by the same-edition full book are removed. All remain pending human/source review. CC-licensed, noncommercial, conflicting and unresolved results are excluded from the PD queue."
 }
