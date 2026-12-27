@@ -130,7 +130,7 @@ def xml_book_verses(archive: zipfile.ZipFile, filename: str, variant_mode: str =
         chapters.append(verses)
     return chapters
 
-BRACKETED_VARIANT_RE = re.compile(r"\\[[^\\]]*\\]")
+BRACKETED_VARIANT_RE = re.compile(r"\[[^\]]*\]")
 
 def candidate_main_reading(value: str) -> str:
     """Remove bracketed editorial/variant text for a diagnostic comparison only."""
