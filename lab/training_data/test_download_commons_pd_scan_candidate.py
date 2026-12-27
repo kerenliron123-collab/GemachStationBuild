@@ -2,7 +2,7 @@ import hashlib,json,tempfile,unittest
 from pathlib import Path
 from io import BytesIO
 from pypdf import PdfWriter
-from download_commons_pd_scan_candidate import load_candidate,verify_pdf,get_file_info
+from download_commons_pd_scan_candidate import load_candidate,verify_pdf,get_file_info,fetch_pdf
 
 def row():
     return {"candidate_id":"test","domain":"gemara_bavli","title":"Test",
@@ -34,6 +34,30 @@ class ScanDownloadTests(unittest.TestCase):
     def test_wrong_size_rejected(self):
         data=pdf_bytes()
         with self.assertRaises(ValueError):verify_pdf(data,1,len(data)+1)
+    def test_pdf_download_retries_http_429(self):
+        import io
+        from email.message import Message
+        from urllib.error import HTTPError
+        from unittest.mock import patch
+        calls={"count":0}
+        headers=Message();headers["Retry-After"]="0"
+        class Response:
+            status=200
+            headers={"Content-Type":"application/pdf"}
+            def __enter__(self):return self
+            def __exit__(self,*args):return False
+            def read(self):return b"%PDF-1.4 test"
+        def fake_urlopen(*args,**kwargs):
+            calls["count"]+=1
+            if calls["count"]==1:
+                raise HTTPError("https://example.org/test.pdf",429,"Too Many Requests",headers,io.BytesIO(b""))
+            return Response()
+        with patch("urllib.request.urlopen",side_effect=fake_urlopen),patch("time.sleep") as sleep:
+            result=fetch_pdf("https://example.org/test.pdf")
+        self.assertEqual(result,b"%PDF-1.4 test")
+        self.assertEqual(calls["count"],2)
+        sleep.assert_called_once_with(3.0)
+
     def test_cc_license_rejected_at_file_level(self):
         def fetcher(_):
             return {"query":{"pages":[{"title":"File:Test.pdf","imageinfo":[{
