@@ -1,0 +1,62 @@
+name: Download and verify sample Leiden Yerushalmi manuscript pages
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/download-leiden-yerushalmi-sample-pages.yml
+      - lab/training_data/download_commons_pd_image_sample.py
+      - lab/training_data/test_download_commons_pd_image_sample.py
+      - lab/training_data/audit_commons_leiden_pd_scans.py
+      - lab/training_data/external_public_domain_scan_sources.jsonl
+  workflow_dispatch:
+concurrency:
+  group: download-leiden-pd-samples-\${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  download-leiden-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - file_title: "File:Jerusalem Talmud, Leiden Or. 4720 - YL a008 BERAKHOT 02 - right page.jpg"
+            artifact: leiden-berakhot-02-page
+          - file_title: "File:Jerusalem Talmud, Leiden Or. 4720 - YL a031 BERAKHOT 09 - right page.jpg"
+            artifact: leiden-berakhot-09-page
+          - file_title: "File:Jerusalem Talmud, Leiden Or. 4720 - YL b091 NEDARIM 01 - left page.jpg"
+            artifact: leiden-nedarim-01-page
+    name: "Download \${{ matrix.artifact }}"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image verifier
+        run: python -m pip install --quiet pillow
+      - name: Run rights and image integrity tests
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_audit_commons_leiden_pd_scans.py' -v
+          python -m unittest discover -s lab/training_data -p 'test_download_commons_pd_image_sample.py' -v
+      - name: Download only after exact file-level PD verification
+        run: |
+          python lab/training_data/download_commons_pd_image_sample.py \
+            --manifest lab/training_data/external_public_domain_scan_sources.jsonl \
+            --file-title '\${{ matrix.file_title }}' \
+            --output-dir build/leiden-pages \
+            --summary build/leiden-page-summary.json
+      - name: Upload original image and integrity summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: \${{ matrix.artifact }}
+          path: |
+            build/leiden-pages/*
+            build/leiden-page-summary.json
+          if-no-files-found: error
+          retention-days: 30
