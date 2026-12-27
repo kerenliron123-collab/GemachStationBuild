@@ -98,17 +98,22 @@ def _plain_xml_node_text(node: ET.Element) -> str:
         pieces.append(child.tail or "")
     return "".join(pieces)
 
-def xml_verse_text(verse: ET.Element) -> str:
-    """Read words plus both ketiv (<k>) and qere (<q>) in source order."""
-    token_tags = {"w", "k", "q"}
+def xml_verse_text(verse: ET.Element, variant_mode: str = "both") -> str:
+    """Read text tags, selecting ketiv/qere variants explicitly."""
+    allowed = {
+        "both": {"w", "k", "q"},
+        "ketiv": {"w", "k"},
+        "qere": {"w", "q"},
+    }
+    if variant_mode not in allowed:
+        raise ValueError(f"Unsupported XML variant mode: {variant_mode}")
     tokens = [
         _plain_xml_node_text(child)
         for child in list(verse)
-        if child.tag in token_tags
+        if child.tag in allowed[variant_mode]
     ]
     return " ".join(token for token in tokens if token.strip())
-
-def xml_book_verses(archive: zipfile.ZipFile, filename: str) -> list[list[str]]:
+def xml_book_verses(archive: zipfile.ZipFile, filename: str, variant_mode: str = "both") -> list[list[str]]:
     member = f"Books/{filename}"
     try:
         root = ET.fromstring(archive.read(member))
@@ -121,10 +126,46 @@ def xml_book_verses(archive: zipfile.ZipFile, filename: str) -> list[list[str]]:
     for chapter in book.findall("./c"):
         verses = []
         for verse in chapter.findall("./v"):
-            verses.append(xml_verse_text(verse))
+            verses.append(xml_verse_text(verse, variant_mode=variant_mode))
         chapters.append(verses)
     return chapters
 
+BRACKETED_VARIANT_RE = re.compile(r"\\[[^\\]]*\\]")
+
+def candidate_main_reading(value: str) -> str:
+    """Remove bracketed editorial/variant text for a diagnostic comparison only."""
+    return BRACKETED_VARIANT_RE.sub("", value)
+
+def verse_match_summary(candidate: dict[str, Any], actual: list[list[str]], strip_brackets: bool) -> dict[str, int]:
+    expected = candidate.get("source_text_structure")
+    matched = 0
+    mismatched = 0
+    for ci in range(max(len(expected), len(actual))):
+        exp_ch = expected[ci] if ci < len(expected) and isinstance(expected[ci], list) else []
+        act_ch = actual[ci] if ci < len(actual) else []
+        for vi in range(max(len(exp_ch), len(act_ch))):
+            candidate_verse = exp_ch[vi] if vi < len(exp_ch) and isinstance(exp_ch[vi], str) else ""
+            if strip_brackets:
+                candidate_verse = candidate_main_reading(candidate_verse)
+            xml_verse = act_ch[vi] if vi < len(act_ch) else ""
+            if normalize_consonantal_text(candidate_verse) == normalize_consonantal_text(xml_verse):
+                matched += 1
+            else:
+                mismatched += 1
+    return {"matched_verses": matched, "mismatched_verses": mismatched}
+
+def book_stream(candidate: dict[str, Any], actual: list[list[str]], strip_brackets: bool) -> tuple[str, str]:
+    expected = candidate.get("source_text_structure")
+    candidate_parts = []
+    for chapter in expected:
+        if not isinstance(chapter, list):
+            continue
+        for verse in chapter:
+            if isinstance(verse, str):
+                candidate_parts.append(candidate_main_reading(verse) if strip_brackets else verse)
+    candidate_stream = consonantal_letter_stream(" ".join(candidate_parts))
+    xml_stream = consonantal_letter_stream(" ".join(verse for chapter in actual for verse in chapter))
+    return candidate_stream, xml_stream
 def compare_book(candidate: dict[str, Any], archive: zipfile.ZipFile) -> dict[str, Any]:
     ref = candidate["reference"]
     filename = BOOK_FILES[ref]
@@ -172,13 +213,7 @@ def compare_book(candidate: dict[str, Any], archive: zipfile.ZipFile) -> dict[st
                         "candidate": c_norm[:240],
                         "uxlc": x_norm[:240],
                     })
-    candidate_stream = consonantal_letter_stream(" ".join(
-        verse for chapter in expected if isinstance(chapter, list)
-        for verse in chapter if isinstance(verse, str)
-    ))
-    xml_stream = consonantal_letter_stream(" ".join(
-        verse for chapter in actual for verse in chapter
-    ))
+    candidate_stream, xml_stream = book_stream(candidate, actual, strip_brackets=False)
     book_report["candidate_consonantal_stream_sha256"] = __import__("hashlib").sha256(candidate_stream.encode("utf-8")).hexdigest()
     book_report["xml_consonantal_stream_sha256"] = __import__("hashlib").sha256(xml_stream.encode("utf-8")).hexdigest()
     book_report["full_book_consonantal_stream_exact_match"] = candidate_stream == xml_stream
@@ -204,6 +239,19 @@ def compare_book(candidate: dict[str, Any], archive: zipfile.ZipFile) -> dict[st
         }]
     else:
         book_report["consonantal_sequence_diff_samples"] = []
+    variant_comparisons = {}
+    for candidate_layer in ("raw", "main_without_brackets"):
+        strip_brackets = candidate_layer == "main_without_brackets"
+        for xml_mode in ("both", "ketiv", "qere"):
+            xml_variants = xml_book_verses(archive, filename, variant_mode=xml_mode)
+            verse_summary = verse_match_summary(candidate, xml_variants, strip_brackets)
+            c_stream, x_stream = book_stream(candidate, xml_variants, strip_brackets)
+            key = f"{candidate_layer}_vs_{xml_mode}"
+            variant_comparisons[key] = {
+                **verse_summary,
+                "full_book_consonantal_stream_exact_match": c_stream == x_stream,
+            }
+    book_report["variant_mode_comparisons"] = variant_comparisons
     return book_report
 
 def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, Any]:
@@ -222,6 +270,13 @@ def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, A
     structural = sum(len(x["structure_mismatches"]) for x in reports)
     sequence_mismatch_books = [x["reference"] for x in reports if not x["full_book_consonantal_stream_exact_match"]]
     sequence_match_books = len(reports) - len(sequence_mismatch_books)
+    variant_mode_summary = {}
+    for key in reports[0]["variant_mode_comparisons"]:
+        variant_mode_summary[key] = {
+            "exact_books": sum(1 for book in reports if book["variant_mode_comparisons"][key]["full_book_consonantal_stream_exact_match"]),
+            "matched_verses": sum(book["variant_mode_comparisons"][key]["matched_verses"] for book in reports),
+            "mismatched_verses": sum(book["variant_mode_comparisons"][key]["mismatched_verses"] for book in reports),
+        }
     status = (
         "all_full_book_consonantal_streams_match"
         if not sequence_mismatch_books
@@ -237,8 +292,9 @@ def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, A
         "full_book_consonantal_sequence_match_count": sequence_match_books,
         "full_book_consonantal_sequence_mismatch_count": len(sequence_mismatch_books),
         "books_with_consonantal_sequence_mismatches": sequence_mismatch_books,
-        "normalization": "Read w/k/q tokens in source order (ketiv then qere where encoded), drop x control notes, then normalize to Hebrew consonantal words. Vowels, cantillation, maqaf, paseq and punctuation are excluded.",
-        "interpretation": "Verse-level matching preserves word boundaries. Full-book consonantal stream matching ignores spaces, word, verse and chapter boundaries; it checks only the ordered consonantal letters, including both encoded ketiv/qere forms. Neither measure verifies vocalization, cantillation, typography, editorial notes, nor training permission.",
+        "variant_mode_summary": variant_mode_summary,
+        "normalization": "The comparator reports six diagnostic modes: raw or bracket-stripped candidate text against XML both/ketiv/qere. XML x notes are ignored; consonantal normalization removes vowels, cantillation, maqaf, paseq and punctuation. Bracket removal is only a diagnostic and never changes source text.",
+        "interpretation": "Variant-mode comparison is diagnostic: bracketed candidate substrings are heuristically removed only in the main_without_brackets mode; XML is compared using both, ketiv-only, or qere-only tag sets. Full-book consonantal matching ignores spaces and verse/chapter boundaries. No variant mode establishes authority or training permission.",
         "books": reports,
         "training_authorized_count": 0,
         "dataset_created": False,
