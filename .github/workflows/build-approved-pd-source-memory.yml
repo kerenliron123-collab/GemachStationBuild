@@ -1,0 +1,64 @@
+name: Build approved Public Domain source memory
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/sentence_learning/human_approvals.jsonl
+      - lab/training_data/sft_source_exclusions.jsonl
+      - lab/training_data/build_approved_pd_source_memory.py
+      - lab/training_data/test_build_approved_pd_source_memory.py
+      - .github/workflows/build-approved-pd-source-memory.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-approved-pd-memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test strict approval and rights filtering
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_build_approved_pd_source_memory.py' -v
+      - name: Build retrieval-only source memory
+        run: |
+          python lab/training_data/build_approved_pd_source_memory.py \
+            --approvals lab/sentence_learning/human_approvals.jsonl \
+            --exclusions lab/training_data/sft_source_exclusions.jsonl \
+            --output approved_pd_source_memory.jsonl \
+            --report approved_pd_source_memory_summary.json
+      - name: Enforce retrieval-only scope and report counts
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [json.loads(x) for x in Path("approved_pd_source_memory.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+          report = json.loads(Path("approved_pd_source_memory_summary.json").read_text(encoding="utf-8"))
+          if len(rows) != 1:
+              raise SystemExit(f"Expected exactly one active approved PD source, got {len(rows)}")
+          if rows[0]["reference"] != "Shulchan Arukh, Orach Chayim 117:4":
+              raise SystemExit("Unexpected approved PD source entered the memory index")
+          if any(row.get("sft_eligible") or row.get("lora_eligible") for row in rows):
+              raise SystemExit("Retrieval-only source was marked training eligible")
+          if report["training_authorized_count"] != 0 or report["model_weights_changed"]:
+              raise SystemExit("Source-memory build must never authorize training or update weights")
+          print("APPROVED_PD_SOURCE_MEMORY_VERIFIED")
+          print("RETRIEVAL_ONLY_SOURCES:", len(rows))
+          print("TRAINING_AUTHORIZED:", report["training_authorized_count"])
+          print("MODEL_WEIGHTS_CHANGED:", report["model_weights_changed"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-pd-source-memory
+          path: |
+            approved_pd_source_memory.jsonl
+            approved_pd_source_memory_summary.json
+          if-no-files-found: error
+          retention-days: 30
