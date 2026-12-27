@@ -7,6 +7,8 @@ on:
       - .github/workflows/download-public-domain-torah-scans.yml
       - lab/training_data/download_commons_pd_scan_candidate.py
       - lab/training_data/test_download_commons_pd_scan_candidate.py
+      - lab/training_data/audit_commons_leiden_pd_scans.py
+      - lab/training_data/test_audit_commons_leiden_pd_scans.py
       - lab/training_data/external_public_domain_scan_sources.jsonl
   workflow_dispatch:
 permissions:
