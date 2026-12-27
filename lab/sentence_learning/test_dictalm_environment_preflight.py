@@ -1,12 +1,13 @@
 import json
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import dictalm_environment_preflight as environment_preflight
-from dictalm_environment_preflight import run_environment_preflight
+from dictalm_environment_preflight import inspect_model_artifacts, run_environment_preflight
 
 
 GIB = 1024 ** 3
@@ -62,6 +63,60 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
             self.assertEqual(saved["schema_version"], "dictalm-environment-preflight-v1")
             self.assertFalse(saved["training_started"])
             self.assertFalse(saved["model_weights_changed"])
+
+    def test_model_artifact_probe_uses_exact_revision_without_loading_weights(self):
+        revision = "2" * 40
+        config = SimpleNamespace(
+            _commit_hash=revision,
+            is_encoder_decoder=False,
+            architectures=["TestForCausalLM"],
+            model_type="test-causal-lm",
+            max_position_embeddings=4096,
+            vocab_size=32000,
+        )
+
+        class FakeTokenizer:
+            chat_template = "{{ messages }}"
+            def __len__(self):
+                return 32000
+
+        config_loader = SimpleNamespace(from_pretrained=__import__("unittest.mock").mock.Mock(return_value=config))
+        tokenizer_loader = SimpleNamespace(from_pretrained=__import__("unittest.mock").mock.Mock(return_value=FakeTokenizer()))
+        fake_transformers = types.ModuleType("transformers")
+        fake_transformers.AutoConfig = config_loader
+        fake_transformers.AutoTokenizer = tokenizer_loader
+
+        with patch.dict("sys.modules", {"transformers": fake_transformers}):
+            result = inspect_model_artifacts("dicta-il/test-model", revision)
+
+        config_loader.from_pretrained.assert_called_once_with(
+            "dicta-il/test-model", revision=revision, trust_remote_code=False
+        )
+        tokenizer_loader.from_pretrained.assert_called_once_with(
+            "dicta-il/test-model", revision=revision, trust_remote_code=False
+        )
+        self.assertEqual(result["config_revision"], revision)
+        self.assertTrue(result["chat_template_present"])
+        self.assertFalse(result["weight_tensors_downloaded"])
+
+    def test_model_artifact_probe_rejects_missing_chat_template(self):
+        revision = "3" * 40
+        config = SimpleNamespace(
+            _commit_hash=revision,
+            is_encoder_decoder=False,
+            architectures=["TestForCausalLM"],
+            model_type="test-causal-lm",
+            max_position_embeddings=4096,
+            vocab_size=32000,
+        )
+        fake_transformers = types.ModuleType("transformers")
+        fake_transformers.AutoConfig = SimpleNamespace(from_pretrained=lambda *args, **kwargs: config)
+        fake_transformers.AutoTokenizer = SimpleNamespace(
+            from_pretrained=lambda *args, **kwargs: SimpleNamespace(chat_template=None)
+        )
+        with patch.dict("sys.modules", {"transformers": fake_transformers}):
+            with self.assertRaisesRegex(RuntimeError, "no chat template"):
+                inspect_model_artifacts("dicta-il/test-model", revision)
 
     def test_inspects_pinned_model_config_and_tokenizer_without_weights(self):
         metadata = {
