@@ -95,4 +95,4 @@
 
 קוד: lab/sentence_learning/train_dictalm_lora.py ו-lab/sentence_learning/test_train_dictalm_lora.py.
 Commits טכניים: 72a4b138, 4ff53c44, 486ac8a1.
-אימות CI של השינוי החדש: ממתין להרצת GitHub Actions בעקבות עדכון קובצי Python.
+אימות CI: [run 52078580951](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52078580951) הסתיים בהצלחה — 230 בדיקות Python ו-17 בדיקות Node. ה-workflow רץ על commit הקוד 486ac8a1; עדכון התיעוד הנוכחי נשמר לאחריו בענף.
