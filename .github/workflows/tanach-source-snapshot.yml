@@ -6,6 +6,8 @@ on:
       - torah-lab-stage-c
     paths:
       - lab/training_data/download_and_inspect_tanach_snapshot.py
+      - lab/training_data/compare_tanach_snapshot_to_candidates.py
+      - lab/training_data/test_compare_tanach_snapshot_to_candidates.py
       - .github/workflows/tanach-source-snapshot.yml
   workflow_dispatch:
 permissions:
