@@ -100,6 +100,9 @@ def probe_one(row:dict[str,Any],fetcher:Callable[...,dict[str,Any]]=fetch_json,t
         result["reference_verified"]=ref.get("is_ref") is True and bool(ref.get("normalized"))
         result["normalized_reference"]=ref.get("normalized")
         result["node_type"]=ref.get("node_type")
+        result["reference_depth"]=ref.get("depth")
+        result["reference_section_names"]=ref.get("section_names") or ref.get("sectionNames") or []
+        result["reference_address_types"]=ref.get("address_types") or ref.get("addressTypes") or []
         if not result["reference_verified"] or ref.get("node_type")!="JaggedArrayNode":
             result["status"]="reference_failed"
             result["failure"]="Sefaria Ref API did not confirm a text reference"
@@ -124,7 +127,10 @@ def probe_one(row:dict[str,Any],fetcher:Callable[...,dict[str,Any]]=fetch_json,t
         result["language_matches"]=bool(returned_language and returned_language==expected_language)
         source_url=str(version.get("versionSource",version.get("heversionSource","")) or "").strip()
         result["source_url_returned"]=source_url or None
-        leaves=text_leaves(version.get("text"))
+        source_text_structure=version.get("text")
+        if isinstance(source_text_structure,(str,list)):
+            result["source_text_structure"]=source_text_structure
+        leaves=text_leaves(source_text_structure)
         result["text_segment_count"]=len(leaves)
         if leaves:
             joined="\n".join(leaves)
