@@ -39,4 +39,30 @@ class CommonsRightsTests(unittest.TestCase):
         result=classify_extmetadata({})
         self.assertEqual(result["status"],"rights_metadata_missing")
 
+    def test_commons_fetch_retries_429_and_honors_retry_after(self):
+        import io
+        import json
+        from email.message import Message
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        from audit_commons_leiden_pd_scans import fetch_json
+        calls = {"count": 0}
+        class Response:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps({"query": {"ok": True}}).encode("utf-8")
+        headers = Message()
+        headers["Retry-After"] = "0"
+        def fake_urlopen(*args, **kwargs):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise HTTPError("https://commons.wikimedia.org/w/api.php", 429, "Too Many Requests", headers, io.BytesIO(b""))
+            return Response()
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen), patch("time.sleep") as sleep:
+            result = fetch_json({"action": "query"})
+        self.assertEqual(result["query"]["ok"], True)
+        self.assertEqual(calls["count"], 2)
+        sleep.assert_called_once_with(2.0)
+
 if __name__=="__main__":unittest.main()
