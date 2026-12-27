@@ -151,7 +151,7 @@ function makeEnv(text) {
 
 test('capability inspection detects current editor features and missing requirements', () => {
   const env = makeEnv('טיוטה');
-  const report = runtime.inspectEditor(env);
+  const report = runtime.inspectEditor({ document: env.doc, window: env.win });
   assert.equal(report.compatible, true);
   assert.equal(report.features.editor, true);
   assert.equal(report.features.spelling, true);
@@ -188,7 +188,7 @@ test('review workflow in mixed mode requires an editable selection outside locke
   env.win.setSelection({ start: 0, end: 5 });
   const allowed = await env.adapter.runStep('review', { spelling: true, terms: true, proof: false });
   assert.equal(allowed.started, true);
-  env.win.setSelection({ start: 12, end: 14 });
+  env.win.setSelection({ start: 7, end: 9 });
   const blocked = await env.adapter.runStep('review', { spelling: true, terms: true, proof: false });
   assert.equal(blocked.started, false);
   assert.equal(blocked.reason, 'select_an_unprotected_range_first');
