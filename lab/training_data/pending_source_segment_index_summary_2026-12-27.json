@@ -1,0 +1,28 @@
+{
+  "status": "pending_source_segment_index_built",
+  "parent_candidate_count": 44,
+  "segment_count": 34772,
+  "segment_character_count": 4634694,
+  "counts_by_domain": {
+    "shulchan_aruch": 11564,
+    "tanakh": 23208
+  },
+  "characters_by_domain": {
+    "shulchan_aruch": 3145056,
+    "tanakh": 1489638
+  },
+  "parents_by_domain": {
+    "shulchan_aruch": 3,
+    "tanakh": 41
+  },
+  "segment_source_hashes_verified": true,
+  "nested_structure_hashes_verified": true,
+  "exact_locators_preserved": true,
+  "unicode_text_preserved_without_normalization": true,
+  "all_candidates_pending": true,
+  "training_rights_verified_count": 0,
+  "training_authorized_count": 0,
+  "dataset_created": false,
+  "model_weights_changed": false,
+  "note": "Pending source segment index only. Exact source text is preserved; no SFT dataset or model training is created."
+}
