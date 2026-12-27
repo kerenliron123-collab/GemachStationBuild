@@ -67,9 +67,9 @@ CI validation for this change is recorded in the project progress report after t
 
 ## CI validation
 
-- [GitHub Actions run 52079627771](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52079627771) completed successfully.
-- Sentence-learning lab: 241 Python tests passed; 17 Node tests passed.
-- The environment tests use mocked CUDA/library metadata to exercise pass/fail logic. They do not claim a physical GPU was available on the CI runner.
-- The first test attempt exposed three incorrect mock patch targets; these were corrected. The successful run above includes the corrected test suite.
+- [Latest GitHub Actions run 52079749612](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52079749612) completed successfully: 243 Python tests and 17 Node tests.
+- The tests directly verify that config and tokenizer fetches use the same immutable SHA, reject a missing chat template, and do not load weight tensors. Other environment tests use mocked CUDA/library metadata to exercise pass/fail logic.
+- The CI runner does not provide the physical GPU required for a real hardware preflight; no physical-GPU availability claim is made.
+- An earlier attempt exposed three incorrect mock patch targets; the mocks were corrected and the final CI run above passed.
 
 A physical-GPU preflight remains to be run on the intended training host. The command above checks the device and pinned model artifacts without downloading model weight tensors.
