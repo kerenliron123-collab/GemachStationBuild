@@ -13,6 +13,22 @@ This preflight checks whether a machine is ready for the guarded DictaLM LoRA-SF
 5. Optional resolution of the Hugging Face model repository to an immutable 40-character commit SHA.
 6. When `--inspect-model` is enabled, the exact pinned model config and tokenizer are loaded with `trust_remote_code=False`. The check confirms a causal-LM config, declared architecture, tokenizer chat template, and config revision. It downloads configuration/tokenizer files only; it does **not** load model weight tensors.
 
+## Run a local hardware-only probe on Windows
+
+No training packages are required for this first check. From the repository root, open PowerShell and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\lab\\sentence_learning\\run_dictalm_hardware_probe.ps1
+```
+
+The launcher searches for `nvidia-smi` on `PATH` and in the standard Windows NVIDIA NVSMI folder. It records the NVIDIA device name, driver version, compute capability, total VRAM, and free VRAM. It also checks CUDA through PyTorch when PyTorch is already installed; missing PyTorch does not prevent the NVIDIA hardware-only probe from reporting the card.
+
+The JSON report is written to:
+
+`artifacts\\dictalm-hardware-preflight\\environment-preflight.json`
+
+The hardware-only command returns success only when it detects an NVIDIA/CUDA GPU with at least the requested free VRAM (8 GiB by default). This is a hardware check only; `ready_for_training` intentionally remains false because it does not validate training packages, model metadata, rights approval, dataset readiness, or the blind quality gate. It never downloads model weights or starts training.
+
 ## Run the environment-only check
 
 From the repository root:
