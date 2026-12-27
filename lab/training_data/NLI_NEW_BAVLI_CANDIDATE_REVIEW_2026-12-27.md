@@ -41,3 +41,28 @@
 - [רשומת NLI — תלמוד בבלי בדפוס יוסטיניאנה](https://www.nli.org.il/he/books/NNL_ALEPH990020920390205171/NLI)
 - [תצוגת סריקה מקושרת של הפריט](https://rosetta.nli.org.il/delivery/DeliveryManagerServlet?dps_func=thumbnail&dps_pid=FL225568324)
 - [הסבר NLI על סריקת ספרים שזכויותיהם פגו](https://www.nli.org.il/en/discover/books/free-books)
+
+## אימות CI לאחר הוספת המועמד — 27 בדצמבר 2026
+
+כל חמש בדיקות התחומים הופעלו בעקבות עדכון המניפסט והסתיימו בהצלחה. נבדקו תוצאות ה-workflow, שלבי ה-job, לוגי הסיכום והעלאת artifacts.
+
+| תחום | מועמדי PD unrestricted | החרגות non-commercial | ממתינים לבדיקת נוסח/מהדורה/מראה מקום | run |
+|---|---:|---:|---:|---|
+| תנ״ך | 15 | 2 | 15 | [52147529232](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52147529232) |
+| בבלי | 20 | 4 | 20 | [52147529180](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52147529180) |
+| ירושלמי | 10 | 0 | 10 | [52147529267](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52147529267) |
+| שולחן ערוך | 3 | 2 | 3 | [52147529195](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52147529195) |
+| רמב״ם | 1 | 0 | 1 | [52147529203](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52147529203) |
+
+כל חמשת ה-jobs הסתיימו ב-`success`, וכל אחד העלה Artifact ייעודי. בכל חמשת לוגי הסיכום אומתו:
+- `training_authorized_count = 0`
+- `dataset_created = false`
+
+מניפסט NLI מכיל כעת 57 רשומות metadata: תנ״ך 17, בבלי 24, ירושלמי 10, שולחן ערוך 5, רמב״ם 1. ארבע הרשומות ה-non-commercial נשארו מוחרגות מתוצאות ה-PD unrestricted; הן אינן נחשבות מועמדות PD לשימוש מסחרי.
+
+המועמד החדש של דפוס ונציה נמצא בקבוצת הבבלי, נספר בתוך 20 המועמדים המותרים לפי מטא-נתוני NLI, אך עדיין נדרש בירור נוסח/מהדורה/מראה מקום והפרדת שכבות. אין לראות בהצלחת CI אישור לתוכן הטקסט או הרשאת אימון.
+
+## השפעה על שער האימון
+
+אין שינוי במצב הרשאות האימון של 14 המקורות הפעילים. מספר ההרשאות המאומתות הוא עדיין 0; לא נוצר dataset, לא הופעל SFT/LoRA ולא שונו משקולות. בדיקות CI אלו מאמתות רק את מבנה המניפסט, נתוני הזכויות המוצהרים וגבולות ההרצה לכל תחום.
+
