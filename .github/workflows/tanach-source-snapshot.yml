@@ -1,0 +1,35 @@
+name: Pin and inspect Tanach.us source snapshot
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/download_and_inspect_tanach_snapshot.py
+      - .github/workflows/tanach-source-snapshot.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tanach-source-snapshot-\${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  download-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download and verify official Tanach.us archive
+        run: |
+          python lab/training_data/download_and_inspect_tanach_snapshot.py \
+            --output-dir build/tanach-snapshot
+      - name: Upload publisher-verified source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanach-us-uxlc-2.6-build-27.7-snapshot
+          path: build/tanach-snapshot/
+          if-no-files-found: error
