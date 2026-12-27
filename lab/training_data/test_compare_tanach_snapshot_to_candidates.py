@@ -30,7 +30,7 @@ class TanachSnapshotComparisonTests(unittest.TestCase):
         self.assertEqual(xml_verse_text(verse, "qere"), "וַיֹּאמֶר מה זה בידך")
 
     def test_sefaria_api_html_is_stripped_before_text_comparison(self):
-        self.assertEqual(clean_sefaria_text("<i>בְּרֵאשִׁית</i>&nbsp;בָּרָא"), "בְּרֵאשִׁית\u00a0בָּרָא")
+        self.assertEqual(clean_sefaria_text("<i>בְּרֵאשִׁית</i>&nbsp;בָּרָא"), "בְּרֵאשִׁית\u00a0בָּרָא")
 
     def test_live_sefaria_exact_book_stream_matches_identical_candidate(self):
         candidate = {
