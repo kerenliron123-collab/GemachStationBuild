@@ -116,6 +116,12 @@ jobs:
           cm_exclusions = {item.get("nli_record_id"): item.get("rights_status") for item in cm["excluded_alternative_records"]}
           if cm_exclusions.get("NNL_ALEPH990020845870205171") != "public_domain_noncommercial_only":
               raise SystemExit("The non-commercial-only Choshen Mishpat alternate must remain explicitly excluded.")
+          if summary["scan_review_records_with_evidence_count"] != 3:
+              raise SystemExit("Expected scan-access evidence for the three audited Shulchan Aruch candidates.")
+          if summary["scan_pages_inspected_count"] != 0 or summary["scan_title_pages_verified_count"] != 0:
+              raise SystemExit("Catalogue/viewer access evidence must not be counted as inspected scan pages or verified title pages.")
+          if summary["training_authorized_count"] != 0 or summary["dataset_created"] is not False or summary["training_started"] is not False or summary["model_weights_changed"] is not False:
+              raise SystemExit("Scan-access evidence must never authorize training, create a dataset, or change model weights.")
           if summary["queue_counts_by_domain"] != {"shulchan_aruch": 3, "tanakh": 41}:
               raise SystemExit(f"Unexpected domain split: {summary['queue_counts_by_domain']}")
           if summary["external_rights_evidence_verified_count"] != 0 or summary["jurisdiction_reviews_complete_count"] != 0:
