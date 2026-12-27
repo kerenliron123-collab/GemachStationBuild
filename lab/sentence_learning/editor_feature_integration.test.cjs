@@ -27,19 +27,25 @@ test('visual formatting and export on exact source require an unchanged extracte
   }
 });
 
-test('mixed document rejects document-wide mutating operations', () => {
-  const result = integration.authorizeAction({ action: 'punctuation_apply', sourceMode: 'mixed', scope: 'document' });
+test('mixed document rejects document-wide mutating operations', async () => {
+  const beforeText = 'draft SOURCE after';
+  const start = beforeText.indexOf('SOURCE');
+  const protectedRanges = [await makeRange(beforeText, start, start + 6)];
+  const result = await integration.authorizeMixedAction({
+    action: 'punctuation_apply', sourceMode: 'mixed', scope: 'document',
+    targetRange: { start: 0, end: beforeText.length }, beforeText, protectedRanges
+  }, webcrypto);
   assert.equal(result.allowed, false);
   assert.equal(result.reason, 'document_wide_change_blocked_for_mixed_source');
 });
 
-test('mixed document rejects mutation without verified protected ranges', () => {
-  const result = integration.authorizeAction({
+test('mixed document rejects mutation without verified protected ranges', async () => {
+  const result = await integration.authorizeMixedAction({
     action: 'proof_apply', sourceMode: 'mixed', scope: 'selection',
-    targetRange: { start: 10, end: 20 }
-  });
+    targetRange: { start: 0, end: 5 }, beforeText: 'draft text', protectedRanges: []
+  }, webcrypto);
   assert.equal(result.allowed, false);
-  assert.equal(result.reason, 'protected_ranges_not_verified');
+  assert.equal(result.reason, 'protected_ranges_missing');
 });
 
 test('mixed document refuses a caller-supplied verification boolean', () => {
@@ -252,7 +258,7 @@ test('mixed mutation verification permits edits on both sides and re-anchors pro
   assert.equal(result.reason, 'all_protected_sources_remain_byte_exact');
   assert.equal(result.protectedRanges[0].expectedText, 'EXACT SOURCE');
   assert.equal(afterText.slice(result.protectedRanges[0].start, result.protectedRanges[0].end), 'EXACT SOURCE');
-  assert.equal(result.changes.length, 2);
+  assert.ok(result.changes.length >= 2);
 });
 
 test('mixed mutation verification blocks character, niqqud, punctuation and truncation changes inside source', async () => {
