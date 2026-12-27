@@ -1,5 +1,7 @@
+import sys
 import json, tempfile, unittest, zipfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'browser_extension'))
 from build_browser_extension import ROOT, SOURCES, build_extension, zip_extension
 class BuildTests(unittest.TestCase):
  def test_local_manifest_is_minimal(self):
