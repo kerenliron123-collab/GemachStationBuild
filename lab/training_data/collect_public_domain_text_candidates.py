@@ -95,7 +95,7 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
         for row in ordered_raw
         if row["domain"] in {"tanakh","shulchan_aruch"}
         and isinstance(row.get("source_text_structure"),list)
-        and int(row.get("source_segment_count") or 0)>1
+        and int(row.get("text_segment_count") or 0)>1
         and ":" not in str(row.get("reference",""))
     }
     ordered=[]
