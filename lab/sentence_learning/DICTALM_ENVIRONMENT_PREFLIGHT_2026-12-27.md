@@ -63,3 +63,13 @@ Training state and final report JSON are written atomically. The training report
 - `test_train_dictalm_lora.py` — trainer guards and atomic report tests.
 
 CI validation for this change is recorded in the project progress report after the workflow completes.
+
+
+## CI validation
+
+- [GitHub Actions run 52079627771](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52079627771) completed successfully.
+- Sentence-learning lab: 241 Python tests passed; 17 Node tests passed.
+- The environment tests use mocked CUDA/library metadata to exercise pass/fail logic. They do not claim a physical GPU was available on the CI runner.
+- The first test attempt exposed three incorrect mock patch targets; these were corrected. The successful run above includes the corrected test suite.
+
+A physical-GPU preflight remains to be run on the intended training host. The command above checks the device and pinned model artifacts without downloading model weight tensors.
