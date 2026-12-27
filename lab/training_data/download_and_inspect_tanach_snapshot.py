@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Download and pin the official Tanach.us XML snapshot by publisher SHA-256."""
+"""Download and pin the official Tanach.us XML snapshot by publisher SHA-256.
+
+The companion workflow also compares the pinned XML with all full-book source candidates.
+"""
 from __future__ import annotations
 import argparse
 import hashlib
