@@ -5,7 +5,7 @@ import argparse,hashlib,json
 from pathlib import Path
 from typing import Any
 
-REQUIRED={"candidate_id","domain","work","reference","edition","license","source_url","version_source_url","source_text","source_text_sha256","source_language","source_segment_count","api_reference_verified","api_exact_version_found","api_license_matches","source_text_returned_from_exact_api_version","human_review_status","training_rights_verified","training_authorized","dataset_imported","model_weights_changed"}
+REQUIRED={"candidate_id","domain","work","reference","edition","license","source_url","version_source_url","source_text","source_text_sha256","source_language","source_segment_count","api_reference_verified","api_exact_version_found","api_license_matches","api_language_matches","source_text_returned_from_exact_api_version","human_review_status","training_rights_verified","training_authorized","dataset_imported","model_weights_changed"}
 
 def read(path:Path)->list[dict[str,Any]]:
     rows=[];seen=set()
@@ -20,7 +20,7 @@ def read(path:Path)->list[dict[str,Any]]:
         seen.add(cid)
         if row["license"]!="Public Domain":raise ValueError(f"Line {i}: only Public Domain rows belong here")
         if row["human_review_status"]!="pending_source_and_rights_review":raise ValueError(f"Line {i}: candidate must remain pending")
-        for flag in ("api_reference_verified","api_exact_version_found","api_license_matches","source_text_returned_from_exact_api_version"):
+        for flag in ("api_reference_verified","api_exact_version_found","api_license_matches","api_language_matches","source_text_returned_from_exact_api_version"):
             if row[flag] is not True:raise ValueError(f"Line {i}: required API check {flag} is false")
         for flag in ("training_rights_verified","training_authorized","dataset_imported","model_weights_changed"):
             if row[flag] is not False:raise ValueError(f"Line {i}: no training/data/weight changes permitted in this stage")
