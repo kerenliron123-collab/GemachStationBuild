@@ -37,7 +37,8 @@ jobs:
           python lab/training_data/compare_tanach_snapshot_to_candidates.py \
             --input lab/training_data/public_domain_text_candidates.jsonl \
             --archive build/tanach-snapshot/Tanach.xml.zip \
-            --output build/tanach-snapshot/tanach_candidate_comparison.json
+            --output build/tanach-snapshot/tanach_candidate_comparison.json \
+            --compare-current-sefaria
       - name: Upload publisher-verified source snapshot
         uses: actions/upload-artifact@v4
         with:
