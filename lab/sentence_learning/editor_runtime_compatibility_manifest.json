@@ -50,6 +50,7 @@
     "print": "print-btn",
     "clear": "clear-page-btn",
     "undo": "tb-undo",
-    "redo": "tb-redo"
+    "redo": "tb-redo",
+    "aiSettings": "set-ai"
   }
 }
