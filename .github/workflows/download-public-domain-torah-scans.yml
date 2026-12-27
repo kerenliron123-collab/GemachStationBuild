@@ -21,11 +21,9 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         include:
-          - candidate: bavli-columbia-yemenite-ldpd-11549093-240pages-20261227
-            artifact: bavli-columbia-yemenite-240p-scan
           - candidate: yerushalmi-bomberg-venice-1523-hebrewbooks-45298-commons-20261227
             artifact: yerushalmi-bomberg-venice-1523-scan
     name: Scan ${{ matrix.candidate }}
