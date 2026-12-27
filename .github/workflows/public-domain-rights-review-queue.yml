@@ -111,8 +111,17 @@ jobs:
           if not {"NNL_ALEPH990020976550205171", "NNL_ALEPH990020977650205171"}.issubset(yd_parts):
               raise SystemExit(f"Yoreh Deah catalogue evidence for both parts is missing: {yd_parts}")
           cm_alternatives = {item.get("nli_record_id") for item in cm["alternative_pd_scan_candidates"]}
-          if not {"NNL_ALEPH990020846100205171", "NNL_ALEPH990020845910205171"}.issubset(cm_alternatives):
-              raise SystemExit("Public Domain alternatives for Choshen Mishpat must be preserved as candidates, not replacements.")
+          required_cm_alternatives = {
+              "NNL_ALEPH990020846100205171",
+              "NNL_ALEPH990020845910205171",
+              "NNL_ALEPH990020698480205171",
+              "NNL_ALEPH990013055810205171",
+          }
+          if not required_cm_alternatives.issubset(cm_alternatives):
+              raise SystemExit(f"All four Public Domain alternatives for Choshen Mishpat must be preserved as candidates, got {cm_alternatives}.")
+          for alternative in cm["alternative_pd_scan_candidates"]:
+              if alternative.get("edition_year_verified_from_scan") is True or alternative.get("text_match_verified") is True:
+                  raise SystemExit("A Choshen Mishpat alternative cannot be treated as a verified replacement based on catalogue metadata alone.")
           cm_exclusions = {item.get("nli_record_id"): item.get("rights_status") for item in cm["excluded_alternative_records"]}
           if cm_exclusions.get("NNL_ALEPH990020845870205171") != "public_domain_noncommercial_only":
               raise SystemExit("The non-commercial-only Choshen Mishpat alternate must remain explicitly excluded.")
