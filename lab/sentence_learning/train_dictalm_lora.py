@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,15 @@ SPLITS = ("train", "validation", "test")
 def _fingerprint(rows: list[dict[str, Any]]) -> str:
     body = json.dumps(rows, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def _write_json_atomic(path: Path, value: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(value, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
+    )
+    os.replace(temporary, path)
 
 
 def _read_split(path: Path) -> list[dict[str, Any]]:
@@ -197,9 +207,10 @@ def run_lora_training(
     except ImportError as exc:
         raise RuntimeError("Install the compatible DictaLM training dependencies first.") from exc
 
-    device = torch.cuda.get_device_properties(0)
+    device_index = int(torch.cuda.current_device())
+    device = torch.cuda.get_device_properties(device_index)
     vram = device.total_memory / (1024 ** 3)
-    free_vram = torch.cuda.mem_get_info(0)[0] / (1024 ** 3)
+    free_vram = torch.cuda.mem_get_info(device_index)[0] / (1024 ** 3)
     if free_vram < min_vram_gb:
         raise RuntimeError(
             f"Free GPU memory changed after preflight: {free_vram:.2f} GiB "
@@ -236,7 +247,7 @@ def run_lora_training(
     if missing:
         raise RuntimeError("Unrecognized model modules; refusing guessed LoRA targets: " + ", ".join(missing))
     # Validate the architecture while the base model is still on CPU.
-    model.to("cuda")
+    model.to(f"cuda:{device_index}")
 
     lora = LoraConfig(
         task_type=TaskType.CAUSAL_LM, r=8, lora_alpha=16, lora_dropout=0.05,
@@ -281,25 +292,26 @@ def run_lora_training(
         raise RuntimeError("Base model parameters are unexpectedly trainable; aborting.")
 
     state_path = output / "training-state.json"
-    state_path.write_text(json.dumps({
+    _write_json_atomic(state_path, {
         "status": "training_started",
         "base_model": MODEL_ID,
         "model_revision": model_revision,
         "environment_preflight": str(output / "environment-preflight.json"),
+        "dataset_fingerprints": bundle["manifest"].get("dataset_fingerprints"),
         "base_model_frozen": True,
         "test_split_loaded_for_training": False,
         "test_split_read_for_training": False,
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    })
     try:
         train_result = trainer.train()
     except Exception as exc:
-        state_path.write_text(json.dumps({
+        _write_json_atomic(state_path, {
             "status": "training_failed_after_start",
             "error": f"{type(exc).__name__}: {exc}",
             "model_weights_changed": "unknown_partial_adapter_state",
             "test_split_loaded_for_training": False,
             "test_split_read_for_training": False,
-        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        })
         raise
     if trainer.state.global_step < 1:
         raise RuntimeError("Training produced no optimizer steps.")
@@ -320,6 +332,9 @@ def run_lora_training(
         "base_model": MODEL_ID,
         "model_revision": model_revision,
         "base_model_revision": getattr(model.config, "_commit_hash", None),
+        "environment_preflight_path": str(output / "environment-preflight.json"),
+        "dataset_fingerprints": bundle["manifest"].get("dataset_fingerprints"),
+        "dataset_seed": bundle["manifest"].get("seed"),
         "training_method": "LoRA-SFT",
         "adapter_path": str(adapter_dir),
         "optimizer_steps": trainer.state.global_step,
@@ -328,8 +343,10 @@ def run_lora_training(
         "test_examples_verified_but_not_trained": bundle["test_example_count"],
         "test_split_loaded_for_training": False,
         "test_split_read_for_training": False,
+        "gpu_index": device_index,
         "gpu_name": device.name,
         "gpu_vram_gb": round(vram, 2),
+        "gpu_free_vram_gb_before_model_load": round(free_vram, 2),
         "training_dtype": "bfloat16" if use_bf16 else "float16",
         "trainable_parameter_count": sum(
             p.numel() for p in trainer.model.parameters() if p.requires_grad
@@ -340,14 +357,15 @@ def run_lora_training(
         "model_weights_changed": True,
         "change_scope": "LoRA adapter weights only; original DictaLM base weights remain unchanged.",
     }
-    (output / "training-report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
-    )
-    state_path.write_text(json.dumps({
+    _write_json_atomic(output / "training-report.json", report)
+    _write_json_atomic(state_path, {
         "status": "training_completed",
         "model_weights_changed": True,
         "adapter_path": str(adapter_dir),
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+        "model_revision": model_revision,
+        "test_split_loaded_for_training": False,
+        "test_split_read_for_training": False,
+    })
     return report
 
 
