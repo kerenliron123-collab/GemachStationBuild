@@ -1,15 +1,25 @@
+import hashlib
+import tempfile
+import json
 import unittest
-from probe_sefaria_public_domain_seeds import probe_one, run, api_urls
+from pathlib import Path
+from probe_sefaria_public_domain_seeds import probe_one, run, load_rows
 
 class Fake:
-    def __init__(self,license_name="Public Domain",text="טקסט מקור"):
-        self.license_name=license_name; self.text=text
+    def __init__(self,license_name="Public Domain",text="טקסט מקור",language="he"):
+        self.license_name=license_name
+        self.text=text
+        self.language=language
     def __call__(self,url,timeout=30):
         if "/api/ref/" in url:
             return {"is_ref":True,"normalized":"Genesis 18:1","node_type":"JaggedArrayNode"}
-        return {"versions":[{"versionTitle":"Tanach with Text Only","license":self.license_name,"versionSource":"https://tanach.us/","text":self.text}]}
+        return {"versions":[{"versionTitle":"Tanach with Text Only","license":self.license_name,
+            "versionSource":"https://tanach.us/","language":self.language,"text":self.text}]}
 
-ROW={"candidate_id":"test","domain":"tanakh","reference_candidate":"Genesis 18:1","version_title_requested":"Tanach with Text Only","expected_license":"Public Domain","expected_route":"public_domain","status":"pending_api_probe","training_authorized":False,"dataset_imported":False}
+ROW={"candidate_id":"test","domain":"tanakh","reference_candidate":"Genesis 18:1",
+     "version_title_requested":"Tanach with Text Only","expected_license":"Public Domain",
+     "expected_route":"public_domain","expected_language":"he",
+     "status":"pending_api_probe","training_authorized":False,"dataset_imported":False}
 
 class ProbeTests(unittest.TestCase):
     def test_public_domain_text_is_pending_only(self):
@@ -22,6 +32,16 @@ class ProbeTests(unittest.TestCase):
         result=probe_one(ROW,fetcher=Fake("CC-BY-SA"))
         self.assertEqual(result["status"],"license_not_as_expected")
         self.assertFalse(result["training_authorized"])
+    def test_noncommercial_is_explicitly_excluded(self):
+        row={**ROW,"expected_license":"CC-BY-NC","expected_route":"excluded_noncommercial"}
+        result=probe_one(row,fetcher=Fake("CC-BY-NC"))
+        self.assertEqual(result["status"],"excluded_noncommercial_not_for_training")
+        self.assertFalse(result["text_candidate_created"])
+    def test_public_listing_api_license_conflict_is_quarantined(self):
+        row={**ROW,"public_listing_license_evidence":"Public Domain"}
+        result=probe_one(row,fetcher=Fake("CC-BY-NC"))
+        self.assertEqual(result["status"],"license_metadata_conflict_pending_manual_review")
+        self.assertFalse(result.get("text_candidate_created",False))
     def test_nontext_node_rejected(self):
         class Bad(Fake):
             def __call__(self,url,timeout=30):
@@ -33,14 +53,21 @@ class ProbeTests(unittest.TestCase):
         result=probe_one(ROW,fetcher=Fake(text=["קטע א","קטע ב"]))
         self.assertEqual(result["text_segment_count"],2)
         self.assertEqual(result["source_text"],"קטע א\nקטע ב")
-    def test_open_license_is_only_an_alternative(self):
-        row={**ROW,"expected_license":"CC-BY-SA","expected_route":"open_license_alternative"}
-        result=probe_one(row,fetcher=Fake("CC-BY-SA"))
-        self.assertEqual(result["status"],"open_license_alternative_not_public_domain")
-        self.assertFalse(result["text_candidate_created"])
+    def test_language_mismatch_prevents_candidate(self):
+        result=probe_one(ROW,fetcher=Fake(language="en"))
+        self.assertEqual(result["status"],"source_language_mismatch")
+        self.assertFalse(result.get("text_candidate_created",False))
     def test_group_is_isolated(self):
-        report=run([ROW,{**ROW,"candidate_id":"other","domain":"rambam"}],"tanakh",sleeper=lambda _:None)
+        report=run([ROW,{**ROW,"candidate_id":"other","domain":"rambam"}],
+                   "tanakh",sleeper=lambda _:None)
         self.assertEqual(report["probe_count"],1)
         self.assertEqual(report["training_authorized_count"],0)
+    def test_manifest_rejects_noncommercial_as_open_license(self):
+        row={**ROW,"expected_license":"CC-BY-NC","expected_route":"open_license_alternative"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"seeds.jsonl"
+            path.write_text(json.dumps(row)+"\n",encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_rows(path)
 
 if __name__=="__main__": unittest.main()
