@@ -123,3 +123,17 @@ test('mixed document plan requires exact range anchoring before review', () => {
   const plan = integration.buildWorkflowPlan({ sourceMode: 'mixed', selectionOnly: true });
   assert.equal(plan.plan[0].step, 'verify_protected_source_ranges');
 });
+
+
+test('clear document is blocked for mixed content even when a selection is supplied', () => {
+  const result = integration.authorizeAction({
+    action: 'clear_document', sourceMode: 'mixed', scope: 'selection',
+    targetRange: { start: 0, end: 5 },
+    protectedRanges: [{ start: 20, end: 40 }],
+    protectedRangesVerified: true,
+    beforeText: 'before',
+    afterText: ''
+  });
+  assert.equal(result.allowed, false);
+  assert.equal(result.reason, 'clear_document_blocked_for_mixed_source');
+});
