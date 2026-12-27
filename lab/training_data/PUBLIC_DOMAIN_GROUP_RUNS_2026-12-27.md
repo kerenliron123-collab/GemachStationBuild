@@ -41,3 +41,40 @@
 - `run_public_domain_group.py` — runner המאפשר להריץ כל תחום באופן עצמאי.
 - `test_run_public_domain_group.py` — בדיקות בידוד תחומים, החרגות וייחוס.
 - `.github/workflows/public-domain-*.yml` — חמישה workflows נפרדים.
+
+## הרחבה שנייה ואימות טקסט מדויק — 27 בדצמבר 2026
+### מניפסט חדש: 49 רשומות
+הקובץ עודכן ל-49 רשומות, לאחר הוספת כתבי יד נוספים, כרכים מודפסים מעורבים והחרגות רישוי נוספות:
+- סה״כ 43 רשומות שמסומנות בקטלוג PD לשימוש חופשי, ו-6 שסומנו לשימוש לא מסחרי בלבד.
+- תנ״ך 15/2 (PD/החרגה); בבלי 14/2; ירושלמי 10/0; שולחן ערוך 3/2; רמב״ם 1/0.
+- רשומת שולחן ערוך שהכותרת שלה כוללת לשון יידיש סומנה מחדש כ-`yiddish_translation_or_adaptation`; היא לא נחשבת טקסט עברי בסיסי בלי בדיקת סריקה והפרדה.
+- רשומת משנה תורה NLI `NNL_ALEPH990017718130205171` נפתחה ישירות: התיאור מזהה את משנה תורה לרמב״ם, ודף הקטלוג מציין Public Domain, העתקה ושימוש לכל מטרה. היא נפרדת מגרסת Sefaria `Torat Emet 363`, שבה ה-API החזיר CC-BY-NC.
+
+### הרצות NLI — לאחר ההרחבה ל-49
+כל חמש ההרצות העצמאיות הסתיימו ב-success:
+- [Tanakh — 52100534537](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534537): 17 רשומות; 15 מועמדות PD ו-2 noncommercial מוחרגות; 3 שכבות דורשות הפרדה.
+- [Bavli — 52100534567](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534567): 16 רשומות; 14 PD ו-2 noncommercial מוחרגות; 4 שכבות דורשות הפרדה.
+- [Yerushalmi — 52100534529](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534529): 10 רשומות; 10 PD; 8 שכבות דורשות הפרדה.
+- [Shulchan Aruch — 52100534540](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534540): 5 רשומות; 3 PD ו-2 noncommercial מוחרגות; רשומה אחת ביידיש דורשת הפרדה.
+- [Rambam — 52100534538](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100534538): רשומה אחת PD.
+
+### Sefaria — חמש הרצות עצמאיות של מראה מקום/מהדורה/רישיון/טקסט
+כל חמש ההרצות עברו:
+- [Tanakh — 52100029241](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029241): Genesis 18:1, `Tanach with Text Only`, Public Domain, קטע אחד 52 תווים; SHA-256 `9030f4ffbf13ed54148de1dd802be91627c2842074eae4c93073168ea68b44a9`.
+- [Shulchan Aruch — 52100029237](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029237): Orach Chayim 117:4, Maginei Eretz Lemberg 1893, Public Domain, קטע אחד 92 תווים; SHA-256 `b3b318d99cab385171f0b36487b6c1164ebc5a162a53c76d400648a84e228112`.
+- [Bavli — 52100029213](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029213): Bava Batra 2a, exact version and text returned; license CC-BY-SA, 6 segments/701 chars. Open-license alternative only, not PD.
+- [Yerushalmi — 52100029198](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029198): Berakhot 1:1, Guggenheimer/De Gruyter; CC-BY, 38 segments/23,223 chars. Open-license alternative only, not PD.
+- [Rambam — 52100029352](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100029352): Foundations of the Torah 5:1 in `Torat Emet 363`; API returned CC-BY-NC, despite general Sefaria version-page snippets indicating PD. Rejected from PD route; the separate NLI scanned Mishneh Torah record remains a PD scan candidate.
+
+### קובצי pending text ו-CI
+- `public_domain_text_candidates.jsonl` — שני הקטעים המדויקים ב-PD, ללא הרשאת אימון, pending לבדיקת מקור/מהדורה.
+- `open_license_text_alternatives.jsonl` — שני מקורות CC-BY/CC-BY-SA מופרדים ממאגר PD.
+- `validate_public_domain_text_candidates.py` ו-`test_validate_public_domain_text_candidates.py` — אימות SHA-256, שפה, רישיון ומצב pending; חסימה מפורשת של training authorization ויצירת dataset.
+- [CI candidate integrity run 52100653435](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52100653435) הסתיימה ב-success: 6 בדיקות יחידה עברו, גיבובי שני הטקסטים אומתו, והם נשארו pending.
+
+### מגבלות ומעמד
+- סריקת 49 רשומות הקטלוג עדיין אינה שקולה להורדת כל הסריקות או לתמלולן. ה-scraper הישיר של NLI קיבל HTTP 403, ולכן לא נטען שכל 49 התמונות/הדפים נקראו.
+- 16 פריטים מעורבים דורשים הפרדת גוף המקור מפירושים, תרגומים, יידיש, רי״ף או שכבות אחרות.
+- טקסטים שהוחזרו מ-Sefaria API עדיין דורשים בדיקת מהדורה/נוסח מול צילום או מקור מהימן; שני המועמדים ב-PD לא קודמו לאישור.
+- CC-BY/CC-BY-SA נשארים מסלול רישוי פתוח נפרד, לא נחלת הכלל. CC-BY-NC מוחרג מהמסלול הנוכחי.
+- אין הרשאת אימון מאומתת, אין dataset, לא הופעל SFT/LoRA ולא שונו משקולות.
