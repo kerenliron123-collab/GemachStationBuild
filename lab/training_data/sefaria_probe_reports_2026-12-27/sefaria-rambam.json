@@ -31,9 +31,19 @@
       "notes_he": "ספריא מציגה את המהדורה העברית Torat Emet 363 ברישיון Public Domain.",
       "normalized_reference": "Mishneh Torah, Foundations of the Torah 5:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Chapter",
+        "Halakhah"
+      ],
+      "reference_address_types": [
+        "Perek",
+        "Halakhah"
+      ],
       "license_returned": "CC-BY-NC",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "כָּל בֵּית יִשְׂרָאֵל מְצֻוִּין עַל קִדּוּשׁ הַשֵּׁם הַגָּדוֹל הַזֶּה שֶׁנֶּאֱמַר (ויקרא כב לב) \"וְנִקְדַּשְׁתִּי בְּתוֹךְ בְּנֵי יִשְׂרָאֵל\". וּמֻזְהָרִין שֶׁלֹּא לְחַלְּלוֹ שֶׁנֶּאֱמַר (ויקרא כב לב) \"וְלֹא תְחַלְּלוּ אֶת שֵׁם קָדְשִׁי\". כֵּיצַד. כְּשֶׁיַּעֲמֹד עוֹבֵד כּוֹכָבִים וְיֶאֱנֹס אֶת יִשְׂרָאֵל לַעֲבֹר עַל אַחַת מִכָּל מִצְוֹת הָאֲמוּרוֹת בַּתּוֹרָה אוֹ יַהַרְגֶּנּוּ יַעֲבֹר וְאַל יֵהָרֵג שֶׁנֶּאֱמַר בַּמִּצְוֹת (ויקרא יח ה) \"אֲשֶׁר יַעֲשֶׂה אוֹתָם הָאָדָם וָחַי בָּהֶם\". וָחַי בָּהֶם וְלֹא שֶׁיָּמוּת בָּהֶם. וְאִם מֵת וְלֹא עָבַר הֲרֵי זֶה מִתְחַיֵּב בְּנַפְשׁוֹ:",
       "source_text_characters": 579,
       "license_conflict": {
         "version_page_listing": "Public Domain",
@@ -64,9 +74,19 @@
       "notes_he": "עמוד המהדורות של ספריא מציג Torat Emet 363 כרישיון Public Domain. נדרשת התאמה מול תוצאת ה-API המדויקת.",
       "normalized_reference": "Mishneh Torah, Damages to Property 1:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Chapter",
+        "Halakhah"
+      ],
+      "reference_address_types": [
+        "Perek",
+        "Halakhah"
+      ],
       "license_returned": "CC-BY-NC",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "כָּל נֶפֶשׁ חַיָּה שֶׁהִיא בִּרְשׁוּתוֹ שֶׁל אָדָם שֶׁהִזִּיקָה הַבְּעָלִים חַיָּבִין לְשַׁלֵּם שֶׁהֲרֵי מָמוֹנָם הִזִּיק שֶׁנֶּאֱמַר (שמות כא לה) \"כִי יִגֹּף שׁוֹר אִישׁ אֶת שׁוֹר רֵעֵהוּ\". אֶחָד הַשּׁוֹר וְאֶחָד שְׁאָר בְּהֵמָה חַיָּה וְעוֹף. לֹא דִּבֵּר הַכָּתוּב בְּשׁוֹר אֶלָּא בַּהוֹוֶה:",
       "source_text_characters": 293,
       "source_text_matches_exact_version_api": true
     },
@@ -93,9 +113,19 @@
       "notes_he": "עמוד ספריא מציג Torat Emet 370 כרישיון Public Domain; נדרשת בדיקת API מדויקת.",
       "normalized_reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:2",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Chapter",
+        "Halakhah"
+      ],
+      "reference_address_types": [
+        "Perek",
+        "Halakhah"
+      ],
       "license_returned": "CC-BY-NC",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "וּלְפִיכָךְ נָשִׁים וַעֲבָדִים חַיָּבִין בִּתְפִלָּה לְפִי שֶׁהִיא מִצְוַת עֲשֵׂה שֶׁלֹּא הַזְּמַן גְּרָמָא אֶלָּא חִיּוּב מִצְוָה זוֹ כָּךְ הוּא שֶׁיְּהֵא אָדָם מִתְחַנֵּן וּמִתְפַּלֵּל בְּכָל יוֹם וּמַגִּיד שִׁבְחוֹ שֶׁל הַקָּדוֹשׁ בָּרוּךְ הוּא וְאַחַר כָּךְ שׁוֹאֵל צְרָכָיו שֶׁהוּא צָרִיךְ לָהֶם בְּבַקָּשָׁה וּבִתְחִנָּה וְאַחַר כָּךְ נוֹתֵן שֶׁבַח וְהוֹדָיָה לַה׳‎ עַל הַטּוֹבָה שֶׁהִשְׁפִּיעַ לוֹ כָּל אֶחָד לְפִי כֹּחוֹ:",
       "source_text_characters": 429,
       "source_text_matches_exact_version_api": true
     }
@@ -125,9 +155,19 @@
       "notes_he": "ספריא מציגה את המהדורה העברית Torat Emet 363 ברישיון Public Domain.",
       "normalized_reference": "Mishneh Torah, Foundations of the Torah 5:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Chapter",
+        "Halakhah"
+      ],
+      "reference_address_types": [
+        "Perek",
+        "Halakhah"
+      ],
       "license_returned": "CC-BY-NC",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "כָּל בֵּית יִשְׂרָאֵל מְצֻוִּין עַל קִדּוּשׁ הַשֵּׁם הַגָּדוֹל הַזֶּה שֶׁנֶּאֱמַר (ויקרא כב לב) \"וְנִקְדַּשְׁתִּי בְּתוֹךְ בְּנֵי יִשְׂרָאֵל\". וּמֻזְהָרִין שֶׁלֹּא לְחַלְּלוֹ שֶׁנֶּאֱמַר (ויקרא כב לב) \"וְלֹא תְחַלְּלוּ אֶת שֵׁם קָדְשִׁי\". כֵּיצַד. כְּשֶׁיַּעֲמֹד עוֹבֵד כּוֹכָבִים וְיֶאֱנֹס אֶת יִשְׂרָאֵל לַעֲבֹר עַל אַחַת מִכָּל מִצְוֹת הָאֲמוּרוֹת בַּתּוֹרָה אוֹ יַהַרְגֶּנּוּ יַעֲבֹר וְאַל יֵהָרֵג שֶׁנֶּאֱמַר בַּמִּצְוֹת (ויקרא יח ה) \"אֲשֶׁר יַעֲשֶׂה אוֹתָם הָאָדָם וָחַי בָּהֶם\". וָחַי בָּהֶם וְלֹא שֶׁיָּמוּת בָּהֶם. וְאִם מֵת וְלֹא עָבַר הֲרֵי זֶה מִתְחַיֵּב בְּנַפְשׁוֹ:",
       "source_text_characters": 579,
       "license_conflict": {
         "version_page_listing": "Public Domain",

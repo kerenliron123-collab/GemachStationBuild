@@ -31,9 +31,19 @@
       "notes_he": "ספריא API כבר החזיר התאמת מראה מקום, מהדורה, רישיון, נוסח ו-versionSource. עדיין נדרשת בדיקה אנושית של מקור ומהדורה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 117:4",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "אם לא שאל מטר בימות הגשמים מחזירין אותו אע\"פ ששאל טל אבל אם שאל מטר ולא טל אין מחזירין אותו:",
       "source_text_characters": 92,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -61,9 +71,19 @@
       "notes_he": "סעיף נוסף באותה מהדורת אורח חיים בלמברג 1893; נדרש אימות מול הסריקה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 39:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "מי הם הכשרים לכתוב תפילין ולקנות מהם. ובו י סעיפים: תפילין שכתבן עבד או אשה או קטן אפילו הגיע לחינוך (או עכו\"ם) או כותי או מומר לע\"א או מוסר פסולים משום דכתיב וקשרתם וכתבתם כל שאינו בקשירה או אינו מאמין בה אינו בכתיבה:",
       "source_text_characters": 218,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -91,9 +111,19 @@
       "notes_he": "סעיף נוסף באותה מהדורת אורח חיים בלמברג 1893; נדרש אימות מול הסריקה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 585:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "ברכת השופר. ובו ה סעיפים: צריך לתקוע מעומד: הגה ונוהגין לתקוע על הבימה במקום שקורין:",
       "source_text_characters": 84,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -121,9 +151,19 @@
       "notes_he": "דגימת תחילת אורח חיים במהדורת למברג 1893 שכבר אומתה בסעיפים אחרים.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 1:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "דין השכמת הבוקר. ובו ט סעיפים: יתגבר כארי לעמוד בבוקר לעבודת בוראו שיהא הוא מעורר השחר: הגה ועכ\"פ לא יאחר זמן התפלה שהצבור מתפללין (טור). הגה שויתי ה' לנגדי תמיד הוא כלל גדול בתורה ובמעלות הצדיקים אשר הולכים לפני האלהים כי אין ישיבת האדם ותנועותיו ועסקיו והוא לבדו בביתו כישיבתו ותנועותיו ועסקיו והוא לפני מלך גדול ולא דבורו והרחבת פיו כרצונו והוא עם אנשי ביתו וקרוביו כדבורו במושב המלך כ\"ש כשישים האדם אל לבו שהמלך הגדול הקב\"ה אשר מלא כל הארץ כבודו עומד עליו ורואה במעשיו כמו שנאמר אם יסתר איש במסתרים ואני לא אראנו נאום ה' מיד יגיע אליו הירא' וההכנעה בפחד הש\"י ובושתו ממנו תמיד (מורה נבוכים ח\"ג פ' נ\"ב) ולא יתבייש מפני בני אדם המלעיגים עליו בעבודת הש\"י גם בהצנע לכת ובשכבו על משכבו ידע לפני מי הוא שוכב ומיד כשיעור משנתו יקום בזריזות לעבודת בוראו יתברך ויתעלה (טור):",
       "source_text_characters": 768,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -151,9 +191,19 @@
       "notes_he": "דגימת סעיף מוקדם נוסף באורח חיים; אימות API לפני הכללה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 2:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "דין לבישת בגדים. ובו ו סעיפים: לא ילבש חלוקו מיושב (טור) אלא יקח חלוקו ויכניס בו (ראשו) וזרועותיו בעודנו שוכב ונמצא כשיקום שהוא מכוסה:",
       "source_text_characters": 134,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -181,9 +231,19 @@
       "notes_he": "דגימה נוספת לבדיקת רציפות עמודי המהדורה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 6:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "דין ברכת אשר יצר ואלהי נשמה ופירושיו. ובו ד סעיפים: כשיצא מבית הכסא יברך אשר יצר את האדם בחכמה שבריאת האדם היא בחכמה נפלאה וי\"מ על שם שהגוף דומה לנוד מלא רוח והוא מלא נקבים כדלקמן בסמוך וי\"מ בחכמה שהתקין מזונותיו של אדם הראשון ואח\"כ בראו וברא בו נקבים נקבים חלולים חלולים פירוש נקבים רבים כגון פה וחוטם ופי טבעת וגם ברא בו אברים רבים חלולים כמו לב וכרס ומעים. שאם יסתם אחד מהם כלומר שבנקבים יש נקב א' שהוא הפה כשהוא במעי אמו הוא סתום וכשיוצא לאויר העולם הוא נפתח ואם כשיוצא לאויר העולם היה נשאר סתום לא היה אפשר להתקיים אפי' שעה אחת והאברים החלולים אם היה נפתח אחד מהם לא היה אפשר להתקיים אפי' שעה אחת. ועוד יש לפרש שגבול יש לאדם שיכולין נקביו ליסתם ולא ימות וכיון שעבר אותו הגבול אי אפשר להתקיים אפילו שעה אחת וכיון שבכלל הנקבים הם פי הטבעת ופי האמה ובכלל האברים החלולים שאם יפתח אחד מהם אי אפשר להתקיים הם כרס ומעים שפיר הוי שבח זה מענין עשיית צרכיו ואפשר עוד שמאחר שאם יוצא לנקביו ביותר עד שאם עבר הגבול ימות בכלל שאם יפתח אחד מהם הוא. והוי שאם יפתח אחד מהם נמי מענין עשיית צרכיו ממש. רופא חולי כל בשר ע\"ש הנקבים שברא בו והוציא פסולת מאכלו כי אם יתעפש בבטן ימות והוצאתו הוא רפואה. ומפליא לעשות מפני שהאדם דומה לנוד מלא רוח ואם יעשה אדם בנוד נקב כחודה של מחט הרוח יוצא והאדם מלא נקבים ורוחו משתמרת בתוכו הרי זה פלא ועוד יש לפרש על שם שבורר טוב המאכל ודוחה הפסולת: הגה ועוד יש לפרש שמפליא לעשות במה ששומר רוח האדם בקרבו וקושר דבר רוחני בדבר גשמי והכל הוא ע\"י שהוא רופא כל בשר כי אז האדם בקו הבריאות ונשמתו משתמרת בקרבו (דברי עצמו):",
       "source_text_characters": 1432,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -211,9 +271,19 @@
       "notes_he": "דגימה מסימן צ׳ כדי לבדוק כיסוי גם בהמשך החלק.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 90:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "מקום הראוי להתפלל. ולהתפלל עם הציבור ודין ההולך בדרך. ובו כז סעיפים: המתפלל לא יעמוד לא על גבי מטה ולא על גבי כסא ולא על גבי ספסל ואפי' אינן גבוהין ג' [ב\"י בשם מהרי\"א] ולא על גבי מקום גבוה אלא אם כן היה זקן או חולה או שהיה כוונתו להשמיע לציבור:",
       "source_text_characters": 244,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -241,9 +311,19 @@
       "notes_he": "דגימה מסימן קנ״ו לבדיקת זמינות נוסח במקטע נוסף של החלק.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 156:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "סדר משא ומתן. ובו סעיף אחד: אחר כך ילך לעסקיו דכל תורה שאין עמה מלאכה סופה בטלה וגוררת עון כי העוני יעבירנו על דעת קונו ומכל מקום לא יעשה מלאכתו עיקר אלא עראי ותורתו קבע וזה וזה יתקיים בידו וישא ויתן באמונה ויזהר מלהזכיר שם שמים לבטלה שבכל מקום שהזכרת השם מצויה מיתה מצויה ויזהר מלישבע אפילו באמת שאלף עיירות היו לינאי המלך וכולם נחרבו בשביל שהיו נשבעים שבועות אע\"פ שהיו מקיימים אותם ויזהר מלהשתתף עם עכו\"ם שמא יתחייב לו שבועה ועובר משום לא ישמע על פיך: הגה ויש מקילין בעשיית שותפות עם העכו\"ם בזמן הזה משום שאין העכו\"ם בזה\"ז נשבעים בע\"א ואע\"ג דמזכירין העבודה זרה מ\"מ כוונתם לעושה שמים וארץ אלא שמשתתפים שם שמים ודבר אחר ולא מצינו שיש בזה משום לפני עור לא תתן מכשול דהרי אינם מוזהרים על השתוף [ר\"ן ספ\"ק דע\"א ורבי' ירוחם ני\"ז ח\"ה ותוספות ריש פ\"ק דבכורות] ולתת ולשאת עמהם בלא שותפות לכולי עלמא שרי בלא יום חגיהם (הגמ\"י פ\"ק מה' ע\"א) ועבי\"ד הלכות ע\"א סי' קמ\"ז:",
       "source_text_characters": 855,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -271,9 +351,19 @@
       "notes_he": "דגימה מסימן רע״א, לבדיקת כיסוי מהדורת למברג במקטע מאוחר.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 271:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "דיני קידוש על היין. ובו יז סעיפים: כשיבא לביתו ימהר לאכול מיד:",
       "source_text_characters": 62,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -303,9 +393,19 @@
       "notes_he": "ספריא API כבר החזיר התאמת מראה מקום, מהדורה, רישיון, נוסח ו-versionSource. עדיין נדרשת בדיקה אנושית של מקור ומהדורה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 117:4",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "אם לא שאל מטר בימות הגשמים מחזירין אותו אע\"פ ששאל טל אבל אם שאל מטר ולא טל אין מחזירין אותו:",
       "source_text_characters": 92,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -333,9 +433,19 @@
       "notes_he": "סעיף נוסף באותה מהדורת אורח חיים בלמברג 1893; נדרש אימות מול הסריקה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 39:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "מי הם הכשרים לכתוב תפילין ולקנות מהם. ובו י סעיפים: תפילין שכתבן עבד או אשה או קטן אפילו הגיע לחינוך (או עכו\"ם) או כותי או מומר לע\"א או מוסר פסולים משום דכתיב וקשרתם וכתבתם כל שאינו בקשירה או אינו מאמין בה אינו בכתיבה:",
       "source_text_characters": 218,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -363,9 +473,19 @@
       "notes_he": "סעיף נוסף באותה מהדורת אורח חיים בלמברג 1893; נדרש אימות מול הסריקה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 585:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "ברכת השופר. ובו ה סעיפים: צריך לתקוע מעומד: הגה ונוהגין לתקוע על הבימה במקום שקורין:",
       "source_text_characters": 84,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -393,9 +513,19 @@
       "notes_he": "דגימת תחילת אורח חיים במהדורת למברג 1893 שכבר אומתה בסעיפים אחרים.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 1:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "דין השכמת הבוקר. ובו ט סעיפים: יתגבר כארי לעמוד בבוקר לעבודת בוראו שיהא הוא מעורר השחר: הגה ועכ\"פ לא יאחר זמן התפלה שהצבור מתפללין (טור). הגה שויתי ה' לנגדי תמיד הוא כלל גדול בתורה ובמעלות הצדיקים אשר הולכים לפני האלהים כי אין ישיבת האדם ותנועותיו ועסקיו והוא לבדו בביתו כישיבתו ותנועותיו ועסקיו והוא לפני מלך גדול ולא דבורו והרחבת פיו כרצונו והוא עם אנשי ביתו וקרוביו כדבורו במושב המלך כ\"ש כשישים האדם אל לבו שהמלך הגדול הקב\"ה אשר מלא כל הארץ כבודו עומד עליו ורואה במעשיו כמו שנאמר אם יסתר איש במסתרים ואני לא אראנו נאום ה' מיד יגיע אליו הירא' וההכנעה בפחד הש\"י ובושתו ממנו תמיד (מורה נבוכים ח\"ג פ' נ\"ב) ולא יתבייש מפני בני אדם המלעיגים עליו בעבודת הש\"י גם בהצנע לכת ובשכבו על משכבו ידע לפני מי הוא שוכב ומיד כשיעור משנתו יקום בזריזות לעבודת בוראו יתברך ויתעלה (טור):",
       "source_text_characters": 768,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -423,9 +553,19 @@
       "notes_he": "דגימת סעיף מוקדם נוסף באורח חיים; אימות API לפני הכללה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 2:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "דין לבישת בגדים. ובו ו סעיפים: לא ילבש חלוקו מיושב (טור) אלא יקח חלוקו ויכניס בו (ראשו) וזרועותיו בעודנו שוכב ונמצא כשיקום שהוא מכוסה:",
       "source_text_characters": 134,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -453,9 +593,19 @@
       "notes_he": "דגימה נוספת לבדיקת רציפות עמודי המהדורה.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 6:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "דין ברכת אשר יצר ואלהי נשמה ופירושיו. ובו ד סעיפים: כשיצא מבית הכסא יברך אשר יצר את האדם בחכמה שבריאת האדם היא בחכמה נפלאה וי\"מ על שם שהגוף דומה לנוד מלא רוח והוא מלא נקבים כדלקמן בסמוך וי\"מ בחכמה שהתקין מזונותיו של אדם הראשון ואח\"כ בראו וברא בו נקבים נקבים חלולים חלולים פירוש נקבים רבים כגון פה וחוטם ופי טבעת וגם ברא בו אברים רבים חלולים כמו לב וכרס ומעים. שאם יסתם אחד מהם כלומר שבנקבים יש נקב א' שהוא הפה כשהוא במעי אמו הוא סתום וכשיוצא לאויר העולם הוא נפתח ואם כשיוצא לאויר העולם היה נשאר סתום לא היה אפשר להתקיים אפי' שעה אחת והאברים החלולים אם היה נפתח אחד מהם לא היה אפשר להתקיים אפי' שעה אחת. ועוד יש לפרש שגבול יש לאדם שיכולין נקביו ליסתם ולא ימות וכיון שעבר אותו הגבול אי אפשר להתקיים אפילו שעה אחת וכיון שבכלל הנקבים הם פי הטבעת ופי האמה ובכלל האברים החלולים שאם יפתח אחד מהם אי אפשר להתקיים הם כרס ומעים שפיר הוי שבח זה מענין עשיית צרכיו ואפשר עוד שמאחר שאם יוצא לנקביו ביותר עד שאם עבר הגבול ימות בכלל שאם יפתח אחד מהם הוא. והוי שאם יפתח אחד מהם נמי מענין עשיית צרכיו ממש. רופא חולי כל בשר ע\"ש הנקבים שברא בו והוציא פסולת מאכלו כי אם יתעפש בבטן ימות והוצאתו הוא רפואה. ומפליא לעשות מפני שהאדם דומה לנוד מלא רוח ואם יעשה אדם בנוד נקב כחודה של מחט הרוח יוצא והאדם מלא נקבים ורוחו משתמרת בתוכו הרי זה פלא ועוד יש לפרש על שם שבורר טוב המאכל ודוחה הפסולת: הגה ועוד יש לפרש שמפליא לעשות במה ששומר רוח האדם בקרבו וקושר דבר רוחני בדבר גשמי והכל הוא ע\"י שהוא רופא כל בשר כי אז האדם בקו הבריאות ונשמתו משתמרת בקרבו (דברי עצמו):",
       "source_text_characters": 1432,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -483,9 +633,19 @@
       "notes_he": "דגימה מסימן צ׳ כדי לבדוק כיסוי גם בהמשך החלק.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 90:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "מקום הראוי להתפלל. ולהתפלל עם הציבור ודין ההולך בדרך. ובו כז סעיפים: המתפלל לא יעמוד לא על גבי מטה ולא על גבי כסא ולא על גבי ספסל ואפי' אינן גבוהין ג' [ב\"י בשם מהרי\"א] ולא על גבי מקום גבוה אלא אם כן היה זקן או חולה או שהיה כוונתו להשמיע לציבור:",
       "source_text_characters": 244,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -513,9 +673,19 @@
       "notes_he": "דגימה מסימן קנ״ו לבדיקת זמינות נוסח במקטע נוסף של החלק.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 156:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "סדר משא ומתן. ובו סעיף אחד: אחר כך ילך לעסקיו דכל תורה שאין עמה מלאכה סופה בטלה וגוררת עון כי העוני יעבירנו על דעת קונו ומכל מקום לא יעשה מלאכתו עיקר אלא עראי ותורתו קבע וזה וזה יתקיים בידו וישא ויתן באמונה ויזהר מלהזכיר שם שמים לבטלה שבכל מקום שהזכרת השם מצויה מיתה מצויה ויזהר מלישבע אפילו באמת שאלף עיירות היו לינאי המלך וכולם נחרבו בשביל שהיו נשבעים שבועות אע\"פ שהיו מקיימים אותם ויזהר מלהשתתף עם עכו\"ם שמא יתחייב לו שבועה ועובר משום לא ישמע על פיך: הגה ויש מקילין בעשיית שותפות עם העכו\"ם בזמן הזה משום שאין העכו\"ם בזה\"ז נשבעים בע\"א ואע\"ג דמזכירין העבודה זרה מ\"מ כוונתם לעושה שמים וארץ אלא שמשתתפים שם שמים ודבר אחר ולא מצינו שיש בזה משום לפני עור לא תתן מכשול דהרי אינם מוזהרים על השתוף [ר\"ן ספ\"ק דע\"א ורבי' ירוחם ני\"ז ח\"ה ותוספות ריש פ\"ק דבכורות] ולתת ולשאת עמהם בלא שותפות לכולי עלמא שרי בלא יום חגיהם (הגמ\"י פ\"ק מה' ע\"א) ועבי\"ד הלכות ע\"א סי' קמ\"ז:",
       "source_text_characters": 855,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
@@ -543,9 +713,19 @@
       "notes_he": "דגימה מסימן רע״א, לבדיקת כיסוי מהדורת למברג במקטע מאוחר.",
       "normalized_reference": "Shulchan Arukh, Orach Chayim 271:1",
       "node_type": "JaggedArrayNode",
+      "reference_depth": 2,
+      "reference_section_names": [
+        "Siman",
+        "Seif"
+      ],
+      "reference_address_types": [
+        "Siman",
+        "Seif"
+      ],
       "license_returned": "Public Domain",
       "source_language_returned": "he",
       "source_language_expected": "he",
+      "source_text_structure": "דיני קידוש על היין. ובו יז סעיפים: כשיבא לביתו ימהר לאכול מיד:",
       "source_text_characters": 62,
       "text_candidate_created": true,
       "source_text_matches_exact_version_api": true
