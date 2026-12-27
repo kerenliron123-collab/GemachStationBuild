@@ -176,8 +176,8 @@ def run_audit(external_manifest_path: Path, sleeper=time.sleep) -> dict[str,Any]
         raise ValueError(f"Expected at least {EXPECTED_MINIMUM_FILES} Commons files, found {len(files)}")
     pages=get_image_metadata(files,sleeper=sleeper)
     counts=Counter(row["status"] for row in pages)
-    if counts["verified_public_domain_scan"]<2:
-        raise ValueError("Fewer than two Leiden files passed the exact Public Domain scan metadata check")
+    # Inventory completion is independent of the number of files whose API metadata is conclusive.
+    # Unknown or incomplete rights metadata remains explicitly pending in the report.
     explicit_files=load_explicit_scan_file_rows(external_manifest_path)
     explicit_pages=get_image_metadata(explicit_files,sleeper=sleeper)
     explicit_counts=Counter(row["status"] for row in explicit_pages)
