@@ -84,6 +84,8 @@ jobs:
               raise SystemExit("Orach Chayim and Yoreh Deah must remain pending exact edition/layer review.")
           if summary["not_yet_audited_exact_catalogue_record_count"] != 41:
               raise SystemExit("The remaining 41 candidates must stay explicitly unaudited at exact-catalogue level.")
+          if summary["eligible_for_independent_pd_basis_review_count"] != 2:
+              raise SystemExit("Only the two exact-source audited-but-pending Shulchan Aruch candidates may enter preliminary independent review.")
           queue_rows = [json.loads(line) for line in (base / "public_domain_training_rights_review_queue.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
           by_id = {row["candidate_id"]: row for row in queue_rows}
           cm = by_id["shulchan-aruch-cm-full-lemberg-1898"]
