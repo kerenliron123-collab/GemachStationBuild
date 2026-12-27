@@ -195,7 +195,7 @@ def _probe_nvidia_smi() -> dict[str, Any]:
 
 
 def _probe_windows_system() -> dict[str, Any]:
-    if os.name != "nt":
+    if sys.platform != "win32":
         return {"available": False, "error": "windows_cim_probe_not_applicable", "video_controllers": []}
 
     powershell = shutil.which("powershell.exe") or shutil.which("powershell")
