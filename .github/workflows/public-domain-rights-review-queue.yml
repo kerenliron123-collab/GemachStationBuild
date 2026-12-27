@@ -107,7 +107,6 @@ jobs:
       - name: Preserve the exact-source audit manifest in the review artifact
         run: |
           cp lab/training_data/public_domain_exact_source_audit_2026-12-27.jsonl build/public-domain-rights/
-          PY
       - name: Upload Public Domain rights review queue
         uses: actions/upload-artifact@v4
         with:
