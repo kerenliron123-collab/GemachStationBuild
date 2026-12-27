@@ -335,6 +335,11 @@
         return;
       }
       if (state.sourceMode === 'mixed') {
+        if (target.closest('#clear-page-btn')) {
+          prevent(event);
+          tell('ניקוי מסמך מעורב נחסם. יש להסיר תחילה את מקטעי המקור המוגנים או לעבוד בעותק חדש.', 'warning');
+          return;
+        }
         const accept = target.closest(REVIEW_ACCEPT_SELECTORS);
         if (accept) {
           prevent(event);
@@ -503,9 +508,13 @@
       if (step === 'set-torah-mode') return setTextMode('torani');
       if (step === 'set-general-mode') return setTextMode('regular');
       if (step === 'read-aloud') return click(CONTRACT.tts);
-      if (step === 'save') return click(CONTRACT.save);
-      if (step === 'export-word') return click(CONTRACT.exportWord);
-      if (step === 'print') return click(CONTRACT.print);
+      if (step === 'save' || step === 'export-word' || step === 'print') {
+        const integrity = await verifyCurrentDocument(getText());
+        if (!integrity.allowed) return { started: false, reason: 'source_integrity_' + integrity.reason };
+        if (step === 'save') return click(CONTRACT.save);
+        if (step === 'export-word') return click(CONTRACT.exportWord);
+        return click(CONTRACT.print);
+      }
       if (step === 'open-files') return click(CONTRACT.files);
       if (step === 'open-format') return click(CONTRACT.panelToggle);
       if (step === 'open-voice-settings') return click(CONTRACT.offlineSettings);
