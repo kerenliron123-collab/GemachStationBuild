@@ -96,3 +96,29 @@
 קוד: lab/sentence_learning/train_dictalm_lora.py ו-lab/sentence_learning/test_train_dictalm_lora.py.
 Commits טכניים: 72a4b138, 4ff53c44, 486ac8a1.
 אימות CI: [run 52078580951](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52078580951) הסתיים בהצלחה — 230 בדיקות Python ו-17 בדיקות Node. ה-workflow רץ על commit הקוד 486ac8a1; עדכון התיעוד הנוכחי נשמר לאחריו בענף.
+
+
+## תשתית מוכנות DictaLM — תלותים, GPU, נעילת גרסה ושמירת תוצאות — 27 בדצמבר 2026
+
+נוספה בדיקת מוכנות ייעודית לפני הורדת משקולות המודל או התחלת אימון:
+- בדיקת נוכחות וגרסאות בפועל של torch, transformers, datasets, peft, trl, accelerate, safetensors ו-huggingface-hub.
+- בדיקת תאימות ממשקי SFTConfig ו-SFTTrainer לשמות הפרמטרים שהמאמן משתמש בהם, כדי לזהות גרסת TRL שאינה תואמת לפני טעינת המודל.
+- זיהוי CUDA, כרטיס פעיל, Compute Capability, גרסת CUDA, תמיכת BF16, זיכרון כולל וזיכרון GPU פנוי בפועל. סף ברירת המחדל הוא 8 GiB פנויים, ולא רק 8 GiB זיכרון כולל.
+- בדיקת כתיבה לתיקיית התוצאות ותיעוד מקום פנוי בדיסק.
+- פתרון גרסת DictaLM למזהה commit SHA קבוע בן 40 תווים. האימון חייב לקבל SHA מפורש או לפתור אותו פעם אחת, ואותו SHA מועבר לטעינת ה-tokenizer ולמודל.
+- בדיקת config ו-tokenizer מול אותו commit לפני הורדת משקולות: מודל causal-LM, הצהרת ארכיטקטורה, chat template, מזהה revision וגיבוב תבנית השיחה. הבדיקה מורידה קובצי metadata/tokenizer בלבד, לא tensors של משקולות.
+- דוחות מצב והרצה נכתבים אטומית. דוח האימון שומר model revision, fingerprints של train/validation, seed, פרטי GPU, זיכרון פנוי, precision, צעדי optimizer ומדדי train/validation.
+- נשמרת הפרדת המבחן: המאמן אינו פותח את test.jsonl ואינו קורא את מפתח התשובות.
+
+קבצים שנוספו/עודכנו:
+- lab/sentence_learning/dictalm_environment_preflight.py
+- lab/sentence_learning/test_dictalm_environment_preflight.py
+- lab/sentence_learning/train_dictalm_lora.py
+- lab/sentence_learning/test_train_dictalm_lora.py
+- lab/sentence_learning/DICTALM_ENVIRONMENT_PREFLIGHT_2026-12-27.md
+
+אימות CI: [run 52079627771](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52079627771) — הצלחה: 241 בדיקות Python ו-17 בדיקות Node. הריצה השתמשה ב-mocks לבדיקת GPU/ספריות ולכן מאמתת את לוגיקת השערים והבדיקות, לא זיהוי GPU פיזי.
+
+טרם בוצעה הרצת preflight על מחשב GPU אמיתי; נדרש להריץ את הפקודה המתועדת עם --require-cuda --resolve-model-revision --require-model-revision --inspect-model. בדיקה זו אינה מורידה משקולות מודל. לא בוצע אימון ולא שונו משקולות.
+
+מצב זכויות האימון לא השתנה: 14 מקורות פעילים ממתינים להרשאה נפרדת, 0 דוגמאות כשירות. אין ליצור SFT dataset או להפעיל LoRA עד לפתיחת שער הזכויות ולמעבר שער האיכות. כל השינויים נשמרו בענף torah-lab-stage-c בלבד.
