@@ -51,7 +51,7 @@ class CommonsRightsTests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"manifest.jsonl"
-            path.write_text("".join(json.dumps(row)+"\\n" for row in rows),encoding="utf-8")
+            path.write_text("".join(json.dumps(row)+"\n" for row in rows),encoding="utf-8")
             result=load_explicit_scan_file_rows(path)
         self.assertEqual([row["title"] for row in result],["File:Example.pdf","File:Page.jpg","File:Other.jpg"])
 
@@ -62,7 +62,7 @@ class CommonsRightsTests(unittest.TestCase):
         from audit_commons_leiden_pd_scans import load_explicit_scan_file_rows
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"manifest.jsonl"
-            path.write_text(json.dumps({"candidate_id":"bad","commons_file_title":"not-a-file"})+"\\n",encoding="utf-8")
+            path.write_text(json.dumps({"candidate_id":"bad","commons_file_title":"not-a-file"})+"\n",encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_explicit_scan_file_rows(path)
 
