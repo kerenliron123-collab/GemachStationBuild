@@ -60,9 +60,12 @@ def load_sample(manifest: Path, title: str) -> dict[str, Any]:
     if "non-commercial" in rights or "by-nc" in rights: raise ValueError("Noncommercial scan is excluded.")
     return row
 
-def get_image_info(row: dict[str, Any]) -> dict[str, Any]:
+def get_image_info(
+    row: dict[str, Any],
+    fetcher: Callable[..., dict[str, Any]] = fetch_json,
+) -> dict[str, Any]:
     title = row["file_title"]
-    data = fetch_json({"action":"query","format":"json","formatversion":2,"prop":"imageinfo",
+    data = fetcher({"action":"query","format":"json","formatversion":2,"prop":"imageinfo",
                        "titles":title,"iiprop":"url|size|mime|extmetadata"})
     pages = (data.get("query") or {}).get("pages") or []
     if len(pages) != 1 or pages[0].get("title") != title: raise ValueError("Commons did not return exact file page.")
