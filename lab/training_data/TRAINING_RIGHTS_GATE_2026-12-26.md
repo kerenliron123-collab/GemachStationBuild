@@ -134,3 +134,9 @@ python -m unittest -v lab/training_data/test_training_rights_review.py
 - 41 מועמדי PD אחרים עדיין ללא ביקורת רשומת קטלוג מדויקת; אין לספור אותם כמי שכבר מוכנים לביקורת חיצונית.
 
 CI של תור PD אחרי שילוב הביקורת: [52155040449](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155040449) — success. הסטטוס בתור: 1 חסום עקב סתירת זכויות, 2 ממתינים לאימות מהדורה/שכבות, 41 טרם נבדקו ברמת רשומת קטלוג מדויקת. `training_authorized_count=0`; לא נוצר dataset ולא השתנו משקולות. שער האיכות העיוור עדיין נדרש בנפרד.
+## תוצאות כיסוי ומהדורות משולחן ערוך — 27 בדצמבר 2026
+- אורח חיים למברג 1893: תיאור ביבליוגרפי של שני חלקים מכסה סימנים 1–416 ו-417–697; טקסט המועמד מכסה את כולם. סריקת NLI המדויקת והפרדת המפרשים עדיין pending.
+- יורה דעה למברג 1888: קטלוג RSL מאשר חלק ב׳ וקישור ל-NLI; NLI מציגה חלקים PD. סימן 169 חסר בטקסט המקוון וצריך להיבדק מול הסריקה.
+- חושן משפט למברג 1898: סתירת זכויות Sefaria/NLI נותרה חסם. יש חלופות NLI PD, אך אין התאמת טקסט/מהדורה. רשומה נוספת עם NC בלבד הוחרגה.
+- workflow ה־PD מאמת כעת את טווחי הסימנים, החוסרים, החלופות והחרגות הרישוי. CI [52156718045](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52156718045) הצליח.
+- אין שינוי בהרשאות: 0 PD sources approved for training; 0/14 separate permissions in the other source queue; no dataset, no SFT/LoRA, no weights modified.
