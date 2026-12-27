@@ -6,7 +6,7 @@ from pathlib import Path
 
 from prepare_sft_dataset import prepare_dataset
 from test_prepare_sft_dataset import make_rows
-from train_dictalm_lora import run_lora_training, validate_dataset_bundle, validate_quality_gate
+from train_dictalm_lora import _write_json_atomic, run_lora_training, validate_dataset_bundle, validate_quality_gate
 
 
 class TrainDictalmLoraTests(unittest.TestCase):
@@ -23,6 +23,15 @@ class TrainDictalmLoraTests(unittest.TestCase):
         (root / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
         )
+
+    def test_training_state_json_is_written_atomically(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "training-state.json"
+            _write_json_atomic(path, {"status": "preflight", "model_weights_changed": False})
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["status"], "preflight")
+            self.assertFalse(saved["model_weights_changed"])
+            self.assertFalse(path.with_suffix(path.suffix + ".tmp").exists())
 
     def test_actual_training_requires_an_immutable_model_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
