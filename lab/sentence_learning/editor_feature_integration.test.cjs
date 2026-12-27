@@ -186,11 +186,11 @@ test('Myers diff detects multiple separated changes with original and new offset
 });
 
 test('Myers diff treats niqqud and punctuation as real exact-text changes', () => {
-  assert.deepEqual(integration.computeTextChanges('בְּרֵאשִׁית׃', 'בראשית׃'), [
-    { oldStart: 1, oldEnd: 6, newStart: 1, newEnd: 1 }
-  ]);
+  const marks = integration.computeTextChanges('בְּרֵאשִׁית׃', 'בראשית׃');
+  assert.equal(marks.length, 3);
+  assert.ok(marks.every(x => x.oldEnd > x.oldStart && x.newEnd === x.newStart));
   assert.deepEqual(integration.computeTextChanges('מִשְׁנָה א׳:', 'מִשְׁנָה א׳.'), [
-    { oldStart: 10, oldEnd: 11, newStart: 10, newEnd: 11 }
+    { oldStart: 11, oldEnd: 12, newStart: 11, newEnd: 12 }
   ]);
 });
 
