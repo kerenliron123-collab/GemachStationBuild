@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { webcrypto } = require('node:crypto');
 const retrieval = require('./approved_source_retrieval.js');
+const bundledMemory = require('./approved_pd_source_memory_data.js');
 
 async function makeRecord(overrides) {
   const sourceText = 'אם לא שאל מטר בימות  הגשמים מחזירין אותו  אע"פ ששאל  טל אבל אם שאל מטר ולא טל אין מחזירין אותו:';
@@ -104,4 +105,18 @@ test('retrieved records are deeply immutable', async () => {
   assert.equal(Object.isFrozen(record), true);
   assert.equal(Object.isFrozen(record.source_checks), true);
   assert.throws(() => { record.source_text = 'changed'; }, TypeError);
+});
+
+
+test('committed browser memory contains only the verified approved source and is retrievable', async () => {
+  const retriever = await retrieval.createRetriever(bundledMemory, webcrypto);
+  const result = retriever.lookup('אורח חיים קי״ז:ד׳');
+  assert.equal(retriever.summary().verifiedRecordCount, 1);
+  assert.equal(result.found, true);
+  assert.equal(result.record.reference, 'Shulchan Arukh, Orach Chayim 117:4');
+  assert.equal(result.record.version_title, 'Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893');
+  assert.equal(result.record.license, 'Public Domain');
+  assert.equal(result.record.sft_eligible, false);
+  assert.equal(result.record.model_weights_update_allowed, false);
+  assert.equal(result.record.source_text_sha256, '30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513');
 });
