@@ -129,6 +129,15 @@ def inspect_model_artifacts(model_id: str, revision: str) -> dict[str, Any]:
 
 def _probe_nvidia_smi() -> dict[str, Any]:
     executable = shutil.which("nvidia-smi")
+    if executable is None and os.name == "nt":
+        program_files = Path(
+            os.environ.get("ProgramW6432")
+            or os.environ.get("ProgramFiles")
+            or r"C:\\Program Files"
+        )
+        common_path = program_files / "NVIDIA Corporation" / "NVSMI" / "nvidia-smi.exe"
+        if common_path.is_file():
+            executable = str(common_path)
     if executable is None:
         return {"available": False, "error": "nvidia-smi_not_found", "devices": []}
 
