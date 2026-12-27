@@ -1,48 +1,45 @@
 {
-  "schema_version": "rambam-sefaria-version-rights-probe-v1",
-  "target_version": "Torat Emet 363",
-  "target_language": "hebrew",
-  "api": "https://www.sefaria.org/api/v3/texts/{reference}",
+  "schema_version": "rambam-sefaria-version-rights-probe-v2",
+  "edition": "Torat Emet 363",
+  "about_page_license": "Public Domain",
   "candidates": [
     {
       "candidate_id": "rambam-torat-emet-363-foundations-5-1",
       "work": "משנה תורה — יסודי התורה",
+      "index_title": "Mishneh Torah, Foundations of the Torah",
       "reference": "Mishneh Torah, Foundations of the Torah 5:1",
-      "expected_license": "Public Domain",
       "about_url": "https://www.sefaria.org/Mishneh_Torah,_Foundations_of_the_Torah.5.1?lang2=en&with=About"
     },
     {
       "candidate_id": "rambam-torat-emet-363-torah-study-1-6",
       "work": "משנה תורה — תלמוד תורה",
+      "index_title": "Mishneh Torah, Torah Study",
       "reference": "Mishneh Torah, Torah Study 1:6",
-      "expected_license": "Public Domain",
       "about_url": "https://www.sefaria.org/Mishneh_Torah,_Torah_Study.1.6?lang=bi&vhe=hebrew%7CTorat_Emet_363&with=About"
     },
     {
       "candidate_id": "rambam-torat-emet-363-chosen-temple-4-1",
       "work": "משנה תורה — בית הבחירה",
+      "index_title": "Mishneh Torah, The Chosen Temple",
       "reference": "Mishneh Torah, The Chosen Temple 4:1",
-      "expected_license": "Public Domain",
       "about_url": "https://www.sefaria.org/Mishneh_Torah,_The_Chosen_Temple.4.1?lang=bi&vhe=hebrew%7CTorat_Emet_363&with=About"
     },
     {
       "candidate_id": "rambam-torat-emet-363-slaves-1-1",
       "work": "משנה תורה — עבדים",
+      "index_title": "Mishneh Torah, Slaves",
       "reference": "Mishneh Torah, Slaves 1:1",
-      "expected_license": "Public Domain",
       "about_url": "https://www.sefaria.org/Mishneh_Torah,_Slaves.1.1?lang=bi&with=About"
     }
   ],
   "exclusions": [
     {
       "work": "משנה תורה — תשובה",
-      "reason": "The Sefaria versions page currently displays Torat Emet 363 as CC-BY-NC for this work; excluded from this Public Domain batch.",
-      "url": "https://www.sefaria.org/Mishneh_Torah,_Repentance?tab=versions"
+      "reason": "Sefaria versions page marks Torat Emet 363 as CC-BY-NC."
     },
     {
       "work": "שולחן ערוך — חושן משפט",
-      "reason": "The Torat Emet 363 version is displayed as CC-BY-NC in this work; excluded from this Public Domain batch.",
-      "url": "https://www.sefaria.org/Shulchan_Arukh,_Choshen_Mishpat?tab=versions"
+      "reason": "Sefaria versions page marks Torat Emet 363 as CC-BY-NC."
     }
   ]
 }
