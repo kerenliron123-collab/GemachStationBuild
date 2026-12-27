@@ -96,6 +96,26 @@ jobs:
           for candidate_id in ("shulchan-aruch-oc-full-maginei-1893", "shulchan-aruch-yd-full-ashlei-1888"):
               if by_id[candidate_id]["external_source_audit_status"] != "pending_exact_edition_and_base_layer_review":
                   raise SystemExit(f"{candidate_id} must remain pending exact-edition and base-layer review.")
+          oc = by_id["shulchan-aruch-oc-full-maginei-1893"]
+          oc_coverage = oc["source_text_coverage_audit"]
+          if oc_coverage.get("first_siman") != 1 or oc_coverage.get("last_siman") != 697 or oc_coverage.get("missing_simanim") != []:
+              raise SystemExit("Orach Chayim text coverage must be simanim 1–697 without gaps.")
+          oc_parts = {(item.get("part"), item.get("siman_start"), item.get("siman_end")) for item in oc["external_bibliographic_evidence"]}
+          if oc_parts != {(1, 1, 416), (2, 417, 697)}:
+              raise SystemExit(f"Expected two independent Lemberg 1893 catalogue parts covering 1–416 and 417–697, got {oc_parts}")
+          yd = by_id["shulchan-aruch-yd-full-ashlei-1888"]
+          yd_coverage = yd["source_text_coverage_audit"]
+          if yd_coverage.get("missing_simanim") != [169]:
+              raise SystemExit("Yoreh Deah's missing siman 169 must be recorded, not hidden.")
+          yd_parts = {item.get("record_id") for item in yd["external_bibliographic_evidence"]}
+          if not {"NNL_ALEPH990020976550205171", "NNL_ALEPH990020977650205171"}.issubset(yd_parts):
+              raise SystemExit(f"Yoreh Deah catalogue evidence for both parts is missing: {yd_parts}")
+          cm_alternatives = {item.get("nli_record_id") for item in cm["alternative_pd_scan_candidates"]}
+          if not {"NNL_ALEPH990020846100205171", "NNL_ALEPH990020845910205171"}.issubset(cm_alternatives):
+              raise SystemExit("Public Domain alternatives for Choshen Mishpat must be preserved as candidates, not replacements.")
+          cm_exclusions = {item.get("nli_record_id"): item.get("rights_status") for item in cm["excluded_alternative_records"]}
+          if cm_exclusions.get("NNL_ALEPH990020845870205171") != "public_domain_noncommercial_only":
+              raise SystemExit("The non-commercial-only Choshen Mishpat alternate must remain explicitly excluded.")
           if summary["queue_counts_by_domain"] != {"shulchan_aruch": 3, "tanakh": 41}:
               raise SystemExit(f"Unexpected domain split: {summary['queue_counts_by_domain']}")
           if summary["external_rights_evidence_verified_count"] != 0 or summary["jurisdiction_reviews_complete_count"] != 0:
