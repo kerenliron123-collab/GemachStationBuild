@@ -506,6 +506,6 @@ test('mixed-document save checks every protected source before writing', async (
   env.ed.textContent = 'draft source end';
   const saved = await env.adapter.runStep('save');
   assert.equal(saved.started, false);
-  assert.equal(saved.reason, 'source_integrity_protected_source_text_mismatch');
+  assert.equal(saved.reason, 'source_integrity_protected_source_was_modified');
   assert.equal(env.doc.getElementById('save-btn').clicked, 0);
 });
