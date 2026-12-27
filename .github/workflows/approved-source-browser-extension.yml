@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: approved-source-browser-extension-\${{ github.ref }}
+  group: approved-source-browser-extension-stage-c
   cancel-in-progress: true
 jobs:
   extension-package-and-browser:
