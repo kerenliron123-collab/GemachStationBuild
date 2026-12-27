@@ -92,3 +92,36 @@
 - Workflow Leiden העדכני: [52135335296](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52135335296). בעת כתיבת עדכון זה עדיין in_progress; אין לטעון שהסריקה הושלמה.
 - נבנה downloader נפרד לשלוש סריקות הבבלי עם שער רישוי, בדיקת PDF, מספר עמודים, מספר בתים ו-SHA-256. הרצה ראשונית [52135058778](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52135058778) נכשלה בשער הרישוי לפני הורדה; היא לא הורידה ולא שמרה PDF. בוצע תיקון לחילוץ URL מתוך קישור HTML ב-ExtMetadata; יש להפעיל מחדש לאחר בדיקת הסריקה.
 - כל מקורות הסריקה נשארים pending להיקף, תמלול והשוואת נוסח. אין OCR, אין הרשאת אימון ואין dataset חדש.
+
+## מלאי כתב יד ליידן והורדת סריקות בבלי — תוצאות מאומתות
+### מלאי מלא של כתב יד ליידן
+הרצה [52136293002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136293002) הסתיימה ב-success:
+- 1,341 קובצי עמוד בקטגוריית Commons.
+- 1,341/1,341 קבצים מסווגים `verified_public_domain_scan`.
+- 0 רישומים שדורשים בירור נוסף, 0 noncommercial, 0 לא פתורים.
+- 6/6 קובצי דוגמה מפורשים (שלושה דפי ליידן ושלוש סריקות בבלי) עברו בדיקת רישוי קובץ.
+- מלאי הזכויות לא הוריד תמונות ולא יצר תמלול. הוא מאמת את מטא-נתוני הרישוי של דפי הקבצים בלבד.
+- סיכום נשמר: `leiden_yerushalmi_scan_inventory_summary_2026-12-27.json`. Artifact מלא #17987135886.
+
+### הורדות PDF מקוריות
+1. **דפוס סלאוויטא 1800 — הצלחה**
+   - PDF בן 3 עמודים.
+   - גודל: 2,011,476 bytes.
+   - SHA-256: `13dd06ebc20bd1f1f9b7c2c7ef245a4f17826af3130806d0de668321b3accaba`.
+   - Artifact [17986347857](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136215257/artifacts/17986347857).
+
+2. **כתב יד תימני, Columbia / ldpd_11549094_000 — הצלחה**
+   - PDF בן 266 עמודים.
+   - גודל: 16,560,641 bytes.
+   - SHA-256: `2533dc360c2eccddefc73a5bf46352f2c71e70fe1714f325ba8ec5e8010fc9ec`.
+   - Artifact [17986612274](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136901452/artifacts/17986612274).
+   - מדובר בעדות נוסח תימנית למסכתות מגילה, מועד קטן וזבחים. יש חוסרים וסידור עלים שדורש בדיקה, והיא נשארת נפרדת מהדפוס.
+
+3. **כתב יד תימני, Columbia / ldpd_11549093_000 — עדיין בתהליך**
+   - צפוי PDF בן 240 עמודים. אין לסמן הצלחה עד קבלת artifact ואימות SHA-256/מספר עמודים/גודל.
+   - Workflow [52136901452](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136901452).
+
+### הגנות
+- שלושת הקבצים דרשו/דורשים אימות Public Domain ברמת דף Commons הספציפי לפני הורדה.
+- בקובצי קולומביה יש חוסרים ו/או חומר משולב (רי״ף, שאילתות, רמב״ם, רש״י). חובה לבודד שכבות לפני תמלול.
+- אין OCR, אין תמלול, אין dataset, אין הרשאת אימון מאומתת ולא שונו משקולות.
