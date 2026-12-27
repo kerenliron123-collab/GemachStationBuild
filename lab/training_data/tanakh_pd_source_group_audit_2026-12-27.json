@@ -1,0 +1,159 @@
+{
+  "schema_version": "torah-tanakh-public-domain-source-group-audit-v1",
+  "audit_date": "2026-12-27",
+  "status": "source_text_copying_terms_documented_pending_exact_snapshot_and_training_scope_review",
+  "repository_branch": "torah-lab-stage-c",
+  "source_url": "https://www.tanach.us",
+  "publisher": "Tanach.us Inc.",
+  "publisher_location": "West Redding, CT, USA",
+  "source_identity": {
+    "work": "Unicode/XML Leningrad Codex (UXLC)",
+    "latest_site_version": "UXLC 2.6",
+    "latest_site_build": "27.7",
+    "latest_site_build_datetime": "2026-10-18T06:43:00",
+    "release_note_date": "2026-10-19",
+    "source_basis": "A transcription of the Leningrad Codex, derived from Westminster Leningrad Codex 4.20 and subsequently revised against the Leningrad Codex.",
+    "not_to_be_misrepresented_as": "Westminster Leningrad Codex (WLC)"
+  },
+  "source_text_license": {
+    "source_license_url": "https://www.tanach.us/License.html",
+    "license_statement": "All biblical Hebrew text, in any format, may be viewed or copied without restriction.",
+    "attribution_statement": "Citation of the Tanach.us site as the source of the text is appreciated.",
+    "attribution_text": "Unicode/XML Leningrad Codex (UXLC 2.6, build 27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
+    "covered_subject": "Biblical Hebrew text only.",
+    "excluded_material": [
+      "Files in the Fonts directory are the property of other organizations and have separate license terms.",
+      "All other files and the look-and-feel of the Tanach.us website are copyrighted by Tanach.us Inc. and require written permission."
+    ],
+    "source_text_copying_terms_assessment": "The publisher's own license page explicitly permits viewing and copying biblical Hebrew text without restriction and requests citation. This is strong primary-source evidence for reuse of the text itself."
+  },
+  "matching_and_fidelity": {
+    "sefaria_source_version_metadata": "The candidate records identify Tanach.us as the exact Sefaria version source and report Public Domain, Hebrew language, exact-version match, and text-returned-from-exact-version API checks.",
+    "candidate_hashes": "Each candidate has its own source_text_sha256 in the parent manifest. The validator recomputes each hash and checks the API flags.",
+    "current_site_snapshot_match": "pending",
+    "reason_pending": "The current Tanach.us release is UXLC 2.6/build 27.7 (Oct 2026), while the candidate manifest records the Sefaria version title and Tanach.us source URL but does not pin a Tanach.us build number or archive hash for each retrieved book. No byte-for-byte comparison with the current Tanach.xml.zip was completed in this environment.",
+    "source_version_is_mutable": "Tanach.us publishes version-controlled text updates twice yearly and documents changes by build; therefore the current public version must not automatically be assumed identical to the earlier Sefaria export."
+  },
+  "training_scope_review": {
+    "exact_sft_lora_training_scope_explicitly_named": false,
+    "permission_to_update_model_weights_explicitly_named": false,
+    "independent_training_scope_and_jurisdiction_review": "pending",
+    "training_authorized": false,
+    "dataset_created": false,
+    "training_started": false,
+    "model_weights_changed": false
+  },
+  "source_groups": [
+    {
+      "source_group_id": "tanach-full-book",
+      "edition": "Tanach with Text Only",
+      "candidate_count": 39,
+      "expected_references": [
+        "Amos",
+        "Daniel",
+        "Deuteronomy",
+        "Ecclesiastes",
+        "Esther",
+        "Exodus",
+        "Ezekiel",
+        "Ezra",
+        "Genesis",
+        "Habakkuk",
+        "Haggai",
+        "Hosea",
+        "I Chronicles",
+        "I Kings",
+        "I Samuel",
+        "II Chronicles",
+        "II Kings",
+        "II Samuel",
+        "Isaiah",
+        "Jeremiah",
+        "Job",
+        "Joel",
+        "Jonah",
+        "Joshua",
+        "Judges",
+        "Lamentations",
+        "Leviticus",
+        "Malachi",
+        "Micah",
+        "Nahum",
+        "Nehemiah",
+        "Numbers",
+        "Obadiah",
+        "Proverbs",
+        "Psalms",
+        "Ruth",
+        "Song of Songs",
+        "Zechariah",
+        "Zephaniah"
+      ],
+      "canonical_sefarim_count": 24,
+      "canonical_sefarim_hebrew": [
+        "איוב",
+        "איכה",
+        "אסתר",
+        "במדבר",
+        "בראשית",
+        "דברי הימים",
+        "דברים",
+        "דניאל",
+        "ויקרא",
+        "יהושע",
+        "יחזקאל",
+        "ירמיהו",
+        "ישעיהו",
+        "מלכים",
+        "משלי",
+        "עזרא–נחמיה",
+        "קהלת",
+        "רות",
+        "שופטים",
+        "שיר השירים",
+        "שמואל",
+        "שמות",
+        "תהלים",
+        "תרי עשר"
+      ],
+      "sefaria_version_page": "https://www.sefaria.org/Genesis.18.1?lang=bi&vhe=hebrew%7CTanach_with_Text_Only&with=About",
+      "source_file_pointer": "http://www.tanach.us/Tanach.xml",
+      "group_status": "source_text_copying_terms_documented_pending_exact_snapshot_match",
+      "training_authorized": false
+    },
+    {
+      "source_group_id": "tanach-with-nikkud",
+      "edition": "Tanach with Nikkud",
+      "candidate_count": 2,
+      "expected_references": [
+        "Isaiah 1:1",
+        "Psalms 119:1"
+      ],
+      "canonical_sefarim_count": 0,
+      "note": "Two excerpt candidates only; not full-book sources and not counted as additional sefarim.",
+      "sefaria_version_examples": [
+        "https://www.sefaria.org/Isaiah?tab=versions",
+        "https://www.sefaria.org/Lamentations?tab=versions"
+      ],
+      "source_file_pointer": "http://www.tanach.us/Tanach.xml",
+      "group_status": "source_text_copying_terms_documented_pending_exact_snapshot_match",
+      "training_authorized": false
+    }
+  ],
+  "evidence_urls": [
+    "https://www.tanach.us/License.html",
+    "https://www.tanach.us/Pages/About.html",
+    "https://www.tanach.us/Pages/Technical.html",
+    "https://www.tanach.us/Pages/Changes.html",
+    "https://www.tanach.us/Pages/Instructions.html",
+    "https://www.tanach.us/Pages/TextFiles.html",
+    "https://www.sefaria.org/Genesis.18.1?lang=bi&vhe=hebrew%7CTanach_with_Text_Only&with=About",
+    "https://www.sefaria.org/Isaiah?tab=versions"
+  ],
+  "limitations": [
+    "This is a source-group copying-terms audit, not a legal opinion or a training permission.",
+    "Current UXLC 2.6 is documented as a transcription of the Leningrad Codex and must not be labeled WLC.",
+    "A current public licence statement does not prove that the earlier Sefaria-exported candidate bytes are identical to the current Tanach.us archive.",
+    "No source text is promoted, no dataset is created, and no weights are changed."
+  ]
+}
