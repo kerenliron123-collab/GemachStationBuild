@@ -1,0 +1,46 @@
+name: Tanakh Public Domain source-group audit
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/public_domain_text_candidates.jsonl
+      - lab/training_data/tanakh_pd_source_group_audit_2026-12-27.json
+      - lab/training_data/validate_tanakh_pd_source_groups.py
+      - lab/training_data/test_validate_tanakh_pd_source_groups.py
+      - .github/workflows/tanakh-pd-source-group-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tanakh-pd-source-group-audit-\${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit-tanakh-source-groups:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test Tanakh source-group audit safeguards
+        run: python -m unittest discover -s lab/training_data -p 'test_validate_tanakh_pd_source_groups.py' -v
+      - name: Validate source-group inventory and evidence
+        run: |
+          python lab/training_data/validate_tanakh_pd_source_groups.py \
+            --input lab/training_data/public_domain_text_candidates.jsonl \
+            --audit lab/training_data/tanakh_pd_source_group_audit_2026-12-27.json \
+            --output build/tanakh-pd-source-groups/report.json
+      - name: Preserve audit evidence
+        run: |
+          mkdir -p build/tanakh-pd-source-groups
+          cp lab/training_data/tanakh_pd_source_group_audit_2026-12-27.json build/tanakh-pd-source-groups/
+      - name: Upload Tanakh source-group audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanakh-pd-source-group-audit
+          path: build/tanakh-pd-source-groups/
+          if-no-files-found: error
