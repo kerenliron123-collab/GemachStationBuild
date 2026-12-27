@@ -85,6 +85,7 @@ def probe_one(row:dict[str,Any],fetcher:Callable[...,dict[str,Any]]=fetch_json,t
         "reference_candidate":row["reference_candidate"],
         "version_title_requested":row["version_title_requested"],
         "expected_license":row["expected_license"],"expected_route":row["expected_route"],
+        "source_group_id":row.get("source_group_id"),
         "public_listing_license_evidence":row.get("public_listing_license_evidence"),
         "status":"pending_api_probe","reference_verified":False,
         "exact_version_found":False,"license_matches":False,"language_matches":False,
