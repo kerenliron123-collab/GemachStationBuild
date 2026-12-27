@@ -37,3 +37,43 @@
 - dataset לא נוצר.
 - SFT/LoRA לא הופעל.
 - משקולות מודל לא השתנו.
+
+## עדכון מצטבר: 7 קטעי Public Domain מדויקים — 27 בדצמבר 2026
+
+### הרחבת הבדיקות
+נוספו 7 זרעי בדיקה מדויקים ל-12 מועמדים הכוללים תנ״ך, בבלי, ירושלמי, שולחן ערוך ורמב״ם. חמש הרצות תחומיות ובלתי תלויות עברו:
+- [תנ״ך — 52112837568](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837568)
+- [בבלי — 52112837561](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837561)
+- [ירושלמי — 52112837604](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837604)
+- [שולחן ערוך — 52112837613](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837613)
+- [רמב״ם — 52112837542](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837542)
+
+### שבעת הקטעים שנכנסו לתור pending
+| תחום | מראה מקום | מהדורה | רישיון API |
+|---|---|---|---|
+| תנ״ך | בראשית י״ח:א׳ (Genesis 18:1) | Tanach with Text Only | Public Domain |
+| תנ״ך | שמות כ׳:א׳ (Exodus 20:1) | Tanach with Text Only | Public Domain |
+| תנ״ך | תהילים א׳:א׳ (Psalms 1:1) | Tanach with Text Only | Public Domain |
+| תנ״ך | ישעיהו א׳:א׳ (Isaiah 1:1) | Tanach with Nikkud | Public Domain |
+| שולחן ערוך | אורח חיים ל״ט:א׳ | Maginei Eretz, Lemberg 1893 | Public Domain |
+| שולחן ערוך | אורח חיים קי״ז:ד׳ | Maginei Eretz, Lemberg 1893 | Public Domain |
+| שולחן ערוך | אורח חיים תקפ״ה:א׳ | Maginei Eretz, Lemberg 1893 | Public Domain |
+
+הקטעים הוחזרו מהגרסה המדויקת ב-Texts API, עם מקור הגרסה ושפה עברית. SHA-256 לכל קטע נשמר בקובץ המועמדים. בדיקה מול צילום המקור, בדיקת נוסח והחלטת רישוי סופית עדיין נדרשות.
+
+### מסלולים שלא קודמו ל-PD
+- בבלי בבא בתרא ב׳ ע״א — CC-BY-SA: נשאר חלופת רישיון פתוח ולא PD.
+- ירושלמי ברכות א׳:א׳, מהדורת גוגנהיימר — CC-BY: נשאר חלופת רישיון פתוח ולא PD.
+- רמב״ם: מראה מקום אחד ב-Torat Emet 363 הציג סתירה בין תווית המהדורה (PD) לבין רישיון ה-API (CC-BY-NC). שני מראי מקום נוספים החזירו רישיון שאינו PD. שלושתם מחוץ לתור ה-PD.
+- הוספו בדיקות מפורשות לשפה העברית ולסתירת רישיון בין דף מהדורה לבין API.
+
+### יצירת קובץ המועמדים המאוחד
+נוסף `collect_public_domain_text_candidates.py`, המאחד דוחות רק אם כל התנאים עברו: מראה מקום תקין, מהדורה מדויקת, רישיון Public Domain ב-API, שפה עברית, מקור גרסה ו-SHA-256 תואם. כל רישיון CC, רישיון non-commercial, סתירה או תוצאה בלתי פתורה מופרדים מהקובץ.
+- [הרצת איסוף וולידציה מאוחדת 52113329475](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113329475) הסתיימה ב-success.
+- בדיקות collector: 8/8; בדיקות validator: 6/6.
+- התוצאה: 7 מועמדים ייחודיים, 2 חלופות CC, 1 סתירת רישוי ו-2 מקרים לא פתורים ברמב״ם.
+- קובץ המועמדים המאוחד הועתק לענף: `public_domain_text_candidates.jsonl`.
+- [בדיקת integrity עצמאית 52113683873](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113683873) עברה לאחר עדכון הקובץ: כל 7 הרשומות נבדקו, כל ה-hashes תואמים וכל הרשומות נשארו pending.
+
+### מעמד
+שבעת הקטעים אינם dataset אימון ואינם מאושרים לשימוש באימון: הם תור review עם רישיון API מזוהה, אך עדיין ממתינים לאימות המקור/המהדורה מול צילום ולבדיקת זכויות/היקף. הרשאות אימון מאומתות: 0; לא נוצר dataset; לא הופעל SFT/LoRA ולא שונו משקולות.
