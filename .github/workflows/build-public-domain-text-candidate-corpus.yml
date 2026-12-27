@@ -1,0 +1,100 @@
+name: Assemble independent Hebrew Public Domain text probes
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/build-public-domain-text-candidate-corpus.yml
+      - lab/training_data/sefaria_public_domain_seed_candidates.jsonl
+      - lab/training_data/probe_sefaria_public_domain_seeds.py
+      - lab/training_data/test_probe_sefaria_public_domain_seeds.py
+      - lab/training_data/collect_public_domain_text_candidates.py
+      - lab/training_data/test_collect_public_domain_text_candidates.py
+      - lab/training_data/validate_public_domain_text_candidates.py
+      - lab/training_data/test_validate_public_domain_text_candidates.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: Probe \${{ matrix.domain }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        domain:
+          - tanakh
+          - gemara_bavli
+          - gemara_yerushalmi
+          - shulchan_aruch
+          - rambam
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe unit tests
+        run: python -m unittest discover -s lab/training_data -p 'test_probe_sefaria_public_domain_seeds.py' -v
+      - name: Run exact-reference and exact-version probe
+        run: |
+          python lab/training_data/probe_sefaria_public_domain_seeds.py \
+            --domain \${{ matrix.domain }} \
+            --input lab/training_data/sefaria_public_domain_seed_candidates.jsonl \
+            --output build/sefaria-\${{ matrix.domain }}.json
+      - name: Upload group report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pd-probe-\${{ matrix.domain }}
+          path: build/sefaria-\${{ matrix.domain }}.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    name: Assemble pending Public Domain text queue
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download all independent group reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: pd-probe-*
+          path: build/reports
+          merge-multiple: true
+      - name: Test collector and final queue validator
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_collect_public_domain_text_candidates.py' -v
+          python -m unittest discover -s lab/training_data -p 'test_validate_public_domain_text_candidates.py' -v
+      - name: Collect only exact Public Domain Hebrew text
+        shell: bash
+        run: |
+          args=()
+          for file in build/reports/*.json; do args+=(--input "$file"); done
+          python lab/training_data/collect_public_domain_text_candidates.py \
+            "\${args[@]}" \
+            --output build/public_domain_text_candidates.jsonl \
+            --summary build/public_domain_text_collection_summary.json
+      - name: Validate final pending-only queue integrity
+        run: |
+          python lab/training_data/validate_public_domain_text_candidates.py \
+            --input build/public_domain_text_candidates.jsonl \
+            --output build/public_domain_text_candidate_integrity.json
+      - name: Upload assembled queue and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-domain-text-candidate-corpus
+          path: |
+            build/public_domain_text_candidates.jsonl
+            build/public_domain_text_collection_summary.json
+            build/public_domain_text_candidate_integrity.json
+            build/reports/*.json
+          if-no-files-found: error
+          retention-days: 30
