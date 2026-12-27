@@ -199,6 +199,40 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
         self.assertEqual(queue[0]["training_decision"], "pending_public_domain_basis_review")
         self.assertFalse(queue[0]["training_authorized"])
 
+    def test_scan_access_evidence_is_preserved_without_claiming_scan_verification(self):
+        row = candidate("shulchan-aruch-yd-full-ashlei-1888", "shulchan_aruch")
+        scan_review = {
+            "status": "catalogue_confirms_open_viewer_scan_not_examined",
+            "rsl_catalogue_record_id": "01008884803",
+            "rsl_catalogue_year": 1888,
+            "rsl_catalogue_part": 2,
+            "rsl_catalogue_extent": "292, 38 leaves",
+            "reader_url_resolved": False,
+            "pages_inspected": 0,
+            "title_page_verified": False,
+            "imprint_year_verified_from_scan": False,
+            "base_text_layer_verified": False,
+            "commentary_layer_separation_verified": False,
+        }
+        audit = {
+            "candidate_id": row["candidate_id"],
+            "edition": row["edition"],
+            "source_text_sha256": row["source_text_sha256"],
+            "external_review_status": "pending_exact_edition_and_base_layer_review",
+            "sefaria_vs_nli_rights_conflict": False,
+            "nli_record_rights_status": "public_domain_unrestricted",
+            "scan_access_review": scan_review,
+        }
+        queue, summary = build_public_domain_rights_queue([row], [audit])
+        self.assertEqual(queue[0]["scan_access_review"], scan_review)
+        self.assertEqual(summary["scan_review_records_with_evidence_count"], 1)
+        self.assertEqual(summary["scan_pages_inspected_count"], 0)
+        self.assertEqual(summary["scan_title_pages_verified_count"], 0)
+        self.assertEqual(queue[0]["training_decision"], "pending_public_domain_basis_review")
+        self.assertFalse(queue[0]["training_authorized"])
+        self.assertFalse(summary["dataset_created"])
+        self.assertFalse(summary["model_weights_changed"])
+
     def test_choshen_mishpat_preserves_pd_alternatives_and_noncommercial_exclusion(self):
         row = candidate("shulchan-aruch-cm-full-lemberg-1898", "shulchan_aruch")
         audit = {
