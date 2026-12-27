@@ -12,7 +12,7 @@ class Fake:
         self.language=language
     def __call__(self,url,timeout=30):
         if "/api/ref/" in url:
-            return {"is_ref":True,"normalized":"Genesis 18:1","node_type":"JaggedArrayNode"}
+            return {"is_ref":True,"normalized":"Genesis 18:1","node_type":"JaggedArrayNode","depth":2,"section_names":["Chapter","Verse"],"address_types":["Integer","Integer"]}
         return {"versions":[{"versionTitle":"Tanach with Text Only","license":self.license_name,
             "versionSource":"https://tanach.us/","language":self.language,"text":self.text}]}
 
@@ -54,6 +54,13 @@ class ProbeTests(unittest.TestCase):
         result=probe_one(ROW,fetcher=Fake(text=["קטע א","קטע ב"]))
         self.assertEqual(result["text_segment_count"],2)
         self.assertEqual(result["source_text"],"קטע א\nקטע ב")
+    def test_nested_book_text_and_reference_structure_are_preserved(self):
+        result=probe_one(ROW,fetcher=Fake(text=[["פסוק א","פסוק ב"],["פסוק ג"]]))
+        self.assertEqual(result["source_text"],"פסוק א\nפסוק ב\nפסוק ג")
+        self.assertEqual(result["source_text_structure"],[["פסוק א","פסוק ב"],["פסוק ג"]])
+        self.assertEqual(result["reference_depth"],2)
+        self.assertEqual(result["reference_section_names"],["Chapter","Verse"])
+        self.assertEqual(result["reference_address_types"],["Integer","Integer"])
     def test_language_mismatch_prevents_candidate(self):
         result=probe_one(ROW,fetcher=Fake(language="en"))
         self.assertEqual(result["status"],"source_language_mismatch")
