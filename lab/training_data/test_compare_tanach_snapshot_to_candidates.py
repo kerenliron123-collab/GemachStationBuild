@@ -1,6 +1,6 @@
 import unittest
 import xml.etree.ElementTree as ET
-from compare_tanach_snapshot_to_candidates import normalize_consonantal_text, consonantal_letter_stream, xml_verse_text, candidate_main_reading
+from compare_tanach_snapshot_to_candidates import normalize_consonantal_text, consonantal_letter_stream, xml_verse_text, candidate_main_reading, clean_sefaria_text, compare_candidate_to_live_sefaria
 
 class TanachSnapshotComparisonTests(unittest.TestCase):
     def test_vowels_cantillation_and_punctuation_are_ignored_for_body_comparison(self):
@@ -29,6 +29,28 @@ class TanachSnapshotComparisonTests(unittest.TestCase):
         self.assertEqual(xml_verse_text(verse, "ketiv"), "וַיֹּאמֶר מזה בידך")
         self.assertEqual(xml_verse_text(verse, "qere"), "וַיֹּאמֶר מה זה בידך")
 
+    def test_sefaria_api_html_is_stripped_before_text_comparison(self):
+        self.assertEqual(clean_sefaria_text("<i>בְּרֵאשִׁית</i>&nbsp;בָּרָא"), "בְּרֵאשִׁית\u00a0בָּרָא")
+
+    def test_live_sefaria_exact_book_stream_matches_identical_candidate(self):
+        candidate = {
+            "reference": "Genesis",
+            "source_text_structure": [["בְּרֵאשִׁית בָּרָא", "אֵת הַשָּׁמַיִם"]],
+        }
+        live = [["בְּרֵאשִׁית בָּרָא", "אֵת הַשָּׁמַיִם"]]
+        report = compare_candidate_to_live_sefaria(candidate, live)
+        self.assertEqual(report["consonant_mismatched_verse_count"], 0)
+        self.assertTrue(report["full_book_consonantal_stream_exact_match"])
+
+    def test_live_sefaria_comparison_detects_consonantal_difference(self):
+        candidate = {
+            "reference": "Genesis",
+            "source_text_structure": [["בְּרֵאשִׁית בָּרָא"]],
+        }
+        live = [["בְּרֵאשִׁית יָצַר"]]
+        report = compare_candidate_to_live_sefaria(candidate, live)
+        self.assertEqual(report["consonant_mismatched_verse_count"], 1)
+        self.assertFalse(report["full_book_consonantal_stream_exact_match"])
     def test_bracketed_variant_removal_is_diagnostic_only(self):
         value = "עיקר [חלופה] סוף"
         self.assertEqual(candidate_main_reading(value), "עיקר  סוף")
