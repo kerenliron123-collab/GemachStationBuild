@@ -133,3 +133,13 @@
 - כתב יד תימני Columbia `ldpd_11549093_000`: 240 עמודים, 14,670,420 bytes, SHA-256 `f4832b1dbe77a98ea2896aa9937847fa84669370c60251dc9dbdd69a65369200`; artifact #17987570595. הורד מ-Internet Archive אחרי HTTP 429 ב-Commons, לאחר בדיקת רישוי בדף Commons/ב-API. גודל ומספר עמודים תאמו למטא-נתוני Commons.
 - גודל, MIME, חתימת PDF, מספר עמודים ו-SHA-256 נבדקו בכל הורדה. ב-mirror IA הגיבוב מתייחס לעותק שהורד בפועל, ולא הושוותה זהות byte-for-byte מול עותק Commons.
 - כל הסריקות נשארות מקורות סרוקים בלבד. כתבי היד התימניים הם עדויות נוסח נפרדות, עם חוסרים ותוכן משולב בחלק מהכרכים. אין OCR/תמלול, אין dataset, אין הרשאת אימון, לא הופעל SFT/LoRA ולא שונו משקולות.
+
+## עדכון סריקות — תוצאות נוספות מ-27 בדצמבר 2026
+
+הרצת audit #24 (52148305312) בדקה 1,341 פריטי Leiden ו-7 קובצי סריקה מפורשים:
+- 1,341/1,341 קובצי Leiden סווגו `verified_public_domain_scan`.
+- 7/7 קובצי סריקה מפורשים סווגו `verified_public_domain_scan`, כולל דפוס בומברג 1523.
+- אותו audit לא הוריד bytes ולא יצר תמלולים, מאגר או משקולות: scan_bytes_downloaded=0; transcriptions_created=0; training_authorized_count=0; dataset_created=false; model_weights_changed=false.
+
+הורדת בומברג מ-Commons נחסמה ב-HTTP 429 אחרי שבעה ניסיונות. הוגדר fallback ממוקד לכתובת HebrewBooks downloadhandler של פריט 45298; הכתובת עדיין pending לאימות. בדיקת ההורדה החדשה רצה בנפרד ללא חזרה על קובץ Columbia שכבר אומת בעבר.
+
