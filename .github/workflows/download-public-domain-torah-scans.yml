@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
         include:
           - candidate: yerushalmi-bomberg-venice-1523-hebrewbooks-45298-commons-20261227
