@@ -32,6 +32,7 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(rows[0]["human_review_status"],"pending_source_and_rights_review")
         self.assertFalse(rows[0]["training_authorized"])
         self.assertFalse(rows[0]["dataset_imported"])
+        self.assertEqual(rows[0]["version_source_url"],"https://tanach.us/Tanach.xml")
     def test_cc_text_is_not_added_to_pd_queue(self):
         r=report_row(status="open_license_alternative_not_public_domain",license_returned="CC-BY-SA")
         rows,summary=self.collect([r])
