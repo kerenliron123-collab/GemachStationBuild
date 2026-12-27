@@ -48,3 +48,25 @@
 3. לבחון שערים ותוכן מייצג, למפות מסכתות, טורים והיקף חסרים.
 4. לבצע הפרדת משנה/גמרא ובדיקת נוסח מול עדות ליידן ומקורות מהימנים.
 5. להשאיר pending עד לבדיקת מקור/נוסח והרשאת אימון נפרדת.
+
+## בדיקת מטא־נתוני Commons בפועל — 27 בדצמבר 2026
+
+הרצת GitHub Actions `Audit Leiden Yerushalmi Public Domain scan pages`, run #24:
+[52148305312](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52148305312) — הסתיימה בהצלחה.
+
+תוצאות Artifact:
+- 1,341 קובצי קטגוריית Leiden נבדקו; 1,341 סווגו `verified_public_domain_scan`.
+- 7 מתוך 7 קבצים מפורשים שנרשמו במניפסט (3 דפי Leiden, שלוש סריקות בבלי קיימות, וקובץ בומברג 1523) סווגו `verified_public_domain_scan`.
+- אין פריטים שסווגו non-commercial או unresolved באותה הרצת מטא־נתונים.
+- `scan_bytes_downloaded=0`, `transcriptions_created=0`, `training_authorized_count=0`, `dataset_created=false`, `model_weights_changed=false`.
+
+משמעות: דף הקובץ ונתוני הרישוי ב-Commons עבור קובץ בומברג עברו בדיקת מטא־נתונים. אין בכך הוכחה שה-PDF המלא ירד, שהעמודים נקראו או שמראי המקום אומתו. סטטוס המועמד נשאר `rights_verified_pending_scan_download_and_text_review`.
+
+## ניסיון הורדה וחלופה ממקור המראה
+
+הרצת הורדת הסריקות #16 נכשלה עבור קובץ בומברג לאחר שבעה ניסיונות HTTP 429 מ-Wikimedia Commons. בדיקות היחידה עברו; ההורדה והעלאת Artifact של בומברג לא בוצעו. בקובץ הקולומביה התימני שחזר בהרצה זו ההורדה והבדיקה הסתיימו בהצלחה, אך זהו קובץ שכבר אומת בעבר ולכן אין לספור אותו כהתקדמות חדשה.
+
+נמצא פורמט ציבורי של HebrewBooks להורדה ישירה: `https://download.hebrewbooks.org/downloadhandler.ashx?req={ID}`. ברשומת בומברג נוסף מזהה המקור `45298` וקישור מועמד `https://download.hebrewbooks.org/downloadhandler.ashx?req=45298`. הקישור נגזר מפורמט הורדה של HebrewBooks, אך עדיין לא נבדק מול פריט 45298. נוספה לוגיקת fallback מוגבלת: היא תופעל רק אחרי HTTP 429 מ-Commons ורק כאשר מזהה ה-`req` תואם בדיוק למזהה הפריט במניפסט. PDF ממקור זה יאומת לפי חתימת PDF ומספר עמודים 528; גודל הקובץ ו-SHA-256 יתועדו בפועל. אין הנחה שהבייטים זהים לקובץ Commons.
+
+בדיקות היחידה הורחבו כדי לוודא התאמה מדויקת של כתובת ה-fallback למזהה הפריט ודחיית מזהה שונה/HTTP. ההרצה המעודכנת #19 בודקת רק את קובץ בומברג, ללא הורדה חוזרת של קובץ Columbia שכבר אומת בעבר.
+
