@@ -38,10 +38,11 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(result["status"],"excluded_noncommercial_not_for_training")
         self.assertFalse(result["text_candidate_created"])
     def test_public_listing_api_license_conflict_is_quarantined(self):
-        row={**ROW,"public_listing_license_evidence":"Public Domain"}
+        row={**ROW,"expected_license":"CC-BY-NC","expected_route":"excluded_noncommercial","public_listing_license_evidence":"Public Domain"}
         result=probe_one(row,fetcher=Fake("CC-BY-NC"))
         self.assertEqual(result["status"],"license_metadata_conflict_pending_manual_review")
         self.assertFalse(result.get("text_candidate_created",False))
+        self.assertEqual(result["license_conflict"]["version_page_listing"],"Public Domain")
     def test_nontext_node_rejected(self):
         class Bad(Fake):
             def __call__(self,url,timeout=30):
