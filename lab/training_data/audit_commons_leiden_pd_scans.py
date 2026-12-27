@@ -2,6 +2,7 @@
 """Audit Wikimedia Commons licensing metadata for the Leiden Yerushalmi manuscript scan collection."""
 from __future__ import annotations
 import argparse, json, re, time, urllib.parse, urllib.request
+from urllib.error import HTTPError, URLError
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -24,20 +25,36 @@ def plain(value: Any) -> str:
     parser.feed(str(value or ""))
     return re.sub(r"\s+"," "," ".join(parser.parts)).strip()
 
-def fetch_json(params: dict[str,Any], timeout: int=45, retries: int=4) -> dict[str,Any]:
+def fetch_json(params: dict[str,Any], timeout: int=60, retries: int=7) -> dict[str,Any]:
     url=API+"?"+urllib.parse.urlencode(params, doseq=True)
     last=None
     for attempt in range(retries):
         try:
-            req=urllib.request.Request(url,headers={"User-Agent":USER_AGENT,"Accept":"application/json"})
+            req=urllib.request.Request(url,headers={
+                "User-Agent":USER_AGENT,
+                "Accept":"application/json",
+                "Api-User-Agent":USER_AGENT,
+            })
             with urllib.request.urlopen(req,timeout=timeout) as response:
                 data=json.loads(response.read().decode("utf-8"))
             if not isinstance(data,dict): raise ValueError("Commons API did not return an object")
             if data.get("error"): raise RuntimeError(f"Commons API error: {data['error']}")
             return data
-        except Exception as exc:
+        except HTTPError as exc:
             last=exc
-            if attempt+1<retries: time.sleep(1.5*(attempt+1))
+            if attempt+1>=retries:
+                break
+            retry_after=exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay=max(float(retry_after),2.0) if retry_after else min(60.0, 2.0**(attempt+1))
+            except (TypeError,ValueError):
+                delay=min(60.0, 2.0**(attempt+1))
+            time.sleep(delay)
+        except (URLError, TimeoutError, json.JSONDecodeError, RuntimeError) as exc:
+            last=exc
+            if attempt+1>=retries:
+                break
+            time.sleep(min(30.0, 1.5*(attempt+1)))
     raise RuntimeError(f"Commons API request failed after {retries} attempts: {type(last).__name__}: {last}")
 
 def list_category_files(sleeper=time.sleep) -> list[dict[str,str]]:
@@ -84,7 +101,7 @@ def classify_extmetadata(meta: dict[str,Any]) -> dict[str,str]:
         "usage_terms":terms,"copyrighted":copyright,"credit":credit,
     }
 
-def get_image_metadata(file_rows: list[dict[str,str]], batch_size: int=40, sleeper=time.sleep) -> list[dict[str,Any]]:
+def get_image_metadata(file_rows: list[dict[str,str]], batch_size: int=10, sleeper=time.sleep) -> list[dict[str,Any]]:
     results=[]
     for start in range(0,len(file_rows),batch_size):
         batch=file_rows[start:start+batch_size]
@@ -113,7 +130,7 @@ def get_image_metadata(file_rows: list[dict[str,str]], batch_size: int=40, sleep
             }
             if not imageinfo: record["status"]="missing_imageinfo"
             results.append(record)
-        if start+batch_size<len(file_rows): sleeper(0.2)
+        if start+batch_size<len(file_rows): sleeper(1.25)
     return results
 
 def run_audit(sleeper=time.sleep) -> dict[str,Any]:
