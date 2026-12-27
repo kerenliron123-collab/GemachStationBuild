@@ -136,10 +136,11 @@ def candidate_main_reading(value: str) -> str:
     """Remove bracketed editorial/variant text for a diagnostic comparison only."""
     return BRACKETED_VARIANT_RE.sub("", value)
 
-def verse_match_summary(candidate: dict[str, Any], actual: list[list[str]], strip_brackets: bool) -> dict[str, int]:
+def verse_match_summary(candidate: dict[str, Any], actual: list[list[str]], strip_brackets: bool) -> dict[str, Any]:
     expected = candidate.get("source_text_structure")
     matched = 0
     mismatched = 0
+    samples = []
     for ci in range(max(len(expected), len(actual))):
         exp_ch = expected[ci] if ci < len(expected) and isinstance(expected[ci], list) else []
         act_ch = actual[ci] if ci < len(actual) else []
@@ -148,11 +149,42 @@ def verse_match_summary(candidate: dict[str, Any], actual: list[list[str]], stri
             if strip_brackets:
                 candidate_verse = candidate_main_reading(candidate_verse)
             xml_verse = act_ch[vi] if vi < len(act_ch) else ""
-            if normalize_consonantal_text(candidate_verse) == normalize_consonantal_text(xml_verse):
+            c_norm = normalize_consonantal_text(candidate_verse)
+            x_norm = normalize_consonantal_text(xml_verse)
+            if c_norm == x_norm:
                 matched += 1
             else:
                 mismatched += 1
-    return {"matched_verses": matched, "mismatched_verses": mismatched}
+                if len(samples) < 12:
+                    samples.append({
+                        "reference": f"{candidate.get('reference')} {ci + 1}:{vi + 1}",
+                        "candidate": c_norm[:220],
+                        "xml": x_norm[:220],
+                    })
+    return {"matched_verses": matched, "mismatched_verses": mismatched, "mismatch_samples": samples}
+
+def stream_diff_summary(candidate_stream: str, xml_stream: str) -> dict[str, Any]:
+    if candidate_stream == xml_stream:
+        return {"exact": True, "candidate_length": len(candidate_stream), "xml_length": len(xml_stream)}
+    prefix = 0
+    limit = min(len(candidate_stream), len(xml_stream))
+    while prefix < limit and candidate_stream[prefix] == xml_stream[prefix]:
+        prefix += 1
+    suffix = 0
+    max_suffix = min(len(candidate_stream) - prefix, len(xml_stream) - prefix)
+    while suffix < max_suffix and candidate_stream[-(suffix + 1)] == xml_stream[-(suffix + 1)]:
+        suffix += 1
+    candidate_end = len(candidate_stream) - suffix if suffix else len(candidate_stream)
+    xml_end = len(xml_stream) - suffix if suffix else len(xml_stream)
+    return {
+        "exact": False,
+        "candidate_length": len(candidate_stream),
+        "xml_length": len(xml_stream),
+        "common_prefix_length": prefix,
+        "common_suffix_length": suffix,
+        "candidate_fragment": candidate_stream[prefix:candidate_end][:100],
+        "xml_fragment": xml_stream[prefix:xml_end][:100],
+    }
 
 def book_stream(candidate: dict[str, Any], actual: list[list[str]], strip_brackets: bool) -> tuple[str, str]:
     expected = candidate.get("source_text_structure")
@@ -249,7 +281,7 @@ def compare_book(candidate: dict[str, Any], archive: zipfile.ZipFile) -> dict[st
             key = f"{candidate_layer}_vs_{xml_mode}"
             variant_comparisons[key] = {
                 **verse_summary,
-                "full_book_consonantal_stream_exact_match": c_stream == x_stream,
+                "full_book_consonantal_stream": stream_diff_summary(c_stream, x_stream),
             }
     book_report["variant_mode_comparisons"] = variant_comparisons
     return book_report
@@ -273,7 +305,7 @@ def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, A
     variant_mode_summary = {}
     for key in reports[0]["variant_mode_comparisons"]:
         variant_mode_summary[key] = {
-            "exact_books": sum(1 for book in reports if book["variant_mode_comparisons"][key]["full_book_consonantal_stream_exact_match"]),
+            "exact_books": sum(1 for book in reports if book["variant_mode_comparisons"][key]["full_book_consonantal_stream"]["exact"]),
             "matched_verses": sum(book["variant_mode_comparisons"][key]["matched_verses"] for book in reports),
             "mismatched_verses": sum(book["variant_mode_comparisons"][key]["mismatched_verses"] for book in reports),
         }
