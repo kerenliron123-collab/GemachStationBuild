@@ -46,4 +46,5 @@ jobs:
           node --check lab/sentence_learning/editor_feature_integration.js
           node --check lab/sentence_learning/editor_runtime_integration.js
           node --check lab/sentence_learning/editor_runtime_integration_bootstrap.js
-          node --test --test-reporter=dot lab/sentence_learning/editor_source_review_bridge.test.cjs lab/sentence_learning/editor_feature_integration.test.cjs lab/sentence_learning/editor_runtime_integration.test.cjs lab/sentence_learning/editor_runtime_integration_bootstrap.test.cjs
+          node --check lab/sentence_learning/approved_source_retrieval.js
+          node --test --test-reporter=dot lab/sentence_learning/editor_source_review_bridge.test.cjs lab/sentence_learning/editor_feature_integration.test.cjs lab/sentence_learning/editor_runtime_integration.test.cjs lab/sentence_learning/editor_runtime_integration_bootstrap.test.cjs lab/sentence_learning/approved_source_retrieval.test.cjs
