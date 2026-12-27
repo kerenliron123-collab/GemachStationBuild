@@ -85,6 +85,25 @@ def read_candidates(path: Path) -> list[dict[str, Any]]:
             rows.append(row)
     return rows
 
+def _plain_xml_node_text(node: ET.Element) -> str:
+    """Read TEI text while dropping <x> transcription/control markers."""
+    pieces = [node.text or ""]
+    for child in list(node):
+        if child.tag != "x":
+            pieces.append(_plain_xml_node_text(child))
+        pieces.append(child.tail or "")
+    return "".join(pieces)
+
+def xml_verse_text(verse: ET.Element) -> str:
+    """Read words plus both ketiv (<k>) and qere (<q>) in source order."""
+    token_tags = {"w", "k", "q"}
+    tokens = [
+        _plain_xml_node_text(child)
+        for child in list(verse)
+        if child.tag in token_tags
+    ]
+    return " ".join(token for token in tokens if token.strip())
+
 def xml_book_verses(archive: zipfile.ZipFile, filename: str) -> list[list[str]]:
     member = f"Books/{filename}"
     try:
@@ -98,10 +117,7 @@ def xml_book_verses(archive: zipfile.ZipFile, filename: str) -> list[list[str]]:
     for chapter in book.findall("./c"):
         verses = []
         for verse in chapter.findall("./v"):
-            word_text = " ".join("".join(word.itertext()) for word in verse.findall("./w"))
-            if not word_text.strip():
-                word_text = " ".join(verse.itertext())
-            verses.append(word_text)
+            verses.append(xml_verse_text(verse))
         chapters.append(verses)
     return chapters
 
@@ -180,8 +196,8 @@ def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, A
         "matched_verses_after_mark_normalization": matched,
         "mismatched_verses": mismatched,
         "chapter_structure_mismatch_count": structural,
-        "normalization": "NFC then retain Hebrew letters only; vowels, cantillation, maqaf, paseq and punctuation are excluded from this consonantal-body comparison.",
-        "interpretation": "A match verifies consonantal word sequence only. It does not verify vocalization, cantillation, typography, editorial notes, nor training permission.",
+        "normalization": "Read w/k/q tokens in source order (ketiv then qere where encoded), drop x control notes, then normalize to Hebrew consonantal words. Vowels, cantillation, maqaf, paseq and punctuation are excluded.",
+        "interpretation": "A match verifies consonantal word sequence including both encoded ketiv/qere forms. It does not verify vocalization, cantillation, typography, editorial notes, nor training permission.",
         "books": reports,
         "training_authorized_count": 0,
         "dataset_created": False,
