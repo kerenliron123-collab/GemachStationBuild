@@ -376,6 +376,81 @@
       "training_started": false,
       "model_weights_changed": false,
       "blind_test_accessed": false
+    },
+    "historical_change_log_crosscheck": {
+      "verified_five_of_six": true,
+      "records": [
+        {
+          "reference": "Amos 7:2",
+          "official_change_date": "2022-12-12",
+          "change_summary": "Remove vav, placing holam on kaf.",
+          "source_url": "https://www.tanach.us/Changes/2022.12.07%20-%20Changes/2022.12.07%20-%20Changes.html",
+          "source_line_range": "2107-2120",
+          "pre_change_text": "לֶאֱכוֹל",
+          "current_uxlc_text": "לֶאֱכֹל",
+          "candidate_text": "לאכול",
+          "interpretation": "Candidate includes vav, matching the pre-change form."
+        },
+        {
+          "reference": "Ezekiel 16:36",
+          "official_change_date": "2022-12-11",
+          "change_summary": "Change first consonant from bet to kaf; add transcription note t.",
+          "source_url": "https://www.tanach.us/Changes/2023.04.01%20-%20Changes/2023.04.01%20-%20Changes.html",
+          "source_line_range": "1641-1656",
+          "pre_change_text": "בְּתַזְנוּתַיִךְ",
+          "current_uxlc_text": "כְּתַזְנוּתַיִךְ",
+          "candidate_text": "בתזנותיך",
+          "interpretation": "Candidate retains bet; the current UXLC transcription uses kaf."
+        },
+        {
+          "reference": "II Chronicles 27:4",
+          "official_change_date": "2023-08-10",
+          "change_summary": "Add yod after resh.",
+          "source_url": "https://www.tanach.us/Changes/2023.10.19%20-%20Changes/2023.10.19%20-%20Changes.html",
+          "source_line_range": "1860-1872",
+          "pre_change_text": "בִּירָנִיּוֹת",
+          "current_uxlc_text": "בִּירָינִיּוֹת",
+          "candidate_text": "בירניות",
+          "interpretation": "Candidate lacks the yod added to UXLC."
+        },
+        {
+          "reference": "II Samuel 13:37",
+          "official_change_date": "2022-08-30",
+          "change_summary": "Change resh to dalet; add transcription note t.",
+          "source_url": "https://www.tanach.us/Changes/2022.12.07%20-%20Changes/2022.12.07%20-%20Changes.html",
+          "source_line_range": "1303-1319",
+          "pre_change_text": "עמיחור",
+          "current_uxlc_text": "עמיחוד",
+          "candidate_text": "עמיחור [עמיהוד]",
+          "interpretation": "Candidate primary reading has resh; current UXLC ketiv has dalet. Candidate bracketed alternative aligns with the qere form."
+        },
+        {
+          "reference": "II Samuel 14:7",
+          "official_change_date": "2022-08-30",
+          "change_summary": "Add yod between mem and tav.",
+          "source_url": "https://www.tanach.us/Changes/2022.12.07%20-%20Changes/2022.12.07%20-%20Changes.html",
+          "source_line_range": "1323-1336",
+          "pre_change_text": "וּנְמִתֵהוּ",
+          "current_uxlc_text": "וּנְמִיתֵהוּ",
+          "candidate_text": "ונמתהו",
+          "interpretation": "Candidate lacks the yod added to the UXLC consonantal text."
+        }
+      ],
+      "sixth_difference": {
+        "reference": "Ezekiel 4:6",
+        "status": "qere_ketiv_variant_pending_candidate_base_reading_review",
+        "candidate_text": "הימוני [הימני]",
+        "uxcl_xml_ketiv": "הימיני",
+        "uxcl_xml_qere": "הַיְמָנִי",
+        "variant_catalogue_url": "https://www.tanach.us/Supplements/Variants.html",
+        "explanation": "The current UXLC explicitly records this verse as a qere/ketiv variant. The candidate bracketed alternative corresponds to qere; its main word differs from the current ketiv. No historical consonant-change record was found in the change files searched for 2020–2026. Do not classify this as a straightforward edition update until its exact Sefaria version provenance and source image are checked."
+      },
+      "conclusion": "Five of six letter differences match explicit historical text updates recorded by Tanach.us in 2022–2023, indicating the stored Sefaria export reflects earlier readings at those locations. The sixth is a current qere/ketiv variant. This explains the consonant differences as version lineage or variant-layer differences, not random transcription corruption, but the precise Sefaria export date remains unknown.",
+      "current_sefaria_api_check": "pending",
+      "training_authorized_count": 0,
+      "dataset_created": false,
+      "training_started": false,
+      "model_weights_changed": false
     }
   }
 }
