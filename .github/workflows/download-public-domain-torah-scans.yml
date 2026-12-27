@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - candidate: bavli-slawuta-print-1800-commons-3pages-20261227
