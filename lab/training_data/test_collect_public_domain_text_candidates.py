@@ -108,7 +108,7 @@ class CollectorTests(unittest.TestCase):
             normalized_reference="Shulchan Arukh, Orach Chayim",
             reference_candidate="Shulchan Arukh, Orach Chayim",
             source_text=full_text,source_text_sha256=hashlib.sha256(full_text.encode()).hexdigest(),
-            source_text_structure=simanim,source_segment_count=4,source_text_characters=len(full_text))
+            source_text_structure=simanim,text_segment_count=4,source_text_characters=len(full_text))
         sample=report_row(candidate_id="oc-117-4",domain="shulchan_aruch",
             normalized_reference="Shulchan Arukh, Orach Chayim 117:4",
             reference_candidate="Shulchan Arukh, Orach Chayim 117:4",
@@ -126,7 +126,7 @@ class CollectorTests(unittest.TestCase):
             normalized_reference="Shulchan Arukh, Orach Chayim",
             reference_candidate="Shulchan Arukh, Orach Chayim",
             source_text=full_text,source_text_sha256=hashlib.sha256(full_text.encode()).hexdigest(),
-            source_text_structure=simanim,source_segment_count=2,source_text_characters=len(full_text))
+            source_text_structure=simanim,text_segment_count=2,source_text_characters=len(full_text))
         sample=report_row(candidate_id="oc-117-1",domain="shulchan_aruch",
             normalized_reference="Shulchan Arukh, Orach Chayim 117:1",
             reference_candidate="Shulchan Arukh, Orach Chayim 117:1",
