@@ -1,4 +1,4 @@
-name: Download and verify selected Public Domain Torah scans
+name: Download remaining Public Domain Torah scan candidates
 on:
   push:
     branches:
@@ -9,7 +9,6 @@ on:
       - lab/training_data/test_download_commons_pd_scan_candidate.py
       - lab/training_data/audit_commons_leiden_pd_scans.py
       - lab/training_data/test_audit_commons_leiden_pd_scans.py
-      - lab/training_data/external_public_domain_scan_sources.jsonl
   workflow_dispatch:
 concurrency:
   group: download-pd-torah-scans-${{ github.ref }}
@@ -25,8 +24,6 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - candidate: bavli-columbia-yemenite-ldpd-11549094-266pages-20261227
-            artifact: bavli-columbia-yemenite-266p-scan
           - candidate: bavli-columbia-yemenite-ldpd-11549093-240pages-20261227
             artifact: bavli-columbia-yemenite-240p-scan
     name: Scan ${{ matrix.candidate }}
