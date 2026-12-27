@@ -12,6 +12,7 @@ on:
       - lab/training_data/test_validate_public_domain_training_candidates.py
       - lab/training_data/validate_training_rights_decisions.py
       - lab/training_data/test_validate_training_rights_decisions.py
+      - lab/training_data/training-rights-review.html
       - lab/training_data/public_domain_training_rights_decisions.jsonl
       - .github/workflows/public-domain-rights-review-queue.yml
   workflow_dispatch:
@@ -36,6 +37,22 @@ jobs:
           python -m unittest discover -s lab/training_data -p 'test_validate_public_domain_training_candidates.py' -v
           python -m unittest discover -s lab/training_data -p 'test_build_public_domain_training_rights_queue.py' -v
           python -m unittest discover -s lab/training_data -p 'test_validate_training_rights_decisions.py' -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check the embedded rights-review form JavaScript
+        run: |
+          mkdir -p build/form-check
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("lab/training_data/training-rights-review.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.IGNORECASE | re.DOTALL)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected exactly one inline script, found {len(scripts)}")
+          Path("build/form-check/training-rights-review.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check build/form-check/training-rights-review.js
       - name: Build the separate Public Domain rights queue
         run: |
           mkdir -p build/public-domain-rights
