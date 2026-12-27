@@ -15,6 +15,10 @@
   const CONTRACT = Object.freeze({
     editor: 'editor',
     mode: 'tb-text-mode',
+    panelToggle: 'panel-toggle',
+    offlineSettings: 'tb-offline-settings',
+    torahRules: 'tr-open-voice',
+    dictationFixes: 'dfix-open',
     runReview: 'chk-run-all',
     spelling: 'chk-spell',
     terms: 'chk-terms',
@@ -314,6 +318,12 @@
       return !state.protectedRanges.some(r => overlapsOrTouches(selected, r));
     }
 
+    function cursorAllowed() {
+      const selected = getSelection();
+      if (!selected || selected.start !== selected.end) return false;
+      return !state.protectedRanges.some(r => overlapsOrTouches(selected, r));
+    }
+
     function mutatingButtonClick(event) {
       const target = event && event.target;
       if (!target || typeof target.closest !== 'function') return;
@@ -496,7 +506,30 @@
       if (step === 'save') return click(CONTRACT.save);
       if (step === 'export-word') return click(CONTRACT.exportWord);
       if (step === 'print') return click(CONTRACT.print);
+      if (step === 'open-files') return click(CONTRACT.files);
+      if (step === 'open-format') return click(CONTRACT.panelToggle);
+      if (step === 'open-voice-settings') return click(CONTRACT.offlineSettings);
+      if (step === 'open-torah-rules') return click(CONTRACT.torahRules);
+      if (step === 'open-dictation-fixes') return click(CONTRACT.dictationFixes);
       if (step === 'open-punctuation') return click(CONTRACT.punctuationPanel);
+
+      if (step === 'dictation-online' || step === 'dictation-offline') {
+        if (state.sourceMode === 'locked') return { started: false, reason: 'locked_document_cannot_receive_dictation' };
+        if (state.sourceMode === 'mixed' && !cursorAllowed()) {
+          return { started: false, reason: 'place_caret_in_unprotected_text_first' };
+        }
+        if (step === 'dictation-online') {
+          const capability = inspectEditor({ document: doc, window: win }).features.onlineDictation;
+          if (!capability) return { started: false, reason: 'online_dictation_not_available' };
+          return click(CONTRACT.micOnline);
+        }
+        const offline = element(doc, CONTRACT.micOffline);
+        if (!offline || !offline.classList || !offline.classList.contains('ready')) {
+          click(CONTRACT.offlineSettings);
+          return { started: false, reason: 'offline_engine_not_ready_settings_opened' };
+        }
+        return click(CONTRACT.micOffline);
+      }
 
       if (step === 'review') {
         if (s.proof === true) {
@@ -558,17 +591,28 @@
       const textMode = doc.createElement('select');
       textMode.setAttribute('aria-label', 'סוג טקסט');
       textMode.innerHTML = '<option value="torani">תורני</option><option value="regular">רגיל</option>';
+      const status = doc.createElement('span');
+      status.setAttribute('role', 'status');
+      status.style.cssText = 'min-width:180px;color:var(--parchment-dim)';
       const btn = (label, handler) => {
         const b = doc.createElement('button');
         b.type = 'button'; b.textContent = label;
         b.style.cssText = 'border:1px solid var(--line);border-radius:5px;background:var(--panel-2);color:var(--parchment);padding:6px 10px;cursor:pointer;font:inherit';
         b.addEventListener('mousedown', event => event.preventDefault());
-        b.addEventListener('click', handler);
+        b.addEventListener('click', async () => {
+          try {
+            const result = await handler();
+            if (result && result.started === false) status.textContent = 'לא הופעל: ' + result.reason;
+            else if (result && result.started === true) status.textContent = 'הפעולה הופעלה דרך העורך.';
+            else if (result && result.allowed === false) status.textContent = 'נחסם: ' + result.reason;
+          } catch (e) {
+            status.textContent = 'שגיאה: ' + String(e && e.message || e);
+          }
+        });
         return b;
       };
-      const status = doc.createElement('span');
-      status.setAttribute('role', 'status');
-      status.style.cssText = 'min-width:180px;color:var(--parchment-dim)';
+      textMode.value = /תורני/.test((element(doc, CONTRACT.mode) || {}).textContent || '') ? 'torani' : 'regular';
+      textMode.addEventListener('mousedown', event => event.preventDefault());
       textMode.addEventListener('change', () => setTextMode(textMode.value));
       panel.appendChild(heading);
       panel.appendChild(textMode);
@@ -576,7 +620,15 @@
       panel.appendChild(btn('הגהה', () => runStep('review', { spelling: false, terms: false, proof: true })));
       panel.appendChild(btn('פיסוק', () => runStep('punctuation', { textProfile: textMode.value })));
       panel.appendChild(btn('ניקוד', () => runStep('nikud', { textProfile: textMode.value })));
+      panel.appendChild(btn('הכתבה אונליין', () => runStep('dictation-online')));
+      panel.appendChild(btn('הכתבה אופליין', () => runStep('dictation-offline')));
       panel.appendChild(btn('הקראה', () => runStep('read-aloud')));
+      panel.appendChild(btn('כללים תורניים', () => runStep('open-torah-rules')));
+      panel.appendChild(btn('תיקוני הכתבה', () => runStep('open-dictation-fixes')));
+      panel.appendChild(btn('הגדרות קול', () => runStep('open-voice-settings')));
+      panel.appendChild(btn('עיצוב', () => runStep('open-format')));
+      panel.appendChild(btn('קבצים', () => runStep('open-files')));
+      panel.appendChild(btn('הדפסה', () => runStep('print')));
       panel.appendChild(btn('נעל קטע מקור מסומן', async () => {
         const result = await lockSelection();
         status.textContent = result.allowed ? 'הקטע ננעל.' : 'לא ננעל: ' + result.reason;
