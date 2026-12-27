@@ -133,7 +133,7 @@ def _probe_nvidia_smi() -> dict[str, Any]:
         program_files = Path(
             os.environ.get("ProgramW6432")
             or os.environ.get("ProgramFiles")
-            or r"C:\\Program Files"
+            or r"C:\Program Files"
         )
         common_path = program_files / "NVIDIA Corporation" / "NVSMI" / "nvidia-smi.exe"
         if common_path.is_file():
