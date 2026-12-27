@@ -11,7 +11,7 @@ on:
       - lab/training_data/external_public_domain_scan_sources.jsonl
   workflow_dispatch:
 concurrency:
-  group: download-leiden-pd-samples-\${{ github.ref }}
+  group: download-leiden-pd-samples-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
             artifact: leiden-berakhot-09-page
           - file_title: "File:Jerusalem Talmud, Leiden Or. 4720 - YL b091 NEDARIM 01 - left page.jpg"
             artifact: leiden-nedarim-01-page
-    name: "Download \${{ matrix.artifact }}"
+    name: "Download ${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,13 +48,13 @@ jobs:
         run: |
           python lab/training_data/download_commons_pd_image_sample.py \
             --manifest lab/training_data/external_public_domain_scan_sources.jsonl \
-            --file-title '\${{ matrix.file_title }}' \
+            --file-title '${{ matrix.file_title }}' \
             --output-dir build/leiden-pages \
             --summary build/leiden-page-summary.json
       - name: Upload original image and integrity summary
         uses: actions/upload-artifact@v4
         with:
-          name: \${{ matrix.artifact }}
+          name: ${{ matrix.artifact }}
           path: |
             build/leiden-pages/*
             build/leiden-page-summary.json
