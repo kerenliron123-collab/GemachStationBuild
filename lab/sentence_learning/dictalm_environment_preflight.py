@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import importlib
 import importlib.metadata
 import inspect
@@ -13,6 +14,7 @@ import re
 import shutil
 import sys
 import tempfile
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -125,6 +127,64 @@ def inspect_model_artifacts(model_id: str, revision: str) -> dict[str, Any]:
     }
 
 
+def _probe_nvidia_smi() -> dict[str, Any]:
+    executable = shutil.which("nvidia-smi")
+    if executable is None:
+        return {"available": False, "error": "nvidia-smi_not_found", "devices": []}
+
+    query = [
+        executable,
+        "--query-gpu=index,name,driver_version,memory.total,memory.free,compute_cap",
+        "--format=csv,noheader,nounits",
+    ]
+    try:
+        result = subprocess.run(
+            query, capture_output=True, text=True, timeout=15, check=False
+        )
+    except Exception as exc:
+        return {
+            "available": False,
+            "error": f"{type(exc).__name__}:{exc}",
+            "devices": [],
+        }
+    if result.returncode != 0:
+        return {
+            "available": False,
+            "error": (result.stderr or result.stdout or "nvidia-smi_failed").strip()[-1000:],
+            "devices": [],
+        }
+
+    devices: list[dict[str, Any]] = []
+    try:
+        for row in csv.reader(result.stdout.splitlines(), skipinitialspace=True):
+            if len(row) < 6:
+                continue
+            def mib_to_bytes(value: str) -> int | None:
+                value = value.strip()
+                return int(float(value) * 1024 * 1024) if value and value.upper() != "N/A" else None
+
+            devices.append({
+                "index": int(row[0].strip()),
+                "name": row[1].strip(),
+                "driver_version": row[2].strip(),
+                "total_vram_bytes": mib_to_bytes(row[3]),
+                "free_vram_bytes": mib_to_bytes(row[4]),
+                "compute_capability": row[5].strip(),
+            })
+    except (ValueError, IndexError) as exc:
+        return {
+            "available": False,
+            "error": f"nvidia_smi_output_parse_failed:{type(exc).__name__}:{exc}",
+            "devices": [],
+        }
+
+    return {
+        "available": bool(devices),
+        "device_count": len(devices),
+        "devices": devices,
+    }
+
+
 def _check_output_directory(path: Path) -> dict[str, Any]:
     path.mkdir(parents=True, exist_ok=True)
     probe_path: Path | None = None
@@ -223,6 +283,7 @@ def run_environment_preflight(
     resolve_latest_model: bool = False,
     require_model_revision: bool = False,
     inspect_model: bool = False,
+    hardware_only: bool = False,
 ) -> dict[str, Any]:
     if min_free_vram_gb <= 0:
         raise ValueError("min_free_vram_gb must be greater than zero.")
@@ -232,26 +293,36 @@ def run_environment_preflight(
     if sys.version_info < (3, 10):
         errors.append("python_3_10_or_newer_required")
 
-    revision = model_revision
-    if resolve_latest_model:
-        try:
-            revision = resolve_model_revision(MODEL_ID)
-        except Exception as exc:
-            errors.append(f"model_revision_resolution_failed:{type(exc).__name__}:{exc}")
-    if revision is not None and not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
-        errors.append("model_revision_must_be_a_40_character_commit_SHA")
-    elif revision is not None:
-        revision = revision.lower()
-    elif require_model_revision:
-        errors.append("immutable_model_revision_required")
-    else:
-        warnings.append("model_revision_not_pinned")
+    revision = None if hardware_only else model_revision
+    if not hardware_only:
+        if resolve_latest_model:
+            try:
+                revision = resolve_model_revision(MODEL_ID)
+            except Exception as exc:
+                errors.append(f"model_revision_resolution_failed:{type(exc).__name__}:{exc}")
+        if revision is not None and not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+            errors.append("model_revision_must_be_a_40_character_commit_SHA")
+        elif revision is not None:
+            revision = revision.lower()
+        elif require_model_revision:
+            errors.append("immutable_model_revision_required")
+        else:
+            warnings.append("model_revision_not_pinned")
 
-    libraries = _library_contract()
-    errors.extend(libraries["missing_or_incompatible"])
+        libraries = _library_contract()
+        errors.extend(libraries["missing_or_incompatible"])
+    else:
+        libraries = {
+            "versions": {},
+            "missing_or_incompatible": [],
+            "api_contract": {"checked": False, "issues": []},
+            "note": "Skipped by explicit hardware-only request.",
+        }
+        if resolve_latest_model or inspect_model:
+            warnings.append("model_and_network_checks_skipped_in_hardware_only_mode")
 
     model_metadata: dict[str, Any] | None = None
-    if inspect_model:
+    if inspect_model and not hardware_only:
         if revision is None:
             errors.append("model_metadata_inspection_requires_pinned_revision")
         elif libraries["missing_or_incompatible"]:
@@ -262,7 +333,12 @@ def run_environment_preflight(
             except Exception as exc:
                 errors.append(f"model_metadata_inspection_failed:{type(exc).__name__}:{exc}")
 
+    nvidia_smi = _probe_nvidia_smi()
+    if not nvidia_smi.get("available"):
+        warnings.append("nvidia_smi_probe_unavailable:" + str(nvidia_smi.get("error", "no_devices_reported")))
+
     gpu: dict[str, Any] = {
+        "nvidia_smi": nvidia_smi,
         "available": False,
         "device_count": 0,
         "device": None,
@@ -306,7 +382,29 @@ def run_environment_preflight(
         else:
             warnings.append("cuda_gpu_not_available_on_this_preflight_host")
     except Exception as exc:
-        errors.append(f"gpu_probe_failed:{type(exc).__name__}:{exc}")
+        if hardware_only:
+            warnings.append(f"pytorch_cuda_probe_unavailable:{type(exc).__name__}:{exc}")
+        else:
+            errors.append(f"gpu_probe_failed:{type(exc).__name__}:{exc}")
+
+    minimum_bytes = int(min_free_vram_gb * (1024 ** 3))
+    nvidia_devices = nvidia_smi.get("devices") or []
+    nvidia_smi_vram_pass = any(
+        isinstance(item.get("free_vram_bytes"), int)
+        and item["free_vram_bytes"] >= minimum_bytes
+        for item in nvidia_devices
+    )
+    torch_vram_pass = (
+        gpu.get("available") is True
+        and isinstance(gpu.get("free_vram_bytes"), int)
+        and gpu["free_vram_bytes"] >= minimum_bytes
+    )
+    hardware_detected = bool(nvidia_devices) or gpu.get("available") is True
+    hardware_probe_passed = bool(nvidia_smi_vram_pass or torch_vram_pass)
+    if hardware_only and not hardware_detected:
+        errors.append("no_nvidia_cuda_device_detected_by_nvidia_smi_or_pytorch")
+    elif hardware_only and not hardware_probe_passed:
+        errors.append(f"no_gpu_has_at_least_{min_free_vram_gb:.2f}GiB_free_vram")
 
     output = _check_output_directory(Path(output_dir))
     if not output["writable"]:
@@ -327,12 +425,20 @@ def run_environment_preflight(
         "output_storage": output,
         "minimum_free_vram_gb": min_free_vram_gb,
         "cuda_required": require_cuda,
+        "hardware_only": hardware_only,
+        "hardware_detected": hardware_detected,
+        "hardware_probe_passed": hardware_probe_passed,
         "training_started": False,
         "model_weights_changed": False,
         "errors": errors,
         "warnings": warnings,
-        "ready_for_training": not errors and gpu["available"] and revision is not None,
+        "ready_for_training": (
+            False if hardware_only else not errors and gpu["available"] and revision is not None
+        ),
         "note": (
+            "Hardware-only inspection. It does not check training libraries or model metadata; "
+            "a full environment preflight is still required."
+            if hardware_only else
             "Environment inspection only. No model weights were downloaded or changed. "
             "Training still requires a separately authorized SFT dataset and a passing quality gate."
         ),
@@ -351,6 +457,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--min-free-vram-gb", type=float, default=8.0)
+    parser.add_argument(
+        "--hardware-only", action="store_true",
+        help="Inspect local NVIDIA/CUDA hardware without requiring ML packages or accessing the model hub.",
+    )
     parser.add_argument("--require-cuda", action="store_true")
     parser.add_argument("--model-revision")
     parser.add_argument("--resolve-model-revision", action="store_true")
@@ -369,8 +479,11 @@ def main() -> int:
             resolve_latest_model=args.resolve_model_revision,
             require_model_revision=args.require_model_revision,
             inspect_model=args.inspect_model,
+            hardware_only=args.hardware_only,
         )
         print(json.dumps(report, ensure_ascii=False, indent=2))
+        if args.hardware_only:
+            return 0 if report["hardware_probe_passed"] else 2
         return 0 if report["ready_for_training"] else 2
     except Exception as exc:
         print(json.dumps({
