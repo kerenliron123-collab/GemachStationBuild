@@ -63,6 +63,15 @@ class PublicDomainGroupTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_group([row("tanakh")], "rambam")
 
+    def test_unrestricted_rights_label_must_match(self):
+        item = row()
+        item["rights_label"] = "נחלת הכלל – שימוש לא מסחרי בלבד"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.jsonl"
+            path.write_text(json.dumps(item) + "\\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                read_manifest(path)
+
     def test_unknown_rights_class_rejected(self):
         item = row()
         item["rights_class"] = "CC-BY-SA"
