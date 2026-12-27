@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import dictalm_environment_preflight as environment_preflight
 from dictalm_environment_preflight import run_environment_preflight
 
 
@@ -72,7 +73,7 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
                  patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()), \
-                 patch("dictalm_environment_preflight.inspect_model_artifacts", return_value=metadata) as inspect:
+                 patch.object(environment_preflight, "inspect_model_artifacts", return_value=metadata) as inspect:
                 report = run_environment_preflight(
                     temp, require_cuda=True, model_revision="f" * 40,
                     require_model_revision=True, inspect_model=True
@@ -85,7 +86,7 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
                  patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()), \
-                 patch("dictalm_environment_preflight.inspect_model_artifacts", side_effect=RuntimeError("no chat template")):
+                 patch.object(environment_preflight, "inspect_model_artifacts", side_effect=RuntimeError("no chat template")):
                 report = run_environment_preflight(
                     temp, require_cuda=True, model_revision="1" * 40,
                     require_model_revision=True, inspect_model=True
@@ -140,7 +141,7 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
                  patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()), \
-                 patch("dictalm_environment_preflight.resolve_model_revision", return_value="e" * 40):
+                 patch.object(environment_preflight, "resolve_model_revision", return_value="e" * 40):
                 report = run_environment_preflight(
                     temp, require_cuda=True, resolve_latest_model=True, require_model_revision=True
                 )
