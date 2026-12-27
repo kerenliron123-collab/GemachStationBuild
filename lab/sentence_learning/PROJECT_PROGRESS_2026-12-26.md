@@ -461,3 +461,13 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - התוויות נשמרות בדיוק כפי שהן מופיעות בקטלוג, לרבות טווחים/רצפים כגון `18,19` או `15-16`. הן אינן מראי מקום של דף גמרא מודפס ואינן מוכיחות שתוכן הדף תואם לנוסח דפוס מסוים.
 - נוספו `build_leiden_scan_locator_index.py` ו-`test_build_leiden_scan_locator_index.py`; ה-workflow יוצר כעת גם `leiden_yerushalmi_scan_locator_index_2026-12-27.json` ושומר אותו בענף המחקר יחד עם דוח הזכויות.
 - המפתח נועד לאפשר בחירה מדויקת של סריקות לפי מסכת/קוד עלה/צד לצורך בדיקה ותמלול מאוחר יותר. אין בו טקסט תורני מתומלל, הרשאת אימון או dataset.
+
+## השלמת הורדות סריקות — 27 בדצמבר 2026
+- מלאי מלא של כתב יד ליידן Or. 4720 ב-Commons עבר בהצלחה: 1,341/1,341 קובצי עמוד מסווגים Public Domain scan; 0 לא פתורים; 6/6 דפי/קובצי דוגמה חיצוניים עברו אימות רישוי. הרצה [52136293002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136293002), artifact #17987135886. לא בוצעה הורדה במסגרת מלאי זה ולא נוצר תמלול.
+- הורדו ונבדקו שלוש סריקות בבלי נפרדות:
+  - סלאוויטא 1800, 3 עמודים, 2,011,476 bytes, SHA-256 `13dd06ebc20bd1f1f9b7c2c7ef245a4f17826af3130806d0de668321b3accaba`, artifact #17986347857, [הרצה](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136215257).
+  - כתב יד תימני Columbia `ldpd_11549094_000`, 266 עמודים, 16,560,641 bytes, SHA-256 `2533dc360c2eccddefc73a5bf46352f2c71e70fe1714f325ba8ec5e8010fc9ec`, artifact #17986612274, [הרצה](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136901452).
+  - כתב יד תימני Columbia `ldpd_11549093_000`, 240 עמודים, 14,670,420 bytes, SHA-256 `f4832b1dbe77a98ea2896aa9937847fa84669370c60251dc9dbdd69a65369200`, artifact #17987570595, [הרצה](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52137444297). Commons החזיר HTTP 429; ההורדה נעשתה ממראה Internet Archive המוצהרת ברשומת Commons לאחר אימות הרישוי. גודל הקובץ ומספר העמודים תאמו את מטא-נתוני Commons/הקטלוג.
+- בכל שלוש הסריקות אומתו PDF signature, MIME, גודל, מספר עמודים ו-SHA-256. במקרה של קובץ IA הגיבוב הוא של הבתים שהורדו מ-IA; לא נטען שהושוותה זהות byte-for-byte מול עותק Commons.
+- מניפסט `external_public_domain_scan_sources.jsonl` עודכן עם סטטוס, artifact IDs, גדלים, עמודים וגיבובים.
+- הסריקות הן עדי מקור נפרדים: כתב היד התימני אינו מהדורת הדפוס. נדרשת הפרדת שכבות וחוסרים/וריאנטים לפני תמלול. עדיין אין OCR או תמלול, אין dataset חדש, אין הרשאות אימון מאומתות, לא הופעל SFT/LoRA ולא שונו משקולות.
