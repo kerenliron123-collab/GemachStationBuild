@@ -191,6 +191,7 @@ def run_lora_training(
         require_cuda=True,
         model_revision=model_revision,
         require_model_revision=True,
+        inspect_model=True,
     )
     if not environment["ready_for_training"]:
         raise RuntimeError(
