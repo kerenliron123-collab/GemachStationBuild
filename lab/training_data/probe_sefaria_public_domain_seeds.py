@@ -80,9 +80,11 @@ def probe_one(row:dict[str,Any],fetcher:Callable[...,dict[str,Any]]=fetch_json,t
         version=matches[0]
         result["exact_version_found"]=True
         result["license_returned"]=version.get("license")
+        result["source_language_returned"]=version.get("language", version.get("languageFamilyName"))
         result["license_matches"]=str(version.get("license","")).casefold()==str(row["expected_license"]).casefold()
         source_url=str(version.get("versionSource",version.get("heversionSource","")) or "").strip()
         result["source_url_returned"]=source_url or None
+        result["source_language_expected"]=row.get("expected_language","he")
         leaves=text_leaves(version.get("text"))
         result["text_segment_count"]=len(leaves)
         if leaves:
