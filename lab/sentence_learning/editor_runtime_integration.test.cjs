@@ -134,10 +134,10 @@ function makeEnv(text) {
     getSelectionOffsets() { return selection; },
     SpeechRecognition: function SpeechRecognition() {},
     speechSynthesis: {},
-    PunctAI: { supported: true },
-    ProofAI: { supported: true },
+    PunctAI: { supported: true, async getInfo() { return { selfTest: { ok: true } }; } },
+    ProofAI: { supported: true, LEVELS: [{ id: 'fast' }], async getInfo() { return { selfTest: { ok: true } }; } },
     ProofMarks: {},
-    NikudAI: { supported: true, vocalizeParagraphs() {} },
+    NikudAI: { supported: true, async getInfo() { return { selfTest: { ok: true } }; }, vocalizeParagraphs() {} },
     TorahDict: {},
     TorahRules: {},
     setSelection(value) { selection = value; }
