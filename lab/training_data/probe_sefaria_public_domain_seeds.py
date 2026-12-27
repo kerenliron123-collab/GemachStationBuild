@@ -130,15 +130,18 @@ def probe_one(row:dict[str,Any],fetcher:Callable[...,dict[str,Any]]=fetch_json,t
             result["source_text_sha256"]=hashlib.sha256(joined.encode("utf-8")).hexdigest()
             result["source_text"]=joined
             result["source_text_characters"]=len(joined)
-        if not result["license_matches"]:
-            if row.get("public_listing_license_evidence") and norm_license(row["public_listing_license_evidence"]) in PUBLIC_DOMAIN_LICENSES:
-                result["status"]="license_metadata_conflict_pending_manual_review"
-                result["license_conflict"]={
-                    "version_page_listing":row["public_listing_license_evidence"],
-                    "texts_api_returned":returned_license
-                }
-            else:
-                result["status"]="license_not_as_expected"
+        page_license=str(row.get("public_listing_license_evidence","") or "").strip()
+        page_api_conflict=bool(
+            page_license and norm_license(page_license)!=norm_license(returned_license)
+        )
+        if page_api_conflict:
+            result["status"]="license_metadata_conflict_pending_manual_review"
+            result["license_conflict"]={
+                "version_page_listing":page_license,
+                "texts_api_returned":returned_license
+            }
+        elif not result["license_matches"]:
+            result["status"]="license_not_as_expected"
         elif not result["language_matches"]:
             result["status"]="source_language_mismatch"
         elif not source_url:
