@@ -1,0 +1,90 @@
+name: Audit public-domain Torah source candidates
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/nli-public-domain-source-audit.yml
+      - lab/training_data/nli_public_domain_candidates.jsonl
+      - lab/training_data/audit_nli_public_domain_candidates.py
+      - lab/training_data/test_audit_nli_public_domain_candidates.py
+      - lab/sentence_learning/additional_pending_source_candidates.jsonl
+      - lab/sentence_learning/verify_source_reference_candidates.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit-public-domain-candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run audit unit tests
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_audit_nli_public_domain_candidates.py' -v
+      - name: Audit NLI public-domain catalogue rights metadata
+        run: |
+          python lab/training_data/audit_nli_public_domain_candidates.py \
+            --input lab/training_data/nli_public_domain_candidates.jsonl \
+            --output nli-public-domain-candidate-audit.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("nli-public-domain-candidate-audit.json").read_text(encoding="utf-8"))
+          if report.get("candidate_count") != 22:
+              raise SystemExit(f"Expected 22 NLI candidates, got {report.get('candidate_count')}")
+          if report.get("training_authorized_count") != 0 or report.get("dataset_imported_count") != 0:
+              raise SystemExit("Catalogue audit must not authorize or import training data.")
+          print("NLI_RIGHTS_METADATA_VERIFIED:", report["rights_metadata_verified_count"])
+          print("REQUIRES_MANUAL_REVIEW:", report["requires_manual_review_count"])
+          for row in report["results"]:
+              print(json.dumps({
+                  "candidate_id": row["candidate_id"],
+                  "status": row["status"],
+                  "classification": row.get("classification"),
+                  "catalogue_title": row.get("catalogue_title"),
+                  "attribution_required": row.get("attribution_required"),
+                  "error": row.get("error")
+              }, ensure_ascii=False))
+          PY
+      - name: Verify the existing Sefaria Public Domain candidate against Ref and exact-version APIs
+        run: |
+          python lab/sentence_learning/verify_source_reference_candidates.py \
+            --input lab/sentence_learning/additional_pending_source_candidates.jsonl \
+            --output sefaria-existing-candidate-validation.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("sefaria-existing-candidate-validation.json").read_text(encoding="utf-8"))
+          if report.get("status") != "source_reference_validation_completed" or report.get("source_count") != 2:
+              raise SystemExit(f"Sefaria validation did not complete for two candidates: {report}")
+          if report.get("approved_memory_records_created") != 0:
+              raise SystemExit("Source API verification must not approve candidates.")
+          pd = [row for row in report.get("results", []) if row.get("license_returned") == "Public Domain"]
+          if len(pd) != 1:
+              raise SystemExit(f"Expected exactly one Public Domain candidate, got {len(pd)}")
+          row = pd[0]
+          print("SEFARIA_PD_REFERENCE:", row.get("normalized_reference"))
+          print("SEFARIA_PD_EDITION:", row.get("version_title_returned"))
+          print("SEFARIA_PD_EXACT_TEXT:", row.get("source_text_matches_exactly"))
+          print("SEFARIA_PD_VERSION_SOURCE:", row.get("version_source_matches"))
+          print("SEFARIA_PD_REQUIRES_HUMAN_REVIEW:", row.get("requires_human_review"))
+          PY
+      - name: Upload source-audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-domain-torah-source-audit
+          path: |
+            nli-public-domain-candidate-audit.json
+            sefaria-existing-candidate-validation.json
+            lab/training_data/nli_public_domain_candidates.jsonl
+            lab/sentence_learning/additional_pending_source_candidates.jsonl
+          if-no-files-found: warn
+          retention-days: 30
