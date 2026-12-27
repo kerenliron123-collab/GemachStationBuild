@@ -33,7 +33,7 @@ jobs:
             --approvals lab/sentence_learning/human_approvals.jsonl \
             --exclusions lab/training_data/sft_source_exclusions.jsonl \
             --output approved_pd_source_memory.jsonl \
-            --report approved_pd_source_memory_summary.json \\
+            --report approved_pd_source_memory_summary.json \
             --browser-js /tmp/approved_pd_source_memory_data.js
       - name: Enforce retrieval-only scope and report counts
         run: |
