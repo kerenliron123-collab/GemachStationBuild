@@ -50,13 +50,13 @@ jobs:
               raise SystemExit("Retrieval-only source was marked training eligible")
           if report["training_authorized_count"] != 0 or report["model_weights_changed"]:
               raise SystemExit("Source-memory build must never authorize training or update weights")
-          cmp /tmp/approved_pd_source_memory_data.js lab/sentence_learning/approved_pd_source_memory_data.js
-          echo "BROWSER_SOURCE_MEMORY_DATA_MATCHES_APPROVALS"
-          echo "APPROVED_PD_SOURCE_MEMORY_VERIFIED"
+          print("APPROVED_PD_SOURCE_MEMORY_VERIFIED")
           print("RETRIEVAL_ONLY_SOURCES:", len(rows))
           print("TRAINING_AUTHORIZED:", report["training_authorized_count"])
           print("MODEL_WEIGHTS_CHANGED:", report["model_weights_changed"])
           PY
+          cmp /tmp/approved_pd_source_memory_data.js lab/sentence_learning/approved_pd_source_memory_data.js
+          echo "BROWSER_SOURCE_MEMORY_DATA_MATCHES_APPROVALS"
       - uses: actions/upload-artifact@v4
         with:
           name: approved-pd-source-memory
