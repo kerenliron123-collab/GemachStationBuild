@@ -143,3 +143,17 @@
 
 הורדת בומברג מ-Commons נחסמה ב-HTTP 429 אחרי שבעה ניסיונות. הוגדר fallback ממוקד לכתובת HebrewBooks downloadhandler של פריט 45298; הכתובת עדיין pending לאימות. בדיקת ההורדה החדשה רצה בנפרד ללא חזרה על קובץ Columbia שכבר אומת בעבר.
 
+## תוצאת הורדת סריקת בומברג — 27 בדצמבר 2026
+
+הורדת פריט בומברג 1523 דרך מקור המראה של HebrewBooks הושלמה בהצלחה ב-run #21:
+[52148967848](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52148967848). ה-Artifact נשמר ב-[yerushalmi-bomberg-venice-1523-scan](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52148967848/artifacts/17990719009).
+
+אימות עצמאי לאחר ההורדה:
+- PDF תקין, 528 עמודים, לא מוצפן.
+- 68,608,467 bytes.
+- SHA-256: `a301825dc3dc0426ea15223d75709b71403525a07795dd3dd1c4125f6cabd8d7`.
+- SHA-1 של הקובץ שהורד: `4012827cdee4d7a8ea0f442aeb196fc7fa565be6`.
+- SHA-1 במטא־נתוני Commons: `e743f2516c6e8c597d4d5396544982f107f46645` — **אינו תואם** לקובץ המראה שהורד. לכן אומתו שלמות PDF ומספר עמודים בלבד; זהות בינארית/שקילות תוכן מול קובץ Commons עדיין לא הוכחה.
+
+אין OCR או תמלול, אין dataset ואין אימון. סטטוס הסריקה נשאר pending להשוואת תוכן/מהדורה. הרשאות אימון 0; משקולות לא שונו.
+
