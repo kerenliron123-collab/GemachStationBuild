@@ -26,7 +26,7 @@ jobs:
         with:
           name: public-domain-text-candidate-corpus
           repository: kerenliron123-collab/GemachStationBuild
-          run-id: 52114392888
+          run-id: 52115339048
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: build/corpus
       - name: Validate and copy the exact pending-only corpus and evidence
@@ -59,6 +59,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to the pending candidate corpus."
           else
-            git commit -m "Sync 24 verified pending Hebrew Public Domain text candidates"
+            git commit -m "Sync 19 deduplicated Hebrew Public Domain text candidates"
             git push origin HEAD:torah-lab-stage-c
           fi
