@@ -187,3 +187,10 @@
 - Audit #26 [52149304925](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52149304925) הסתיים בהצלחה: 1,341/1,341 קובצי קטגוריית Leiden ו-7/7 קבצים מפורשים במניפסט סריקות עברו בדיקת זכויות ברמת מטא־נתונים.
 - שלוש הורדות הדוגמה ב-run #13 [52149304884](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52149304884) הסתיימו בהצלחה: Nedarim artifact 17992726986; Berakhot 9 artifact 17992032485; Berakhot 2 artifact 17991633368.
 - ההורדות מאשרות זמינות ושלמות קבצים כפי שנבדקו ב-workflow; הן אינן מאמתות עדיין תמלול, נוסח מלא, או התאמה לכל שורה במאגר.
+## אימות חוזר לאחר תיקון workflow — 27 בדצמבר 2026, 18:26 UTC
+
+נמצא ותוקן תו בריחה מיותר בביטוי concurrency של ה-workflow. לאחר התיקון workflow רץ מחדש והסתיים בהצלחה:
+- [Run 52152287125](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52152287125) — success.
+- Job 161265761940 — success.
+- Artifact: [17992428438](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52152287125/artifacts/17992428438).
+- תוצאות זהות: 44/44 מועמדים עברו, 0 שגיאות, 34,772 מקטעים, 4,634,694 תווים; training_authorized_count=0; לא נוצר dataset ולא השתנו משקולות.
