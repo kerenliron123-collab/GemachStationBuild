@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -57,9 +56,12 @@ def validate(candidates: list[dict[str, Any]], audit: dict[str, Any]) -> dict[st
     if audit.get("training_scope_review", {}).get("model_weights_changed") is not False:
         raise ValueError("This audit must not modify model weights.")
 
+    tanakh_candidates = [row for row in candidates if row.get("domain") == "tanakh"]
+    if len(tanakh_candidates) != 41:
+        raise ValueError(f"Expected 41 Tanakh candidates in the shared manifest, got {len(tanakh_candidates)}")
     by_group: dict[str, list[dict[str, Any]]] = {}
     seen_ids = set()
-    for row in candidates:
+    for row in tanakh_candidates:
         cid = row.get("candidate_id")
         if not isinstance(cid, str) or cid in seen_ids:
             raise ValueError(f"Missing or duplicate candidate_id: {cid!r}")
@@ -119,7 +121,7 @@ def validate(candidates: list[dict[str, Any]], audit: dict[str, Any]) -> dict[st
     return {
         "schema_version": "torah-tanakh-source-group-audit-report-v1",
         "status": "source_text_copying_terms_documented_pending_exact_snapshot_and_training_scope_review",
-        "candidate_count": len(candidates),
+        "candidate_count": len(tanakh_candidates),
         "groups": {
             group_id: {
                 "edition": EXPECTED_GROUPS[group_id][0],
