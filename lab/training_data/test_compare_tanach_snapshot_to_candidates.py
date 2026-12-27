@@ -1,5 +1,6 @@
 import unittest
-from compare_tanach_snapshot_to_candidates import normalize_consonantal_text
+import xml.etree.ElementTree as ET
+from compare_tanach_snapshot_to_candidates import normalize_consonantal_text, xml_verse_text
 
 class TanachSnapshotComparisonTests(unittest.TestCase):
     def test_vowels_cantillation_and_punctuation_are_ignored_for_body_comparison(self):
@@ -19,6 +20,12 @@ class TanachSnapshotComparisonTests(unittest.TestCase):
             normalize_consonantal_text("וֽ͏ַיְהִ֗י"),
             "ויהי",
         )
+
+    def test_xml_extraction_includes_ketiv_and_qere_but_ignores_x_markers(self):
+        verse = ET.fromstring(
+            "<v><w>וַיֹּאמֶר</w><k>מזה</k><q>מה<x>q</x></q><q>זה</q><w>בידך</w></v>"
+        )
+        self.assertEqual(xml_verse_text(verse), "וַיֹּאמֶר מזה מה זה בידך")
 
     def test_final_letters_are_preserved(self):
         self.assertEqual(
