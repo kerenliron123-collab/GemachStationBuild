@@ -646,3 +646,11 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - ספירת המקורות לא השתנתה: 44 מועמדים; 1 חסום בסתירה; 2 זכאים להמשך ביקורת ראשונית אך עדיין pending מהדורה ושכבות; 41 לא עברו ביקורת קטלוג מדויקת.
 - לא ניתנה הרשאת אימון; לא נוצר dataset, לא הופעל SFT/LoRA ולא השתנו משקולות.
 - התקדמות הנדסית נשארת **43%** עד שאימות המקורות והזכויות יושלם.
+
+## תוצאות CI לאחר תיקון שער eligibility — 27 בדצמבר 2026, 18:53 UTC
+
+- Public Domain rights queue: [run 52155464244](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155464244) — success. עברו 7 בדיקות candidate preflight, 10 בדיקות queue builder, 21 בדיקות rights validator, בדיקת תחביר JS, ובדיקת Node של טופס PD/CC (5 מקרי מדיניות + בדיקות שדות UI).
+- Torah training-rights gate: [run 52155464274](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155464274) — success. עברו 8 בדיקות שער, 21 בדיקות validator ו־12 בדיקות מתאם SFT; נבנתה חבילת בדיקה ונבדק preflight מול train/validation בלבד.
+- תור ה־PD נשאר 44 רשומות: 1 חסומה בסתירת זכויות, 2 ממתינות להתאמת מהדורה/שכבת טקסט, 41 ללא ביקורת קטלוג מדויקת; 2 בלבד זכאיות להעברה ראשונית לביקורת עצמאית.
+- חבילת ההחלטות ריקה: decision_records=0; training_authorized_count=0; dataset_created=false; training_started=false; model_weights_changed=false.
+- מבחן העיוור ומפתח התשובות לא נקראו. ה־PR נשאר פתוח ולא מוזג, ו־main לא השתנה.
