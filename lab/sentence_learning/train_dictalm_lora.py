@@ -101,9 +101,26 @@ def validate_dataset_bundle(
         "test": min_test_examples,
     }
     data = {}
+    split_examples = manifest.get("split_examples")
+    if not isinstance(split_examples, dict):
+        raise ValueError("Manifest split_examples is missing or invalid.")
+
     for split in SPLITS:
-        rows = _read_split(root / f"{split}.jsonl")
-        if len(rows) != manifest.get("split_examples", {}).get(split):
+        split_path = root / f"{split}.jsonl"
+        if split == "test":
+            # The test partition is deliberately opaque to the training pipeline.
+            # Check only its presence and manifest-declared count; never open/read it.
+            if not split_path.is_file():
+                raise ValueError("test.jsonl is missing; final evaluation data must be present but isolated.")
+            test_count = split_examples.get("test")
+            if isinstance(test_count, bool) or not isinstance(test_count, int) or test_count < minimums["test"]:
+                raise ValueError(
+                    f"Invalid or insufficient manifest test example count: {test_count!r}."
+                )
+            continue
+
+        rows = _read_split(split_path)
+        if len(rows) != split_examples.get(split):
             raise ValueError(f"Example count mismatch for {split}.")
         if len(rows) < minimums[split]:
             raise ValueError(f"{split} has too few examples: {len(rows)} < {minimums[split]}.")
@@ -116,8 +133,9 @@ def validate_dataset_bundle(
         "manifest": manifest,
         "train_rows": data["train"],
         "validation_rows": data["validation"],
-        "test_example_count": len(data["test"]),
+        "test_example_count": test_count,
         "test_split_loaded_for_training": False,
+        "test_split_read_for_training": False,
     }
 
 
@@ -270,6 +288,7 @@ def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_g
         "validation_examples": len(bundle["validation_rows"]),
         "test_examples_verified_but_not_trained": bundle["test_example_count"],
         "test_split_loaded_for_training": False,
+        "test_split_read_for_training": False,
         "gpu_name": device.name,
         "gpu_vram_gb": round(vram, 2),
         "training_dtype": "bfloat16" if use_bf16 else "float16",
