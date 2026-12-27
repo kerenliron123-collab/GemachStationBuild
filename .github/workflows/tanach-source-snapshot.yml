@@ -27,6 +27,14 @@ jobs:
         run: |
           python lab/training_data/download_and_inspect_tanach_snapshot.py \
             --output-dir build/tanach-snapshot
+      - name: Test consonantal comparison safeguards
+        run: python -m unittest discover -s lab/training_data -p 'test_compare_tanach_snapshot_to_candidates.py' -v
+      - name: Compare 39 Sefaria full-book candidates against pinned UXLC XML
+        run: |
+          python lab/training_data/compare_tanach_snapshot_to_candidates.py \
+            --input lab/training_data/public_domain_text_candidates.jsonl \
+            --archive build/tanach-snapshot/Tanach.xml.zip \
+            --output build/tanach-snapshot/tanach_candidate_comparison.json
       - name: Upload publisher-verified source snapshot
         uses: actions/upload-artifact@v4
         with:
