@@ -259,3 +259,11 @@
 - תור ה־PD נשאר 44 רשומות: 1 חסומה בסתירת זכויות, 2 ממתינות להתאמת מהדורה/שכבת טקסט, 41 ללא ביקורת קטלוג מדויקת; 2 בלבד זכאיות להעברה ראשונית לביקורת עצמאית.
 - חבילת ההחלטות ריקה: decision_records=0; training_authorized_count=0; dataset_created=false; training_started=false; model_weights_changed=false.
 - מבחן העיוור ומפתח התשובות לא נקראו. ה־PR נשאר פתוח ולא מוזג, ו־main לא השתנה.
+
+## השלמת ביקורת ביבליוגרפית וכיסוי טקסט לשולחן ערוך — 27 בדצמבר 2026, 19:03 UTC
+
+- אורח חיים, מגיני ארץ, למברג 1893: שני קטלוגי מכירה עצמאיים מתארים חלק א׳ סימנים 1–416 וחלק ב׳ סימנים 417–697 (25 מפרשים). הטקסט הקיים מכיל את כל סימנים 1–697 ללא חוסרים, 4,171 מקטעים, 943,151 תווים. התאמה לסריקה הספציפית של NLI והפרדת גוף הטקסט עדיין pending.
+- יורה דעה, אשלי רברבי, למברג 1888: RSL מאשר ביבליוגרפית חלק ב׳, 292+38 דפים, 20 מפרשים וקישור למערכת NLI 2097765; NLI כולל רשומות PD לשני החלקים. טקסט המועמד חסר סימן 169 בטווח 1–403. חובה לברר מול הסריקה אם זה חוסר אמיתי או חוסר בתמלול.
+- חושן משפט: נשמרו ארבע רשומות NLI PD unrestricted חלופיות; אחת נוספת non-commercial-only הוחרגה. אין עדיין התאמת מהדורה/טקסט אלטרנטיבית, ולכן המועמד הקיים נשאר חסום בגלל סתירת זכויות.
+- CI לאחר הכנסת ראיות הכיסוי והמהדורות לתור: [52156718045](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52156718045) — success; artifact [17995096659](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52156718045/artifacts/17995096659).
+- בדיקות: 7 preflight, 13 queue-builder, 21 rights-validator; Node syntax/UI test passed. תור 44: 1 blocked, 2 pending edition/layer, 41 exact catalog records unaudited; 2 בלבד מוכנים להמשך ביקורת ראשונית. No training rights, no dataset, no weights changed.
