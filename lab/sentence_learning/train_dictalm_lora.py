@@ -329,6 +329,7 @@ def main() -> int:
             "validation_examples": len(bundle["validation_rows"]),
             "test_examples_verified_but_not_trained": bundle["test_example_count"],
             "test_split_loaded_for_training": False,
+            "test_split_read_for_training": False,
             "model_weights_changed": False,
             "training_started": False,
         }
