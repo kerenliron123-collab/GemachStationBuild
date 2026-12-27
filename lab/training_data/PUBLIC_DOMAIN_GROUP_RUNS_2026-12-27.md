@@ -194,3 +194,30 @@
 - Job 161265761940 — success.
 - Artifact: [17992428438](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52152287125/artifacts/17992428438).
 - תוצאות זהות: 44/44 מועמדים עברו, 0 שגיאות, 34,772 מקטעים, 4,634,694 תווים; training_authorized_count=0; לא נוצר dataset ולא השתנו משקולות.
+## תור זכויות אימון ייעודי ל-44 מועמדי PD — 27 בדצמבר 2026, 18:39 UTC
+
+### הפרדת מסלולי הזכויות
+נמצא שהוולידטור דרש בעבר אישור מבעל זכויות גם למקור שמסומן Public Domain. התיקון מפריד בין:
+- Public Domain: בסיס נחלת הכלל, תחום שיפוט, ראיית זכויות מדויקת והערכת הכיסוי של SFT/LoRA ושל עדכון המשקולות; ללא דרישת תיבת permission מבעל זכויות.
+- CC/מקורות מוגנים: מסלול ההרשאה המפורשת הקיים נשמר. NC דורש הרשאה ישירה; ShareAlike נשאר תנאי בהתאם לתוכנית ההפצה.
+
+גם לאחר מעבר הטופס/validator, הרשומה מוכנה רק לביקורת זכויות עצמאית ואינה מאושרת לאימון.
+
+### תור עצמאי ל-44 מועמדי הטקסט
+- Builder: `lab/training_data/build_public_domain_training_rights_queue.py`.
+- Tests: `lab/training_data/test_build_public_domain_training_rights_queue.py`.
+- Workflow: `.github/workflows/public-domain-rights-review-queue.yml`.
+- CI סופי לאחר תיקון regex וסידור Node check: [52153802559](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52153802559) — success.
+- Artifact: [public-domain-training-rights-review — 17993875923](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52153802559/artifacts/17993875923).
+- התור כולל 44 רשומות: 41 תנ״ך ו-3 שולחן ערוך. לכל אחת נשמרים source text, SHA-256, מהדורה, מראה מקום, source/version URLs, source_group_id וגיבוב תמונת-מצב מטא־נתונים.
+- סטטוס כל הרשומות: `pending_public_domain_basis_review`. תור זה אינו מעניק rights_basis, אינו ממלא תחום שיפוט ואינו מסמן ראיה חיצונית כאילו נבדקה.
+
+### אימות אוטומטי
+- 7 בדיקות preflight עברו.
+- 6 בדיקות builder עברו.
+- 20 בדיקות rights-decision validator עברו, כולל מקרה PD ללא אישור מבעל זכויות, אך עם הערכות scope נפרדות ל-SFT/LoRA ולעדכון משקולות.
+- בדיקת תחביר JavaScript של טופס זכויות האימון עברה באמצעות Node 22.
+- `external_rights_evidence_verified_count=0`, `jurisdiction_reviews_complete_count=0`, `training_authorized_count=0`; לא נוצר dataset ולא השתנו משקולות.
+
+### מסקנה ומגבלה
+הושלם כעת צינור נפרד שמאפשר להעביר את 44 מועמדי ה-PD לביקורת בסיס משפטי מדויקת בלי להמתין ל-14 ההרשאות האחרות. השלב הבא הוא אימות מהדורה/סריקה/תחום שיפוט וביקורת עצמאית של מועמדים נבחרים. אין לקדם את כל 44 אוטומטית. כרגע הקורפוס הדיגיטלי עדיין מכיל טקסטי תנ״ך ושולחן ערוך בלבד; טקסט בבלי/ירושלמי מאומת עדיין חסר.
