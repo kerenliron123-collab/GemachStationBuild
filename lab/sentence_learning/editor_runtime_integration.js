@@ -273,6 +273,11 @@
           tell('במסמך משולב, אישור הצעת הגהה דורש בדיקה ממוקדת של הטווח. ההצעה לא הוחלה.', 'warning');
           return;
         }
+        if (target.closest('#tb-undo, #tb-redo')) {
+          prevent(event);
+          tell('במסמך משולב ביטול/ביצוע חוזר חסומים כדי שלא לשחזר שינוי שנוגע בקטע מקור מוגן.', 'warning');
+          return;
+        }
         if (!selectionAllowed()) {
           prevent(event);
           tell('במסמך משולב יש לבחור תחילה קטע עריכה שאינו חופף למקור הנעול.', 'warning');
