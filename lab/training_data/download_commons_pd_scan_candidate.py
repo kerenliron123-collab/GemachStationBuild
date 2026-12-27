@@ -110,6 +110,24 @@ def fetch_pdf(url:str,timeout:int=180,retries:int=7)->bytes:
         f"{type(last).__name__}: {last}"
     )
 
+def fetch_candidate_pdf(row:dict[str,Any], imageinfo:dict[str,Any])->tuple[bytes,str,str]:
+    commons_url=str(imageinfo["url"])
+    try:
+        return fetch_pdf(commons_url), commons_url, "Wikimedia Commons original file"
+    except RuntimeError as exc:
+        mirror=str(row.get("original_file_url","")).strip()
+        host=urllib.parse.urlsplit(mirror).hostname or ""
+        # Use only the Internet Archive source URL declared on this exact Commons page.
+        # This fallback is available solely after the caller has verified the Commons file page
+        # and API rights. A byte-size mismatch is still rejected by verify_pdf.
+        if "HTTP Error 429" not in str(exc) or host.casefold()!="archive.org":
+            raise
+        if not mirror.startswith("https://archive.org/download/"):
+            raise ValueError("Archive mirror URL is not an HTTPS direct-download URL") from exc
+        data=fetch_pdf(mirror)
+        return data, mirror, "Internet Archive source mirror after Commons HTTP 429"
+
+
 def verify_pdf(data:bytes,expected_pages:int,expected_bytes:int)->dict[str,Any]:
     if len(data)!=expected_bytes:raise ValueError(f"Downloaded bytes {len(data)} differ from Commons size {expected_bytes}")
     reader=PdfReader(BytesIO(data),strict=True)
@@ -125,7 +143,7 @@ def download_candidate(row:dict[str,Any],output_dir:Path)->dict[str,Any]:
         manifest_rights_status=str(row.get("rights_status",""))
     )
     info=checked["imageinfo"]
-    data=fetch_pdf(info["url"])
+    data,download_url,download_method=fetch_candidate_pdf(row,info)
     integrity=verify_pdf(data,int(row["page_count"]),int(info["size"]))
     output_dir.mkdir(parents=True,exist_ok=True)
     slug=re.sub(r"[^A-Za-z0-9._-]+","-",row["candidate_id"]).strip("-")
@@ -135,6 +153,7 @@ def download_candidate(row:dict[str,Any],output_dir:Path)->dict[str,Any]:
       "status":"public_domain_scan_downloaded_and_integrity_verified",
       "candidate_id":row["candidate_id"],"domain":row["domain"],"title":row["title"],
       "commons_file_title":row["commons_file_title"],"original_file_url":info["url"],
+      "downloaded_from_url":download_url,"download_method":download_method,
       "source_collection":row.get("source_collection") or row.get("manuscript_shelfmark"),
       "source_scope":row.get("source_scope"),"rights":checked["rights"],"integrity":integrity,
       "saved_path":str(target),"scan_bytes_downloaded":True,"transcription_created":False,

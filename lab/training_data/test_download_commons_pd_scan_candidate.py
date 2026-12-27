@@ -2,7 +2,7 @@ import hashlib,json,tempfile,unittest
 from pathlib import Path
 from io import BytesIO
 from pypdf import PdfWriter
-from download_commons_pd_scan_candidate import load_candidate,verify_pdf,get_file_info,fetch_pdf
+from download_commons_pd_scan_candidate import load_candidate,verify_pdf,get_file_info,fetch_pdf,fetch_candidate_pdf
 
 def row():
     return {"candidate_id":"test","domain":"gemara_bavli","title":"Test",

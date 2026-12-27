@@ -25,8 +25,6 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - candidate: bavli-slawuta-print-1800-commons-3pages-20261227
-            artifact: bavli-slawuta-print-scan
           - candidate: bavli-columbia-yemenite-ldpd-11549094-266pages-20261227
             artifact: bavli-columbia-yemenite-266p-scan
           - candidate: bavli-columbia-yemenite-ldpd-11549093-240pages-20261227
