@@ -113,4 +113,36 @@ class ScanDownloadTests(unittest.TestCase):
                 manifest_rights_status="Public Domain; Public Domain Mark 1.0"
             )
 
+
+    def test_hebbooks_source_mirror_must_match_exact_item(self):
+        from download_commons_pd_scan_candidate import validated_source_mirror_url
+        data=row()
+        data.update({"source_item_id":"45298","source_collection":"HebrewBooks item 45298",
+                     "source_mirror_url":"https://download.hebrewbooks.org/downloadhandler.ashx?req=45298"})
+        self.assertEqual(validated_source_mirror_url(data),data["source_mirror_url"])
+        data["source_mirror_url"]="https://download.hebrewbooks.org/downloadhandler.ashx?req=99999"
+        with self.assertRaises(ValueError):validated_source_mirror_url(data)
+        data["source_mirror_url"]="http://download.hebrewbooks.org/downloadhandler.ashx?req=45298"
+        with self.assertRaises(ValueError):validated_source_mirror_url(data)
+
+    def test_hebbooks_mirror_used_only_after_commons_429(self):
+        from unittest.mock import patch
+        data=row()
+        data.update({"source_item_id":"45298","source_collection":"HebrewBooks item 45298",
+                     "source_mirror_url":"https://download.hebrewbooks.org/downloadhandler.ashx?req=45298"})
+        info={"url":"https://upload.wikimedia.org/example.pdf"}
+        with patch("download_commons_pd_scan_candidate.fetch_pdf",
+                   side_effect=[RuntimeError("HTTP Error 429: Too Many Requests"),b"%PDF-1.4 mirror"]) as mocked:
+            result,url,method=fetch_candidate_pdf(data,info)
+        self.assertEqual(result,b"%PDF-1.4 mirror")
+        self.assertEqual(url,data["source_mirror_url"])
+        self.assertIn("HebrewBooks source-item",method)
+        self.assertEqual(mocked.call_args_list[0].kwargs,{"retries":2})
+
+    def test_mirror_pdf_checks_pages_and_hash_without_assuming_same_bytes_as_commons(self):
+        data=pdf_bytes()
+        result=verify_pdf(data,1,None)
+        self.assertIsNone(result["size_matches_commons"])
+        self.assertEqual(result["sha256"],hashlib.sha256(data).hexdigest())
+
 if __name__=="__main__":unittest.main()
