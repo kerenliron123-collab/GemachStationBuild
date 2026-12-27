@@ -94,3 +94,13 @@ Artifact חדש: [torah-training-rights-review-package — #17935892858](https:/
 - `lab/training_data/training-rights-review.html` — שדות מותנים לפי סוג הרישיון.
 - `lab/training_data/build_public_domain_training_rights_queue.py` ו-`test_build_public_domain_training_rights_queue.py` — תור PD נפרד.
 - `.github/workflows/public-domain-rights-review-queue.yml` — CI מבודד, כולל בדיקת תחביר טופס.
+## ביקורת רשומות המקור המדויקות לשלושת מועמדי שולחן ערוך — 27 בדצמבר 2026
+
+נוספה ביקורת חיצונית של רשומות NLI שאליהן מפנים שלושת הטקסטים המלאים. תיעוד מפורט: `lab/training_data/SHULCHAN_ARUCH_PD_EXACT_EDITION_AUDIT_2026-12-27.md`; sidecar: `lab/training_data/public_domain_exact_source_audit_2026-12-27.jsonl`.
+
+- **חושן משפט למברג 1898:** Sefaria exact-version metadata מציג Public Domain, אך רשומת NLI של אותו מזהה מקור (`NNL_ALEPH990020977730205171`) מציגה "כפוף לזכויות יוצרים — אין רישיון שימוש". לכן המועמד חסום במסלול PD עד בירור הסתירה או החלפת מקור בסריקת PD חלופית ואימות נוסח. אין להתעלם מהסתירה בגלל תגית Sefaria.
+- **אורח חיים מגיני ארץ למברג 1893:** רשומת NLI המקבילה `NNL_ALEPH990020840800205171` מסומנת PD unrestricted ומתארת כרך עם 25 מפרשים. שנת הדפוס המדויקת עדיין דורשת שער/קולופון; נדרשת הפרדת גוף הטקסט.
+- **יורה דעה אשלי רברבי למברג 1888:** רשומת NLI המקבילה `NNL_ALEPH990020977650205171` מסומנת PD unrestricted ומזהה שולחן ערוך יורה דעה. שנת הדפוס והפרדת גוף הטקסט מהמפרשים עדיין pending.
+- נמצאו רשומות NLI חלופיות לחושן משפט עם PD unrestricted, אך הן לא הוכחו כאותה מהדורת 1898. הן מסומנות כחלופות לבדיקה ולא כתחליף מאושר.
+
+התור האוטומטי עודכן כך שסתירת זכויות מפורשת יוצרת חסימה, ושאר מועמדים שאינם מבוקרים ברשומת NLI מדויקת אינם נספרים כמוכנים לביקורת. CI [52155040449](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155040449) עבר; Artifact [17993099951](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155040449/artifacts/17993099951). מצב התור: 1 חסום, 2 pending מהדורה/שכבות, 41 טרם נבדקו ברשומה המדויקת; 0 הרשאות אימון ו-0 שינויי משקולות.
