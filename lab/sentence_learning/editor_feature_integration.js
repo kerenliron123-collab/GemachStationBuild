@@ -115,7 +115,9 @@
   }
 
   async function sha256Text(value, cryptoProvider) {
-    const provider = cryptoProvider || (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
+    const provider = cryptoProvider === undefined
+      ? (typeof globalThis !== 'undefined' ? globalThis.crypto : null)
+      : cryptoProvider;
     if (!provider || !provider.subtle || typeof provider.subtle.digest !== 'function') {
       throw new Error('webcrypto_unavailable');
     }
