@@ -236,3 +236,18 @@
 - Artifact: [public-domain-training-rights-review — 17993099951](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155040449/artifacts/17993099951).
 - Queue result: 44 entries; 1 blocked source-rights conflict; 2 pending exact edition/base-layer review; 41 exact catalogue records not yet audited. Only the 2 audited-but-pending candidates are counted for preliminary independent review.
 - 37 unit/validator tests and the Node syntax check passed. `training_authorized_count=0`; no decisions submitted; no dataset; no training; no weight changes.
+
+## תיקון התאמת טופס ל־eligibility ולמסלול PD — 27 בדצמבר 2026
+
+נמצא פער בין תור ה־PD לבין טופס ההחלטות:
+- תור ה־PD מסמן רק שני מועמדים (אורח חיים ויורה דעה) כראויים להעברה ראשונית לביקורת בסיס PD; חושן משפט חסום ו־41 רשומות נוספות עדיין לא עברו ביקורת קטלוג מדויקת.
+- טופס הדפדפן הציג אפשרות "העברה לביקורת עצמאית" לכל 44 הרשומות, דרש תיבות של בעל זכויות גם ממקורות PD, ולא הציג את שתי הערכות היקף ה־PD.
+- הוולידטור לא בדק את שדה eligibility של תור המקור, ולכן היה עלול לקבל חבילה מלאה ממקור שעדיין לא עבר ביקורת קטלוג מדויקת.
+
+תיקון:
+- ה־validator חוסם כל החלטת העברה לביקורת אם eligible_for_independent_pd_basis_review אינו true.
+- הטופס מציג אפשרות העברה לביקורת רק למועמד eligible; למקורות האחרים נשארות אפשרויות המתנה/החרגה בלבד.
+- מקורות PD מקבלים שדות הערכה נפרדים ל־SFT/LoRA ולעדכון משקולות; מקורות CC/הרשאה ישירה ממשיכים לדרוש אישור מפורש מבעל זכויות.
+- הטופס מציג את הערת המקור, קישורי המקור/המהדורה ואת חסמי הביקורת מתוך שדות התור בפועל.
+- נוספו בדיקות Python ל־validator ובדיקות Node ללוגיקת הטופס; ה־workflow מריץ אותן.
+- התיקון אינו משנה את תור המקורות או את ה־sidecar, אינו מסמן מקור כמאושר, ואינו יוצר dataset או משנה משקולות.

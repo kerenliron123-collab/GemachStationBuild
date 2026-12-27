@@ -14,6 +14,7 @@ def source(license_name="CC-BY-SA"):
         "reference": "Genesis 1:1",
         "license": license_name,
         "source_text": "טקסט",
+        "eligible_for_independent_pd_basis_review": True,
         "training_rights_route": (
             "cc_version_attribution_and_sharealike_review_required"
             if "SA" in license_name else "jurisdiction_and_public_domain_evidence_required"
@@ -138,6 +139,23 @@ class TrainingRightsDecisionValidationTests(unittest.TestCase):
         report, rows = validate_decisions([src], [item])
         self.assertEqual(report["invalid"], 1)
         self.assertIn("public_domain_weight_update_scope_not_assessed", rows[0]["reasons"])
+
+    def test_source_not_audited_or_blocked_cannot_enter_independent_review(self):
+        for eligibility in (False, None):
+            src = source("Public Domain")
+            if eligibility is None:
+                src.pop("eligible_for_independent_pd_basis_review")
+            else:
+                src["eligible_for_independent_pd_basis_review"] = eligibility
+            item = decision(src)
+            item["rights_basis"] = "public_domain_verified"
+            item["jurisdiction"] = "Israel"
+            item["public_domain_training_scope_assessed"] = True
+            item["public_domain_weight_update_scope_assessed"] = True
+            report, rows = validate_decisions([src], [item])
+            self.assertEqual(report["invalid"], 1)
+            self.assertIn("source_not_eligible_for_independent_pd_basis_review", rows[0]["reasons"])
+            self.assertEqual(report["training_authorized_records"], 0)
 
     def test_evidence_must_be_https_and_have_sha256(self):
         src = source()

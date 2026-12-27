@@ -88,6 +88,9 @@ def _validate_submission(decision: dict[str, Any], source: dict[str, Any]) -> li
         reasons.append("decision_not_submitted_for_independent_review")
         return reasons
 
+    if source.get("eligible_for_independent_pd_basis_review") is not True:
+        reasons.append("source_not_eligible_for_independent_pd_basis_review")
+
     if decision.get("requested_scope") != TRAINING_SCOPE:
         reasons.append("training_scope_missing_or_too_broad")
 

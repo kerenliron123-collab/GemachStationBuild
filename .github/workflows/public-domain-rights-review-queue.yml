@@ -13,6 +13,7 @@ on:
       - lab/training_data/test_validate_public_domain_training_candidates.py
       - lab/training_data/validate_training_rights_decisions.py
       - lab/training_data/test_validate_training_rights_decisions.py
+      - lab/training_data/test_public_domain_training_rights_form.cjs
       - lab/training_data/training-rights-review.html
       - lab/training_data/public_domain_training_rights_decisions.jsonl
       - .github/workflows/public-domain-rights-review-queue.yml
@@ -54,6 +55,7 @@ jobs:
           Path("build/form-check/training-rights-review.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check build/form-check/training-rights-review.js
+          node lab/training_data/test_public_domain_training_rights_form.cjs
       - name: Build the separate Public Domain rights queue
         run: |
           mkdir -p build/public-domain-rights

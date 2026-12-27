@@ -54,16 +54,24 @@ function isNc(license){return /nc/i.test(String(license||""));}
 function isHttps(value){try{return new URL(value).protocol==="https:"&&!!new URL(value).hostname;}catch(_){return false;}}
 function validPacket(row,d){
  if(d.decision!=="approved_for_independent_review")return true;
+ if(row.eligible_for_independent_pd_basis_review!==true)return false;
  if(!d.rights_basis||!isHttps(d.evidence_reference)||!/^[a-f0-9]{64}$/i.test(d.evidence_sha256||""))return false;
- if(!d.rights_holder_or_basis||!d.ai_training_permission_confirmed||!d.weight_updates_permission_confirmed)return false;
+ if(!d.rights_holder_or_basis)return false;
+ if(isPd(row.license)){
+  if(d.rights_basis!=="public_domain_verified"||!d.jurisdiction)return false;
+  if(d.public_domain_training_scope_assessed!==true||d.public_domain_weight_update_scope_assessed!==true)return false;
+ } else {
+  if(!d.ai_training_permission_confirmed||!d.weight_updates_permission_confirmed)return false;
+  if(/^cc/i.test(String(row.license||""))){
+   if(isNc(row.license)){if(d.rights_basis!=="direct_permission")return false;}
+   else if(d.rights_basis!=="cc_license_terms_checked"||!d.license_version)return false;
+  } else if(d.rights_basis!=="direct_permission")return false;
+ }
  if(!d.distribution_plan||d.distribution_plan==="not_assessed"||!d.reviewer_name||!d.reviewer_role)return false;
- if(d.distribution_plan==="internal_only"&&!["allowed","prohibited","not_in_scope"].includes(d.commercial_use_status))return false;
+ if(d.distribution_plan==="internal_only"&&![ "allowed","prohibited","not_in_scope"].includes(d.commercial_use_status))return false;
  if(["open_weights","commercial_release"].includes(d.distribution_plan)&&d.commercial_use_status!=="allowed")return false;
- if(d.distribution_plan==="other"&&(!d.distribution_plan_details||!["allowed","prohibited","not_in_scope"].includes(d.commercial_use_status)))return false;
+ if(d.distribution_plan==="other"&&(!d.distribution_plan_details||![ "allowed","prohibited","not_in_scope"].includes(d.commercial_use_status)))return false;
  if(!d.attribution_plan_confirmed||!d.authorized_to_submit_for_review||!d.user_scope_acknowledged)return false;
- if(isPd(row.license)){if(d.rights_basis!=="public_domain_verified"||!d.jurisdiction)return false;}
- else if(/^cc/i.test(String(row.license||""))){if(isNc(row.license)){if(d.rights_basis!=="direct_permission")return false;}else if(d.rights_basis!=="cc_license_terms_checked"||!d.license_version)return false;}
- else if(d.rights_basis!=="direct_permission")return false;
  if(isSa(row.license)&&!d.share_alike_plan_confirmed)return false;
  return true;
 }
@@ -81,11 +89,18 @@ function render(){
   var card=document.createElement("article");card.className="item";
   var h='<h2>'+esc(row.work)+' — '+esc(row.reference)+'</h2>';
   h+='<p class="muted">'+esc(row.domain)+' · '+esc(row.edition)+' · רישיון: <strong>'+esc(row.license)+'</strong></p>';
-  h+='<p>'+esc(row.rights_note_he)+'</p>';
-  h+='<p class="small"><a href="'+esc(row.source_url)+'" target="_blank" rel="noreferrer">מקור</a> · <a href="'+esc(row.attribution_url)+'" target="_blank" rel="noreferrer">ייחוס ורישיון</a></p>';
+  h+='<p>'+esc(row.rights_note_he||row.note_he||row.license_evidence||"נדרשת בדיקה עצמאית של מקור הזכויות.")+'</p>';
+  h+='<p class="small"><a href="'+esc(row.source_url)+'" target="_blank" rel="noreferrer">רשומת המקור/הקטלוג</a> · <a href="'+esc(row.version_source_url||row.source_url)+'" target="_blank" rel="noreferrer">רשומת המהדורה/הגרסה</a></p>';
+  if(row.external_source_audit_status){h+='<p class="small">סטטוס בדיקת מקור: '+esc(row.external_source_audit_status)+'</p>';}
+  if(Array.isArray(row.external_source_audit_blockers)&&row.external_source_audit_blockers.length){h+='<p class="small">חסמים שנותרו: '+esc(row.external_source_audit_blockers.join(" · "))+'</p>';}
   h+='<details><summary>הצגת נוסח המקור והגיבוב</summary><pre>'+esc(row.source_text)+'</pre><p class="muted small">SHA-256: '+esc(row.source_text_sha256)+'</p></details>';
   h+='<div class="grid">';
-  h+=select("החלטה", "decision", [["pending","בהמתנה"],["approved_for_independent_review","העברה לביקורת זכויות עצמאית"],["excluded","להחריג"]]);
+  var decisionOptions=[["pending","בהמתנה"]];
+  if(row.eligible_for_independent_pd_basis_review===true){decisionOptions.push(["approved_for_independent_review","העברה לביקורת זכויות עצמאית"]);}
+  decisionOptions.push(["excluded","להחריג"]);
+  h+=select("החלטה", "decision", decisionOptions);
+  if(row.training_decision==="blocked_source_rights_conflict"){h+='<p class="status">המקור חסום עקב סתירת זכויות. אין להעבירו לביקורת PD עד ליישוב הסתירה.</p>';}
+  else if(row.eligible_for_independent_pd_basis_review!==true){h+='<p class="muted">המקור טרם עבר ביקורת קטלוג מדויקת; אפשר להשאיר בהמתנה או להחריג, אך לא להעבירו לביקורת עצמאית עדיין.</p>';}
   h+=select("בסיס הזכות", "rights_basis", [["","לא נבחר"],["public_domain_verified","נחלת הכלל — נבדקה בתחום השיפוט"],["cc_license_terms_checked","תנאי רישיון CC נבדקו"],["direct_permission","הרשאה ישירה מבעל הזכויות"]]);
   h+=field("גרסת רישיון CC (למשל 4.0)", "license_version", "גרסה מדויקת");
   h+=field("תחום שיפוט (נדרש לנחלת הכלל)", "jurisdiction", "מדינה / תחום שיפוט");
@@ -98,15 +113,20 @@ function render(){
   h+=field("שם הבודק", "reviewer_name", "שם מלא");
   h+=field("תפקיד / סמכות הבודק", "reviewer_role", "בעל זכויות / נציג / בודק זכויות");
   h+='</div>';
-  h+='<label><input type="checkbox" data-field="ai_training_permission_confirmed"> בעל הזכויות אישר במפורש שימוש בקטע כדוגמת אימון SFT ובכיוונון באמצעות LoRA.</label>';
-  h+='<label><input type="checkbox" data-field="weight_updates_permission_confirmed"> בעל הזכויות אישר במפורש שהשימוש כולל עדכון משקולות המודל.</label>';
+  if(isPd(row.license)){
+   h+='<label><input type="checkbox" data-field="public_domain_training_scope_assessed"> נבדק שבסיס נחלת הכלל והראיות מכסים שימוש בטקסט לאימון SFT ולכיוונון LoRA.</label>';
+   h+='<label><input type="checkbox" data-field="public_domain_weight_update_scope_assessed"> נבדק שבסיס נחלת הכלל והראיות מכסים גם עדכון משקולות המודל.</label>';
+  } else {
+   h+='<label><input type="checkbox" data-field="ai_training_permission_confirmed"> בעל הזכויות אישר במפורש שימוש בקטע כדוגמת אימון SFT ובכיוונון באמצעות LoRA.</label>';
+   h+='<label><input type="checkbox" data-field="weight_updates_permission_confirmed"> בעל הזכויות אישר במפורש שהשימוש כולל עדכון משקולות המודל.</label>';
+  }
   h+='<label><input type="checkbox" data-field="attribution_plan_confirmed"> תוכנית הייחוס והקרדיט תיושם.</label>';
   h+='<label><input type="checkbox" data-field="share_alike_plan_confirmed"> נבדק וקיים פתרון לתנאי ShareAlike, ככל שהם חלים.</label>';
   h+='<label><input type="checkbox" data-field="authorized_to_submit_for_review"> אני מוסמך/ת להגיש חבילת זכויות זו לבדיקה או מחזיק/ה באסמכתה מתאימה.</label>';
   h+='<p class="status" data-status="'+index+'">טרם הושלמה חבילת הבדיקה.</p>';
   card.innerHTML=h;records.appendChild(card);
   var saved=choices.get(row.approval_id)||{};
-  ["decision","rights_basis","license_version","jurisdiction","rights_holder_or_basis","evidence_reference","evidence_sha256","commercial_use_status","distribution_plan","distribution_plan_details","reviewer_name","reviewer_role","ai_training_permission_confirmed","weight_updates_permission_confirmed","attribution_plan_confirmed","share_alike_plan_confirmed","authorized_to_submit_for_review"].forEach(function(name){
+  ["decision","rights_basis","license_version","jurisdiction","rights_holder_or_basis","evidence_reference","evidence_sha256","commercial_use_status","distribution_plan","distribution_plan_details","reviewer_name","reviewer_role","ai_training_permission_confirmed","weight_updates_permission_confirmed","public_domain_training_scope_assessed","public_domain_weight_update_scope_assessed","attribution_plan_confirmed","share_alike_plan_confirmed","authorized_to_submit_for_review"].forEach(function(name){
    var el=card.querySelector('[data-field="'+name+'"]');if(!el)return;
    if(el.type==="checkbox")el.checked=!!saved[name];else if(saved[name]!==undefined)el.value=saved[name];
   });
