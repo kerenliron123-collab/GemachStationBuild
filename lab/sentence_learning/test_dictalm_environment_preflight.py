@@ -51,7 +51,7 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
     def test_nvidia_smi_probe_parses_realistic_csv_output(self):
         output = "0, NVIDIA RTX Test, 560.94, 16384, 12288, 8.9\n"
         completed = SimpleNamespace(returncode=0, stdout=output, stderr="")
-        with patch("dictalm_environment_preflight.shutil.which", return_value="nvidia-smi"), \\
+        with patch("dictalm_environment_preflight.shutil.which", return_value="nvidia-smi"), \
              patch("dictalm_environment_preflight.subprocess.run", return_value=completed) as run:
             report = _probe_nvidia_smi()
         self.assertTrue(report["available"])
@@ -77,8 +77,8 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
             }],
         }
         with tempfile.TemporaryDirectory() as temp:
-            with patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \\
-                 patch("dictalm_environment_preflight.importlib.import_module", side_effect=ImportError("torch missing")), \\
+            with patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \
+                 patch("dictalm_environment_preflight.importlib.import_module", side_effect=ImportError("torch missing")), \
                  patch.object(environment_preflight, "_library_contract") as library_check:
                 report = run_environment_preflight(temp, hardware_only=True, min_free_vram_gb=8)
             library_check.assert_not_called()
@@ -100,7 +100,7 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
             }],
         }
         with tempfile.TemporaryDirectory() as temp:
-            with patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \\
+            with patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \
                  patch("dictalm_environment_preflight.importlib.import_module", side_effect=ImportError("torch missing")):
                 report = run_environment_preflight(temp, hardware_only=True, min_free_vram_gb=8)
         self.assertTrue(report["hardware_detected"])
