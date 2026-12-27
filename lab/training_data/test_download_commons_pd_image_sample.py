@@ -2,6 +2,7 @@ import hashlib, io, json, tempfile, unittest
 from email.message import Message
 from pathlib import Path
 from urllib.error import HTTPError
+from unittest.mock import patch
 from PIL import Image
 from download_commons_pd_image_sample import load_sample, get_image_info, fetch_image, verify_image
 
@@ -15,10 +16,6 @@ def parent(rights="Public Domain; PD-scan; Public Domain Mark 1.0"):
       "manuscript_shelfmark":"Leiden Or. 4720","manuscript_copy_date":"1289",
       "sample_file_checks":[{"file_title":"File:sample.jpg","page_url":"https://commons.wikimedia.org/wiki/File:sample.jpg",
       "rights_verified":True,"rights":rights}]}
-
-def _fetch_test_image(url,size,data):
-    if "original" in url: raise HTTPError(url,429,"Too Many",{},io.BytesIO(b""))
-    return data
 
 class LeidenImageTests(unittest.TestCase):
     def test_load_exact_pending_page(self):
@@ -83,10 +80,6 @@ class LeidenImageTests(unittest.TestCase):
               "thumbheight":900,"thumbmime":"image/jpeg","mime":"image/jpeg",
               "width":5836,"height":7140}
         delays=[]
-        with patch("download_commons_pd_image_sample.fetch_image",
-                   side_effect=lambda url,size: _fetch_test_image(url,size,data)):
-            # Use the real downloader through a patched opener to prove original->thumbnail selection.
-            pass
         from download_commons_pd_image_sample import fetch_image
         with patch("download_commons_pd_image_sample.urllib.request.urlopen",side_effect=opener):
             with patch("download_commons_pd_image_sample.time.sleep",side_effect=delays.append):
