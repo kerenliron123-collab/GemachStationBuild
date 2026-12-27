@@ -1,0 +1,127 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from dictalm_environment_preflight import run_environment_preflight
+
+
+GIB = 1024 ** 3
+
+
+def fake_torch(cuda_available=True, free_gib=12, total_gib=16):
+    properties = SimpleNamespace(
+        name="Test GPU", total_memory=total_gib * GIB, major=8, minor=9
+    )
+    cuda = SimpleNamespace(
+        is_available=lambda: cuda_available,
+        device_count=lambda: 1 if cuda_available else 0,
+        current_device=lambda: 0,
+        get_device_properties=lambda index: properties,
+        mem_get_info=lambda index: (free_gib * GIB, total_gib * GIB),
+        is_bf16_supported=lambda: True,
+    )
+    return SimpleNamespace(
+        __version__="2.test",
+        version=SimpleNamespace(cuda="test-cuda"),
+        cuda=cuda,
+    )
+
+
+def complete_libraries():
+    return {
+        "versions": {name: "test" for name in (
+            "torch", "transformers", "datasets", "peft", "trl",
+            "accelerate", "safetensors", "huggingface-hub",
+        )},
+        "missing_or_incompatible": [],
+        "api_contract": {"checked": True, "issues": []},
+    }
+
+
+class DictaLMEnvironmentPreflightTests(unittest.TestCase):
+    def test_reports_gpu_and_pinned_model_revision_without_loading_weights(self):
+        revision = "a" * 40
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()):
+                report = run_environment_preflight(
+                    temp, require_cuda=True, model_revision=revision, require_model_revision=True
+                )
+
+            self.assertTrue(report["ready_for_training"])
+            self.assertEqual(report["model_revision"], revision)
+            self.assertEqual(report["gpu"]["device"], "Test GPU")
+            self.assertEqual(report["gpu"]["free_vram_bytes"], 12 * GIB)
+            self.assertFalse(report["training_started"])
+            self.assertFalse(report["model_weights_changed"])
+            saved = json.loads((Path(temp) / "environment-preflight.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["schema_version"], "dictalm-environment-preflight-v1")
+            self.assertFalse(saved["training_started"])
+            self.assertFalse(saved["model_weights_changed"])
+
+    def test_blocks_when_free_vram_is_below_requested_minimum(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch(free_gib=4)):
+                report = run_environment_preflight(
+                    temp, min_free_vram_gb=8, require_cuda=True, model_revision="b" * 40
+                )
+            self.assertFalse(report["ready_for_training"])
+            self.assertTrue(any(error.startswith("insufficient_free_vram:") for error in report["errors"]))
+
+    def test_blocks_when_cuda_is_required_but_not_available(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch(cuda_available=False)):
+                report = run_environment_preflight(
+                    temp, require_cuda=True, model_revision="c" * 40
+                )
+            self.assertFalse(report["ready_for_training"])
+            self.assertIn("cuda_gpu_required_but_unavailable", report["errors"])
+
+    def test_blocks_invalid_or_missing_model_revision_when_required(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()):
+                report = run_environment_preflight(
+                    temp, require_cuda=True, model_revision="not-a-commit"
+                )
+            self.assertFalse(report["ready_for_training"])
+            self.assertIn("model_revision_must_be_a_40_character_commit_SHA", report["errors"])
+
+    def test_blocks_missing_dependencies_and_records_versions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            libraries = complete_libraries()
+            libraries["missing_or_incompatible"] = ["missing_python_package:trl"]
+            with patch("dictalm_environment_preflight._library_contract", return_value=libraries), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()):
+                report = run_environment_preflight(
+                    temp, require_cuda=True, model_revision="d" * 40
+                )
+            self.assertFalse(report["ready_for_training"])
+            self.assertIn("missing_python_package:trl", report["errors"])
+            self.assertIn("torch", report["libraries"]["versions"])
+
+    def test_model_revision_resolution_is_pinned_before_training(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()), \
+                 patch("dictalm_environment_preflight._resolve_revision", return_value="e" * 40):
+                report = run_environment_preflight(
+                    temp, require_cuda=True, resolve_model_revision=True, require_model_revision=True
+                )
+            self.assertTrue(report["ready_for_training"])
+            self.assertEqual(report["model_revision"], "e" * 40)
+            self.assertTrue(report["model_revision_pinned"])
+
+    def test_rejects_non_positive_vram_threshold(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "greater than zero"):
+                run_environment_preflight(temp, min_free_vram_gb=0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
