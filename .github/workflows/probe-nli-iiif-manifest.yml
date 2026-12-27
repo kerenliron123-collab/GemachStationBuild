@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run probe tests
-        run: python -m unittest lab/training_data/test_probe_nli_iiif_manifest.py -v
+        run: python -m unittest discover -s lab/training_data -p 'test_probe_nli_iiif_manifest.py' -v
       - name: Fetch exact NLI IIIF manifest
         run: |
           python lab/training_data/probe_nli_iiif_manifest.py \
