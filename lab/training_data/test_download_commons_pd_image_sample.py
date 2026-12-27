@@ -16,6 +16,10 @@ def parent(rights="Public Domain; PD-scan; Public Domain Mark 1.0"):
       "sample_file_checks":[{"file_title":"File:sample.jpg","page_url":"https://commons.wikimedia.org/wiki/File:sample.jpg",
       "rights_verified":True,"rights":rights}]}
 
+def _fetch_test_image(url,size,data):
+    if "original" in url: raise HTTPError(url,429,"Too Many",{},io.BytesIO(b""))
+    return data
+
 class LeidenImageTests(unittest.TestCase):
     def test_load_exact_pending_page(self):
         with tempfile.TemporaryDirectory() as d:
@@ -58,6 +62,41 @@ class LeidenImageTests(unittest.TestCase):
         delays=[]
         out=fetch_image("https://example.org",len(data),opener=opener,sleeper=delays.append)
         self.assertEqual(out,data);self.assertEqual(calls["n"],2);self.assertEqual(delays,[3.0])
+
+    def test_thumbnail_fallback_after_persistent_original_429(self):
+        data=jpg();calls=[]
+        class Response:
+            status=200
+            headers={"Content-Type":"image/jpeg"}
+            def __init__(self,content):self.content=content
+            def __enter__(self):return self
+            def __exit__(self,*a):return False
+            def read(self):return self.content
+        def opener(request,**kwargs):
+            url=request.full_url;calls.append(url)
+            if "original" in url:
+                raise HTTPError(url,429,"Too Many",{},io.BytesIO(b""))
+            return Response(data)
+        from download_commons_pd_image_sample import fetch_image_with_thumbnail
+        info={"url":"https://upload.wikimedia.org/original.jpg","size":999999,
+              "thumburl":"https://upload.wikimedia.org/thumb.jpg","thumbwidth":600,
+              "thumbheight":900,"thumbmime":"image/jpeg","mime":"image/jpeg",
+              "width":5836,"height":7140}
+        delays=[]
+        with patch("download_commons_pd_image_sample.fetch_image",
+                   side_effect=lambda url,size: _fetch_test_image(url,size,data)):
+            # Use the real downloader through a patched opener to prove original->thumbnail selection.
+            pass
+        from download_commons_pd_image_sample import fetch_image
+        with patch("download_commons_pd_image_sample.urllib.request.urlopen",side_effect=opener):
+            with patch("download_commons_pd_image_sample.time.sleep",side_effect=delays.append):
+                out,url,method,dims=fetch_image_with_thumbnail(info)
+        self.assertEqual(out,data)
+        self.assertEqual(url,info["thumburl"])
+        self.assertIn("3840px",method)
+        self.assertEqual(dims,(600,900))
+        self.assertGreaterEqual(len(calls),8)
+
     def test_hash_and_dimensions(self):
         data=jpg();report=verify_image(data,"image/jpeg")
         self.assertEqual(report["sha256"],hashlib.sha256(data).hexdigest())
