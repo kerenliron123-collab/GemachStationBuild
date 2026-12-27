@@ -32,7 +32,7 @@ class ProbeTests(unittest.TestCase):
    probe_candidate(SPEC,opener_for(text_payload(ref="Mishneh Torah, Torah Study 1:6"),versions_payload()))
  def test_wrong_version_rejected(self):
   d=text_payload(); d["versions"][0]["versionTitle"]="Wikisource Mishneh Torah"
-  with self.assertRaisesRegex(ValueError,"exact 'Torat Emet 363' Texts v3 version"):
+  with self.assertRaisesRegex(ValueError,"Expected exactly one"):
    probe_candidate(SPEC,opener_for(d,versions_payload()))
  def test_nonhebrew_rejected(self):
   d=text_payload(); d["versions"][0]["language"]="en"
