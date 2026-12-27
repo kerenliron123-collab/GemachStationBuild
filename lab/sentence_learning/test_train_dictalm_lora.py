@@ -6,7 +6,7 @@ from pathlib import Path
 
 from prepare_sft_dataset import prepare_dataset
 from test_prepare_sft_dataset import make_rows
-from train_dictalm_lora import validate_dataset_bundle, validate_quality_gate
+from train_dictalm_lora import run_lora_training, validate_dataset_bundle, validate_quality_gate
 
 
 class TrainDictalmLoraTests(unittest.TestCase):
@@ -23,6 +23,15 @@ class TrainDictalmLoraTests(unittest.TestCase):
         (root / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
         )
+
+    def test_actual_training_requires_an_immutable_model_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "adapter-output"
+            with patch("train_dictalm_lora.run_environment_preflight") as preflight:
+                with self.assertRaisesRegex(ValueError, "immutable 40-character model commit SHA"):
+                    run_lora_training({}, output, model_revision="moving-main")
+            preflight.assert_not_called()
+            self.assertFalse(output.exists())
 
     def test_bundle_integrity_and_test_is_not_training_data(self):
         with tempfile.TemporaryDirectory() as tmp:
