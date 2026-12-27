@@ -1,4 +1,4 @@
-name: Rambam — exact Sefaria Public Domain version probe
+name: Rambam — Sefaria exact-version license cross-check
 on:
   push:
     branches:
@@ -27,7 +27,7 @@ jobs:
           python-version: "3.11"
       - name: Run isolated unit tests
         run: python -m unittest discover -s lab/training_data -p 'test_rambam_sefaria_pd_version_probe.py' -v
-      - name: Probe exact Hebrew versions and licenses in parallel
+      - name: Cross-check exact Hebrew versions against both Sefaria APIs
         run: |
           python lab/training_data/rambam_sefaria_pd_version_probe.py \
             --config lab/training_data/rambam_sefaria_pd_refs.json \
@@ -37,7 +37,9 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("build/rambam-sefaria-pd-probe.json").read_text(encoding="utf-8"))
           if report["verified_candidate_count"] != 4 or report["failed_candidate_count"] != 0:
-              raise SystemExit("All four exact Rambam references must pass the Public Domain API probe.")
+              raise SystemExit("All four exact Rambam references must pass the two-API metadata cross-check.")
+          if report["license_metadata_conflict_count"] != 4:
+              raise SystemExit("The About/API rights conflict must be recorded for all four candidate references.")
           if report["training_authorized_count"] != 0 or report["dataset_created"] is not False or report["model_weights_changed"] is not False:
               raise SystemExit("The metadata probe must never authorize training or change weights.")
           PY
@@ -45,7 +47,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rambam-sefaria-exact-version-pd-probe
+          name: rambam-sefaria-license-conflict-crosscheck
           path: build/rambam-sefaria-pd-probe.json
           if-no-files-found: warn
           retention-days: 30
