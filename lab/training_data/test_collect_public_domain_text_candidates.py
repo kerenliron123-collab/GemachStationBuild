@@ -11,7 +11,10 @@ def report_row(**updates):
       "license_matches":True,"language_matches":True,"source_language_returned":"he",
       "source_url_returned":"https://tanach.us/Tanach.xml","source_text":text,
       "source_text_sha256":hashlib.sha256(text.encode()).hexdigest(),"text_segment_count":1,
-      "source_text_characters":len(text),"source_group_id":"tanach-text-only",
+      "source_text_characters":len(text),"source_text_structure":text,
+      "node_type":"JaggedArrayNode","reference_depth":2,
+      "reference_section_names":["Chapter","Verse"],"reference_address_types":["Integer","Integer"],
+      "source_group_id":"tanach-text-only",
       "status":"public_domain_text_candidate_pending_human_review"
     }
     row.update(updates)
@@ -62,5 +65,28 @@ class CollectorTests(unittest.TestCase):
         other_text="טקסט אחר"
         b=report_row(source_text=other_text,source_text_sha256=hashlib.sha256(other_text.encode()).hexdigest())
         with self.assertRaises(ValueError):self.collect([a,b])
+    def test_verse_already_covered_by_full_book_is_deduplicated(self):
+        root_text="פסוק ראשון\\nפסוק שני"
+        root=report_row(candidate_id="genesis-full",normalized_reference="Genesis",reference_candidate="Genesis",
+            source_text=root_text,source_text_sha256=hashlib.sha256(root_text.encode()).hexdigest(),
+            source_text_structure=[["פסוק ראשון","פסוק שני"]],text_segment_count=2,source_text_characters=len(root_text))
+        verse=report_row(candidate_id="genesis-1-1",normalized_reference="Genesis 1:1",reference_candidate="Genesis 1:1",
+            source_text="פסוק ראשון",source_text_sha256=hashlib.sha256("פסוק ראשון".encode()).hexdigest(),
+            source_text_structure="פסוק ראשון")
+        rows,summary=self.collect([root,verse])
+        self.assertEqual([r["candidate_id"] for r in rows],["genesis-full"])
+        self.assertEqual(summary["overlapping_segment_candidates_removed_count"],1)
+        self.assertEqual(rows[0]["source_text_structure"],[["פסוק ראשון","פסוק שני"]])
+    def test_different_editions_are_not_deduplicated(self):
+        root_text="פסוק ראשון\\nפסוק שני"
+        root=report_row(candidate_id="genesis-full",normalized_reference="Genesis",reference_candidate="Genesis",
+            source_text=root_text,source_text_sha256=hashlib.sha256(root_text.encode()).hexdigest(),
+            source_text_structure=[["פסוק ראשון","פסוק שני"]],text_segment_count=2,source_text_characters=len(root_text))
+        verse=report_row(candidate_id="genesis-1-1",normalized_reference="Genesis 1:1",reference_candidate="Genesis 1:1",
+            source_text="פסוק ראשון",source_text_sha256=hashlib.sha256("פסוק ראשון".encode()).hexdigest(),
+            source_text_structure="פסוק ראשון",version_title_requested="Another edition")
+        rows,summary=self.collect([root,verse])
+        self.assertEqual(len(rows),2)
+        self.assertEqual(summary["overlapping_segment_candidates_removed_count"],0)
 
 if __name__=="__main__":unittest.main()
