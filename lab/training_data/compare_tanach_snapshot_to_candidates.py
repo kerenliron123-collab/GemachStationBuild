@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Compare Sefaria Tanach-with-Text-Only candidate verses to pinned UXLC XML."""
+from __future__ import annotations
+import argparse
+import json
+import re
+import unicodedata
+import zipfile
+from pathlib import Path
+from typing import Any
+import xml.etree.ElementTree as ET
+
+BOOK_FILES = {
+    "Amos": "Amos.xml",
+    "Daniel": "Daniel.xml",
+    "Deuteronomy": "Deuteronomy.xml",
+    "Ecclesiastes": "Ecclesiastes.xml",
+    "Esther": "Esther.xml",
+    "Exodus": "Exodus.xml",
+    "Ezekiel": "Ezekiel.xml",
+    "Ezra": "Ezra.xml",
+    "Genesis": "Genesis.xml",
+    "Habakkuk": "Habakkuk.xml",
+    "Haggai": "Haggai.xml",
+    "Hosea": "Hosea.xml",
+    "I Chronicles": "Chronicles_1.xml",
+    "I Kings": "Kings_1.xml",
+    "I Samuel": "Samuel_1.xml",
+    "Isaiah": "Isaiah.xml",
+    "Jeremiah": "Jeremiah.xml",
+    "Job": "Job.xml",
+    "Joel": "Joel.xml",
+    "Jonah": "Jonah.xml",
+    "Joshua": "Joshua.xml",
+    "Judges": "Judges.xml",
+    "II Chronicles": "Chronicles_2.xml",
+    "II Kings": "Kings_2.xml",
+    "II Samuel": "Samuel_2.xml",
+    "Lamentations": "Lamentations.xml",
+    "Leviticus": "Leviticus.xml",
+    "Malachi": "Malachi.xml",
+    "Micah": "Micah.xml",
+    "Nahum": "Nahum.xml",
+    "Nehemiah": "Nehemiah.xml",
+    "Numbers": "Numbers.xml",
+    "Obadiah": "Obadiah.xml",
+    "Proverbs": "Proverbs.xml",
+    "Psalms": "Psalms.xml",
+    "Ruth": "Ruth.xml",
+    "Song of Songs": "Song_of_Songs.xml",
+    "Zechariah": "Zechariah.xml",
+    "Zephaniah": "Zephaniah.xml",
+}
+
+def normalize_consonantal_text(value: str) -> str:
+    """Drop Hebrew vowel/cantillation/punctuation marks; preserve Hebrew letters."""
+    value = unicodedata.normalize("NFC", value)
+    words = re.findall(r"[\u05D0-\u05EA]+", value)
+    return " ".join(words)
+
+def read_candidates(path: Path) -> list[dict[str, Any]]:
+    rows = []
+    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path.name}:{line_no}: invalid JSON: {exc}") from exc
+        if isinstance(row, dict) and row.get("source_group_id") == "tanach-full-book":
+            rows.append(row)
+    return rows
+
+def xml_book_verses(archive: zipfile.ZipFile, filename: str) -> list[list[str]]:
+    member = f"Books/{filename}"
+    try:
+        root = ET.fromstring(archive.read(member))
+    except KeyError as exc:
+        raise ValueError(f"Missing publisher XML book file: {member}") from exc
+    book = root.find("./tanach/book")
+    if book is None:
+        raise ValueError(f"Invalid UXLC XML layout in {member}: missing tanach/book")
+    chapters: list[list[str]] = []
+    for chapter in book.findall("./c"):
+        verses = []
+        for verse in chapter.findall("./v"):
+            word_text = " ".join("".join(word.itertext()) for word in verse.findall("./w"))
+            if not word_text.strip():
+                word_text = " ".join(verse.itertext())
+            verses.append(word_text)
+        chapters.append(verses)
+    return chapters
+
+def compare_book(candidate: dict[str, Any], archive: zipfile.ZipFile) -> dict[str, Any]:
+    ref = candidate["reference"]
+    filename = BOOK_FILES[ref]
+    expected = candidate.get("source_text_structure")
+    if not isinstance(expected, list):
+        raise ValueError(f"{ref}: missing nested source_text_structure")
+    actual = xml_book_verses(archive, filename)
+    book_report = {
+        "reference": ref,
+        "xml_file": f"Books/{filename}",
+        "candidate_sha256": candidate.get("source_text_sha256"),
+        "candidate_chapters": len(expected),
+        "xml_chapters": len(actual),
+        "candidate_verses": sum(len(ch) if isinstance(ch, list) else 0 for ch in expected),
+        "xml_verses": sum(len(ch) for ch in actual),
+        "matched_verses_after_mark_normalization": 0,
+        "mismatched_verses": 0,
+        "structure_mismatches": [],
+        "text_mismatch_samples": [],
+    }
+    for ci in range(max(len(expected), len(actual))):
+        exp_ch = expected[ci] if ci < len(expected) else []
+        act_ch = actual[ci] if ci < len(actual) else []
+        if not isinstance(exp_ch, list):
+            book_report["structure_mismatches"].append({"chapter": ci + 1, "problem": "candidate chapter is not an array"})
+            continue
+        if len(exp_ch) != len(act_ch):
+            book_report["structure_mismatches"].append({
+                "chapter": ci + 1,
+                "candidate_verse_count": len(exp_ch),
+                "xml_verse_count": len(act_ch),
+            })
+        for vi in range(max(len(exp_ch), len(act_ch))):
+            candidate_verse = exp_ch[vi] if vi < len(exp_ch) else ""
+            xml_verse = act_ch[vi] if vi < len(act_ch) else ""
+            c_norm = normalize_consonantal_text(candidate_verse if isinstance(candidate_verse, str) else "")
+            x_norm = normalize_consonantal_text(xml_verse)
+            if c_norm == x_norm:
+                book_report["matched_verses_after_mark_normalization"] += 1
+            else:
+                book_report["mismatched_verses"] += 1
+                if len(book_report["text_mismatch_samples"]) < 8:
+                    book_report["text_mismatch_samples"].append({
+                        "reference": f"{ref} {ci + 1}:{vi + 1}",
+                        "candidate": c_norm[:240],
+                        "uxlc": x_norm[:240],
+                    })
+    return book_report
+
+def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, Any]:
+    by_ref = {row.get("reference"): row for row in candidates}
+    if len(by_ref) != len(candidates):
+        raise ValueError("Duplicate full-book Tanach candidate reference.")
+    if set(by_ref) != set(BOOK_FILES):
+        raise ValueError(
+            f"Full-book reference set mismatch: missing={sorted(set(BOOK_FILES)-set(by_ref))}, "
+            f"extra={sorted(set(by_ref)-set(BOOK_FILES))}"
+        )
+    with zipfile.ZipFile(archive_path) as archive:
+        reports = [compare_book(by_ref[ref], archive) for ref in sorted(BOOK_FILES)]
+    matched = sum(x["matched_verses_after_mark_normalization"] for x in reports)
+    mismatched = sum(x["mismatched_verses"] for x in reports)
+    structural = sum(len(x["structure_mismatches"]) for x in reports)
+    status = (
+        "all_full_book_verses_match_after_mark_and_punctuation_normalization"
+        if mismatched == 0 and structural == 0
+        else "text_or_structure_differences_found_pending_review"
+    )
+    return {
+        "schema_version": "tanach-sefaria-candidate-vs-uxlc-comparison-v1",
+        "status": status,
+        "compared_book_count": len(reports),
+        "matched_verses_after_mark_normalization": matched,
+        "mismatched_verses": mismatched,
+        "chapter_structure_mismatch_count": structural,
+        "normalization": "NFC then retain Hebrew letters only; vowels, cantillation, maqaf, paseq and punctuation are excluded from this consonantal-body comparison.",
+        "interpretation": "A match verifies consonantal word sequence only. It does not verify vocalization, cantillation, typography, editorial notes, nor training permission.",
+        "books": reports,
+        "training_authorized_count": 0,
+        "dataset_created": False,
+        "training_started": False,
+        "model_weights_changed": False,
+        "blind_test_accessed": False,
+    }
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    report = compare(read_candidates(args.input), args.archive)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
