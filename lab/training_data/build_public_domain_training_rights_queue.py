@@ -141,9 +141,12 @@ def build_public_domain_rights_queue(
             "external_source_record_rights_status": audit.get("nli_record_rights_status") if audit else None,
             "external_source_audit_evidence_urls": audit.get("evidence_urls", []) if audit else [],
             "external_source_audit_blockers": audit.get("blockers", []) if audit else ["Exact catalogue record, edition and content layer have not yet been independently audited."],
-            "external_bibliographic_evidence": audit.get("bibliographic_evidence", []) if audit else [],
+            "external_bibliographic_evidence": audit.get("bibliographic_evidence", audit.get("bibliographic", [])) if audit else [],
             "source_text_coverage_audit": audit.get("text_coverage", {}) if audit else {},
             "scan_access_review": audit.get("scan_access_review", {}) if audit else {},
+            "external_scan_title_page_evidence": audit.get("external_scan_title_page_evidence", []) if audit else [],
+            "digital_locator_findings": audit.get("digital_locator_findings", {}) if audit else {},
+            "alternative_scan_review": audit.get("alternative_scan_review", {}) if audit else {},
             "alternative_pd_scan_candidates": audit.get("alternative_pd_scan_candidates", []) if audit else [],
             "excluded_alternative_records": audit.get("excluded_alternative_records", []) if audit else [],
             "eligible_for_independent_pd_basis_review": audit_review_open,
@@ -198,6 +201,30 @@ def build_public_domain_rights_queue(
         "scan_review_records_with_evidence_count": sum(1 for row in queue if row["scan_access_review"]),
         "scan_pages_inspected_count": sum((row["scan_access_review"].get("pages_inspected", 0) if isinstance(row["scan_access_review"].get("pages_inspected", 0), int) else 0) for row in queue),
         "scan_title_pages_verified_count": sum(1 for row in queue if row["scan_access_review"].get("title_page_verified") is True),
+        "external_scan_title_page_previews_visually_inspected_count": sum(
+            1 for row in queue for item in row["external_scan_title_page_evidence"]
+            if item.get("title_page_visual_inspection") is True
+        ),
+        "external_scan_title_page_imprints_1893_count": sum(
+            1 for row in queue for item in row["external_scan_title_page_evidence"]
+            if item.get("printed_edition_year") == 1893
+        ),
+        "external_scan_pdf_bytes_verified_count": sum(
+            1 for row in queue for item in row["external_scan_title_page_evidence"]
+            if item.get("pdf_downloaded_and_rehashed") is True
+        ),
+        "external_candidate_text_to_scan_matches_verified_count": sum(
+            1 for row in queue for item in row["external_scan_title_page_evidence"]
+            if item.get("text_to_scan_match_verified") is True
+        ),
+        "combined_digital_locator_findings_count": sum(
+            1 for row in queue
+            if row["digital_locator_findings"].get("interpretation") == "probable_combined_168_169_digital_locator_not_verified_against_physical_scan"
+        ),
+        "alternative_scan_interior_thumbnail_only_reviews_count": sum(
+            1 for row in queue
+            if row["alternative_scan_review"].get("evidence_level") == "interior_page_thumbnails_only"
+        ),
         "training_authorized_count": 0,
         "dataset_created": False,
         "training_started": False,

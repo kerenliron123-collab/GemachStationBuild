@@ -233,6 +233,60 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
         self.assertFalse(summary["dataset_created"])
         self.assertFalse(summary["model_weights_changed"])
 
+    def test_external_title_page_previews_and_combined_digital_locator_are_preserved(self):
+        oc = candidate("shulchan-aruch-oc-full-maginei-1893", "shulchan_aruch")
+        yd = candidate("shulchan-aruch-yd-full-ashlei-1888", "shulchan_aruch")
+        oc_audit = {
+            "candidate_id": oc["candidate_id"], "edition": oc["edition"], "source_text_sha256": oc["source_text_sha256"],
+            "external_review_status": "pending_exact_edition_and_base_layer_review",
+            "sefaria_vs_nli_rights_conflict": False, "nli_record_rights_status": "public_domain_unrestricted",
+            "bibliographic": [{"part": 1, "siman_start": 1, "siman_end": 416}, {"part": 2, "siman_start": 417, "siman_end": 697}],
+            "external_scan_title_page_evidence": [
+                {"part": 1, "printed_edition_year": 1893, "title_page_visual_inspection": True, "pdf_downloaded_and_rehashed": False, "text_to_scan_match_verified": False},
+                {"part": 2, "printed_edition_year": 1893, "title_page_visual_inspection": True, "pdf_downloaded_and_rehashed": False, "text_to_scan_match_verified": False},
+            ],
+            "scan_access_review": {"pages_inspected": 0, "title_page_verified": False},
+        }
+        yd_audit = {
+            "candidate_id": yd["candidate_id"], "edition": yd["edition"], "source_text_sha256": yd["source_text_sha256"],
+            "external_review_status": "pending_exact_edition_and_base_layer_review",
+            "sefaria_vs_nli_rights_conflict": False, "nli_record_rights_status": "public_domain_unrestricted",
+            "digital_locator_findings": {
+                "interpretation": "probable_combined_168_169_digital_locator_not_verified_against_physical_scan",
+                "physical_scan_match_verified": False,
+                "independent_digital_witness": {"combined_siman_168_section_count": 27},
+            },
+            "text_coverage": {"first_siman": 1, "last_siman": 403, "missing_simanim": [169]},
+        }
+        queue, summary = build_public_domain_rights_queue([oc, yd], [oc_audit, yd_audit])
+        by_id = {item["candidate_id"]: item for item in queue}
+        oc_row = by_id["shulchan-aruch-oc-full-maginei-1893"]
+        self.assertEqual([(x["part"], x["siman_start"], x["siman_end"]) for x in oc_row["external_bibliographic_evidence"]], [(1, 1, 416), (2, 417, 697)])
+        self.assertEqual(len(oc_row["external_scan_title_page_evidence"]), 2)
+        self.assertEqual(summary["external_scan_title_page_previews_visually_inspected_count"], 2)
+        self.assertEqual(summary["external_scan_title_page_imprints_1893_count"], 2)
+        self.assertEqual(summary["external_scan_pdf_bytes_verified_count"], 0)
+        self.assertEqual(summary["external_candidate_text_to_scan_matches_verified_count"], 0)
+        self.assertEqual(summary["combined_digital_locator_findings_count"], 1)
+        self.assertEqual(by_id["shulchan-aruch-yd-full-ashlei-1888"]["source_text_coverage_audit"]["missing_simanim"], [169])
+        self.assertEqual(summary["training_authorized_count"], 0)
+        self.assertFalse(summary["dataset_created"])
+
+    def test_alternative_scan_thumbnail_review_is_not_an_exact_edition_match(self):
+        row = candidate("shulchan-aruch-cm-full-lemberg-1898", "shulchan_aruch")
+        audit = {
+            "candidate_id": row["candidate_id"], "edition": row["edition"], "source_text_sha256": row["source_text_sha256"],
+            "external_review_status": "blocked_exact_source_rights_conflict",
+            "sefaria_vs_nli_rights_conflict": True, "nli_record_rights_status": "copyright_restricted_no_license",
+            "alternative_scan_review": {"evidence_level": "interior_page_thumbnails_only", "exact_match_to_lemberg_1898_verified": False},
+            "blockers": ["Exact-source conflict remains unresolved."],
+        }
+        queue, summary = build_public_domain_rights_queue([row], [audit])
+        self.assertEqual(queue[0]["training_decision"], "blocked_source_rights_conflict")
+        self.assertEqual(queue[0]["alternative_scan_review"]["evidence_level"], "interior_page_thumbnails_only")
+        self.assertEqual(summary["alternative_scan_interior_thumbnail_only_reviews_count"], 1)
+        self.assertFalse(queue[0]["training_authorized"])
+
     def test_choshen_mishpat_preserves_pd_alternatives_and_noncommercial_exclusion(self):
         row = candidate("shulchan-aruch-cm-full-lemberg-1898", "shulchan_aruch")
         audit = {
@@ -280,7 +334,8 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
                 },
             ],
             "excluded_alternative_records": [
-                {"nli_record_id": "NNL_ALEPH990020845870205171", "rights_status": "public_domain_noncommercial_only"}
+                {"nli_record_id": "NNL_ALEPH990020845870205171", "rights_status": "public_domain_noncommercial_only"},
+                {"nli_record_id": "NNL_ALEPH990021078850205171", "rights_status": "public_domain_noncommercial_only"}
             ],
             "blockers": ["Resolve exact-source rights conflict."],
         }
@@ -302,7 +357,9 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
             self.assertFalse(alternative.get("edition_year_verified_from_scan", False))
             self.assertFalse(alternative.get("text_match_verified", False))
         self.assertEqual(queue[0]["training_decision"], "blocked_source_rights_conflict")
-        self.assertEqual(queue[0]["excluded_alternative_records"][0]["rights_status"], "public_domain_noncommercial_only")
+        excluded_ids = {x["nli_record_id"] for x in queue[0]["excluded_alternative_records"]}
+        self.assertIn("NNL_ALEPH990020845870205171", excluded_ids)
+        self.assertIn("NNL_ALEPH990021078850205171", excluded_ids)
         self.assertFalse(queue[0]["eligible_for_independent_pd_basis_review"])
         self.assertFalse(queue[0]["training_authorized"])
 

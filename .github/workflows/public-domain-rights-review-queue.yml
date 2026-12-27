@@ -103,10 +103,20 @@ jobs:
           oc_parts = {(item.get("part"), item.get("siman_start"), item.get("siman_end")) for item in oc["external_bibliographic_evidence"]}
           if oc_parts != {(1, 1, 416), (2, 417, 697)}:
               raise SystemExit(f"Expected two independent Lemberg 1893 catalogue parts covering 1–416 and 417–697, got {oc_parts}")
+          title_previews = oc["external_scan_title_page_evidence"]
+          if len(title_previews) != 2 or any(item.get("printed_edition_year") != 1893 or item.get("title_page_visual_inspection") is not True for item in title_previews):
+              raise SystemExit("Both related Orach Chayim scan title-page previews must show Lemberg 1893.")
+          if any(item.get("pdf_downloaded_and_rehashed") is not False or item.get("text_to_scan_match_verified") is not False for item in title_previews):
+              raise SystemExit("Related scan title pages must not be conflated with PDF integrity or text-to-scan verification.")
           yd = by_id["shulchan-aruch-yd-full-ashlei-1888"]
           yd_coverage = yd["source_text_coverage_audit"]
           if yd_coverage.get("missing_simanim") != [169]:
               raise SystemExit("Yoreh Deah's missing siman 169 must be recorded, not hidden.")
+          yd_locator = yd["digital_locator_findings"]
+          if yd_locator.get("interpretation") != "probable_combined_168_169_digital_locator_not_verified_against_physical_scan" or yd_locator.get("physical_scan_match_verified") is not False:
+              raise SystemExit("Yoreh Deah's combined digital locator must remain unverified against the physical scan.")
+          if yd_locator.get("independent_digital_witness", {}).get("combined_siman_168_section_count") != 27:
+              raise SystemExit("Expected the digital 168-169 combined locator with 27 sections.")
           yd_parts = {item.get("record_id") for item in yd["external_bibliographic_evidence"]}
           if not {"NNL_ALEPH990020976550205171", "NNL_ALEPH990020977650205171"}.issubset(yd_parts):
               raise SystemExit(f"Yoreh Deah catalogue evidence for both parts is missing: {yd_parts}")
@@ -125,10 +135,20 @@ jobs:
           cm_exclusions = {item.get("nli_record_id"): item.get("rights_status") for item in cm["excluded_alternative_records"]}
           if cm_exclusions.get("NNL_ALEPH990020845870205171") != "public_domain_noncommercial_only":
               raise SystemExit("The non-commercial-only Choshen Mishpat alternate must remain explicitly excluded.")
+          if cm_exclusions.get("NNL_ALEPH990021078850205171") != "public_domain_noncommercial_only":
+              raise SystemExit("The additional non-commercial-only Choshen Mishpat record must remain explicitly excluded.")
+          if cm["alternative_scan_review"].get("evidence_level") != "interior_page_thumbnails_only" or cm["alternative_scan_review"].get("exact_match_to_lemberg_1898_verified") is not False:
+              raise SystemExit("Interior-page thumbnails must not be mistaken for exact edition or text verification.")
           if summary["scan_review_records_with_evidence_count"] != 3:
               raise SystemExit("Expected scan-access evidence for the three audited Shulchan Aruch candidates.")
           if summary["scan_pages_inspected_count"] != 0 or summary["scan_title_pages_verified_count"] != 0:
               raise SystemExit("Catalogue/viewer access evidence must not be counted as inspected scan pages or verified title pages.")
+          if summary["external_scan_title_page_previews_visually_inspected_count"] != 2 or summary["external_scan_title_page_imprints_1893_count"] != 2:
+              raise SystemExit("Expected two visually inspected related scan title pages identifying Lemberg 1893.")
+          if summary["external_scan_pdf_bytes_verified_count"] != 0 or summary["external_candidate_text_to_scan_matches_verified_count"] != 0:
+              raise SystemExit("Title-page evidence must not be counted as downloaded PDF integrity or text-to-scan fidelity.")
+          if summary["combined_digital_locator_findings_count"] != 1 or summary["alternative_scan_interior_thumbnail_only_reviews_count"] != 1:
+              raise SystemExit("Expected the Yoreh Deah combined locator and Choshen alternative thumbnail-only review.")
           if summary["training_authorized_count"] != 0 or summary["dataset_created"] is not False or summary["training_started"] is not False or summary["model_weights_changed"] is not False:
               raise SystemExit("Scan-access evidence must never authorize training, create a dataset, or change model weights.")
           if summary["queue_counts_by_domain"] != {"shulchan_aruch": 3, "tanakh": 41}:
