@@ -1,6 +1,5 @@
 import copy
 import json
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -37,11 +36,13 @@ class TanakhSourceGroupAuditTests(unittest.TestCase):
 
     def test_non_pd_or_missing_exact_version_flag_fails_closed(self):
         changed = copy.deepcopy(self.candidates)
-        changed[0]["license"] = "CC-BY-SA"
+        target = next(x for x in changed if x.get("domain") == "tanakh")
+        target["license"] = "CC-BY-SA"
         with self.assertRaisesRegex(ValueError, "license/language"):
             validate(changed, self.audit)
         changed = copy.deepcopy(self.candidates)
-        changed[0]["api_exact_version_found"] = False
+        target = next(x for x in changed if x.get("domain") == "tanakh")
+        target["api_exact_version_found"] = False
         with self.assertRaisesRegex(ValueError, "exact-version API check"):
             validate(changed, self.audit)
 
