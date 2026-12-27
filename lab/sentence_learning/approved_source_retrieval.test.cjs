@@ -120,3 +120,72 @@ test('committed browser memory contains only the verified approved source and is
   assert.equal(result.record.model_weights_update_allowed, false);
   assert.equal(result.record.source_text_sha256, '30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513');
 });
+
+
+test('read-only UI displays and copies the exact approved text without editing the document', async () => {
+  class FakeElement {
+    constructor(tagName, documentRef) {
+      this.tagName = tagName;
+      this.ownerDocument = documentRef;
+      this.children = [];
+      this.listeners = new Map();
+      this.style = {};
+      this.attributes = {};
+      this.disabled = false;
+      this.parentNode = null;
+      this.textContent = '';
+    }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    appendChild(child) {
+      child.parentNode = this;
+      this.children.push(child);
+      if (child.id) this.ownerDocument.elements.set(child.id, child);
+      return child;
+    }
+    removeChild(child) {
+      this.children = this.children.filter(item => item !== child);
+      child.parentNode = null;
+      if (child.id) this.ownerDocument.elements.delete(child.id);
+    }
+    addEventListener(name, fn) {
+      const list = this.listeners.get(name) || [];
+      list.push(fn);
+      this.listeners.set(name, list);
+    }
+    removeEventListener(name, fn) {
+      this.listeners.set(name, (this.listeners.get(name) || []).filter(item => item !== fn));
+    }
+    async dispatch(name, event) {
+      const handlers = this.listeners.get(name) || [];
+      const results = [];
+      for (const handler of handlers) results.push(await handler(event || {}));
+      return results;
+    }
+  }
+  const documentRef = {
+    elements: new Map(),
+    createElement(tagName) { return new FakeElement(tagName, this); },
+    getElementById(id) { return this.elements.get(id) || null; }
+  };
+  const container = documentRef.createElement('div');
+  let copied = null;
+  const record = await makeRecord();
+  const retriever = await retrieval.createRetriever([record], webcrypto);
+  const mounted = retrieval.mountPanel({
+    document: documentRef,
+    container,
+    retriever,
+    copyText: async text => { copied = text; }
+  });
+  assert.equal(mounted.mounted, true);
+  const [, input, search, copy, status, output] = mounted.element.children;
+  input.value = 'אורח חיים קי״ז:ד׳';
+  await search.dispatch('click');
+  assert.equal(output.textContent, record.source_text);
+  assert.equal(copy.disabled, false);
+  await copy.dispatch('click');
+  assert.equal(copied, record.source_text);
+  assert.match(status.textContent, /הועתק/);
+  mounted.destroy();
+  assert.equal(container.children.length, 0);
+});
