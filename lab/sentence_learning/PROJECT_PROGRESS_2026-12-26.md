@@ -284,3 +284,34 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
   - Jerusalem Talmud Sukkah — Guggenheimer CC-BY: https://www.sefaria.org/Jerusalem_Talmud_Sukkah?tab=versions
   - Creative Commons AI-training guidance: https://creativecommons.org/using-cc-licensed-works-for-ai-training-2/
 - Gate status remains unchanged until every candidate passes source/reference/edition/license checks: current 14 records are not automatically reclassified; training-authorized remains 0; no SFT dataset or weight update was created.
+
+## הרחבת מסלולי נחלת הכלל והרצות נפרדות לכל תחום — 27 בדצמבר 2026
+- נבנה קובץ ראיות קטלוג נפרד: `lab/training_data/public_domain_source_evidence.jsonl`.
+- הקובץ כולל כעת 37 רשומות קטלוג: 34 רשומות שמוצגות בקטלוג הספרייה הלאומית כ"נחלת הכלל – שימוש חופשי" ו-3 רשומות שהוצגו כ"נחלת הכלל – שימוש לא מסחרי בלבד" ולכן הוחרגו ממסלול האימון הזה.
+- חלוקה לפי תחומים:
+  - תנ״ך: 15 מועמדים לשימוש חופשי, 1 מוחרג non-commercial.
+  - תלמוד בבלי: 9 מועמדים לשימוש חופשי.
+  - תלמוד ירושלמי: 6 מועמדים לשימוש חופשי.
+  - שולחן ערוך: 3 מועמדים לשימוש חופשי, 2 מוחרגים non-commercial.
+  - רמב״ם: מועמד אחד לשימוש חופשי, במסלול הרחבה נפרד.
+- הורחבו במיוחד כתבי היד של תורה, בבלי, ירושלמי ויורה דעה; נשמרו שורות קרדיט של הספריות/האוספים כאשר הקטלוג דורש זאת.
+- זוהו פריטים מעורבים שיש להפריד בהם נוסח מקרא מטעמים/מסורה/תרגומים, גוף גמרא מפירושים, או טקסט משולב מפירושי כתב יד. הם נשארים מועמדים עד להפרדת שכבות.
+- נוספו runner ובדיקות: `run_public_domain_group.py`, `test_run_public_domain_group.py`. ה-runner מריץ תחום יחיד בלבד ומונע קידום ל-training או יצירת dataset.
+- נוספו 5 workflows עצמאיים:
+  - `.github/workflows/public-domain-tanakh.yml`
+  - `.github/workflows/public-domain-bavli.yml`
+  - `.github/workflows/public-domain-yerushalmi.yml`
+  - `.github/workflows/public-domain-shulchan-aruch.yml`
+  - `.github/workflows/public-domain-rambam.yml`
+- תקלת בדיקה ראשונית: כל חמש ההרצות הראשונות נכשלו בבדיקה שציפתה ששדה של קבוצה ריקה ייחסם. התיקון הוסיף חסימה מפורשת של קבוצה ללא מועמדים ובדיקת התאמה בין תווית זכויות לסוג ההרשאה. לאחר התיקון, כל חמש ההרצות נפרדות הסתיימו ב-success.
+- הרצות מוצלחות על מניפסט 37 הרשומות:
+  - תנ״ך: [52099692461](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52099692461) — 15 מועמדים, 1 החרגה.
+  - בבלי: [52099692435](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52099692435) — 9 מועמדים.
+  - ירושלמי: [52099692429](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52099692429) — 6 מועמדים.
+  - שולחן ערוך: [52099692593](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52099692593) — 3 מועמדים, 2 החרגות.
+  - רמב״ם: [52099692441](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52099692441) — מועמד אחד.
+- בכל חמשת הדוחות: כל מועמד עדיין דורש אימות נוסח/מהדורה/מראה מקום ותמלול; `training_authorized_count=0`, `dataset_created=false`, `model_weights_changed=false`.
+- הסתייגות גישה: ניסיון לגרד את 22 דפי NLI ישירות מ-GitHub Actions קיבל HTTP 403. לכן 34 הרשומות הן מועמדים המבוססים על תוצאות הקטלוג הרשמיות שנבדקו בחיפוש, וההרצות בודקות חלוקה/שלמות/קרדיט/החרגות של המניפסט. הן אינן טוענות שהסריקות או הטקסט עצמו נקראו ואומתו.
+- נוספו גם חמש הרצות עצמאיות לבדיקת מהדורות Sefaria דיגיטליות מדויקות: `sefaria-pd-seed-tanakh.yml`, `...-gemara-bavli.yml`, `...-gemara-yerushalmi.yml`, `...-shulchan-aruch.yml`, `...-rambam.yml`. הן בודקות טקסט לפי מראה מקום ומהדורה מדויקת ומחזירות טקסטי Public Domain כ-pending בלבד; CC-BY/CC-BY-SA נרשמים כחלופת רישיון ולא כנחלת הכלל.
+- מועמדי Sefaria הדיגיטליים שנבדקים: Genesis 18:1 ב-Tanach with Text Only (Public Domain); Orach Chayim 117:4 ב-Maginei Eretz, Lemberg 1893 (Public Domain); Mishneh Torah, Foundations of the Torah 5:1 ב-Torat Emet 363 (Public Domain). לצורך השוואה נבדקים גם Bavli Bava Batra 2a ב-Wikisource (CC-BY-SA) וירושלמי ברכות 1:1 במהדורת Guggenheimer (CC-BY); אלה אינם מסומנים כנחלת הכלל.
+- היקף ההרצות לא כולל אימון. אין הרשאת אימון שאושרה, אין dataset כשיר, לא הופעל SFT/LoRA ולא שונו משקולות.
