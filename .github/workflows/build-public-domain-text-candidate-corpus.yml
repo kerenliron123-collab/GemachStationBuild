@@ -79,7 +79,7 @@ jobs:
           args=()
           for file in build/reports/*.json; do args+=(--input "$file"); done
           python lab/training_data/collect_public_domain_text_candidates.py \
-            "\${args[@]}" \
+            "${args[@]}" \
             --output build/public_domain_text_candidates.jsonl \
             --summary build/public_domain_text_collection_summary.json
       - name: Validate final pending-only queue integrity
