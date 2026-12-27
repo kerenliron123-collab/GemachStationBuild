@@ -18,7 +18,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: public-domain-rights-review-\${{ github.ref }}
+  group: public-domain-rights-review-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build-and-validate-pd-review-queue:
