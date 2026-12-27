@@ -103,7 +103,7 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
     for row in ordered_raw:
         duplicate_cover=None
         if row["domain"]=="tanakh":
-            match=re.fullmatch(r"(.+?)\\s+(\\d+):(\\d+)",str(row.get("reference","")))
+            match=re.fullmatch(r"(.+?)\s+(\d+):(\d+)",str(row.get("reference","")))
             if match:
                 book,chapter_text,verse_text=match.groups()
                 parent=full_books.get((row["domain"],row["edition"],book))
