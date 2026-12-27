@@ -77,3 +77,22 @@
 
 ### מעמד
 שבעת הקטעים אינם dataset אימון ואינם מאושרים לשימוש באימון: הם תור review עם רישיון API מזוהה, אך עדיין ממתינים לאימות המקור/המהדורה מול צילום ולבדיקת זכויות/היקף. הרשאות אימון מאומתות: 0; לא נוצר dataset; לא הופעל SFT/LoRA ולא שונו משקולות.
+
+## הרחבת דגימה שנייה: 19 קטעים — 27 בדצמבר 2026
+### תוצאות חמש ההרצות
+הוספנו 12 מראי מקום נוספים: שישה לתנ״ך ושישה לאורח חיים. כל חמש ההרצות הסתיימו ב-success:
+- [Tanakh 52113857077](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857077)
+- [Bavli 52113857044](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857044)
+- [Yerushalmi 52113857138](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857138)
+- [Shulchan Aruch 52113857082](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857082)
+- [Rambam 52113857041](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857041)
+
+### קובץ האיסוף המאוחד
+[הרצת האיסוף 52113857109](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857109) הסתיימה ב-success:
+- 19 קטעים מדויקים ב-Public Domain: 10 תנ״ך ו-9 שולחן ערוך.
+- 2 חלופות רישיון פתוח נפרדות: בבלי CC-BY-SA, ירושלמי CC-BY.
+- רמב״ם: סתירת רישיון אחת (דף מהדורה PD מול Texts API CC-BY-NC), ועוד 2 תוצאות לא תואמות. אף אחת מהן לא הוכנסה לתור PD.
+- כל 19 ה-SHA-256 אומתו; כל הקטעים עברית; כולם pending בלבד.
+- קובץ התור בענף `public_domain_text_candidates.jsonl` עודכן ל-19 רשומות מלאות, לרבות מקור גרסה ו-`api_language_matches=true`.
+
+הערה: זהו תור טקסטים מועמדים, לא מאגר אימון. טרם בוצעה השוואת כל קטע מול צילום/סריקה, לא ניתנה הרשאת אימון, לא נוצר dataset ולא הופעל SFT/LoRA.
