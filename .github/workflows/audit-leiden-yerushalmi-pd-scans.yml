@@ -29,7 +29,8 @@ jobs:
         run: |
           python lab/training_data/audit_commons_leiden_pd_scans.py \
             --output build/leiden-yerushalmi-scan-inventory.json \
-            --summary build/leiden-yerushalmi-scan-inventory-summary.json
+            --summary build/leiden-yerushalmi-scan-inventory-summary.json \
+            --external-manifest lab/training_data/external_public_domain_scan_sources.jsonl
           python - <<'PY'
           import json
           from pathlib import Path
@@ -39,7 +40,11 @@ jobs:
           if report.get("commons_category_file_count",0)<1341:
               raise SystemExit("Commons category returned fewer than the documented 1,341 files.")
           if report.get("verified_public_domain_scan_count",0)<2:
-              raise SystemExit("Fewer than two files have confirmed PD-scan/PDM metadata.")
+              raise SystemExit("Fewer than two Leiden files have confirmed PD-scan/PDM metadata.")
+          if report.get("explicit_external_scan_file_count") != 6:
+              raise SystemExit("Expected six explicit Leiden/Bavli sample scan pages.")
+          if report.get("explicit_external_verified_public_domain_scan_count") != 6:
+              raise SystemExit("Not all explicit Leiden/Bavli sample pages passed file-level PD/PDM metadata checks.")
           if report.get("training_authorized_count")!=0 or report.get("dataset_created") is not False:
               raise SystemExit("Scan metadata audit cannot authorize training or create a dataset.")
           print(json.dumps({
@@ -48,6 +53,8 @@ jobs:
               "pd_needs_review":report["public_domain_label_needs_review_count"],
               "noncommercial_excluded":report["excluded_noncommercial_count"],
               "other_unresolved":report["other_or_unresolved_count"],
+              "explicit_scan_files":report["explicit_external_scan_file_count"],
+              "explicit_scan_pd_verified":report["explicit_external_verified_public_domain_scan_count"],
               "downloaded":report["scan_bytes_downloaded"],
               "training_authorized":report["training_authorized_count"]
           },ensure_ascii=False,indent=2))
