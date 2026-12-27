@@ -1,0 +1,64 @@
+name: Sync verified pending Public Domain text corpus to research branch
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/sync-pending-pd-text-corpus.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  sync-pending-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download the successful source-probe artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: public-domain-text-candidate-corpus
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 52114392888
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          path: build/corpus
+      - name: Validate and copy the exact pending-only corpus and evidence
+        shell: bash
+        run: |
+          python lab/training_data/validate_public_domain_text_candidates.py \
+            --input build/corpus/public_domain_text_candidates.jsonl \
+            --output build/corpus/revalidated-integrity.json
+          mkdir -p lab/training_data/sefaria_probe_reports_2026-12-27
+          cp build/corpus/public_domain_text_candidates.jsonl \
+            lab/training_data/public_domain_text_candidates.jsonl
+          cp build/corpus/public_domain_text_collection_summary.json \
+            lab/training_data/public_domain_text_collection_summary_2026-12-27.json
+          cp build/corpus/public_domain_text_candidate_integrity.json \
+            lab/training_data/public_domain_text_candidate_integrity_2026-12-27.json
+          cp build/corpus/revalidated-integrity.json \
+            lab/training_data/public_domain_text_candidate_revalidation_2026-12-27.json
+          cp build/corpus/reports/*.json \
+            lab/training_data/sefaria_probe_reports_2026-12-27/
+      - name: Commit the pending corpus to the research branch only
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/training_data/public_domain_text_candidates.jsonl \
+            lab/training_data/public_domain_text_collection_summary_2026-12-27.json \
+            lab/training_data/public_domain_text_candidate_integrity_2026-12-27.json \
+            lab/training_data/public_domain_text_candidate_revalidation_2026-12-27.json \
+            lab/training_data/sefaria_probe_reports_2026-12-27/
+          if git diff --cached --quiet; then
+            echo "No changes to the pending candidate corpus."
+          else
+            git commit -m "Sync 24 verified pending Hebrew Public Domain text candidates"
+            git push origin HEAD:torah-lab-stage-c
+          fi
