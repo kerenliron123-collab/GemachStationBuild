@@ -1,0 +1,78 @@
+name: Audit Leiden Yerushalmi Public Domain scan pages
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/audit-leiden-yerushalmi-pd-scans.yml
+      - lab/training_data/audit_commons_leiden_pd_scans.py
+      - lab/training_data/test_audit_commons_leiden_pd_scans.py
+      - lab/training_data/external_public_domain_scan_sources.jsonl
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inventory-leiden-scan-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test Commons rights classifier
+        run: python -m unittest discover -s lab/training_data -p 'test_audit_commons_leiden_pd_scans.py' -v
+      - name: Inventory every Commons file and verify file-level license metadata
+        run: |
+          python lab/training_data/audit_commons_leiden_pd_scans.py \
+            --output build/leiden-yerushalmi-scan-inventory.json \
+            --summary build/leiden-yerushalmi-scan-inventory-summary.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("build/leiden-yerushalmi-scan-inventory.json").read_text(encoding="utf-8"))
+          if report.get("status")!="leiden_yerushalmi_commons_scan_inventory_completed":
+              raise SystemExit("Leiden scan inventory did not complete.")
+          if report.get("commons_category_file_count",0)<1341:
+              raise SystemExit("Commons category returned fewer than the documented 1,341 files.")
+          if report.get("verified_public_domain_scan_count",0)<2:
+              raise SystemExit("Fewer than two files have confirmed PD-scan/PDM metadata.")
+          if report.get("training_authorized_count")!=0 or report.get("dataset_created") is not False:
+              raise SystemExit("Scan metadata audit cannot authorize training or create a dataset.")
+          print(json.dumps({
+              "files":report["commons_category_file_count"],
+              "verified_pd_scan":report["verified_public_domain_scan_count"],
+              "pd_needs_review":report["public_domain_label_needs_review_count"],
+              "noncommercial_excluded":report["excluded_noncommercial_count"],
+              "other_unresolved":report["other_or_unresolved_count"],
+              "downloaded":report["scan_bytes_downloaded"],
+              "training_authorized":report["training_authorized_count"]
+          },ensure_ascii=False,indent=2))
+          PY
+      - name: Upload complete file inventory and rights summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: leiden-yerushalmi-pd-scan-inventory
+          path: |
+            build/leiden-yerushalmi-scan-inventory.json
+            build/leiden-yerushalmi-scan-inventory-summary.json
+            lab/training_data/external_public_domain_scan_sources.jsonl
+          if-no-files-found: error
+          retention-days: 30
+      - name: Save scan inventory summary to research branch only
+        shell: bash
+        run: |
+          cp build/leiden-yerushalmi-scan-inventory-summary.json \
+            lab/training_data/leiden_yerushalmi_scan_inventory_summary_2026-12-27.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/training_data/leiden_yerushalmi_scan_inventory_summary_2026-12-27.json
+          if git diff --cached --quiet; then
+            echo "No summary changes."
+          else
+            git commit -m "Record Leiden Yerushalmi public domain scan inventory"
+            git push origin HEAD:torah-lab-stage-c
+          fi
