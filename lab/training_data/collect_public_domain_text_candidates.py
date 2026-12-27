@@ -90,10 +90,10 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
                 summary["unresolved"].append({"candidate_id":row.get("candidate_id"),"domain":domain,"status":status,"failure":row.get("failure")})
         summary["reports"].append(group)
     ordered_raw=sorted(candidates.values(),key=lambda r:(r["domain"],r["reference"],r["candidate_id"]))
-    full_books={
+    full_text_roots={
         (row["domain"],row["edition"],row["reference"]):row
         for row in ordered_raw
-        if row["domain"]=="tanakh"
+        if row["domain"] in {"tanakh","shulchan_aruch"}
         and isinstance(row.get("source_text_structure"),list)
         and int(row.get("source_segment_count") or 0)>1
         and ":" not in str(row.get("reference",""))
@@ -102,11 +102,11 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
     overlaps=[]
     for row in ordered_raw:
         duplicate_cover=None
-        if row["domain"]=="tanakh":
+        if row["domain"] in {"tanakh","shulchan_aruch"}:
             match=re.fullmatch(r"(.+?)\s+(\d+):(\d+)",str(row.get("reference","")))
             if match:
-                book,chapter_text,verse_text=match.groups()
-                parent=full_books.get((row["domain"],row["edition"],book))
+                base_reference,chapter_text,verse_text=match.groups()
+                parent=full_text_roots.get((row["domain"],row["edition"],base_reference))
                 if parent is not None:
                     chapter_index=int(chapter_text)-1
                     verse_index=int(verse_text)-1
@@ -120,9 +120,10 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
         if duplicate_cover:
             overlaps.append({
                 "removed_candidate_id":row["candidate_id"],
+                "domain":row["domain"],
                 "reference":row["reference"],
                 "covered_by_candidate_id":duplicate_cover["candidate_id"],
-                "reason":"The exact Hebrew segment at this chapter/verse locator is already present in the same-edition full-book source."
+                "reason":"The exact Hebrew segment at this chapter/verse or siman/seif locator is already present in the same-edition full-text root."
             })
         else:
             ordered.append(row)
@@ -139,9 +140,15 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
         "training_authorized_count":0,
         "dataset_created":False,
         "model_weights_changed":False,
-        "full_book_candidates":len(full_books),
-        "full_book_segment_count":sum(row.get("source_segment_count",0) for row in full_books.values()),
-        "full_book_character_count":sum(row.get("source_character_count",0) for row in full_books.values()),
+        "full_text_root_count":len(full_text_roots),
+        "tanakh_full_book_count":sum(1 for (domain,_,_) in full_text_roots if domain=="tanakh"),
+        "shulchan_aruch_full_section_count":sum(1 for (domain,_,_) in full_text_roots if domain=="shulchan_aruch"),
+        "full_text_root_segment_count":sum(row.get("source_segment_count",0) for row in full_text_roots.values()),
+        "full_text_root_character_count":sum(row.get("source_character_count",0) for row in full_text_roots.values()),
+        "overlap_dedup_removed_by_domain":{
+            domain:sum(1 for item in overlaps if item["domain"]==domain)
+            for domain in sorted({item["domain"] for item in overlaps})
+        },
         "note":"Only exact-version, Hebrew, API-returned Public Domain segments are collected. Book-level nested verse/chapter structure is preserved. Exact segment duplicates already covered by the same-edition full book are removed. All remain pending human/source review. CC-licensed, noncommercial, conflicting and unresolved results are excluded from the PD queue."
     })
     return ordered,summary
