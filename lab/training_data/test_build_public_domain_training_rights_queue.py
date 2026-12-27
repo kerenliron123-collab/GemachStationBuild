@@ -78,6 +78,72 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "failed preflight"):
             build_public_domain_rights_queue([candidate(), candidate()])
 
+
+    def test_exact_nli_rights_conflict_is_blocked_from_pd_review(self):
+        row = candidate("shulchan-aruch-cm-full-lemberg-1898", "shulchan_aruch")
+        audit = {
+            "candidate_id": row["candidate_id"],
+            "edition": row["edition"],
+            "source_text_sha256": row["source_text_sha256"],
+            "external_review_status": "blocked_exact_source_rights_conflict",
+            "sefaria_vs_nli_rights_conflict": True,
+            "nli_record_rights_status": "copyright_restricted_no_license",
+            "nli_canonical_record_id": "NNL_ALEPH990020977730205171",
+            "blockers": ["NLI exact source record is marked copyright restricted."],
+            "evidence_urls": ["https://www.nli.org.il/he/books/NNL_ALEPH990020977730205171/NLI"],
+        }
+        queue, summary = build_public_domain_rights_queue([row], [audit])
+        self.assertEqual(queue[0]["training_decision"], "blocked_source_rights_conflict")
+        self.assertFalse(queue[0]["eligible_for_independent_pd_basis_review"])
+        self.assertEqual(summary["source_rights_conflict_count"], 1)
+        self.assertFalse(queue[0]["training_authorized"])
+        self.assertEqual(summary["training_authorized_count"], 0)
+
+    def test_pd_record_with_free_use_but_commentaries_remains_pending_layer_review(self):
+        row = candidate("shulchan-aruch-oc-full-maginei-1893", "shulchan_aruch")
+        audit = {
+            "candidate_id": row["candidate_id"],
+            "edition": row["edition"],
+            "source_text_sha256": row["source_text_sha256"],
+            "external_review_status": "pending_exact_edition_and_base_layer_review",
+            "sefaria_vs_nli_rights_conflict": False,
+            "nli_record_rights_status": "public_domain_unrestricted",
+            "nli_canonical_record_id": "NNL_ALEPH990020840800205171",
+            "blockers": ["The NLI record includes multiple commentaries; the base layer and print year remain pending."],
+            "evidence_urls": ["https://www.nli.org.il/he/books/NNL_ALEPH990020840800205171/NLI"],
+        }
+        queue, summary = build_public_domain_rights_queue([row], [audit])
+        self.assertEqual(queue[0]["training_decision"], "pending_public_domain_basis_review")
+        self.assertTrue(queue[0]["eligible_for_independent_pd_basis_review"])
+        self.assertEqual(summary["pending_exact_edition_and_layer_review_count"], 1)
+        self.assertFalse(queue[0]["training_authorized"])
+
+    def test_source_audit_hash_and_edition_must_match_candidate(self):
+        row = candidate("shulchan-aruch-yd-full-ashlei-1888", "shulchan_aruch")
+        audit = {
+            "candidate_id": row["candidate_id"],
+            "edition": row["edition"],
+            "source_text_sha256": "0" * 64,
+            "external_review_status": "pending_exact_edition_and_base_layer_review",
+            "sefaria_vs_nli_rights_conflict": False,
+            "nli_record_rights_status": "public_domain_unrestricted",
+        }
+        with self.assertRaisesRegex(ValueError, "text hash mismatch"):
+            build_public_domain_rights_queue([row], [audit])
+
+    def test_rights_conflict_cannot_be_downgraded_to_pending(self):
+        row = candidate("shulchan-aruch-cm-full-lemberg-1898", "shulchan_aruch")
+        audit = {
+            "candidate_id": row["candidate_id"],
+            "edition": row["edition"],
+            "source_text_sha256": row["source_text_sha256"],
+            "external_review_status": "pending_exact_edition_and_base_layer_review",
+            "sefaria_vs_nli_rights_conflict": True,
+            "nli_record_rights_status": "copyright_restricted_no_license",
+        }
+        with self.assertRaisesRegex(ValueError, "Rights conflict must remain blocked"):
+            build_public_domain_rights_queue([row], [audit])
+
     def test_no_rights_evidence_or_jurisdiction_is_marked_complete_by_builder(self):
         queue, summary = build_public_domain_rights_queue([candidate()])
         self.assertIsNone(queue[0]["rights_basis"])
