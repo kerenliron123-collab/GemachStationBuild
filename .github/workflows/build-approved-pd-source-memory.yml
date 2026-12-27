@@ -33,7 +33,8 @@ jobs:
             --approvals lab/sentence_learning/human_approvals.jsonl \
             --exclusions lab/training_data/sft_source_exclusions.jsonl \
             --output approved_pd_source_memory.jsonl \
-            --report approved_pd_source_memory_summary.json
+            --report approved_pd_source_memory_summary.json \\
+            --browser-js /tmp/approved_pd_source_memory_data.js
       - name: Enforce retrieval-only scope and report counts
         run: |
           python - <<'PY'
@@ -49,7 +50,9 @@ jobs:
               raise SystemExit("Retrieval-only source was marked training eligible")
           if report["training_authorized_count"] != 0 or report["model_weights_changed"]:
               raise SystemExit("Source-memory build must never authorize training or update weights")
-          print("APPROVED_PD_SOURCE_MEMORY_VERIFIED")
+          cmp /tmp/approved_pd_source_memory_data.js lab/sentence_learning/approved_pd_source_memory_data.js
+          echo "BROWSER_SOURCE_MEMORY_DATA_MATCHES_APPROVALS"
+          echo "APPROVED_PD_SOURCE_MEMORY_VERIFIED"
           print("RETRIEVAL_ONLY_SOURCES:", len(rows))
           print("TRAINING_AUTHORIZED:", report["training_authorized_count"])
           print("MODEL_WEIGHTS_CHANGED:", report["model_weights_changed"])
@@ -60,5 +63,6 @@ jobs:
           path: |
             approved_pd_source_memory.jsonl
             approved_pd_source_memory_summary.json
+            lab/sentence_learning/approved_pd_source_memory_data.js
           if-no-files-found: error
           retention-days: 30
