@@ -2,6 +2,14 @@
 """Compare Sefaria Tanach-with-Text-Only candidate verses to pinned UXLC XML."""
 from __future__ import annotations
 import argparse
+import concurrent.futures
+import datetime
+import html
+import hashlib
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import json
 import re
 import unicodedata
@@ -335,13 +343,207 @@ def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, A
         "blind_test_accessed": False,
     }
 
+def clean_sefaria_text(value: Any) -> str:
+    """Remove API markup/entities while preserving the underlying text."""
+    if not isinstance(value, str):
+        return ""
+    value = html.unescape(value)
+    value = re.sub(r"<[^>]*>", "", value)
+    return unicodedata.normalize("NFC", value)
+
+def compare_candidate_to_live_sefaria(
+    candidate: dict[str, Any],
+    live_text: list[list[str]],
+) -> dict[str, Any]:
+    expected = candidate.get("source_text_structure")
+    if not isinstance(live_text, list):
+        raise ValueError("Live Sefaria text is not a nested array.")
+    raw_exact = 0
+    consonant_exact = 0
+    mismatches = 0
+    samples = []
+    structure_mismatches = []
+    for ci in range(max(len(expected), len(live_text))):
+        exp_ch = expected[ci] if ci < len(expected) and isinstance(expected[ci], list) else []
+        live_ch = live_text[ci] if ci < len(live_text) and isinstance(live_text[ci], list) else []
+        if len(exp_ch) != len(live_ch):
+            structure_mismatches.append({
+                "chapter": ci + 1,
+                "candidate_verse_count": len(exp_ch),
+                "live_sefaria_verse_count": len(live_ch),
+            })
+        for vi in range(max(len(exp_ch), len(live_ch))):
+            candidate_verse = exp_ch[vi] if vi < len(exp_ch) and isinstance(exp_ch[vi], str) else ""
+            live_verse = clean_sefaria_text(live_ch[vi]) if vi < len(live_ch) else ""
+            candidate_clean = clean_sefaria_text(candidate_verse)
+            candidate_norm = normalize_consonantal_text(candidate_clean)
+            live_norm = normalize_consonantal_text(live_verse)
+            if candidate_clean == live_verse:
+                raw_exact += 1
+            if candidate_norm == live_norm:
+                consonant_exact += 1
+            else:
+                mismatches += 1
+                if len(samples) < 10:
+                    samples.append({
+                        "reference": f"{candidate.get('reference')} {ci + 1}:{vi + 1}",
+                        "candidate": candidate_norm[:200],
+                        "live_sefaria": live_norm[:200],
+                    })
+    candidate_stream = consonantal_letter_stream(" ".join(
+        text for chapter in expected if isinstance(chapter, list)
+        for text in chapter if isinstance(text, str)
+    ))
+    live_stream = consonantal_letter_stream(" ".join(
+        clean_sefaria_text(text) for chapter in live_text if isinstance(chapter, list)
+        for text in chapter if isinstance(text, str)
+    ))
+    return {
+        "candidate_verse_count": sum(len(ch) for ch in expected if isinstance(ch, list)),
+        "live_sefaria_verse_count": sum(len(ch) for ch in live_text if isinstance(ch, list)),
+        "raw_exact_verse_count": raw_exact,
+        "consonant_exact_verse_count": consonant_exact,
+        "consonant_mismatched_verse_count": mismatches,
+        "chapter_structure_mismatch_count": len(structure_mismatches),
+        "chapter_structure_mismatches": structure_mismatches[:12],
+        "full_book_consonantal_stream_exact_match": candidate_stream == live_stream,
+        "candidate_consonantal_stream_sha256": hashlib.sha256(candidate_stream.encode("utf-8")).hexdigest(),
+        "live_sefaria_consonantal_stream_sha256": hashlib.sha256(live_stream.encode("utf-8")).hexdigest(),
+        "mismatch_samples": samples,
+    }
+
+def fetch_current_sefaria_text(candidate: dict[str, Any]) -> dict[str, Any]:
+    """Fetch one complete book in the exact named Sefaria version via v1 API."""
+    ref = candidate["reference"]
+    query = urllib.parse.urlencode({
+        "pad": "0",
+        "context": "0",
+        "commentary": "0",
+        "vhe": "Tanach with Text Only",
+        "stripItags": "1",
+        "alts": "0",
+        "sheets": "0",
+    })
+    url = f"https://www.sefaria.org/api/texts/{urllib.parse.quote(ref, safe='')}?{query}"
+    errors = []
+    for attempt in range(3):
+        try:
+            request = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": "Torah-Editor-Research/1.0",
+                    "Accept": "application/json",
+                },
+            )
+            with urllib.request.urlopen(request, timeout=45) as response:
+                raw = response.read()
+                if response.status != 200:
+                    raise RuntimeError(f"HTTP {response.status}")
+            data = json.loads(raw.decode("utf-8"))
+            live_text = data.get("he")
+            if not isinstance(live_text, list):
+                raise ValueError("Sefaria v1 response did not include a full-book 'he' array.")
+            version_title = data.get("heVersionTitle")
+            if version_title != "Tanach with Text Only":
+                raise ValueError(f"Exact Sefaria version not returned: {version_title!r}")
+            revision_keys = [
+                key for key in data
+                if any(term in key.lower() for term in ("updated", "modified", "revisiondate", "lastupdated"))
+            ]
+            metadata = {
+                "returned_version_title": version_title,
+                "version_source": data.get("heVersionSource"),
+                "license": data.get("heLicense"),
+                "version_notes": data.get("heVersionNotes"),
+                "version_status": data.get("heVersionStatus"),
+                "digitized_by_sefaria": data.get("heDigitizedBySefaria"),
+                "response_keys": sorted(data.keys()),
+                "revision_timestamp_fields_detected": revision_keys,
+                "response_sha256": hashlib.sha256(raw).hexdigest(),
+                "response_size_bytes": len(raw),
+            }
+            return {
+                "reference": ref,
+                "request_url": url,
+                "status": "retrieved_exact_named_version",
+                "metadata": metadata,
+                "comparison": compare_candidate_to_live_sefaria(candidate, live_text),
+            }
+        except Exception as exc:
+            errors.append(f"attempt {attempt + 1}: {type(exc).__name__}: {exc}")
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+    return {
+        "reference": ref,
+        "request_url": url,
+        "status": "fetch_failed_or_exact_version_unavailable",
+        "errors": errors,
+    }
+
+def compare_with_current_sefaria(candidates: list[dict[str, Any]], max_workers: int = 6) -> dict[str, Any]:
+    """Pin current Sefaria exact-version responses and compare them to stored candidates."""
+    started = datetime.datetime.now(datetime.timezone.utc)
+    results: dict[str, dict[str, Any]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futures = {pool.submit(fetch_current_sefaria_text, row): row["reference"] for row in candidates}
+        for future in concurrent.futures.as_completed(futures):
+            reference = futures[future]
+            try:
+                results[reference] = future.result()
+            except Exception as exc:
+                results[reference] = {
+                    "reference": reference,
+                    "status": "comparison_error",
+                    "errors": [f"{type(exc).__name__}: {exc}"],
+                }
+    ordered = [results.get(row["reference"], {"reference": row["reference"], "status": "missing_result"}) for row in candidates]
+    fetched = [row for row in ordered if row.get("status") == "retrieved_exact_named_version"]
+    total_candidate_verses = sum(row["comparison"]["candidate_verse_count"] for row in fetched)
+    total_live_verses = sum(row["comparison"]["live_sefaria_verse_count"] for row in fetched)
+    total_consonant_matches = sum(row["comparison"]["consonant_exact_verse_count"] for row in fetched)
+    total_consonant_mismatches = sum(row["comparison"]["consonant_mismatched_verse_count"] for row in fetched)
+    exact_books = sum(1 for row in fetched if row["comparison"]["full_book_consonantal_stream_exact_match"])
+    return {
+        "schema_version": "sefaria-live-exact-version-snapshot-report-v1",
+        "status": "all_exact_named_versions_fetched" if len(fetched) == len(candidates) else "partial_exact_named_version_fetch",
+        "requested_version_title": "Tanach with Text Only",
+        "retrieved_at_utc": started.isoformat(),
+        "api_endpoint": "GET https://www.sefaria.org/api/texts/{tref}?pad=0&context=0&commentary=0&vhe=Tanach%20with%20Text%20Only&stripItags=1&alts=0&sheets=0",
+        "api_contract": {
+            "full_book": "pad=0 on title-level refs returns the entire book",
+            "exact_version": "vhe selects the exact Hebrew version title",
+            "version_metadata": ["heVersionTitle", "heVersionSource", "heLicense", "heVersionNotes", "heVersionStatus", "heDigitizedBySefaria"],
+            "documented_revision_timestamp": False,
+            "note": "The documented v1 response metadata does not define a version last-updated timestamp. This report therefore pins retrieval time and SHA-256 of every response, but cannot infer the original export date.",
+        },
+        "candidate_book_count": len(candidates),
+        "successfully_fetched_book_count": len(fetched),
+        "fetch_failure_count": len(candidates) - len(fetched),
+        "full_book_consonantal_stream_match_count": exact_books,
+        "full_book_consonantal_stream_mismatch_count": len(fetched) - exact_books,
+        "candidate_verse_count_for_fetched_books": total_candidate_verses,
+        "live_sefaria_verse_count": total_live_verses,
+        "consonant_matched_verse_count": total_consonant_matches,
+        "consonant_mismatched_verse_count": total_consonant_mismatches,
+        "training_authorized_count": 0,
+        "dataset_created": False,
+        "training_started": False,
+        "model_weights_changed": False,
+        "blind_test_accessed": False,
+        "books": ordered,
+    }
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--compare-current-sefaria", action="store_true")
     args = parser.parse_args()
-    report = compare(read_candidates(args.input), args.archive)
+    candidates = read_candidates(args.input)
+    report = compare(candidates, args.archive)
+    if args.compare_current_sefaria:
+        report["current_sefaria_exact_version_comparison"] = compare_with_current_sefaria(candidates)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
