@@ -344,3 +344,21 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - נמצאו גם שתי חלופות רישוי פתוח שאינן PD: Bava Batra 2a ב-CC-BY-SA, וירושלמי ברכות 1:1 במהדורת Guggenheimer ב-CC-BY. הן נשמרו בנפרד ב-`open_license_text_alternatives.jsonl`; נדרש לבדוק ייחוס ו-ShareAlike/היקף הפצה לפי סוג הרישיון.
 - גרסת Sefaria `Torat Emet 363` לרמב״ם החזירה CC-BY-NC במקום Public Domain. היא לא נכללה בתור PD.
 - כל טקסטים אלה הם מועמדים pending ולא דוגמאות אימון. הרשאות אימון מאומתות: 0; לא נוצר dataset; לא הופעל SFT/LoRA ולא שונו משקולות.
+
+## המשך ביצוע — איסוף טקסטים מדויקים והקמת תור מועמדי PD — 27 בדצמבר 2026
+- הרחבת זרעי הבדיקה של Sefaria ל-12 מועמדים מדויקים, בחמש קבוצות נפרדות: תנ״ך 4, בבלי 1, ירושלמי 1, שולחן ערוך 3, רמב״ם 3.
+- חמש הרצות ה-API העצמאיות הסתיימו בהצלחה ב-commit `e2f52ed4200d00c25069d976eeb1777473838593`: [Tanakh 52112837568](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837568), [Bavli 52112837561](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837561), [Yerushalmi 52112837604](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837604), [Shulchan Aruch 52112837613](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837613), [Rambam 52112837542](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52112837542).
+- תוצאות מדויקות:
+  - תנ״ך: 4 קטעים בעברית וב-Public Domain — בראשית י״ח:א׳, שמות כ׳:א׳, תהילים א׳:א׳, ישעיהו א׳:א׳ במהדורה עם ניקוד.
+  - שולחן ערוך: 3 סעיפים ב-Public Domain במהדורת Maginei Eretz, למברג 1893 — אורח חיים ל״ט:א׳, קי״ז:ד׳, תקפ״ה:א׳.
+  - בבלי: בבא בתרא ב׳ ע״א — CC-BY-SA, מסלול רישיון פתוח נפרד, לא PD.
+  - ירושלמי: ברכות א׳:א׳ במהדורת גוגנהיימר — CC-BY, מסלול רישיון פתוח נפרד, לא PD.
+  - רמב״ם: שלוש בדיקות Torat Emet 363/370; אחת הראתה סתירה בין תווית העמוד (PD) לבין Texts API (CC-BY-NC), ושתי האחרות לא התאימו ל-PD הצפוי. כולן נשארו מחוץ לתור PD.
+- נאכפה בדיקת שפה עברית (ה-API חייב להחזיר `he`) וזיהוי סתירה בין רישיון העמוד לרישיון ה-API. סתירת רישוי מועברת להסגר; אין קידום אוטומטי.
+- נבנה collector שמחבר את חמשת דוחות התחומים רק לאחר בדיקת מראה מקום, מהדורה מדויקת, רישיון Public Domain, עברית, מקור גרסה ו-SHA-256: `collect_public_domain_text_candidates.py`.
+- בדיקות collector: 8/8 עברו. בדיקות validator סופי: 6/6 עברו.
+- ההרצה המאוחדת הסתיימה ב-success: [52113329475](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113329475). דוח האינטגרity שלה קבע 7 מועמדים, כל גיבובי המקור אומתו וכל הרשומות נשארו pending בלבד.
+- קובץ המועמדים המרכזי עודכן: `public_domain_text_candidates.jsonl` — כעת 7 רשומות מדויקות: 4 תנ״ך ו-3 שולחן ערוך.
+- בדיקת integrity עצמאית של הקובץ המעודכן הסתיימה ב-success: [52113683873](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113683873). היא אישרה 7 רשומות, עברית ו-SHA-256 תקינים.
+- תמונת מצב של 50 רשומות קטלוג NLI: 44 מועמדים עם תווית PD unrestricted ו-6 רשומות non-commercial מוחרגות. חלוקה: תנ״ך 15/2, בבלי 15/2, ירושלמי 10/0, שולחן ערוך 3/2, רמב״ם 1/0 (PD/החרגה).
+- אין לבלבל בין קובץ 7 הטקסטים המועמדים לבין dataset אימון: הרשומות עדיין `pending_source_and_rights_review`; לא ניתנה הרשאת אימון, לא נוצר dataset, לא הופעל SFT/LoRA ולא שונו משקולות.
