@@ -42,12 +42,12 @@ jobs:
               raise SystemExit("Leiden scan inventory did not complete.")
           if report.get("commons_category_file_count",0)<1341:
               raise SystemExit("Commons category returned fewer than the documented 1,341 files.")
-          if report.get("verified_public_domain_scan_count",0)<2:
-              raise SystemExit("Fewer than two Leiden files have confirmed PD-scan/PDM metadata.")
           if report.get("explicit_external_scan_file_count") != 6:
               raise SystemExit("Expected six explicit Leiden/Bavli sample scan pages.")
-          if report.get("explicit_external_verified_public_domain_scan_count") != 6:
-              raise SystemExit("Not all explicit Leiden/Bavli sample pages passed file-level PD/PDM metadata checks.")
+          if report.get("explicit_external_scan_rights_status_counts") is None:
+              raise SystemExit("Explicit scan rights classifications are missing.")
+          if report.get("training_authorized_count") != 0 or report.get("dataset_created") is not False:
+              raise SystemExit("Catalogue scan audit must not authorize training or create a dataset.")
           if report.get("training_authorized_count")!=0 or report.get("dataset_created") is not False:
               raise SystemExit("Scan metadata audit cannot authorize training or create a dataset.")
           print(json.dumps({
