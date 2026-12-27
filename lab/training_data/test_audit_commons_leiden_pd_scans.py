@@ -66,6 +66,14 @@ class CommonsRightsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_explicit_scan_file_rows(path)
 
+    def test_public_domain_mark_detected_when_license_url_is_html_link(self):
+        result=classify_extmetadata({
+            "LicenseShortName":field("Public domain"),
+            "LicenseUrl":field('<a href="https://creativecommons.org/publicdomain/mark/1.0/">Public Domain Mark 1.0</a>'),
+            "UsageTerms":field("Public domain")
+        })
+        self.assertEqual(result["status"],"verified_public_domain_scan")
+
     def test_commons_fetch_retries_429_and_honors_retry_after(self):
         import io
         import json
