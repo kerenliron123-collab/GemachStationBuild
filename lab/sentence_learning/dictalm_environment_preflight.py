@@ -62,7 +62,7 @@ SFT_TRAINER_REQUIRED = {
 }
 
 
-def _resolve_revision(model_id: str) -> str:
+def resolve_model_revision(model_id: str = MODEL_ID) -> str:
     try:
         from huggingface_hub import HfApi
     except ImportError as exc:
@@ -183,7 +183,7 @@ def run_environment_preflight(
     revision = model_revision
     if resolve_model_revision:
         try:
-            revision = _resolve_revision(MODEL_ID)
+            revision = resolve_model_revision(MODEL_ID)
         except Exception as exc:
             errors.append(f"model_revision_resolution_failed:{type(exc).__name__}:{exc}")
     if revision is not None and not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
@@ -273,12 +273,12 @@ def run_environment_preflight(
         ),
     }
     report_path = Path(output_dir) / "environment-preflight.json"
+    report["report_path"] = str(report_path.resolve())
     temporary_path = report_path.with_suffix(".json.tmp")
     temporary_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     temporary_path.replace(report_path)
-    report["report_path"] = str(report_path.resolve())
     return report
 
 
