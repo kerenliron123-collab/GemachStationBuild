@@ -109,7 +109,7 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
                  patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()), \
-                 patch("dictalm_environment_preflight._resolve_revision", return_value="e" * 40):
+                 patch("dictalm_environment_preflight.resolve_model_revision", return_value="e" * 40):
                 report = run_environment_preflight(
                     temp, require_cuda=True, resolve_model_revision=True, require_model_revision=True
                 )
