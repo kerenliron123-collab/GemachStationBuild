@@ -12,6 +12,44 @@
     if (root.document) api.install(root);
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function factory() {
+  function attachApprovedSourceMemory(root, records) {
+    const host = root || (typeof window !== 'undefined' ? window : null);
+    if (!host) return Promise.resolve({ attached: false, reason: 'browser_window_required' });
+    const retrievalModule = host.ApprovedSourceRetrieval;
+    const adapter = host.__editorRuntimeAdapter;
+    const sourceRecords = Array.isArray(records) ? records : host.ApprovedPdSourceMemory;
+    if (!retrievalModule || typeof retrievalModule.createRetriever !== 'function') {
+      return Promise.resolve({ attached: false, reason: 'approved_source_retrieval_module_missing' });
+    }
+    if (!adapter || typeof adapter.mountApprovedSourcePanel !== 'function') {
+      return Promise.resolve({ attached: false, reason: 'editor_runtime_adapter_missing' });
+    }
+    if (!Array.isArray(sourceRecords)) {
+      return Promise.resolve({ attached: false, reason: 'approved_source_memory_data_missing' });
+    }
+    return retrievalModule.createRetriever(sourceRecords, host.crypto).then(retriever => {
+      const mounted = adapter.mountApprovedSourcePanel(retrievalModule, retriever);
+      if (!mounted || !mounted.mounted) throw new Error(mounted && mounted.reason || 'approved_source_panel_mount_failed');
+      const summary = retriever.summary();
+      const status = host.EditorIntegrationStatus || {};
+      status.approvedSourceRetrieval = {
+        ready: true, verifiedSources: summary.verifiedRecordCount,
+        exactReferences: summary.uniqueReferenceCount, rejectedRecords: summary.rejectedRecordCount,
+        trainingAuthorized: 0, modelWeightsChanged: false
+      };
+      host.EditorIntegrationStatus = status;
+      return { attached: true, summary };
+    }).catch(error => {
+      const status = host.EditorIntegrationStatus || {};
+      status.approvedSourceRetrieval = {
+        ready: false, reason: String(error && error.message || error),
+        trainingAuthorized: 0, modelWeightsChanged: false
+      };
+      host.EditorIntegrationStatus = status;
+      return { attached: false, reason: status.approvedSourceRetrieval.reason };
+    });
+  }
+
   function install(root, options) {
     const host = root || (typeof window !== 'undefined' ? window : null);
     if (!host || !host.document) return { installed: false, reason: 'browser_window_required' };
@@ -76,6 +114,10 @@
       }
       host.__editorRuntimeAdapter = adapter;
       publish(report, panel);
+      const memoryRecords = Array.isArray(opts.approvedSourceMemory) ? opts.approvedSourceMemory : host.ApprovedPdSourceMemory;
+      if (host.ApprovedSourceRetrieval && Array.isArray(memoryRecords)) {
+        host.EditorApprovedSourceRetrievalReady = attachApprovedSourceMemory(host, memoryRecords);
+      }
       return adapter;
     };
 
@@ -103,5 +145,5 @@
     return { removed: !!adapter };
   }
 
-  return Object.freeze({ install, uninstall });
+  return Object.freeze({ install, uninstall, attachApprovedSourceMemory });
 });
