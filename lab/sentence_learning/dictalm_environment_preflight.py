@@ -74,6 +74,57 @@ def resolve_model_revision(model_id: str = MODEL_ID) -> str:
     return sha.lower()
 
 
+def inspect_model_artifacts(model_id: str, revision: str) -> dict[str, Any]:
+    """Load only model config/tokenizer metadata, never model weight tensors."""
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+        raise ValueError("Model artifact inspection requires an immutable 40-character commit SHA.")
+    try:
+        from transformers import AutoConfig, AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError("transformers is required for model metadata inspection.") from exc
+
+    config = AutoConfig.from_pretrained(
+        model_id, revision=revision, trust_remote_code=False
+    )
+    config_commit = getattr(config, "_commit_hash", None)
+    if config_commit and config_commit.lower() != revision.lower():
+        raise RuntimeError(
+            f"Model config resolved to {config_commit}, not pinned revision {revision}."
+        )
+    if bool(getattr(config, "is_encoder_decoder", False)):
+        raise RuntimeError("The selected model is encoder-decoder; this trainer requires a causal LM.")
+    architectures = getattr(config, "architectures", None) or []
+    if not isinstance(architectures, (list, tuple)) or not architectures:
+        raise RuntimeError("Model config does not declare a supported architecture.")
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        model_id, revision=revision, trust_remote_code=False
+    )
+    chat_template = getattr(tokenizer, "chat_template", None)
+    if not isinstance(chat_template, str) or not chat_template.strip():
+        raise RuntimeError("Pinned tokenizer has no chat template; SFTTrainer input cannot be rendered.")
+
+    template_hash = __import__("hashlib").sha256(
+        chat_template.encode("utf-8")
+    ).hexdigest()
+    return {
+        "model_id": model_id,
+        "revision": revision.lower(),
+        "config_revision": config_commit,
+        "config_class": type(config).__name__,
+        "model_type": getattr(config, "model_type", None),
+        "architectures": list(architectures),
+        "is_encoder_decoder": bool(getattr(config, "is_encoder_decoder", False)),
+        "max_position_embeddings": getattr(config, "max_position_embeddings", None),
+        "config_vocab_size": getattr(config, "vocab_size", None),
+        "tokenizer_class": type(tokenizer).__name__,
+        "tokenizer_vocab_size": len(tokenizer),
+        "chat_template_present": True,
+        "chat_template_sha256": template_hash,
+        "weight_tensors_downloaded": False,
+    }
+
+
 def _check_output_directory(path: Path) -> dict[str, Any]:
     path.mkdir(parents=True, exist_ok=True)
     probe_path: Path | None = None
@@ -171,6 +222,7 @@ def run_environment_preflight(
     model_revision: str | None = None,
     resolve_latest_model: bool = False,
     require_model_revision: bool = False,
+    inspect_model: bool = False,
 ) -> dict[str, Any]:
     if min_free_vram_gb <= 0:
         raise ValueError("min_free_vram_gb must be greater than zero.")
@@ -197,6 +249,18 @@ def run_environment_preflight(
 
     libraries = _library_contract()
     errors.extend(libraries["missing_or_incompatible"])
+
+    model_metadata: dict[str, Any] | None = None
+    if inspect_model:
+        if revision is None:
+            errors.append("model_metadata_inspection_requires_pinned_revision")
+        elif libraries["missing_or_incompatible"]:
+            warnings.append("model_metadata_inspection_skipped_due_to_library_errors")
+        else:
+            try:
+                model_metadata = inspect_model_artifacts(MODEL_ID, revision)
+            except Exception as exc:
+                errors.append(f"model_metadata_inspection_failed:{type(exc).__name__}:{exc}")
 
     gpu: dict[str, Any] = {
         "available": False,
@@ -254,6 +318,7 @@ def run_environment_preflight(
         "model_id": MODEL_ID,
         "model_revision": revision,
         "model_revision_pinned": revision is not None,
+        "model_metadata": model_metadata,
         "python": sys.version,
         "platform": platform.platform(),
         "machine": platform.machine(),
@@ -290,6 +355,10 @@ def main() -> int:
     parser.add_argument("--model-revision")
     parser.add_argument("--resolve-model-revision", action="store_true")
     parser.add_argument("--require-model-revision", action="store_true")
+    parser.add_argument(
+        "--inspect-model", action="store_true",
+        help="Fetch the pinned config/tokenizer metadata only; does not download model weights.",
+    )
     args = parser.parse_args()
     try:
         report = run_environment_preflight(
@@ -299,6 +368,7 @@ def main() -> int:
             model_revision=args.model_revision,
             resolve_latest_model=args.resolve_model_revision,
             require_model_revision=args.require_model_revision,
+            inspect_model=args.inspect_model,
         )
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["ready_for_training"] else 2
