@@ -4,7 +4,7 @@ import types
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import dictalm_environment_preflight as environment_preflight
 from dictalm_environment_preflight import inspect_model_artifacts, run_environment_preflight
@@ -80,8 +80,8 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
             def __len__(self):
                 return 32000
 
-        config_loader = SimpleNamespace(from_pretrained=__import__("unittest.mock").mock.Mock(return_value=config))
-        tokenizer_loader = SimpleNamespace(from_pretrained=__import__("unittest.mock").mock.Mock(return_value=FakeTokenizer()))
+        config_loader = SimpleNamespace(from_pretrained=Mock(return_value=config))
+        tokenizer_loader = SimpleNamespace(from_pretrained=Mock(return_value=FakeTokenizer()))
         fake_transformers = types.ModuleType("transformers")
         fake_transformers.AutoConfig = config_loader
         fake_transformers.AutoTokenizer = tokenizer_loader
