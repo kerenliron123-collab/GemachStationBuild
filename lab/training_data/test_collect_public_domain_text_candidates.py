@@ -100,6 +100,42 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len(rows),2)
         self.assertEqual(summary["overlapping_segment_candidates_removed_count"],0)
 
+    def test_shulchan_aruch_full_section_deduplicates_exact_siman_seif(self):
+        simanim=[[] for _ in range(117)]
+        simanim[116]=["סעיף א","סעיף ב","סעיף ג","קטע מדויק"]
+        full_text="\n".join(["סעיף א","סעיף ב","סעיף ג","קטע מדויק"])
+        root=report_row(candidate_id="oc-full",domain="shulchan_aruch",
+            normalized_reference="Shulchan Arukh, Orach Chayim",
+            reference_candidate="Shulchan Arukh, Orach Chayim",
+            source_text=full_text,source_text_sha256=hashlib.sha256(full_text.encode()).hexdigest(),
+            source_text_structure=simanim,source_segment_count=4,source_text_characters=len(full_text))
+        sample=report_row(candidate_id="oc-117-4",domain="shulchan_aruch",
+            normalized_reference="Shulchan Arukh, Orach Chayim 117:4",
+            reference_candidate="Shulchan Arukh, Orach Chayim 117:4",
+            source_text="קטע מדויק",source_text_sha256=hashlib.sha256("קטע מדויק".encode()).hexdigest(),
+            source_text_structure="קטע מדויק")
+        rows,summary=self.collect([root,sample],domain="shulchan_aruch")
+        self.assertEqual([r["candidate_id"] for r in rows],["oc-full"])
+        self.assertEqual(summary["overlapping_segment_candidates_removed_count"],1)
+        self.assertEqual(summary["overlap_dedup_removed_by_domain"],{"shulchan_aruch":1})
+    def test_same_shulchan_text_at_different_siman_seif_is_not_deduplicated(self):
+        simanim=[[] for _ in range(117)]
+        simanim[116]=["טקסט א","טקסט ב"]
+        full_text="טקסט א\nטקסט ב"
+        root=report_row(candidate_id="oc-full",domain="shulchan_aruch",
+            normalized_reference="Shulchan Arukh, Orach Chayim",
+            reference_candidate="Shulchan Arukh, Orach Chayim",
+            source_text=full_text,source_text_sha256=hashlib.sha256(full_text.encode()).hexdigest(),
+            source_text_structure=simanim,source_segment_count=2,source_text_characters=len(full_text))
+        sample=report_row(candidate_id="oc-117-1",domain="shulchan_aruch",
+            normalized_reference="Shulchan Arukh, Orach Chayim 117:1",
+            reference_candidate="Shulchan Arukh, Orach Chayim 117:1",
+            source_text="טקסט ב",source_text_sha256=hashlib.sha256("טקסט ב".encode()).hexdigest(),
+            source_text_structure="טקסט ב")
+        rows,summary=self.collect([root,sample],domain="shulchan_aruch")
+        self.assertEqual(len(rows),2)
+        self.assertEqual(summary["overlapping_segment_candidates_removed_count"],0)
+
     def test_different_editions_are_not_deduplicated(self):
         root_text="פסוק ראשון\nפסוק שני"
         root=report_row(candidate_id="genesis-full",normalized_reference="Genesis",reference_candidate="Genesis",
