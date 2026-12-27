@@ -243,8 +243,41 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
             "sefaria_vs_nli_rights_conflict": True,
             "nli_record_rights_status": "copyright_restricted_no_license",
             "alternative_pd_scan_candidates": [
-                {"nli_record_id": "NNL_ALEPH990020846100205171", "rights_status": "public_domain_unrestricted"},
-                {"nli_record_id": "NNL_ALEPH990020845910205171", "rights_status": "public_domain_unrestricted"},
+                {
+                    "nli_record_id": "NNL_ALEPH990020846100205171",
+                    "rights_status": "public_domain_unrestricted",
+                    "thumbnail_asset_id": "FL250465272",
+                    "catalogue_imprint_year_present": False,
+                    "full_scan_pages_inspected": 0,
+                    "edition_year_verified_from_scan": False,
+                    "text_match_verified": False,
+                },
+                {
+                    "nli_record_id": "NNL_ALEPH990020845910205171",
+                    "rights_status": "public_domain_unrestricted",
+                    "reader_control": "לקריאה מקוונת",
+                    "reader_url_resolved": False,
+                    "catalogue_imprint_year_present": False,
+                    "pages_inspected": 0,
+                    "edition_year_verified_from_scan": False,
+                    "text_match_verified": False,
+                },
+                {
+                    "nli_record_id": "NNL_ALEPH990020698480205171",
+                    "rights_status": "public_domain_unrestricted",
+                    "thumbnail_asset_id": "FL240889428",
+                    "catalogue_imprint_year_present": False,
+                    "full_scan_pages_inspected": 0,
+                    "edition_year_verified_from_scan": False,
+                    "text_match_verified": False,
+                },
+                {
+                    "nli_record_id": "NNL_ALEPH990013055810205171",
+                    "rights_status": "public_domain_unrestricted",
+                    "catalogue_imprint_year_present": False,
+                    "edition_year_verified_from_scan": False,
+                    "text_match_verified": False,
+                },
             ],
             "excluded_alternative_records": [
                 {"nli_record_id": "NNL_ALEPH990020845870205171", "rights_status": "public_domain_noncommercial_only"}
@@ -253,7 +286,22 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
         }
         queue, summary = build_public_domain_rights_queue([row], [audit])
         self.assertEqual(queue[0]["training_decision"], "blocked_source_rights_conflict")
-        self.assertEqual(len(queue[0]["alternative_pd_scan_candidates"]), 2)
+        alternatives = {x["nli_record_id"]: x for x in queue[0]["alternative_pd_scan_candidates"]}
+        self.assertEqual(
+            set(alternatives),
+            {
+                "NNL_ALEPH990020846100205171",
+                "NNL_ALEPH990020845910205171",
+                "NNL_ALEPH990020698480205171",
+                "NNL_ALEPH990013055810205171",
+            },
+        )
+        self.assertEqual(alternatives["NNL_ALEPH990020846100205171"]["thumbnail_asset_id"], "FL250465272")
+        self.assertEqual(alternatives["NNL_ALEPH990020698480205171"]["thumbnail_asset_id"], "FL240889428")
+        for alternative in alternatives.values():
+            self.assertFalse(alternative.get("edition_year_verified_from_scan", False))
+            self.assertFalse(alternative.get("text_match_verified", False))
+        self.assertEqual(queue[0]["training_decision"], "blocked_source_rights_conflict")
         self.assertEqual(queue[0]["excluded_alternative_records"][0]["rights_status"], "public_domain_noncommercial_only")
         self.assertFalse(queue[0]["eligible_for_independent_pd_basis_review"])
         self.assertFalse(queue[0]["training_authorized"])
