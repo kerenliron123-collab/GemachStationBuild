@@ -2,7 +2,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const bootstrap = require('./editor_runtime_integration_bootstrap.js');
-const runtime = require('./editor_runtime_integration.test.cjs');
 
 class Target {
   constructor() { this.listeners = new Map(); }
