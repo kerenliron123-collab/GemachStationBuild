@@ -1,0 +1,77 @@
+name: Public Domain training-rights review queue
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/public_domain_text_candidates.jsonl
+      - lab/training_data/validate_public_domain_training_candidates.py
+      - lab/training_data/build_pending_source_segment_index.py
+      - lab/training_data/build_public_domain_training_rights_queue.py
+      - lab/training_data/test_build_public_domain_training_rights_queue.py
+      - lab/training_data/test_validate_public_domain_training_candidates.py
+      - lab/training_data/validate_training_rights_decisions.py
+      - lab/training_data/test_validate_training_rights_decisions.py
+      - lab/training_data/public_domain_training_rights_decisions.jsonl
+      - .github/workflows/public-domain-rights-review-queue.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-domain-rights-review-\${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-and-validate-pd-review-queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run candidate and rights-decision tests
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_validate_public_domain_training_candidates.py' -v
+          python -m unittest discover -s lab/training_data -p 'test_build_public_domain_training_rights_queue.py' -v
+          python -m unittest discover -s lab/training_data -p 'test_validate_training_rights_decisions.py' -v
+      - name: Build the separate Public Domain rights queue
+        run: |
+          mkdir -p build/public-domain-rights
+          python lab/training_data/build_public_domain_training_rights_queue.py \
+            --input lab/training_data/public_domain_text_candidates.jsonl \
+            --output build/public-domain-rights/public_domain_training_rights_review_queue.jsonl \
+            --summary build/public-domain-rights/public_domain_training_rights_review_summary.json
+      - name: Validate submitted PD basis packets without authorizing training
+        run: |
+          python lab/training_data/validate_training_rights_decisions.py \
+            --queue build/public-domain-rights/public_domain_training_rights_review_queue.jsonl \
+            --decisions lab/training_data/public_domain_training_rights_decisions.jsonl \
+            --output-dir build/public-domain-rights/decision-validation
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          base = Path("build/public-domain-rights")
+          summary = json.loads((base / "public_domain_training_rights_review_summary.json").read_text(encoding="utf-8"))
+          report = json.loads((base / "decision-validation/rights_review_submission_report.json").read_text(encoding="utf-8"))
+          if summary["candidate_count"] != 44 or summary["queue_count"] != 44:
+              raise SystemExit("Expected 44 candidate-specific Public Domain rights-review records.")
+          if summary["queue_counts_by_domain"] != {"shulchan_aruch": 3, "tanakh": 41}:
+              raise SystemExit(f"Unexpected domain split: {summary['queue_counts_by_domain']}")
+          if summary["external_rights_evidence_verified_count"] != 0 or summary["jurisdiction_reviews_complete_count"] != 0:
+              raise SystemExit("The queue builder must not claim external rights/jurisdiction review is complete.")
+          if report["training_authorized_records"] != 0 or report["training_started"] is not False:
+              raise SystemExit("Rights review must never authorize training or start training.")
+          if report["model_weights_changed"] is not False:
+              raise SystemExit("No model weights may change in this workflow.")
+          if report["decision_records"] != 0:
+              raise SystemExit("Unexpected PD decisions found; inspect before accepting this run.")
+          print(json.dumps({"queue_summary": summary, "decision_report": report}, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload Public Domain rights review queue
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-domain-training-rights-review
+          path: build/public-domain-rights/
+          if-no-files-found: error
