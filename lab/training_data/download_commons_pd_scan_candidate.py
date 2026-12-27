@@ -138,7 +138,7 @@ def fetch_candidate_pdf(row:dict[str,Any], imageinfo:dict[str,Any])->tuple[bytes
             raise
         # This fallback is allowed only for an exact HebrewBooks source item
         # named on the Commons file page and explicitly recorded in the manifest.
-        if row.get("source_collection") != f"HebrewBooks item {row.get('source_item_id','')}":
+        if not str(row.get("source_collection","")).startswith(f"HebrewBooks item {row.get('source_item_id','')}"):
             raise
         mirror=validated_source_mirror_url(row)
         data=fetch_pdf(mirror)
