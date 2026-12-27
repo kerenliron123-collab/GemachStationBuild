@@ -48,8 +48,34 @@ def canonical_sha256(value: dict[str, Any]) -> str:
 
 def build_public_domain_rights_queue(
     candidates: list[dict[str, Any]],
+    source_audit: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     preflight, candidate_results = validate_candidates(candidates)
+    source_audit = source_audit or []
+    candidate_by_id = {row["candidate_id"]: row for row in candidates}
+    audit_by_id: dict[str, dict[str, Any]] = {}
+    allowed_audit_statuses = {
+        "blocked_exact_source_rights_conflict",
+        "pending_exact_edition_and_base_layer_review",
+    }
+    for audit_row in source_audit:
+        candidate_id = audit_row.get("candidate_id")
+        if not isinstance(candidate_id, str) or candidate_id not in candidate_by_id:
+            raise ValueError(f"Source audit references unknown candidate: {candidate_id!r}")
+        if candidate_id in audit_by_id:
+            raise ValueError(f"Duplicate source audit record for candidate: {candidate_id}")
+        if audit_row.get("external_review_status") not in allowed_audit_statuses:
+            raise ValueError(f"Unsupported source audit status for {candidate_id}")
+        candidate = candidate_by_id[candidate_id]
+        if audit_row.get("source_text_sha256") != candidate.get("source_text_sha256"):
+            raise ValueError(f"Source audit text hash mismatch for {candidate_id}")
+        if audit_row.get("edition") != candidate.get("edition"):
+            raise ValueError(f"Source audit edition mismatch for {candidate_id}")
+        if audit_row.get("sefaria_vs_nli_rights_conflict") is True and audit_row.get("external_review_status") != "blocked_exact_source_rights_conflict":
+            raise ValueError(f"Rights conflict must remain blocked for {candidate_id}")
+        if audit_row.get("nli_record_rights_status") == "copyright_restricted_no_license" and audit_row.get("external_review_status") != "blocked_exact_source_rights_conflict":
+            raise ValueError(f"Copyright-restricted NLI record must remain blocked for {candidate_id}")
+        audit_by_id[candidate_id] = audit_row
     if preflight.get("metadata_precheck_failed_count") != 0:
         raise ValueError(
             "Cannot build Public Domain rights queue: "
@@ -80,6 +106,13 @@ def build_public_domain_rights_queue(
             "source_text_sha256": row["source_text_sha256"],
             "source_group_id": row["source_group_id"],
         }
+        audit = audit_by_id.get(candidate_id)
+        audit_status = (
+            audit.get("external_review_status") if audit
+            else "not_yet_audited_exact_catalogue_record"
+        )
+        audit_blocked = audit_status == "blocked_exact_source_rights_conflict"
+        audit_snapshot_sha256 = canonical_sha256(audit) if audit else None
         queue.append({
             "approval_id": f"public-domain:{candidate_id}",
             "candidate_id": candidate_id,
@@ -101,6 +134,13 @@ def build_public_domain_rights_queue(
             "candidate_manifest_evidence_sha256": canonical_sha256(evidence_snapshot),
             "candidate_preflight_status": result["status"],
             "candidate_source_review_status": row["human_review_status"],
+            "external_source_audit_status": audit_status,
+            "external_source_audit_snapshot_sha256": audit_snapshot_sha256,
+            "external_source_record_id": audit.get("nli_canonical_record_id") if audit else None,
+            "external_source_record_rights_status": audit.get("nli_record_rights_status") if audit else None,
+            "external_source_audit_evidence_urls": audit.get("evidence_urls", []) if audit else [],
+            "external_source_audit_blockers": audit.get("blockers", []) if audit else ["Exact catalogue record, edition and content layer have not yet been independently audited."],
+            "eligible_for_independent_pd_basis_review": not audit_blocked,
             "training_rights_route": "public_domain_basis_and_jurisdiction_review_required",
             "requested_training_scope": TRAINING_SCOPE,
             "rights_basis": None,
@@ -110,7 +150,10 @@ def build_public_domain_rights_queue(
             "attribution_required": row.get("attribution_required"),
             "attribution_text": row.get("attribution_text"),
             "training_authorized": False,
-            "training_decision": "pending_public_domain_basis_review",
+            "training_decision": (
+                "blocked_source_rights_conflict" if audit_blocked
+                else "pending_public_domain_basis_review"
+            ),
             "dataset_imported": False,
             "model_weights_changed": False,
             "note_he": (
@@ -127,6 +170,22 @@ def build_public_domain_rights_queue(
         "queue_count": len(queue),
         "queue_counts_by_domain": dict(sorted(Counter(row["domain"] for row in queue).items())),
         "candidate_preflight_passed": True,
+        "source_audit_record_count": len(source_audit),
+        "source_audit_records_by_status": dict(sorted(Counter(
+            row.get("external_review_status", "unknown") for row in source_audit
+        ).items())),
+        "source_rights_conflict_count": sum(
+            1 for row in queue if row["training_decision"] == "blocked_source_rights_conflict"
+        ),
+        "pending_exact_edition_and_layer_review_count": sum(
+            1 for row in queue if row["external_source_audit_status"] == "pending_exact_edition_and_base_layer_review"
+        ),
+        "not_yet_audited_exact_catalogue_record_count": sum(
+            1 for row in queue if row["external_source_audit_status"] == "not_yet_audited_exact_catalogue_record"
+        ),
+        "eligible_for_independent_pd_basis_review_count": sum(
+            1 for row in queue if row["eligible_for_independent_pd_basis_review"]
+        ),
         "external_rights_evidence_verified_count": 0,
         "jurisdiction_reviews_complete_count": 0,
         "independent_rights_reviews_complete_count": 0,
@@ -138,8 +197,9 @@ def build_public_domain_rights_queue(
             "The queue is intentionally separate from the 14-source permission queue. "
             "Public Domain candidates do not require a rights-holder email when the exact "
             "edition is genuinely public domain, but each candidate still needs documented "
-            "jurisdiction/source evidence and independent review. This builder performs no "
-            "legal determination and never authorizes training."
+            "jurisdiction/source evidence and independent review. Exact-source conflicts are "
+            "explicitly blocked and composite scan layers remain pending. This builder performs "
+            "no legal determination and never authorizes training."
         ),
     }
     return queue, summary
@@ -150,10 +210,12 @@ def main() -> int:
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--summary", type=Path, required=True)
+    parser.add_argument("--source-audit", type=Path, default=None)
     args = parser.parse_args()
 
     candidates = read_jsonl(args.input)
-    queue, summary = build_public_domain_rights_queue(candidates)
+    source_audit = read_jsonl(args.source_audit) if args.source_audit else []
+    queue, summary = build_public_domain_rights_queue(candidates, source_audit)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.summary.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
