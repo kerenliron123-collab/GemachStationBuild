@@ -1,4 +1,6 @@
-import unittest\nfrom urllib.error import HTTPError\nfrom io import BytesIO
+import unittest
+from urllib.error import HTTPError
+from io import BytesIO
 from probe_nli_iiif_manifest import fetch_manifest
 
 class NliManifestTests(unittest.TestCase):
