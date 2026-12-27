@@ -1,6 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { webcrypto } = require('node:crypto');
 const runtime = require('./editor_runtime_integration.js');
 
@@ -453,4 +455,16 @@ test('niqqud does not start when its model self-test has failed', async () => {
   assert.equal(result.started, false);
   assert.equal(result.reason, 'nikud_model_self_test_failed');
   assert.equal(env.doc.getElementById('pn-nikud-run').clicked, 0);
+});
+
+
+test('runtime selector contract matches the pinned read-only upstream editor snapshot', () => {
+  const manifestPath = path.join(__dirname, 'editor_runtime_compatibility_manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.equal(manifest.upstream.repository, 'netivdosIL/style-editor-models');
+  assert.equal(manifest.upstream.commit, '5f6d0b6959994189b6cb6caf827240ccd3f4e120');
+  assert.equal(manifest.upstream.file_blob_sha, '4ebe8d793f52c0488b56e22bc1c6f63bf39ff871');
+  assert.equal(manifest.upstream.access, 'read_only_push_false');
+  assert.equal(manifest.upstream.license, 'proprietary_all_rights_reserved');
+  assert.deepEqual(runtime.CONTRACT, manifest.selectors);
 });
