@@ -1,0 +1,91 @@
+import hashlib
+import unittest
+
+from build_public_domain_training_rights_queue import build_public_domain_rights_queue
+
+
+def candidate(candidate_id="tanakh-genesis", domain="tanakh"):
+    text = "א\nב"
+    return {
+        "candidate_id": candidate_id,
+        "domain": domain,
+        "work": "Genesis" if domain == "tanakh" else "Shulchan Arukh",
+        "reference": "Genesis" if domain == "tanakh" else "Shulchan Arukh, Orach Chayim",
+        "edition": "Tanach with Text Only" if domain == "tanakh" else "Lemberg print, 1893",
+        "license": "Public Domain",
+        "license_evidence": "Sefaria exact-version Texts API returned Public Domain",
+        "source_url": "https://example.org/source",
+        "version_source_url": "https://example.org/version",
+        "source_text": text,
+        "source_text_structure": [["א", "ב"]],
+        "reference_structure": {
+            "node_type": "JaggedArrayNode",
+            "depth": 2,
+            "section_names": ["Chapter", "Verse"] if domain == "tanakh" else ["Siman", "Seif"],
+            "address_types": ["Perek", "Pasuk"] if domain == "tanakh" else ["Siman", "Seif"],
+        },
+        "source_text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "source_language": "he",
+        "source_segment_count": 2,
+        "source_character_count": len(text),
+        "api_reference_verified": True,
+        "api_exact_version_found": True,
+        "api_license_matches": True,
+        "api_language_matches": True,
+        "source_text_returned_from_exact_api_version": True,
+        "human_review_status": "pending_source_and_rights_review",
+        "training_rights_verified": False,
+        "training_authorized": False,
+        "dataset_imported": False,
+        "model_weights_changed": False,
+        "source_group_id": candidate_id,
+    }
+
+
+class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
+    def test_candidate_becomes_pending_pd_review_record_not_authorization(self):
+        queue, summary = build_public_domain_rights_queue([candidate()])
+        self.assertEqual(summary["queue_count"], 1)
+        self.assertEqual(summary["training_authorized_count"], 0)
+        self.assertFalse(summary["dataset_created"])
+        self.assertEqual(queue[0]["training_decision"], "pending_public_domain_basis_review")
+        self.assertFalse(queue[0]["training_authorized"])
+        self.assertFalse(queue[0]["dataset_imported"])
+        self.assertEqual(queue[0]["source_text_sha256"], candidate()["source_text_sha256"])
+        self.assertTrue(queue[0]["candidate_manifest_evidence_sha256"])
+
+    def test_tanakh_and_shulchan_aruch_stay_in_separate_domains(self):
+        queue, summary = build_public_domain_rights_queue([
+            candidate("tanakh-1", "tanakh"),
+            candidate("shulchan-1", "shulchan_aruch"),
+        ])
+        self.assertEqual(summary["queue_counts_by_domain"], {"shulchan_aruch": 1, "tanakh": 1})
+        self.assertEqual({row["domain"] for row in queue}, {"tanakh", "shulchan_aruch"})
+
+    def test_cc_license_cannot_enter_public_domain_queue(self):
+        row = candidate()
+        row["license"] = "CC-BY-SA"
+        with self.assertRaisesRegex(ValueError, "failed preflight"):
+            build_public_domain_rights_queue([row])
+
+    def test_hash_mismatch_fails_closed(self):
+        row = candidate()
+        row["source_text"] = "נוסח אחר"
+        with self.assertRaisesRegex(ValueError, "parent source SHA-256 mismatch"):
+            build_public_domain_rights_queue([row])
+
+    def test_duplicate_candidate_ids_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "duplicate candidate_id"):
+            build_public_domain_rights_queue([candidate(), candidate()])
+
+    def test_no_rights_evidence_or_jurisdiction_is_marked_complete_by_builder(self):
+        queue, summary = build_public_domain_rights_queue([candidate()])
+        self.assertIsNone(queue[0]["rights_basis"])
+        self.assertIsNone(queue[0]["jurisdiction"])
+        self.assertIsNone(queue[0]["external_evidence_reference"])
+        self.assertEqual(summary["external_rights_evidence_verified_count"], 0)
+        self.assertEqual(summary["jurisdiction_reviews_complete_count"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
