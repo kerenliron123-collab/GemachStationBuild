@@ -174,7 +174,8 @@
       originalContentEditable: null,
       observer: null,
       listeners: [],
-      mounted: false
+      mounted: false,
+      verifyQueue: Promise.resolve()
     };
 
     function tell(message, level) {
@@ -230,12 +231,20 @@
       return result;
     }
 
+    function enqueueVerification(text) {
+      state.verifyQueue = state.verifyQueue.then(() => verifyCurrentDocument(text)).catch(() => {
+        freezeEditor('בדיקת שלמות המקור נכשלה. המסמך ננעל.');
+        return { allowed: false, reason: 'integrity_queue_failed' };
+      });
+      return state.verifyQueue;
+    }
+
     function installMutationObserver() {
       if (!ed || state.observer || !win || typeof win.MutationObserver !== 'function') return false;
       state.observer = new win.MutationObserver(() => {
         const current = getText();
         if (current === state.baselineText) return;
-        Promise.resolve().then(() => verifyCurrentDocument(current));
+        enqueueVerification(current);
       });
       state.observer.observe(ed, { childList: true, characterData: true, subtree: true });
       return true;
@@ -272,7 +281,9 @@
     }
 
     function editableInputGuard(event) {
-      if (!ed || !(event && event.target === ed)) return;
+      if (!ed || !event) return;
+      const targetInsideEditor = event.target === ed || (ed.contains && ed.contains(event.target));
+      if (!targetInsideEditor) return;
       if (state.sourceMode === 'locked') {
         prevent(event);
         tell('הנוסח נעול לעריכה. פתח את הנעילה רק לאחר שמירת עותק.', 'warning');
@@ -294,16 +305,20 @@
       addListener(ed, 'paste', editableInputGuard, true);
       addListener(ed, 'cut', editableInputGuard, true);
       addListener(ed, 'drop', editableInputGuard, true);
-      addListener(ed, 'input', () => { verifyCurrentDocument(getText()); }, true);
+      addListener(ed, 'input', () => { enqueueVerification(getText()); }, true);
       addListener(doc, 'keydown', event => {
         if (state.sourceMode === 'editable' || !ed) return;
         const target = event.target;
         if (target !== ed && !(ed.contains && ed.contains(target))) return;
-        const mutatingShortcut = (event.ctrlKey || event.metaKey) &&
-          ['z', 'y', 'v', 'x'].includes(String(event.key || '').toLowerCase());
+        const key = String(event.key || '').toLowerCase();
+        const mutatingShortcut = (event.ctrlKey || event.metaKey) && ['z', 'y', 'v', 'x'].includes(key);
+        const undoRedoShortcut = (event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y');
         if (state.sourceMode === 'locked' && mutatingShortcut) {
           prevent(event);
           tell('המסמך נעול: קיצור העריכה נחסם.', 'warning');
+        } else if (state.sourceMode === 'mixed' && undoRedoShortcut) {
+          prevent(event);
+          tell('במסמך משולב ביטול/ביצוע חוזר חסומים כדי להגן על קטעי המקור.', 'warning');
         } else if (state.sourceMode === 'mixed' && mutatingShortcut && !selectionAllowed()) {
           prevent(event);
           tell('קיצור העריכה נחסם: יש לבחור קטע שאינו מוגן.', 'warning');
@@ -325,6 +340,11 @@
 
     async function lockSelection() {
       if (!ed || !core || typeof core.createProtectedRange !== 'function') return { allowed: false, reason: 'protection_core_missing' };
+      if (state.integrityBroken) return { allowed: false, reason: 'integrity_restore_required' };
+      if (state.sourceMode === 'mixed') {
+        const verifiedNow = await verifyCurrentDocument(getText());
+        if (!verifiedNow.allowed) return verifiedNow;
+      }
       const selected = getSelection();
       const text = getText();
       if (!selected || selected.end <= selected.start) return { allowed: false, reason: 'select_source_text_first' };
@@ -361,6 +381,7 @@
         return { allowed: true, mode };
       }
       if (mode === 'editable') {
+        if (state.integrityBroken) return { allowed: false, reason: 'integrity_restore_required' };
         if (state.originalContentEditable !== null && ed) {
           try { ed.contentEditable = state.originalContentEditable; ed.setAttribute('contenteditable', state.originalContentEditable); } catch (e) { /* ignore */ }
         }
