@@ -1,4 +1,5 @@
 name: Torah sentence learning lab validation
+# Includes the editor feature-coordination policy tests; research branch only.
 on:
   push:
     branches:
