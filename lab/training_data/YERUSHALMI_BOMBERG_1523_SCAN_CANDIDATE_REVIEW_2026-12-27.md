@@ -70,3 +70,23 @@
 
 בדיקות היחידה הורחבו כדי לוודא התאמה מדויקת של כתובת ה-fallback למזהה הפריט ודחיית מזהה שונה/HTTP. ההרצה המעודכנת #19 בודקת רק את קובץ בומברג, ללא הורדה חוזרת של קובץ Columbia שכבר אומת בעבר.
 
+## הורדת הסריקה — הושלמה בהצלחה, עם הסתייגות התאמת הקובץ
+
+GitHub Actions run #21:
+[52148967848](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52148967848) — הסתיים בהצלחה. Artifact:
+[yerushalmi-bomberg-venice-1523-scan](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52148967848/artifacts/17990719009), Artifact ID `17990719009`.
+
+ההורדה הצליחה דרך מקור המראה שהוצהר בדף Commons — HebrewBooks item 45298 — באמצעות:
+`https://download.hebrewbooks.org/downloadhandler.ashx?req=45298`
+
+בדיקות בפועל:
+- PDF תקין, לא מוצפן, 528 עמודים (אומת ב-pypdf גם לאחר הורדת ה-Artifact).
+- גודל הקובץ שהורד: 68,608,467 bytes.
+- SHA-256: `a301825dc3dc0426ea15223d75709b71403525a07795dd3dd1c4125f6cabd8d7`.
+- SHA-1 שחושב לקובץ שהורד: `4012827cdee4d7a8ea0f442aeb196fc7fa565be6`.
+- SHA-1 המופיע במטא־נתוני Commons לקובץ שהועלה: `e743f2516c6e8c597d4d5396544982f107f46645`.
+
+**הסתייגות מהותית:** ה-SHA-1 של הקובץ שהורד אינו תואם ל-SHA-1 של קובץ Commons. לכן הוכחה תקינות של ה-PDF, מספר עמודים נכון, וזהות פריט המקור לפי מזהה HebrewBooks — אך לא הוכחה זהות בינארית או שקילות תוכן מלאה בין עותק HebrewBooks לעותק Commons. ייתכן שהקובץ נארז/נוצר מחדש; אין להסיק זאת בלי השוואת עמודים. נדרש עדיין אימות תוכן והשוואת דפי דגימה.
+
+סטטוס מוצע במניפסט: `scan_downloaded_integrity_verified_pending_source_equivalence_and_text_review`. לא נעשה OCR/תמלול, אין dataset ואין הרשאת אימון. `training_authorized=false`, `dataset_imported=false`, `model_weights_changed=false`.
+
