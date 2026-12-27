@@ -54,6 +54,6 @@ jobs:
           name: approved-source-editor-extension-private
           path: |
             dist/approved-source-editor-extension.zip
-            dist/approved-source-extension/manifest.json
+            dist/approved-source-extension/
           if-no-files-found: error
           retention-days: 30
