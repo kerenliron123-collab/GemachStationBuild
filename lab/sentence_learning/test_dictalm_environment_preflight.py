@@ -111,7 +111,7 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
                  patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()), \
                  patch("dictalm_environment_preflight.resolve_model_revision", return_value="e" * 40):
                 report = run_environment_preflight(
-                    temp, require_cuda=True, resolve_model_revision=True, require_model_revision=True
+                    temp, require_cuda=True, resolve_latest_model=True, require_model_revision=True
                 )
             self.assertTrue(report["ready_for_training"])
             self.assertEqual(report["model_revision"], "e" * 40)
