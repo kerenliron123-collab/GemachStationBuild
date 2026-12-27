@@ -13,6 +13,16 @@ This preflight checks whether a machine is ready for the guarded DictaLM LoRA-SF
 5. Optional resolution of the Hugging Face model repository to an immutable 40-character commit SHA.
 6. When `--inspect-model` is enabled, the exact pinned model config and tokenizer are loaded with `trust_remote_code=False`. The check confirms a causal-LM config, declared architecture, tokenizer chat template, and config revision. It downloads configuration/tokenizer files only; it does **not** load model weight tensors.
 
+## Note for Dell Latitude E7470
+
+Published E7470 configurations generally use integrated Intel HD graphics (commonly HD Graphics 520; some Dell documentation lists an Intel HD UMA controller). The local probe now reports Windows display adapters, CPU model, and installed RAM through Windows CIM, in addition to NVIDIA SMI. It distinguishes these states:
+
+- An Intel integrated adapter is successfully detected as a display device.
+- It is **not** reported as a CUDA-capable GPU for this LoRA trainer.
+- In an E7470 configuration with Intel graphics only, the hardware-only check should therefore report the graphics adapter but block CUDA training readiness. That is expected, not a broken installation.
+
+The E7470 exact CPU, RAM and installed display driver are read from the individual Windows machine, not inferred from the model name. See Dell's [E7470 Owner's Manual](https://dl.dell.com/topicspdf/latitude-e7470-ultrabook_Owners-Manual_en-us.pdf) and model-specific E7470 graphics reports for the configuration variation.
+
 ## Run a local hardware-only probe on Windows
 
 No training packages are required for this first check. From the repository root, open PowerShell and run:
