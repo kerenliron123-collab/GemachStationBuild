@@ -221,3 +221,18 @@
 
 ### מסקנה ומגבלה
 הושלם כעת צינור נפרד שמאפשר להעביר את 44 מועמדי ה-PD לביקורת בסיס משפטי מדויקת בלי להמתין ל-14 ההרשאות האחרות. השלב הבא הוא אימות מהדורה/סריקה/תחום שיפוט וביקורת עצמאית של מועמדים נבחרים. אין לקדם את כל 44 אוטומטית. כרגע הקורפוס הדיגיטלי עדיין מכיל טקסטי תנ״ך ושולחן ערוך בלבד; טקסט בבלי/ירושלמי מאומת עדיין חסר.
+## ביקורת רשומות NLI מדויקות — שלושת מועמדי שולחן ערוך — 27 בדצמבר 2026
+
+דוח ביקורת מלא: `SHULCHAN_ARUCH_PD_EXACT_EDITION_AUDIT_2026-12-27.md`; manifest sidecar: `public_domain_exact_source_audit_2026-12-27.jsonl`.
+
+### ממצאים
+- **חושן משפט, למברג 1898** — Sefaria exact-version page marks Public Domain, but the NLI record linked by the candidate source ID (`NNL_ALEPH990020977730205171`) is explicitly marked copyright-restricted/no use license. This conflict is now hard-blocked in the PD review queue. Two distinct NLI Choshen Mishpat records marked PD unrestricted were found as alternative scan candidates, but neither has yet been identified as the same Lemberg 1898 edition or text-matched.
+- **אורח חיים, מגיני ארץ, למברג 1893** — Sefaria exact-version metadata says Public Domain; the matching NLI Maginei Eretz/Orach Chayim item (`NNL_ALEPH990020840800205171`) says Public Domain unrestricted. The item is a composite volume with 25 commentaries; exact printed year/scan match and base-text layer extraction remain pending. Other NLI Maginei Eretz copies with noncommercial-only conditions have different record IDs and are not applied to this candidate.
+- **יורה דעה, אשלי רברבי, למברג 1888** — Sefaria exact-version metadata says Public Domain; the NLI Ashlei Ravrevei/Yoreh Deah item (`NNL_ALEPH990020977650205171`) says Public Domain unrestricted. Exact print year and base-text/commentary layer separation remain pending.
+
+### Queue integration and CI
+- The PD queue builder now reads `public_domain_exact_source_audit_2026-12-27.jsonl`, checks candidate ID + edition + text SHA-256, and enforces a hard block for conflicting NLI rights metadata.
+- Final CI: [run 52155040449](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155040449) — success.
+- Artifact: [public-domain-training-rights-review — 17993099951](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155040449/artifacts/17993099951).
+- Queue result: 44 entries; 1 blocked source-rights conflict; 2 pending exact edition/base-layer review; 41 exact catalogue records not yet audited. Only the 2 audited-but-pending candidates are counted for preliminary independent review.
+- 37 unit/validator tests and the Node syntax check passed. `training_authorized_count=0`; no decisions submitted; no dataset; no training; no weight changes.
