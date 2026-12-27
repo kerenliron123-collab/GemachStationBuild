@@ -508,7 +508,9 @@
         if (state.sourceMode === 'mixed' && !selectionAllowed()) {
           return { started: false, reason: 'select_an_unprotected_range_first' };
         }
-        setChecks({ spelling: s.spelling !== false, terms: s.terms !== false, proof: s.proof === true });
+        const modeButton = element(doc, CONTRACT.mode);
+        const isTorahMode = !modeButton || /תורני/.test(modeButton.textContent || '');
+        setChecks({ spelling: s.spelling !== false, terms: s.terms !== false && isTorahMode, proof: s.proof === true });
         return click(CONTRACT.runReview);
       }
 
@@ -560,6 +562,7 @@
         const b = doc.createElement('button');
         b.type = 'button'; b.textContent = label;
         b.style.cssText = 'border:1px solid var(--line);border-radius:5px;background:var(--panel-2);color:var(--parchment);padding:6px 10px;cursor:pointer;font:inherit';
+        b.addEventListener('mousedown', event => event.preventDefault());
         b.addEventListener('click', handler);
         return b;
       };
