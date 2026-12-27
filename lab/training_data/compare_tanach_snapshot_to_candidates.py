@@ -72,6 +72,10 @@ def normalize_consonantal_text(value: str) -> str:
             output.append(" ")
     return " ".join("".join(output).split())
 
+def consonantal_letter_stream(value: str) -> str:
+    """Return only consonant letters, ignoring spaces/word and verse boundaries."""
+    return normalize_consonantal_text(value).replace(" ", "")
+
 def read_candidates(path: Path) -> list[dict[str, Any]]:
     rows = []
     for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -168,6 +172,35 @@ def compare_book(candidate: dict[str, Any], archive: zipfile.ZipFile) -> dict[st
                         "candidate": c_norm[:240],
                         "uxlc": x_norm[:240],
                     })
+    candidate_stream = consonantal_letter_stream(" ".join(
+        verse for chapter in expected if isinstance(chapter, list)
+        for verse in chapter if isinstance(verse, str)
+    ))
+    xml_stream = consonantal_letter_stream(" ".join(
+        verse for chapter in actual for verse in chapter
+    ))
+    book_report["candidate_consonantal_stream_sha256"] = __import__("hashlib").sha256(candidate_stream.encode("utf-8")).hexdigest()
+    book_report["xml_consonantal_stream_sha256"] = __import__("hashlib").sha256(xml_stream.encode("utf-8")).hexdigest()
+    book_report["full_book_consonantal_stream_exact_match"] = candidate_stream == xml_stream
+    book_report["full_book_consonantal_stream_candidate_length"] = len(candidate_stream)
+    book_report["full_book_consonantal_stream_xml_length"] = len(xml_stream)
+    if candidate_stream != xml_stream:
+        import difflib
+        matcher = difflib.SequenceMatcher(a=candidate_stream, b=xml_stream, autojunk=False)
+        diffs = []
+        for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+            if tag != "equal":
+                diffs.append({
+                    "operation": tag,
+                    "candidate_position": i1,
+                    "candidate_fragment": candidate_stream[i1:i2][:80],
+                    "xml_fragment": xml_stream[j1:j2][:80],
+                })
+                if len(diffs) >= 8:
+                    break
+        book_report["consonantal_sequence_diff_samples"] = diffs
+    else:
+        book_report["consonantal_sequence_diff_samples"] = []
     return book_report
 
 def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, Any]:
@@ -184,10 +217,12 @@ def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, A
     matched = sum(x["matched_verses_after_mark_normalization"] for x in reports)
     mismatched = sum(x["mismatched_verses"] for x in reports)
     structural = sum(len(x["structure_mismatches"]) for x in reports)
+    sequence_mismatch_books = [x["reference"] for x in reports if not x["full_book_consonantal_stream_exact_match"]]
+    sequence_match_books = len(reports) - len(sequence_mismatch_books)
     status = (
-        "all_full_book_verses_match_after_mark_and_punctuation_normalization"
-        if mismatched == 0 and structural == 0
-        else "text_or_structure_differences_found_pending_review"
+        "all_full_book_consonantal_streams_match"
+        if not sequence_mismatch_books
+        else "consonantal_letter_sequence_differences_found_pending_review"
     )
     return {
         "schema_version": "tanach-sefaria-candidate-vs-uxlc-comparison-v1",
@@ -196,8 +231,11 @@ def compare(candidates: list[dict[str, Any]], archive_path: Path) -> dict[str, A
         "matched_verses_after_mark_normalization": matched,
         "mismatched_verses": mismatched,
         "chapter_structure_mismatch_count": structural,
+        "full_book_consonantal_sequence_match_count": sequence_match_books,
+        "full_book_consonantal_sequence_mismatch_count": len(sequence_mismatch_books),
+        "books_with_consonantal_sequence_mismatches": sequence_mismatch_books,
         "normalization": "Read w/k/q tokens in source order (ketiv then qere where encoded), drop x control notes, then normalize to Hebrew consonantal words. Vowels, cantillation, maqaf, paseq and punctuation are excluded.",
-        "interpretation": "A match verifies consonantal word sequence including both encoded ketiv/qere forms. It does not verify vocalization, cantillation, typography, editorial notes, nor training permission.",
+        "interpretation": "Verse-level matching preserves word boundaries. Full-book consonantal stream matching ignores spaces, word, verse and chapter boundaries; it checks only the ordered consonantal letters, including both encoded ketiv/qere forms. Neither measure verifies vocalization, cantillation, typography, editorial notes, nor training permission.",
         "books": reports,
         "training_authorized_count": 0,
         "dataset_created": False,
