@@ -45,6 +45,7 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
                     "license":"Public Domain",
                     "license_evidence":"Sefaria exact-version Texts API returned Public Domain",
                     "source_url":row.get("source_url_returned"),
+                    "version_source_url":row.get("source_url_returned"),
                     "source_text":text,
                     "source_text_sha256":digest,
                     "source_language":"he",
