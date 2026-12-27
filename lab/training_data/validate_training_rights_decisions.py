@@ -120,10 +120,19 @@ def _validate_submission(decision: dict[str, Any], source: dict[str, Any]) -> li
         reasons.append("evidence_sha256_missing_or_invalid")
     if not _nonempty(decision.get("rights_holder_or_basis")):
         reasons.append("rights_holder_or_basis_missing")
-    if decision.get("ai_training_permission_confirmed") is not True:
-        reasons.append("sft_lora_training_permission_not_explicitly_confirmed")
-    if decision.get("weight_updates_permission_confirmed") is not True:
-        reasons.append("model_weight_updates_permission_not_explicitly_confirmed")
+    if family == "public_domain":
+        # Public-domain use is assessed through an evidenced legal basis and
+        # jurisdiction, not a fictitious rights-holder permission checkbox.
+        # These attestations are still only a packet for independent review.
+        if decision.get("public_domain_training_scope_assessed") is not True:
+            reasons.append("public_domain_sft_lora_scope_not_assessed")
+        if decision.get("public_domain_weight_update_scope_assessed") is not True:
+            reasons.append("public_domain_weight_update_scope_not_assessed")
+    else:
+        if decision.get("ai_training_permission_confirmed") is not True:
+            reasons.append("sft_lora_training_permission_not_explicitly_confirmed")
+        if decision.get("weight_updates_permission_confirmed") is not True:
+            reasons.append("model_weight_updates_permission_not_explicitly_confirmed")
 
     distribution_plan = decision.get("distribution_plan")
     commercial_status = decision.get("commercial_use_status")
