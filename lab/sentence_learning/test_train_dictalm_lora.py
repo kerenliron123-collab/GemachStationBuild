@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from prepare_sft_dataset import prepare_dataset
@@ -37,6 +38,37 @@ class TrainDictalmLoraTests(unittest.TestCase):
             sample = bundle["train_rows"][0]
             self.assertEqual([m["role"] for m in sample["prompt"]], ["system", "user"])
             self.assertEqual([m["role"] for m in sample["completion"]], ["assistant"])
+
+    def test_training_preflight_never_reads_blind_test_split(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "data"
+            self._write_bundle(root)
+            test_path = root / "test.jsonl"
+            original_read_text = Path.read_text
+
+            def guarded_read_text(path, *args, **kwargs):
+                if path.resolve() == test_path.resolve():
+                    raise AssertionError("Training preflight must not read test.jsonl.")
+                return original_read_text(path, *args, **kwargs)
+
+            with patch.object(Path, "read_text", guarded_read_text):
+                bundle = validate_dataset_bundle(
+                    root, min_train_examples=5, min_validation_examples=1, min_test_examples=1
+                )
+
+            self.assertEqual(bundle["test_example_count"], 4)
+            self.assertFalse(bundle["test_split_loaded_for_training"])
+            self.assertFalse(bundle["test_split_read_for_training"])
+
+    def test_missing_test_split_is_rejected_without_reading_test_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "data"
+            self._write_bundle(root)
+            (root / "test.jsonl").unlink()
+            with self.assertRaisesRegex(ValueError, "test.jsonl is missing"):
+                validate_dataset_bundle(
+                    root, min_train_examples=5, min_validation_examples=1, min_test_examples=1
+                )
 
     def test_rejects_tampered_split_fingerprint(self):
         with tempfile.TemporaryDirectory() as tmp:
