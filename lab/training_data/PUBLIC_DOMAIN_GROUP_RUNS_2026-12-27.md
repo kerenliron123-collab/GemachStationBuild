@@ -163,3 +163,27 @@
 [52148813557](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52148813557) — success:
 1,341 קובצי Leiden ו-7 קבצים מפורשים, כולם סווגו כ-Public Domain scan metadata. הבדיקה אינה מורידה bytes ואינה יוצרת תמלול, dataset או משקולות. הרשאות אימון 0.
 
+
+## עדכון נוסף — preflight עצמאי ל-44 טקסטי נחלת הכלל — 27 בדצמבר 2026
+
+נוסף workflow ייעודי שמפריד בין מסלול נחלת הכלל לבין תור 14 המקורות שממתינים להרשאות נפרדות:
+- Validator: lab/training_data/validate_public_domain_training_candidates.py
+- Tests: lab/training_data/test_validate_public_domain_training_candidates.py
+- Workflow: .github/workflows/public-domain-training-candidates.yml
+- CI: [52151957106](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52151957106) — success
+- Artifact: [17992509781](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52151957106/artifacts/17992509781)
+
+תוצאות מהלוג:
+- 44/44 מועמדים עברו את בדיקת המטא־נתונים והטקסט; 0 שגיאות.
+- 41 מועמדי תנ״ך ו-3 מועמדי שולחן ערוך.
+- נבנו מחדש 34,772 מקטעים מדויקים ו-4,634,694 תווים; גיבובים, מבנה מקונן, מראי מקום ושימור Unicode נבדקו.
+- שבע בדיקות יחידה עברו.
+- מצב התוצאה נשאר pending_jurisdiction_and_source_review; לא הוענקה הרשאת אימון, לא נוצר dataset ולא השתנו משקולות.
+
+יש לפרש הצלחה זו כ-preflight טכני עצמאי בלבד, לא כאישור משפטי או אישור סופי לנוסח/מהדורה. 44 הטקסטים הם תנ״ך ושולחן ערוך בלבד. בבלי וירושלמי עדיין דורשים מסלול טקסט ואימות ייעודי; רשומות NLI/סריקות לבדן אינן תמלול מאומת.
+
+## השלמת בדיקות Leiden קודמות
+
+- Audit #26 [52149304925](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52149304925) הסתיים בהצלחה: 1,341/1,341 קובצי קטגוריית Leiden ו-7/7 קבצים מפורשים במניפסט סריקות עברו בדיקת זכויות ברמת מטא־נתונים.
+- שלוש הורדות הדוגמה ב-run #13 [52149304884](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52149304884) הסתיימו בהצלחה: Nedarim artifact 17992726986; Berakhot 9 artifact 17992032485; Berakhot 2 artifact 17991633368.
+- ההורדות מאשרות זמינות ושלמות קבצים כפי שנבדקו ב-workflow; הן אינן מאמתות עדיין תמלול, נוסח מלא, או התאמה לכל שורה במאגר.
