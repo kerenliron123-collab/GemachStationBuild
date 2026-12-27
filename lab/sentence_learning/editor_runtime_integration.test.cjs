@@ -324,3 +324,53 @@ test('unknown workflow steps do not trigger arbitrary page controls', async () =
   assert.equal(result.started, false);
   assert.equal(result.reason, 'unknown_workflow_step');
 });
+
+
+test('model readiness distinguishes ready, self-test required, failed and missing states', async () => {
+  const readiness = await runtime.inspectModelReadiness({
+    window: {
+      PunctAI: { supported: true, async getInfo() { return { selfTest: { ok: true } }; } },
+      NikudAI: { supported: true, async getInfo() { return { model: 'installed' }; } },
+      ProofAI: {
+        supported: true,
+        LEVELS: [{ id: 'small' }, { id: 'large' }],
+        async getInfo(level) {
+          return level === 'large' ? { selfTest: { ok: true } } : { selfTest: { ok: false } };
+        }
+      }
+    }
+  });
+  assert.equal(readiness.models.punctuation.status, 'ready');
+  assert.equal(readiness.models.nikud.status, 'self_test_required');
+  assert.equal(readiness.models.proofing.status, 'ready');
+});
+
+test('model readiness reports a failed self-test and a timed-out health probe', async () => {
+  const readiness = await runtime.inspectModelReadiness({
+    window: {
+      PunctAI: { supported: true, async getInfo() { return { selfTest: { ok: false } }; } },
+      NikudAI: { supported: true, getInfo() { return new Promise(() => {}); } },
+      ProofAI: { supported: false }
+    }
+  }, { timeoutMs: 10 });
+  assert.equal(readiness.models.punctuation.status, 'self_test_failed');
+  assert.equal(readiness.models.nikud.status, 'probe_timeout');
+  assert.equal(readiness.models.proofing.status, 'not_supported');
+});
+
+test('proofing workflow does not start when the proofreading model has not passed self-test', async () => {
+  const env = makeEnv('draft');
+  env.win.ProofAI.getInfo = async () => ({ selfTest: { ok: false } });
+  const result = await env.adapter.runStep('review', { spelling: false, terms: false, proof: true });
+  assert.equal(result.started, false);
+  assert.equal(result.reason, 'proof_model_self_test_failed');
+  assert.equal(env.doc.getElementById('chk-run-all').clicked, 0);
+});
+
+test('general text mode disables Torah terminology inside the combined review', async () => {
+  const env = makeEnv('general text');
+  env.doc.getElementById('tb-text-mode').textContent = 'רגיל';
+  const result = await env.adapter.runStep('review', { spelling: true, terms: true, proof: false });
+  assert.equal(result.started, true);
+  assert.equal(env.doc.getElementById('chk-terms').checked, false);
+});
