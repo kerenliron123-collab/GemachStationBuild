@@ -105,7 +105,7 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
                 if row["reference"].startswith(book+" "):
                     parent=full_books.get((row["domain"],row["edition"],book))
                     if parent is not None:
-                        parent_segments=set(parent["source_text"].split("\\n"))
+                        parent_segments=set(parent["source_text"].split("\n"))
                         if row["source_text"] in parent_segments:
                             duplicate_cover=parent
                             break
