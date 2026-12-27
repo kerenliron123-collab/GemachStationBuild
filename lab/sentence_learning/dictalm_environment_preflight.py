@@ -169,7 +169,7 @@ def run_environment_preflight(
     min_free_vram_gb: float = 8.0,
     require_cuda: bool = False,
     model_revision: str | None = None,
-    resolve_model_revision: bool = False,
+    resolve_latest_model: bool = False,
     require_model_revision: bool = False,
 ) -> dict[str, Any]:
     if min_free_vram_gb <= 0:
@@ -181,7 +181,7 @@ def run_environment_preflight(
         errors.append("python_3_10_or_newer_required")
 
     revision = model_revision
-    if resolve_model_revision:
+    if resolve_latest_model:
         try:
             revision = resolve_model_revision(MODEL_ID)
         except Exception as exc:
@@ -297,7 +297,7 @@ def main() -> int:
             min_free_vram_gb=args.min_free_vram_gb,
             require_cuda=args.require_cuda,
             model_revision=args.model_revision,
-            resolve_model_revision=args.resolve_model_revision,
+            resolve_latest_model=args.resolve_model_revision,
             require_model_revision=args.require_model_revision,
         )
         print(json.dumps(report, ensure_ascii=False, indent=2))
