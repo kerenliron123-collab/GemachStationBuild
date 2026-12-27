@@ -117,7 +117,7 @@ class ScanDownloadTests(unittest.TestCase):
     def test_hebbooks_source_mirror_must_match_exact_item(self):
         from download_commons_pd_scan_candidate import validated_source_mirror_url
         data=row()
-        data.update({"source_item_id":"45298","source_collection":"HebrewBooks item 45298",
+        data.update({"source_item_id":"45298","source_collection":"HebrewBooks item 45298 (as stated on the Wikimedia Commons file page)",
                      "source_mirror_url":"https://download.hebrewbooks.org/downloadhandler.ashx?req=45298"})
         self.assertEqual(validated_source_mirror_url(data),data["source_mirror_url"])
         data["source_mirror_url"]="https://download.hebrewbooks.org/downloadhandler.ashx?req=99999"
