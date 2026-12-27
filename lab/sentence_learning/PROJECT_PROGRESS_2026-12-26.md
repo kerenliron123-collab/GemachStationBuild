@@ -937,3 +937,15 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - מצב ההטמעה במוצר: תשתית התוסף קיימת; התקנה בעורך המקורי ובדיקת דפדפן עדיין לא בוצעו בגלל מגבלת הרשאת שינוי בקוד העורך החיצוני.
 - אין SFT/LoRA, אין dataset ואין שינוי משקולות.
 
+
+
+### אימות סופי של מסלול השליפה — 27 בדצמבר 2026, 20:54 UTC
+
+- בדיקות מעבדת השליפה והאינטגרציה: [run 52169986626](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52169986626) — success. ריצת Node כללה 93 בדיקות, לרבות בדיקת שליפה מקובץ הנתונים האמיתי של אורח חיים קי״ז:ד׳ ובדיקת חיבור ה-bootstrap.
+- בניית מקור PD ונתוני הדפדפן: [run 52170030549](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52170030549) — success.
+- ה-workflow ייצר את נתוני הדפדפן מחדש מרשומת האישור, השווה אותם byte-for-byte לקובץ המאוחסן בענף, ואישר BROWSER_SOURCE_MEMORY_DATA_MATCHES_APPROVALS.
+- Artifact מעודכן: [approved-pd-source-memory — 17999712636](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52170030549/artifacts/17999712636).
+- סיכום מאומת: מקור אחד בשליפה, 3 מראי מקום (קנוני ושני כינויים), 0 הרשאות אימון, model_weights_changed=false.
+- שתי תקלות CI בתהליך התיקון היו תקלות מיקום/המשך שורה ב-workflow, תוקנו; ההרצה הסופית עברה.
+- ענף המחקר HEAD: 4106e74f5ac3faef3e6e6512f0c64447d1622136. PR #1 פתוח ולא מוזג. main לא שונה במסגרת העבודה הזאת.
+
