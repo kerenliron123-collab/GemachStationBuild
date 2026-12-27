@@ -362,3 +362,16 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - בדיקת integrity עצמאית של הקובץ המעודכן הסתיימה ב-success: [52113683873](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113683873). היא אישרה 7 רשומות, עברית ו-SHA-256 תקינים.
 - תמונת מצב של 50 רשומות קטלוג NLI: 44 מועמדים עם תווית PD unrestricted ו-6 רשומות non-commercial מוחרגות. חלוקה: תנ״ך 15/2, בבלי 15/2, ירושלמי 10/0, שולחן ערוך 3/2, רמב״ם 1/0 (PD/החרגה).
 - אין לבלבל בין קובץ 7 הטקסטים המועמדים לבין dataset אימון: הרשומות עדיין `pending_source_and_rights_review`; לא ניתנה הרשאת אימון, לא נוצר dataset, לא הופעל SFT/LoRA ולא שונו משקולות.
+
+## הרחבת דגימה שנייה — 19 קטעים מדויקים — 27 בדצמבר 2026
+- הוספתי 12 מראי מקום נוספים לתור Sefaria: שישה בתנ״ך ושישה בשולחן ערוך אורח חיים, מאותה מהדורה שכבר עברה בדיקות רישיון.
+- חמש הרצות תחומיות נפרדות עברו ב-commit `7ccdf21e6749a7e73e221ee0353afdde7eb846fb`:
+  - תנ״ך [52113857077](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857077)
+  - בבלי [52113857044](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857044)
+  - ירושלמי [52113857138](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857138)
+  - שולחן ערוך [52113857082](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857082)
+  - רמב״ם [52113857041](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857041)
+- איסוף מאוחד עבר ב-[52113857109](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52113857109): 19 קטעים ייחודיים ב-Public Domain — 10 תנ״ך ו-9 שולחן ערוך. שני מקורות CC נשארו חלופות נפרדות (בבלי CC-BY-SA וירושלמי CC-BY); ברמב״ם נשארה סתירת רישוי אחת ושתי תוצאות לא פתורות.
+- דוח ה-integrity אישר 19/19 גיבובי SHA-256, כל הקטעים בעברית, ושדה `pending_source_and_rights_review` בכל הרשומות. הרשאות אימון 0, dataset לא נוצר, משקולות מודל לא שונו.
+- `public_domain_text_candidates.jsonl` בענף עודכן ל-19 רשומות מלאות — כולל הטקסט המדויק, מראה מקום, מהדורה, מקור גרסה, שפה, SHA-256 והגנת pending.
+- הרצת בדיקת integrity אוטומטית לקובץ לאחר העדכון: [52114097409](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52114097409) — הופעלה; תוצאתה תיבדק בנפרד לפני סימון הצלחה סופי.
