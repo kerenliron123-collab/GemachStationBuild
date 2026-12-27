@@ -206,11 +206,11 @@
       "credit": "Internet Archive: Yerushalmi_Leiden_ms , file \"YL_a005 BERAKHOT 02.jpg\" (cropped to a single page); originally from Leiden University Libraries https://archive.org/details/Yerushalmi_Leiden_ms"
     }
   ],
-  "explicit_external_scan_file_count": 6,
+  "explicit_external_scan_file_count": 7,
   "explicit_external_scan_rights_status_counts": {
-    "verified_public_domain_scan": 6
+    "verified_public_domain_scan": 7
   },
-  "explicit_external_verified_public_domain_scan_count": 6,
+  "explicit_external_verified_public_domain_scan_count": 7,
   "scan_bytes_downloaded": 0,
   "transcriptions_created": 0,
   "training_authorized_count": 0,
