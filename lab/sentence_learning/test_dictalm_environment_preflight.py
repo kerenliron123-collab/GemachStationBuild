@@ -7,7 +7,11 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import dictalm_environment_preflight as environment_preflight
-from dictalm_environment_preflight import inspect_model_artifacts, run_environment_preflight
+from dictalm_environment_preflight import (
+    _probe_nvidia_smi,
+    inspect_model_artifacts,
+    run_environment_preflight,
+)
 
 
 GIB = 1024 ** 3
@@ -44,6 +48,66 @@ def complete_libraries():
 
 
 class DictaLMEnvironmentPreflightTests(unittest.TestCase):
+    def test_nvidia_smi_probe_parses_realistic_csv_output(self):
+        output = "0, NVIDIA RTX Test, 560.94, 16384, 12288, 8.9\\n"
+        completed = SimpleNamespace(returncode=0, stdout=output, stderr="")
+        with patch("dictalm_environment_preflight.shutil.which", return_value="nvidia-smi"), \\
+             patch("dictalm_environment_preflight.subprocess.run", return_value=completed) as run:
+            report = _probe_nvidia_smi()
+        self.assertTrue(report["available"])
+        self.assertEqual(report["device_count"], 1)
+        self.assertEqual(report["devices"][0]["name"], "NVIDIA RTX Test")
+        self.assertEqual(report["devices"][0]["driver_version"], "560.94")
+        self.assertEqual(report["devices"][0]["total_vram_bytes"], 16384 * 1024 * 1024)
+        self.assertEqual(report["devices"][0]["free_vram_bytes"], 12288 * 1024 * 1024)
+        self.assertEqual(report["devices"][0]["compute_capability"], "8.9")
+        self.assertTrue(run.call_args.kwargs["timeout"] <= 15)
+
+    def test_hardware_only_mode_works_without_torch_or_training_packages(self):
+        nvidia = {
+            "available": True,
+            "device_count": 1,
+            "devices": [{
+                "index": 0,
+                "name": "NVIDIA RTX Test",
+                "driver_version": "560.94",
+                "total_vram_bytes": 16 * GIB,
+                "free_vram_bytes": 10 * GIB,
+                "compute_capability": "8.9",
+            }],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \\
+                 patch("dictalm_environment_preflight.importlib.import_module", side_effect=ImportError("torch missing")), \\
+                 patch.object(environment_preflight, "_library_contract") as library_check:
+                report = run_environment_preflight(temp, hardware_only=True, min_free_vram_gb=8)
+            library_check.assert_not_called()
+        self.assertTrue(report["hardware_detected"])
+        self.assertTrue(report["hardware_probe_passed"])
+        self.assertFalse(report["ready_for_training"])
+        self.assertFalse(report["training_started"])
+        self.assertFalse(report["model_weights_changed"])
+        self.assertEqual(report["gpu"]["nvidia_smi"]["devices"][0]["name"], "NVIDIA RTX Test")
+
+    def test_hardware_only_mode_rejects_insufficient_nvidia_free_vram(self):
+        nvidia = {
+            "available": True,
+            "device_count": 1,
+            "devices": [{
+                "index": 0, "name": "NVIDIA RTX Test", "driver_version": "560.94",
+                "total_vram_bytes": 16 * GIB, "free_vram_bytes": 4 * GIB,
+                "compute_capability": "8.9",
+            }],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \\
+                 patch("dictalm_environment_preflight.importlib.import_module", side_effect=ImportError("torch missing")):
+                report = run_environment_preflight(temp, hardware_only=True, min_free_vram_gb=8)
+        self.assertTrue(report["hardware_detected"])
+        self.assertFalse(report["hardware_probe_passed"])
+        self.assertFalse(report["ready_for_training"])
+        self.assertTrue(any("GiB_free_vram" in error for error in report["errors"]))
+
     def test_reports_gpu_and_pinned_model_revision_without_loading_weights(self):
         revision = "a" * 40
         with tempfile.TemporaryDirectory() as temp:
