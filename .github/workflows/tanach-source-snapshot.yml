@@ -1,4 +1,5 @@
 name: Pin and inspect Tanach.us source snapshot
+# Validation includes verse-by-verse consonantal comparison against the pinned 27.7 archive.
 on:
   push:
     branches:
