@@ -266,3 +266,21 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - מצב שער הזכויות נשאר ללא שינוי: 14 רשומות פעילות עם התאמת מקור, 0 הרשאות אימון מאומתות, 0 דוגמאות כשירות. שתי הרשאות השימור המדויק שכבר קיימות אינן הרשאות אימון.
 - לא נוצר dataset, לא הופעל SFT/LoRA ולא שונו משקולות.
 - דוח ההתכתבות המלא: `lab/training_data/RIGHTS_OUTREACH_EMAIL_STATUS_2026-12-27.md`.
+
+## מסלולי חלופה להרשאות אימון — מקורות בנחלת הכלל ורישיונות קיימים — 27 בדצמבר 2026
+- נמצא מסלול חלופי שאינו תלוי בקבלת מכתב פרטני מכל אתר: שימוש במהדורות שסטטוס הזכויות שלהן מסומן במפורש Public Domain, או שימוש ברישיון CC קיים לאחר אימות מדויק של הגרסה והעמידה בתנאיו.
+- הספרייה הלאומית: רשומת תלמוד בבלי `NNL_ALEPH990020920390205171` מסומנת "נחלת הכלל – שימוש חופשי"; לפי דף הרשומה כל שימוש המותר לפי דין, לרבות שימוש מסחרי, מותר ואין צורך לפנות לספרייה לקבלת רישיון. ניתן לבחון את הסריקה כמקור לתמלול עצמאי ומבוקר, במקום להעתיק את התמלול הקהילתי מוויקיטקסט. יש עדיין לזהות מהדורה/דפים ולהצליב את הקטעים המדויקים, ולוודא שאין מגבלה אחרת.
+- ספריא מציגה מהדורות עבריות Public Domain של ארבעת חלקי שולחן ערוך: אורח חיים — Maginei Eretz, למברג 1893; אבן העזר — Apei Ravrevei, למברג 1886; יורה דעה — Ashlei Ravrevei, למברג 1888; חושן משפט — למברג 1898. אלה מועמדות ישירות לבניית/החלפת רשומות, בכפוף לאימות התאמה של הנוסח, הסימנים והסעיפים מול הרשומות הקיימות.
+- ספריא מציגה גם את המהדורה העברית של הירושלמי מאת Heinrich W. Guggenheimer / De Gruyter כרישיון CC-BY בדפי גרסאות של מסכתות. רישיון CC-BY יכול להיות מסלול הרשאה קיים עם ייחוס מתאים, בלי לבקש רשות נוספת, אם מאומת שהרישיון חל על כל קטע מדויק ועל רכיביו. עדיין יש לשמור פרטי מהדורה, גרסה, נוסח רישיון וייחוס לכל רשומה. הפנייה ל-De Gruyter נשארת פתוחה להבהרת שרשרת הזכויות והיקף הרישיון, אך אינה בהכרח תנאי מוקדם אם הרישיון הקיים מאומת.
+- ויקיטקסט: מדיניות האתר קובעת שתרומות המשתמשים מופצות תחת CC BY-SA 4.0 ו-GFDL, אלא אם צוין אחרת. אפשר לבחון שימוש במסלול רישיון זה תוך שמירת הייחוס והערכת התחייבות ShareAlike; לחלופין עדיף לתמלל עצמאית מסריקת מקור Public Domain כדי לא להסתמך על שכבת תרומות/עריכה דיגיטלית. אין להסיק שעמדת מתנדב היא הצהרה רשמית מטעם הקרן.
+- הנחיית Creative Commons לאימון AI מציינת שהחלת דיני זכויות יוצרים על אימון תלויה בדין ובשימוש; BY דורש ייחוס, SA עשוי לחייב שיתוף התאמות תחת אותו רישיון אם החומר/המודל/הפלטים המבוססים עליו מופצים, NC מגביל שימושים הדורשים רשות, ו-ND אינו מסלול שמרני מתאים לאימון. לפיכך עדיפות ראשונה: Public Domain; עדיפות שנייה: CC-BY ברור; CC-BY-SA רק אם תנאי השיתוף מתאימים לתוכנית ההפצה. CC-BY-NC ו-CC-BY-ND לא יוכנסו למסלול האימון הנוכחי.
+- כל האמור הוא איתור מועמדים ומסלולי רישוי, לא אישור אוטומטי של הרשומות הקיימות. יש לשמור הפרדה בין טקסט המקור, סריקה, תמלול דיגיטלי, ניקוד/פיסוק/עריכה מודרניים, ולתעד SHA-256 וייחוס.
+- קישורים שנבדקו:
+  - NLI Bavli PD: https://www.nli.org.il/he/books/NNL_ALEPH990020920390205171/NLI
+  - Shulchan Arukh Orach Chayim PD: https://www.sefaria.org/Shulchan_Arukh_Orach_Chayim.230.1?lang=he&with=About
+  - Shulchan Arukh Even HaEzer PD: https://www.sefaria.org/Shulchan_Arukh_Even_HaEzer.1.1?lang=bi&with=About
+  - Shulchan Arukh Yoreh De'ah PD: https://www.sefaria.org/Shulchan_Arukh_Yoreh_De%27ah?no_applink=1&tab=versions
+  - Shulchan Arukh Choshen Mishpat PD: https://www.sefaria.org/Shulchan_Arukh%2C_Choshen_Mishpat?tab=versions
+  - Jerusalem Talmud Sukkah — Guggenheimer CC-BY: https://www.sefaria.org/Jerusalem_Talmud_Sukkah?tab=versions
+  - Creative Commons AI-training guidance: https://creativecommons.org/using-cc-licensed-works-for-ai-training-2/
+- Gate status remains unchanged until every candidate passes source/reference/edition/license checks: current 14 records are not automatically reclassified; training-authorized remains 0; no SFT dataset or weight update was created.
