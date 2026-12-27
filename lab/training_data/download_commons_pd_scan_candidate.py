@@ -34,7 +34,12 @@ def get_file_info(title:str,fetcher:Callable[...,dict[str,Any]]=fetch_json)->dic
     if len(info)!=1:raise ValueError("Commons file page has no unique imageinfo")
     info=info[0]
     rights=classify_extmetadata(info.get("extmetadata") or {})
-    if rights.get("status")!="verified_public_domain_scan":raise ValueError("File-level PD/PDM metadata not verified")
+    if rights.get("status")!="verified_public_domain_scan":
+        raise ValueError(
+            "File-level PD/PDM metadata not verified: "
+            f"status={rights.get('status')}; short={rights.get('license_short_name')!r}; "
+            f"url={rights.get('license_url')!r}; terms={rights.get('usage_terms')!r}"
+        )
     if info.get("mime")!="application/pdf":raise ValueError(f"Expected PDF, received {info.get('mime')!r}")
     if not info.get("url") or not isinstance(info.get("size"),int):raise ValueError("Missing original URL or byte size")
     return {"imageinfo":info,"rights":rights}

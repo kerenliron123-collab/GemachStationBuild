@@ -115,12 +115,16 @@ def classify_extmetadata(meta: dict[str,Any]) -> dict[str,str]:
     has_pdm=("creativecommons.org/publicdomain/mark/1.0" in license_url.casefold()
              or "public domain mark 1.0" in joined)
     has_pd_scan=("pd-scan" in joined or "pd scan" in joined)
-    if has_pd_label and (has_pdm or has_pd_scan):
+    is_noncommercial=("by-nc" in joined or "non-commercial" in joined or "noncommercial" in joined)
+    if is_noncommercial:
+        status="excluded_noncommercial"
+    elif has_pdm:
+        # The exact CC Public Domain Mark 1.0 URI is an explicit rights statement.
+        status="verified_public_domain_scan"
+    elif has_pd_label and has_pd_scan:
         status="verified_public_domain_scan"
     elif has_pd_label:
         status="public_domain_label_needs_license_detail_review"
-    elif "by-nc" in joined or "non-commercial" in joined or "noncommercial" in joined:
-        status="excluded_noncommercial"
     elif short or license_url or terms:
         status="not_verified_public_domain"
     else:
@@ -130,7 +134,7 @@ def classify_extmetadata(meta: dict[str,Any]) -> dict[str,str]:
         "usage_terms":terms,"copyrighted":copyright,"credit":credit,
     }
 
-def get_image_metadata(file_rows: list[dict[str,str]], batch_size: int=10, sleeper=time.sleep) -> list[dict[str,Any]]:
+def get_image_metadata(file_rows: list[dict[str,str]], batch_size: int=50, sleeper=time.sleep) -> list[dict[str,Any]]:
     results=[]
     for start in range(0,len(file_rows),batch_size):
         batch=file_rows[start:start+batch_size]
@@ -175,7 +179,7 @@ def run_audit(external_manifest_path: Path, sleeper=time.sleep) -> dict[str,Any]
     explicit_pages=get_image_metadata(explicit_files,sleeper=sleeper)
     explicit_counts=Counter(row["status"] for row in explicit_pages)
     return {
-        "status":"leiden_and_bavli_commons_scan_inventory_completed",
+        "status":"leiden_yerushalmi_commons_scan_inventory_completed",
         "category":CATEGORY,
         "category_url":"https://commons.wikimedia.org/wiki/Category:Leiden_Jerusalem_Talmud_(Leiden_University_Libraries,_Or._4720)",
         "internet_archive_item":"https://archive.org/details/Yerushalmi_Leiden_ms",

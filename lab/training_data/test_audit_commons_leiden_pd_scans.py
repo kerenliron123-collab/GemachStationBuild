@@ -74,6 +74,22 @@ class CommonsRightsTests(unittest.TestCase):
         })
         self.assertEqual(result["status"],"verified_public_domain_scan")
 
+    def test_pdm_uri_alone_is_explicit_public_domain_evidence(self):
+        result=classify_extmetadata({
+            "LicenseShortName":field("PD-old-100"),
+            "LicenseUrl":field('<a href="https://creativecommons.org/publicdomain/mark/1.0/">Public Domain Mark 1.0</a>'),
+            "UsageTerms":field(""),
+        })
+        self.assertEqual(result["status"],"verified_public_domain_scan")
+
+    def test_noncommercial_marker_overrides_public_domain_mark(self):
+        result=classify_extmetadata({
+            "LicenseShortName":field("CC BY-NC 4.0"),
+            "LicenseUrl":field("https://creativecommons.org/publicdomain/mark/1.0/"),
+            "UsageTerms":field("Non-commercial only"),
+        })
+        self.assertEqual(result["status"],"excluded_noncommercial")
+
     def test_commons_fetch_retries_429_and_honors_retry_after(self):
         import io
         import json
