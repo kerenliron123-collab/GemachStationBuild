@@ -446,11 +446,45 @@
         "explanation": "The current UXLC explicitly records this verse as a qere/ketiv variant. The candidate bracketed alternative corresponds to qere; its main word differs from the current ketiv. No historical consonant-change record was found in the change files searched for 2020–2026. Do not classify this as a straightforward edition update until its exact Sefaria version provenance and source image are checked."
       },
       "conclusion": "Five of six letter differences match explicit historical text updates recorded by Tanach.us in 2022–2023, indicating the stored Sefaria export reflects earlier readings at those locations. The sixth is a current qere/ketiv variant. This explains the consonant differences as version lineage or variant-layer differences, not random transcription corruption, but the precise Sefaria export date remains unknown.",
-      "current_sefaria_api_check": "pending",
+      "current_sefaria_api_check": "verified: saved candidate data matches current exact-named Sefaria version across 39/39 full-book streams; original export timestamp remains unknown.",
       "training_authorized_count": 0,
       "dataset_created": false,
       "training_started": false,
       "model_weights_changed": false
+    },
+    "current_sefaria_live_version": {
+      "workflow_run_id": 52162084014,
+      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52162084014",
+      "artifact_id": 17996387756,
+      "artifact_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52162084014/artifacts/17996387756",
+      "retrieved_at_utc": "2026-12-27T19:48:05.968950+00:00",
+      "api_endpoint": "https://www.sefaria.org/api/texts/{tref}?pad=0&context=0&commentary=0&vhe=Tanach%20with%20Text%20Only&stripItags=1&alts=0&sheets=0",
+      "request_scope": "Full-book title-level references; exact Hebrew version title selected by vhe=Tanach with Text Only; 39 full-book candidates only.",
+      "returned_version_metadata": {
+        "version_title": "Tanach with Text Only",
+        "version_source": "http://www.tanach.us/Tanach.xml",
+        "license": "Public Domain",
+        "version_status": "locked",
+        "digitized_by_sefaria": false
+      },
+      "candidate_book_count": 39,
+      "successfully_fetched_book_count": 39,
+      "fetch_failure_count": 0,
+      "candidate_verse_count": 23206,
+      "live_sefaria_verse_count": 23206,
+      "consonant_matched_verse_count": 23206,
+      "consonant_mismatched_verse_count": 0,
+      "full_book_consonantal_stream_match_count": 39,
+      "full_book_consonantal_stream_mismatch_count": 0,
+      "current_live_named_version_matches_saved_candidate_manifest": true,
+      "source_revision_timestamp_returned": false,
+      "original_manifest_export_date": "unknown_not_in_api_metadata",
+      "interpretation": "The saved 39-book candidate manifest matches Sefaria's currently served exact-named `Tanach with Text Only` version on 2026-12-27 at the consonantal word/letter level. Sefaria metadata identifies Tanach.us as version source, Public Domain license, locked status, and not digitized by Sefaria. This validates the manifest against today's Sefaria response, but does not establish the date the manifest was originally exported or make it identical to the newer UXLC 2.6/build 27.7 archive.",
+      "training_authorized_count": 0,
+      "dataset_created": false,
+      "training_started": false,
+      "model_weights_changed": false,
+      "blind_test_accessed": false
     }
   }
 }
