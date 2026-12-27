@@ -224,6 +224,158 @@
     "dataset_created": false,
     "training_started": false,
     "model_weights_changed": false,
-    "blind_test_accessed": false
+    "blind_test_accessed": false,
+    "variant_mode_review": {
+      "workflow_run_id": 52160926642,
+      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52160926642",
+      "artifact_id": 17996501973,
+      "artifact_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52160926642/artifacts/17996501973",
+      "publisher_xml_semantics": {
+        "source_documentation_url": "https://www.tanach.us/Pages/Coding.html",
+        "xml_text_tags": [
+          "w",
+          "k",
+          "q"
+        ],
+        "tags_meaning": {
+          "w": "ordinary orthographic words",
+          "k": "ketiv",
+          "q": "qere"
+        },
+        "x_tag": "transcription/display notes, not part of the consonantal text",
+        "comparison_modes": "The publisher's documentation permits comparing with k, q or both. Separate diagnostic passes were added rather than treating their concatenation as the single authoritative reading."
+      },
+      "diagnostic_modes": {
+        "raw_candidate_vs_xml_both": {
+          "exact_books": 28,
+          "matched_verses": 23155,
+          "mismatched_verses": 58
+        },
+        "raw_candidate_vs_xml_ketiv": {
+          "exact_books": 2,
+          "matched_verses": 22065,
+          "mismatched_verses": 1148
+        },
+        "raw_candidate_vs_xml_qere": {
+          "exact_books": 2,
+          "matched_verses": 22063,
+          "mismatched_verses": 1150
+        },
+        "bracket_stripped_candidate_vs_xml_both": {
+          "exact_books": 2,
+          "matched_verses": 22066,
+          "mismatched_verses": 1147
+        },
+        "bracket_stripped_candidate_vs_xml_ketiv": {
+          "exact_books": 35,
+          "matched_verses": 23166,
+          "mismatched_verses": 47
+        },
+        "bracket_stripped_candidate_vs_xml_qere": {
+          "exact_books": 2,
+          "matched_verses": 22058,
+          "mismatched_verses": 1155
+        }
+      },
+      "bracket_removal_rule": "Diagnostic only: remove substrings matching square-bracketed alternatives from the candidate text. The source manifest and candidate hashes are not modified. This is not a blanket license to delete bracketed text from the corpus.",
+      "resolved_by_bracket_and_variant_mode": [
+        "Daniel",
+        "Ecclesiastes",
+        "Ezra",
+        "I Samuel",
+        "Job",
+        "Joshua",
+        "Lamentations"
+      ],
+      "residual_consonantal_sequence_books": [
+        "Amos",
+        "Ezekiel",
+        "II Chronicles",
+        "II Samuel"
+      ],
+      "residual_letter_differences": [
+        {
+          "reference": "Amos 7:2",
+          "candidate": "לאכול",
+          "uxlc_ketiv": "לאכל",
+          "classification": "orthographic full/defective spelling difference; requires source-version review"
+        },
+        {
+          "reference": "Ezekiel 4:6",
+          "candidate": "הימוני",
+          "uxlc_ketiv": "הימיני",
+          "classification": "one consonant differs; requires source-version review"
+        },
+        {
+          "reference": "Ezekiel 16:36",
+          "candidate": "בתזנותיך",
+          "uxlc_ketiv": "כתזנותיך",
+          "classification": "candidate missing initial כ relative to UXLC; requires source-version review"
+        },
+        {
+          "reference": "II Chronicles 27:4",
+          "candidate": "בירניות",
+          "uxlc_ketiv": "ביריניות",
+          "classification": "one yod differs; requires source-version review"
+        },
+        {
+          "reference": "II Samuel 13:37",
+          "candidate": "עמיחור",
+          "uxlc_ketiv": "עמיחוד",
+          "classification": "ר/ד difference; requires source-version review"
+        },
+        {
+          "reference": "II Samuel 14:7",
+          "candidate": "ונמתהו",
+          "uxlc_ketiv": "ונמיתהו",
+          "classification": "one yod differs; requires source-version review"
+        }
+      ],
+      "verse_level_discrepancy_breakdown": {
+        "total_mismatched_verse_positions_in_diagnostic_mode": 47,
+        "consonantal_letter_differences": 6,
+        "verse_boundary_or_alignment_differences": 33,
+        "word_spacing_or_word_segmentation_differences": 8,
+        "chapter_mapping_details": [
+          {
+            "reference": "Deuteronomy 5",
+            "mismatched_verse_positions": 17,
+            "candidate_verse_count": 30,
+            "uxlc_verse_count": 33,
+            "full_book_consonantal_sequence_exact": true
+          },
+          {
+            "reference": "Exodus 20",
+            "mismatched_verse_positions": 14,
+            "candidate_verse_count": 23,
+            "uxlc_verse_count": 26,
+            "full_book_consonantal_sequence_exact": true
+          },
+          {
+            "reference": "Numbers 25-26 boundary",
+            "mismatched_verse_positions": 2,
+            "candidate_verse_count_chapter_25": 18,
+            "uxlc_verse_count_chapter_25": 19,
+            "full_book_consonantal_sequence_exact": true
+          }
+        ],
+        "word_segmentation_examples": [
+          "Genesis 14:17",
+          "Numbers 12:9",
+          "II Samuel 3:30",
+          "II Samuel 6:7",
+          "II Samuel 8:1",
+          "Psalms 67:2",
+          "Psalms 149:1",
+          "Psalms 150:1"
+        ]
+      },
+      "interpretation": "The bracket-stripped candidate compared against XML ketiv is the best-fitting diagnostic mode and produces exact full-book consonantal streams for 35/39 books. Seven of the eleven initial raw-both mismatches become exact under this diagnostic. Four books retain six actual letter differences. The other 41 verse-position mismatches are verse-boundary/alignment or word-spacing differences. These diagnostics do not determine which edition is authoritative and do not authorize training.",
+      "training_authorized_count": 0,
+      "dataset_created": false,
+      "training_started": false,
+      "model_weights_changed": false,
+      "blind_test_accessed": false
+    }
   }
 }
