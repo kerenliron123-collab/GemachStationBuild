@@ -35,6 +35,24 @@ class CommonsRightsTests(unittest.TestCase):
     def test_pd_label_without_pdm_or_scan_is_pending(self):
         result=classify_extmetadata({"LicenseShortName":field("Public domain")})
         self.assertEqual(result["status"],"public_domain_label_needs_license_detail_review")
+    def test_public_domain_label_and_copyrighted_false_is_verified_when_url_missing(self):
+        result=classify_extmetadata({
+            "LicenseShortName":field("Public domain"),
+            "LicenseUrl":field(""),
+            "UsageTerms":field("Public domain"),
+            "Copyrighted":field("False"),
+        })
+        self.assertEqual(result["status"],"verified_public_domain_scan")
+
+    def test_public_domain_label_and_copyrighted_true_remains_pending(self):
+        result=classify_extmetadata({
+            "LicenseShortName":field("Public domain"),
+            "LicenseUrl":field(""),
+            "UsageTerms":field("Public domain"),
+            "Copyrighted":field("True"),
+        })
+        self.assertEqual(result["status"],"public_domain_label_needs_license_detail_review")
+
     def test_missing_rights_metadata_is_pending(self):
         result=classify_extmetadata({})
         self.assertEqual(result["status"],"rights_metadata_missing")

@@ -116,12 +116,15 @@ def classify_extmetadata(meta: dict[str,Any]) -> dict[str,str]:
              or "public domain mark 1.0" in joined)
     has_pd_scan=("pd-scan" in joined or "pd scan" in joined)
     is_noncommercial=("by-nc" in joined or "non-commercial" in joined or "noncommercial" in joined)
+    copyright_false=(copyright.casefold() in {"false","no","0"})
     if is_noncommercial:
         status="excluded_noncommercial"
     elif has_pdm:
         # The exact CC Public Domain Mark 1.0 URI is an explicit rights statement.
         status="verified_public_domain_scan"
-    elif has_pd_label and has_pd_scan:
+    elif has_pd_label and (has_pd_scan or copyright_false):
+        # Commons may omit LicenseUrl; Public domain + Copyrighted=False is
+        # an explicit corroborating metadata pair. NonCommercial was excluded above.
         status="verified_public_domain_scan"
     elif has_pd_label:
         status="public_domain_label_needs_license_detail_review"
