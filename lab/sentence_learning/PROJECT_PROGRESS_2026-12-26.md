@@ -913,3 +913,13 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - חושן משפט שפ״ח:ג׳ לא הוחזר למסלול הפעיל: הוא הוחרג בעבר ממסלול SFT, ובביקורת מאוחרת נמצאה סתירת זכויות ברשומת NLI של מהדורת למברג 1898.
 - שאר מועמדי PD, כולל ספרי התנ״ך שנבדקו ב-API, נשארים pending ואינם נכנסים למסלול הזה.
 - נבנה מסלול אינדקס קריאה בלבד למקור המאושר. אין יצירת SFT dataset, אין LoRA, אין עדכון משקולות ואין שינוי בנתוני blind test.
+
+
+### תוצאת CI — מאגר זיכרון PD מאושר — 27 בדצמבר 2026
+- Commit: `8676ced22981441711341b5fb07a6e2eaa632a0c`.
+- GitHub Actions: [run 52167176748](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52167176748) — success.
+- ארבע בדיקות יחידה עברו; בדיקת האכיפה אישרה בדיוק מקור אחד: שולחן ערוך, אורח חיים קי״ז:ד׳.
+- Artifact: [approved-pd-source-memory — 17997864922](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52167176748/artifacts/17997864922).
+- סיכום הריצה: `approved_public_domain_records_included=1`, `training_authorized_count=0`, `model_weights_changed=false`.
+- הוכח שהאינדקס מסנן pending, רישיונות שאינם PD, העתק שאינו זהה, גיבוב שגוי ורשומות מוחרגות. הפלט הוא retrieval-only ולא מאגר אימון.
+- ה-PR נשאר פתוח ולא ממוזג; main לא שונה.
