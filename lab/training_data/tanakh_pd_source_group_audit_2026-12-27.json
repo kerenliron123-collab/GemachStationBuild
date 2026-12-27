@@ -155,5 +155,75 @@
     "Current UXLC 2.6 is documented as a transcription of the Leningrad Codex and must not be labeled WLC.",
     "A current public licence statement does not prove that the earlier Sefaria-exported candidate bytes are identical to the current Tanach.us archive.",
     "No source text is promoted, no dataset is created, and no weights are changed."
-  ]
+  ],
+  "snapshot_comparison": {
+    "workflow_run_id": 52160103488,
+    "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52160103488",
+    "artifact_id": 17995942711,
+    "artifact_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52160103488/artifacts/17995942711",
+    "pinned_snapshot": {
+      "text_version": "UXLC 2.6",
+      "build": "27.7",
+      "archive_size_bytes": 2395050,
+      "archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3"
+    },
+    "comparison_scope": "39 full-book Tanach with Text Only candidate records; two Nikkud excerpt candidates excluded",
+    "verse_level": {
+      "candidate_verse_count": 23213,
+      "matched_verses_after_mark_normalization": 23155,
+      "mismatched_verses": 58,
+      "chapter_structure_mismatch_count": 3,
+      "exact_match_rate": 0.997501,
+      "notes": "Verse-level comparison preserves word and verse boundaries. It reports differences in word spacing, verse numbering, and text sequence."
+    },
+    "full_book_consonantal_sequence": {
+      "exact_books": 28,
+      "books_with_differences": 11,
+      "total_books": 39,
+      "exact_match_rate": 0.717949,
+      "mismatch_books": [
+        "Amos",
+        "Daniel",
+        "Ecclesiastes",
+        "Ezekiel",
+        "Ezra",
+        "I Samuel",
+        "II Chronicles",
+        "II Samuel",
+        "Job",
+        "Joshua",
+        "Lamentations"
+      ],
+      "notes": "Compare ordered Hebrew consonant letters across each entire book after including w/k/q tokens, omitting x control markers, and ignoring vowel, cantillation, punctuation, word spacing, verse and chapter boundaries."
+    },
+    "chapter_structure_differences": [
+      {
+        "book": "Deuteronomy",
+        "chapter": 5,
+        "candidate_verse_count": 30,
+        "uxlc_verse_count": 33,
+        "book_consonantal_sequence_matches": true
+      },
+      {
+        "book": "Exodus",
+        "chapter": 20,
+        "candidate_verse_count": 23,
+        "uxlc_verse_count": 26,
+        "book_consonantal_sequence_matches": true
+      },
+      {
+        "book": "Numbers",
+        "chapter": 25,
+        "candidate_verse_count": 18,
+        "uxlc_verse_count": 19,
+        "book_consonantal_sequence_matches": true
+      }
+    ],
+    "interpretation": "Consonantal exactness is established for 28 books. Eleven books still have at least one consonantal sequence difference and remain pending. Verse-level mismatches include orthographic/space/verse-boundary differences. No source text was altered, no dataset created, and no training authorized.",
+    "training_authorized_count": 0,
+    "dataset_created": false,
+    "training_started": false,
+    "model_weights_changed": false,
+    "blind_test_accessed": false
+  }
 }
