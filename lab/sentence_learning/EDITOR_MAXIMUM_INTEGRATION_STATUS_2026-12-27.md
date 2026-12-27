@@ -135,3 +135,29 @@
 - הרצת CI עדכנית: [52170196798](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52170196798) — success.
 - תוצאות: 94 בדיקות JavaScript עברו; 248 בדיקות Python עברו ב-6.355 שניות.
 - הבדיקה היא DOM מדומה ב-CI, לא בדיקת Chrome/Edge מול העורך המקורי. התקנה חיה עדיין ממתינה להרשאת הטמעה בעורך החיצוני.
+
+
+## עדכון ביצוע — תוסף Chrome פרטי לשליפת מקור מאושר — 27 בדצמבר 2026
+
+### ביקורת תאימות ורישוי של העורך המקורי
+- נבדק מחדש המאגר public netivdosIL/style-editor-models, ענף main, commit 5f6d0b6959994189b6cb6caf827240ccd3f4e120; קובץ editor/style-editor.html, blob 4ebe8d793f52c0488b56e22bc1c6f63bf39ff871 (כ-4.7MB).
+- אומתו בקובץ המקורי מזהי DOM הנדרשים: editor, toolbar, save-btn, chk-spell, chk-run-all, chk-terms. זהו audit סטטי של גרסת המקור, לא בדיקת הפעלה מול הקובץ המקורי.
+- הרשאת GitHub המחוברת למאגר החיצוני היא pull/read בלבד; push=false.
+- LICENSE של upstream מציין All Rights Reserved, ללא הרשאת העתקה/שינוי/הפצה/מכירה, למעט שימוש אישי ולא-מסחרי בתוכנה כפי שהופצה. לכן לא שונה ולא הועתק קובץ העורך המקורי.
+- נבנה תוסף מחקר חיצוני ונפרד, שמיועד להפעלה מקומית פרטית בלבד. המניפסט מוגבל ל-file:///*, רץ ב-MAIN world לאחר טעינת הדף, ואינו מבקש permissions, host_permissions, גישה לרשת, אחסון, לשוניות או קבצים. כדי להפעיל על HTML מקומי יש לאפשר לתוסף גישה ל-file URLs ב-Chrome.
+
+### תוצרי התוסף והבדיקה
+- תיקייה: lab/sentence_learning/browser_extension/.
+- Builder יוצר חבילת MV3 מתוך חמשת קובצי האינטגרציה הקנוניים; חמשת הקבצים נארזים byte-for-byte, בלי להעתיק תוכן מהמאגר החיצוני.
+- נוספו ארבע בדיקות Python לבניית החבילה, סדר טעינת הסקריפטים, צמצום הרשאות ותקינות ZIP.
+- נוספה בדיקת Chromium אמיתית: נטען תוסף Chrome דרך Playwright על דף תאימות מדומה בעל מזהי DOM שנבדקו במקור upstream. הבדיקה אימתה שהפאנל עולה, מקור עברי מאושר נשלף, ההעתקה זהה, מראה מקום שגוי נדחה ותוכן העורך נשאר ללא שינוי.
+- Workflow: [52174817078](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52174817078) — success.
+- תוצאת smoke test: PASS; verifiedSources=1; exactCopy=true; wrongReferenceRejected=true; editorUnchanged=true; trainingAuthorized=0; modelWeightsChanged=false.
+- Artifact התקנה: [approved-source-editor-extension-private — 18001981596](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52174817078/artifacts/18001981596), 23,282 bytes.
+- הוראות התקנה בעברית נמצאות בתוך README_HE.txt שבחבילה וגם ב-lab/sentence_learning/browser_extension/INSTALL_HE.md.
+
+### גבולות ההוכחה והצעד הבא
+- בדיקת Chromium רצה מול HTML fixture מדומה, לא מול עותק העורך המקומי של המשתמש ולא מול פריסת production. ה-audit של upstream הוכיח שמזהי DOM נדרשים קיימים, אך לא הוכיח שכל מסלול ההפעלה של העורך עובד יחד עם התוסף.
+- השלב הבא: המשתמש יטען את התוסף המקומי על קובץ העורך במחשב שלו, לאחר מתן הרשאת file URLs, ויוודא שהפאנל מופיע. רק לאחר בדיקה זו ניתן לקבוע תאימות runtime בפועל.
+- לא נגעתי בקובץ המקורי, לא נשלחה פנייה לבעל המאגר ולא ניתנה/נטענה הרשאת שינוי או הפצה. אין להפיץ את התוסף כחלק ממוצר מסחרי בלי בירור רישוי מפורש.
+- לא נוצר dataset, לא הופעל SFT/LoRA, לא נפתח blind test ולא השתנו משקולות.
