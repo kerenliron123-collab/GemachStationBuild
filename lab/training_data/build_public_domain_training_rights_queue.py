@@ -112,6 +112,7 @@ def build_public_domain_rights_queue(
             else "not_yet_audited_exact_catalogue_record"
         )
         audit_blocked = audit_status == "blocked_exact_source_rights_conflict"
+        audit_review_open = bool(audit) and not audit_blocked
         audit_snapshot_sha256 = canonical_sha256(audit) if audit else None
         queue.append({
             "approval_id": f"public-domain:{candidate_id}",
@@ -140,7 +141,7 @@ def build_public_domain_rights_queue(
             "external_source_record_rights_status": audit.get("nli_record_rights_status") if audit else None,
             "external_source_audit_evidence_urls": audit.get("evidence_urls", []) if audit else [],
             "external_source_audit_blockers": audit.get("blockers", []) if audit else ["Exact catalogue record, edition and content layer have not yet been independently audited."],
-            "eligible_for_independent_pd_basis_review": not audit_blocked,
+            "eligible_for_independent_pd_basis_review": audit_review_open,
             "training_rights_route": "public_domain_basis_and_jurisdiction_review_required",
             "requested_training_scope": TRAINING_SCOPE,
             "rights_basis": None,
