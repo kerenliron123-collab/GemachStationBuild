@@ -119,7 +119,7 @@ function makeEnv(text) {
   ed.contentEditable = 'true';
   ed.isContentEditable = true;
   const ids = [
-    'panel-toggle', 'tb-offline-settings', 'tr-open-voice', 'dfix-open', 'files-btn', 'print-btn',
+    'panel-toggle', 'set-ai', 'tb-offline-settings', 'tr-open-voice', 'dfix-open', 'files-btn', 'print-btn',
     'tb-text-mode', 'chk-run-all', 'chk-spell', 'chk-terms', 'chk-proof',
     'pn-open', 'pn-punct-run', 'chk-punct-run', 'pn-nikud-run',
     'chk-nikud-run', 'pn-run-all', 'tb-mic', 'tb-mic-offline', 'tb-tts',
@@ -427,6 +427,7 @@ test('runtime navigation steps use the existing editor settings, rules, files an
   const env = makeEnv('draft');
   const routes = [
     ['open-format', 'panel-toggle'],
+    ['open-ai-settings', 'set-ai'],
     ['open-files', 'files-btn'],
     ['open-voice-settings', 'tb-offline-settings'],
     ['open-torah-rules', 'tr-open-voice'],
