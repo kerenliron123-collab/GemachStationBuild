@@ -194,6 +194,70 @@ def _probe_nvidia_smi() -> dict[str, Any]:
     }
 
 
+def _probe_windows_system() -> dict[str, Any]:
+    if os.name != "nt":
+        return {"available": False, "error": "windows_cim_probe_not_applicable", "video_controllers": []}
+
+    powershell = shutil.which("powershell.exe") or shutil.which("powershell")
+    if powershell is None:
+        return {"available": False, "error": "powershell_not_found", "video_controllers": []}
+
+    command = (
+        "$g=Get-CimInstance Win32_VideoController | "
+        "Select-Object Name,VideoProcessor,AdapterRAM,DriverVersion,PNPDeviceID; "
+        "$c=Get-CimInstance Win32_Processor | Select-Object -First 1 Name; "
+        "$s=Get-CimInstance Win32_ComputerSystem | Select-Object TotalPhysicalMemory; "
+        "[pscustomobject]@{video_controllers=@($g);cpu_name=$c.Name;"
+        "total_ram_bytes=[int64]$s.TotalPhysicalMemory} | ConvertTo-Json -Compress -Depth 4"
+    )
+    try:
+        result = subprocess.run(
+            [powershell, "-NoProfile", "-NonInteractive", "-Command", command],
+            capture_output=True, text=True, timeout=20, check=False,
+        )
+    except Exception as exc:
+        return {
+            "available": False,
+            "error": f"{type(exc).__name__}:{exc}",
+            "video_controllers": [],
+        }
+    if result.returncode != 0:
+        return {
+            "available": False,
+            "error": (result.stderr or result.stdout or "windows_cim_probe_failed").strip()[-1000:],
+            "video_controllers": [],
+        }
+    try:
+        payload = json.loads(result.stdout.strip())
+        raw_controllers = payload.get("video_controllers") or []
+        if isinstance(raw_controllers, dict):
+            raw_controllers = [raw_controllers]
+        controllers = []
+        for item in raw_controllers:
+            if not isinstance(item, dict):
+                continue
+            controllers.append({
+                "name": item.get("Name"),
+                "video_processor": item.get("VideoProcessor"),
+                "adapter_ram_bytes": item.get("AdapterRAM"),
+                "driver_version": item.get("DriverVersion"),
+                "pnp_device_id": item.get("PNPDeviceID"),
+            })
+        return {
+            "available": True,
+            "cpu_name": payload.get("cpu_name"),
+            "total_ram_bytes": payload.get("total_ram_bytes"),
+            "video_controller_count": len(controllers),
+            "video_controllers": controllers,
+        }
+    except (json.JSONDecodeError, AttributeError, TypeError) as exc:
+        return {
+            "available": False,
+            "error": f"windows_cim_output_parse_failed:{type(exc).__name__}:{exc}",
+            "video_controllers": [],
+        }
+
+
 def _check_output_directory(path: Path) -> dict[str, Any]:
     path.mkdir(parents=True, exist_ok=True)
     probe_path: Path | None = None
@@ -343,11 +407,13 @@ def run_environment_preflight(
                 errors.append(f"model_metadata_inspection_failed:{type(exc).__name__}:{exc}")
 
     nvidia_smi = _probe_nvidia_smi()
+    windows_system = _probe_windows_system()
     if not nvidia_smi.get("available"):
         warnings.append("nvidia_smi_probe_unavailable:" + str(nvidia_smi.get("error", "no_devices_reported")))
 
     gpu: dict[str, Any] = {
         "nvidia_smi": nvidia_smi,
+        "windows_system": windows_system,
         "available": False,
         "device_count": 0,
         "device": None,
@@ -408,12 +474,20 @@ def run_environment_preflight(
         and isinstance(gpu.get("free_vram_bytes"), int)
         and gpu["free_vram_bytes"] >= minimum_bytes
     )
-    hardware_detected = bool(nvidia_devices) or gpu.get("available") is True
-    hardware_probe_passed = bool(nvidia_smi_vram_pass or torch_vram_pass)
+    windows_video_controllers = windows_system.get("video_controllers") or []
+    hardware_detected = (
+        bool(nvidia_devices)
+        or bool(windows_video_controllers)
+        or gpu.get("available") is True
+    )
+    cuda_device_detected = bool(nvidia_devices) or gpu.get("available") is True
+    hardware_probe_passed = bool(cuda_device_detected and (nvidia_smi_vram_pass or torch_vram_pass))
     if hardware_only and not hardware_detected:
-        errors.append("no_nvidia_cuda_device_detected_by_nvidia_smi_or_pytorch")
+        errors.append("no_graphics_device_detected_by_windows_nvidia_smi_or_pytorch")
+    elif hardware_only and not cuda_device_detected:
+        errors.append("no_cuda_capable_gpu_detected_intel_or_other_integrated_graphics_cannot_run_this_lora_trainer")
     elif hardware_only and not hardware_probe_passed:
-        errors.append(f"no_gpu_has_at_least_{min_free_vram_gb:.2f}GiB_free_vram")
+        errors.append(f"no_cuda_gpu_has_at_least_{min_free_vram_gb:.2f}GiB_free_vram")
 
     output = _check_output_directory(Path(output_dir))
     if not output["writable"]:
@@ -436,6 +510,7 @@ def run_environment_preflight(
         "cuda_required": require_cuda,
         "hardware_only": hardware_only,
         "hardware_detected": hardware_detected,
+        "cuda_device_detected": cuda_device_detected,
         "hardware_probe_passed": hardware_probe_passed,
         "training_started": False,
         "model_weights_changed": False,
