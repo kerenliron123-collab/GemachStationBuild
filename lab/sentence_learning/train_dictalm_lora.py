@@ -4,8 +4,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
+
+from dictalm_environment_preflight import run_environment_preflight, resolve_model_revision
 
 MODEL_ID = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}
@@ -161,7 +164,30 @@ def validate_quality_gate(path: Path | str) -> dict[str, Any]:
     }
 
 
-def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_gb: float = 8.0):
+def run_lora_training(
+    bundle: dict[str, Any], output_dir: Path | str, min_vram_gb: float = 8.0,
+    model_revision: str | None = None,
+):
+    if not isinstance(model_revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", model_revision):
+        raise ValueError("Training requires an immutable 40-character model commit SHA.")
+    model_revision = model_revision.lower()
+    output = Path(output_dir)
+    if output.exists() and any(output.iterdir()):
+        raise ValueError(f"Output directory is not empty: {output}")
+
+    environment = run_environment_preflight(
+        output,
+        min_free_vram_gb=min_vram_gb,
+        require_cuda=True,
+        model_revision=model_revision,
+        require_model_revision=True,
+    )
+    if not environment["ready_for_training"]:
+        raise RuntimeError(
+            "Environment preflight blocked training: "
+            + "; ".join(environment["errors"])
+        )
+
     try:
         import torch
         from datasets import Dataset
@@ -169,30 +195,36 @@ def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_g
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from trl import SFTConfig, SFTTrainer
     except ImportError as exc:
-        raise RuntimeError("Install torch, transformers, datasets, peft, and trl before training.") from exc
-    if not torch.cuda.is_available():
-        raise RuntimeError("CUDA GPU required; no model weights were changed.")
+        raise RuntimeError("Install the compatible DictaLM training dependencies first.") from exc
+
     device = torch.cuda.get_device_properties(0)
     vram = device.total_memory / (1024 ** 3)
-    if vram < min_vram_gb:
-        raise RuntimeError(f"GPU memory {vram:.1f} GiB is below {min_vram_gb:.1f} GiB.")
+    free_vram = torch.cuda.mem_get_info(0)[0] / (1024 ** 3)
+    if free_vram < min_vram_gb:
+        raise RuntimeError(
+            f"Free GPU memory changed after preflight: {free_vram:.2f} GiB "
+            f"is below {min_vram_gb:.2f} GiB."
+        )
 
     use_bf16 = bool(torch.cuda.is_bf16_supported())
     dtype = torch.bfloat16 if use_bf16 else torch.float16
-    output = Path(output_dir)
-    if output.exists() and any(output.iterdir()):
-        raise ValueError(f"Output directory is not empty: {output}")
-    output.mkdir(parents=True, exist_ok=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=False)
+    tokenizer = AutoTokenizer.from_pretrained(
+        MODEL_ID, revision=model_revision, trust_remote_code=False
+    )
     if not getattr(tokenizer, "chat_template", None):
         raise RuntimeError("The selected DictaLM tokenizer has no chat template.")
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID, torch_dtype=dtype, trust_remote_code=False, low_cpu_mem_usage=True
+        MODEL_ID, revision=model_revision, torch_dtype=dtype,
+        trust_remote_code=False, low_cpu_mem_usage=True
     )
-    model.to("cuda")
+    loaded_revision = getattr(model.config, "_commit_hash", None)
+    if loaded_revision and loaded_revision.lower() != model_revision:
+        raise RuntimeError(
+            f"Loaded model revision {loaded_revision} differs from pinned revision {model_revision}."
+        )
     model.config.use_cache = False
     model.gradient_checkpointing_enable()
     if hasattr(model, "enable_input_require_grads"):
@@ -203,6 +235,8 @@ def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_g
     missing = sorted(set(targets) - modules)
     if missing:
         raise RuntimeError("Unrecognized model modules; refusing guessed LoRA targets: " + ", ".join(missing))
+    # Validate the architecture while the base model is still on CPU.
+    model.to("cuda")
 
     lora = LoraConfig(
         task_type=TaskType.CAUSAL_LM, r=8, lora_alpha=16, lora_dropout=0.05,
@@ -250,8 +284,11 @@ def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_g
     state_path.write_text(json.dumps({
         "status": "training_started",
         "base_model": MODEL_ID,
+        "model_revision": model_revision,
+        "environment_preflight": str(output / "environment-preflight.json"),
         "base_model_frozen": True,
         "test_split_loaded_for_training": False,
+        "test_split_read_for_training": False,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     try:
         train_result = trainer.train()
@@ -261,6 +298,7 @@ def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_g
             "error": f"{type(exc).__name__}: {exc}",
             "model_weights_changed": "unknown_partial_adapter_state",
             "test_split_loaded_for_training": False,
+            "test_split_read_for_training": False,
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         raise
     if trainer.state.global_step < 1:
@@ -280,6 +318,7 @@ def run_lora_training(bundle: dict[str, Any], output_dir: Path | str, min_vram_g
     report = {
         "status": "dictalm_lora_training_completed",
         "base_model": MODEL_ID,
+        "model_revision": model_revision,
         "base_model_revision": getattr(model.config, "_commit_hash", None),
         "training_method": "LoRA-SFT",
         "adapter_path": str(adapter_dir),
@@ -319,6 +358,11 @@ def main() -> int:
     parser.add_argument("--quality-gate", type=Path)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--min-vram-gb", type=float, default=8.0)
+    parser.add_argument("--model-revision")
+    parser.add_argument(
+        "--resolve-model-revision", action="store_true",
+        help="Resolve the current Hugging Face model commit before loading; record the SHA in the report.",
+    )
     args = parser.parse_args()
     try:
         bundle = validate_dataset_bundle(args.dataset_dir)
@@ -336,8 +380,19 @@ def main() -> int:
         if args.execute:
             if args.quality_gate is None:
                 raise ValueError("--quality-gate is required with --execute.")
+            if args.model_revision and args.resolve_model_revision:
+                raise ValueError("Choose --model-revision or --resolve-model-revision, not both.")
+            model_revision = args.model_revision
+            if args.resolve_model_revision:
+                model_revision = resolve_model_revision(MODEL_ID)
+            if not model_revision:
+                raise ValueError(
+                    "--execute requires an immutable --model-revision SHA or --resolve-model-revision."
+                )
             report["quality_gate"] = validate_quality_gate(args.quality_gate)
-            report.update(run_lora_training(bundle, args.output_dir, args.min_vram_gb))
+            report.update(run_lora_training(
+                bundle, args.output_dir, args.min_vram_gb, model_revision=model_revision
+            ))
         else:
             report["note"] = (
                 "Preflight only. Actual training needs --execute and a positive blind scorecard "
