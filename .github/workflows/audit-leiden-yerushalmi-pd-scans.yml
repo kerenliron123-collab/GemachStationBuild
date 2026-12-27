@@ -9,6 +9,9 @@ on:
       - lab/training_data/test_audit_commons_leiden_pd_scans.py
       - lab/training_data/external_public_domain_scan_sources.jsonl
   workflow_dispatch:
+concurrency:
+  group: audit-leiden-yerushalmi-pd-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
