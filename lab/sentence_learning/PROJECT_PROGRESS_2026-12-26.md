@@ -432,3 +432,24 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - סריקת סלאוויטא הושלמה בהצלחה ונשמרה כ-artifact: [bavli-slawuta-print-scan](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136215257/artifacts/17986347857). גודל 2,011,476 בתים, 3 עמודים, SHA-256 `13dd06ebc20bd1f1f9b7c2c7ef245a4f17826af3130806d0de668321b3accaba`. לא נוצר תמלול ולא ניתנה הרשאת אימון.
 - קובץ כתב היד בן 266 העמודים עדיין החזיר HTTP 429 גם אחרי 7 ניסיונות מול upload.wikimedia. נוספה חלופה מבוקרת: רק לאחר בדיקת זכויות בדף Commons וב-API, מותר לנסות URL ישיר של Internet Archive שמופיע ברשומת Commons. עדיין נבדקים אותו מספר עמודים וגודל מדויק של קובץ Commons; כל אי-התאמה תיכשל.
 - הקובץ בן 240 העמודים נשאר בתור עד תוצאות ההרצה. ההרצה הבאה תתמקד רק בשני קובצי קולומביה; קובץ סלאוויטא שכבר עבר בדיקות לא יורד מחדש.
+
+## תוצאות מאומתות — מלאי ליידן והורדות סריקות בבלי — 27 בדצמבר 2026
+- בדיקת מלאי כל דפי כתב יד ליידן (Leiden University Libraries Or. 4720 / Scaliger 3) הסתיימה בהצלחה ב-[52136293002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136293002).
+- תוצאות מלאי Commons:
+  - נמצאו 1,341 קבצי עמוד, בדיוק מספר הקבצים הצפוי בקטגוריה.
+  - 1,341/1,341 סווגו `verified_public_domain_scan`.
+  - 0 רשומות דורשות בירור רישוי נוסף; 0 הוחרגו כ-non-commercial; 0 לא פתורות.
+  - 6/6 קובצי דוגמה מפורשים (שלושה דפי ליידן ושלוש סריקות בבלי) עברו את בדיקת הרישוי ברמת הקובץ.
+  - לא הורדו קבצי סריקה במסגרת מלאי זה, לא נוצר תמלול, והרשאות אימון נשארו 0.
+- דוח מלא נשמר בענף המחקר: `leiden_yerushalmi_scan_inventory_summary_2026-12-27.json`. Artifact מלא של המלאי: [17987135886](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136293002).
+- הורדת סריקת דפוס סלאוויטא של הבבלי (1800, 3 עמודים) הצליחה ונבדקה:
+  - Artifact: [bavli-slawuta-print-scan](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136215257/artifacts/17986347857).
+  - גודל בפועל 2,011,476 בתים; מספר עמודים 3; SHA-256: `13dd06ebc20bd1f1f9b7c2c7ef245a4f17826af3130806d0de668321b3accaba`.
+  - זכויות הקובץ אומתו מחדש ב-API כ-Public domain עם `Copyrighted=False`; בדיקת גודל/עמודים/חתימת PDF עברה.
+- הורדת כתב היד התימני מאוסף Columbia University Libraries, IA `ldpd_11549094_000`, הצליחה:
+  - Artifact: [bavli-columbia-yemenite-266p-scan](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136901452/artifacts/17986612274).
+  - גודל בפועל 16,560,641 בתים; מספר עמודים 266; SHA-256: `2533dc360c2eccddefc73a5bf46352f2c71e70fe1714f325ba8ec5e8010fc9ec`.
+  - קובץ Commons המדויק עבר בדיקת Public Domain; ההורדה בוצעה מהמקור של Wikimedia Commons ולא נדרשה חלופת Internet Archive. מספר העמודים והגודל תאמו.
+  - כתב היד נשאר עדות נוסח תימנית נפרדת, ולא יתחבר אוטומטית לנוסח הדפוס. יש חוסרים ושינויים סדריים המתוארים בקטלוג.
+- הורדת כתב היד התימני השני של קולומביה, IA `ldpd_11549093_000` (240 עמודים), עדיין בתהליך בהרצה [52136901452](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52136901452); לא מדווחת כהצלחה עד שיווצר artifact ויעברו בדיקות גודל/עמודים/SHA.
+- שלוש הסריקות נשארות סריקות מקור בלבד: לא בוצע OCR או תמלול, לא נוצר dataset, אין הרשאות אימון מאומתות ולא שונו משקולות.
