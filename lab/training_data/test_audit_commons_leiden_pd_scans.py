@@ -39,6 +39,33 @@ class CommonsRightsTests(unittest.TestCase):
         result=classify_extmetadata({})
         self.assertEqual(result["status"],"rights_metadata_missing")
 
+    def test_explicit_scan_titles_are_deduplicated_from_source_manifest(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from audit_commons_leiden_pd_scans import load_explicit_scan_file_rows
+        rows=[
+            {"candidate_id":"one","commons_file_title":"File:Example.pdf",
+             "sample_file_checks":[{"file_title":"File:Page.jpg"},{"file_title":"File:Example.pdf"}]},
+            {"candidate_id":"two","sample_file_checks":[{"file_title":"File:Other.jpg"}]},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"manifest.jsonl"
+            path.write_text("".join(json.dumps(row)+"\\n" for row in rows),encoding="utf-8")
+            result=load_explicit_scan_file_rows(path)
+        self.assertEqual([row["title"] for row in result],["File:Example.pdf","File:Page.jpg","File:Other.jpg"])
+
+    def test_explicit_scan_manifest_rejects_non_file_titles(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from audit_commons_leiden_pd_scans import load_explicit_scan_file_rows
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"manifest.jsonl"
+            path.write_text(json.dumps({"candidate_id":"bad","commons_file_title":"not-a-file"})+"\\n",encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_explicit_scan_file_rows(path)
+
     def test_commons_fetch_retries_429_and_honors_retry_after(self):
         import io
         import json
