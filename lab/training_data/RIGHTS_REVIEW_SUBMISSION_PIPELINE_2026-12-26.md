@@ -104,3 +104,10 @@ Artifact חדש: [torah-training-rights-review-package — #17935892858](https:/
 - נמצאו רשומות NLI חלופיות לחושן משפט עם PD unrestricted, אך הן לא הוכחו כאותה מהדורת 1898. הן מסומנות כחלופות לבדיקה ולא כתחליף מאושר.
 
 התור האוטומטי עודכן כך שסתירת זכויות מפורשת יוצרת חסימה, ושאר מועמדים שאינם מבוקרים ברשומת NLI מדויקת אינם נספרים כמוכנים לביקורת. CI [52155040449](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155040449) עבר; Artifact [17993099951](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52155040449/artifacts/17993099951). מצב התור: 1 חסום, 2 pending מהדורה/שכבות, 41 טרם נבדקו ברשומה המדויקת; 0 הרשאות אימון ו-0 שינויי משקולות.
+## הרחבת ביקורת המהדורה וכיסוי הטקסט — 27 בדצמבר 2026
+
+- אורח חיים Maginei Eretz Lemberg 1893: שני קטלוגים חיצוניים תומכים בחלוקה לשני חלקים, סימנים 1–416 ו-417–697; טקסט הקורפוס מכסה 1–697 ללא חוסרים. הוכחת זהות סריקת NLI והפרדת 25 שכבות המפרשים עדיין pending.
+- יורה דעה Ashlei Ravrevei Lemberg 1888: RSL מאשר חלק ב׳ (292+38 leaves, 20 commentaries) ומקשר ל-NLI system 2097765; NLI מציגה רשומות PD לשני החלקים. בטקסט הקיים חסר סימן 169; יש לאמת מול הסריקה.
+- חושן משפט: ארבע רשומות NLI חלופיות PD unrestricted נשמרו, ורשומה non-commercial-only הוחרגה. הן אינן מחליפות את מועמד למברג 1898 ללא התאמת מהדורה ונוסח.
+- התור וה־Artifact כוללים כעת את הראיות הביבליוגרפיות ואת נתוני הכיסוי/החוסר. CI [52156718045](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52156718045) עבר.
+- תוצאות: 44 מועמדים; 1 blocked source rights conflict; 2 pending edition/layer; 41 unaudited at exact catalogue level; 2 eligible for preliminary independent review; 0 training authorized. No dataset/training/weight changes.
