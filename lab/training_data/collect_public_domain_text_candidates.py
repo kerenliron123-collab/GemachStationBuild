@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect only exact Hebrew Public Domain Sefaria API results into a pending review queue."""
 from __future__ import annotations
-import argparse, hashlib, json
+import argparse, hashlib, json, re
 from pathlib import Path
 from typing import Any
 
@@ -90,31 +90,39 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
                 summary["unresolved"].append({"candidate_id":row.get("candidate_id"),"domain":domain,"status":status,"failure":row.get("failure")})
         summary["reports"].append(group)
     ordered_raw=sorted(candidates.values(),key=lambda r:(r["domain"],r["reference"],r["candidate_id"]))
-    full_book_names={"Genesis","Exodus","Leviticus","Numbers","Deuteronomy"}
     full_books={
         (row["domain"],row["edition"],row["reference"]):row
         for row in ordered_raw
-        if row["domain"]=="tanakh" and row["reference"] in full_book_names
+        if row["domain"]=="tanakh"
+        and isinstance(row.get("source_text_structure"),list)
+        and int(row.get("source_segment_count") or 0)>1
+        and ":" not in str(row.get("reference",""))
     }
     ordered=[]
     overlaps=[]
     for row in ordered_raw:
         duplicate_cover=None
         if row["domain"]=="tanakh":
-            for book in full_book_names:
-                if row["reference"].startswith(book+" "):
-                    parent=full_books.get((row["domain"],row["edition"],book))
-                    if parent is not None:
-                        parent_segments=set(parent["source_text"].split("\n"))
-                        if row["source_text"] in parent_segments:
-                            duplicate_cover=parent
-                            break
+            match=re.fullmatch(r"(.+?)\\s+(\\d+):(\\d+)",str(row.get("reference","")))
+            if match:
+                book,chapter_text,verse_text=match.groups()
+                parent=full_books.get((row["domain"],row["edition"],book))
+                if parent is not None:
+                    chapter_index=int(chapter_text)-1
+                    verse_index=int(verse_text)-1
+                    structure=parent.get("source_text_structure")
+                    try:
+                        covered_text=structure[chapter_index][verse_index]
+                    except (IndexError,TypeError):
+                        covered_text=None
+                    if isinstance(covered_text,str) and covered_text==row["source_text"]:
+                        duplicate_cover=parent
         if duplicate_cover:
             overlaps.append({
                 "removed_candidate_id":row["candidate_id"],
                 "reference":row["reference"],
                 "covered_by_candidate_id":duplicate_cover["candidate_id"],
-                "reason":"Exact Hebrew text segment is already present in the same-edition full-book source."
+                "reason":"The exact Hebrew segment at this chapter/verse locator is already present in the same-edition full-book source."
             })
         else:
             ordered.append(row)
@@ -131,9 +139,9 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
         "training_authorized_count":0,
         "dataset_created":False,
         "model_weights_changed":False,
-        "full_book_candidates":sum(1 for row in ordered if row["domain"]=="tanakh" and row["reference"] in full_book_names),
-        "full_book_segment_count":sum(row.get("source_segment_count",0) for row in ordered if row["domain"]=="tanakh" and row["reference"] in full_book_names),
-        "full_book_character_count":sum(row.get("source_character_count",0) for row in ordered if row["domain"]=="tanakh" and row["reference"] in full_book_names),
+        "full_book_candidates":len(full_books),
+        "full_book_segment_count":sum(row.get("source_segment_count",0) for row in full_books.values()),
+        "full_book_character_count":sum(row.get("source_character_count",0) for row in full_books.values()),
         "note":"Only exact-version, Hebrew, API-returned Public Domain segments are collected. Book-level nested verse/chapter structure is preserved. Exact segment duplicates already covered by the same-edition full book are removed. All remain pending human/source review. CC-licensed, noncommercial, conflicting and unresolved results are excluded from the PD queue."
     })
     return ordered,summary
