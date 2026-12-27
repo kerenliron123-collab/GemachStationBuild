@@ -117,7 +117,7 @@ Commits טכניים: 72a4b138, 4ff53c44, 486ac8a1.
 - lab/sentence_learning/test_train_dictalm_lora.py
 - lab/sentence_learning/DICTALM_ENVIRONMENT_PREFLIGHT_2026-12-27.md
 
-אימות CI: [run 52079627771](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52079627771) — הצלחה: 241 בדיקות Python ו-17 בדיקות Node. הריצה השתמשה ב-mocks לבדיקת GPU/ספריות ולכן מאמתת את לוגיקת השערים והבדיקות, לא זיהוי GPU פיזי.
+אימות CI מעודכן: [run 52079749612](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52079749612) — הצלחה: 243 בדיקות Python ו-17 בדיקות Node. הריצה כוללת גם שתי בדיקות ישירות למימוש בדיקת ה-config וה-tokenizer: שימוש ב-SHA המדויק ללא הורדת משקולות, וחסימה כשאין chat template. הריצה משתמשת ב-mocks לבדיקת GPU/ספריות ולכן מאמתת את לוגיקת השערים והבדיקות, לא זיהוי GPU פיזי.
 
 טרם בוצעה הרצת preflight על מחשב GPU אמיתי; נדרש להריץ את הפקודה המתועדת עם --require-cuda --resolve-model-revision --require-model-revision --inspect-model. בדיקה זו אינה מורידה משקולות מודל. לא בוצע אימון ולא שונו משקולות.
 
