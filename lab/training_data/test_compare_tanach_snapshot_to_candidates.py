@@ -14,6 +14,12 @@ class TanachSnapshotComparisonTests(unittest.TestCase):
             "על פני אלהים",
         )
 
+    def test_combining_grapheme_joiner_does_not_split_a_word(self):
+        self.assertEqual(
+            normalize_consonantal_text("וֽ͏ַיְהִ֗י"),
+            "ויהי",
+        )
+
     def test_final_letters_are_preserved(self):
         self.assertEqual(
             normalize_consonantal_text("מלך מלכים ירושלים"),
