@@ -53,24 +53,20 @@ BOOK_FILES = {
 }
 
 def normalize_consonantal_text(value: str) -> str:
-    """Drop Hebrew vowel/cantillation marks inside words and separate punctuation."""
+    """Drop Hebrew marks and invisible joiners; retain letters within each word."""
     value = unicodedata.normalize("NFD", value)
     output: list[str] = []
-    mark_ranges = (
-        (0x0591, 0x05BD), (0x05BF, 0x05BF), (0x05C1, 0x05C2),
-        (0x05C4, 0x05C5), (0x05C7, 0x05C7),
-    )
     for char in value:
         code = ord(char)
+        category = unicodedata.category(char)
         if 0x05D0 <= code <= 0x05EA:
             output.append(char)
         elif code in (0x05BE, 0x05C0):
             output.append(" ")
-        elif any(start <= code <= end for start, end in mark_ranges):
-            continue
         elif char.isspace():
             output.append(" ")
-        elif unicodedata.combining(char):
+        elif category.startswith("M") or category == "Cf":
+            # Includes niqqud, cantillation, meteg, and U+034F CGJ.
             continue
         else:
             output.append(" ")
