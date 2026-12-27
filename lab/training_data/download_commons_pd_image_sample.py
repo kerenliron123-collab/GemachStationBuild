@@ -79,12 +79,19 @@ def get_image_info(row: dict[str, Any]) -> dict[str, Any]:
     if not info.get("url") or not isinstance(info.get("size"), int): raise ValueError("Missing original URL or size.")
     return {"imageinfo": info, "rights": rights}
 
-def fetch_image(url: str, expected_size: int, retries: int = 7) -> bytes:
+def fetch_image(
+    url: str,
+    expected_size: int,
+    retries: int = 7,
+    opener: Callable[..., Any] | None = None,
+    sleeper: Callable[[float], None] = time.sleep,
+) -> bytes:
     last = None
+    open_url = opener or urllib.request.urlopen
     for attempt in range(retries):
         request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "image/jpeg,image/png", "Accept-Encoding": "identity"})
         try:
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with open_url(request, timeout=120) as response:
                 if getattr(response, "status", 200) != 200: raise RuntimeError("Image download did not return HTTP 200.")
                 mime = response.headers.get("Content-Type", "").split(";")[0].strip().casefold()
                 if mime not in {"image/jpeg","image/png"}: raise ValueError(f"Unexpected Content-Type {mime!r}")
@@ -97,11 +104,11 @@ def fetch_image(url: str, expected_size: int, retries: int = 7) -> bytes:
             retry = exc.headers.get("Retry-After") if exc.headers else None
             try: delay = max(float(retry), 3.0) if retry else min(60.0, 3.0 * (2 ** attempt))
             except (TypeError, ValueError): delay = min(60.0, 3.0 * (2 ** attempt))
-            time.sleep(delay)
+            sleeper(delay)
         except (URLError, TimeoutError) as exc:
             last = exc
             if attempt + 1 >= retries: raise
-            time.sleep(min(60.0, 3.0 * (2 ** attempt)))
+            sleeper(min(60.0, 3.0 * (2 ** attempt)))
     raise RuntimeError(f"Image download failed: {type(last).__name__}: {last}")
 
 def verify_image(data: bytes, mime: str) -> dict[str, Any]:
