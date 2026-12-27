@@ -2,6 +2,7 @@
 """Probe NLI IIIF Presentation manifests for scan/canonical-record linkage."""
 from __future__ import annotations
 import argparse, json, urllib.request
+from urllib.error import HTTPError, URLError
 from pathlib import Path
 from typing import Any, Callable
 
@@ -38,7 +39,21 @@ def fetch_manifest(docid: str, fetcher: Callable[[str], dict[str, Any]] | None =
                 if getattr(response, "status", 200) != 200:
                     raise RuntimeError(f"NLI IIIF returned HTTP {response.status}")
                 return json.loads(response.read().decode("utf-8"))
-    manifest = fetcher(url)
+    try:
+        manifest = fetcher(url)
+    except HTTPError as exc:
+        return {
+            "status": "nli_iiif_access_denied" if exc.code == 403 else "nli_iiif_http_error",
+            "docid": docid,
+            "manifest_url": url,
+            "http_status": exc.code,
+            "error": str(exc),
+            "manifest_bytes_downloaded": False,
+            "page_images_downloaded": False,
+            "training_authorized": False,
+            "dataset_created": False,
+            "model_weights_changed": False,
+        }
     sequences = manifest.get("sequences") or []
     canvases = []
     if sequences:

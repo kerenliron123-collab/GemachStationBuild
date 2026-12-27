@@ -1,4 +1,4 @@
-import unittest
+import unittest\nfrom urllib.error import HTTPError\nfrom io import BytesIO
 from probe_nli_iiif_manifest import fetch_manifest
 
 class NliManifestTests(unittest.TestCase):
@@ -21,6 +21,13 @@ class NliManifestTests(unittest.TestCase):
     def test_empty_manifest_rejected(self):
         with self.assertRaises(ValueError):
             fetch_manifest("NNL_ALEPH001157672",lambda url:{"sequences":[{"canvases":[]}]})
+    def test_http_403_is_recorded_as_access_denied_not_exception(self):
+        def denied(url):
+            raise HTTPError(url,403,"Forbidden",{},BytesIO(b"forbidden"))
+        result=fetch_manifest("NNL_ALEPH001157672",denied)
+        self.assertEqual(result["status"],"nli_iiif_access_denied")
+        self.assertEqual(result["http_status"],403)
+        self.assertFalse(result["page_images_downloaded"])
     def test_non_nli_id_rejected(self):
         with self.assertRaises(ValueError):
             fetch_manifest("some-other-id",lambda url:self.manifest())
