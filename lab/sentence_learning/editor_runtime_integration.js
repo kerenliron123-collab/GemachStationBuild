@@ -238,7 +238,8 @@
       observer: null,
       listeners: [],
       mounted: false,
-      verifyQueue: Promise.resolve()
+      verifyQueue: Promise.resolve(),
+      sourceRetrievalPanel: null
     };
 
     function tell(message, level) {
@@ -679,12 +680,31 @@
       return panel;
     }
 
+    function mountApprovedSourcePanel(retrievalModule, retriever) {
+      if (!retrievalModule || typeof retrievalModule.mountPanel !== 'function') {
+        return { mounted: false, reason: 'approved_source_retrieval_module_missing' };
+      }
+      const container = element(doc, 'editor-integration-panel');
+      if (!container) return { mounted: false, reason: 'integration_panel_missing' };
+      if (state.sourceRetrievalPanel) return { mounted: true, existing: true };
+      const panel = retrievalModule.mountPanel({ document: doc, container, retriever, window: win, onStatus: tell });
+      if (!panel || !panel.mounted) {
+        return { mounted: false, reason: panel && panel.reason || 'approved_source_panel_mount_failed' };
+      }
+      state.sourceRetrievalPanel = panel;
+      return { mounted: true, existing: false };
+    }
+
     function destroy() {
       if (state.observer) { state.observer.disconnect(); state.observer = null; }
       for (const [target, name, handler, capture] of state.listeners) {
         try { target.removeEventListener(name, handler, capture); } catch (e) { /* ignore */ }
       }
       state.listeners = [];
+      if (state.sourceRetrievalPanel && typeof state.sourceRetrievalPanel.destroy === 'function') {
+        try { state.sourceRetrievalPanel.destroy(); } catch (e) { /* optional panel cleanup */ }
+      }
+      state.sourceRetrievalPanel = null;
       state.mounted = false;
       const panel = element(doc, 'editor-integration-panel');
       if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
@@ -710,6 +730,7 @@
       verifyCurrentDocument,
       runStep,
       mountPanel,
+      mountApprovedSourcePanel,
       destroy
     });
   }
