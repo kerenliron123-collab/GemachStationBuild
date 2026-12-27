@@ -27,7 +27,7 @@ jobs:
           name: public-domain-text-candidate-corpus
           repository: kerenliron123-collab/GemachStationBuild
           run-id: 52114392888
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: build/corpus
       - name: Validate and copy the exact pending-only corpus and evidence
         shell: bash
