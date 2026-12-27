@@ -117,6 +117,7 @@ function makeEnv(text) {
   ed.contentEditable = 'true';
   ed.isContentEditable = true;
   const ids = [
+    'panel-toggle', 'tb-offline-settings', 'tr-open-voice', 'dfix-open', 'files-btn', 'print-btn',
     'tb-text-mode', 'chk-run-all', 'chk-spell', 'chk-terms', 'chk-proof',
     'pn-open', 'pn-punct-run', 'chk-punct-run', 'pn-nikud-run',
     'chk-nikud-run', 'pn-run-all', 'tb-mic', 'tb-mic-offline', 'tb-tts',
@@ -373,4 +374,83 @@ test('general text mode disables Torah terminology inside the combined review', 
   const result = await env.adapter.runStep('review', { spelling: true, terms: true, proof: false });
   assert.equal(result.started, true);
   assert.equal(env.doc.getElementById('chk-terms').checked, false);
+});
+
+
+test('dictation online starts only when the browser speech API exists', async () => {
+  const env = makeEnv('draft');
+  const result = await env.adapter.runStep('dictation-online');
+  assert.equal(result.started, true);
+  assert.equal(env.doc.getElementById('tb-mic').clicked, 1);
+});
+
+test('offline dictation reports setup instead of pretending the engine is ready', async () => {
+  const env = makeEnv('draft');
+  env.doc.getElementById('tb-mic-offline').classList.remove('ready');
+  const result = await env.adapter.runStep('dictation-offline');
+  assert.equal(result.started, false);
+  assert.equal(result.reason, 'offline_engine_not_ready_settings_opened');
+  assert.equal(env.doc.getElementById('tb-offline-settings').clicked, 1);
+  assert.equal(env.doc.getElementById('tb-mic-offline').clicked, 0);
+});
+
+test('locked source blocks both online and offline dictation', async () => {
+  const env = makeEnv('canonical source');
+  env.adapter.setSourceMode('locked');
+  assert.equal((await env.adapter.runStep('dictation-online')).reason, 'locked_document_cannot_receive_dictation');
+  assert.equal((await env.adapter.runStep('dictation-offline')).reason, 'locked_document_cannot_receive_dictation');
+  assert.equal(env.doc.getElementById('tb-mic').clicked, 0);
+  assert.equal(env.doc.getElementById('tb-mic-offline').clicked, 0);
+});
+
+test('mixed source allows dictation at a collapsed caret outside protected passages only', async () => {
+  const env = makeEnv('draft SOURCE tail');
+  const start = env.ed.innerText.indexOf('SOURCE');
+  env.win.setSelection({ start, end: start + 6 });
+  await env.adapter.lockSelection();
+
+  env.win.setSelection({ start: 0, end: 0 });
+  const allowed = await env.adapter.runStep('dictation-online');
+  assert.equal(allowed.started, true);
+  assert.equal(env.doc.getElementById('tb-mic').clicked, 1);
+
+  env.win.setSelection({ start: start + 2, end: start + 2 });
+  const blocked = await env.adapter.runStep('dictation-offline');
+  assert.equal(blocked.started, false);
+  assert.equal(blocked.reason, 'place_caret_in_unprotected_text_first');
+  assert.equal(env.doc.getElementById('tb-mic-offline').clicked, 0);
+});
+
+test('runtime navigation steps use the existing editor settings, rules, files and print controls', async () => {
+  const env = makeEnv('draft');
+  const routes = [
+    ['open-format', 'panel-toggle'],
+    ['open-files', 'files-btn'],
+    ['open-voice-settings', 'tb-offline-settings'],
+    ['open-torah-rules', 'tr-open-voice'],
+    ['open-dictation-fixes', 'dfix-open'],
+    ['print', 'print-btn']
+  ];
+  for (const [step, id] of routes) {
+    const result = await env.adapter.runStep(step);
+    assert.equal(result.started, true, step);
+    assert.equal(env.doc.getElementById(id).clicked, 1, id);
+  }
+});
+
+test('punctuation rules may run without the optional AI punctuation model', async () => {
+  const env = makeEnv('draft');
+  env.win.PunctAI = { supported: false };
+  const result = await env.adapter.runStep('punctuation');
+  assert.equal(result.started, true);
+  assert.equal(env.doc.getElementById('pn-punct-run').clicked, 1);
+});
+
+test('niqqud does not start when its model self-test has failed', async () => {
+  const env = makeEnv('draft');
+  env.win.NikudAI.getInfo = async () => ({ selfTest: { ok: false } });
+  const result = await env.adapter.runStep('nikud');
+  assert.equal(result.started, false);
+  assert.equal(result.reason, 'nikud_model_self_test_failed');
+  assert.equal(env.doc.getElementById('pn-nikud-run').clicked, 0);
 });
