@@ -36,7 +36,7 @@ def read(path:Path)->list[dict[str,Any]]:
             raise ValueError(f"Line {i}: unsupported text structure node")
         structure=row["source_text_structure"]
         if not isinstance(structure,(str,list)):raise ValueError(f"Line {i}: missing nested source text structure")
-        if "\\n".join(flatten(structure))!=text:raise ValueError(f"Line {i}: nested structure differs from flattened source text")
+        if "\n".join(flatten(structure))!=text:raise ValueError(f"Line {i}: nested structure differs from flattened source text")
         ref_structure=row["reference_structure"]
         if not isinstance(ref_structure,dict) or ref_structure.get("node_type")!="JaggedArrayNode":
             raise ValueError(f"Line {i}: missing verified JaggedArrayNode reference structure")
