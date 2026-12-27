@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Download and integrity-check one Commons Public Domain Torah scan candidate."""
 from __future__ import annotations
-import argparse,hashlib,json,urllib.request,re
+import argparse,hashlib,json,urllib.request,re,time
+from urllib.error import HTTPError,URLError
 from io import BytesIO
 from pathlib import Path
 from typing import Any,Callable
@@ -74,15 +75,40 @@ def get_file_info(
     if not info.get("url") or not isinstance(info.get("size"),int):raise ValueError("Missing original URL or byte size")
     return {"imageinfo":info,"rights":rights}
 
-def fetch_pdf(url:str,timeout:int=180)->bytes:
-    request=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/pdf"})
-    with urllib.request.urlopen(request,timeout=timeout) as response:
-        if getattr(response,"status",200)!=200:raise RuntimeError("Original file download did not return HTTP 200")
-        mime=response.headers.get("Content-Type","").split(";")[0].strip().casefold()
-        if mime not in {"application/pdf","application/octet-stream"}:raise ValueError(f"Unexpected MIME {mime!r}")
-        content=response.read()
-    if not content.startswith(b"%PDF-"):raise ValueError("Downloaded bytes are not a PDF")
-    return content
+def fetch_pdf(url:str,timeout:int=180,retries:int=7)->bytes:
+    last=None
+    for attempt in range(retries):
+        request=urllib.request.Request(url,headers={
+            "User-Agent":UA,"Accept":"application/pdf","Accept-Encoding":"identity"
+        })
+        try:
+            with urllib.request.urlopen(request,timeout=timeout) as response:
+                if getattr(response,"status",200)!=200:
+                    raise RuntimeError("Original file download did not return HTTP 200")
+                mime=response.headers.get("Content-Type","").split(";")[0].strip().casefold()
+                if mime not in {"application/pdf","application/octet-stream"}:
+                    raise ValueError(f"Unexpected MIME {mime!r}")
+                content=response.read()
+            if not content.startswith(b"%PDF-"):
+                raise ValueError("Downloaded bytes are not a PDF")
+            return content
+        except HTTPError as exc:
+            last=exc
+            if attempt+1>=retries:break
+            retry_after=exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay=max(float(retry_after),3.0) if retry_after else min(90.0,3.0*(2**attempt))
+            except (TypeError,ValueError):
+                delay=min(90.0,3.0*(2**attempt))
+            time.sleep(delay)
+        except (URLError,TimeoutError) as exc:
+            last=exc
+            if attempt+1>=retries:break
+            time.sleep(min(60.0,3.0*(2**attempt)))
+    raise RuntimeError(
+        f"Original PDF download failed after {retries} attempts: "
+        f"{type(last).__name__}: {last}"
+    )
 
 def verify_pdf(data:bytes,expected_pages:int,expected_bytes:int)->dict[str,Any]:
     if len(data)!=expected_bytes:raise ValueError(f"Downloaded bytes {len(data)} differ from Commons size {expected_bytes}")
