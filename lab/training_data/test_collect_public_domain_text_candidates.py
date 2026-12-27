@@ -89,13 +89,13 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([r["candidate_id"] for r in rows],["isaiah-full"])
         self.assertEqual(summary["overlapping_segment_candidates_removed_count"],1)
     def test_same_text_at_different_verse_locator_is_not_deduplicated(self):
-        root_text="א\nא"
+        root_text="א\nב"
         root=report_row(candidate_id="genesis-full",normalized_reference="Genesis",reference_candidate="Genesis",
             source_text=root_text,source_text_sha256=hashlib.sha256(root_text.encode()).hexdigest(),
-            source_text_structure=[["א","א"]],text_segment_count=2,source_text_characters=len(root_text))
-        verse=report_row(candidate_id="genesis-1-1",normalized_reference="Genesis 1:2",reference_candidate="Genesis 1:2",
-            source_text="א",source_text_sha256=hashlib.sha256("א".encode()).hexdigest(),
-            source_text_structure="א")
+            source_text_structure=[["א","ב"]],text_segment_count=2,source_text_characters=len(root_text))
+        verse=report_row(candidate_id="genesis-1-1",normalized_reference="Genesis 1:1",reference_candidate="Genesis 1:1",
+            source_text="ב",source_text_sha256=hashlib.sha256("ב".encode()).hexdigest(),
+            source_text_structure="ב")
         rows,summary=self.collect([root,verse])
         self.assertEqual(len(rows),2)
         self.assertEqual(summary["overlapping_segment_candidates_removed_count"],0)
