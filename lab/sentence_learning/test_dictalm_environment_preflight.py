@@ -79,7 +79,7 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
         completed = SimpleNamespace(
             returncode=0, stdout=json.dumps(payload), stderr=""
         )
-        with patch.object(environment_preflight.os, "name", "nt"), \
+        with patch.object(environment_preflight.sys, "platform", "win32"), \
              patch("dictalm_environment_preflight.shutil.which", return_value="powershell.exe"), \
              patch("dictalm_environment_preflight.subprocess.run", return_value=completed):
             report = _probe_windows_system()
