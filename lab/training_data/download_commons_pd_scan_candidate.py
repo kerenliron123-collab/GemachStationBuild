@@ -25,7 +25,13 @@ def load_candidate(path:Path,candidate_id:str)->dict[str,Any]:
     if not isinstance(row.get("page_count"),int) or row["page_count"]<1:raise ValueError("Missing expected PDF page count")
     return row
 
-def get_file_info(title:str,fetcher:Callable[...,dict[str,Any]]=fetch_json)->dict[str,Any]:
+def get_file_info(
+    title:str,
+    fetcher:Callable[...,dict[str,Any]]=fetch_json,
+    *,
+    manifest_rights_verified:bool=False,
+    manifest_rights_status:str=""
+)->dict[str,Any]:
     data=fetcher({"action":"query","format":"json","formatversion":2,"prop":"imageinfo",
                   "titles":title,"iiprop":"url|size|mime|extmetadata"})
     pages=(data.get("query") or {}).get("pages") or []
@@ -34,11 +40,35 @@ def get_file_info(title:str,fetcher:Callable[...,dict[str,Any]]=fetch_json)->dic
     if len(info)!=1:raise ValueError("Commons file page has no unique imageinfo")
     info=info[0]
     rights=classify_extmetadata(info.get("extmetadata") or {})
+    # On these three exact Commons pages the HTML file page shows PDM 1.0,
+    # while the API returns a Public-domain short name/UsageTerms but an empty
+    # LicenseUrl. Accept only the conjunction of both recorded proofs.
+    manifest_mark=str(manifest_rights_status or "").casefold()
+    manifest_pdm_verified=(
+        manifest_rights_verified is True
+        and "public domain" in manifest_mark
+        and "public domain mark 1.0" in manifest_mark
+        and "non-commercial" not in manifest_mark
+        and "by-nc" not in manifest_mark
+    )
+    api_public_domain_label=(
+        "public domain" in str(rights.get("license_short_name","")).casefold()
+        and "public domain" in str(rights.get("usage_terms","")).casefold()
+    )
+    if (
+        rights.get("status")=="public_domain_label_needs_license_detail_review"
+        and manifest_pdm_verified
+        and api_public_domain_label
+    ):
+        rights=dict(rights)
+        rights["status"]="verified_public_domain_scan"
+        rights["verification_basis"]="Commons file-page PDM 1.0 attestation + Commons API Public domain short name and UsageTerms"
     if rights.get("status")!="verified_public_domain_scan":
         raise ValueError(
             "File-level PD/PDM metadata not verified: "
             f"status={rights.get('status')}; short={rights.get('license_short_name')!r}; "
-            f"url={rights.get('license_url')!r}; terms={rights.get('usage_terms')!r}"
+            f"url={rights.get('license_url')!r}; terms={rights.get('usage_terms')!r}; "
+            f"manifest_pdm_verified={manifest_pdm_verified}"
         )
     if info.get("mime")!="application/pdf":raise ValueError(f"Expected PDF, received {info.get('mime')!r}")
     if not info.get("url") or not isinstance(info.get("size"),int):raise ValueError("Missing original URL or byte size")
@@ -63,7 +93,11 @@ def verify_pdf(data:bytes,expected_pages:int,expected_bytes:int)->dict[str,Any]:
             "sha256":hashlib.sha256(data).hexdigest(),"pdf_header":data[:8].decode("ascii","replace")}
 
 def download_candidate(row:dict[str,Any],output_dir:Path)->dict[str,Any]:
-    checked=get_file_info(row["commons_file_title"])
+    checked=get_file_info(
+        row["commons_file_title"],
+        manifest_rights_verified=row.get("rights_verified_from_file_page") is True,
+        manifest_rights_status=str(row.get("rights_status",""))
+    )
     info=checked["imageinfo"]
     data=fetch_pdf(info["url"])
     integrity=verify_pdf(data,int(row["page_count"]),int(info["size"]))

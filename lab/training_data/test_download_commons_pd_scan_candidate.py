@@ -49,4 +49,44 @@ class ScanDownloadTests(unittest.TestCase):
                 "LicenseUrl":{"value":"https://creativecommons.org/publicdomain/mark/1.0/"}}}]}]}}
         self.assertEqual(get_file_info("File:Test.pdf",fetcher)["rights"]["status"],"verified_public_domain_scan")
 
+    def test_pd_label_plus_verified_manifest_pdm_is_accepted_when_api_url_blank(self):
+        def fetcher(_):
+            return {"query":{"pages":[{"title":"File:Test.pdf","imageinfo":[{
+                "url":"https://example.org/test.pdf","size":10,"mime":"application/pdf",
+                "extmetadata":{"LicenseShortName":{"value":"Public domain"},
+                "LicenseUrl":{"value":""},"UsageTerms":{"value":"Public domain"}}}]}]}}
+        result=get_file_info(
+            "File:Test.pdf",fetcher,
+            manifest_rights_verified=True,
+            manifest_rights_status="Public Domain; Public Domain Mark 1.0"
+        )
+        self.assertEqual(result["rights"]["status"],"verified_public_domain_scan")
+        self.assertIn("PDM 1.0",result["rights"]["verification_basis"])
+
+    def test_pd_label_without_manifest_pdm_remains_pending(self):
+        def fetcher(_):
+            return {"query":{"pages":[{"title":"File:Test.pdf","imageinfo":[{
+                "url":"https://example.org/test.pdf","size":10,"mime":"application/pdf",
+                "extmetadata":{"LicenseShortName":{"value":"Public domain"},
+                "LicenseUrl":{"value":""},"UsageTerms":{"value":"Public domain"}}}]}]}}
+        with self.assertRaises(ValueError):
+            get_file_info(
+                "File:Test.pdf",fetcher,
+                manifest_rights_verified=True,
+                manifest_rights_status="Public Domain"
+            )
+
+    def test_noncommercial_api_metadata_not_overridden_by_manifest_pdm(self):
+        def fetcher(_):
+            return {"query":{"pages":[{"title":"File:Test.pdf","imageinfo":[{
+                "url":"https://example.org/test.pdf","size":10,"mime":"application/pdf",
+                "extmetadata":{"LicenseShortName":{"value":"CC BY-NC 4.0"},
+                "LicenseUrl":{"value":""},"UsageTerms":{"value":"Non-commercial only"}}}]}]}}
+        with self.assertRaises(ValueError):
+            get_file_info(
+                "File:Test.pdf",fetcher,
+                manifest_rights_verified=True,
+                manifest_rights_status="Public Domain; Public Domain Mark 1.0"
+            )
+
 if __name__=="__main__":unittest.main()
