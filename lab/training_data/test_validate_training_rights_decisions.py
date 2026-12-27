@@ -97,9 +97,47 @@ class TrainingRightsDecisionValidationTests(unittest.TestCase):
         item["rights_basis"] = "public_domain_verified"
         item["license_version"] = "not_applicable"
         item["jurisdiction"] = ""
+        item["public_domain_training_scope_assessed"] = True
+        item["public_domain_weight_update_scope_assessed"] = True
         report, rows = validate_decisions([src], [item])
         self.assertEqual(report["invalid"], 1)
         self.assertIn("public_domain_jurisdiction_missing", rows[0]["reasons"])
+
+    def test_public_domain_can_reach_independent_review_without_rights_holder_permission(self):
+        src = source("Public Domain")
+        item = decision(src)
+        item["rights_basis"] = "public_domain_verified"
+        item["license_version"] = "not_applicable"
+        item["jurisdiction"] = "Israel"
+        item["rights_holder_or_basis"] = "Public Domain basis evidenced by the exact NLI edition record"
+        item["ai_training_permission_confirmed"] = False
+        item["weight_updates_permission_confirmed"] = False
+        item["public_domain_training_scope_assessed"] = True
+        item["public_domain_weight_update_scope_assessed"] = True
+        item["commercial_use_status"] = "not_in_scope"
+        item["distribution_plan"] = "internal_only"
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 0)
+        self.assertEqual(report["ready_for_independent_rights_review"], 1)
+        self.assertTrue(report["independent_rights_review_required"])
+        self.assertFalse(rows[0]["training_authorized"])
+        self.assertEqual(report["training_authorized_records"], 0)
+        self.assertFalse(report["training_started"])
+        self.assertFalse(report["model_weights_changed"])
+
+    def test_public_domain_requires_explicit_scope_assessment_for_sft_and_weight_updates(self):
+        src = source("Public Domain")
+        item = decision(src)
+        item["rights_basis"] = "public_domain_verified"
+        item["license_version"] = "not_applicable"
+        item["jurisdiction"] = "Israel"
+        item["ai_training_permission_confirmed"] = False
+        item["weight_updates_permission_confirmed"] = False
+        item["public_domain_training_scope_assessed"] = True
+        item["public_domain_weight_update_scope_assessed"] = False
+        report, rows = validate_decisions([src], [item])
+        self.assertEqual(report["invalid"], 1)
+        self.assertIn("public_domain_weight_update_scope_not_assessed", rows[0]["reasons"])
 
     def test_evidence_must_be_https_and_have_sha256(self):
         src = source()
