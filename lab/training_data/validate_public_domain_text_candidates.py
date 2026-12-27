@@ -5,7 +5,7 @@ import argparse,hashlib,json
 from pathlib import Path
 from typing import Any
 
-REQUIRED={"candidate_id","domain","work","reference","edition","license","source_url","version_source_url","source_text","source_text_sha256","source_language","source_segment_count","api_reference_verified","api_exact_version_found","api_license_matches","api_language_matches","source_text_returned_from_exact_api_version","human_review_status","training_rights_verified","training_authorized","dataset_imported","model_weights_changed"}
+REQUIRED={"candidate_id","domain","work","reference","edition","license","source_url","version_source_url","source_text","source_text_structure","reference_structure","source_text_sha256","source_language","source_segment_count","api_reference_verified","api_exact_version_found","api_license_matches","api_language_matches","source_text_returned_from_exact_api_version","human_review_status","training_rights_verified","training_authorized","dataset_imported","model_weights_changed"}
 
 def read(path:Path)->list[dict[str,Any]]:
     rows=[];seen=set()
@@ -26,6 +26,22 @@ def read(path:Path)->list[dict[str,Any]]:
             if row[flag] is not False:raise ValueError(f"Line {i}: no training/data/weight changes permitted in this stage")
         text=row["source_text"]
         if not isinstance(text,str) or not text.strip():raise ValueError(f"Line {i}: source text is empty")
+        def flatten(node:Any)->list[str]:
+            if isinstance(node,str):
+                return [node] if node.strip() else []
+            if isinstance(node,list):
+                values=[]
+                for child in node: values.extend(flatten(child))
+                return values
+            raise ValueError(f"Line {i}: unsupported text structure node")
+        structure=row["source_text_structure"]
+        if not isinstance(structure,(str,list)):raise ValueError(f"Line {i}: missing nested source text structure")
+        if "\\n".join(flatten(structure))!=text:raise ValueError(f"Line {i}: nested structure differs from flattened source text")
+        ref_structure=row["reference_structure"]
+        if not isinstance(ref_structure,dict) or ref_structure.get("node_type")!="JaggedArrayNode":
+            raise ValueError(f"Line {i}: missing verified JaggedArrayNode reference structure")
+        if not isinstance(ref_structure.get("section_names"),list) or not isinstance(ref_structure.get("address_types"),list):
+            raise ValueError(f"Line {i}: reference section/address structure must be arrays")
         digest=hashlib.sha256(text.encode("utf-8")).hexdigest()
         if digest!=row["source_text_sha256"]:raise ValueError(f"Line {i}: SHA-256 mismatch")
         if row["source_language"]!="he":raise ValueError(f"Line {i}: expected Hebrew source")
