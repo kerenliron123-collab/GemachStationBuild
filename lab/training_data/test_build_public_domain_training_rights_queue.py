@@ -49,6 +49,7 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
         self.assertEqual(summary["training_authorized_count"], 0)
         self.assertFalse(summary["dataset_created"])
         self.assertEqual(queue[0]["training_decision"], "pending_public_domain_basis_review")
+        self.assertFalse(queue[0]["eligible_for_independent_pd_basis_review"])
         self.assertFalse(queue[0]["training_authorized"])
         self.assertFalse(queue[0]["dataset_imported"])
         self.assertEqual(queue[0]["source_text_sha256"], candidate()["source_text_sha256"])
@@ -115,6 +116,7 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
         queue, summary = build_public_domain_rights_queue([row], [audit])
         self.assertEqual(queue[0]["training_decision"], "pending_public_domain_basis_review")
         self.assertTrue(queue[0]["eligible_for_independent_pd_basis_review"])
+        self.assertEqual(summary["eligible_for_independent_pd_basis_review_count"], 1)
         self.assertEqual(summary["pending_exact_edition_and_layer_review_count"], 1)
         self.assertFalse(queue[0]["training_authorized"])
 
