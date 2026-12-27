@@ -51,6 +51,7 @@ class ApprovedPdSourceMemoryTests(unittest.TestCase):
         self.assertEqual(summary["training_authorized_count"], 0)
         self.assertFalse(included[0]["sft_eligible"])
         self.assertTrue(included[0]["runtime_retrieval_allowed"])
+        self.assertEqual(included[0]["reference_aliases"], ["אורח חיים קי״ז:ד׳", "שולחן ערוך אורח חיים קי״ז:ד׳"])
 
     def test_user_excluded_record_is_not_reintroduced(self):
         pd = approved_record()
@@ -62,6 +63,11 @@ class ApprovedPdSourceMemoryTests(unittest.TestCase):
         included, summary = build_records([pd], [exclusion])
         self.assertEqual(included, [])
         self.assertEqual(summary["rejected_records"][0]["reason"], "excluded_by_user_request")
+
+    def test_unknown_approved_source_has_no_reference_aliases_by_default(self):
+        pd = approved_record(source_id="another-approved-source")
+        included, _ = build_records([pd], [])
+        self.assertEqual(included[0]["reference_aliases"], [])
 
     def test_source_hash_mismatch_is_rejected(self):
         pd = approved_record()
