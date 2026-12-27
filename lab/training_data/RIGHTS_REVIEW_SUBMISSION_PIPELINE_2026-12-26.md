@@ -69,3 +69,28 @@ Artifact חדש: [torah-training-rights-review-package — #17935892858](https:/
 הבונה מסנן כעת את שתי הרשומות שבחר המשתמש שלא לכלול במחזור SFT זה לפני יצירת תור בדיקת הזכויות. לכן הטופס מציג 14 מקורות בלבד. קובץ audit נפרד שומר את שתי הרשומות ואת גיבובי המקור שלהן; קובצי המקור המקוריים לא שונו.
 
 אימות: [run 52012000773](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52012000773) הצליח. תור בדיקה 14, audit exclusions 2, 14 התאמות מדויקות בקורפוס, 14 ממתינות להרשאה נפרדת, 0 אי-התאמות פעילות ו-0 דוגמאות כשירות. אין אימון או שינוי משקולות.
+
+## הפרדת מסלול Public Domain מהרשאת בעל זכויות — 27 בדצמבר 2026
+
+נמצא שהוולידטור דרש עדכון מפורש מבעל הזכויות גם במקור המסומן Public Domain. זה אינו תנאי נכון למסלול שבו בסיס הזכות הוא נחלת הכלל, בכפוף לכך שהמהדורה המדויקת אכן PD בתחום השיפוט הרלוונטי ואין מגבלה נפרדת.
+
+התיקון:
+- במקורות Public Domain נדרש `rights_basis=public_domain_verified`, תחום שיפוט, אסמכתה חיצונית מדויקת ו-SHA-256, תיאור בסיס הזכות, ותיבות בדיקה מפורשות שהבסיס מכסה SFT/LoRA וגם עדכון משקולות.
+- אין דרישה לתיבת אישור מבעל זכויות במסלול PD. אלה אינן הרשאות שנדרשות מבעל זכויות אם הזכות אינה קיימת; במקום זאת נדרשת ביקורת עצמאית של הבסיס המשפטי והראיות.
+- CC-BY/CC-BY-SA ונתיבים אחרים שומרים את דרישות ההרשאה המפורשת הקיימות; NC ממשיך לדרוש הרשאה ישירה; ShareAlike נשאר תנאי נפרד.
+- תוצאה מלאה נשארת `ready_for_independent_rights_review`. הוולידטור אינו מעניק הרשאת אימון, אינו קובע את אמיתות הראיה ואינו משנה משקולות.
+
+### מסלול PD עצמאי — תור של 44 מועמדים
+- נוסף `build_public_domain_training_rights_queue.py`, תור החלטות נפרד ו-workflow עצמאי.
+- תוצאת CI: [52153802559](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52153802559) — success.
+- Artifact: [public-domain-training-rights-review — 17993875923](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52153802559/artifacts/17993875923).
+- התור מכיל 44 רשומות: 41 תנ״ך ו-3 שולחן ערוך, עם מזהה, גיבוב טקסט, מהדורה, מראה מקום, URL מקור ו-gibוב snapshot של מטא־נתוני המועמד. כל הרשומות pending.
+- הבדיקות באותה הרצה: 7 בדיקות preflight, 6 בדיקות queue builder, 20 בדיקות rights validator; בנוסף בדיקת תחביר JavaScript לטופס באמצעות Node 22.
+- אין עדיין ראיות זכויות חיצוניות שנבדקו, אין תחום שיפוט שהושלם, אין ביקורת עצמאית ואין הרשאת אימון. לא נוצר dataset ולא השתנו משקולות.
+
+### מסמכי מימוש
+- `lab/training_data/validate_training_rights_decisions.py` — מסלול PD לעומת מסלול הרשאת בעל זכויות.
+- `lab/training_data/test_validate_training_rights_decisions.py` — בדיקות שמוודאות שאין דרישת permission checkbox ב-PD אך יש דרישת הערכת scope, ועדיין אין authorization אוטומטי.
+- `lab/training_data/training-rights-review.html` — שדות מותנים לפי סוג הרישיון.
+- `lab/training_data/build_public_domain_training_rights_queue.py` ו-`test_build_public_domain_training_rights_queue.py` — תור PD נפרד.
+- `.github/workflows/public-domain-rights-review-queue.yml` — CI מבודד, כולל בדיקת תחביר טופס.
