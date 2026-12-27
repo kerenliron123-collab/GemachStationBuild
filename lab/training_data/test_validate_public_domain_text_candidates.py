@@ -4,7 +4,7 @@ from validate_public_domain_text_candidates import read
 
 def row():
     text="טקסט מקור"
-    return {"candidate_id":"id1","domain":"tanakh","work":"בראשית","reference":"Genesis 1:1","edition":"Test edition","license":"Public Domain","source_url":"https://example.org/text","version_source_url":"https://example.org/source","source_text":text,"source_text_sha256":hashlib.sha256(text.encode()).hexdigest(),"source_language":"he","source_segment_count":1,"api_reference_verified":True,"api_exact_version_found":True,"api_license_matches":True,"source_text_returned_from_exact_api_version":True,"human_review_status":"pending_source_and_rights_review","training_rights_verified":False,"training_authorized":False,"dataset_imported":False,"model_weights_changed":False}
+    return {"candidate_id":"id1","domain":"tanakh","work":"בראשית","reference":"Genesis 1:1","edition":"Test edition","license":"Public Domain","source_url":"https://example.org/text","version_source_url":"https://example.org/source","source_text":text,"source_text_sha256":hashlib.sha256(text.encode()).hexdigest(),"source_language":"he","source_segment_count":1,"api_reference_verified":True,"api_exact_version_found":True,"api_license_matches":True,"api_language_matches":True,"source_text_returned_from_exact_api_version":True,"human_review_status":"pending_source_and_rights_review","training_rights_verified":False,"training_authorized":False,"dataset_imported":False,"model_weights_changed":False}
 
 class CandidateTests(unittest.TestCase):
     def validate(self,r):
