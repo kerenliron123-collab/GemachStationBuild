@@ -468,3 +468,44 @@ test('runtime selector contract matches the pinned read-only upstream editor sna
   assert.equal(manifest.upstream.license, 'proprietary_all_rights_reserved');
   assert.deepEqual(runtime.CONTRACT, manifest.selectors);
 });
+
+
+test('mixed document always blocks the clear-page command, even when selection is safe', async () => {
+  const env = makeEnv('draft SOURCE end');
+  const start = env.ed.innerText.indexOf('SOURCE');
+  env.win.setSelection({ start, end: start + 6 });
+  await env.adapter.lockSelection();
+  env.win.setSelection({ start: 0, end: 3 });
+  const event = env.doc.dispatch('click', env.doc.getElementById('clear-page-btn'));
+  assert.equal(event.defaultPrevented, true);
+});
+
+test('locked-document export is allowed only while extracted text remains unchanged', async () => {
+  const env = makeEnv('exact source');
+  env.adapter.setSourceMode('locked');
+  const good = await env.adapter.runStep('export-word');
+  assert.equal(good.started, true);
+  assert.equal(env.doc.getElementById('export-btn').clicked, 1);
+
+  env.ed.innerText = 'tampered source';
+  env.ed.textContent = 'tampered source';
+  const bad = await env.adapter.runStep('export-word');
+  assert.equal(bad.started, false);
+  assert.equal(bad.reason, 'source_integrity_locked_document_changed');
+  assert.equal(env.adapter.getState().integrityBroken, true);
+  assert.equal(env.doc.getElementById('export-btn').clicked, 1);
+});
+
+test('mixed-document save checks every protected source before writing', async () => {
+  const env = makeEnv('draft SOURCE end');
+  const start = env.ed.innerText.indexOf('SOURCE');
+  env.win.setSelection({ start, end: start + 6 });
+  await env.adapter.lockSelection();
+
+  env.ed.innerText = 'draft source end';
+  env.ed.textContent = 'draft source end';
+  const saved = await env.adapter.runStep('save');
+  assert.equal(saved.started, false);
+  assert.equal(saved.reason, 'source_integrity_protected_source_text_mismatch');
+  assert.equal(env.doc.getElementById('save-btn').clicked, 0);
+});
