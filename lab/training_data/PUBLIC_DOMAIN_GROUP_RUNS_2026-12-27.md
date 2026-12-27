@@ -157,3 +157,9 @@
 
 אין OCR או תמלול, אין dataset ואין אימון. סטטוס הסריקה נשאר pending להשוואת תוכן/מהדורה. הרשאות אימון 0; משקולות לא שונו.
 
+## אימות חוזר לאחר עדכון המניפסט
+
+הרצת audit #25:
+[52148813557](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52148813557) — success:
+1,341 קובצי Leiden ו-7 קבצים מפורשים, כולם סווגו כ-Public Domain scan metadata. הבדיקה אינה מורידה bytes ואינה יוצרת תמלול, dataset או משקולות. הרשאות אימון 0.
+
