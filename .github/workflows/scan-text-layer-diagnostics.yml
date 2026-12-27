@@ -1,0 +1,60 @@
+name: Validate Torah scan text layer diagnostics
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/scan-text-layer-diagnostics.yml
+      - lab/training_data/scan_text_layer_diagnostics.py
+      - lab/training_data/test_scan_text_layer_diagnostics.py
+      - lab/training_data/SCAN_TEXT_LAYER_DIAGNOSTICS_2026-12-27.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PDF parser
+        run: python -m pip install --quiet pypdf
+      - name: Run diagnostic unit tests
+        run: python -m unittest discover -s lab/training_data -p 'test_scan_text_layer_diagnostics.py' -v
+      - name: Validate recorded scan findings and training gates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("lab/training_data/SCAN_TEXT_LAYER_DIAGNOSTICS_2026-12-27.json").read_text(encoding="utf-8"))
+          expected={
+              "candidate_count":3,
+              "page_count_total":509,
+              "embedded_hebrew_candidates":0,
+              "image_only_candidates":1,
+              "non_hebrew_or_garbled_embedded_text_candidates":2,
+              "ocr_performed":False,
+              "transcription_created":False,
+              "dataset_created":False,
+              "training_authorized_count":0,
+              "model_weights_changed":False,
+          }
+          for key,value in expected.items():
+              if report.get(key)!=value:
+                  raise SystemExit(f"Unexpected {key}: {report.get(key)!r} != {value!r}")
+          if any(item.get("hebrew_characters") for item in report.get("results",[])):
+              raise SystemExit("An embedded layer was incorrectly treated as a Hebrew source text.")
+          print(json.dumps(expected,ensure_ascii=False,indent=2))
+          PY
+      - name: Upload scan diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: bavli-scan-text-layer-diagnostics
+          path: lab/training_data/SCAN_TEXT_LAYER_DIAGNOSTICS_2026-12-27.json
+          if-no-files-found: error
+          retention-days: 30
