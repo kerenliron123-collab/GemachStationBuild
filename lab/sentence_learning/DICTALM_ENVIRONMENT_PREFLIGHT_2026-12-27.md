@@ -99,3 +99,24 @@ CI validation for this change is recorded in the project progress report after t
 - An earlier attempt exposed three incorrect mock patch targets; the mocks were corrected and the final CI run above passed.
 
 A physical-GPU preflight remains to be run on the intended training host. The command above checks the device and pinned model artifacts without downloading model weight tensors.
+
+
+## אימות חומרה בפועל — Dell Latitude E7470 — 27 בדצמבר 2026
+
+התקבל פלט ישיר ממחשב היעד באמצעות Windows PowerShell / CIM:
+
+- דגם: Dell Latitude E7470.
+- CPU: Intel Core i5-6300U @ 2.40GHz.
+- RAM מותקן: 7.89 GiB (כ-8GB).
+- מתאם תצוגה יחיד שדווח: Intel HD Graphics 520; מנהל התקן 30.0.101.1338.
+- NVIDIA: לא זוהה (NVIDIA_Detected=false).
+
+פירוש מעשי:
+- זו בדיקת חומרה מקומית מאומתת של מחשב היעד, לא סימולציה ולא mock.
+- Intel HD Graphics 520 הוא מתאם משולב ואינו CUDA GPU. הערך AdapterRAM=1073741824 שמופיע ב-Windows CIM אינו מוכיח שקיימת למתאם VRAM ייעודית של 1 GiB; אין לפרש אותו כזיכרון NVIDIA.
+- לכן מסלול DictaLM LoRA הנוכחי, שדורש CUDA ולפחות 8 GiB VRAM פנויים, חסום להרצה מקומית במחשב זה.
+- עם 8GB RAM ומעבד i5-6300U, אימון מודל 1.7B על CPU אינו מסלול מעשי/נתמך בתצורה הנוכחית. אין לעקוף את שערי ה-preflight או להציג הרצת CPU כאילו היא תחליף שקול.
+- המסלול המעשי לאימון עצמו הוא סביבת GPU מרוחקת/שרת עם CUDA ו-VRAM מספק, בעוד שמחשב זה יכול לשמש להכנת נתונים, בדיקות קוד וניהול הפרויקט.
+- לא הופעל אימון, לא הורדו משקולות ולא שונו משקולות בעקבות הבדיקה.
+
+הבדיקה הזו סוגרת את אי-הוודאות לגבי חומרת מחשב היעד; היא אינה משנה את חסם ההרשאות (14/14 מקורות עדיין דורשים אישור אימון נפרד) או את שער האיכות העיוור.
