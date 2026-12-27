@@ -19,7 +19,7 @@ DOMAINS = {
 }
 REQUIRED = {
     "candidate_id", "domain", "work", "nli_record_id", "record_url", "record_title",
-    "rights_class", "commercial_use_explicit", "attribution_required",
+    "rights_class", "rights_label", "commercial_use_explicit", "attribution_required",
     "attribution_text", "content_layer", "evidence_method", "evidence_reference",
     "status", "training_authorized", "dataset_imported"
 }
@@ -55,6 +55,8 @@ def read_manifest(path: Path) -> list[dict[str, Any]]:
         if row["training_authorized"] is not False or row["dataset_imported"] is not False:
             raise ValueError(f"Line {line_no}: candidate manifest cannot authorize or import data.")
         if row["rights_class"] == "public_domain_unrestricted":
+            if row["rights_label"] != "נחלת הכלל – שימוש חופשי":
+                raise ValueError(f"Line {line_no}: unrestricted rights label is inconsistent.")
             if row["commercial_use_explicit"] is not True:
                 raise ValueError(f"Line {line_no}: unrestricted candidate lacks explicit commercial-use statement.")
             if row["status"] != "metadata_only_pending_text_edition_and_reference_audit":
@@ -62,6 +64,8 @@ def read_manifest(path: Path) -> list[dict[str, Any]]:
             if row["attribution_required"] is True and not str(row["attribution_text"]).strip():
                 raise ValueError(f"Line {line_no}: attribution line is required but empty.")
         elif row["rights_class"] == "public_domain_noncommercial_only":
+            if row["rights_label"] != "נחלת הכלל – שימוש לא מסחרי בלבד":
+                raise ValueError(f"Line {line_no}: noncommercial rights label is inconsistent.")
             if row["commercial_use_explicit"] is not False:
                 raise ValueError(f"Line {line_no}: noncommercial exclusion must not claim commercial rights.")
             if row["status"] != "excluded_noncommercial_restriction":
@@ -78,6 +82,8 @@ def run_group(rows: list[dict[str, Any]], domain: str) -> dict[str, Any]:
     if domain not in DOMAINS:
         raise ValueError(f"Unsupported domain: {domain}")
     group = [row for row in rows if row["domain"] == domain]
+    if not group:
+        raise ValueError(f"No candidate records found for {domain}.")
     eligible = [row for row in group if row["rights_class"] == "public_domain_unrestricted"]
     excluded = [row for row in group if row["rights_class"] == "public_domain_noncommercial_only"]
     layer_counts = Counter(row["content_layer"] for row in eligible)
