@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tanach-source-snapshot-\${{ github.ref }}
+  group: tanach-source-snapshot-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   download-and-verify:
