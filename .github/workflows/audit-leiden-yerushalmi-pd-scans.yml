@@ -47,8 +47,8 @@ jobs:
               raise SystemExit("Leiden scan inventory did not complete.")
           if report.get("commons_category_file_count",0)<1341:
               raise SystemExit("Commons category returned fewer than the documented 1,341 files.")
-          if report.get("explicit_external_scan_file_count") != 6:
-              raise SystemExit("Expected six explicit Leiden/Bavli sample scan pages.")
+          if report.get("explicit_external_scan_file_count") != 7:
+              raise SystemExit("Expected seven explicit PD scan files, including the new Bomberg Yerushalmi PDF.")
           index=json.loads(Path("build/leiden-yerushalmi-scan-locator-index.json").read_text(encoding="utf-8"))
           if index.get("indexed_file_count") != report.get("commons_category_file_count") or index.get("unparsed_file_count") != 0:
               raise SystemExit("Leiden scan locator index does not cover every inventory file.")
