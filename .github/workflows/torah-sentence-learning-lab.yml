@@ -42,4 +42,5 @@ jobs:
       - name: Check and run source bridge tests
         run: |
           node --check lab/sentence_learning/editor_source_review_bridge.js
-          node --test --test-reporter=dot lab/sentence_learning/editor_source_review_bridge.test.cjs
+          node --check lab/sentence_learning/editor_feature_integration.js
+          node --test --test-reporter=dot lab/sentence_learning/editor_source_review_bridge.test.cjs lab/sentence_learning/editor_feature_integration.test.cjs
