@@ -56,6 +56,8 @@
             try { opts.onStatus(message); } catch (e) { /* diagnostics must not break editor */ }
           }
           host.EditorIntegrationLastStatus = message;
+          const statusNode = doc.getElementById('editor-integration-status');
+          if (statusNode && message && message.message) statusNode.textContent = message.message;
         }
       });
       const report = adapter.inspect();
