@@ -1,0 +1,59 @@
+{
+  "status": "scan_pdf_text_layer_diagnostics_completed",
+  "candidate_count": 3,
+  "page_count_total": 509,
+  "embedded_hebrew_candidates": 0,
+  "image_only_candidates": 1,
+  "non_hebrew_or_garbled_embedded_text_candidates": 2,
+  "ocr_performed": false,
+  "transcription_created": false,
+  "dataset_created": false,
+  "training_authorized_count": 0,
+  "model_weights_changed": false,
+  "method": "pypdf extract_text; independently checked representative pages with pdftotext; no OCR",
+  "results": [
+    {
+      "candidate_id": "bavli-slawuta-print-1800-commons-3pages-20261227",
+      "title": "תלמוד בבלי — דפוס סלאוויטא 1800",
+      "pdf_page_count": 3,
+      "file_bytes": 2011476,
+      "file_sha256": "13dd06ebc20bd1f1f9b7c2c7ef245a4f17826af3130806d0de668321b3accaba",
+      "nonempty_text_pages": 0,
+      "embedded_text_characters": 0,
+      "hebrew_characters": 0,
+      "text_layer_status": "image_only_no_embedded_text",
+      "manual_visual_review": "Rendered page 1: printed folio with central Gemara text and smaller side columns/commentary; not a clean base-text page without column separation.",
+      "transcription_created": false,
+      "training_authorized": false
+    },
+    {
+      "candidate_id": "bavli-columbia-yemenite-ldpd-11549094-266pages-20261227",
+      "title": "תלמוד בבלי — כתב יד תימני Columbia, 266 עמודים",
+      "pdf_page_count": 266,
+      "file_bytes": 16560641,
+      "file_sha256": "2533dc360c2eccddefc73a5bf46352f2c71e70fe1714f325ba8ec5e8010fc9ec",
+      "nonempty_text_pages": 256,
+      "embedded_text_characters": 50922,
+      "hebrew_characters": 0,
+      "text_layer_status": "embedded_text_has_no_hebrew_characters",
+      "manual_visual_review": "Rendered page 9: handwritten Hebrew manuscript page; folio/content mapping remains pending.",
+      "transcription_created": false,
+      "training_authorized": false
+    },
+    {
+      "candidate_id": "bavli-columbia-yemenite-ldpd-11549093-240pages-20261227",
+      "title": "תלמוד בבלי — כתב יד תימני Columbia, 240 עמודים",
+      "pdf_page_count": 240,
+      "file_bytes": 14670420,
+      "file_sha256": "f4832b1dbe77a98ea2896aa9937847fa84669370c60251dc9dbdd69a65369200",
+      "nonempty_text_pages": 232,
+      "embedded_text_characters": 40920,
+      "hebrew_characters": 0,
+      "text_layer_status": "embedded_text_has_no_hebrew_characters",
+      "manual_visual_review": "Rendered page 7: handwritten Hebrew manuscript page with faint/low-contrast areas and apparent damage/lacuna; folio/content mapping remains pending.",
+      "transcription_created": false,
+      "training_authorized": false
+    }
+  ],
+  "note": "The two manuscript PDFs contain OCR-like embedded text, but pypdf and pdftotext both returned no Hebrew codepoints. These characters are therefore not accepted as source text. The visual samples show Hebrew manuscript/print images, so any transcription must come from the images with folio mapping and source review."
+}
