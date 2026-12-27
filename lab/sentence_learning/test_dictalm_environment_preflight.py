@@ -79,8 +79,8 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
         completed = SimpleNamespace(
             returncode=0, stdout=json.dumps(payload), stderr=""
         )
-        with patch.object(environment_preflight.os, "name", "nt"), \\
-             patch("dictalm_environment_preflight.shutil.which", return_value="powershell.exe"), \\
+        with patch.object(environment_preflight.os, "name", "nt"), \
+             patch("dictalm_environment_preflight.shutil.which", return_value="powershell.exe"), \
              patch("dictalm_environment_preflight.subprocess.run", return_value=completed):
             report = _probe_windows_system()
         self.assertTrue(report["available"])
@@ -103,8 +103,8 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
         }
         nvidia = {"available": False, "error": "nvidia-smi_not_found", "devices": []}
         with tempfile.TemporaryDirectory() as temp:
-            with patch.object(environment_preflight, "_probe_windows_system", return_value=system), \\
-                 patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \\
+            with patch.object(environment_preflight, "_probe_windows_system", return_value=system), \
+                 patch.object(environment_preflight, "_probe_nvidia_smi", return_value=nvidia), \
                  patch("dictalm_environment_preflight.importlib.import_module", side_effect=ImportError("torch missing")):
                 report = run_environment_preflight(temp, hardware_only=True, min_free_vram_gb=8)
         self.assertTrue(report["hardware_detected"])
