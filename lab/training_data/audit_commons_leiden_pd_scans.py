@@ -74,6 +74,31 @@ def list_category_files(sleeper=time.sleep) -> list[dict[str,str]]:
     unique={row["title"]:row for row in files}
     return [unique[key] for key in sorted(unique)]
 
+def load_explicit_scan_file_rows(path: Path) -> list[dict[str,str]]:
+    rows=[]
+    seen=set()
+    for line_no,raw in enumerate(path.read_text(encoding="utf-8").splitlines(),1):
+        if not raw.strip():
+            continue
+        source=json.loads(raw)
+        source_id=str(source.get("candidate_id") or f"source-line-{line_no}")
+        titles=[]
+        if isinstance(source.get("commons_file_title"),str):
+            titles.append(source["commons_file_title"])
+        for sample in source.get("sample_file_checks",[]):
+            title=sample.get("file_title") if isinstance(sample,dict) else None
+            if isinstance(title,str):
+                titles.append(title)
+        for title in titles:
+            if not title.startswith("File:"):
+                raise ValueError(f"{source_id}: explicit Commons title must start with File:")
+            if title not in seen:
+                seen.add(title)
+                rows.append({"title":title,"pageid":"","source_candidate_id":source_id})
+    if not rows:
+        raise ValueError("External scan manifest contains no explicit Commons file titles")
+    return rows
+
 def classify_extmetadata(meta: dict[str,Any]) -> dict[str,str]:
     short=plain(meta.get("LicenseShortName",""))
     license_url=plain(meta.get("LicenseUrl",""))
@@ -123,6 +148,7 @@ def get_image_metadata(file_rows: list[dict[str,str]], batch_size: int=10, sleep
                 "width":item.get("width"),"height":item.get("height"),
                 "size_bytes":item.get("size"),
                 "pageid":source.get("pageid"),
+                "source_candidate_id":source.get("source_candidate_id"),
                 "image_description":plain(ext.get("ImageDescription","")),
                 "artist":plain(ext.get("Artist","")),
                 "date_time_original":plain(ext.get("DateTimeOriginal","")),
@@ -133,17 +159,19 @@ def get_image_metadata(file_rows: list[dict[str,str]], batch_size: int=10, sleep
         if start+batch_size<len(file_rows): sleeper(1.25)
     return results
 
-def run_audit(sleeper=time.sleep) -> dict[str,Any]:
+def run_audit(external_manifest_path: Path, sleeper=time.sleep) -> dict[str,Any]:
     files=list_category_files(sleeper=sleeper)
     if len(files)<EXPECTED_MINIMUM_FILES:
         raise ValueError(f"Expected at least {EXPECTED_MINIMUM_FILES} Commons files, found {len(files)}")
     pages=get_image_metadata(files,sleeper=sleeper)
     counts=Counter(row["status"] for row in pages)
     if counts["verified_public_domain_scan"]<2:
-        raise ValueError("Fewer than two files passed the exact Public Domain scan metadata check")
-    examples=[x for x in pages if x["status"]=="verified_public_domain_scan"][:10]
+        raise ValueError("Fewer than two Leiden files passed the exact Public Domain scan metadata check")
+    explicit_files=load_explicit_scan_file_rows(external_manifest_path)
+    explicit_pages=get_image_metadata(explicit_files,sleeper=sleeper)
+    explicit_counts=Counter(row["status"] for row in explicit_pages)
     return {
-        "status":"leiden_yerushalmi_commons_scan_inventory_completed",
+        "status":"leiden_and_bavli_commons_scan_inventory_completed",
         "category":CATEGORY,
         "category_url":"https://commons.wikimedia.org/wiki/Category:Leiden_Jerusalem_Talmud_(Leiden_University_Libraries,_Or._4720)",
         "internet_archive_item":"https://archive.org/details/Yerushalmi_Leiden_ms",
@@ -158,8 +186,12 @@ def run_audit(sleeper=time.sleep) -> dict[str,Any]:
         "other_or_unresolved_count":sum(v for k,v in counts.items() if k not in {
             "verified_public_domain_scan","public_domain_label_needs_license_detail_review","excluded_noncommercial"
         }),
-        "sample_verified_files":examples,
+        "sample_verified_files":[x for x in pages if x["status"]=="verified_public_domain_scan"][:10],
         "files":pages,
+        "explicit_external_scan_file_count":len(explicit_pages),
+        "explicit_external_scan_rights_status_counts":dict(sorted(explicit_counts.items())),
+        "explicit_external_verified_public_domain_scan_count":explicit_counts["verified_public_domain_scan"],
+        "explicit_external_files":explicit_pages,
         "scan_bytes_downloaded":0,
         "transcriptions_created":0,
         "training_authorized_count":0,
@@ -177,17 +209,20 @@ def main() -> int:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--summary",type=Path,required=True)
+    parser.add_argument("--external-manifest",type=Path,required=True)
     args=parser.parse_args()
-    report=run_audit()
+    report=run_audit(args.external_manifest)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.summary.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    summary={k:v for k,v in report.items() if k not in {"files"}}
+    summary={k:v for k,v in report.items() if k not in {"files","explicit_external_files"}}
     args.summary.write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:report[k] for k in (
         "status","commons_category_file_count","verified_public_domain_scan_count",
         "public_domain_label_needs_review_count","excluded_noncommercial_count",
-        "other_or_unresolved_count","scan_bytes_downloaded","transcriptions_created",
+        "other_or_unresolved_count","explicit_external_scan_file_count",
+        "explicit_external_scan_rights_status_counts","explicit_external_verified_public_domain_scan_count",
+        "scan_bytes_downloaded","transcriptions_created",
         "training_authorized_count","dataset_created","model_weights_changed"
     )},ensure_ascii=False,indent=2))
     return 0
