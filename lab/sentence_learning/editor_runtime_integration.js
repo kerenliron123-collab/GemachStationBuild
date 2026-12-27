@@ -158,6 +158,64 @@
     else if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
   }
 
+
+
+  function withTimeout(value, milliseconds) {
+    let timer;
+    const timeout = new Promise(resolve => {
+      timer = setTimeout(() => resolve({ __timeout: true }), milliseconds);
+    });
+    return Promise.race([Promise.resolve(value), timeout]).finally(() => clearTimeout(timer));
+  }
+
+  async function modelStatus(api, options) {
+    const o = options || {};
+    if (!api || !api.supported) return { status: 'not_supported' };
+    if (typeof api.getInfo !== 'function') return { status: 'status_api_missing' };
+    try {
+      const info = await withTimeout(api.getInfo(o.level), o.timeoutMs || 3000);
+      if (info && info.__timeout) return { status: 'probe_timeout' };
+      if (!info) return { status: 'install_required' };
+      if (info.selfTest && info.selfTest.ok === true) return { status: 'ready' };
+      if (info.selfTest && info.selfTest.ok === false) return { status: 'self_test_failed' };
+      return { status: 'self_test_required' };
+    } catch (e) {
+      return { status: 'probe_failed', detail: String(e && e.message || e) };
+    }
+  }
+
+  async function inspectModelReadiness(environment, options) {
+    const env = environment || {};
+    const win = env.window || {};
+    const o = options || {};
+    const timeoutMs = o.timeoutMs || 3000;
+    const statuses = {
+      punctuation: await modelStatus(win.PunctAI, { timeoutMs }),
+      nikud: await modelStatus(win.NikudAI, { timeoutMs }),
+      proofing: { status: 'not_supported' }
+    };
+    const proof = win.ProofAI;
+    if (proof && proof.supported && typeof proof.getInfo === 'function') {
+      const levels = Array.isArray(proof.LEVELS) && proof.LEVELS.length
+        ? proof.LEVELS : [{ id: undefined }];
+      const results = await Promise.all(levels.map(level =>
+        modelStatus(proof, { level: level && level.id, timeoutMs })));
+      if (results.some(x => x.status === 'ready')) statuses.proofing = { status: 'ready' };
+      else if (results.some(x => x.status === 'self_test_failed')) statuses.proofing = { status: 'self_test_failed' };
+      else if (results.some(x => x.status === 'probe_timeout')) statuses.proofing = { status: 'probe_timeout' };
+      else if (results.some(x => x.status === 'probe_failed')) statuses.proofing = { status: 'probe_failed' };
+      else if (results.some(x => x.status === 'self_test_required')) statuses.proofing = { status: 'self_test_required' };
+      else statuses.proofing = { status: 'install_required' };
+    } else if (proof && proof.supported) {
+      statuses.proofing = { status: 'status_api_missing' };
+    }
+    return {
+      models: statuses,
+      punctuationFallbackAvailable: typeof win.punctuateDocument === 'function',
+      note: 'זמינות כפתור אינה מוכיחה שמודל מוכן; רק status=ready מעיד שבדיקת self-test זמינה ועברה.'
+    };
+  }
+
   function createEditorAdapter(options) {
     const opts = options || {};
     const doc = opts.document || (typeof document !== 'undefined' ? document : null);
@@ -441,6 +499,12 @@
       if (step === 'open-punctuation') return click(CONTRACT.punctuationPanel);
 
       if (step === 'review') {
+        if (s.proof === true) {
+          const health = await inspectModelReadiness({ window: win }, { timeoutMs: s.timeoutMs || 3000 });
+          if (health.models.proofing.status !== 'ready') {
+            return { started: false, reason: 'proof_model_' + health.models.proofing.status };
+          }
+        }
         if (state.sourceMode === 'mixed' && !selectionAllowed()) {
           return { started: false, reason: 'select_an_unprotected_range_first' };
         }
@@ -449,6 +513,12 @@
       }
 
       if (step === 'punctuation' || step === 'nikud') {
+        if (step === 'nikud') {
+          const health = await inspectModelReadiness({ window: win }, { timeoutMs: s.timeoutMs || 3000 });
+          if (!['ready', 'self_test_required'].includes(health.models.nikud.status)) {
+            return { started: false, reason: 'nikud_model_' + health.models.nikud.status };
+          }
+        }
         const action = step === 'punctuation' ? 'punctuation_apply' : 'nikud_apply';
         if (state.sourceMode === 'locked') return { started: false, reason: 'verified_source_is_read_only' };
         if (state.sourceMode === 'mixed') {
@@ -540,6 +610,7 @@
 
     return Object.freeze({
       inspect: () => inspectEditor({ document: doc, window: win }),
+      inspectReadiness: options => inspectModelReadiness({ document: doc, window: win }, options),
       getState: () => ({
         sourceMode: state.sourceMode,
         protectedRanges: state.protectedRanges.map(r => Object.assign({}, r)),
@@ -558,5 +629,5 @@
     });
   }
 
-  return Object.freeze({ CONTRACT, MUTATING_SELECTORS, REVIEW_ACCEPT_SELECTORS, inspectEditor, createEditorAdapter });
+  return Object.freeze({ CONTRACT, MUTATING_SELECTORS, REVIEW_ACCEPT_SELECTORS, inspectEditor, inspectModelReadiness, createEditorAdapter });
 });
