@@ -110,30 +110,49 @@ def fetch_pdf(url:str,timeout:int=180,retries:int=7)->bytes:
         f"{type(last).__name__}: {last}"
     )
 
+def validated_source_mirror_url(row:dict[str,Any])->str:
+    mirror=str(row.get("source_mirror_url","")).strip()
+    if not mirror:
+        raise ValueError("No declared source mirror URL")
+    parsed=urllib.parse.urlsplit(mirror)
+    query=urllib.parse.parse_qs(parsed.query)
+    expected=str(row.get("source_item_id","")).strip()
+    if (
+        parsed.scheme!="https"
+        or parsed.hostname!="download.hebrewbooks.org"
+        or parsed.path!="/downloadhandler.ashx"
+        or not expected
+        or query.get("req")!=[expected]
+        or parsed.username or parsed.password or parsed.fragment
+    ):
+        raise ValueError("HebrewBooks mirror must be the exact HTTPS downloadhandler URL for the declared source item")
+    return mirror
+
+
 def fetch_candidate_pdf(row:dict[str,Any], imageinfo:dict[str,Any])->tuple[bytes,str,str]:
     commons_url=str(imageinfo["url"])
     try:
-        return fetch_pdf(commons_url), commons_url, "Wikimedia Commons original file"
+        return fetch_pdf(commons_url,retries=2), commons_url, "Wikimedia Commons original file"
     except RuntimeError as exc:
-        mirror=str(row.get("original_file_url","")).strip()
-        host=urllib.parse.urlsplit(mirror).hostname or ""
-        # Use only the Internet Archive source URL declared on this exact Commons page.
-        # This fallback is available solely after the caller has verified the Commons file page
-        # and API rights. A byte-size mismatch is still rejected by verify_pdf.
-        if "HTTP Error 429" not in str(exc) or host.casefold()!="archive.org":
+        if "HTTP Error 429" not in str(exc):
             raise
-        if not mirror.startswith("https://archive.org/download/"):
-            raise ValueError("Archive mirror URL is not an HTTPS direct-download URL") from exc
+        # This fallback is allowed only for an exact HebrewBooks source item
+        # named on the Commons file page and explicitly recorded in the manifest.
+        if row.get("source_collection") != f"HebrewBooks item {row.get('source_item_id','')}":
+            raise
+        mirror=validated_source_mirror_url(row)
         data=fetch_pdf(mirror)
-        return data, mirror, "Internet Archive source mirror after Commons HTTP 429"
+        return data, mirror, "HebrewBooks source-item downloadhandler after Commons HTTP 429"
 
 
-def verify_pdf(data:bytes,expected_pages:int,expected_bytes:int)->dict[str,Any]:
-    if len(data)!=expected_bytes:raise ValueError(f"Downloaded bytes {len(data)} differ from Commons size {expected_bytes}")
+def verify_pdf(data:bytes,expected_pages:int,expected_bytes:int|None)->dict[str,Any]:
+    if expected_bytes is not None and len(data)!=expected_bytes:
+        raise ValueError(f"Downloaded bytes {len(data)} differ from Commons size {expected_bytes}")
     reader=PdfReader(BytesIO(data),strict=True)
     pages=len(reader.pages)
     if pages!=expected_pages:raise ValueError(f"PDF contains {pages} pages, expected {expected_pages}")
     return {"mime_type":"application/pdf","bytes":len(data),"pages":pages,
+            "size_matches_commons":None if expected_bytes is None else len(data)==expected_bytes,
             "sha256":hashlib.sha256(data).hexdigest(),"pdf_header":data[:8].decode("ascii","replace")}
 
 def download_candidate(row:dict[str,Any],output_dir:Path)->dict[str,Any]:
@@ -144,7 +163,8 @@ def download_candidate(row:dict[str,Any],output_dir:Path)->dict[str,Any]:
     )
     info=checked["imageinfo"]
     data,download_url,download_method=fetch_candidate_pdf(row,info)
-    integrity=verify_pdf(data,int(row["page_count"]),int(info["size"]))
+    expected_bytes=int(info["size"]) if download_method=="Wikimedia Commons original file" else None
+    integrity=verify_pdf(data,int(row["page_count"]),expected_bytes)
     output_dir.mkdir(parents=True,exist_ok=True)
     slug=re.sub(r"[^A-Za-z0-9._-]+","-",row["candidate_id"]).strip("-")
     target=output_dir/(slug+".pdf")
