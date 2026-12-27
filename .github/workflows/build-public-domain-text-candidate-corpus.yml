@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   probe:
-    name: Probe \${{ matrix.domain }}
+    name: Probe ${{ matrix.domain }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -41,14 +41,14 @@ jobs:
       - name: Run exact-reference and exact-version probe
         run: |
           python lab/training_data/probe_sefaria_public_domain_seeds.py \
-            --domain \${{ matrix.domain }} \
+            --domain ${{ matrix.domain }} \
             --input lab/training_data/sefaria_public_domain_seed_candidates.jsonl \
-            --output build/sefaria-\${{ matrix.domain }}.json
+            --output build/sefaria-${{ matrix.domain }}.json
       - name: Upload group report
         uses: actions/upload-artifact@v4
         with:
-          name: pd-probe-\${{ matrix.domain }}
-          path: build/sefaria-\${{ matrix.domain }}.json
+          name: pd-probe-${{ matrix.domain }}
+          path: build/sefaria-${{ matrix.domain }}.json
           if-no-files-found: error
           retention-days: 30
   assemble:
