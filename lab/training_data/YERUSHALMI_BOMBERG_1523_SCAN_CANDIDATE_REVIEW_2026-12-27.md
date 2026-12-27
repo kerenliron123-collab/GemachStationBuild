@@ -90,3 +90,14 @@ GitHub Actions run #21:
 
 סטטוס מוצע במניפסט: `scan_downloaded_integrity_verified_pending_source_equivalence_and_text_review`. לא נעשה OCR/תמלול, אין dataset ואין הרשאת אימון. `training_authorized=false`, `dataset_imported=false`, `model_weights_changed=false`.
 
+## אימות חוזר של מלאי הסריקות לאחר עדכון המניפסט
+
+הרצת audit #25:
+[52148813557](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52148813557) — הצלחה. סיכום הלוג:
+- 1,341 קובצי קטגוריית Leiden.
+- 7 קבצים מפורשים, כולם `verified_public_domain_scan`.
+- `scan_bytes_downloaded=0` בריצת audit זו (היא סיווגה זכויות בלבד).
+- `training_authorized_count=0`; `dataset_created=false`; `model_weights_changed=false`.
+
+המניפסט עודכן ברשומת בומברג עם תוצאת run #21, גודל ה-PDF בפועל ושני הגיבובים. סטטוס הרשומה כעת `scan_downloaded_integrity_verified_pending_source_equivalence_and_text_review`; אין לבלבל זאת עם אימות נוסח או הרשאת אימון.
+
