@@ -75,7 +75,7 @@ class PublicDomainTrainingRightsQueueTests(unittest.TestCase):
             build_public_domain_rights_queue([row])
 
     def test_duplicate_candidate_ids_are_rejected(self):
-        with self.assertRaisesRegex(ValueError, "duplicate candidate_id"):
+        with self.assertRaisesRegex(ValueError, "failed preflight"):
             build_public_domain_rights_queue([candidate(), candidate()])
 
     def test_no_rights_evidence_or_jurisdiction_is_marked_complete_by_builder(self):
