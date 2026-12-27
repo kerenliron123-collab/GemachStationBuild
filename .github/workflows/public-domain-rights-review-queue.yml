@@ -5,6 +5,7 @@ on:
       - torah-lab-stage-c
     paths:
       - lab/training_data/public_domain_text_candidates.jsonl
+      - lab/training_data/public_domain_exact_source_audit_2026-12-27.jsonl
       - lab/training_data/validate_public_domain_training_candidates.py
       - lab/training_data/build_pending_source_segment_index.py
       - lab/training_data/build_public_domain_training_rights_queue.py
@@ -58,6 +59,7 @@ jobs:
           mkdir -p build/public-domain-rights
           python lab/training_data/build_public_domain_training_rights_queue.py \
             --input lab/training_data/public_domain_text_candidates.jsonl \
+            --source-audit lab/training_data/public_domain_exact_source_audit_2026-12-27.jsonl \
             --output build/public-domain-rights/public_domain_training_rights_review_queue.jsonl \
             --summary build/public-domain-rights/public_domain_training_rights_review_summary.json
       - name: Validate submitted PD basis packets without authorizing training
@@ -74,6 +76,22 @@ jobs:
           report = json.loads((base / "decision-validation/rights_review_submission_report.json").read_text(encoding="utf-8"))
           if summary["candidate_count"] != 44 or summary["queue_count"] != 44:
               raise SystemExit("Expected 44 candidate-specific Public Domain rights-review records.")
+          if summary["source_audit_record_count"] != 3:
+              raise SystemExit("Expected the three reviewed Shulchan Aruch exact-source audit records.")
+          if summary["source_rights_conflict_count"] != 1:
+              raise SystemExit("The Choshen Mishpat exact-source rights conflict must remain blocked.")
+          if summary["pending_exact_edition_and_layer_review_count"] != 2:
+              raise SystemExit("Orach Chayim and Yoreh Deah must remain pending exact edition/layer review.")
+          if summary["not_yet_audited_exact_catalogue_record_count"] != 41:
+              raise SystemExit("The remaining 41 candidates must stay explicitly unaudited at exact-catalogue level.")
+          queue_rows = [json.loads(line) for line in (base / "public_domain_training_rights_review_queue.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+          by_id = {row["candidate_id"]: row for row in queue_rows}
+          cm = by_id["shulchan-aruch-cm-full-lemberg-1898"]
+          if cm["training_decision"] != "blocked_source_rights_conflict" or cm["eligible_for_independent_pd_basis_review"] is not False:
+              raise SystemExit("Choshen Mishpat must be blocked until its NLI/Sefaria rights conflict is resolved.")
+          for candidate_id in ("shulchan-aruch-oc-full-maginei-1893", "shulchan-aruch-yd-full-ashlei-1888"):
+              if by_id[candidate_id]["external_source_audit_status"] != "pending_exact_edition_and_base_layer_review":
+                  raise SystemExit(f"{candidate_id} must remain pending exact-edition and base-layer review.")
           if summary["queue_counts_by_domain"] != {"shulchan_aruch": 3, "tanakh": 41}:
               raise SystemExit(f"Unexpected domain split: {summary['queue_counts_by_domain']}")
           if summary["external_rights_evidence_verified_count"] != 0 or summary["jurisdiction_reviews_complete_count"] != 0:
@@ -85,6 +103,10 @@ jobs:
           if report["decision_records"] != 0:
               raise SystemExit("Unexpected PD decisions found; inspect before accepting this run.")
           print(json.dumps({"queue_summary": summary, "decision_report": report}, ensure_ascii=False, indent=2))
+          PY
+      - name: Preserve the exact-source audit manifest in the review artifact
+        run: |
+          cp lab/training_data/public_domain_exact_source_audit_2026-12-27.jsonl build/public-domain-rights/
           PY
       - name: Upload Public Domain rights review queue
         uses: actions/upload-artifact@v4
