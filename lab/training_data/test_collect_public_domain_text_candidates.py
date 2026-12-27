@@ -66,7 +66,7 @@ class CollectorTests(unittest.TestCase):
         b=report_row(source_text=other_text,source_text_sha256=hashlib.sha256(other_text.encode()).hexdigest())
         with self.assertRaises(ValueError):self.collect([a,b])
     def test_verse_already_covered_by_full_book_is_deduplicated(self):
-        root_text="פסוק ראשון\\nפסוק שני"
+        root_text="פסוק ראשון\nפסוק שני"
         root=report_row(candidate_id="genesis-full",normalized_reference="Genesis",reference_candidate="Genesis",
             source_text=root_text,source_text_sha256=hashlib.sha256(root_text.encode()).hexdigest(),
             source_text_structure=[["פסוק ראשון","פסוק שני"]],text_segment_count=2,source_text_characters=len(root_text))
@@ -78,7 +78,7 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(summary["overlapping_segment_candidates_removed_count"],1)
         self.assertEqual(rows[0]["source_text_structure"],[["פסוק ראשון","פסוק שני"]])
     def test_different_editions_are_not_deduplicated(self):
-        root_text="פסוק ראשון\\nפסוק שני"
+        root_text="פסוק ראשון\nפסוק שני"
         root=report_row(candidate_id="genesis-full",normalized_reference="Genesis",reference_candidate="Genesis",
             source_text=root_text,source_text_sha256=hashlib.sha256(root_text.encode()).hexdigest(),
             source_text_structure=[["פסוק ראשון","פסוק שני"]],text_segment_count=2,source_text_characters=len(root_text))
