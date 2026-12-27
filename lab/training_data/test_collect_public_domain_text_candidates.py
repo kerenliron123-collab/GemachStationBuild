@@ -76,6 +76,8 @@ class CollectorTests(unittest.TestCase):
         rows,summary=self.collect([root,verse])
         self.assertEqual([r["candidate_id"] for r in rows],["genesis-full"])
         self.assertEqual(summary["overlapping_segment_candidates_removed_count"],1)
+        self.assertEqual(summary["full_text_root_count"],1)
+        self.assertEqual(summary["full_text_root_segment_count"],2)
         self.assertEqual(rows[0]["source_text_structure"],[["פסוק ראשון","פסוק שני"]])
     def test_non_torah_books_are_deduplicated_by_exact_locator(self):
         root_text="נביא א\nנביא ב"
@@ -88,6 +90,7 @@ class CollectorTests(unittest.TestCase):
         rows,summary=self.collect([root,verse])
         self.assertEqual([r["candidate_id"] for r in rows],["isaiah-full"])
         self.assertEqual(summary["overlapping_segment_candidates_removed_count"],1)
+        self.assertEqual(summary["full_text_root_count"],1)
     def test_same_text_at_different_verse_locator_is_not_deduplicated(self):
         root_text="א\nב"
         root=report_row(candidate_id="genesis-full",normalized_reference="Genesis",reference_candidate="Genesis",
@@ -118,6 +121,9 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([r["candidate_id"] for r in rows],["oc-full"])
         self.assertEqual(summary["overlapping_segment_candidates_removed_count"],1)
         self.assertEqual(summary["overlap_dedup_removed_by_domain"],{"shulchan_aruch":1})
+        self.assertEqual(summary["full_text_root_count"],1)
+        self.assertEqual(summary["shulchan_aruch_full_section_count"],1)
+        self.assertEqual(summary["full_text_root_segment_count"],4)
     def test_same_shulchan_text_at_different_siman_seif_is_not_deduplicated(self):
         simanim=[[] for _ in range(117)]
         simanim[116]=["טקסט א","טקסט ב"]
