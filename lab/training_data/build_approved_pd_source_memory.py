@@ -21,6 +21,12 @@ REQUIRED_CHECKS = (
     "attribution_checked",
 )
 PUBLIC_DOMAIN_LABELS = {"public domain", "public-domain", "public_domain"}
+REFERENCE_ALIASES = {
+    "shulchan_aruch-8b59fda9120fb9e9f49d": [
+        "אורח חיים קי״ז:ד׳",
+        "שולחן ערוך אורח חיים קי״ז:ד׳",
+    ],
+}
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -103,6 +109,7 @@ def build_records(
             "domain": row["domain"],
             "work": row["work"],
             "reference": row["reference"],
+            "reference_aliases": REFERENCE_ALIASES.get(source_id, []),
             "version_title": row["version_title"],
             "license": row["license"],
             "source_url": row["source_url"],
@@ -144,12 +151,27 @@ def build_records(
     return included, summary
 
 
+def render_browser_module(records: list[dict[str, Any]]) -> str:
+    """Render a self-contained browser data module from the verified index."""
+    payload = json.dumps(records, ensure_ascii=False, indent=2)
+    return "\n".join([
+        "'use strict';",
+        "(function attach(root) {",
+        f"  const records = Object.freeze({payload});",
+        "  if (typeof module !== 'undefined' && module.exports) module.exports = records;",
+        "  if (root) root.ApprovedPdSourceMemory = records;",
+        "})(typeof globalThis !== 'undefined' ? globalThis : this);",
+        "",
+    ])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--approvals", type=Path, default=Path("lab/sentence_learning/human_approvals.jsonl"))
     parser.add_argument("--exclusions", type=Path, default=Path("lab/training_data/sft_source_exclusions.jsonl"))
     parser.add_argument("--output", type=Path, default=Path("approved_pd_source_memory.jsonl"))
     parser.add_argument("--report", type=Path, default=Path("approved_pd_source_memory_summary.json"))
+    parser.add_argument("--browser-js", type=Path, help="Optional self-contained browser data module output")
     args = parser.parse_args()
 
     records, summary = build_records(read_jsonl(args.approvals), read_jsonl(args.exclusions))
@@ -160,6 +182,9 @@ def main() -> int:
         encoding="utf-8",
     )
     args.report.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.browser_js:
+        args.browser_js.parent.mkdir(parents=True, exist_ok=True)
+        args.browser_js.write_text(render_browser_module(records), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 
