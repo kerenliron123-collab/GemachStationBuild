@@ -267,3 +267,9 @@
 - חושן משפט: נשמרו ארבע רשומות NLI PD unrestricted חלופיות; אחת נוספת non-commercial-only הוחרגה. אין עדיין התאמת מהדורה/טקסט אלטרנטיבית, ולכן המועמד הקיים נשאר חסום בגלל סתירת זכויות.
 - CI לאחר הכנסת ראיות הכיסוי והמהדורות לתור: [52156718045](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52156718045) — success; artifact [17995096659](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52156718045/artifacts/17995096659).
 - בדיקות: 7 preflight, 13 queue-builder, 21 rights-validator; Node syntax/UI test passed. תור 44: 1 blocked, 2 pending edition/layer, 41 exact catalog records unaudited; 2 בלבד מוכנים להמשך ביקורת ראשונית. No training rights, no dataset, no weights changed.
+## מגבלת גישה לסריקות — 27 בדצמבר 2026, 19:05 UTC
+- רשומות NLI המדויקות לאורח חיים/יורה דעה מסומנות PD unrestricted, אך דפי HTML לא חשפו URL סריקה ישיר; בכרטיס אורח חיים מופיע כפתור קריאה מקוונת.
+- Merhav מציין שחלק מהפריטים הדיגיטליים ניתנים לצפייה מהבית וחלקם רק בספרייה. לכן status נשאר pending עד השגת סריקה שניתן לבדוק.
+- רשומת RSL לאשלי רברבי חלק ב׳ מספקת פרטי MARC מדויקים ואפשרות להזמנת העתק, אך לא נמצא בה קישור פתוח לסריקה מלאה.
+- רשימת Sefaria digitized מציינת את מהדורות למברג כטקסטים שעברו דיגיטציה, לא כראיה מספקת להתאמת הסריקה הספציפית.
+- אין עדיין שער/קולופון שנבדק, אין השוואת טקסט לסריקה ואין הפרדת שכבות מאומתת.
