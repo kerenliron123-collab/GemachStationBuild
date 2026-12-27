@@ -1,0 +1,51 @@
+name: Rambam — exact Sefaria Public Domain version probe
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/rambam_sefaria_pd_refs.json
+      - lab/training_data/rambam_sefaria_pd_version_probe.py
+      - lab/training_data/test_rambam_sefaria_pd_version_probe.py
+      - .github/workflows/rambam-sefaria-pd-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rambam-sefaria-pd-probe-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  probe-exact-sections:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run isolated unit tests
+        run: python -m unittest discover -s lab/training_data -p 'test_rambam_sefaria_pd_version_probe.py' -v
+      - name: Probe exact Hebrew versions and licenses in parallel
+        run: |
+          python lab/training_data/rambam_sefaria_pd_version_probe.py \
+            --config lab/training_data/rambam_sefaria_pd_refs.json \
+            --output build/rambam-sefaria-pd-probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/rambam-sefaria-pd-probe.json").read_text(encoding="utf-8"))
+          if report["verified_candidate_count"] != 4 or report["failed_candidate_count"] != 0:
+              raise SystemExit("All four exact Rambam references must pass the Public Domain API probe.")
+          if report["training_authorized_count"] != 0 or report["dataset_created"] is not False or report["model_weights_changed"] is not False:
+              raise SystemExit("The metadata probe must never authorize training or change weights.")
+          PY
+      - name: Upload version evidence report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-sefaria-exact-version-pd-probe
+          path: build/rambam-sefaria-pd-probe.json
+          if-no-files-found: warn
+          retention-days: 30
