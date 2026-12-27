@@ -15,7 +15,11 @@ USER_AGENT="GemachStation-LeidenYerushalmiPDScanAudit/1.0 (research source audit
 
 class TextOnly(HTMLParser):
     def __init__(self):
-        super().__init__(convert_charrefs=True); self.parts=[]
+        super().__init__(convert_charrefs=True); self.parts=[]; self.links=[]
+    def handle_starttag(self,tag,attrs):
+        if tag.casefold()=="a":
+            href=dict(attrs).get("href")
+            if href:self.links.append(str(href))
     def handle_data(self,data):
         if data.strip(): self.parts.append(data.strip())
 
@@ -23,7 +27,7 @@ def plain(value: Any) -> str:
     if isinstance(value,dict): value=value.get("value","")
     parser=TextOnly()
     parser.feed(str(value or ""))
-    return re.sub(r"\s+"," "," ".join(parser.parts)).strip()
+    return re.sub(r"\s+"," "," ".join(parser.parts+parser.links)).strip()
 
 def fetch_json(params: dict[str,Any], timeout: int=60, retries: int=7) -> dict[str,Any]:
     url=API+"?"+urllib.parse.urlencode(params, doseq=True)
