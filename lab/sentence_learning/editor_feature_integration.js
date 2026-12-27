@@ -84,6 +84,7 @@
     }
 
     if (sourceMode === 'mixed' && definition.mutatesText) {
+      if (action === 'clear_document') return fail('clear_document_blocked_for_mixed_source');
       if (scope === 'document') return fail('document_wide_change_blocked_for_mixed_source');
       if (!validRange(r.targetRange)) return fail('valid_target_range_required');
       if (r.protectedRangesVerified !== true) return fail('protected_ranges_not_verified');
