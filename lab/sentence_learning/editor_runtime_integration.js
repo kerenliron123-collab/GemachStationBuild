@@ -16,6 +16,7 @@
     editor: 'editor',
     mode: 'tb-text-mode',
     panelToggle: 'panel-toggle',
+    aiSettings: 'set-ai',
     offlineSettings: 'tb-offline-settings',
     torahRules: 'tr-open-voice',
     dictationFixes: 'dfix-open',
@@ -517,6 +518,7 @@
       }
       if (step === 'open-files') return click(CONTRACT.files);
       if (step === 'open-format') return click(CONTRACT.panelToggle);
+      if (step === 'open-ai-settings') return click(CONTRACT.aiSettings);
       if (step === 'open-voice-settings') return click(CONTRACT.offlineSettings);
       if (step === 'open-torah-rules') return click(CONTRACT.torahRules);
       if (step === 'open-dictation-fixes') return click(CONTRACT.dictationFixes);
@@ -601,6 +603,7 @@
       textMode.setAttribute('aria-label', 'סוג טקסט');
       textMode.innerHTML = '<option value="torani">תורני</option><option value="regular">רגיל</option>';
       const status = doc.createElement('span');
+      status.id = 'editor-integration-status';
       status.setAttribute('role', 'status');
       status.style.cssText = 'min-width:180px;color:var(--parchment-dim)';
       const btn = (label, handler) => {
@@ -627,6 +630,24 @@
       panel.appendChild(textMode);
       panel.appendChild(btn('בדיקת איות ומונחים', () => runStep('review', { spelling: true, terms: true, proof: false })));
       panel.appendChild(btn('הגהה', () => runStep('review', { spelling: false, terms: false, proof: true })));
+      panel.appendChild(btn('בדיקת מוכנות AI', async () => {
+        const result = await inspectModelReadiness({ window: win }, { timeoutMs: 3000 });
+        const label = value => ({
+          ready: 'מוכן',
+          self_test_required: 'נדרשת בדיקה',
+          self_test_failed: 'בדיקה נכשלה',
+          not_supported: 'לא נתמך',
+          install_required: 'נדרשת התקנה',
+          probe_timeout: 'אין מענה',
+          probe_failed: 'בדיקה נכשלה',
+          status_api_missing: 'אין ממשק מצב'
+        }[value] || value);
+        status.textContent = 'פיסוק: ' + label(result.models.punctuation.status) +
+          ' · ניקוד: ' + label(result.models.nikud.status) +
+          ' · הגהה: ' + label(result.models.proofing.status);
+        return { started: true, report: result };
+      }));
+      panel.appendChild(btn('התקנת כלי AI', () => runStep('open-ai-settings')));
       panel.appendChild(btn('פיסוק', () => runStep('punctuation', { textProfile: textMode.value })));
       panel.appendChild(btn('ניקוד', () => runStep('nikud', { textProfile: textMode.value })));
       panel.appendChild(btn('הכתבה אונליין', () => runStep('dictation-online')));
