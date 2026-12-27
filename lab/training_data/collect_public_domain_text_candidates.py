@@ -47,6 +47,13 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
                     "source_url":row.get("source_url_returned"),
                     "version_source_url":row.get("source_url_returned"),
                     "source_text":text,
+                    "source_text_structure":row.get("source_text_structure"),
+                    "reference_structure":{
+                        "node_type":row.get("node_type"),
+                        "depth":row.get("reference_depth"),
+                        "section_names":row.get("reference_section_names") or [],
+                        "address_types":row.get("reference_address_types") or []
+                    },
                     "source_text_sha256":digest,
                     "source_language":"he",
                     "source_segment_count":row.get("text_segment_count"),
@@ -82,9 +89,40 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
                 group["unresolved"]+=1
                 summary["unresolved"].append({"candidate_id":row.get("candidate_id"),"domain":domain,"status":status,"failure":row.get("failure")})
         summary["reports"].append(group)
-    ordered=sorted(candidates.values(),key=lambda r:(r["domain"],r["reference"],r["candidate_id"]))
+    ordered_raw=sorted(candidates.values(),key=lambda r:(r["domain"],r["reference"],r["candidate_id"]))
+    full_book_names={"Genesis","Exodus","Leviticus","Numbers","Deuteronomy"}
+    full_books={
+        (row["domain"],row["edition"],row["reference"]):row
+        for row in ordered_raw
+        if row["domain"]=="tanakh" and row["reference"] in full_book_names
+    }
+    ordered=[]
+    overlaps=[]
+    for row in ordered_raw:
+        duplicate_cover=None
+        if row["domain"]=="tanakh":
+            for book in full_book_names:
+                if row["reference"].startswith(book+" "):
+                    parent=full_books.get((row["domain"],row["edition"],book))
+                    if parent is not None:
+                        parent_segments=set(parent["source_text"].split("\\n"))
+                        if row["source_text"] in parent_segments:
+                            duplicate_cover=parent
+                            break
+        if duplicate_cover:
+            overlaps.append({
+                "removed_candidate_id":row["candidate_id"],
+                "reference":row["reference"],
+                "covered_by_candidate_id":duplicate_cover["candidate_id"],
+                "reason":"Exact Hebrew text segment is already present in the same-edition full-book source."
+            })
+        else:
+            ordered.append(row)
     summary.update({
         "status":"sefaria_public_domain_text_candidate_collection_completed",
+        "candidate_count_before_full_book_overlap_dedup":len(ordered_raw),
+        "overlapping_segment_candidates_removed":overlaps,
+        "overlapping_segment_candidates_removed_count":len(overlaps),
         "unique_pd_text_candidates":len(ordered),
         "open_license_alternative_count":len(summary["open_license_alternatives"]),
         "noncommercial_excluded_count":len(summary["excluded_noncommercial"]),
@@ -93,7 +131,10 @@ def read_reports(paths:list[Path])->tuple[list[dict[str,Any]],dict[str,Any]]:
         "training_authorized_count":0,
         "dataset_created":False,
         "model_weights_changed":False,
-        "note":"Only exact-version, Hebrew, API-returned Public Domain segments are collected. All remain pending human/source review. CC-licensed, noncommercial, conflicting and unresolved results are excluded from the PD queue."
+        "full_book_candidates":sum(1 for row in ordered if row["domain"]=="tanakh" and row["reference"] in full_book_names),
+        "full_book_segment_count":sum(row.get("source_segment_count",0) for row in ordered if row["domain"]=="tanakh" and row["reference"] in full_book_names),
+        "full_book_character_count":sum(row.get("source_character_count",0) for row in ordered if row["domain"]=="tanakh" and row["reference"] in full_book_names),
+        "note":"Only exact-version, Hebrew, API-returned Public Domain segments are collected. Book-level nested verse/chapter structure is preserved. Exact segment duplicates already covered by the same-edition full book are removed. All remain pending human/source review. CC-licensed, noncommercial, conflicting and unresolved results are excluded from the PD queue."
     })
     return ordered,summary
 
