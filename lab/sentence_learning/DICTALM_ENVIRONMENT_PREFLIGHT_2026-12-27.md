@@ -1,0 +1,65 @@
+# DictaLM environment preflight — 27 December 2026
+
+## Purpose
+
+This preflight checks whether a machine is ready for the guarded DictaLM LoRA-SFT path **before any model weight tensors are downloaded**. It does not create a training dataset, start training, or alter weights.
+
+## Checks performed
+
+1. Python package presence and exact installed versions for `torch`, `transformers`, `datasets`, `peft`, `trl`, `accelerate`, `safetensors`, and `huggingface-hub`.
+2. Runtime API compatibility for the specific TRL `SFTConfig` and `SFTTrainer` constructor arguments used by this trainer.
+3. CUDA availability, active device, compute capability, CUDA build, BF16 support, total VRAM, and **currently free VRAM**. The minimum free VRAM defaults to 8 GiB and can be changed explicitly.
+4. Writable output location and available disk space. The report is written atomically to `environment-preflight.json`.
+5. Optional resolution of the Hugging Face model repository to an immutable 40-character commit SHA.
+6. When `--inspect-model` is enabled, the exact pinned model config and tokenizer are loaded with `trust_remote_code=False`. The check confirms a causal-LM config, declared architecture, tokenizer chat template, and config revision. It downloads configuration/tokenizer files only; it does **not** load model weight tensors.
+
+## Run the environment-only check
+
+From the repository root:
+
+```bash
+python lab/sentence_learning/dictalm_environment_preflight.py \
+  --output-dir artifacts/dictalm-preflight \
+  --require-cuda \
+  --resolve-model-revision \
+  --require-model-revision \
+  --inspect-model \
+  --min-free-vram-gb 8
+```
+
+The command returns exit code 0 only when the required dependencies, API contract, pinned model metadata, CUDA device, free VRAM threshold, and output storage checks pass. It saves the full report at:
+
+`artifacts/dictalm-preflight/environment-preflight.json`
+
+The report records the immutable model revision and all installed package versions. For a fully repeatable later run, use the recorded SHA with `--model-revision <40-character-sha>` instead of resolving the moving default branch again.
+
+A CPU-only CI runner is expected to report that the environment is not training-ready. The unit tests mock hardware and library metadata to test pass/fail behavior without requiring an actual GPU.
+
+## Integration with the trainer
+
+`train_dictalm_lora.py` now runs the same checks before loading model weights. Actual execution requires either:
+
+- `--model-revision <40-character-commit-sha>`, or
+- `--resolve-model-revision`, which resolves the current model commit once and then loads tokenizer and model from that exact SHA.
+
+The trainer passes the same revision to both `AutoTokenizer.from_pretrained` and `AutoModelForCausalLM.from_pretrained`, checks the loaded config revision, confirms that the tokenizer has a chat template, checks the required LoRA module names before moving the base model to CUDA, and rechecks free VRAM immediately before loading onto the GPU.
+
+Training state and final report JSON are written atomically. The training report records the model revision, base-model revision, environment-report path, dataset fingerprints, split seed, GPU identity, total/free VRAM, precision, optimizer steps, and train/validation metrics.
+
+## Safety and quality gates remain unchanged
+
+- All 14 active source records remain pending separate training authorization.
+- Existing exact-text preservation approvals are not promoted to training permission.
+- No SFT dataset is currently eligible or created.
+- Training still requires the existing positive blind-quality gate with at least 20 paired sources and a positive lower 95% confidence bound.
+- The blind test partition remains unopened by the training pipeline; only manifest metadata and file presence are checked during preflight.
+- No model weights have been downloaded by this preflight, no LoRA training has run, and no base or adapter weights have been changed.
+
+## Files
+
+- `dictalm_environment_preflight.py` — reusable environment and GPU diagnostic.
+- `test_dictalm_environment_preflight.py` — mocked tests for dependency, GPU, revision, metadata, and storage gate behavior.
+- `train_dictalm_lora.py` — pinned-revision and preflight integration, atomic run-state/report output.
+- `test_train_dictalm_lora.py` — trainer guards and atomic report tests.
+
+CI validation for this change is recorded in the project progress report after the workflow completes.
