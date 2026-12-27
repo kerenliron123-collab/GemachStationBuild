@@ -86,3 +86,29 @@ test('bootstrap uninstall removes adapter and its owned panel', () => {
   assert.equal(env.host.__editorRuntimeAdapter, undefined);
   assert.equal(env.host.EditorIntegrationStatus, undefined);
 });
+
+
+test('approved Public Domain source memory can attach after the runtime panel is mounted', async () => {
+  const env = makeHost();
+  bootstrap.install(env.host);
+  const attached = [];
+  env.adapter.mountApprovedSourcePanel = (module, retriever) => {
+    attached.push({ module, retriever });
+    return { mounted: true };
+  };
+  env.host.ApprovedSourceRetrieval = {
+    async createRetriever(records) {
+      assert.equal(records.length, 1);
+      return {
+        summary() {
+          return { verifiedRecordCount: 1, uniqueReferenceCount: 3, rejectedRecordCount: 0 };
+        }
+      };
+    }
+  };
+  const result = await bootstrap.attachApprovedSourceMemory(env.host, [{ source_id: 'approved-only' }]);
+  assert.equal(result.attached, true);
+  assert.equal(result.summary.verifiedRecordCount, 1);
+  assert.equal(attached.length, 1);
+  assert.equal(env.host.EditorIntegrationStatus.approvedSourceRetrieval.trainingAuthorized, 0);
+});
