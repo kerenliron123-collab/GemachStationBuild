@@ -62,6 +62,37 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
             self.assertFalse(saved["training_started"])
             self.assertFalse(saved["model_weights_changed"])
 
+    def test_inspects_pinned_model_config_and_tokenizer_without_weights(self):
+        metadata = {
+            "revision": "f" * 40,
+            "model_type": "test-causal-lm",
+            "chat_template_present": True,
+            "weight_tensors_downloaded": False,
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()), \
+                 patch("dictalm_environment_preflight.inspect_model_artifacts", return_value=metadata) as inspect:
+                report = run_environment_preflight(
+                    temp, require_cuda=True, model_revision="f" * 40,
+                    require_model_revision=True, inspect_model=True
+                )
+            inspect.assert_called_once()
+            self.assertTrue(report["ready_for_training"])
+            self.assertFalse(report["model_metadata"]["weight_tensors_downloaded"])
+
+    def test_model_metadata_failure_blocks_training_readiness(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()), \
+                 patch("dictalm_environment_preflight.inspect_model_artifacts", side_effect=RuntimeError("no chat template")):
+                report = run_environment_preflight(
+                    temp, require_cuda=True, model_revision="1" * 40,
+                    require_model_revision=True, inspect_model=True
+                )
+            self.assertFalse(report["ready_for_training"])
+            self.assertTrue(any(error.startswith("model_metadata_inspection_failed:") for error in report["errors"]))
+
     def test_blocks_when_free_vram_is_below_requested_minimum(self):
         with tempfile.TemporaryDirectory() as temp:
             with patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
