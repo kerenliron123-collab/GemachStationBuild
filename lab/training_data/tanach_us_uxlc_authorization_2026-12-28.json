@@ -66,7 +66,18 @@
   "project_training_rights_status": {
     "rights_holder_permission_for_sft_lora_and_weight_distribution": "written_confirmation_received_for_questions_1_through_4",
     "direct_snapshot_hash_verified": true,
-    "exact_verse_index_built": false,
+    "exact_verse_index_built": true,
+    "exact_verse_index_records": 23213,
+    "exact_verse_index_chapters": 929,
+    "exact_verse_index_books": 39,
+    "exact_verse_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+    "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+    "source_snapshot_artifact": {
+      "run_id": 52290431537,
+      "artifact_id": 18048136566,
+      "artifact_name": "tanach-us-uxlc-2.6-build-27.7-exact-verse-index",
+      "expires_at_utc": "2027-03-28T12:00:24Z"
+    },
     "blind_quality_gate_passed": false,
     "project_training_run_authorized": false,
     "dataset_created": false,
