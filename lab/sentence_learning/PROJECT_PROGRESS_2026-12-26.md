@@ -1017,3 +1017,12 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - ריצת CI חוזרת לאחר עדכון מנגנון שחזור המקור: [run #12 — 52290830727](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290830727) — success.
 - כל השלבים עברו: בדיקות המקור והאינדקס, שחזור הארטיפקט המאומת, בדיקת גיבוב/מבנה, בניית אינדקס 23,213 הפסוקים, בדיקת היקף והעלאת ארטיפקט.
 - הארטיפקט האחרון: [18049105269](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290830727/artifacts/18049105269), גודל 7,738,545 bytes, SHA-256 חבילת הארטיפקט `69670c52572717db2d8b34be144e6aea0a67da1af2b88932293d69b3655321a4`; תוקף עד 28.3.2027.
+
+
+## שלב חדש — שליפת פסוקי Tanach.us בעורך — 28.12.2026
+- האישור הכתוב של המו״ל משויך כעת רק ל-snapshot הרשמי UXLC 2.6 build 27.7. בוצע עדכון של `exact_snapshot_integrity_verified=true` לאחר אימות SHA-256 של הארכיון והאינדקס. התאמת גרסאות Sefaria ישנות לא אושרה ונשארה false/pending.
+- נבנה מחדש נתון דפדפן מתוך אינדקס 23,213 הפסוקים: 39 ספרים, 929 פרקים, 1,111 פסוקים עם רכיבי כתיב/קרי. XML המקור נשמר ללא נרמול/flattening וכל פסוק נבדק בגיבוב.
+- התוסף מציג כעת שני פאנלים לקריאה בלבד: מקור PD הקיים ושליפת פסוקי תנ״ך UXLC. חיפוש מדויק בעברית/אנגלית, הצגת כתיב וקרי בנפרד, XML גולמי להעתקה. אין כתיבה למסמך.
+- CI [52350682948](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52350682948) success; Chromium PASS. ארטיפקט [18074115438](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52350682948/artifacts/18074115438), 5,721,271 bytes, SHA-256 `af2208852a372b141d05f08c9016eab6d105ae7c5ae50428a354ba0735baf719`.
+- בדיקה מקומית בעורך המקורי עדיין ממתינה; נשמר אומדן 43% עד אימות runtime מקומי.
+- אין הרשאת הרצת אימון בפרויקט, אין dataset, אין SFT/LoRA, אין שינוי משקולות ואין blind gate שעבר.
