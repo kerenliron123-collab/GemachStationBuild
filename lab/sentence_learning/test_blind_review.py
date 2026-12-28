@@ -211,6 +211,17 @@ class BlindReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "rated"):
                 apply_blind_key([row, row], key)
 
+    def test_default_seed_uses_fresh_256_bit_secret_entropy(self):
+        import json
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "experiment.json"
+            path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
+            with patch("prepare_blind_review.secrets.randbits", return_value=(1 << 200) + 73) as mocked:
+                packet, key = build_blind_packet([path], "study-secret-seed")
+            mocked.assert_called_once_with(256)
+            self.assertEqual(key["seed"], (1 << 200) + 73)
+            self.assertEqual(len(packet), 2)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
