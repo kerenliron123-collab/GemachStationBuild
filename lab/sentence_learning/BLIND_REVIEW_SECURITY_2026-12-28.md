@@ -1,0 +1,52 @@
+# שמירת מפתח והפצת בדיקה עיוורת — 28 בדצמבר 2026
+
+## מצב המאגר
+המאגר `kerenliron123-collab/GemachStationBuild` ציבורי. לכן כל Actions artifact שמתפרסם בו חייב להיחשב גלוי לכל מי שיכול לקרוא את המאגר. מפתח blind או דוח שממפה A/B ל-baseline/memory לא יועלו כטקסט גלוי.
+
+## מה מותר להעביר למעריך
+רק ארטיפקט `torah-blind-reviewer-package`, הכולל:
+- `blind-review.html` — דף עברי שמציג את המקור ושתי הצעות A/B, ללא מזהה מקור, שם מודל או שיוך זרוע.
+- `BLIND_REVIEW_INSTRUCTIONS.txt` — הוראות למילוי ולהפקת `blind-ratings.jsonl`.
+
+אין להעביר למעריך את מפתח הפענוח, דוח הניסוי הפנימי, מסדי הנתונים, או ארטיפקטים פנימיים אחרים.
+
+## שמירת מפתח פרטית
+1. בעל המאגר מגדיר secret ב-GitHub: Settings → Secrets and variables → Actions → New repository secret.
+2. שם הסוד: `TORAH_BLIND_MAPPING_PASSPHRASE`.
+3. הסוד צריך להיות passphrase אקראי וחזק. אין לשמור אותו בקוד, במסמך, ב-commit או בלוג.
+4. ה-workflow מצפין את `blind-review-private-key.json` בעזרת OpenSSL AES-256-CBC + PBKDF2 עם 200,000 iterations. רק הקובץ המוצפן `.enc` מורשה לעלות כ-artifact.
+5. אם secret אינו מוגדר, ה-workflow אינו מעלה מפתח; הוא מוחק את המפתח הגולמי ומדווח שהערכת הדירוג לא תוכל להתבצע עד להרצה חוזרת עם secret.
+
+## פענוח לבעל המאגר בלבד
+שמור את הסוד בסביבת המחשב המקומית כמשתנה סביבה, ולא כטקסט קבוע בשורת הפקודה:
+```bash
+read -s BLIND_MAPPING_PASSPHRASE
+export BLIND_MAPPING_PASSPHRASE
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+  -in blind-review-private-key.json.enc \
+  -out blind-review-private-key.json \
+  -pass env:BLIND_MAPPING_PASSPHRASE
+unset BLIND_MAPPING_PASSPHRASE
+```
+הקובץ המפוענח מכיל את מיפוי A/B ויש לשמור אותו מקומית בלבד.
+
+## הפקת scorecard אחרי קבלת דירוגים
+```bash
+python lab/sentence_learning/apply_blind_reviews.py \
+  --ratings blind-ratings.jsonl \
+  --key blind-review-private-key.json \
+  --output blind-ratings-mapped.jsonl
+
+python lab/sentence_learning/learning_scorecard.py \
+  --input blind-ratings-mapped.jsonl \
+  --output blind-quality-scorecard.json \
+  --min-paired-sources 20 \
+  --bootstrap-samples 10000
+```
+
+## שערי החלטה
+- נדרשים לפחות 20 מקורות מזווגים מלאים ודירוג אנושי עיוור.
+- נדרש שיפור ממוצע חיובי במדד quality_score.
+- נדרש גבול תחתון חיובי ב-bootstrap 95% CI.
+- גם אם שער האיכות יעבור, הוא אינו מהווה אישור להרצת אימון. אישור פרויקט נפרד ו-GPU preflight נפרד נדרשים.
+- שום תהליך זה אינו משנה משקולות; כל ההצעות נותרות pending.
