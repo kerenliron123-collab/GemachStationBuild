@@ -14,7 +14,7 @@
 1. בעל המאגר מגדיר secret ב-GitHub: Settings → Secrets and variables → Actions → New repository secret.
 2. שם הסוד: `TORAH_BLIND_MAPPING_PASSPHRASE`.
 3. הסוד צריך להיות passphrase אקראי וחזק. אין לשמור אותו בקוד, במסמך, ב-commit או בלוג.
-4. ה-workflow מצפין את `blind-review-private-key.json` בעזרת OpenSSL AES-256-CBC + PBKDF2 עם 200,000 iterations. רק הקובץ המוצפן `.enc` מורשה לעלות כ-artifact.
+4. ה-workflow מצפין את דף המעריך ואת `blind-review-private-key.json` באותו פרופיל מאומת: AES-256-CBC, PBKDF2-HMAC-SHA256 ב-600,000 iterations ו-HMAC-SHA256. כל קובץ מקבל salt ו-IV אקראיים; רק מעטפות ciphertext מורשות לעלות כ-artifact.
 5. אם secret אינו מוגדר, ה-workflow אינו מעלה מפתח; הוא מוחק את המפתח הגולמי ומדווח שהערכת הדירוג לא תוכל להתבצע עד להרצה חוזרת עם secret.
 
 ## פענוח מפתח המיפוי לבעל המאגר בלבד
@@ -63,3 +63,5 @@ python lab/sentence_learning/learning_scorecard.py \
 - המפתח נגזר באמצעות salt אקראי; IV אקראי; תג HMAC נבדק לפני כל פענוח. הקשר קריפטוגרפי נפרד (`TORAH-BLIND-MAPPING-V1`) מונע החלפה בין payload של reviewer ל-payload של mapping.
 - פענוח מקומי מתבצע באמצעות `prepare_private_blind_page.py --decrypt-raw`; אין להשתמש ב-OpenSSL CBC ישיר ללא אימות.
 - נוספו בדיקות round-trip, שינוי תג, סיסמה שגויה והפרדת הקשר. יש להמתין לאימות CI לפני שימוש ב-envelope החדש.
+
+הצפנת מפתח המיפוי הבלתי-מאומתת של OpenSSL CBC הוסרה מה-workflow. אין להשתמש בארטיפקטים היסטוריים של מפתח CBC ללא HMAC; הפענוח הנוכחי בודק את תג HMAC לפני פענוח וכתיבת plaintext.
