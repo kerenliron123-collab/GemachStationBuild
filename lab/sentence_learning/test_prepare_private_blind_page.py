@@ -1,4 +1,4 @@
-import base64, hashlib, hmac, subprocess, tempfile, unittest
+import base64, hashlib, hmac, json, subprocess, tempfile, unittest
 from pathlib import Path
 from prepare_private_blind_page import CONTEXT, MAPPING_CONTEXT, KDF_ITERATIONS, _derive_keys, create_locked_page, decrypt_private_file, encrypt_private_file, encrypt_payload, render_locked_html
 
@@ -44,6 +44,11 @@ class PrivateBlindPageTests(unittest.TestCase):
             html=output.read_text(encoding="utf-8")
             self.assertEqual(result["status"],"encrypted");self.assertNotIn("PRIVATE_TEST_PHRASE",html)
             self.assertFalse(output.with_name(output.name+".tmp").exists())
+    def test_webcrypto_source_uses_the_same_null_terminated_context(self):
+        page = render_locked_html(encrypt_payload(b'<html>test</html>', 'a-secure-reviewer-passphrase-2026'))
+        self.assertIn(r'TORAH-BLIND-REVIEW-V1\0', page)
+        self.assertEqual(CONTEXT, b'TORAH-BLIND-REVIEW-V1\x00')
+
     def test_private_mapping_file_round_trips_with_hmac_authentication(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); source=root/"mapping.json"; encrypted=root/"mapping.enc"; restored=root/"restored.json"
@@ -51,7 +56,7 @@ class PrivateBlindPageTests(unittest.TestCase):
             source.write_bytes(original)
             report=encrypt_private_file(source,encrypted,"a-secure-owner-mapping-passphrase-2026")
             blob=encrypted.read_bytes()
-            self.assertNotIn(b'"blind_mapping"',blob);self.assertFalse(report["plaintext_in_output"] if "plaintext_in_output" in report else False)
+            self.assertNotIn(b'"blind_mapping"',blob);self.assertFalse(report["plaintext_in_output"])
             self.assertEqual(json.loads(blob)["format"],"torah-private-mapping-envelope-v1")
             result=decrypt_private_file(encrypted,restored,"a-secure-owner-mapping-passphrase-2026")
             self.assertEqual(restored.read_bytes(),original)
