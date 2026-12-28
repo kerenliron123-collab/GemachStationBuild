@@ -455,7 +455,7 @@ def run_lora_training(
         gradient_accumulation_steps=8,
         learning_rate=1e-5,
         weight_decay=0.01,
-        warmup_ratio=0.05,
+        warmup_steps=0.05,
         logging_steps=5,
         eval_strategy="epoch",
         save_strategy="epoch",

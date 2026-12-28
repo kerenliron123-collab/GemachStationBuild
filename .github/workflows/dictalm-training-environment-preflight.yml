@@ -107,7 +107,7 @@ jobs:
               gradient_accumulation_steps=8,
               learning_rate=1e-5,
               weight_decay=0.01,
-              warmup_ratio=0.05,
+              warmup_steps=0.05,
               logging_steps=5,
               eval_strategy="epoch",
               save_strategy="epoch",
@@ -123,7 +123,7 @@ jobs:
               report_to="none",
               save_total_limit=2,
           )
-          tokenizer_backend = Tokenizer(
+          if sft_args.warmup_steps != 0.05:\n              raise SystemExit("TRL fractional warmup_steps no longer represents the configured 5% ratio.")\n          tokenizer_backend = Tokenizer(
               models.WordLevel(
                   {"[UNK]": 0, "[PAD]": 1, "[EOS]": 2, "hello": 3, "world": 4},
                   unk_token="[UNK]",
@@ -174,7 +174,7 @@ jobs:
               raise SystemExit("This CPU software-preflight workflow must not be treated as a GPU training run.")
 
           report["api_smoke_test"] = {
-              "sft_config_instantiated": True,
+              "sft_config_instantiated": True,\n              "warmup_setting": "warmup_steps=0.05 (5% of total training steps)",
               "lora_config_instantiated": True,
               "sft_trainer_instantiated": True,
               "tiny_base_model_frozen": True,

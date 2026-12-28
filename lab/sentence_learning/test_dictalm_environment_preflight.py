@@ -328,5 +328,10 @@ class DictaLMEnvironmentPreflightTests(unittest.TestCase):
                 run_environment_preflight(temp, min_free_vram_gb=0)
 
 
+    def test_sft_config_contract_uses_fractional_warmup_steps(self):
+        self.assertIn("warmup_steps", environment_preflight.SFT_CONFIG_REQUIRED)
+        self.assertNotIn("warmup_ratio", environment_preflight.SFT_CONFIG_REQUIRED)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
