@@ -992,3 +992,12 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - Artifact עדכני: [approved-source-editor-extension-private — 18001881732](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52175015888/artifacts/18001881732), גודל 46,358 bytes.
 - לאחר חילוץ ארטיפקט GitHub, בחר ב-Chrome את תיקיית approved-source-extension וטען אותה באמצעות "Load unpacked". התיקייה מכילה manifest.json וכל חמשת קובצי JavaScript.
 - בדיקת Chromium חזרה ועברה: PASS; מקור אחד אומת; חיפוש עברי והעתקה מדויקת עברו; מראה מקום שגוי נדחה; תוכן המסמך לא השתנה.
+
+
+## עדכון 28.12.2026 — תוסף שליפת מקור בקריאה בלבד
+- בוצעה הקשחה לאחר סקירת החבילה: הוסרו ה-runtime וה-bootstrap הכלליים שמוסיפים פעולות עריכה; נשארו מנוע השליפה, רשומת המקור היחיד שאושר ו-bootstrap ייעודי לקריאה בלבד.
+- הוסר `world: MAIN`; התוסף פועל בברירת המחדל המבודדת של Chrome. ה-bootstrap משתמש ב-`#toolbar` בלבד כעוגן ואינו קורא/משנה את תוכן העורך.
+- CI: run #15 [52242824350](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52242824350) success; Chromium PASS לחיפוש, העתקה, חסימת מראה מקום שגוי ואי-שינוי המסמך. בדיקות Node/Python במאגר עברו ב-run #399 [52242824034](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52242824034).
+- ארטיפקט פרטי מעודכן [18029376005](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52242824350/artifacts/18029376005), 15,962 bytes, כולל תיקייה פרוסה ו-ZIP. אין להשתמש בארטיפקט הקודם.
+- בדיקה מקומית של הקובץ המקורי עדיין לא בוצעה; לכן שילוב בפועל בעורך המשתמש אינו מאומת. נשמר אומדן ההתקדמות הכולל הקודם (43%) עד בדיקה מקומית.
+- אין הרשאת אימון חדשה, אין dataset, אין שינוי משקולות, ואין מיזוג ל-main.
