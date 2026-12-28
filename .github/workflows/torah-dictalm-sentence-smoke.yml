@@ -452,11 +452,12 @@ jobs:
         if: ${{ always() && steps.blind_packet.outcome == 'success' }}
         env:
           BLIND_REVIEWER_PASSPHRASE: ${{ secrets.TORAH_BLIND_REVIEWER_PASSPHRASE }}
+          BLIND_MAPPING_PASSPHRASE: ${{ secrets.TORAH_BLIND_MAPPING_PASSPHRASE }}
         run: |
           set -euo pipefail
-          if [ -z "${BLIND_REVIEWER_PASSPHRASE:-}" ]; then
+          if [ -z "${BLIND_REVIEWER_PASSPHRASE:-}" ] || [ -z "${BLIND_MAPPING_PASSPHRASE:-}" ]; then
             echo "encrypted=false" >> "$GITHUB_OUTPUT"
-            echo "REVIEWER_PASSPHRASE_NOT_SET: configure TORAH_BLIND_REVIEWER_PASSPHRASE; no reviewer file will be published."
+            echo "BLIND_SECRETS_MISSING: configure both TORAH_BLIND_REVIEWER_PASSPHRASE and TORAH_BLIND_MAPPING_PASSPHRASE; no reviewer file will be published."
             rm -f blind-review.html blind-review-packet.jsonl
             exit 0
           fi
