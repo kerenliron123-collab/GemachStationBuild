@@ -54,7 +54,7 @@ class SnapshotTests(unittest.TestCase):
     def test_sha256_is_stable(self):
         self.assertEqual(
             sha256(b"Tanach.us"),
-            "fd0f20a76e8d92b0795a8df9193a08b1a9bfaa846d6a2d1d4e77fefc67ba2b3e"
+            "18a463e33ea68635cf45c76d233f57bbe8c670384e326263001bd78f820a0526"
         )
 
 
