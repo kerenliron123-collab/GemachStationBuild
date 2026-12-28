@@ -1,27 +1,30 @@
 # דוח התקדמות — העורך התורני
 
-## מצב מחייב — אימות עדכני, 28 בדצמבר 2026, 23:18 שעון ישראל
+## מצב מחייב — אימות עדכני, 28 בדצמבר 2026, 23:26 שעון ישראל
 
-- **התקדמות כוללת: 43% — ללא שינוי.** מאגר האימון הראשון מוכן מבחינת נתונים ותוכנת האימון עברה preflight, אך אין עדיין תוצאת איכות עיוורת, אישור פרויקט להרצת אימון, GPU מאומת או שינוי משקולות.
+- **התקדמות כוללת: 43% — ללא שינוי.** מאגר Tanach.us ותוכנת ההכנה עברו preflight. אין עדיין תוצאת איכות עיוורת, אישור פרויקט לאימון, בדיקת GPU אמיתית או שינוי משקולות.
 - **מאגר Tanach.us:** ‏46,426 דוגמאות; train ‏37,190, validation ‏4,774, test ‏4,462. תוכן test אינו נקרא על ידי המאמן; קובץ המסירה כולל train+validation בלבד.
-- **21 אישורים** נמצאים ב-`human_approvals.jsonl`: בבלי 5, תנ״ך 6, ירושלמי 4, רמב״ם 4, שולחן ערוך 2. כל הרשומות הן `exact_source_preservation` בלבד — לא הרשאת אימון משקולות ולא אישור לשכתוב.
-- **ריצות DictaLM #77 ו-#78 לא השלימו multi-source או blind.** #77 (52383776010) בוטלה בשלב multi-source; #78 (52384782261) בוטלה גם בניסיון 2 לפני השלמת ההשוואה הרב־מקורית. אין דוח מלא של 21 הזוגות, אין חבילת reviewer, אין מפתח מיפוי שמור ואין דירוגים אנושיים. אין להשתמש בפלטי חמשת התחומים כראיית איכות.
-- **ניקוי ארטיפקטים הושלם ואומת:** run #75 artifact ‏18085628762 הוסר קודם לכן; כעת הוסרו גם #77 artifact ‏18087397555 ו-#78 artifacts ‏18086903007 ו-18088151904. cleanup run [52387317068](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52387317068) הסתיים SUCCESS. בדיקה חוזרת מצאה רשימות artifacts ריקות בריצות #75, #77 ו-#78. קובץ ה-workflow הזמני הוסר מענף הניקוי.
-- **מסלול blind מוצפן קיים ב-PR #3:** [Secure blind evaluation on current Torah research branch](https://github.com/kerenliron123-collab/GemachStationBuild/pull/3), Draft בלבד. הוא משתמש בשני secrets נפרדים — `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE` — ומצפין הן את דף המעריך והן את מפתח מיפוי A/B. CI אבטחה [run 52387258659](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52387258659) הסתיים SUCCESS; 19/19 בדיקות עברו. זה מאמת את בדיקות היחידה/ההצפנה בקוד, לא את זרימת הדפדפן בפועל.
-- **פערי PR #3 לפני שילוב:** הענף `torah-lab-blind-eval-current` נמצא 24 commits ahead ו-16 behind מול HEAD הנוכחי של `torah-lab-stage-c` (`dd38e53f11dffc35edca2520ffa42dbb285c79d7`). יש לעדכן את בסיס העבודה, לפתור חפיפות בקבצי workflow ובמסמכי המעקב, להריץ CI מחדש ולבצע בדיקת דפדפן מקומית. שני ערכי ה-Secrets עצמם אינם ניתנים לאימות דרך חיבור GitHub הזמין; אין לטעון שהוגדרו.
-- **PR #2** נשאר Draft ופתוח עם עבודה חופפת; PR #1 פתוח ולא מוזג. אין למזג אף PR ללא אישור מפורש.
-- ענף המחקר הנוכחי: `torah-lab-stage-c`, HEAD ‏`dd38e53f11dffc35edca2520ffa42dbb285c79d7`. `main` נשאר ב-SHA ‏`bfb7827401f5cbdcad1e8818e56100ff68855a87`; סביבת הייצור לא שונתה.
-- שערים: `project_training_run_authorized=false`, ‏`blind_quality_gate_passed=false`, ‏`gpu_training_ready=false`, ‏`training_started=false`, ‏`model_weights_changed=false`.
+- **21 אישורי מקור** קיימים: בבלי 5, תנ״ך 6, ירושלמי 4, רמב״ם 4, שולחן ערוך 2. כולם `exact_source_preservation` בלבד, ולא הרשאות לאימון משקולות או לשכתוב.
+- **ריצות DictaLM #77 ו-#78 לא הפיקו הערכה רב־מקורית מלאה.** #77 בוטלה בשלב multi-source; #78 בוטלה לפני השלמת חמשת התחומים/ההשוואה. אין דוח מלא של 21 זוגות, חבילת reviewer או דירוגים אנושיים. אין להשתמש בפלטים הקודמים כהוכחת איכות.
+- **ניקוי ארטיפקטים הושלם ואומת:** הארטיפקטים מריצות #75, #77 ו-#78 הוסרו; cleanup run ‏52387317068 הסתיים SUCCESS, ורשימות הארטיפקטים של שלוש הריצות נבדקו ונמצאו ריקות.
+- **מימוש ההערכה העיוורת המאובטחת נמצא ב-PR #3**, Draft ופתוח. ענף `torah-lab-blind-eval-current` מסונכרן מול HEAD ענף המחקר `torah-lab-stage-c` (‏`4f5f973f43766abbd976673303543568f469132c`), ללא commits מאחור. אין מיזוג.
+- **שער ההערכה הטכני עבר:** ריצת CI ‏[52388183584](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52388183584) הסתיימה SUCCESS בשני jobs. בדיקות היחידה/הצפנה עברו, וגם Chromium בדק פתיחת קובץ `file://` מוצפן, דחיית סיסמה שגויה, פענוח WebCrypto, מילוי A/B והורדת `blind-ratings.jsonl`. זה מאמת את זרימת התוכנה, לא איכות מודל או דירוג אנושי.
+- **שער האימון בקוד נבדק ונמצא fail-closed:** `train_dictalm_lora.py` דורש `project_training_run_authorized=true`, אימות dataset/provenance מדויק, דוח איכות עיוור עם לפחות 20 זוגות, שיפור חיובי וגבול תחתון חיובי ב-CI 95%, וכן revision קבוע בן 40 תווים. לפני טעינת המשקולות הוא מפעיל CUDA preflight עם לפחות 8 GiB פנויים ובודק שוב את הזיכרון. בדיקות ה-gate נמצאות ב-`test_train_dictalm_lora.py`; בדיקת Python CI ‏[52384782232](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52384782232) עברה.
+- **שני GitHub Secrets נדרשים:** `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE`. החיבור אינו מאפשר לקרוא ערכי Secrets; אין ראיה שהם מוגדרים, ולכן אין עדיין חבילת הערכה אמיתית שנוצרה עם מפתחות זמינים.
+- **שער איכות עיוור עדיין סגור:** נדרשים לפחות 20 זוגות מקור מלאים עם דירוג אנושי; נדרש שיפור ממוצע חיובי וגבול תחתון חיובי ב-bootstrap 95% CI.
+- **GPU:** קטלוג Hugging Face Jobs הציג בעת הבדיקה T4 ‏16GB במחיר $0.006667 לדקה ו-A100 ‏80GB במחיר $0.041667 לדקה. לא הופעל job בתשלום ולא נבדקו משקולות checkpoint אמיתי; לכן `gpu_training_ready=false`.
+- **אימון והרשאת פרויקט:** `project_training_run_authorized=false`, ‏`training_started=false`, ‏`model_weights_changed=false`. אין לקרוא `trainer.train()` או לשנות משקולות ללא מעבר שער איכות ואישור נפרד ומפורש.
+- `main` נשאר ב-SHA ‏`bfb7827401f5cbdcad1e8818e56100ff68855a87`; סביבת הייצור לא שונתה. PR #1 ו-PR #2 נשארו פתוחים ולא מוזגו.
 
 ## הצעד הבא המחייב
-1. לסנכרן את PR #3 מול HEAD העדכני של ענף המחקר, לפתור התנגשויות ולוודא שאין כפילות מול PR #2 — בלי למזג.
-2. לאמת את זרימת הדפדפן מקצה לקצה (פתיחת HTML מוצפן offline, פענוח WebCrypto, הצגת A/B, דירוג ושמירת JSONL) ולוודא ששני Secrets הוגדרו בערוץ GitHub של בעל המאגר.
-3. רק לאחר שילוב מאובטח של מנגנון blind, להריץ ניסוי multi-source מלא על 21 הרשומות המאושרות לשימור מדויק, ולהפיק reviewer package מוצפן ומפתח מיפוי מוצפן. כל הצעה חדשה נשארת `pending`.
-4. לקבל לפחות 20 זוגות דירוג אנושי עיוור ולחשב scorecard. מעבר מחייב שיפור ממוצע חיובי וגבול תחתון חיובי ב-bootstrap 95% CI.
-5. להשלים GPU אמיתי והתאמת מודולי LoRA במארח מתאים. גם מעבר איכות אינו אישור אימון; נדרש אישור פרויקט נפרד.
-6. להשאיר את `main`, הייצור ומשקולות המודל ללא שינוי עד לאישור מפורש.
+1. בעל המאגר יוודא שהוגדרו שני ה-Secrets הנפרדים. אין לשלוח את סיסמת המיפוי למעריך.
+2. לאחר אישור זמינות הסודות, להפעיל את מסלול DictaLM המאובטח ולבנות דוח multi-source מלא עבור 21 רשומות שימור המקור. אין להשתמש בריצות #77/#78 כחבילת blind.
+3. ליצור חבילת reviewer מוצפנת ומפתח מיפוי מוצפן בלבד; לוודא שדוח פנימי, מסדי נתונים, HTML גלוי או מפתח plaintext אינם מועלים.
+4. להשלים לפחות 20 זוגות דירוג אנושי עיוור ולחשב scorecard; מעבר מחייב שיפור חיובי וגבול תחתון חיובי ב-bootstrap 95% CI.
+5. לבצע GPU preflight על T4/A100 רק לאחר אישור מפורש לעלות המחשוב. זהו preflight בלבד — ללא אימון.
+6. להשאיר `project_training_run_authorized=false` עד להחלטה מפורשת על אימון. אין למזג PR או לשנות main/ייצור/משקולות.
 
-הסעיפים ההיסטוריים שמתחת מתעדים שלבים קודמים; תמונת המצב המחייבת לעיל גוברת במקרה של סתירה.
+נכון ל־28 בדצמבר 2026
 
 ---
 
@@ -408,3 +411,14 @@
 - בעת תיעוד זה לא נוצר artifact חדש של attempt 2 ולא הושלמו שלבי multi-source או blind. אין לשתף תוצרים אם ייווצרו.
 - מסלול ההערכה המוצפן ממשיך בנפרד ב-PR #3; CI האחרון על מיפוי מוצפן נכשל בשתי בדיקות עקב import חסר של `json`, ויש לתקן ולהריץ מחדש.
 - אין להפעיל rerun נוסף ל-#78. לאחר ביטולו יש להמתין לתיקון CI של PR #3, לוודא בדפדפן וב-Secrets, ורק אז להפעיל ריצה חדשה על workflow בטוח.
+
+## עדכון סופי לאחר סנכרון עם HEAD המחקר — 28.12.2026
+- סביבת ההערכה העיוורת בענף `torah-lab-blind-eval-current` סונכרנה עם HEAD `4f5f973f43766abbd976673303543568f469132c` של `torah-lab-stage-c`; PR #3 נשאר Draft ולא מוזג.
+- CI לאחר הסנכרון [52387692056](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52387692056) הסתיים SUCCESS: ‏19/19 בדיקות עברו ב-3.037 שניות.
+- הבדיקות מכסות seed אקראי 256-bit, הצפנת reviewer ו-mapping, אימות HMAC לפני פענוח, דחיית שינוי תג/סיסמה שגויה, הפרדת הקשרים ותקינות תו NUL בין Python ל-WebCrypto.
+- ריצת DictaLM #78 attempt 2 הסתיימה `cancelled` ב-21:14:38 UTC. ה-workflow החד-פעמי [52386928640](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52386928640) עבר; שלב חמשת התחומים בוטל וכל שלבי comparison/multi-source/blind דולגו.
+- ניקוי הארטיפקטים הושלם ב-[run 52387317068](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52387317068); בדיקה חוזרת מצאה רשימות artifacts ריקות ב-#75, #77 ו-#78.
+- לא הושלמה השוואת 21 זוגות, לא הופקה חבילת reviewer ולא נאספו דירוגים. אין scorecard חדש ואין ראיית שיפור איכות.
+- בדיקת דפדפן Chrome/Edge offline עדיין נדרשת; שני Secrets עדיין דורשים הגדרה ידנית: `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE`.
+- המאגר נשאר Public; יש להעביר ל-Private אם מבקשים להגביל הורדת ciphertext artifacts ברמת GitHub.
+- שערים נשארים סגורים: `project_training_run_authorized=false`, `blind_quality_gate_passed=false`, `gpu_training_ready=false`, `training_started=false`, `model_weights_changed=false`. `main` נשאר ללא שינוי.

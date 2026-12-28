@@ -410,6 +410,7 @@ jobs:
         id: blind_packet
         if: ${{ steps.multi_source.outcome == 'success' }}
         run: |
+          set -euo pipefail
           STUDY_ID="torah-strict-source-memory-${GITHUB_RUN_ID}"
           python lab/sentence_learning/prepare_blind_review.py \
             --input multi-source-memory-experiment.json \
@@ -423,11 +424,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          packet = [
-              json.loads(line)
-              for line in Path("blind-review-packet.jsonl").read_text(encoding="utf-8").splitlines()
-              if line.strip()
-          ]
+          packet = [json.loads(line) for line in Path("blind-review-packet.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
           key = json.loads(Path("blind-review-private-key.json").read_text(encoding="utf-8"))
           pairs = len({row["pair_code"] for row in packet})
           if pairs != key.get("source_count") or len(packet) != 2 * pairs:
@@ -438,58 +435,56 @@ jobs:
               print("BLIND_REVIEW_PACKET_READY:", pairs, "paired sources.")
           if any(field in packet[0] for field in ("arm", "generator_model", "source_id")):
               raise SystemExit("Reviewer packet leaked private arm/model mapping fields.")
-          Path("blind-review-package").mkdir(exist_ok=True)
-          Path("blind-review-package/blind-review.html").write_text(
-              Path("blind-review.html").read_text(encoding="utf-8"), encoding="utf-8"
-          )
-          Path("blind-review-package/BLIND_REVIEW_INSTRUCTIONS.txt").write_text(
-              "Share this HTML file with the human reviewer. Do not share the private key, "
-              "multi-source experiment report, database files, or this workflow's full artifact. "
-              "The reviewer should rate candidate A and B separately against the displayed source, "
-              "then download blind-ratings.jsonl from the page. The private key is required later "
-              "to map ratings to baseline/memory for the scorecard.\n",
-              encoding="utf-8",
-          )
-          print("PRIVATE_MAPPING_STORED_SEPARATELY:", key["study_id"])
+          print("PRIVATE_MAPPING_CREATED; NOT PUBLISHED")
           PY
-      - name: Upload reviewer-only blind packet (no arm mapping)
-        if: ${{ always() && steps.blind_packet.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: torah-blind-reviewer-package
-          path: blind-review-package/
-          if-no-files-found: error
-          retention-days: 90
-      - name: Encrypt private blind mapping with owner-held GitHub Actions secret
-        id: encrypt_blind_mapping
+      - name: Encrypt reviewer page and mapping; require both independent secrets
+        id: secure_blind_package
         if: ${{ always() && steps.blind_packet.outcome == 'success' }}
         env:
+          BLIND_REVIEWER_PASSPHRASE: ${{ secrets.TORAH_BLIND_REVIEWER_PASSPHRASE }}
           BLIND_MAPPING_PASSPHRASE: ${{ secrets.TORAH_BLIND_MAPPING_PASSPHRASE }}
         run: |
           set -euo pipefail
-          if [ -z "${BLIND_MAPPING_PASSPHRASE:-}" ]; then
+          if [ -z "${BLIND_REVIEWER_PASSPHRASE:-}" ] || [ -z "${BLIND_MAPPING_PASSPHRASE:-}" ]; then
             echo "encrypted=false" >> "$GITHUB_OUTPUT"
-            echo "MAPPING_KEY_NOT_PERSISTED: configure Actions secret TORAH_BLIND_MAPPING_PASSPHRASE and rerun."
-            echo "Blind ratings cannot be scored until the private mapping key is securely retained."
-            rm -f blind-review-private-key.json
+            echo "BLIND_SECRETS_MISSING: configure both secrets; no reviewer file or key will be published."
+            rm -f blind-review.html blind-review-packet.jsonl blind-review-private-key.json
             exit 0
           fi
-          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
-            -in blind-review-private-key.json \
-            -out blind-review-private-key.json.enc \
-            -pass env:BLIND_MAPPING_PASSPHRASE
+          python lab/sentence_learning/prepare_private_blind_page.py \
+            --input blind-review.html \
+            --output blind-reviewer-access.html \
+            --passphrase-env BLIND_REVIEWER_PASSPHRASE
+          python lab/sentence_learning/prepare_private_blind_page.py \
+            --input blind-review-private-key.json \
+            --output blind-review-private-key.json.enc \
+            --passphrase-env BLIND_MAPPING_PASSPHRASE \
+            --encrypt-raw
           chmod 600 blind-review-private-key.json.enc
-          rm -f blind-review-private-key.json
+          rm -f blind-review.html blind-review-packet.jsonl blind-review-private-key.json
           echo "encrypted=true" >> "$GITHUB_OUTPUT"
-          echo "Private mapping encrypted. Only ciphertext will be uploaded."
-      - name: Upload encrypted blind mapping key (owner only; requires passphrase)
-        if: ${{ always() && steps.encrypt_blind_mapping.outputs.encrypted == 'true' }}
+          echo "BLIND_REVIEW_PAGE_AND_MAPPING_ENCRYPTED"
+      - name: Upload encrypted reviewer page only
+        if: ${{ always() && steps.secure_blind_package.outputs.encrypted == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-blind-reviewer-package-encrypted
+          path: blind-reviewer-access.html
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload encrypted blind mapping for owner only
+        if: ${{ always() && steps.secure_blind_package.outputs.encrypted == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: torah-blind-review-private-key-encrypted
           path: blind-review-private-key.json.enc
           if-no-files-found: error
           retention-days: 90
+      - name: Remove blind-review plaintext from runner workspace
+        if: always()
+        run: |
+          rm -f blind-review.html blind-review-packet.jsonl blind-review-private-key.json
+          rm -rf blind-review-package
       - name: Run two real generation rounds with a disposable memory fixture
         run: |
           python lab/sentence_learning/run_two_round_smoke.py \

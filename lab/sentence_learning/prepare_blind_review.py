@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import random
+import secrets
 from pathlib import Path
 from typing import Any
 
@@ -57,13 +58,17 @@ def first_candidate(arm_data: dict[str, Any]) -> str | None:
 def build_blind_packet(
     input_paths: list[Path],
     study_id: str,
-    seed: int = 42,
+    seed: int | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not study_id.strip():
         raise ValueError("A non-empty study_id is required.")
     if not input_paths:
         raise ValueError("At least one experiment report is required.")
 
+    if seed is None:
+        seed = secrets.randbits(256)
+    if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+        raise ValueError("seed must be a non-negative integer when supplied.")
     rng = random.Random(seed)
     packet: list[dict[str, Any]] = []
     excluded: list[dict[str, str]] = []
@@ -283,7 +288,8 @@ def main() -> int:
                         help="Reviewer-facing JSONL. Do not include the mapping key.")
     parser.add_argument("--key", type=Path, required=True,
                         help="Private mapping JSON. Do not share with the reviewer.")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=None,
+                        help="Optional deterministic test seed; production runs use a fresh 256-bit secret seed.")
     args = parser.parse_args()
     try:
         packet, key = build_blind_packet(args.input, args.study_id, args.seed)
