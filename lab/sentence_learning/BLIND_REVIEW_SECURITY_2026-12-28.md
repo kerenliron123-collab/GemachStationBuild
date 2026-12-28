@@ -17,18 +17,20 @@
 4. ה-workflow מצפין את `blind-review-private-key.json` בעזרת OpenSSL AES-256-CBC + PBKDF2 עם 200,000 iterations. רק הקובץ המוצפן `.enc` מורשה לעלות כ-artifact.
 5. אם secret אינו מוגדר, ה-workflow אינו מעלה מפתח; הוא מוחק את המפתח הגולמי ומדווח שהערכת הדירוג לא תוכל להתבצע עד להרצה חוזרת עם secret.
 
-## פענוח לבעל המאגר בלבד
-שמור את הסוד בסביבת המחשב המקומית כמשתנה סביבה, ולא כטקסט קבוע בשורת הפקודה:
+## פענוח מפתח המיפוי לבעל המאגר בלבד
+
+שמור את הסוד במשתנה סביבה מקומי, ולא כטקסט קבוע בשורת הפקודה. המעטפת מאמתת HMAC לפני הפענוח; אין להשתמש ב-OpenSSL CBC ישירות:
 ```bash
 read -s BLIND_MAPPING_PASSPHRASE
 export BLIND_MAPPING_PASSPHRASE
-openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
-  -in blind-review-private-key.json.enc \
-  -out blind-review-private-key.json \
-  -pass env:BLIND_MAPPING_PASSPHRASE
+python lab/sentence_learning/prepare_private_blind_page.py \
+  --input blind-review-private-key.json.enc \
+  --output blind-review-private-key.json \
+  --passphrase-env BLIND_MAPPING_PASSPHRASE \
+  --decrypt-raw
 unset BLIND_MAPPING_PASSPHRASE
 ```
-הקובץ המפוענח מכיל את מיפוי A/B ויש לשמור אותו מקומית בלבד.
+הפענוח נכשל לפני כתיבת plaintext אם התג אינו תקין או שהסיסמה שגויה. הקובץ המפוענח מכיל את מיפוי A/B; יש לשמור אותו מקומית בלבד ולמחוק אותו לאחר הפקת הדוח.
 
 ## הפקת scorecard אחרי קבלת דירוגים
 ```bash
