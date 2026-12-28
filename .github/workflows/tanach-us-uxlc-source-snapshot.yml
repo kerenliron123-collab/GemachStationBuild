@@ -38,15 +38,15 @@ jobs:
         run: |
           python -m unittest lab.training_data.test_fetch_tanach_us_uxlc_snapshot -v
           python -m unittest lab.training_data.test_build_tanach_us_uxlc_exact_verse_index -v
-      - name: Restore previously verified official snapshot
+      - name: Restore latest verified official snapshot and index bundle
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.refresh_official_snapshot != true }}
         uses: actions/download-artifact@v4
         with:
-          name: tanach-us-uxlc-2.6-build-27.7-source-snapshot
+          name: tanach-us-uxlc-2.6-build-27.7-exact-verse-index
           path: build/tanach-us-uxlc-27.7
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: 52288814231
+          run-id: 52290431537
       - name: Fetch latest official snapshot when explicitly requested
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_official_snapshot == true }}
         run: |
