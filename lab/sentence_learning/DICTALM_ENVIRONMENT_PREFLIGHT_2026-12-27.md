@@ -174,3 +174,11 @@ A physical-GPU preflight remains to be run on the intended training host. The co
 - SFTConfig, LoraConfig ו-SFTTrainer נוצרו במודל זעיר; ה-base model הוקפא; warmup נשאר 5%; לא הופעל train ולא שונו weights.
 - artifact: 18085717321, digest sha256:ff9b0c088551be1f2118940c9a17eb98bc2f392d9fe9551fa90bc4cdee135ac5.
 - הוספנו בדיקה נוספת של מודולי LoRA מול שלד Qwen3 שנבנה על meta device מתוך config בלבד; run 52381466079 בתהליך. אין שימוש במשקולות.
+
+## בדיקת מבנה Qwen3 ויעדי LoRA — 28 בדצמבר 2026
+- run 52381466079 הסתיים SUCCESS.
+- נבנה מודל Qwen3 ריק מתוך config בלבד, באמצעות meta device, תחת revision 5add44d6941d6ffb9eb6cc6b516f9fb4fd472494.
+- כל יעדי LoRA נמצאו 28 פעמים כל אחד: q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj.
+- אומת שכל הפרמטרים על meta device; לא הורדו משקולות DictaLM, לא הופעל trainer.train(), ולא השתנו weights.
+- artifact 18086541547, digest sha256:ef5d17c9532c080aa0eabbcef01a0d104c337c24a3feb7b8f78f85e094334ea0.
+- זו בדיקת ארכיטקטורה ללא GPU; בדיקת טעינת checkpoint ו-memory footprint אמיתיים נשארת פתוחה.

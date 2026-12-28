@@ -186,3 +186,13 @@
 - בדיקת סביבת DictaLM חזרה ועברה ב-run 52381144699 — SUCCESS; אותו revision קבוע, tokenizer ותבנית שיחה, וה-smoke test יצר SFTTrainer זעיר עם LoRA בלבד.
 - הוספנו שלב בדיקה נוסף: יצירת שלד מודל Qwen3 על meta device מתוך config בלבד, בלי משקולות, לאימות שקיימים שמות היעד של LoRA. השלב נבדק כעת ב-run 52381466079; טרם נספר כהצלחה.
 - ה-GPU עדיין לא מוכן: CI runner הוא CPU, ומחשב E7470 אינו CUDA-capable. שער איכות עיוור ואישור הרצת הפרויקט נשארים סגורים; לא התחיל אימון.
+
+## אימות ארכיטקטורת Qwen3 ויעדי LoRA — 28 בדצמבר 2026
+- [DictaLM software and architecture preflight — run 52381466079](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52381466079) הסתיים SUCCESS.
+- מתוך revision הקבוע 5add44d6941d6ffb9eb6cc6b516f9fb4fd472494 נבנה שלד Qwen3 ב-meta device בלבד, מתוך config; לא נטענו משקולות.
+- כל שבעת יעדי LoRA שנקבעו במאמן נמצאו בשלד: q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj — 28 מופעים לכל אחד.
+- אומת שכל פרמטרי השלד נשארו על meta device; אין הקצאת משקולות מודל אמיתיות.
+- יחד עם בדיקת ה-SFTTrainer הזעיר, יש כעת ראיה לתאימות API ולשמות היעד של הארכיטקטורה. זו אינה בדיקת טעינת checkpoint אמיתי או אימון על GPU.
+- artifact: [18086541547](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52381466079/artifacts/18086541547), digest sha256:ef5d17c9532c080aa0eabbcef01a0d104c337c24a3feb7b8f78f85e094334ea0.
+- מצב: software_environment_ready=true; gpu_training_ready=false; training_started=false; model_weights_changed=false.
+- השלב הבא: בדיקת מארח CUDA אמיתי עם לפחות 8 GiB VRAM פנויים; לאחר מכן, בנפרד, השלמת שער blind של 20 מקורות ואישור מפורש להרצת הפרויקט. אין לפתוח שערים אוטומטית.
