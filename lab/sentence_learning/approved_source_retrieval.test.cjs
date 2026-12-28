@@ -57,6 +57,8 @@ test('canonical reference and approved Hebrew aliases retrieve the exact source'
   assert.equal(retriever.summary().verifiedRecordCount, 1);
   assert.equal(retriever.summary().trainingAuthorizedCount, 0);
   assert.equal(retriever.summary().modelWeightsChanged, false);
+  assert.deepEqual(retriever.listReferences().map(item => item.displayReference), ['אורח חיים קי״ז:ד׳']);
+  assert.equal(retriever.lookup('אורח חיים קי״ז:ז׳').reason, 'exact_reference_not_found');
 });
 
 test('near matches are not guessed or returned', async () => {
@@ -186,6 +188,13 @@ test('read-only UI displays and copies the exact approved text without editing t
   await copy.dispatch('click');
   assert.equal(copied, record.source_text);
   assert.match(status.textContent, /הועתק/);
+
+  input.value = 'אורח חיים קי״ז:ז׳';
+  await search.dispatch('click');
+  assert.match(status.textContent, /לא נמצא מקור מאושר/);
+  assert.match(status.textContent, /המקורות הזמינים כרגע: אורח חיים קי״ז:ד׳/);
+  assert.equal(copy.disabled, true);
+
   mounted.destroy();
   assert.equal(container.children.length, 0);
 });
