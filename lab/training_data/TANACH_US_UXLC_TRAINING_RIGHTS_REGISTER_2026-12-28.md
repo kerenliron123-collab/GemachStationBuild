@@ -68,3 +68,12 @@ Workflow ייעודי יריץ שוב את אותן בדיקות ב־CI ויוו
 
 
 Clarification: the count of 39 refers to unmarked XML source files in the publisher archive, not to the 24 canonical books of Tanakh.
+
+
+## אימות CI סופי — 28.12.2026
+- Workflow [run 52362191778](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52362191778) הסתיים SUCCESS.
+- שחזור ארטיפקט המקור, אימות הרשאת המפרסם, שחזור builder, חמש בדיקות יחידה, בניית רישום 39 היחידות, בדיקות הסיכום והשוואת gzip לתוצר שנבנה מחדש — כולם עברו.
+- אושר ב־CI: `PUBLISHER_AUTHORIZED_BOOK_XML_FILES: 39`.
+- Artifact: [18079345019](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52362191778/artifacts/18079345019).
+- שערי הפרויקט נשארו סגורים: `project_training_run_authorized=false`, `blind_quality_gate_passed=false`, `eligible_for_dataset_creation=false`, `dataset_created=false`, `training_started=false`, `model_weights_changed=false`.
+- ההרצה הקודמת 52361900899 נכשלה רק בשלב ההשוואה עקב קובץ gzip שהועתק פגום לענף; הקובץ הוחלף, ו־run 52362191778 עבר כולל השוואת gzip.
