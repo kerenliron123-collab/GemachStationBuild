@@ -1,0 +1,23 @@
+name: One-time cancellation of obsolete plaintext blind workflow
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/cancel-obsolete-torah-smoke.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dicta-two-round-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cancel-obsolete-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm obsolete workflow cancellation request
+        run: echo "The obsolete public-artifact smoke run is superseded by the encrypted blind-evaluation branch."
