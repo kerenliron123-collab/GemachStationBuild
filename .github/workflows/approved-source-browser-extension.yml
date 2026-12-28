@@ -3,24 +3,25 @@ on:
   push:
     branches: [torah-lab-stage-c]
     paths:
-      - lab/sentence_learning/editor_feature_integration.js
-      - lab/sentence_learning/editor_runtime_integration.js
-      - lab/sentence_learning/editor_runtime_integration_bootstrap.js
       - lab/sentence_learning/approved_source_retrieval.js
       - lab/sentence_learning/approved_pd_source_memory_data.js
       - lab/sentence_learning/browser_extension/**
       - lab/sentence_learning/test_build_browser_extension.py
+      - lab/training_data/build_tanach_uxlc_browser_data.py
+      - lab/training_data/test_build_tanach_uxlc_browser_data.py
+      - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
       - .github/workflows/approved-source-browser-extension.yml
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: approved-source-browser-extension-stage-c
   cancel-in-progress: true
 jobs:
   extension-package-and-browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,16 +30,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Test extension builder and permissions
+      - name: Test the official UXLC index-to-browser-data builder
+        run: python -m unittest discover -s lab/training_data -p 'test_build_tanach_uxlc_browser_data.py' -v
+      - name: Download the previously verified official UXLC index artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cd lab/sentence_learning
-          python -m unittest test_build_browser_extension.py -v
+          gh run download 52290830727 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name tanach-us-uxlc-2.6-build-27.7-exact-verse-index \
+            --dir dist/tanach-index
+      - name: Verify official source and generate browser verse bundle
+        run: |
+          python lab/training_data/build_tanach_uxlc_browser_data.py \
+            --index-dir dist/tanach-index \
+            --authorization lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json \
+            --output-dir dist/tanach-browser-data
+      - name: Test extension builder, isolation and package contents
+        run: python -m unittest lab/sentence_learning/test_build_browser_extension.py -v
       - name: Build private install and browser-test extension
         run: |
           python lab/sentence_learning/browser_extension/build_browser_extension.py \
+            --tanach-data-dir dist/tanach-browser-data \
             --output-dir dist/approved-source-extension \
             --zip dist/approved-source-editor-extension.zip
           python lab/sentence_learning/browser_extension/build_browser_extension.py \
+            --tanach-data-dir dist/tanach-browser-data \
             --output-dir dist/approved-source-extension-test \
             --match-pattern "http://127.0.0.1/*"
       - name: Install Playwright and Chromium
