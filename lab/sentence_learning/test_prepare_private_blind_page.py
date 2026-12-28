@@ -92,3 +92,4 @@ class PrivateBlindPageTests(unittest.TestCase):
             decrypt_payload(review_payload,"a-secure-owner-mapping-passphrase-2026",context=MAPPING_CONTEXT)
 
 if __name__=="__main__": unittest.main(verbosity=2)
+# Re-run the security suite after syncing the blind-evaluation branch to the latest research base.
