@@ -29,7 +29,7 @@ permissions:
   actions: read
 concurrency:
   group: dicta-two-round-smoke-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   local-model-smoke:
     runs-on: ubuntu-latest
