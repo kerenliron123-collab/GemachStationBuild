@@ -37,7 +37,7 @@ class SnapshotTests(unittest.TestCase):
     def test_classifier_rejects_missing_dh_file(self):
         names = make_archive_names()
         names.remove("Book0.DH.xml")
-        with self.assertRaisesRegex(ValueError, "expected_5_dh_files"):
+        with self.assertRaisesRegex(ValueError, "expected_46_xml_files"):
             classify_xml_files(names)
 
     def test_text_tag_ancestry_and_counts_are_recorded(self):
