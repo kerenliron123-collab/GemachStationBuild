@@ -131,6 +131,8 @@ class TrainDictalmLoraTests(unittest.TestCase):
             "project_training_run_authorized": False,
             "blind_quality_gate_passed": False,
             "dataset_created": True,
+            "training_started": False,
+            "model_weights_changed": False,
             "source_provider": "Tanach.us Inc.",
             "source_version": "UXLC 2.6",
             "source_build": "27.7",
