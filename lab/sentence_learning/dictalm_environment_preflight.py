@@ -30,7 +30,8 @@ REQUIRED_DISTRIBUTIONS = (
     "safetensors",
     "huggingface-hub",
 )
-# TRL 1.20.0 exposes warmup_steps (float); values in [0, 1) are ratios of total steps.\nSFT_CONFIG_REQUIRED = {
+# TRL 1.20.0 exposes warmup_steps (float); values in [0, 1) are ratios of total steps.
+SFT_CONFIG_REQUIRED = {
     "output_dir",
     "num_train_epochs",
     "per_device_train_batch_size",
