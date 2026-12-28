@@ -1,0 +1,59 @@
+name: Tanach.us written training-permission preflight
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
+      - lab/training_data/validate_tanach_training_permission.py
+      - lab/training_data/test_validate_tanach_training_permission.py
+      - .github/workflows/tanach-us-training-permission-preflight.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test written permission and fail-closed execution boundary
+        working-directory: lab/training_data
+        run: python -m unittest -v test_validate_tanach_training_permission.py
+      - name: Verify publisher permission without preparing a dataset
+        run: |
+          python lab/training_data/validate_tanach_training_permission.py \
+            --authorization lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json \
+            --output build/tanach-training-permission-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/tanach-training-permission-report.json").read_text(encoding="utf-8"))
+          if report["publisher_training_permission_verified"] is not True:
+              raise SystemExit("Publisher permission was not verified.")
+          for key in ("project_training_run_authorized", "blind_quality_gate_passed",
+                      "dataset_created", "training_started", "model_weights_changed"):
+              if report[key] is not False:
+                  raise SystemExit(f"{key} must remain false in a rights-only preflight.")
+          if Path("build/dataset").exists():
+              raise SystemExit("A dataset must not be created by this workflow.")
+          print("TANACH_PUBLISHER_PERMISSION_VERIFIED")
+          print("PROJECT_TRAINING_RUN_AUTHORIZED: false")
+          print("DATASET_CREATED: false")
+          print("TRAINING_STARTED: false")
+          print("MODEL_WEIGHTS_CHANGED: false")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tanach-us-training-permission-preflight
+          path: build/tanach-training-permission-report.json
+          if-no-files-found: error
+          retention-days: 30
