@@ -82,6 +82,14 @@
     "project_training_run_authorized": false,
     "dataset_created": false,
     "training_started": false,
-    "model_weights_changed": false
+    "model_weights_changed": false,
+    "latest_index_build_artifact": {
+      "run_id": 52290830727,
+      "artifact_id": 18049105269,
+      "artifact_name": "tanach-us-uxlc-2.6-build-27.7-exact-verse-index",
+      "size_bytes": 7738545,
+      "sha256": "69670c52572717db2d8b34be144e6aea0a67da1af2b88932293d69b3655321a4",
+      "expires_at_utc": "2027-03-28T12:02:52Z"
+    }
   }
 }
