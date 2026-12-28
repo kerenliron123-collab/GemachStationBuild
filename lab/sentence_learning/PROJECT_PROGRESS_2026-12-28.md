@@ -252,3 +252,12 @@
 2. לתת לריצה הבטוחה #77 להשלים את בדיקת 21 המקורות ולבחון את חבילת ה-blind שנוצרה; רק חבילת reviewer בלי מיפוי נמסרת למעריך.
 3. לקבל דירוג אנושי עיוור של לפחות 20 זוגות ולחשב scorecard; לא להכריז על שיפור לפני שיפור חיובי וגבול תחתון חיובי ב-bootstrap 95% CI.
 4. להמשיך להשאיר אימון LoRA אמיתי נעול עד לשער האיכות ולאישור נפרד להרצת הפרויקט. בדיקת GPU/טעינת checkpoint אמיתי היא משימה נפרדת ולא הושלמה.
+
+
+## איחוד CI נוסף — Public Domain candidate + rights review, 28 בדצמבר 2026
+- public-domain-training-candidates אוחד לתוך public-domain-rights-review-queue כשני jobs עצמאיים במקביל.
+- בדיקת test_validate_public_domain_training_candidates.py רצה פעם אחת; הוסרה מה-job של זכויות.
+- נשמרו שני הארטיפקטים הנפרדים: public-domain-text-candidate-preflight ו-public-domain-training-rights-review.
+- מספר workflows ירד מ-61 ל-60; כל בדיקות התחום, היקף הנתונים והשערים נשמרו.
+- דוח: lab/sentence_learning/CI_WORKFLOW_CONSOLIDATION_2026-12-28.md.
+- ממתינים לאימות CI של ה-workflow המאוחד לפני סימון הצלחה.

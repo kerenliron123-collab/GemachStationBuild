@@ -50,3 +50,12 @@
 - sync-pending-pd-text-corpus הפך להפעלה ידנית בלבד, עם source_run_id חובה, במקום הפעלה בעת שינוי קובץ ה-workflow ושימוש ב-run ID קבוע ישן. כך שינוי הגדרה לא יגרום אוטומטית להעתקת מאגר לענף.
 - לא שונו קוד בניית המקורות, נתוני האישור, או כללי האישור. הכתיבות נותרו מוגבלות לענף torah-lab-stage-c.
 - בדיקות ההרצה של שלושת התהליכים נוצרות בעקבות שינוי קובצי ה-workflow; יש לוודא שהן מסתיימות, ושאין התנגשויות commit. לא לשנות main ולא למזג PR #1.
+
+
+## איחוד נוסף — Public Domain candidate preflight ותור זכויות, 28 בדצמבר 2026
+- ה-workflow `public-domain-training-candidates.yml` אוחד לתוך `public-domain-rights-review-queue.yml` כ-job עצמאי בשם `candidate-preflight`.
+- בדיקת היחידה `test_validate_public_domain_training_candidates.py` רצה פעם אחת בלבד; job הזכויות ממשיך להריץ את בדיקותיו הייחודיות, כולל בניית תור הזכויות ובדיקת טופס ה-JavaScript.
+- נשמרו שני הארטיפקטים: `public-domain-text-candidate-preflight` ו-`public-domain-training-rights-review`.
+- שתי העבודות רצות במקביל בתוך workflow אחד, ללא תלות ביניהן; ה-workflow נכשל אם אחת מהן נכשלת.
+- הוסרה מעטפת workflow כפולה אחת; מספר workflows יורד מ-61 ל-60. לא שונו נתוני המועמדים, ספירות, החלטות זכויות או שערי אימון.
+- בדיקת GitHub Actions של ה-workflow המאוחד נדרשת לפני סימון הצלחה.
