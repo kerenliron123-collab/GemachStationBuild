@@ -1,0 +1,52 @@
+name: One-time cleanup of obsolete internal Actions artifact
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/delete-one-internal-artifact-once.yml
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  delete-obsolete-artifact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and delete only the named obsolete artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifact_id="18085628762"
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}"
+
+          metadata="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${api}")"
+
+          name="$(jq -r '.name' <<< "${metadata}")"
+          expired="$(jq -r '.expired' <<< "${metadata}")"
+          if [[ "${name}" != "dicta-two-round-memory-smoke" || "${expired}" != "false" ]]; then
+            echo "Refusing to delete: artifact metadata does not match the expected live artifact."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error --request DELETE \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${api}"
+
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${api}")"
+          if [[ "${status}" != "404" ]]; then
+            echo "Artifact deletion could not be verified; GET returned HTTP ${status}."
+            exit 1
+          fi
+          echo "Verified deleted artifact ${artifact_id}."
