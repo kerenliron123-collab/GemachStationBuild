@@ -177,3 +177,12 @@
 - ארטיפקט דוח+נעילת חבילות: [18086405629](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52380499716/artifacts/18086405629), ‏2,272 bytes, digest ‏`sha256:79098df340e1d53c2e2161c7f391878cb3f2e8a246515932d79443dbd9506f57`.
 - תוצאת שער: `software_environment_ready=true`; ‏`gpu_training_ready=false`; ‏`training_started=false`; ‏`model_weights_changed=false`.
 - משמעות ההצלחה: ממשק הספריות והגדרות המאמן מתאימים במבחן זעיר. היא אינה מוכיחה עדיין שהמודל האמיתי וה-GPU מוכנים לאימון מלא; בפרט, התאמת שמות מודולי LoRA למבנה המשקולות בפועל תידרש בבדיקת מארח GPU לפני האימון.
+
+## הצלבה משולבת לאחר תיקון TRL — 28 בדצמבר 2026
+- מאגר Tanach.us נבנה ונבדק מחדש ב-run 52381144557 — SUCCESS.
+- שוב אומתו 46,426 דוגמאות: train 37,190, validation 4,774, test 4,462; המאמן עבר sft_training_preflight_passed, לא קרא את test, ולא פתח את הרשאת ההרצה.
+- artifact עדכני train+validation בלבד: 18084434133, ‏3,737,694 bytes, digest ‏sha256:9fcd11c831b7d4394d6f2c2e877e21f84502e1353e81f5564753f2e376af2573.
+- בדיקות מעבדת המשפט עברו ב-run 52381144612 — SUCCESS.
+- בדיקת סביבת DictaLM חזרה ועברה ב-run 52381144699 — SUCCESS; אותו revision קבוע, tokenizer ותבנית שיחה, וה-smoke test יצר SFTTrainer זעיר עם LoRA בלבד.
+- הוספנו שלב בדיקה נוסף: יצירת שלד מודל Qwen3 על meta device מתוך config בלבד, בלי משקולות, לאימות שקיימים שמות היעד של LoRA. השלב נבדק כעת ב-run 52381466079; טרם נספר כהצלחה.
+- ה-GPU עדיין לא מוכן: CI runner הוא CPU, ומחשב E7470 אינו CUDA-capable. שער איכות עיוור ואישור הרצת הפרויקט נשארים סגורים; לא התחיל אימון.

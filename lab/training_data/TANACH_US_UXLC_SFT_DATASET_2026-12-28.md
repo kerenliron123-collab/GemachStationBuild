@@ -112,3 +112,11 @@ Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, 
 - artifact train+validation: [18082804757](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52377879959/artifacts/18082804757), ‏3,737,694 bytes, digest ‏`sha256:da1b95e99da64e12b015cd9d624dbcafe282cd4eab332fa74bd07c09b4188e98`, תפוגה 28 במרץ 2027.
 - לא הועלה artifact של test.
 
+
+## בנייה חוזרת ואימות — run 52381144557
+- ריצת Build authorized Tanach.us SFT dataset and preflight #11 — SUCCESS.
+- נבנו מחדש 46,426 דוגמאות מ-23,213 פסוקים: train 37,190; validation 4,774; test 4,462.
+- בדיקות הרשאת מפרסם, בונה, provenance, גיבובי train/validation, trainer preflight והפרדת test עברו.
+- test_split_read_for_training=false; project_training_run_authorized=false; blind_quality_gate_passed=false; training_started=false; model_weights_changed=false.
+- artifact train+validation בלבד: 18084434133, ‏3,737,694 bytes, digest sha256:9fcd11c831b7d4394d6f2c2e877e21f84502e1353e81f5564753f2e376af2573, תפוגה 28.3.2027.
+- בדיקת DictaLM software preflight נפרדת עברה גם היא ב-run 52381144699. היא מאמתת תאימות תוכנה ו-metadata, לא GPU או אימון בפועל.

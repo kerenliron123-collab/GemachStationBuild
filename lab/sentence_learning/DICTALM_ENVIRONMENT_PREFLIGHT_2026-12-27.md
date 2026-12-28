@@ -167,3 +167,10 @@ A physical-GPU preflight remains to be run on the intended training host. The co
 - ארטיפקט דוח+נעילת חבילות: [18086405629](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52380499716/artifacts/18086405629), ‏2,272 bytes, digest ‏`sha256:79098df340e1d53c2e2161c7f391878cb3f2e8a246515932d79443dbd9506f57`.
 - תוצאת שער: `software_environment_ready=true`; ‏`gpu_training_ready=false`; ‏`training_started=false`; ‏`model_weights_changed=false`.
 - משמעות ההצלחה: ממשק הספריות והגדרות המאמן מתאימים במבחן זעיר. היא אינה מוכיחה עדיין שהמודל האמיתי וה-GPU מוכנים לאימון מלא; בפרט, התאמת שמות מודולי LoRA למבנה המשקולות בפועל תידרש בבדיקת מארח GPU לפני האימון.
+
+## הצלחת בדיקה חוזרת — 28 בדצמבר 2026
+- Workflow run 52381144699 הסתיים SUCCESS גם בהרצה חוזרת.
+- אותו DictaLM revision קבוע נבדק: 5add44d6941d6ffb9eb6cc6b516f9fb4fd472494; model_type=qwen3; tokenizer_class=Qwen2Tokenizer; chat-template SHA-256 00d3026f698ff7f844f9b489b1491b5423ed872b2e5bd7e68b0596c53f7ed784.
+- SFTConfig, LoraConfig ו-SFTTrainer נוצרו במודל זעיר; ה-base model הוקפא; warmup נשאר 5%; לא הופעל train ולא שונו weights.
+- artifact: 18085717321, digest sha256:ff9b0c088551be1f2118940c9a17eb98bc2f392d9fe9551fa90bc4cdee135ac5.
+- הוספנו בדיקה נוספת של מודולי LoRA מול שלד Qwen3 שנבנה על meta device מתוך config בלבד; run 52381466079 בתהליך. אין שימוש במשקולות.
