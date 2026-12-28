@@ -1,4 +1,5 @@
 name: DictaLM local two-round memory smoke test
+# Heavy model execution is triggered only by inference, memory, and approved-source changes; review tooling is covered by the fast lab workflow.
 on:
   push:
     branches:
@@ -9,27 +10,19 @@ on:
       - lab/sentence_learning/run_source_batch.py
       - lab/sentence_learning/initial_test_sources.jsonl
       - lab/sentence_learning/expanded_test_sources.jsonl
-      - lab/sentence_learning/test_source_batch.py
-      - lab/sentence_learning/test_sentence_lab.py
       - lab/sentence_learning/run_approved_memory_experiment.py
       - lab/sentence_learning/run_multi_source_memory_experiment.py
-      - lab/sentence_learning/test_multi_source_memory_experiment.py
       - lab/sentence_learning/run_repeated_approved_memory_experiment.py
-      - lab/sentence_learning/test_approved_memory_experiment.py
       - lab/sentence_learning/MANUAL_REVIEW_BERAKHOT_2A.md
       - lab/sentence_learning/human_approvals.jsonl
-      - lab/sentence_learning/prepare_blind_review.py
-      - lab/sentence_learning/prepare_blind_review_html.py
-      - lab/sentence_learning/learning_scorecard.py
-      - lab/sentence_learning/apply_blind_reviews.py
-      - .github/workflows/torah-dictalm-sentence-smoke.yml
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
   group: dicta-two-round-smoke-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep an active real-model experiment; only the newest pending run is retained.
+  cancel-in-progress: false
 jobs:
   local-model-smoke:
     runs-on: ubuntu-latest

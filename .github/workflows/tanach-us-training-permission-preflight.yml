@@ -1,14 +1,7 @@
 name: Tanach.us written training-permission preflight
 
 on:
-  push:
-    branches:
-      - torah-lab-stage-c
-    paths:
-      - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
-      - lab/training_data/validate_tanach_training_permission.py
-      - lab/training_data/test_validate_tanach_training_permission.py
-      - .github/workflows/tanach-us-training-permission-preflight.yml
+  # Manual rights-only diagnostic; push changes are checked by the Tanach.us dataset preflight.
   workflow_dispatch:
 
 permissions:
