@@ -56,3 +56,8 @@ python lab/sentence_learning/learning_scorecard.py \
 - אם אחד משני הסודות חסר, קובצי plaintext נמחקים ולא מועלה אף Artifact של הערכה.
 - שלב cleanup מסיר HTML/JSONL/מפתח גלויים מסביבת ה-runner.
 - ההצפנה אינה מסתירה את עצם קיום הקובץ המוצפן במאגר ציבורי; מעבר המאגר ל-Private נדרש להגבלת הרשאות הורדה.
+## תיקון אבטחה נוסף — אימות שלמות למפתח המיפוי
+- מפתח A/B אינו מוצפן עוד ב-AES-CBC ללא MAC. הוא נארז במעטפת JSON ייעודית ומוצפן באותו פרופיל מאומת כמו דף המעריך: AES-256-CBC, PBKDF2-HMAC-SHA256 ב-600,000 איטרציות ו-HMAC-SHA256.
+- המפתח נגזר באמצעות salt אקראי; IV אקראי; תג HMAC נבדק לפני כל פענוח. הקשר קריפטוגרפי נפרד (`TORAH-BLIND-MAPPING-V1`) מונע החלפה בין payload של reviewer ל-payload של mapping.
+- פענוח מקומי מתבצע באמצעות `prepare_private_blind_page.py --decrypt-raw`; אין להשתמש ב-OpenSSL CBC ישיר ללא אימות.
+- נוספו בדיקות round-trip, שינוי תג, סיסמה שגויה והפרדת הקשר. יש להמתין לאימות CI לפני שימוש ב-envelope החדש.
