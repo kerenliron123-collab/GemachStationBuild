@@ -1,0 +1,13 @@
+# Shared Hugging Face stack for DictaLM 3.0 SFT/LoRA.
+# Install torch separately for the target accelerator:
+#   CPU smoke preflight: torch==2.16.0 from https://download.pytorch.org/whl/cpu
+#   NVIDIA training host: torch==2.16.0 from the official CUDA 13.2 wheel index.
+transformers==5.27.1
+datasets==5.2.0
+peft==0.22.0
+trl[peft]==1.20.0
+accelerate==1.16.0
+safetensors==0.8.0
+huggingface-hub>=0.34.0,<3.0
+sentencepiece==0.2.1
+protobuf>=4.25,<7
