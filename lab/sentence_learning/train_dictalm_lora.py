@@ -594,6 +594,9 @@ def main() -> int:
             "training_execution_blocked_pending_project_approval": (
                 bundle["manifest"].get("project_training_run_authorized") is not True
             ),
+            "dataset_file_sha256_verified": bundle.get("dataset_file_sha256_verified") is True,
+            "tanach_provenance": bundle.get("tanach_provenance"),
+            "dataset_integrity_verified": bundle.get("dataset_integrity_verified") is True,
         }
         if args.execute:
             validate_project_training_authorization(bundle["manifest"])
