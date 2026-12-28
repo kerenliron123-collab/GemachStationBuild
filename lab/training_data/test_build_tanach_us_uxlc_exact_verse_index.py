@@ -11,7 +11,7 @@ from build_tanach_us_uxlc_exact_verse_index import (
 )
 
 
-BOOK_FIXTURE = b"""<?xml version="1.0" encoding="UTF-8"?>
+BOOK_FIXTURE = """<?xml version="1.0" encoding="UTF-8"?>
 <Tanach>
   <text><body><book>
     <names>
@@ -51,8 +51,8 @@ class ExactVerseIndexTests(unittest.TestCase):
 
     def test_parser_preserves_nested_xml_markers_and_tail_text(self):
         fixture = BOOK_FIXTURE.replace(
-            b"<w>בְּרֵאשִׁ֖ית</w>",
-            b"<w>לפני<x>t</x>אחרי</w>",
+            "<w>בְּרֵאשִׁ֖ית</w>".encode("utf-8"),
+            "<w>לפני<x>t</x>אחרי</w>".encode("utf-8"),
         )
         records, _ = parse_book("Books/Genesis.xml", fixture, "b" * 64)
         word = records[0]["elements"][0]
