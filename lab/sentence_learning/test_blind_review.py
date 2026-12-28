@@ -225,3 +225,5 @@ class BlindReviewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+# Security-CI refresh: the production seed must use cryptographic entropy by default.
