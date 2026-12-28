@@ -87,3 +87,35 @@
 ## מצב כללי
 - אומדן כללי: **43%** — ללא שינוי.
 - אין הוכחת שיפור איכות; אין אימון משקולות. השלב הבא: סביבת מבחן פרטית וערכת blind חדשה, ואז baseline מול מסלול השליפה/הזיכרון תחת שערי האיכות הקיימים.
+
+
+## אימות סופי ועדכונים נוספים — 28.12.2026
+
+### מאגר Tanach.us לאחר חסימת פרסום test
+- ריצת CI מעודכנת: [52367658475](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52367658475) — SUCCESS.
+- נוצר רק artifact אחד למסירה: [18080137961 — train + validation](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52367658475/artifacts/18080137961); לא נוצר artifact נפרד ל-test.
+- הארטיפקט הורד ונבדק מחדש. train.jsonl הוא 48,462,779 bytes עם SHA-256 e85ed608a2c26cb1bb62eae4967e49449a74c672dad3bc150155a723433092d8; validation.jsonl הוא 6,254,930 bytes עם SHA-256 48787fbb8ff3cb6ccf85ad2211394b9e048bb6c02b813ea92527f4cd05c7ee33. שני הגיבובים תואמים למניפסט.
+- ATTRIBUTION.txt נבדק ומכיל את נוסח Tanach.us המדויק. tanach-sft-preflight.json מאשר 37,190 train, 4,774 validation, 4,462 test verified-but-not-trained, ו-test_split_read_for_training=false.
+- שערי הרצה ומשקולות נשארו false.
+
+### הסרת artifact המבחן שפורסם בהרצה הראשונה
+- הרצת ניקוי חד־פעמית: [52368074171](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52368074171) — SUCCESS; מחקה את artifact 18079962632 בלבד.
+- בדיקה חוזרת של artifacts בריצה המקורית 52366804501 מציגה כעת רק את artifact train-validation 18079108150; artifact המבחן אינו מופיע עוד.
+- קובץ workflow הניקוי החד־פעמי הוסר מיד לאחר ההצלחה, ב-commit fd207b65dad0861fbf880f058712a7197329855f.
+- מאחר שהנתונים המקוריים וה-builder פומביים, מחיצת test הישנה אינה סודיות תוכן אמיתית גם לאחר מחיקת הארטיפקט. היא נשארת הפרדה טכנית של split בלבד; לא נספור אותה כמבחן עיוור סודי.
+
+### בדיקות חמשת תחומי המועמדים
+- התגלה כי שתי רשומות NLI חדשות השתמשו בתווית pending חדשה, שאינה מקובלת על בודק הקורפוס. לא היתה זו בעיית זכויות ולא היתה העברה לאימון.
+- תווית הסטטוס הותאמה לערך pending התקני בלבד; כל שדות training_authorized, dataset_imported, model_weights_changed נשארו false.
+- חמש הרצות הבדיקה עברו לאחר התיקון:
+  - בבלי: [52367956471](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52367956471) — 22 מועמדים PD metadata, 4 החרגות לא־מסחריות, 0 מאושרים לאימון.
+  - תנ״ך: [52367956488](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52367956488) — 15 מועמדים PD metadata, 2 החרגות לא־מסחריות, 0 מאושרים לאימון.
+  - ירושלמי: [52367956551](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52367956551) — 10 מועמדים PD metadata, 0 החרגות לא־מסחריות, 0 מאושרים לאימון.
+  - שולחן ערוך: [52367956492](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52367956492) — 3 מועמדים PD metadata, 2 החרגות לא־מסחריות, 0 מאושרים לאימון.
+  - רמב״ם: [52367956637](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52367956637) — מועמד PD metadata אחד, 0 החרגות לא־מסחריות, 0 מאושרים לאימון.
+- אלה בדיקות קטלוגיות/מטא־נתונים בלבד, לא אישורי מהדורה/נוסח/אימון. לא נוצר dataset ממקורות אלו.
+
+### מצב ענף
+- ענף מחקר בלבד: torah-lab-stage-c.
+- ראש ענף לאחר הסרת workflow הניקוי: fd207b65dad0861fbf880f058712a7197329855f.
+- main נשאר bfb7827401f5cbdcad1e8818e56100ff68855a87; PR #1 פתוח ולא מוזג.
