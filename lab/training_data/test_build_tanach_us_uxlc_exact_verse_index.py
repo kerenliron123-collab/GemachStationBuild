@@ -51,8 +51,8 @@ class ExactVerseIndexTests(unittest.TestCase):
 
     def test_parser_preserves_nested_xml_markers_and_tail_text(self):
         fixture = BOOK_FIXTURE.replace(
-            "<w>בְּרֵאשִׁ֖ית</w>".encode("utf-8"),
-            "<w>לפני<x>t</x>אחרי</w>".encode("utf-8"),
+            "<w>בְּרֵאשִׁ֖ית</w>",
+            "<w>לפני<x>t</x>אחרי</w>",
         )
         records, _ = parse_book("Books/Genesis.xml", fixture, "b" * 64)
         word = records[0]["elements"][0]
@@ -62,17 +62,17 @@ class ExactVerseIndexTests(unittest.TestCase):
         self.assertEqual(word["children"][0]["tail"], "אחרי")
 
     def test_parser_rejects_nonsequential_verse_numbers(self):
-        fixture = BOOK_FIXTURE.replace(b'<v n="1">', b'<v n="2">')
+        fixture = BOOK_FIXTURE.replace('<v n="1">', '<v n="2">')
         with self.assertRaisesRegex(ValueError, "verse_order_error"):
             parse_book("Books/Genesis.xml", fixture, "c" * 64)
 
     def test_parser_rejects_unknown_direct_verse_markup(self):
-        fixture = BOOK_FIXTURE.replace(b"</v>", b"<unknown /> </v>")
+        fixture = BOOK_FIXTURE.replace('</v>', '<unknown /> </v>')
         with self.assertRaisesRegex(ValueError, "unknown_verse_children"):
             parse_book("Books/Genesis.xml", fixture, "d" * 64)
 
     def test_parser_rejects_chapter_verse_count_mismatch(self):
-        fixture = BOOK_FIXTURE.replace(b"<vs>1</vs>", b"<vs>2</vs>")
+        fixture = BOOK_FIXTURE.replace('<vs>1</vs>', '<vs>2</vs>')
         with self.assertRaisesRegex(ValueError, "verse_count_mismatch"):
             parse_book("Books/Genesis.xml", fixture, "e" * 64)
 
