@@ -73,11 +73,12 @@ async function main() {
     await input.fill('אורח חיים קי״ז:ד׳');
     await search.click();
     assert.equal(await output.textContent(), expected);
+    assert.equal(await copy.isDisabled(), false);
     await copy.click();
     await page.waitForFunction(() => {
       const status = document.querySelector('#approved-source-retrieval-panel [role="status"]');
-      return !!status && /הועתק|אינה זמינה/.test(status.textContent || '');
-    }, { timeout: 5000 });
+      return !!status && status.textContent !== 'נמצא מקור מאומת. הנוסח מוצג ללא שינוי.';
+    }, null, { timeout: 5000 });
     assert.match(await message.textContent(), /הועתק/);
     await page.waitForFunction(async expectedText =>
       await navigator.clipboard.readText() === expectedText, expected, { timeout: 5000 });
