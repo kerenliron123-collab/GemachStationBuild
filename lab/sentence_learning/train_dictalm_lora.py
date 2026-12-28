@@ -80,6 +80,37 @@ def validate_dataset_bundle(
     if manifest.get("source_groups_are_disjoint") is not True:
         raise ValueError("Manifest does not certify source-group separation.")
 
+    dataset_mode = manifest.get("dataset_mode")
+    if dataset_mode == "tanakh_only_publisher_authorized":
+        required_tanach_fields = {
+            "source_provider": "Tanach.us Inc.",
+            "source_version": "UXLC 2.6",
+            "source_build": "27.7",
+            "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+            "source_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+            "source_book_xml_files": 39,
+            "source_chapters": 929,
+            "source_verses": 23213,
+            "publisher_training_permission_verified": True,
+            "publisher_sft_permission": True,
+            "dataset_preparation_authorized_by_user": True,
+            "dataset_prepared": True,
+            "required_attribution": (
+                "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), "
+                "Tanach.us Inc., West Redding, CT, USA, Oct 2026."
+            ),
+        }
+        for key, expected in required_tanach_fields.items():
+            if manifest.get(key) != expected:
+                raise ValueError(f"Tanach.us dataset authorization/provenance mismatch: {key}.")
+        if manifest.get("project_training_run_authorized") is not False:
+            raise ValueError("Tanach.us dataset must retain the separate project-run authorization gate.")
+        expected_domains = {"tanakh"}
+    else:
+        expected_domains = DOMAINS
+
+    if not isinstance(manifest.get("project_training_run_authorized"), bool):
+        raise ValueError("Manifest must explicitly record project_training_run_authorized.")
     source_groups = manifest.get("source_groups_by_split")
     if not isinstance(source_groups, dict) or set(source_groups) != set(SPLITS):
         raise ValueError("Manifest must list source_groups_by_split for all splits.")
@@ -98,8 +129,8 @@ def validate_dataset_bundle(
                 raise ValueError(f"Duplicate source-group fingerprint in {split}.")
             hashes.add(digest)
             domains.add(domain)
-        if domains != DOMAINS:
-            raise ValueError(f"{split} must contain all four in-scope Torah domains.")
+        if domains != expected_domains:
+            raise ValueError(f"{split} must contain the approved domain set: {sorted(expected_domains)}.")
         if manifest.get("split_source_groups", {}).get(split) != len(hashes):
             raise ValueError(f"Source-group count mismatch for {split}.")
         group_sets[split] = hashes
@@ -149,7 +180,16 @@ def validate_dataset_bundle(
         "test_example_count": test_count,
         "test_split_loaded_for_training": False,
         "test_split_read_for_training": False,
+        "project_training_run_authorized": manifest.get("project_training_run_authorized") is True,
     }
+
+
+def validate_project_training_authorization(manifest: dict[str, Any]) -> None:
+    """Require a separate, explicit project decision before any model-weight update."""
+    if manifest.get("project_training_run_authorized") is not True:
+        raise ValueError(
+            "Training blocked: separate project_training_run_authorized=true approval is required."
+        )
 
 
 def validate_quality_gate(path: Path | str) -> dict[str, Any]:
@@ -395,8 +435,13 @@ def main() -> int:
             "test_split_read_for_training": False,
             "model_weights_changed": False,
             "training_started": False,
+            "project_training_run_authorized": bundle["manifest"].get("project_training_run_authorized") is True,
+            "training_execution_blocked_pending_project_approval": (
+                bundle["manifest"].get("project_training_run_authorized") is not True
+            ),
         }
         if args.execute:
+            validate_project_training_authorization(bundle["manifest"])
             if args.quality_gate is None:
                 raise ValueError("--quality-gate is required with --execute.")
             if args.model_revision and args.resolve_model_revision:

@@ -1,0 +1,18 @@
+{
+  "schema_version": "tanach-us-sft-dataset-preparation-v1",
+  "source_provider": "Tanach.us Inc.",
+  "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+  "source_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+  "user_instruction_date": "2026-12-28",
+  "user_instruction_he": "להתחיל להפיק את כל חומר האימון האפשרי מתנ״ך Tanach.us, בהתאם לתנאי הייחוס, ולבדוק את תקינותו; להתחיל בהפקת מאגר האימון הראשון מתנ״ך המאושר. להמשיך במקביל להשיג הרשאות למקורות נוספים, בלי לערבב חומר שעדיין לא אושר.",
+  "dataset_preparation_authorized_by_user": true,
+  "only_direct_official_snapshot": true,
+  "only_unmarked_biblical_hebrew_xml": true,
+  "include_dh_files": false,
+  "include_historical_sefaria_versions": false,
+  "include_other_publishers_or_sources": false,
+  "training_execution_authorized": false,
+  "blind_quality_gate_required_before_training": true,
+  "main_branch_changes_authorized": false,
+  "merge_authorized": false,
+  "note_he": "האישור הנוכחי מתיר יצירת ובדיקת מאגר SFT%���u�5����u�[�X��\�5�5�u�u�u�5�u�5�u�u��5�5�u�5�5�u�5�H5�5�u�u�u�5�5�5�5��ѕ�ԐK5�5�u�u�5�u�H5��u���u�5�u�5�5�H5�5����u�5�5�u��5�5�5��5���5�5��u�u�u�5ꋈ��B

@@ -6,7 +6,10 @@ from pathlib import Path
 
 from prepare_sft_dataset import prepare_dataset
 from test_prepare_sft_dataset import make_rows
-from train_dictalm_lora import _write_json_atomic, run_lora_training, validate_dataset_bundle, validate_quality_gate
+from train_dictalm_lora import (
+    _write_json_atomic, run_lora_training, validate_dataset_bundle,
+    validate_project_training_authorization, validate_quality_gate,
+)
 
 
 class TrainDictalmLoraTests(unittest.TestCase):
@@ -23,6 +26,110 @@ class TrainDictalmLoraTests(unittest.TestCase):
         (root / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
         )
+
+    def _write_tanakh_bundle(self, root: Path):
+        root.mkdir(parents=True, exist_ok=True)
+        import hashlib
+        splits = {
+            "train": ("train-source", 2),
+            "validation": ("validation-source", 2),
+            "test": ("test-source", 2),
+        }
+        split_rows = {}
+        source_groups = {}
+        fingerprints = {}
+        for split, (group_id, count) in splits.items():
+            rows = []
+            for index in range(count):
+                source = f"<v n=\"{index + 1}\"><w>פסוק {split} {index}</w></v>"
+                rows.append({
+                    "prompt": [
+                        {"role": "system", "content": "העתק בדיוק."},
+                        {"role": "user", "content": f"מראה מקום {split} {index}"},
+                    ],
+                    "completion": [{"role": "assistant", "content": source}],
+                })
+            split_rows[split] = rows
+            (root / f"{split}.jsonl").write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+                encoding="utf-8",
+            )
+            source_groups[split] = [{
+                "source_group_sha256": hashlib.sha256(group_id.encode("utf-8")).hexdigest(),
+                "domain": "tanakh",
+                "work": "Genesis",
+                "reference": f"Genesis {split}",
+            }]
+            fingerprints[split] = hashlib.sha256(
+                json.dumps(rows, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            ).hexdigest()
+        manifest = {
+            "schema_version": "torah-sft-preflight-v1",
+            "dataset_mode": "tanakh_only_publisher_authorized",
+            "model_target": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+            "training_started": False,
+            "test_split_reserved_for_final_evaluation": True,
+            "source_groups_are_disjoint": True,
+            "source_groups_by_split": source_groups,
+            "split_source_groups": {split: len(rows) for split, rows in source_groups.items()},
+            "split_examples": {split: len(rows) for split, rows in split_rows.items()},
+            "dataset_fingerprints": fingerprints,
+            "project_training_run_authorized": False,
+            "source_provider": "Tanach.us Inc.",
+            "source_version": "UXLC 2.6",
+            "source_build": "27.7",
+            "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+            "source_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+            "source_book_xml_files": 39,
+            "source_chapters": 929,
+            "source_verses": 23213,
+            "publisher_training_permission_verified": True,
+            "publisher_sft_permission": True,
+            "dataset_preparation_authorized_by_user": True,
+            "dataset_prepared": True,
+            "required_attribution": "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
+        }
+        (root / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+    def test_tanach_only_publisher_authorized_bundle_passes_preflight_without_opening_test(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            test_path = root / "test.jsonl"
+            original_read_text = Path.read_text
+
+            def guarded_read_text(path, *args, **kwargs):
+                if path.resolve() == test_path.resolve():
+                    raise AssertionError("The trainer must not open the blind-test file.")
+                return original_read_text(path, *args, **kwargs)
+
+            with patch.object(Path, "read_text", guarded_read_text):
+                bundle = validate_dataset_bundle(
+                    root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+                )
+            self.assertEqual(bundle["test_example_count"], 2)
+            self.assertFalse(bundle["test_split_read_for_training"])
+            self.assertFalse(bundle["project_training_run_authorized"])
+
+    def test_tanach_dataset_requires_exact_snapshot_and_publisher_permission(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanakh_bundle(root)
+            manifest_path = root / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["source_archive_sha256"] = "0" * 64
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "source_archive_sha256"):
+                validate_dataset_bundle(
+                    root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+                )
+
+    def test_tanach_training_execution_remains_blocked_without_separate_project_approval(self):
+        with self.assertRaisesRegex(ValueError, "separate project_training_run_authorized=true"):
+            validate_project_training_authorization({"project_training_run_authorized": False})
+        validate_project_training_authorization({"project_training_run_authorized": True})
 
     def test_training_state_json_is_written_atomically(self):
         with tempfile.TemporaryDirectory() as tmp:
