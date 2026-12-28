@@ -1026,3 +1026,10 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - CI [52350682948](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52350682948) success; Chromium PASS. ארטיפקט [18074115438](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52350682948/artifacts/18074115438), 5,721,271 bytes, SHA-256 `af2208852a372b141d05f08c9016eab6d105ae7c5ae50428a354ba0735baf719`.
 - בדיקה מקומית בעורך המקורי עדיין ממתינה; נשמר אומדן 43% עד אימות runtime מקומי.
 - אין הרשאת הרצת אימון בפרויקט, אין dataset, אין SFT/LoRA, אין שינוי משקולות ואין blind gate שעבר.
+
+
+### אימות CI חוזר לאחר עדכון דוחות ההעברה — 28.12.2026, 17:48 UTC
+- הרצה מלאה נוספת: [run #27 — 52351051944](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52351051944) — success.
+- בדיקות המקור/אינדקס, בניית נתוני הדפדפן, בדיקות החבילה ובדיקת Chromium עברו שוב.
+- Chromium PASS: 39 ספרים, 23,213 פסוקים; XML מדויק; כתיב/קרי נפרדים; קרי-בלבד נשמר; מראה מקום שגוי נדחה; מסמך העורך ללא שינוי; אין פאנל עריכה כללי; לא הופעל אימון ולא השתנו משקולות.
+- ארטיפקט העדכני ביותר: [18071604887](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52351051944/artifacts/18071604887), 5,721,271 bytes, SHA-256 `14a5d2633368536a8f34064504bf74169251b1a3bbee3b91ca2bda9bd6bb7afe`, בתוקף עד 27.1.2027.
