@@ -2,12 +2,14 @@
 """Guarded LoRA SFT for DictaLM. Default mode only checks readiness."""
 from __future__ import annotations
 import argparse
+import gzip
 import hashlib
 import json
 import os
 import re
 from pathlib import Path
 from typing import Any
+from collections import Counter
 
 from dictalm_environment_preflight import run_environment_preflight, resolve_model_revision
 
@@ -58,6 +60,114 @@ def _read_split(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _validate_tanach_train_validation_provenance(
+    root: Path,
+    rows_by_split: dict[str, list[dict[str, Any]]],
+    manifest: dict[str, Any],
+) -> dict[str, Any]:
+    """Cross-check every training row against its permission and source provenance record."""
+    attribution = manifest.get("required_attribution")
+    attribution_path = root / "ATTRIBUTION.txt"
+    if not attribution_path.is_file():
+        raise ValueError("Tanach.us ATTRIBUTION.txt is missing.")
+    attribution_text = attribution_path.read_text(encoding="utf-8")
+    if attribution not in attribution_text:
+        raise ValueError("Tanach.us source attribution is missing from ATTRIBUTION.txt.")
+
+    expected_rows: Counter[tuple[str, str, str]] = Counter()
+    for rows in rows_by_split.values():
+        for row in rows:
+            user_text = row["prompt"][1]["content"]
+            target_hash = hashlib.sha256(
+                row["completion"][0]["content"].encode("utf-8")
+            ).hexdigest()
+            if user_text.startswith("Return the exact original XML verse fragment for reference: "):
+                expected_rows[("en", user_text, target_hash)] += 1
+            elif user_text.startswith("החזר את מקטע ה-XML המקורי והמדויק של הפסוק עבור מראה המקום: "):
+                expected_rows[("he", user_text, target_hash)] += 1
+            else:
+                raise ValueError("Tanach.us SFT prompt is outside the approved bilingual exact-reference template.")
+
+    provenance_path = root / "provenance" / "train_validation_provenance.jsonl.gz"
+    if not provenance_path.is_file():
+        raise ValueError("Tanach.us train/validation provenance file is missing.")
+    declared_sha = (manifest.get("dataset_file_sha256") or {}).get(
+        "train_validation_provenance.jsonl.gz"
+    )
+    if not isinstance(declared_sha, str) or _sha256_file(provenance_path) != declared_sha:
+        raise ValueError("Tanach.us train/validation provenance SHA-256 mismatch.")
+
+    actual_rows: Counter[tuple[str, str, str]] = Counter()
+    provenance_count = 0
+    with gzip.open(provenance_path, "rt", encoding="utf-8") as handle:
+        for line_no, raw in enumerate(handle, 1):
+            if not raw.strip():
+                continue
+            try:
+                record = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Tanach.us provenance line {line_no}: invalid JSON.") from exc
+            if not isinstance(record, dict):
+                raise ValueError(f"Tanach.us provenance line {line_no}: expected an object.")
+            if record.get("source_archive_sha256") != "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3":
+                raise ValueError(f"Tanach.us provenance line {line_no}: source archive mismatch.")
+            if record.get("publisher_training_permission") is not True:
+                raise ValueError(f"Tanach.us provenance line {line_no}: publisher permission missing.")
+            if record.get("user_dataset_preparation_authorized") is not True:
+                raise ValueError(f"Tanach.us provenance line {line_no}: user preparation approval missing.")
+            if record.get("training_execution_authorized") is not False:
+                raise ValueError(f"Tanach.us provenance line {line_no}: training execution must remain locked.")
+            if record.get("source_attribution") != attribution:
+                raise ValueError(f"Tanach.us provenance line {line_no}: attribution mismatch.")
+            language = record.get("language")
+            if language == "en":
+                reference = record.get("reference_en")
+                expected_prompt = (
+                    "Return the exact original XML verse fragment for reference: "
+                    + str(reference) + "."
+                )
+            elif language == "he":
+                reference = record.get("reference_he")
+                expected_prompt = (
+                    "החזר את מקטע ה-XML המקורי והמדויק של הפסוק עבור מראה המקום: "
+                    + str(reference) + "."
+                )
+            else:
+                raise ValueError(f"Tanach.us provenance line {line_no}: unsupported language.")
+            target_hash = record.get("verse_xml_sha256")
+            source_book_hash = record.get("source_book_sha256")
+            if not isinstance(target_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", target_hash):
+                raise ValueError(f"Tanach.us provenance line {line_no}: invalid verse XML SHA-256.")
+            if not isinstance(source_book_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", source_book_hash):
+                raise ValueError(f"Tanach.us provenance line {line_no}: invalid source-book SHA-256.")
+            if not isinstance(record.get("prompt_id"), str) or not isinstance(record.get("record_id"), str):
+                raise ValueError(f"Tanach.us provenance line {line_no}: missing stable record identifiers.")
+            actual_rows[(language, expected_prompt, target_hash)] += 1
+            provenance_count += 1
+
+    if actual_rows != expected_rows:
+        missing = sum((expected_rows - actual_rows).values())
+        extra = sum((actual_rows - expected_rows).values())
+        raise ValueError(
+            f"Tanach.us provenance does not match train/validation rows: missing={missing}, extra={extra}."
+        )
+    return {
+        "provenance_records_verified": provenance_count,
+        "provenance_records_match_train_validation_rows": True,
+        "attribution_verified": True,
+        "publisher_permission_flags_verified": True,
+        "training_execution_permission_remains_false": True,
+    }
+
+
 def validate_dataset_bundle(
     dataset_dir: Path | str,
     min_train_examples: int = 10,
@@ -93,8 +203,20 @@ def validate_dataset_bundle(
             "source_verses": 23213,
             "publisher_training_permission_verified": True,
             "publisher_sft_permission": True,
+            "publisher_lora_permission": True,
+            "publisher_model_weight_updates_permission": True,
+            "publisher_commercial_use_permission": True,
+            "publisher_model_weight_distribution_permission": True,
             "dataset_preparation_authorized_by_user": True,
             "dataset_prepared": True,
+            "dataset_created": True,
+            "test_split_reserved_for_final_blind_evaluation": True,
+            "test_split_loaded_for_training": False,
+            "test_split_read_for_training": False,
+            "blind_quality_gate_passed": False,
+            "project_training_run_authorized": False,
+            "training_started": False,
+            "model_weights_changed": False,
             "required_attribution": (
                 "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), "
                 "Tanach.us Inc., West Redding, CT, USA, Oct 2026."
@@ -103,8 +225,6 @@ def validate_dataset_bundle(
         for key, expected in required_tanach_fields.items():
             if manifest.get(key) != expected:
                 raise ValueError(f"Tanach.us dataset authorization/provenance mismatch: {key}.")
-        if manifest.get("project_training_run_authorized") is not False:
-            raise ValueError("Tanach.us dataset must retain the separate project-run authorization gate.")
         expected_domains = {"tanakh"}
     else:
         expected_domains = DOMAINS
@@ -168,7 +288,17 @@ def validate_dataset_bundle(
             raise ValueError(f"{split} has too few examples: {len(rows)} < {minimums[split]}.")
         if _fingerprint(rows) != manifest.get("dataset_fingerprints", {}).get(split):
             raise ValueError(f"Dataset fingerprint mismatch for {split}.")
+        if dataset_mode == "tanakh_only_publisher_authorized":
+            expected_file_hash = (manifest.get("dataset_file_sha256") or {}).get(f"{split}.jsonl")
+            if not isinstance(expected_file_hash, str) or _sha256_file(split_path) != expected_file_hash:
+                raise ValueError(f"Raw dataset file SHA-256 mismatch for {split}.")
         data[split] = rows
+
+    tanach_provenance = None
+    if dataset_mode == "tanakh_only_publisher_authorized":
+        tanach_provenance = _validate_tanach_train_validation_provenance(
+            root, data, manifest
+        )
 
     return {
         "dataset_dir": str(root.resolve()),
@@ -179,6 +309,8 @@ def validate_dataset_bundle(
         "test_split_loaded_for_training": False,
         "test_split_read_for_training": False,
         "project_training_run_authorized": manifest.get("project_training_run_authorized") is True,
+        "tanach_provenance": tanach_provenance,
+        "dataset_file_sha256_verified": dataset_mode == "tanakh_only_publisher_authorized",
     }
 
 
@@ -190,8 +322,9 @@ def validate_project_training_authorization(manifest: dict[str, Any]) -> None:
         )
 
 
-def validate_quality_gate(path: Path | str) -> dict[str, Any]:
-    report = json.loads(Path(path).read_text(encoding="utf-8"))
+def validate_quality_gate_report(report: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(report, dict):
+        raise ValueError("Training blocked: a validated blind quality scorecard is required.")
     if report.get("evidence_status") != "positive_quality_signal":
         raise ValueError("Training blocked: blind scorecard is not positive_quality_signal.")
     paired = report.get("paired_source_count")
@@ -212,13 +345,21 @@ def validate_quality_gate(path: Path | str) -> dict[str, Any]:
     }
 
 
+def validate_quality_gate(path: Path | str) -> dict[str, Any]:
+    report = json.loads(Path(path).read_text(encoding="utf-8"))
+    return validate_quality_gate_report(report)
+
+
 def run_lora_training(
     bundle: dict[str, Any], output_dir: Path | str, min_vram_gb: float = 8.0,
     model_revision: str | None = None,
+    quality_gate_report: dict[str, Any] | None = None,
 ):
     if not isinstance(model_revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", model_revision):
         raise ValueError("Training requires an immutable 40-character model commit SHA.")
     model_revision = model_revision.lower()
+    validate_project_training_authorization(bundle.get("manifest", {}))
+    validated_quality_gate = validate_quality_gate_report(quality_gate_report)
     output = Path(output_dir)
     if output.exists() and any(output.iterdir()):
         raise ValueError(f"Output directory is not empty: {output}")
@@ -337,6 +478,7 @@ def run_lora_training(
         "model_revision": model_revision,
         "environment_preflight": str(output / "environment-preflight.json"),
         "dataset_fingerprints": bundle["manifest"].get("dataset_fingerprints"),
+        "quality_gate": validated_quality_gate,
         "base_model_frozen": True,
         "test_split_loaded_for_training": False,
         "test_split_read_for_training": False,
@@ -373,6 +515,7 @@ def run_lora_training(
         "base_model_revision": getattr(model.config, "_commit_hash", None),
         "environment_preflight_path": str(output / "environment-preflight.json"),
         "dataset_fingerprints": bundle["manifest"].get("dataset_fingerprints"),
+        "quality_gate": validated_quality_gate,
         "dataset_seed": bundle["manifest"].get("seed"),
         "training_method": "LoRA-SFT",
         "adapter_path": str(adapter_dir),
@@ -451,9 +594,12 @@ def main() -> int:
                 raise ValueError(
                     "--execute requires an immutable --model-revision SHA or --resolve-model-revision."
                 )
-            report["quality_gate"] = validate_quality_gate(args.quality_gate)
+            quality_gate_report = json.loads(args.quality_gate.read_text(encoding="utf-8"))
+            report["quality_gate"] = validate_quality_gate_report(quality_gate_report)
             report.update(run_lora_training(
-                bundle, args.output_dir, args.min_vram_gb, model_revision=model_revision
+                bundle, args.output_dir, args.min_vram_gb,
+                model_revision=model_revision,
+                quality_gate_report=quality_gate_report,
             ))
         else:
             report["note"] = (

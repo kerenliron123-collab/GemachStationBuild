@@ -114,6 +114,19 @@ jobs:
               raise SystemExit("The project-run authorization gate was not preserved.")
           if preflight.get("training_execution_blocked_pending_project_approval") is not True:
               raise SystemExit("The preflight must explicitly report the closed execution gate.")
+          if preflight.get("dataset_file_sha256_verified") is not True:
+              raise SystemExit("Trainer did not verify raw train/validation file hashes.")
+          provenance = preflight.get("tanach_provenance") or {}
+          if provenance.get("provenance_records_verified") != 41964:
+              raise SystemExit("Trainer did not verify all train/validation provenance records.")
+          if provenance.get("provenance_records_match_train_validation_rows") is not True:
+              raise SystemExit("Source provenance does not match train/validation rows.")
+          if provenance.get("attribution_verified") is not True:
+              raise SystemExit("Tanach.us source attribution was not verified by the trainer.")
+          if provenance.get("publisher_permission_flags_verified") is not True:
+              raise SystemExit("Tanach.us publisher permissions were not verified for every training row.")
+          if provenance.get("training_execution_permission_remains_false") is not True:
+              raise SystemExit("Training execution must remain separately authorized.")
           for split in ("train", "validation"):
               actual = hashlib.sha256((root / f"{split}.jsonl").read_bytes()).hexdigest()
               if actual != manifest["dataset_file_sha256"][f"{split}.jsonl"]:

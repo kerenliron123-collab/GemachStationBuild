@@ -1,3 +1,5 @@
+import gzip
+import hashlib
 import json
 import tempfile
 import unittest
@@ -9,6 +11,7 @@ from test_prepare_sft_dataset import make_rows
 from train_dictalm_lora import (
     _write_json_atomic, run_lora_training, validate_dataset_bundle,
     validate_project_training_authorization, validate_quality_gate,
+    validate_quality_gate_report,
 )
 
 
@@ -29,7 +32,6 @@ class TrainDictalmLoraTests(unittest.TestCase):
 
     def _write_tanach_bundle(self, root: Path):
         root.mkdir(parents=True, exist_ok=True)
-        import hashlib
         splits = {
             "train": ("train-source", 2),
             "validation": ("validation-source", 2),
@@ -38,6 +40,11 @@ class TrainDictalmLoraTests(unittest.TestCase):
         split_rows = {}
         source_groups = {}
         fingerprints = {}
+        provenance_rows = []
+        attribution = (
+            "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), "
+            "Tanach.us Inc., West Redding, CT, USA, Oct 2026."
+        )
         for split, (group_id, count) in splits.items():
             rows = []
             for index in range(count):
@@ -49,11 +56,34 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     ],
                     "completion": [{"role": "assistant", "content": source}],
                 })
+            if split != "test":
+                for index, row in enumerate(rows):
+                    language = "en" if index == 0 else "he"
+                    reference_en = f"Genesis {split}:{index}"
+                    reference_he = f"בראשית {split}:{index}"
+                    row["prompt"][1]["content"] = (
+                        f"Return the exact original XML verse fragment for reference: {reference_en}."
+                        if language == "en"
+                        else f"החזר את מקטע ה-XML המקורי והמדויק של הפסוק עבור מראה המקום: {reference_he}."
+                    )
+                    provenance_rows.append({
+                        "prompt_id": f"uxlc-2.6-27.7:{split}:{index}:{language}",
+                        "record_id": f"uxlc-2.6-27.7:{split}:{index}",
+                        "language": language,
+                        "reference_he": reference_he,
+                        "reference_en": reference_en,
+                        "source_book_file": "Books/Genesis.xml",
+                        "source_book_sha256": "a" * 64,
+                        "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+                        "verse_xml_sha256": hashlib.sha256(
+                            row["completion"][0]["content"].encode("utf-8")
+                        ).hexdigest(),
+                        "source_attribution": attribution,
+                        "publisher_training_permission": True,
+                        "user_dataset_preparation_authorized": True,
+                        "training_execution_authorized": False,
+                    })
             split_rows[split] = rows
-            (root / f"{split}.jsonl").write_text(
-                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
-                encoding="utf-8",
-            )
             source_groups[split] = [{
                 "source_group_sha256": hashlib.sha256(group_id.encode("utf-8")).hexdigest(),
                 "domain": "tanakh",
@@ -63,18 +93,44 @@ class TrainDictalmLoraTests(unittest.TestCase):
             fingerprints[split] = hashlib.sha256(
                 json.dumps(rows, ensure_ascii=False, sort_keys=True).encode("utf-8")
             ).hexdigest()
+            (root / f"{split}.jsonl").write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+                encoding="utf-8",
+            )
+        (root / "ATTRIBUTION.txt").write_text(attribution + "\n", encoding="utf-8")
+        (root / "provenance").mkdir(parents=True, exist_ok=True)
+        provenance_path = root / "provenance" / "train_validation_provenance.jsonl.gz"
+        with gzip.open(provenance_path, "wt", encoding="utf-8") as handle:
+            for row in provenance_rows:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        dataset_file_sha256 = {
+            f"{split}.jsonl": hashlib.sha256(
+                (root / f"{split}.jsonl").read_bytes()
+            ).hexdigest()
+            for split in ("train", "validation")
+        }
+        dataset_file_sha256["train_validation_provenance.jsonl.gz"] = hashlib.sha256(
+            provenance_path.read_bytes()
+        ).hexdigest()
         manifest = {
             "schema_version": "torah-sft-preflight-v1",
             "dataset_mode": "tanakh_only_publisher_authorized",
             "model_target": "dicta-il/DictaLM-3.0-1.7B-Instruct",
             "training_started": False,
             "test_split_reserved_for_final_evaluation": True,
+            "test_split_reserved_for_final_blind_evaluation": True,
+            "test_split_loaded_for_training": False,
+            "test_split_read_for_training": False,
             "source_groups_are_disjoint": True,
+            "identical_verse_xml_targets_are_disjoint": True,
             "source_groups_by_split": source_groups,
             "split_source_groups": {split: len(rows) for split, rows in source_groups.items()},
             "split_examples": {split: len(rows) for split, rows in split_rows.items()},
             "dataset_fingerprints": fingerprints,
+            "dataset_file_sha256": dataset_file_sha256,
             "project_training_run_authorized": False,
+            "blind_quality_gate_passed": False,
+            "dataset_created": True,
             "source_provider": "Tanach.us Inc.",
             "source_version": "UXLC 2.6",
             "source_build": "27.7",
@@ -85,9 +141,14 @@ class TrainDictalmLoraTests(unittest.TestCase):
             "source_verses": 23213,
             "publisher_training_permission_verified": True,
             "publisher_sft_permission": True,
+            "publisher_lora_permission": True,
+            "publisher_model_weight_updates_permission": True,
+            "publisher_commercial_use_permission": True,
+            "publisher_model_weight_distribution_permission": True,
             "dataset_preparation_authorized_by_user": True,
             "dataset_prepared": True,
-            "required_attribution": "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
+            "required_attribution": attribution,
+            "required_attribution_file": "ATTRIBUTION.txt",
         }
         (root / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -130,6 +191,63 @@ class TrainDictalmLoraTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "separate project_training_run_authorized=true"):
             validate_project_training_authorization({"project_training_run_authorized": False})
         validate_project_training_authorization({"project_training_run_authorized": True})
+
+    def test_tanach_preflight_checks_raw_file_sha_even_when_parsed_rows_are_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            train_path = root / "train.jsonl"
+            train_path.write_bytes(train_path.read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "Raw dataset file SHA-256 mismatch for train"):
+                validate_dataset_bundle(
+                    root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+                )
+
+    def test_tanach_provenance_cannot_authorize_training_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            provenance_path = root / "provenance" / "train_validation_provenance.jsonl.gz"
+            with gzip.open(provenance_path, "rt", encoding="utf-8") as handle:
+                rows = [json.loads(line) for line in handle if line.strip()]
+            rows[0]["training_execution_authorized"] = True
+            with gzip.open(provenance_path, "wt", encoding="utf-8") as handle:
+                for row in rows:
+                    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            manifest_path = root / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["dataset_file_sha256"]["train_validation_provenance.jsonl.gz"] = hashlib.sha256(
+                provenance_path.read_bytes()
+            ).hexdigest()
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "training execution must remain locked"):
+                validate_dataset_bundle(
+                    root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+                )
+
+    def test_direct_lora_entrypoint_enforces_project_and_quality_gates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "adapter-output"
+            positive_gate = {
+                "evidence_status": "positive_quality_signal",
+                "paired_source_count": 20,
+                "paired_comparison": {
+                    "quality_score": {
+                        "memory_minus_baseline": 0.4,
+                        "bootstrap_95_ci": {"lower_95": 0.1, "upper_95": 0.8},
+                    }
+                },
+            }
+            with self.assertRaisesRegex(ValueError, "separate project_training_run_authorized=true"):
+                run_lora_training(
+                    {"manifest": {"project_training_run_authorized": False}},
+                    output, model_revision="a" * 40, quality_gate_report=positive_gate
+                )
+            with self.assertRaisesRegex(ValueError, "blind quality scorecard is required"):
+                run_lora_training(
+                    {"manifest": {"project_training_run_authorized": True}},
+                    output, model_revision="a" * 40, quality_gate_report=None
+                )
 
     def test_training_state_json_is_written_atomically(self):
         with tempfile.TemporaryDirectory() as tmp:
