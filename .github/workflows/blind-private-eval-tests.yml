@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: blind-private-eval-security-tests-\${{ github.ref }}
+  group: blind-private-eval-security-tests-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
