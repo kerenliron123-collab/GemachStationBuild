@@ -140,7 +140,7 @@ iframe{width:100%;height:80vh;border:0;margin-top:18px;background:white}.hidden{
 const payload=JSON.parse(atob(document.getElementById("encrypted-payload").textContent.trim()));
 const statusNode=document.getElementById("status"),button=document.getElementById("unlock");
 const input=document.getElementById("passphrase"),frame=document.getElementById("review");
-const context=new TextEncoder().encode("TORAH-BLIND-REVIEW-V1\0");
+const context=new TextEncoder().encode("TORAH-BLIND-REVIEW-V1" + String.fromCharCode(0));
 function bytes(v){return Uint8Array.from(atob(v),c=>c.charCodeAt(0));}
 function join(parts){const n=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length;}return out;}
 async function unlock(){
