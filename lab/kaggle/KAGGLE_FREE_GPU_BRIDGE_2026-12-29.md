@@ -35,3 +35,8 @@ The workflow downloads gpu-preflight.json and uploads only that non-sensitive re
 ## Current status
 
 The workflow is committed to torah-lab-stage-c. Credential and physical GPU checks are pending the Actions run triggered by the commit. A KAGGLE_API_TOKEN GitHub Secret was reported by the user as configured, but secret values cannot be inspected through the repository connector.
+
+
+## First authentication attempt
+
+GitHub confirmed the KAGGLE_API_TOKEN secret was present, but Kaggle CLI authentication command returned exit code 1. The first run did not create or submit a kernel and did not allocate a GPU. The workflow now reports token type (not value) and a redacted CLI diagnostic for the next attempt.

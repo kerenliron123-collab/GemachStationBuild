@@ -38,16 +38,47 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check "kaggle==2.2.6"
 
+      - name: Check Kaggle credential format without printing it
+        run: |
+          python - <<'PY'
+          import os
+          token = os.environ.get("KAGGLE_API_TOKEN", "")
+          if not token:
+              raise SystemExit("KAGGLE_API_TOKEN secret is missing.")
+          if token.startswith("KGAT_"):
+              kind = "new Kaggle personal access token (KGAT_ format)"
+          elif token.lstrip().startswith("{"):
+              kind = "JSON credentials content; KAGGLE_API_TOKEN expects the raw personal token, not kaggle.json"
+          else:
+              kind = "legacy or unrecognized credential format"
+          print("Kaggle secret is present; detected format:", kind)
+          print("Credential value and length are suppressed.")
+
       - name: Verify token without printing it
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "${KAGGLE_API_TOKEN:-}" ]]; then
+          if [[ -z "\${KAGGLE_API_TOKEN:-}" ]]; then
             echo "::error::GitHub Actions secret KAGGLE_API_TOKEN is missing."
             exit 1
           fi
-          echo "Kaggle API token secret is present (value suppressed)."
-          kaggle kernels list --mine --page-size 1 --csv > "${RUNNER_TEMP}/kaggle-owned-kernels.csv"
+          set +e
+          kaggle kernels list --mine --page-size 1 --csv > "\${RUNNER_TEMP}/kaggle-owned-kernels.csv" 2> "\${RUNNER_TEMP}/kaggle-cli-error.txt"
+          rc=$?
+          set -e
+          if [[ "$rc" -ne 0 ]]; then
+            python - "\${RUNNER_TEMP}/kaggle-cli-error.txt" "$KAGGLE_API_TOKEN" <<'PY'
+          import pathlib, re, sys
+          diagnostic = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+          secret = sys.argv[2]
+          diagnostic = diagnostic.replace(secret, "[REDACTED]")
+          diagnostic = re.sub(r"KGAT_[A-Za-z0-9._-]+", "KGAT_[REDACTED]", diagnostic)
+          diagnostic = re.sub(r"(?i)(bearer\s+)[^\s\"']+", r"\1[REDACTED]", diagnostic)
+          print("Kaggle CLI returned an authentication/API error. Redacted diagnostic follows:")
+          print(diagnostic[-2500:] or "(Kaggle CLI produced no stderr text.)")
+          PY
+            exit "$rc"
+          fi
           echo "Kaggle API authentication succeeded."
 
       - name: Prepare private GPU probe kernel

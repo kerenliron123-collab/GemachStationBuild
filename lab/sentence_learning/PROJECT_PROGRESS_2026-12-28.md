@@ -420,3 +420,10 @@
 - תוצאת GPU טרם אומתה עד לסיום GitHub Actions. אין לסמן gpu_training_ready=true עד לקריאת הדוח והצלחת בדיקת GPU בפועל.
 - אין בכך אישור להריץ LoRA/SFT. project_training_run_authorized=false, blind_quality_gate_passed=false, training_started=false, model_weights_changed=false.
 - ענף עבודה: torah-lab-stage-c. main אינו משתנה; אין merge או שינוי ייצור.
+
+
+## אבחון ראשוני של Kaggle Secret — 29 בדצמבר 2026
+- GitHub Actions אישר שה-secret KAGGLE_API_TOKEN קיים בסביבת הריצה (הערך הוסתר). התקנת Kaggle CLI 2.2.6 הצליחה.
+- הפקודה kaggle kernels list --mine --page-size 1 --csv חזרה בקוד 1. הריצה נעצרה לפני יצירת notebook, לפני kaggle kernels push ולפני הפעלת GPU. לא נצרכה מכסת Kaggle GPU.
+- נוספה בדיקת פורמט שאינה מדפיסה את המפתח, ותיעוד אבחון שגיאה שעובר השחרה של ערך הסוד ושל bearer tokens. נדרש rerun כדי לזהות אם הערך הוא KGAT_ personal access token תקין, JSON/legacy credential או מפתח שנדחה על ידי Kaggle.
+- gpu_training_ready נשאר false; לא התחיל אימון ולא שונו משקולות.
