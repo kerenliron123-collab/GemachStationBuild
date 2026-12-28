@@ -1,17 +1,22 @@
-name: Public Domain source run — Shulchan Aruch
+name: Public Domain source groups metadata audit
 on:
   push:
     branches:
       - torah-lab-stage-c
     paths:
+      - .github/workflows/public-domain-source-groups.yml
       - lab/training_data/public_domain_source_evidence.jsonl
       - lab/training_data/run_public_domain_group.py
       - lab/training_data/test_run_public_domain_group.py
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: public-domain-source-groups-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  shulchan-aruch:
+  validate-common:
+    name: Validate shared Public Domain group runner once
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,21 +26,46 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Validate independent group runner
+      - name: Test independent source-group runner
         run: python -m unittest discover -s lab/training_data -p 'test_run_public_domain_group.py' -v
+  audit:
+    name: Audit ${{ matrix.domain }}
+    needs: validate-common
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        domain:
+          - tanakh
+          - gemara_bavli
+          - gemara_yerushalmi
+          - shulchan_aruch
+          - rambam
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Run this source group independently
         run: |
           python lab/training_data/run_public_domain_group.py \
-            --domain shulchan_aruch \
+            --domain "${{ matrix.domain }}" \
             --input lab/training_data/public_domain_source_evidence.jsonl \
-            --output build/public-domain-shulchan_aruch.json
+            --output "build/public-domain-${{ matrix.domain }}.json"
+      - name: Verify this group's metadata-only boundaries
+        run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          report = json.loads(Path("build/public-domain-shulchan_aruch.json").read_text(encoding="utf-8"))
+          domain = "${{ matrix.domain }}"
+          report = json.loads(Path(f"build/public-domain-{domain}.json").read_text(encoding="utf-8"))
           if report.get("status") != "public_domain_group_metadata_audit_completed":
               raise SystemExit("Group metadata audit did not complete.")
-          if report.get("domain") != "shulchan_aruch":
+          if report.get("domain") != domain:
               raise SystemExit("The workflow ran the wrong source group.")
           if report.get("public_domain_unrestricted_metadata_candidates", 0) < 1:
               raise SystemExit("No unrestricted Public Domain candidates found for this group.")
@@ -54,9 +84,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: public-domain-shulchan_aruch-audit
+          name: public-domain-${{ matrix.domain }}-audit
           path: |
-            build/public-domain-shulchan_aruch.json
+            build/public-domain-${{ matrix.domain }}.json
             lab/training_data/public_domain_source_evidence.jsonl
           if-no-files-found: warn
           retention-days: 30

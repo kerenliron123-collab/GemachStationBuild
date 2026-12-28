@@ -1,0 +1,43 @@
+# איחוד תהליכי GitHub Actions — 28 בדצמבר 2026
+
+## היקף ושיטת העבודה
+- ענף: torah-lab-stage-c.
+- commit בסיס לפני האיחוד: 353ccc3cacc4e12d60a7cba67c41923ffdfaab19.
+- בוצעה בדיקת קריאה של עשרת ה-workflows המקוריים, מנגנוני הבנייה, הבדיקות והתוצרים.
+- שני סוגי המקורות נשארו במסלולים נפרדים: ביקורת מטא-נתונים של NLI וחקירת מהדורות/טקסט מול Sefaria.
+- בוצעה בדיקת תחביר YAML מקומית לשני קובצי ה-workflow החדשים/המעודכנים. בדיקת Actions עצמה ממתינה להרצה האוטומטית לאחר commit.
+
+## שינויים
+### 1. חמש בדיקות Public Domain של NLI אוחדו למטריצה אחת
+- הוחלפו חמשת הקבצים public-domain-{tanakh,bavli,yerushalmi,rambam,shulchan-aruch}.yml בקובץ public-domain-source-groups.yml.
+- בדיקת היחידה המשותפת test_run_public_domain_group.py רצה פעם אחת בלבד.
+- לאחריה חמשת התחומים רצים במטריצה מקבילה, עם fail-fast: false ו-max-parallel: 5.
+- נשמרו שמות הארטיפקטים הקודמים לכל תחום: public-domain-<domain>-audit.
+- נשמרו בדיקות החסימה: audit מטא-נתונים אינו מאשר אימון ואינו יוצר dataset.
+
+### 2. חמש בדיקות Sefaria הנפרדות הוסרו ונשענים על מטריצת הבנייה הקיימת
+- חמשת קובצי sefaria-pd-seed-*.yml הוסרו, משום שמטריצת build-public-domain-text-candidate-corpus.yml כבר הריצה את אותו סקריפט על אותם חמישה תחומים.
+- בדיקת יחידת probe משותפת רצה פעם אחת במקום חמש.
+- חמש בדיקות המקור נשארו עצמאיות ומקבילות; max-parallel: 5 ו-fail-fast: false.
+- נוספו בדיקות מפורשות לתוצאה, לתחום, למספר הרשומות ולכך שכל רשומה נשארת ללא אישור אימון או ייבוא למאגר.
+- נשמרו שמות הארטיפקטים של התהליכים הקודמים: sefaria-<domain>-candidate-probe. נשמר גם קובץ הקלט של כל תחום בשם נפרד כדי שלא תהיה דריסת קבצים בהורדה ממוזגת.
+- נשמר שלב האיסוף המאוחד והארטיפקט הסופי public-domain-text-candidate-corpus. האיסוף עדיין מסנן טקסטים שאינם נחלת הכלל, מגבלות לא מסחריות, סתירות רישיון ותוצאות לא פתורות.
+
+## תוצאה מבנית
+- הוסרו 10 workflows כפולים, נוסף workflow מטריציוני אחד, ועודכן workflow מטריציוני קיים.
+- אם נקודת הבסיס כוללת 70 workflows, המספר לאחר השינוי הוא 61.
+- בדיקות המקור נשארו חמש לכל משפחה; מה שאוחד הוא מעטפת ההפעלה ובדיקות היחידה החוזרות, לא תחומי המקור ולא דוחות התחום.
+- לא שונו נתוני המקור, החלטות זכויות, רישיונות, מאגר האימון, שערי האיכות או הרשאות אימון.
+
+## ממצאי פורומים ותיעוד מקצועי
+1. GitHub Docs — Matrix strategy and workflow syntax: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax — מטריצה היא דרך נתמכת להריץ וריאציות של אותו job; max-parallel מגביל את מספר העבודות המקבילות.
+2. GitHub Docs — Concurrency: https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency — קבוצת concurrency משותפת יכולה לבטל הרצה פעילה או להחליף הרצה ממתינה; לכן השתמשנו בשם קבוצה ייחודי לכל pipeline.
+3. GitHub Community — Job concurrency group ignored for build matrix, discussion #26774: https://github.com/orgs/community/discussions/26774 — הדיון מדגיש שהגבלת מספר חברי מטריצה נעשית באמצעות max-parallel, ולא באמצעות הנחה ש-concurrency של job יהפוך את המטריצה לסדרתית.
+4. Stack Overflow — Is it possible to loop a GitHub Actions step?: https://stackoverflow.com/questions/75378392/is-it-possible-to-loop-a-github-actions-step — ההמלצה היא להשתמש ב-job matrix במקום לנסות ליצור לולאה על step, ולהשתמש ב-artifacts להעברת תוצרים בין jobs.
+5. GitHub Community — Path filtering and merge_group, discussion #45899: https://github.com/orgs/community/discussions/45899 — אם יתווסף בעתיד merge queue, יש לבדוק בנפרד את התנהגות path filters מול merge_group ולא להסתמך על workflow מדולג כבדיקת חובה.
+
+## גבולות ואימות שעדיין ממתין
+- בדיקת YAML המקומית עברה; היא אינה מחליפה הרצת GitHub Actions בפועל.
+- יש לבדוק לאחר ה-commit שהמטריצה החדשה רצה, שחמשת דוחות התחום הועלו, ושארטיפקט Sefaria המאוחד נבנה.
+- לא בוצע אימון, לא נפתח מבחן עיוור, ולא שונו משקולות.
+- main לא שונה; PR #1 נשאר פתוח ולא מוזג.

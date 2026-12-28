@@ -196,3 +196,15 @@
 - artifact: [18086541547](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52381466079/artifacts/18086541547), digest sha256:ef5d17c9532c080aa0eabbcef01a0d104c337c24a3feb7b8f78f85e094334ea0.
 - מצב: software_environment_ready=true; gpu_training_ready=false; training_started=false; model_weights_changed=false.
 - השלב הבא: בדיקת מארח CUDA אמיתי עם לפחות 8 GiB VRAM פנויים; לאחר מכן, בנפרד, השלמת שער blind של 20 מקורות ואישור מפורש להרצת הפרויקט. אין לפתוח שערים אוטומטית.
+
+
+## ייעול CI — איחוד workflows כפולים, 28 בדצמבר 2026
+- בענף המחקר אוחדו חמשת workflows של ביקורת Public Domain של NLI למטריצה אחת: בדיקת יחידה משותפת פעם אחת, ולאחריה חמש עבודות תחום עצמאיות.
+- חמשת workflows הנפרדים של Sefaria הוסרו; מטריצת Sefaria הקיימת שודרגה, כך שבדיקת היחידה המשותפת רצה פעם אחת במקום חמש, וחמש בדיקות המקור נשארו עצמאיות.
+- נוספו שערי אימות שמוודאים שכל תוצאת Sefaria שייכת לתחום הנכון ונשארת ללא הרשאת אימון וללא ייבוא ל-dataset.
+- נשמרו שמות הארטיפקטים לפי תחום והארטיפקט המאוחד של Sefaria נשאר באותו שם.
+- מבנית: 10 workflows נפרדים הוסרו, workflow מטריציוני אחד נוסף, ו-workflow מטריציוני קיים שודרג. בסיס של 70 workflows הופך ל-61.
+- דוח מפורט: lab/sentence_learning/CI_WORKFLOW_CONSOLIDATION_2026-12-28.md.
+- בדיקת YAML מקומית עברה. יש לאמת את תוצאות GitHub Actions שהופעלו מה-commit; אין לסמן את בדיקות CI החדשות כמאומתות לפני שהן מסתיימות.
+- אין שינוי במדד התקדמות המוצר: איחוד CI אינו הוכחת איכות תורנית או אימון. שערי זכויות, blind quality ו-project training authorization נשארים סגורים עד להוכחה ואישור נפרד.
+- main לא שונה; PR #1 נשאר פתוח ולא מוזג.
