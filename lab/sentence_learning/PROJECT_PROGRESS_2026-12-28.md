@@ -409,29 +409,13 @@
 - מסלול ההערכה המוצפן ממשיך בנפרד ב-PR #3; CI האחרון על מיפוי מוצפן נכשל בשתי בדיקות עקב import חסר של `json`, ויש לתקן ולהריץ מחדש.
 - אין להפעיל rerun נוסף ל-#78. לאחר ביטולו יש להמתין לתיקון CI של PR #3, לוודא בדפדפן וב-Secrets, ורק אז להפעיל ריצה חדשה על workflow בטוח.
 
-## עדכון סופי — סביבת הערכה עיוורת מאומתת וסטטוס ריצה #78, 28.12.2026
-
-### סביבת Blind — CI PASS
-- ענף: `torah-lab-blind-eval-current`; PR [#3](https://github.com/kerenliron123-collab/GemachStationBuild/pull/3) נשאר Draft.
-- ריצת CI סופית [52387258659](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52387258659) הסתיימה SUCCESS: ‏19/19 בדיקות יחידה עברו ב-2.709 שניות.
-- ערבוב A/B משתמש כברירת מחדל ב-seed קריפטוגרפי חדש בן 256 סיביות; ה-seed נשמר במפתח המיפוי בלבד.
-- דף המעריך והמיפוי הפרטי מוצפנים בנפרד ב-AES-256-CBC עם PBKDF2-HMAC-SHA256 ‏600,000 איטרציות ו-HMAC-SHA256. למיפוי יש הקשר קריפטוגרפי נפרד; תג HMAC נבדק לפני פענוח או כתיבת plaintext.
-- בדיקות עברו: round-trip, salt/IV אקראיים, תג שונה נדחה, סיסמה שגויה נדחית, החלפת הקשר reviewer/mapping נדחית, אין טקסט מקור/מועמד בקובץ המוצפן, התאמת WebCrypto לתו NUL, ושני Secrets נפרדים נדרשים יחד.
-- workflow אינו מעלה plaintext: אם אחד משני Secrets חסר, הוא מוחק את ה-HTML/JSONL/מפתח הגולמיים ולא מעלה אף ארטיפקט blind.
-- בדיקת Chrome/Edge end-to-end עדיין לא נעשתה. בדיקות CI אינן מוכיחות פתיחה מקומית מלאה, פענוח בדפדפן, מילוי דירוג והורדת JSONL.
-- שני Secrets עדיין דורשים הגדרה ידנית ואינם מאומתים: `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE`. אין למסור את סוד המיפוי למעריך.
-- המאגר נשאר Public. רק ciphertext יעלה; כדי להגביל עצם הורדה יש להעביר ידנית את המאגר ל-Private.
-
-### ריצת DictaLM #78 — ניסיון שני בוטל
-- הריצה [52384782261](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52384782261), attempt 2, הסתיימה `cancelled` ב-21:14:38 UTC.
-- ה-workflow החד-פעמי [52386928640](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52386928640) הסתיים SUCCESS ואישר ביטול ממוקד של run #78 בלבד. קובץ ה-workflow החד-פעמי הוסר לאחר מכן מענף המחקר.
-- שלב הרצת חמשת תחומי התורה (step 11) בוטל; השוואת המקור הבודד, חמש החזרות, multi-source, הכנת blind והעלאת מפתח דולגו. לא נוצר דוח רב-מקורי מלא, לא הוכחו 21 זוגות מלאים ולא התקבלו דירוגי אדם.
-- לא נמצא reviewer artifact או mapping artifact מהריצה; אין להשתמש בארטיפקט smoke כללי כערכת הערכה.
-- אין להריץ שוב workflow ישן זה. ההרצה הבאה תתבצע רק לאחר שילוב ה-workflow המוצפן, הגדרת שני הסודות ובדיקת דפדפן.
-
-### תוצאת איכות והגבלות
-- מדד ההעתקה הקודם על מקור יחיד נשאר: baseline ‏4/5, memory ‏5/5 בחמש חזרות. זהו מדד מכני על מקור אחד, לא איכות אנושית או הכללה.
-- תוצאת blind אנושית היסטורית על שני מקורות: memory פחות baseline ב-0.6667, רווח סמך 95% ‏[-1.3333, 0]; המדגם קטן מדי להכרעה.
-- אין עדיין scorecard חדש, אין 20 דירוגים עיוורים, ו-`blind_quality_gate_passed=false`.
-- `project_training_run_authorized=false`, `gpu_training_ready=false`, `training_started=false`, `model_weights_changed=false`. התקדמות הפרויקט נשארת 43%.
-- `main` וסביבת הייצור לא שונו; אין merge של PR #3.
+## עדכון סופי לאחר סנכרון עם HEAD המחקר — 28.12.2026
+- סביבת ההערכה העיוורת בענף `torah-lab-blind-eval-current` סונכרנה עם HEAD `4f5f973f43766abbd976673303543568f469132c` של `torah-lab-stage-c`; PR #3 נשאר Draft ולא מוזג.
+- CI לאחר הסנכרון [52387692056](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52387692056) הסתיים SUCCESS: ‏19/19 בדיקות עברו ב-3.037 שניות.
+- הבדיקות מכסות seed אקראי 256-bit, הצפנת reviewer ו-mapping, אימות HMAC לפני פענוח, דחיית שינוי תג/סיסמה שגויה, הפרדת הקשרים ותקינות תו NUL בין Python ל-WebCrypto.
+- ריצת DictaLM #78 attempt 2 הסתיימה `cancelled` ב-21:14:38 UTC. ה-workflow החד-פעמי [52386928640](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52386928640) עבר; שלב חמשת התחומים בוטל וכל שלבי comparison/multi-source/blind דולגו.
+- ניקוי הארטיפקטים הושלם ב-[run 52387317068](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52387317068); בדיקה חוזרת מצאה רשימות artifacts ריקות ב-#75, #77 ו-#78.
+- לא הושלמה השוואת 21 זוגות, לא הופקה חבילת reviewer ולא נאספו דירוגים. אין scorecard חדש ואין ראיית שיפור איכות.
+- בדיקת דפדפן Chrome/Edge offline עדיין נדרשת; שני Secrets עדיין דורשים הגדרה ידנית: `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE`.
+- המאגר נשאר Public; יש להעביר ל-Private אם מבקשים להגביל הורדת ciphertext artifacts ברמת GitHub.
+- שערים נשארים סגורים: `project_training_run_authorized=false`, `blind_quality_gate_passed=false`, `gpu_training_ready=false`, `training_started=false`, `model_weights_changed=false`. `main` נשאר ללא שינוי.
