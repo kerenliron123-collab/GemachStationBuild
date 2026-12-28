@@ -1,0 +1,54 @@
+name: Tanach.us UXLC authorized source snapshot
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/fetch_tanach_us_uxlc_snapshot.py
+      - lab/training_data/test_fetch_tanach_us_uxlc_snapshot.py
+      - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
+      - .github/workflows/tanach-us-uxlc-source-snapshot.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tanach-us-uxlc-source-snapshot
+  cancel-in-progress: true
+jobs:
+  verify-and-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test archive inspection and fail-closed classification
+        run: |
+          python -m unittest lab.training_data.test_fetch_tanach_us_uxlc_snapshot -v
+      - name: Fetch official archive and verify published SHA-256
+        run: |
+          python lab/training_data/fetch_tanach_us_uxlc_snapshot.py \
+            --output-dir build/tanach-us-uxlc-27.7
+      - name: Verify the resulting snapshot scope
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path("build/tanach-us-uxlc-27.7/tanach_us_uxlc_snapshot_manifest.json").read_text(encoding="utf-8"))
+          if p["text_version"] != "UXLC 2.6" or p["build"] != "27.7":
+              raise SystemExit("Wrong UXLC release")
+          if p["unmarked_book_count"] != 39 or p["dh_book_count_excluded_from_text_corpus"] != 5:
+              raise SystemExit("Unexpected source file classification")
+          if p["training_started"] or p["dataset_created"] or p["model_weights_changed"]:
+              raise SystemExit("Snapshot workflow must not create a dataset or train")
+          print(json.dumps(p, ensure_ascii=False, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tanach-us-uxlc-2.6-build-27.7-source-snapshot
+          path: build/tanach-us-uxlc-27.7/
+          if-no-files-found: error
+          retention-days: 30
