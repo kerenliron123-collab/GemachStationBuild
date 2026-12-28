@@ -1,12 +1,17 @@
 # דוח התקדמות — העורך התורני
 נכון ל־28 בדצמבר 2026
 
-## תמונת מצב
-- התקדמות כוללת משוערת: **43%** — ללא שינוי.
-- שלב פעיל: סגירת זכויות ואישורים למקורות, והמרת המקורות המאושרים לתוצרים שימושיים בעורך.
-- ענף פעיל: **torah-lab-stage-c**.
-- PR #1 פתוח ולא מוזג.
-- main וסביבת הייצור לא שונו.
+## תמונת מצב — עדכון ממוקד 28 בדצמבר 2026
+- התקדמות כוללת משוערת: **43%** — ללא שינוי; עדיין לא בוצע אימון אמיתי ולא הוכח שיפור איכות עיוור.
+- מיקוד פעיל: העברת מאגר Tanach.us הראשון דרך כל בדיקות ההכשרה, בלי לפתוח מחקר מקורות כללי.
+- מאגר SFT נבנה ואומת ב-CI: 46,426 דוגמאות; train ‏37,190; validation ‏4,774; test ‏4,462 (הטקסט של test לא הועלה כארטיפקט).
+- אימות provenance וגיבובי train/validation עברו; המאמן עבר preflight ואינו קורא את תוכן test.
+- בדיקת תוכנת האימון נתקעה בחוסר התאמה ב-TRL: ‏`SFTConfig` אינו מקבל את `warmup_ratio` שבו משתמש המאמן. תיקון התאימות והרצה חוזרת טרם בוצעו.
+- סביבת Dell Latitude E7470 אינה מתאימה לאימון CUDA; נדרש מארח GPU מרוחק עם לפחות 8 GiB VRAM פנויים.
+- `project_training_run_authorized=false`, ‏`blind_quality_gate_passed=false`, ‏`training_started=false`, ‏`model_weights_changed=false`.
+- ענף פעיל: **torah-lab-stage-c**; PR #1 פתוח ולא מוזג; `main` וסביבת הייצור לא שונו.
+- הסעיפים ההיסטוריים בהמשך מתעדים את המחקר הקודם; תמונת המצב המחייבת היא העדכון הזה והנספח המפורט בסוף הדוח.
+
 
 ## הישג חדש מאומת — Tanach.us
 - נבדקה הודעת המפרסם המקורית.
@@ -119,3 +124,37 @@
 - ענף מחקר בלבד: torah-lab-stage-c.
 - ראש ענף לאחר הסרת workflow הניקוי: fd207b65dad0861fbf880f058712a7197329855f.
 - main נשאר bfb7827401f5cbdcad1e8818e56100ff68855a87; PR #1 פתוח ולא מוזג.
+
+
+## עדכון ממוקד: המאגר הראשון עבר בנייה, provenance וקדם־בדיקת מאמן — 28.12.2026
+
+### תוצאה מאומתת
+- ריצת [Build authorized Tanach.us SFT dataset and preflight — 52377879959](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52377879959) הסתיימה **SUCCESS**.
+- נבנו 46,426 דוגמאות מתוך 23,213 פסוקים ב-39 קובצי XML, 929 פרקים; לכל פסוק דוגמת מראה מקום בעברית ודוגמת מראה מקום באנגלית, וההשלמה היא XML המקור המדויק.
+- חלוקה: train ‏37,190; validation ‏4,774; test ‏4,462. קבוצות המקור ויעדי XML זהים אינם חופפים בין המחיצות.
+- המאמן בדק את train ו-validation בלבד. קובץ test נבדק לנוכחות/גודל דרך ה-workflow, אך תוכנו לא נקרא על ידי המאמן ולא נמסר בארטיפקט.
+- 41,964 רשומות provenance של train+validation הוצלבו מול דוגמאות המאגר. לכל רשומה אומתו מקור האוסף, הרשאת המפרסם, אישור הכנת המאגר, ייחוס, מראה מקום וגיבוב פסוק XML. גיבובי הקבצים הגולמיים תואמים למניפסט.
+- פלט ה-preflight: `sft_training_preflight_passed`; בדיקות זכויות, builder, המאמן ואימות ה-workflow עברו.
+- ארטיפקט מסירה train+validation בלבד: [18082804757](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52377879959/artifacts/18082804757), גודל 3,737,694 bytes, digest ‏`sha256:da1b95e99da64e12b015cd9d624dbcafe282cd4eab332fa74bd07c09b4188e98`, בתוקף עד 28.3.2027.
+- בדיקות מעבדת המשפט התורני: [run 52377880037](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52377880037) — SUCCESS.
+
+### בדיקת סביבת האימון — חסם שנמצא
+- נוסף workflow לבדיקת חבילות, API, תצורת מודל ו-tokenizer: [run 52378430635](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52378430635).
+- התקנת PyTorch CPU וחבילות האימון הושלמה; `pip check` דיווח שאין דרישות שבורות. הגרסאות שהותקנו כללו Transformers ‏5.27.1, TRL ‏1.20.0, PEFT ‏0.22.0, Datasets ‏5.2.0 ו-Accelerate ‏1.16.0.
+- בדיקת חתימת API נכשלה לפני בדיקת revision/tokenizer של DictaLM: ‏`trl_SFTConfig_missing_parameters:warmup_ratio`. המאמן עדיין שולח `warmup_ratio`, אך ממשק `SFTConfig` בגרסה המותקנת אינו מציג פרמטר זה.
+- לכן ה-smoke test של Trainer זעיר ובדיקת metadata של מודל DictaLM לא הגיעו לביצוע בריצה זו. אין לטעון שתאימות הספריות או tokenizer של DictaLM אומתו.
+- הפעולה הבאה: להתאים את הגדרת ה-warmup לממשק הנתמך בפועל על ידי הגרסה הנעולה, להוסיף בדיקת יחידה, ולהריץ שוב את workflow הסביבה. אין להסתפק בהסרת בדיקת התאימות.
+
+### שערים שעדיין סגורים
+- `project_training_run_authorized=false` — הכנת המאגר אינה אישור להרצת אימון.
+- `blind_quality_gate_passed=false` — טרם קיימת השוואה עיוורת חיובית של לפחות 20 מקורות מזווגים עם גבול תחתון חיובי לרווח סמך 95%.
+- `training_started=false`; ‏`model_weights_changed=false`.
+- בדיקת האיכות העיוורת הקיימת הקודמת כללה שני מקורות בלבד והראתה תוצאה שלילית במדד המשולב; אין להשתמש בה כאישור.
+- מחשב היעד Dell Latitude E7470: ‏i5-6300U, ‏7.89 GiB RAM ו-Intel HD Graphics 520 ללא NVIDIA/CUDA. הוא מתאים להכנת נתונים ולבדיקות קוד בלבד. אימון LoRA בפועל מחייב סביבת GPU מתאימה עם לפחות 8 GiB VRAM פנויים.
+- האומדן הכולל נשאר **43%**. מאגר הנתונים הראשון מוכן ומאומת; סביבת תוכנה עדיין דורשת תיקון, ושער איכות, אישור הרצת פרויקט ו-GPU טרם הושלמו.
+
+### מצב Git
+- ענף מחקר: `torah-lab-stage-c`.
+- ראש הענף בזמן עדכון זה: `45a10a5606e0b6becca962ccb384eff64f5ef3e7` (לפני commit המסמכים הנוכחי).
+- `main`: ‏`bfb7827401f5cbdcad1e8818e56100ff68855a87`; לא השתנה.
+- PR #1 נשאר OPEN ולא מוזג. אין שינוי בייצור.

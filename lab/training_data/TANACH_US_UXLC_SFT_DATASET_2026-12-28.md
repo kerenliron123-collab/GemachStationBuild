@@ -102,3 +102,13 @@ Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, 
 - ענף מחקר בלבד: torah-lab-stage-c.
 - ראש ענף לאחר הסרת workflow הניקוי: fd207b65dad0861fbf880f058712a7197329855f.
 - main נשאר bfb7827401f5cbdcad1e8818e56100ff68855a87; PR #1 פתוח ולא מוזג.
+
+
+## אימות חוזר של המאגר וקדם־בדיקת המאמן — 28.12.2026
+- [Workflow 52377879959](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52377879959) — SUCCESS.
+- המאגר נבנה מחדש מאותו snapshot רשמי וה-workflow אימת את מלוא הספירות, ה-provenance, גיבובי הקבצים והמצב הסגור של שערי ההרצה.
+- נבדקו 41,964 רשומות provenance של train+validation מול הדוגמאות בפועל.
+- המאמן החזיר `sft_training_preflight_passed`; ‏`test_split_read_for_training=false`, ‏`project_training_run_authorized=false`, ‏`training_started=false`, ‏`model_weights_changed=false`.
+- artifact train+validation: [18082804757](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52377879959/artifacts/18082804757), ‏3,737,694 bytes, digest ‏`sha256:da1b95e99da64e12b015cd9d624dbcafe282cd4eab332fa74bd07c09b4188e98`, תפוגה 28 במרץ 2027.
+- לא הועלה artifact של test.
+

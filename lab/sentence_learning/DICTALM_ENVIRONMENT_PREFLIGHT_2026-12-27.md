@@ -129,3 +129,22 @@ A physical-GPU preflight remains to be run on the intended training host. The co
 המחשב זוהה בהצלחה, אך אינו CUDA-capable ואינו מתאים להרצת מסלול LoRA-SFT הנוכחי, הדורש לפחות 8 GiB VRAM פנויים. ערך AdapterRAM=1GB שמופיע ב-Windows CIM הוא דיווח זיכרון מתאם/מערכת ואינו הוכחה ל-VRAM ייעודית או ל-CUDA. אין לבצע אימון CPU במחשב זה; יש להשתמש בו להכנת קורפוס ובדיקות, ולהעביר אימון עתידי למארח GPU מתאים.
 
 הבדיקה הפיזית הושלמה; אין צורך בהרצה נוספת של hardware probe על E7470 אלא אם החומרה משתנה. לא הורדו משקולות, לא נוצר dataset ולא הופעל אימון.
+
+
+## אימות סביבת תוכנה בפועל — 28 בדצמבר 2026
+
+נוסף workflow ייעודי להתקנה ולבדיקת תאימות של סביבת DictaLM: [run 52378430635](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52378430635).
+
+### מה עבר
+- התקנת PyTorch CPU לצורך בדיקות תוכנה בלבד.
+- התקנת stack האימון: Transformers 5.27.1, Datasets 5.2.0, PEFT 0.22.0, TRL 1.20.0, Accelerate 1.16.0, Safetensors 0.8.0, SentencePiece 0.2.1 ו-Hugging Face Hub 2.8.0.
+- `pip check` הסתיים ב-"No broken requirements found".
+
+### מה נכשל ומה לא נבדק
+- בדיקת חתימת API מצאה `trl_SFTConfig_missing_parameters:warmup_ratio`.
+- המאמן עדיין משתמש ב-`warmup_ratio=0.05`, והפרמטר אינו מופיע בחתימת `SFTConfig` של ה-stack שהותקן.
+- ה-workflow עצר בבדיקת החוזה לפני בדיקת revision של DictaLM, config/tokenizer/chat template והקמת Trainer smoke.
+- לא נטענו משקולות DictaLM, לא נקרא `trainer.train()`, לא התחיל אימון ולא השתנו משקולות.
+
+### הפעולה הבאה
+לבדוק את ממשק `SFTConfig` בגרסאות הנעולות ולבחור הגדרת warmup נתמכת, לעדכן את המאמן ואת בדיקות היחידה, ולהריץ מחדש את workflow. רק אחרי הצלחה יש לנעול revision ולבדוק config/tokenizer; סביבת GPU אמיתית תיבדק בנפרד. אין להסיר או להחליש את שער התאימות.
