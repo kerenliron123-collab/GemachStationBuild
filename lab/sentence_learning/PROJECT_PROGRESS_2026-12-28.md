@@ -385,7 +385,9 @@
 ### ענף הערכה עיוורת עדכני
 - נפתח PR [#3](https://github.com/kerenliron123-collab/GemachStationBuild/pull/3), Draft, בענף `torah-lab-blind-eval-current`, המבוסס על גרסת `torah-lab-stage-c` העדכנית שהייתה זמינה בעת יצירתו. PR #2 נשאר פתוח ו-Draft; אין למזג אף אחד מהם.
 - CI אבטחה על HEAD של PR #3, run [52386187892](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52386187892), הסתיים SUCCESS: קומפילציה, בדיקת OpenSSL ו-14/14 בדיקות יחידה עברו (1.256 שניות).
-- סקירת קוד: דף המעריך מוצפן ב-AES-256-CBC עם PBKDF2-HMAC-SHA256 ו-HMAC-SHA256. לעומת זאת, קובץ מיפוי A/B מוצפן ב-workflow עם OpenSSL AES-256-CBC + PBKDF2 ללא MAC/אימות שלמות. יש להוסיף HMAC או הצפנה מאומתת לפני שמסתמכים על קובץ המיפוי.
+- תיקון אבטחה נוסף בענף PR #3: קובץ מיפוי A/B עבר להצפנה מאומתת באמצעות אותו מנגנון AES-256-CBC + PBKDF2-HMAC-SHA256 + HMAC-SHA256, עם הקשר קריפטוגרפי נפרד למיפוי. נוספו בדיקות round-trip, שינוי ciphertext, סיסמה שגויה והפרדת הקשרים.
+- CI האחרון על HEAD ‏`60beed0e101fae27fe8686656625267a1eab68c8`, run [52386522655](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52386522655), נכשל בבדיקות: 16/18 עברו ושתי בדיקות נכשלו בגלל `NameError: json is not defined` בקובץ `test_prepare_private_blind_page.py`. זהו כשל בבדיקות החדשות, לא כשל הצפנה שדווח; יש להוסיף import חסר ולהריץ CI מחדש לפני סימון PASS.
+- בדיקת דפדפן מקומית מלאה עדיין לא בוצעה: פתיחת הקובץ offline, פענוח WebCrypto, דירוג ושמירת `blind-ratings.jsonl` נותרו לאימות.
 - נדרשת עדיין בדיקת דפדפן מקומית מלאה: פתיחת הקובץ offline, פענוח WebCrypto, דירוג ושמירת `blind-ratings.jsonl`. בדיקות היחידה אינן מוכיחות את זרימת הדפדפן.
 - שני Secrets נפרדים נדרשים: `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE`. חיבור GitHub הזמין אינו מאפשר לקרוא את ערכי Secrets; אין לטעון שהוגדרו או אומתו.
 - PR #3 מול HEAD הנוכחי של `torah-lab-stage-c` הוא 11 commits ahead ו-8 behind, עם שינויים חופפים במסמכי ההעברה/התקדמות וב-workflow. לפני שילוב יש לעדכן אותו מול HEAD הנוכחי, לפתור התנגשויות ולהריץ שוב CI. לא בוצע merge.
