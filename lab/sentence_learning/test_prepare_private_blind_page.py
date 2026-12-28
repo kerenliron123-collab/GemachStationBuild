@@ -46,7 +46,7 @@ class PrivateBlindPageTests(unittest.TestCase):
             self.assertFalse(output.with_name(output.name+".tmp").exists())
     def test_webcrypto_source_uses_the_same_null_terminated_context(self):
         page = render_locked_html(encrypt_payload(b'<html>test</html>', 'a-secure-reviewer-passphrase-2026'))
-        self.assertIn(r'TORAH-BLIND-REVIEW-V1\0', page)
+        self.assertIn(r'TORAH-BLIND-REVIEW-V1\x00', page)
         self.assertEqual(CONTEXT, b'TORAH-BLIND-REVIEW-V1\x00')
 
     def test_private_mapping_file_round_trips_with_hmac_authentication(self):
