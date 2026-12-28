@@ -455,10 +455,11 @@ jobs:
             --input blind-review.html \
             --output blind-reviewer-access.html \
             --passphrase-env BLIND_REVIEWER_PASSPHRASE
-          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
-            -in blind-review-private-key.json \
-            -out blind-review-private-key.json.enc \
-            -pass env:BLIND_MAPPING_PASSPHRASE
+          python lab/sentence_learning/prepare_private_blind_page.py \
+            --input blind-review-private-key.json \
+            --output blind-review-private-key.json.enc \
+            --passphrase-env BLIND_MAPPING_PASSPHRASE \
+            --encrypt-raw
           chmod 600 blind-review-private-key.json.enc
           rm -f blind-review.html blind-review-packet.jsonl blind-review-private-key.json
           echo "encrypted=true" >> "$GITHUB_OUTPUT"
