@@ -76,5 +76,18 @@ class TanachTrainingPermissionTests(unittest.TestCase):
             validate_authorization(doc)
 
 
+    def test_report_keeps_publisher_scope_and_source_exclusions_explicit(self):
+        report = validate_authorization(self.valid_copy())
+        self.assertIn("SFT training data", report["publisher_confirmed_uses"])
+        self.assertIn("LoRA training data", report["publisher_confirmed_uses"])
+        self.assertIn("model-weight updates", report["publisher_confirmed_uses"])
+        self.assertTrue(report["attribution_required"])
+        self.assertIn(
+            "historical Sefaria text versions not matched to this UXLC snapshot",
+            report["excluded_material"],
+        )
+        self.assertIn("third-party fonts", report["excluded_material"])
+
+
 if __name__ == "__main__":
     unittest.main()
