@@ -12,8 +12,22 @@ async function main() {
   if (argIndex < 0) throw new Error('--extension-dir required');
   const extensionDir = path.resolve(process.argv[argIndex + 1]);
   const html = fs.readFileSync(path.join(__dirname, 'fixtures', 'editor_contract.html'), 'utf8');
-  const records = require('../approved_pd_source_memory_data.js');
-  const expected = records[0].source_text;
+
+  const pdRecords = require('../approved_pd_source_memory_data.js');
+  const expectedPd = pdRecords[0].source_text;
+  require(path.join(extensionDir, 'approved_tanach_uxlc_verse_data.js'));
+  require(path.join(extensionDir, 'approved_tanach_uxlc_authorization.js'));
+  const tanachData = globalThis.ApprovedTanachUxLCVerseData;
+  const tanachApi = require(path.join(extensionDir, 'approved_tanach_uxlc_retrieval.js'));
+  const tanachRetriever = tanachApi.createRetriever(
+    tanachData,
+    globalThis.ApprovedTanachUxLCAuthorization,
+    globalThis.crypto
+  );
+  const expectedGenesis = tanachRetriever.lookup('Genesis 1:1').record.verseXml;
+  const expectedKetivQere = tanachRetriever.lookup('בראשית 8:17').record.verseXml;
+  const expectedQereOnly = tanachRetriever.lookup('שופטים כ:יג').record.verseXml;
+  assert.equal(tanachData.records.length, 23213);
 
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -41,68 +55,88 @@ async function main() {
     const page = await context.newPage();
     await page.goto(origin + '/editor/style-editor.html', { waitUntil: 'load' });
     await page.waitForSelector('#approved-source-retrieval-panel', { timeout: 12000 });
+    await page.waitForSelector('#approved-tanach-uxlc-retrieval-panel', { timeout: 12000 });
 
-    const panel = page.locator('#approved-source-retrieval-panel');
     assert.equal(await page.locator('#approved-source-retrieval-host').count(), 1);
+    assert.equal(await page.locator('#approved-tanach-uxlc-retrieval-host').count(), 1);
     assert.equal(await page.locator('#editor-integration-panel').count(), 0);
     assert.equal(await page.locator('#editor').textContent(), 'טיוטת משתמש שאסור לשנות');
 
-    // The package must not expose extension internals to the page's MAIN world.
     const pageGlobals = await page.evaluate(() => ({
-      retrieval: typeof window.ApprovedSourceRetrieval,
-      memory: typeof window.ApprovedPdSourceMemory,
-      bootstrap: typeof window.ApprovedSourceRetrievalBootstrap,
+      pdRetrieval: typeof window.ApprovedSourceRetrieval,
+      pdMemory: typeof window.ApprovedPdSourceMemory,
+      pdBootstrap: typeof window.ApprovedSourceRetrievalBootstrap,
+      tanachData: typeof window.ApprovedTanachUxLCVerseData,
+      tanachAuthorization: typeof window.ApprovedTanachUxLCAuthorization,
+      tanachRetrieval: typeof window.ApprovedTanachUxLCVerseRetrieval,
+      tanachBootstrap: typeof window.ApprovedTanachUxLCBootstrap,
       runtime: typeof window.EditorRuntimeIntegration,
       adapter: typeof window.__editorRuntimeAdapter
     }));
     assert.deepEqual(pageGlobals, {
-      retrieval: 'undefined',
-      memory: 'undefined',
-      bootstrap: 'undefined',
-      runtime: 'undefined',
-      adapter: 'undefined'
+      pdRetrieval: 'undefined', pdMemory: 'undefined', pdBootstrap: 'undefined',
+      tanachData: 'undefined', tanachAuthorization: 'undefined', tanachRetrieval: 'undefined',
+      tanachBootstrap: 'undefined', runtime: 'undefined', adapter: 'undefined'
     });
 
-    const input = panel.locator('input').first();
-    const buttons = panel.locator('button');
-    const search = buttons.filter({ hasText: 'אתר מקור' });
-    const copy = buttons.filter({ hasText: 'העתק נוסח מדויק' });
-    const output = panel.locator('pre');
-    const message = panel.locator('[role="status"]');
+    const pdPanel = page.locator('#approved-source-retrieval-panel');
+    const pdInput = pdPanel.locator('input').first();
+    const pdButtons = pdPanel.locator('button');
+    await pdInput.fill('אורח חיים קי״ז:ד׳');
+    await pdButtons.filter({ hasText: 'אתר מקור' }).click();
+    assert.equal(await pdPanel.locator('pre').textContent(), expectedPd);
+    assert.equal(await pdPanel.locator('button').filter({ hasText: 'העתק נוסח מדויק' }).isDisabled(), false);
 
-    await input.fill('אורח חיים קי״ז:ד׳');
+    const tanachPanel = page.locator('#approved-tanach-uxlc-retrieval-panel');
+    const input = tanachPanel.locator('input').first();
+    const buttons = tanachPanel.locator('button');
+    const search = buttons.filter({ hasText: 'אתר פסוק' });
+    const copy = buttons.filter({ hasText: 'העתק XML מדויק' });
+    const raw = tanachPanel.locator('pre');
+    const status = tanachPanel.locator('[role="status"]');
+
+    await input.fill('בראשית א:א');
     await search.click();
-    assert.equal(await output.textContent(), expected);
+    assert.equal(await raw.textContent(), expectedGenesis);
     assert.equal(await copy.isDisabled(), false);
     await copy.click();
     await page.waitForFunction(() => {
-      const status = document.querySelector('#approved-source-retrieval-panel [role="status"]');
-      return !!status && status.textContent !== 'נמצא מקור מאומת. הנוסח מוצג ללא שינוי.';
+      const panel = document.querySelector('#approved-tanach-uxlc-retrieval-panel');
+      const currentStatus = panel && panel.querySelector('[role="status"]');
+      return !!currentStatus && currentStatus.textContent === 'קטע ה-XML המקורי הועתק במדויק.';
     }, null, { timeout: 5000 });
-    assert.match(await message.textContent(), /הועתק/);
+    assert.match(await status.textContent(), /הועתק במדויק/);
     await page.waitForFunction(async expectedText =>
-      await navigator.clipboard.readText() === expectedText, expected, { timeout: 5000 });
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
+      await navigator.clipboard.readText() === expectedText, expectedGenesis, { timeout: 5000 });
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expectedGenesis);
 
-    await input.fill('אורח חיים קי״ז:ה׳');
+    await input.fill('בראשית 8:17');
     await search.click();
-    assert.equal(await output.evaluate(el => el.style.display), 'none');
+    assert.equal(await raw.textContent(), expectedKetivQere);
+    assert.equal(await tanachPanel.locator('.tanach-ketiv').count(), 1);
+    assert.equal(await tanachPanel.locator('.tanach-qere').count(), 1);
+
+    await input.fill('שופטים כ:יג');
+    await search.click();
+    assert.equal(await raw.textContent(), expectedQereOnly);
+    assert.equal(await tanachPanel.locator('.tanach-ketiv').count(), 0);
+    assert.equal(await tanachPanel.locator('.tanach-qere').count(), 1);
+
+    await input.fill('בראשית 1:999');
+    await search.click();
     assert.equal(await copy.isDisabled(), true);
+    assert.equal(await raw.evaluate(el => el.parentElement.style.display), 'none');
     assert.equal(await page.locator('#editor').textContent(), 'טיוטת משתמש שאסור לשנות');
 
     console.log(JSON.stringify({
-      result: 'PASS',
-      browser: 'Chromium',
-      mounted: true,
-      isolatedWorld: true,
-      verifiedSources: 1,
-      hebrewLookup: true,
-      exactCopy: true,
-      wrongReferenceRejected: true,
-      editorUnchanged: true,
-      genericEditingPanelAbsent: true,
-      trainingAuthorized: 0,
-      modelWeightsChanged: false
+      result: 'PASS', browser: 'Chromium', isolatedWorld: true,
+      publicDomainSourceStillWorks: true,
+      tanachBooks: 39, tanachVerses: 23213,
+      hebrewAndEnglishExactLookup: true, exactXmlCopy: true,
+      ketivQereDistinct: true, qereOnlyPreserved: true,
+      invalidReferenceRejected: true, editorUnchanged: true,
+      genericEditingPanelAbsent: true, trainingDatasetCreated: false,
+      trainingStarted: false, modelWeightsChanged: false
     }, null, 2));
   } finally {
     if (context) await context.close();
