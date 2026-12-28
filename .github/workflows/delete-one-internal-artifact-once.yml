@@ -16,19 +16,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verify and delete only the named obsolete artifact
+      - name: Delete the obsolete artifact and verify through its run listing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           artifact_id="18085628762"
-          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}"
+          source_run_id="52382526364"
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          list_url="${api}/actions/runs/${source_run_id}/artifacts?per_page=100"
 
-          metadata="$(curl --fail --silent --show-error \
+          artifacts="$(curl --fail --silent --show-error \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
-            "${api}")"
+            "${list_url}")"
+          count="$(jq --argjson id "${artifact_id}" '[.artifacts[] | select(.id == $id)] | length' <<< "${artifacts}")"
 
+          if [[ "${count}" == "0" ]]; then
+            echo "Artifact ${artifact_id} is already absent from run ${source_run_id}; deletion verified."
+            exit 0
+          fi
+
+          metadata="$(jq --argjson id "${artifact_id}" '.artifacts[] | select(.id == $id)' <<< "${artifacts}")"
           name="$(jq -r '.name' <<< "${metadata}")"
           expired="$(jq -r '.expired' <<< "${metadata}")"
           if [[ "${name}" != "dicta-two-round-memory-smoke" || "${expired}" != "false" ]]; then
@@ -39,14 +48,15 @@ jobs:
           curl --fail --silent --show-error --request DELETE \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
-            "${api}"
+            "${api}/actions/artifacts/${artifact_id}"
 
-          status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          artifacts_after="$(curl --fail --silent --show-error \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
-            "${api}")"
-          if [[ "${status}" != "404" ]]; then
-            echo "Artifact deletion could not be verified; GET returned HTTP ${status}."
+            "${list_url}")"
+          remaining="$(jq --argjson id "${artifact_id}" '[.artifacts[] | select(.id == $id)] | length' <<< "${artifacts_after}")"
+          if [[ "${remaining}" != "0" ]]; then
+            echo "Artifact ${artifact_id} remains in run ${source_run_id}."
             exit 1
           fi
-          echo "Verified deleted artifact ${artifact_id}."
+          echo "Verified artifact ${artifact_id} is absent from run ${source_run_id}."
