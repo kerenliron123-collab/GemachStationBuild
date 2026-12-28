@@ -10,6 +10,8 @@ on:
       - lab/sentence_learning/test_blind_review.py
       - lab/sentence_learning/prepare_private_blind_page.py
       - lab/sentence_learning/test_prepare_private_blind_page.py
+      - lab/sentence_learning/prepare_blind_review_html.py
+      - lab/sentence_learning/test_blind_review_browser.py
       - lab/sentence_learning/BLIND_REVIEW_SECURITY_2026-12-28.md
       - .github/workflows/torah-dictalm-sentence-smoke.yml
       - .github/workflows/blind-private-eval-tests.yml
@@ -44,3 +46,18 @@ jobs:
           python -m unittest -v \
             test_blind_review \
             test_prepare_private_blind_page
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned Playwright test runner
+        run: python -m pip install --disable-pip-version-check playwright==1.66.1
+      - name: Install Chromium and required system libraries
+        run: python -m playwright install --with-deps chromium
+      - name: Verify offline WebCrypto unlock, blinded ratings and JSONL download
+        working-directory: lab/sentence_learning
+        run: python -m unittest -v test_blind_review_browser
