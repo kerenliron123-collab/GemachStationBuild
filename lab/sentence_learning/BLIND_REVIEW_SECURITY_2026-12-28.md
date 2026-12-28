@@ -4,18 +4,17 @@
 המאגר `kerenliron123-collab/GemachStationBuild` ציבורי. לכן כל Actions artifact שמתפרסם בו חייב להיחשב גלוי לכל מי שיכול לקרוא את המאגר. מפתח blind או דוח שממפה A/B ל-baseline/memory לא יועלו כטקסט גלוי.
 
 ## מה מותר להעביר למעריך
-רק ארטיפקט `torah-blind-reviewer-package`, הכולל:
-- `blind-review.html` — דף עברי שמציג את המקור ושתי הצעות A/B, ללא מזהה מקור, שם מודל או שיוך זרוע.
-- `BLIND_REVIEW_INSTRUCTIONS.txt` — הוראות למילוי ולהפקת `blind-ratings.jsonl`.
+רק את הקובץ המוצפן `blind-reviewer-access.html`. המעריך מקבל את סיסמתו בערוץ נפרד, פותח את הקובץ מקומית, מדרג את A ואת B, ומוריד `blind-ratings.jsonl`.
 
-אין להעביר למעריך את מפתח הפענוח, דוח הניסוי הפנימי, מסדי הנתונים, או ארטיפקטים פנימיים אחרים.
+אין להעביר למעריך את מפתח המיפוי, סיסמת המיפוי, דוח הניסוי הפנימי או מסדי הנתונים. אין להעלות דף HTML או JSONL גלויים ל-repository ציבורי.
 
-## שמירת מפתח פרטית
-1. בעל המאגר מגדיר secret ב-GitHub: Settings → Secrets and variables → Actions → New repository secret.
-2. שם הסוד: `TORAH_BLIND_MAPPING_PASSPHRASE`.
-3. הסוד צריך להיות passphrase אקראי וחזק. אין לשמור אותו בקוד, במסמך, ב-commit או בלוג.
-4. ה-workflow מצפין את דף המעריך ואת `blind-review-private-key.json` באותו פרופיל מאומת: AES-256-CBC, PBKDF2-HMAC-SHA256 ב-600,000 iterations ו-HMAC-SHA256. כל קובץ מקבל salt ו-IV אקראיים; רק מעטפות ciphertext מורשות לעלות כ-artifact.
-5. אם secret אינו מוגדר, ה-workflow אינו מעלה מפתח; הוא מוחק את המפתח הגולמי ומדווח שהערכת הדירוג לא תוכל להתבצע עד להרצה חוזרת עם secret.
+## שני Secrets נפרדים — חובה לפני הפקת חבילת הערכה
+ב-GitHub: Settings → Secrets and variables → Actions → New repository secret.
+
+1. `TORAH_BLIND_REVIEWER_PASSPHRASE` — סיסמה אקראית חזקה באורך 20 תווים לפחות; מיועדת להצפנת דף המעריך. את הסיסמה מוסרים למעריך בערוץ נפרד.
+2. `TORAH_BLIND_MAPPING_PASSPHRASE` — סוד נפרד, לבעל הפרויקט בלבד. הוא מצפין את מיפוי A/B ל-baseline/memory.
+
+אין להשתמש באותה סיסמה לשני התפקידים. אין לשמור סיסמאות בקוד, במסמך, ב-commit או בלוג. שני הסודות חייבים להיות מוגדרים יחד; אם אחד מהם חסר, ה-workflow מוחק את קובצי ה-plaintext ואינו מעלה אף אחד משני ה-artifacts.
 
 ## פענוח מפתח המיפוי לבעל המאגר בלבד
 
@@ -65,3 +64,10 @@ python lab/sentence_learning/learning_scorecard.py \
 - נוספו בדיקות round-trip, שינוי תג, סיסמה שגויה והפרדת הקשר. יש להמתין לאימות CI לפני שימוש ב-envelope החדש.
 
 הצפנת מפתח המיפוי הבלתי-מאומתת של OpenSSL CBC הוסרה מה-workflow. אין להשתמש בארטיפקטים היסטוריים של מפתח CBC ללא HMAC; הפענוח הנוכחי בודק את תג HMAC לפני פענוח וכתיבת plaintext.
+
+## אימות אחרון — 28 בדצמבר 2026
+- CI [52387258659](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52387258659) הסתיים SUCCESS: 19/19 בדיקות עברו ב-2.709 שניות.
+- נבדקו הצפנת דף המעריך, מעטפת מיפוי מאומתת עם HMAC, דחיית תג ששונה, דחיית סיסמה שגויה, הפרדת הקשרי ההצפנה, seed אקראי, ותקינות תו NUL המשותף ל-Python ול-WebCrypto.
+- עדיין לא בוצעה בדיקת Chrome/Edge מלאה לפתיחת הקובץ המוצפן, פענוח בזמן אמת, מילוי דירוגים והורדת JSONL.
+- ערכי שני ה-Secrets אינם ניתנים לקריאה דרך החיבור המחובר; אין אישור שהם הוגדרו. יש להגדירם ידנית ב-GitHub לפני הרצת ניסוי.
+- המאגר נשאר Public. ה-artifacts המוצפנים גלויים להורדה אך תוכנם מוגן בסיסמה; העברת Visibility ל-Private דרושה להגבלת ההורדה ברמת GitHub.
