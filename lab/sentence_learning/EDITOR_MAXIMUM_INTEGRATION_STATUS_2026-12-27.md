@@ -192,3 +192,9 @@
 - אינדקס 39 ספרים, 929 פרקים ו-23,213 פסוקים נבנה ונבדק ב-CI [52290431537](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290431537).
 - כתיב/קרי נשמרו בנפרד; 1,111 פסוקים כוללים רכיבי כתיב/קרי. אין flattening או בחירת נוסח. ארטיפקט: [18048136566](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290431537/artifacts/18048136566).
 - האינדקס טרם מחובר לפאנל העורך. מדיניות UI לכתיב/קרי ובדיקה מקומית נדרשות. לא נוצר dataset ולא הופעל אימון; משקולות ללא שינוי.
+
+ 
+### אימות חוזר וארטיפקט עדכני — 28.12.2026, 12:03 UTC
+- ריצת CI חוזרת לאחר עדכון מנגנון שחזור המקור: [run #12 — 52290830727](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290830727) — success.
+- כל השלבים עברו: בדיקות המקור והאינדקס, שחזור הארטיפקט המאומת, בדיקת גיבוב/מבנה, בניית אינדקס 23,213 הפסוקים, בדיקת היקף והעלאת ארטיפקט.
+- הארטיפקט האחרון: [18049105269](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290830727/artifacts/18049105269), גודל 7,738,545 bytes, SHA-256 חבילת הארטיפקט `69670c52572717db2d8b34be144e6aea0a67da1af2b88932293d69b3655321a4`; תוקף עד 28.3.2027.
