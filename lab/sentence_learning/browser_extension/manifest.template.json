@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Approved Torah Source Retrieval — Private Research",
   "short_name": "Torah Source",
-  "version": "0.2.0",
-  "description": "Private, isolated, read-only retrieval of explicitly approved Public Domain Torah source passages.",
+  "version": "0.3.0",
+  "description": "Private, isolated, read-only retrieval of approved Torah source passages.",
   "minimum_chrome_version": "102",
   "content_scripts": [
     {
@@ -13,7 +13,11 @@
       "js": [
         "approved_source_retrieval.js",
         "approved_pd_source_memory_data.js",
-        "approved_source_retrieval_bootstrap.js"
+        "approved_source_retrieval_bootstrap.js",
+        "approved_tanach_uxlc_authorization.js",
+        "approved_tanach_uxlc_verse_data.js",
+        "approved_tanach_uxlc_retrieval.js",
+        "approved_tanach_uxlc_bootstrap.js"
       ],
       "run_at": "document_idle"
     }
