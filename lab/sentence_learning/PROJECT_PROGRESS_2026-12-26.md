@@ -1011,3 +1011,9 @@ CI run 52082440229 הופעל מחדש עבור HEAD c90997c94941e2f68a390c73337
 - CI [52290431537](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290431537) success; ארטיפקט [18048136566](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290431537/artifacts/18048136566), 7,738,545 bytes.
 - לא נוצר dataset, לא הופעל אימון, לא השתנו משקולות ולא עבר blind quality gate. אישור המקור אינו מחליף את שערי האיכות והאישור להרצת אימון.
 - נותר לחבר את המקור לפאנל העורך לאחר הגדרת תצוגת כתיב/קרי ובדיקה מקומית. אומדן ההתקדמות ההנדסי הכללי נשאר 43% עד בדיקת runtime בעורך המקורי.
+
+ 
+### אימות חוזר וארטיפקט עדכני — 28.12.2026, 12:03 UTC
+- ריצת CI חוזרת לאחר עדכון מנגנון שחזור המקור: [run #12 — 52290830727](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290830727) — success.
+- כל השלבים עברו: בדיקות המקור והאינדקס, שחזור הארטיפקט המאומת, בדיקת גיבוב/מבנה, בניית אינדקס 23,213 הפסוקים, בדיקת היקף והעלאת ארטיפקט.
+- הארטיפקט האחרון: [18049105269](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290830727/artifacts/18049105269), גודל 7,738,545 bytes, SHA-256 חבילת הארטיפקט `69670c52572717db2d8b34be144e6aea0a67da1af2b88932293d69b3655321a4`; תוקף עד 28.3.2027.
