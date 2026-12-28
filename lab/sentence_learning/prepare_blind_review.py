@@ -277,7 +277,7 @@ def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, action="append", required=True,
-                        help="Completed run_approved_memory_experiment JSON; repeat per source.")
+                        help="Completed single-source or multi-source paired experiment report; repeat for additional reports.")
     parser.add_argument("--study-id", required=True)
     parser.add_argument("--packet", type=Path, required=True,
                         help="Reviewer-facing JSONL. Do not include the mapping key.")
