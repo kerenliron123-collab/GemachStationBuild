@@ -74,7 +74,13 @@ async function main() {
     await search.click();
     assert.equal(await output.textContent(), expected);
     await copy.click();
+    await page.waitForFunction(() => {
+      const status = document.querySelector('#approved-source-retrieval-panel [role="status"]');
+      return !!status && /הועתק|אינה זמינה/.test(status.textContent || '');
+    }, { timeout: 5000 });
     assert.match(await message.textContent(), /הועתק/);
+    await page.waitForFunction(async expectedText =>
+      await navigator.clipboard.readText() === expectedText, expected, { timeout: 5000 });
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
 
     await input.fill('אורח חיים קי״ז:ה׳');
