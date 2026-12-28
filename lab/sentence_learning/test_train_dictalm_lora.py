@@ -116,7 +116,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
     def test_tanach_dataset_requires_exact_snapshot_and_publisher_permission(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "tanakh-data"
-            self._write_tanakh_bundle(root)
+            self._write_tanach_bundle(root)
             manifest_path = root / "manifest.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             manifest["source_archive_sha256"] = "0" * 64
