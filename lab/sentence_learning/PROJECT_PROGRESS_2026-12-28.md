@@ -408,3 +408,15 @@
 - בעת תיעוד זה לא נוצר artifact חדש של attempt 2 ולא הושלמו שלבי multi-source או blind. אין לשתף תוצרים אם ייווצרו.
 - מסלול ההערכה המוצפן ממשיך בנפרד ב-PR #3; CI האחרון על מיפוי מוצפן נכשל בשתי בדיקות עקב import חסר של `json`, ויש לתקן ולהריץ מחדש.
 - אין להפעיל rerun נוסף ל-#78. לאחר ביטולו יש להמתין לתיקון CI של PR #3, לוודא בדפדפן וב-Secrets, ורק אז להפעיל ריצה חדשה על workflow בטוח.
+
+
+## חיבור Kaggle חינמי ובדיקת GPU ראשונה — 29 בדצמבר 2026
+
+- המשתמש דיווח שהוסיף ב-GitHub Actions Secret בשם KAGGLE_API_TOKEN. ערך ה-secret אינו קריא דרך החיבור, ולכן עצם ההגדרה טרם אומתה; אימות בפועל יתבצע ב-workflow.
+- נבחר מסלול ללא מנוי MCP/ChatGPT וללא Hugging Face Jobs בתשלום: GitHub Actions מפעיל Kaggle CLI באמצעות KAGGLE_API_TOKEN.
+- לפי התיעוד הרשמי של Kaggle CLI 2.2.6, משתנה הסביבה KAGGLE_API_TOKEN נתמך לאימות non-interactive; kaggle kernels push --no-run מאפשר להעלות גרסה בלי להריץ, וההרצה עם --accelerator NvidiaTeslaT4 מבקשת GPU T4x2. כאן מוגדרת בדיקת GPU קצרה ומוגבלת בזמן, לא אימון.
+- נוסף workflow .github/workflows/kaggle-free-gpu-preflight.yml ו-notebook פרטי Torah Lab GPU Preflight. ה-notebook בודק CUDA, מספר GPU, זיכרון לכל GPU ופעולת matrix multiplication קטנה; הוא אינו מוריד DictaLM, אינו טוען משקולות ואינו קורא נתוני אימון.
+- ה-workflow מתוכנן להעלות ולהפעיל notebook פרטי ב-Kaggle עם timeout של 600 שניות, להמתין להשלמה, להוריד את gpu-preflight.json ולשמור אותו כ-GitHub Actions artifact ל-14 יום. הטוקן מועבר רק כ-secret env; אין כתיבת token ל-repository, notebook או artifact.
+- תוצאת GPU טרם אומתה עד לסיום GitHub Actions. אין לסמן gpu_training_ready=true עד לקריאת הדוח והצלחת בדיקת GPU בפועל.
+- אין בכך אישור להריץ LoRA/SFT. project_training_run_authorized=false, blind_quality_gate_passed=false, training_started=false, model_weights_changed=false.
+- ענף עבודה: torah-lab-stage-c. main אינו משתנה; אין merge או שינוי ייצור.

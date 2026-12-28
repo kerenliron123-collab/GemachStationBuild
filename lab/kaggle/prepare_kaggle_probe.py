@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Prepare a private Kaggle GPU preflight kernel without exposing credentials."""
+from __future__ import annotations
+import argparse, csv, json, os, re, shutil
+from pathlib import Path
+from typing import Any
+
+USERNAME_KEYS = {"username", "user_name", "owner"}
+USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,49}$")
+
+def walk_usernames(value: Any):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if str(key).lower() in USERNAME_KEYS and isinstance(item, str):
+                yield item
+            yield from walk_usernames(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from walk_usernames(item)
+
+def account_from_cache() -> str | None:
+    config_dir = Path(os.environ.get("KAGGLE_CONFIG_DIR", Path.home() / ".kaggle"))
+    cache = config_dir / "access_token_cache.json"
+    if not cache.is_file():
+        return None
+    try:
+        data = json.loads(cache.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    for candidate in walk_usernames(data):
+        candidate = candidate.strip().lower()
+        if USERNAME_RE.fullmatch(candidate):
+            return candidate
+    return None
+
+def account_from_kernel_list(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    try:
+        with path.open(newline="", encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                for key in ("ref", "Ref", "kernelRef", "kernel_ref"):
+                    ref = row.get(key)
+                    if isinstance(ref, str) and "/" in ref:
+                        candidate = ref.split("/", 1)[0].strip().lower()
+                        if USERNAME_RE.fullmatch(candidate):
+                            return candidate
+    except (OSError, csv.Error):
+        return None
+    return None
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--kernel-list", type=Path, required=True)
+    parser.add_argument("--github-output", type=Path, required=True)
+    parser.add_argument("--notebook", type=Path, required=True)
+    args = parser.parse_args()
+    if not os.environ.get("KAGGLE_API_TOKEN"):
+        raise SystemExit("KAGGLE_API_TOKEN is missing from the GitHub Actions secret environment.")
+    username = account_from_cache() or account_from_kernel_list(args.kernel_list)
+    if not username:
+        raise SystemExit(
+            "Kaggle authentication succeeded, but the CLI did not expose the account handle. "
+            "Add KAGGLE_USERNAME as a separate GitHub Actions secret containing your Kaggle profile slug."
+        )
+    kernel_ref = f"{username}/torah-lab-gpu-preflight"
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(args.notebook, args.output_dir / "gpu_preflight.ipynb")
+    metadata = {
+        "id": kernel_ref,
+        "title": "Torah Lab GPU Preflight",
+        "code_file": "gpu_preflight.ipynb",
+        "language": "python",
+        "kernel_type": "notebook",
+        "is_private": "true",
+        "enable_gpu": "true",
+        "enable_tpu": "false",
+        "enable_internet": "false",
+        "machine_shape": "NvidiaTeslaT4",
+        "dataset_sources": [],
+        "competition_sources": [],
+        "kernel_sources": [],
+        "model_sources": [],
+    }
+    (args.output_dir / "kernel-metadata.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    with args.github_output.open("a", encoding="utf-8") as handle:
+        handle.write(f"kernel_ref={kernel_ref}\n")
+        handle.write(f"kaggle_username={username}\n")
+    print(f"Prepared private GPU preflight kernel for Kaggle account: {username}")
+    print("Kernel metadata requests NVIDIA T4x2; no model or training data is included.")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
