@@ -47,7 +47,7 @@ jobs:
             --authorization lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json \
             --output-dir dist/tanach-browser-data
       - name: Test extension builder, isolation and package contents
-        run: python -m unittest lab/sentence_learning/test_build_browser_extension.py -v
+        run: python -m unittest discover -s lab/sentence_learning -p 'test_build_browser_extension.py' -v
       - name: Build private install and browser-test extension
         run: |
           python lab/sentence_learning/browser_extension/build_browser_extension.py \
