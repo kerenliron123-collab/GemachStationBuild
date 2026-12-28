@@ -1,24 +1,33 @@
-# שמירת מפתח והפצת בדיקה עיוורת — 28 בדצמבר 2026
+# שמירת פרטיות בבדיקה עיוורת — 28 בדצמבר 2026
 
 ## מצב המאגר
-המאגר `kerenliron123-collab/GemachStationBuild` ציבורי. לכן כל Actions artifact שמתפרסם בו חייב להיחשב גלוי לכל מי שיכול לקרוא את המאגר. מפתח blind או דוח שממפה A/B ל-baseline/memory לא יועלו כטקסט גלוי.
+המאגר `kerenliron123-collab/GemachStationBuild` ציבורי. לכן כל Actions artifact גלוי לקוראי המאגר, גם אם שמו כולל "reviewer-only". אין להעלות אליו דף הערכה, נוסח מועמדים, מפתח או שיוך זרועות בטקסט גלוי.
 
-## מה מותר להעביר למעריך
-רק ארטיפקט `torah-blind-reviewer-package`, הכולל:
-- `blind-review.html` — דף עברי שמציג את המקור ושתי הצעות A/B, ללא מזהה מקור, שם מודל או שיוך זרוע.
-- `BLIND_REVIEW_INSTRUCTIONS.txt` — הוראות למילוי ולהפקת `blind-ratings.jsonl`.
+## שני סודות נפרדים — חובה לפני הפקת חבילת הערכה
+ב-GitHub: Settings → Secrets and variables → Actions → New repository secret.
 
-אין להעביר למעריך את מפתח הפענוח, דוח הניסוי הפנימי, מסדי הנתונים, או ארטיפקטים פנימיים אחרים.
+1. `TORAH_BLIND_REVIEWER_PASSPHRASE` — סיסמה אקראית חזקה באורך 20 תווים לפחות. היא מגינה על דף ההערכה שהמעריך פותח. יש למסור אותה למעריך בערוץ נפרד.
+2. `TORAH_BLIND_MAPPING_PASSPHRASE` — סוד נפרד, לבעל הפרויקט בלבד. הוא מצפין את קובץ המיפוי A/B ל-baseline/memory.
 
-## שמירת מפתח פרטית
-1. בעל המאגר מגדיר secret ב-GitHub: Settings → Secrets and variables → Actions → New repository secret.
-2. שם הסוד: `TORAH_BLIND_MAPPING_PASSPHRASE`.
-3. הסוד צריך להיות passphrase אקראי וחזק. אין לשמור אותו בקוד, במסמך, ב-commit או בלוג.
-4. ה-workflow מצפין את `blind-review-private-key.json` בעזרת OpenSSL AES-256-CBC + PBKDF2 עם 200,000 iterations. רק הקובץ המוצפן `.enc` מורשה לעלות כ-artifact.
-5. אם secret אינו מוגדר, ה-workflow אינו מעלה מפתח; הוא מוחק את המפתח הגולמי ומדווח שהערכת הדירוג לא תוכל להתבצע עד להרצה חוזרת עם secret.
+אין להשתמש באותה סיסמה לשני התפקידים. אין לשמור סיסמאות בקוד, במסמך, ב-commit או בלוג.
 
-## פענוח לבעל המאגר בלבד
-שמור את הסוד בסביבת המחשב המקומית כמשתנה סביבה, ולא כטקסט קבוע בשורת הפקודה:
+## מה מותר להעלות למאגר הציבורי
+- רק `blind-reviewer-access.html` כשהוא מוצפן ב-AES-256-CBC, עם מפתח שנגזר מ-PBKDF2-HMAC-SHA256 ומאומת ב-HMAC-SHA256.
+- רק `blind-review-private-key.json.enc` כשהוא מוצפן ב-AES-256-CBC + PBKDF2, ונגיש לפענוח לבעל הסוד בלבד.
+
+לא מעלים HTML גלוי, JSONL של החבילה, דוח ניסוי, מסדי נתונים, או מפתח מיפוי גולמי. אם אחד הסודות חסר, קובץ ההערכה המתאים נמחק מסביבת ה-runner ולא מועלה.
+
+## אקראיות A/B
+כל הפקה רגילה יוצרת seed חדש ואקראי בן 256 סיביות באמצעות מחולל אקראיות קריפטוגרפי. ה-seed נרשם רק בתוך קובץ המיפוי הפרטי המוצפן. האפשרות `--seed` נשארת לצורכי בדיקות יחידה ושחזור מבוקר בלבד; אין להעביר אותה בהרצת הערכה אמיתית.
+
+## תהליך הערכה
+1. להפיק חבילת A/B מוצפנת.
+2. למסור למעריך את קובץ ה-HTML המוצפן ואת סיסמת המעריך בערוץ נפרד. אין למסור לו את סוד המיפוי.
+3. המעריך פותח את הקובץ בדפדפן, מזין סיסמה, מדרג כל מועמד בנפרד ומוריד `blind-ratings.jsonl`.
+4. רק לאחר שהדירוגים ננעלו, בעל הפרויקט מפענח את מפתח המיפוי במחשב מקומי, ממפה את הדירוגים ומפיק scorecard.
+
+## פענוח מפתח המיפוי לבעל הפרויקט בלבד
+שמור את הסוד במשתנה סביבה מקומי, ולא כטקסט קבוע בשורת הפקודה:
 ```bash
 read -s BLIND_MAPPING_PASSPHRASE
 export BLIND_MAPPING_PASSPHRASE
@@ -28,25 +37,11 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
   -pass env:BLIND_MAPPING_PASSPHRASE
 unset BLIND_MAPPING_PASSPHRASE
 ```
-הקובץ המפוענח מכיל את מיפוי A/B ויש לשמור אותו מקומית בלבד.
-
-## הפקת scorecard אחרי קבלת דירוגים
-```bash
-python lab/sentence_learning/apply_blind_reviews.py \
-  --ratings blind-ratings.jsonl \
-  --key blind-review-private-key.json \
-  --output blind-ratings-mapped.jsonl
-
-python lab/sentence_learning/learning_scorecard.py \
-  --input blind-ratings-mapped.jsonl \
-  --output blind-quality-scorecard.json \
-  --min-paired-sources 20 \
-  --bootstrap-samples 10000
-```
+הקובץ המפוענח מכיל את מיפוי A/B ואת ה-seed. יש לשמור אותו מקומית בלבד ולמחוק אותו לאחר הפקת הדוח.
 
 ## שערי החלטה
 - נדרשים לפחות 20 מקורות מזווגים מלאים ודירוג אנושי עיוור.
 - נדרש שיפור ממוצע חיובי במדד quality_score.
 - נדרש גבול תחתון חיובי ב-bootstrap 95% CI.
-- גם אם שער האיכות יעבור, הוא אינו מהווה אישור להרצת אימון. אישור פרויקט נפרד ו-GPU preflight נפרד נדרשים.
-- שום תהליך זה אינו משנה משקולות; כל ההצעות נותרות pending.
+- שער איכות שעבר אינו אישור להרצת אימון. אישור פרויקט נפרד ובדיקת GPU נפרדת עדיין נדרשים.
+- שום תהליך זה אינו משנה משקולות; כל ההצעות נשארות pending.
