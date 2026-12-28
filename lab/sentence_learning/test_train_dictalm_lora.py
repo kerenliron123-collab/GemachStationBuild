@@ -245,9 +245,22 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     {"manifest": {"project_training_run_authorized": False}},
                     output, model_revision="a" * 40, quality_gate_report=positive_gate
                 )
+            validated_bundle = {
+                "manifest": {
+                    "project_training_run_authorized": True,
+                    "dataset_mode": "tanakh_only_publisher_authorized",
+                },
+                "dataset_integrity_verified": True,
+                "tanach_provenance": {
+                    "provenance_records_match_train_validation_rows": True,
+                    "attribution_verified": True,
+                    "publisher_permission_flags_verified": True,
+                    "training_execution_permission_remains_false": True,
+                },
+            }
             with self.assertRaisesRegex(ValueError, "blind quality scorecard is required"):
                 run_lora_training(
-                    {"manifest": {"project_training_run_authorized": True}},
+                    validated_bundle,
                     output, model_revision="a" * 40, quality_gate_report=None
                 )
 

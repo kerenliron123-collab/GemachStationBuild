@@ -311,6 +311,7 @@ def validate_dataset_bundle(
         "project_training_run_authorized": manifest.get("project_training_run_authorized") is True,
         "tanach_provenance": tanach_provenance,
         "dataset_file_sha256_verified": dataset_mode == "tanakh_only_publisher_authorized",
+        "dataset_integrity_verified": True,
     }
 
 
@@ -359,6 +360,19 @@ def run_lora_training(
         raise ValueError("Training requires an immutable 40-character model commit SHA.")
     model_revision = model_revision.lower()
     validate_project_training_authorization(bundle.get("manifest", {}))
+    if bundle.get("dataset_integrity_verified") is not True:
+        raise ValueError("Training blocked: dataset must pass validate_dataset_bundle before execution.")
+    if bundle.get("manifest", {}).get("dataset_mode") != "tanakh_only_publisher_authorized":
+        raise ValueError("Training blocked: this run is restricted to the verified Tanach.us dataset.")
+    provenance = bundle.get("tanach_provenance") or {}
+    for field in (
+        "provenance_records_match_train_validation_rows",
+        "attribution_verified",
+        "publisher_permission_flags_verified",
+        "training_execution_permission_remains_false",
+    ):
+        if provenance.get(field) is not True:
+            raise ValueError(f"Training blocked: required Tanach provenance check is not verified: {field}.")
     validated_quality_gate = validate_quality_gate_report(quality_gate_report)
     output = Path(output_dir)
     if output.exists() and any(output.iterdir()):
