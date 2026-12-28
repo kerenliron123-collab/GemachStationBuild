@@ -373,3 +373,20 @@
 - מספר workflows ירד מ-61 ל-60; כל בדיקות התחום, היקף הנתונים והשערים נשמרו.
 - דוח: lab/sentence_learning/CI_WORKFLOW_CONSOLIDATION_2026-12-28.md.
 - ממתינים לאימות CI של ה-workflow המאוחד לפני סימון הצלחה.
+
+
+## בדיקה נוספת — אבטחת הערכה עיוורת וסטטוס ריצה #78, 28 בדצמבר 2026
+
+### הערכה עיוורת מוצפנת — PR #2
+- PR [#2](https://github.com/kerenliron123-collab/GemachStationBuild/pull/2) נשאר Draft ופתוח בענף הנפרד `torah-lab-blind-private-eval`; לא בוצע merge.
+- בדיקת CI האחרונה על HEAD הנוכחי של הענף, run [52385147106](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52385147106), הסתיימה SUCCESS. הלוג מאשר קומפילציה, זמינות OpenSSL ו-14/14 בדיקות שעברו ב-0.891 שניות.
+- בדיקות אלה מאמתות את מנגנון ההצפנה והפקת החבילה ברמת יחידה; הן אינן תחליף לבדיקת דפדפן מקומית מלאה של פתיחת הקובץ, פענוח WebCrypto והורדת דירוגים.
+- סקירת קוד זיהתה פער שצריך לסגור לפני שימוש: דף המעריך מוצפן עם AES-CBC ו-HMAC, אך קובץ מיפוי A/B מוצפן ב-workflow באמצעות OpenSSL AES-256-CBC + PBKDF2 ללא MAC/אימות שלמות. יש להוסיף אימות HMAC נפרד או להשתמש בהצפנה מאומתת לפני שמסתמכים על קובץ המיפוי.
+- המסמכים בענף מציינים שנדרשים שני Secrets נפרדים: `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE`. חיבור GitHub הזמין אינו מאפשר לקרוא את ערכי Secrets; אין לטעון שהם הוגדרו או אומתו.
+- PR #2 מבוסס על merge-base ‏`7afed2dc8543cce690717702dbe76246fef7bc01`. מול HEAD הנוכחי של `torah-lab-stage-c` הוא 14 commits ahead ו-15 behind, עם קבצים חופפים ב-workflow, בכלי blind ובמסמכי ההתקדמות/העברה. לפני שילוב יש לעדכן את הענף מול stage-c, לפתור התנגשויות ולרוץ שוב על בדיקות CI. אין למזג כעת.
+
+### ריצת DictaLM #78
+- run [52384782261](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52384782261) עדיין `in_progress`; שלב 17, multi-source על המקורות המאושרים, עדיין פעיל. שלבים 1–16 הסתיימו בהצלחה.
+- עדיין אין artifacts בריצה #78, אין חבילת reviewer, אין מפתח מוצפן ואין דירוגים. אין להפעיל smoke נוסף במקביל.
+- אין שינוי בשערים: `project_training_run_authorized=false`, `blind_quality_gate_passed=false`, `gpu_training_ready=false`, `training_started=false`, `model_weights_changed=false`.
+- `main` נשאר ללא שינוי; PR #1 ו-PR #2 פתוחים ולא מוזגו; הייצור ומשקולות המודל לא שונו.
