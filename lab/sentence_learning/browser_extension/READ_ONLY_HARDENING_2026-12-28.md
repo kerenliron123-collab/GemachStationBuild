@@ -21,3 +21,10 @@
 - תחום השימוש: שליפה מדויקת וקריאה בלבד; אין אישור לשכתוב, SFT/LoRA או עדכון משקולות.
 - `trainingAuthorized=0`; `modelWeightsChanged=false`.
 - `main`, סביבת הייצור והקוד הקנייני של העורך לא שונו.
+
+
+## תוצאת CI סופית — 28.12.2026
+- run #15 [52242824350](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52242824350) — success.
+- בדיקת Chromium החזירה PASS: `isolatedWorld=true`, `verifiedSources=1`, `exactCopy=true`, `wrongReferenceRejected=true`, `editorUnchanged=true`, `genericEditingPanelAbsent=true`, `trainingAuthorized=0`, `modelWeightsChanged=false`.
+- ארטיפקט: [18029376005](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52242824350/artifacts/18029376005), 15,962 bytes; SHA-256 `e69610337acc36fbc8c70a81866803e2a0389c88d8f4736ff6cec65b50af92c4`.
+- עדיין נדרשת בדיקת משתמש בקובץ העורך המקומי. בדיקת CI היא על fixture מדומה בלבד.
