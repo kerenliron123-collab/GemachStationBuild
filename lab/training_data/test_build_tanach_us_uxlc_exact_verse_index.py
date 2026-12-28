@@ -30,7 +30,7 @@ BOOK_FIXTURE = """<?xml version="1.0" encoding="UTF-8"?>
 
 class ExactVerseIndexTests(unittest.TestCase):
     def test_parser_preserves_ketiv_qere_and_parasha_markers(self):
-        records, summary = parse_book("Books/Genesis.xml", BOOK_FIXTURE, "a" * 64)
+        records, summary = parse_book("Books/Genesis.xml", BOOK_FIXTURE.encode("utf-8"), "a" * 64)
         self.assertEqual(len(records), 1)
         record = records[0]
         self.assertEqual(record["reference_he"], "בראשית 1:1")
@@ -54,7 +54,7 @@ class ExactVerseIndexTests(unittest.TestCase):
             "<w>בְּרֵאשִׁ֖ית</w>",
             "<w>לפני<x>t</x>אחרי</w>",
         )
-        records, _ = parse_book("Books/Genesis.xml", fixture, "b" * 64)
+        records, _ = parse_book("Books/Genesis.xml", fixture.encode("utf-8"), "b" * 64)
         word = records[0]["elements"][0]
         self.assertEqual(word["text"], "לפני")
         self.assertEqual(word["children"][0]["tag"], "x")
@@ -64,17 +64,17 @@ class ExactVerseIndexTests(unittest.TestCase):
     def test_parser_rejects_nonsequential_verse_numbers(self):
         fixture = BOOK_FIXTURE.replace('<v n="1">', '<v n="2">')
         with self.assertRaisesRegex(ValueError, "verse_order_error"):
-            parse_book("Books/Genesis.xml", fixture, "c" * 64)
+            parse_book("Books/Genesis.xml", fixture.encode("utf-8"), "c" * 64)
 
     def test_parser_rejects_unknown_direct_verse_markup(self):
         fixture = BOOK_FIXTURE.replace('</v>', '<unknown /> </v>')
         with self.assertRaisesRegex(ValueError, "unknown_verse_children"):
-            parse_book("Books/Genesis.xml", fixture, "d" * 64)
+            parse_book("Books/Genesis.xml", fixture.encode("utf-8"), "d" * 64)
 
     def test_parser_rejects_chapter_verse_count_mismatch(self):
         fixture = BOOK_FIXTURE.replace('<vs>1</vs>', '<vs>2</vs>')
         with self.assertRaisesRegex(ValueError, "verse_count_mismatch"):
-            parse_book("Books/Genesis.xml", fixture, "e" * 64)
+            parse_book("Books/Genesis.xml", fixture.encode("utf-8"), "e" * 64)
 
     def test_index_builder_rejects_unverified_source_archive(self):
         with tempfile.TemporaryDirectory() as temp:
