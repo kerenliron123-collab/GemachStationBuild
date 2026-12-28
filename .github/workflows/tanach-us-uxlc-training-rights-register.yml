@@ -1,0 +1,96 @@
+name: Tanach.us per-book training-rights register
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
+      - lab/training_data/validate_tanach_training_permission.py
+      - lab/training_data/build_tanach_us_uxlc_training_rights_register.py.gz
+      - lab/training_data/test_build_tanach_us_uxlc_training_rights_register.py
+      - lab/training_data/tanach_us_uxlc_training_rights_register.jsonl.gz
+      - lab/training_data/tanach_us_uxlc_training_rights_register_summary.json
+      - .github/workflows/tanach-us-uxlc-training-rights-register.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: tanach-us-uxlc-training-rights-register-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Restore the pinned official UXLC index bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: tanach-us-uxlc-2.6-build-27.7-exact-verse-index
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52290830727
+          path: build/tanach-us-uxlc-27.7
+      - name: Re-verify the written publisher permission
+        run: |
+          python lab/training_data/validate_tanach_training_permission.py \
+            --authorization lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json \
+            --output build/tanach-permission-preflight.json
+      - name: Restore the compressed register builder source
+        run: gzip -dc lab/training_data/build_tanach_us_uxlc_training_rights_register.py.gz > lab/training_data/build_tanach_us_uxlc_training_rights_register.py
+      - name: Test the per-book rights-register builder against the real pinned source
+        working-directory: lab/training_data
+        env:
+          TANACH_SNAPSHOT_DIR : ${{ github.workspace }}/build/tanach-us-uxlc-27.7
+          TANACH_AUTHORIZATION_PATH : ${{ github.workspace }}/lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
+        run: python -m unittest -v test_build_tanach_us_uxlc_training_rights_register
+      - name: Build per-book permission register
+        run: |
+          python lab/training_data/build_tanach_us_uxlc_training_rights_register.py \
+            --snapshot-dir build/tanach-us-uxlc-27.7 \
+            --authorization lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json \
+            --output-dir build/tanach-training-rights-register
+      - name: Confirm exactly 39 book XML-file permissions and keep execution closed
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/tanach-training-rights-register")
+          rows = [json.loads(line) for line in (root / "tanach_us_uxlc_training_rights_register.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+          summary = json.loads((root / "tanach_us_uxlc_training_rights_register_summary.json").read_text(encoding="utf-8"))
+          if len(rows) != 39 or len({row["source_id"] for row in rows}) != 39:
+            raise SystemExit("The register must contain exactly 39 unique source-book XML-file records.")
+          if summary["source_chapters"] != 929 or summary["source_verses"] != 23213:
+            raise SystemExit("The register does not match the pinned exact index totals.")
+          if any(row["publisher_rights_allow_training"] is not True for row in rows):
+            raise SystemExit("A book is missing the publisher's training-rights grant.")
+          for key in ("project_training_run_authorized", "blind_quality_gate_passed", "eligible_for_dataset_creation", "dataset_created", "training_started", "model_weights_changed"):
+            if summary[key] is not False:
+                raise SystemExit(f"Project execution must remain blocked: {key}")
+          print("TANACH_BOOK_TRAINING_RIGHTS_REGISTER_VERIFIED")
+          print("PUBLISHER_AUTHORIZED_BOOK_XML_FILES:", len(rows))
+          print("PROJECT_TRAINING_RUN_AUTHORIZED: false")
+          print("DATASET_CREATED: false")
+          print("MODEL_WEIGHTS_CHANGED: false")
+          PY
+          gzip -dc lab/training_data/tanach_us_uxlc_training_rights_register.jsonl.gz | cmp - build/tanach-training-rights-register/tanach_us_uxlc_training_rights_register.jsonl
+          cmp build/tanach-training-rights-register/tanach_us_uxlc_training_rights_register_summary.json lab/training_data/tanach_us_uxlc_training_rights_register_summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tanach-us-uxlc-per-book-training-rights-register
+          path: |
+            build/tanach-training-rights-register/tanach_us_uxlc_training_rights_register.jsonl
+            build/tanach-training-rights-register/tanach_us_uxlc_training_rights_register_summary.json
+            build/tanach-permission-preflight.json
+          if-no-files-found: error
+          retention-days: 30
