@@ -1,5 +1,5 @@
 name: Kaggle free GPU preflight
-run-name: Kaggle GPU preflight — \${{ github.ref_name }}
+run-name: Kaggle GPU preflight — ${{ github.ref_name }}
 
 on:
   push:
@@ -22,12 +22,12 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
-      KAGGLE_API_TOKEN: \${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
     steps:
       - name: Check out research branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref }}
+          ref: ${{ github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -42,79 +42,79 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "\${KAGGLE_API_TOKEN:-}" ]]; then
+          if [[ -z "${KAGGLE_API_TOKEN:-}" ]]; then
             echo "::error::GitHub Actions secret KAGGLE_API_TOKEN is missing."
             exit 1
           fi
           echo "Kaggle API token secret is present (value suppressed)."
-          kaggle kernels list --mine --page-size 1 --csv > "\${RUNNER_TEMP}/kaggle-owned-kernels.csv"
+          kaggle kernels list --mine --page-size 1 --csv > "${RUNNER_TEMP}/kaggle-owned-kernels.csv"
           echo "Kaggle API authentication succeeded."
 
       - name: Prepare private GPU probe kernel
         id: prepare
         run: |
           python lab/kaggle/prepare_kaggle_probe.py \
-            --output-dir "\${RUNNER_TEMP}/kaggle-gpu-probe" \
-            --kernel-list "\${RUNNER_TEMP}/kaggle-owned-kernels.csv" \
-            --github-output "\${GITHUB_OUTPUT}" \
+            --output-dir "${RUNNER_TEMP}/kaggle-gpu-probe" \
+            --kernel-list "${RUNNER_TEMP}/kaggle-owned-kernels.csv" \
+            --github-output "${GITHUB_OUTPUT}" \
             --notebook lab/kaggle/gpu_preflight.ipynb
 
       - name: Run the short GPU-only preflight on Kaggle
         env:
-          KAGGLE_KERNEL_REF: \${{ steps.prepare.outputs.kernel_ref }}
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
         run: |
           set -euo pipefail
           kaggle kernels push \
-            --path "\${RUNNER_TEMP}/kaggle-gpu-probe" \
+            --path "${RUNNER_TEMP}/kaggle-gpu-probe" \
             --accelerator NvidiaTeslaT4 \
             --timeout 600
-          echo "Kaggle GPU preflight kernel submitted: \${KAGGLE_KERNEL_REF}"
+          echo "Kaggle GPU preflight kernel submitted: ${KAGGLE_KERNEL_REF}"
 
       - name: Wait for Kaggle preflight
         env:
-          KAGGLE_KERNEL_REF: \${{ steps.prepare.outputs.kernel_ref }}
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
         shell: bash
         run: |
           set -euo pipefail
           complete=false
           for attempt in $(seq 1 40); do
-            if ! kaggle kernels status "\${KAGGLE_KERNEL_REF}" > "\${RUNNER_TEMP}/kaggle-status.txt" 2>&1; then
-              cat "\${RUNNER_TEMP}/kaggle-status.txt"
+            if ! kaggle kernels status "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-status.txt" 2>&1; then
+              cat "${RUNNER_TEMP}/kaggle-status.txt"
               exit 1
             fi
-            status="$(cat "\${RUNNER_TEMP}/kaggle-status.txt")"
-            echo "Kaggle run status (poll \${attempt}/40): \${status}"
-            normalized="$(printf '%s' "\${status}" | tr '[:upper:]' '[:lower:]')"
-            if [[ "\${normalized}" == *complete* || "\${normalized}" == *success* ]]; then
+            status="$(cat "${RUNNER_TEMP}/kaggle-status.txt")"
+            echo "Kaggle run status (poll ${attempt}/40): ${status}"
+            normalized="$(printf '%s' "${status}" | tr '[:upper:]' '[:lower:]')"
+            if [[ "${normalized}" == *complete* || "${normalized}" == *success* ]]; then
               complete=true
               break
             fi
-            if [[ "\${normalized}" == *error* || "\${normalized}" == *failed* || "\${normalized}" == *cancelled* ]]; then
+            if [[ "${normalized}" == *error* || "${normalized}" == *failed* || "${normalized}" == *cancelled* ]]; then
               exit 1
             fi
             sleep 15
           done
-          if [[ "\${complete}" != true ]]; then
+          if [[ "${complete}" != true ]]; then
             echo "::error::Kaggle preflight did not complete within the 10-minute polling window."
             exit 1
           fi
 
       - name: Download the hardware report
         env:
-          KAGGLE_KERNEL_REF: \${{ steps.prepare.outputs.kernel_ref }}
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
         run: |
           set -euo pipefail
-          mkdir -p "\${RUNNER_TEMP}/kaggle-gpu-output"
-          kaggle kernels output "\${KAGGLE_KERNEL_REF}" \
-            --path "\${RUNNER_TEMP}/kaggle-gpu-output" \
+          mkdir -p "${RUNNER_TEMP}/kaggle-gpu-output"
+          kaggle kernels output "${KAGGLE_KERNEL_REF}" \
+            --path "${RUNNER_TEMP}/kaggle-gpu-output" \
             --force
-          test -s "\${RUNNER_TEMP}/kaggle-gpu-output/gpu-preflight.json"
-          python -m json.tool "\${RUNNER_TEMP}/kaggle-gpu-output/gpu-preflight.json"
+          test -s "${RUNNER_TEMP}/kaggle-gpu-output/gpu-preflight.json"
+          python -m json.tool "${RUNNER_TEMP}/kaggle-gpu-output/gpu-preflight.json"
 
       - name: Upload non-sensitive GPU report
         uses: actions/upload-artifact@v4
         with:
           name: kaggle-gpu-preflight-report
-          path: \${{ runner.temp }}/kaggle-gpu-output/gpu-preflight.json
+          path: ${{ runner.temp }}/kaggle-gpu-output/gpu-preflight.json
           if-no-files-found: error
           retention-days: 14
