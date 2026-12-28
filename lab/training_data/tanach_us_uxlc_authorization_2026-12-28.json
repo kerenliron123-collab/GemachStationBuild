@@ -55,7 +55,7 @@
   },
   "project_quality_and_execution": {
     "rights_holder_scope_confirmed": true,
-    "exact_snapshot_integrity_verified": false,
+    "exact_snapshot_integrity_verified": true,
     "dataset_created": false,
     "training_started": false,
     "blind_quality_gate_passed": false,
