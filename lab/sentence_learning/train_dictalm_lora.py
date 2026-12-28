@@ -455,6 +455,7 @@ def run_lora_training(
         gradient_accumulation_steps=8,
         learning_rate=1e-5,
         weight_decay=0.01,
+        # TRL 1.20.0 treats fractional warmup_steps in [0, 1) as a ratio of total steps.
         warmup_steps=0.05,
         logging_steps=5,
         eval_strategy="epoch",

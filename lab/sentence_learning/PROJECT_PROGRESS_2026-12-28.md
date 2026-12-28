@@ -6,7 +6,7 @@
 - מיקוד פעיל: העברת מאגר Tanach.us הראשון דרך כל בדיקות ההכשרה, בלי לפתוח מחקר מקורות כללי.
 - מאגר SFT נבנה ואומת ב-CI: 46,426 דוגמאות; train ‏37,190; validation ‏4,774; test ‏4,462 (הטקסט של test לא הועלה כארטיפקט).
 - אימות provenance וגיבובי train/validation עברו; המאמן עבר preflight ואינו קורא את תוכן test.
-- בדיקת תוכנת האימון נתקעה בחוסר התאמה ב-TRL: ‏`SFTConfig` אינו מקבל את `warmup_ratio` שבו משתמש המאמן. תיקון התאימות והרצה חוזרת טרם בוצעו.
+- בדיקת תוכנת האימון עברה ב-CI ‏(run 52380499716): תאימות TRL/Transformers/PEFT/Datasets, metadata של DictaLM, tokenizer ותבנית שיחה, ויצירת SFTTrainer זעיר עם הקפאת מודל הבסיס. GPU עדיין אינו זמין ב-runner.
 - סביבת Dell Latitude E7470 אינה מתאימה לאימון CUDA; נדרש מארח GPU מרוחק עם לפחות 8 GiB VRAM פנויים.
 - `project_training_run_authorized=false`, ‏`blind_quality_gate_passed=false`, ‏`training_started=false`, ‏`model_weights_changed=false`.
 - ענף פעיל: **torah-lab-stage-c**; PR #1 פתוח ולא מוזג; `main` וסביבת הייצור לא שונו.
@@ -166,3 +166,14 @@
 - המאמן, בדיקת API וה-smoke test הקטן עודכנו לשדה הנתמך. בדיקת היחידה מוודאת שהחוזה דורש `warmup_steps` ולא `warmup_ratio`; ה-smoke מאמת גם שהערך נשאר 0.05.
 - השינוי מחכה לאימות CI. אין לסמן את סביבת התוכנה כמוכנה עד שהתקנת החבילות, בדיקת חתימת API, בדיקת metadata/tokenizer ויצירת SFTTrainer זעיר יעברו.
 - לא בוצע אימון, לא נטענו משקולות DictaLM ולא השתנו משקולות. שער איכות עיוור ואישור הרצת הפרויקט נותרים סגורים.
+
+
+## תוצאת CI מאומתת — מעבר שער סביבת התוכנה (28.12.2026)
+- [DictaLM training software and model metadata preflight — run 52380499716](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52380499716) הסתיים SUCCESS.
+- התקנת החבילות ו-`pip check` עברו. גרסאות: PyTorch ‏2.16.0+cpu, Transformers ‏5.27.1, Datasets ‏5.2.0, PEFT ‏0.22.0, TRL ‏1.20.0, Accelerate ‏1.16.0, Safetensors ‏0.8.0, Hugging Face Hub ‏2.8.0.
+- נבדק snapshot קבוע של DictaLM: revision `5add44d6941d6ffb9eb6cc6b516f9fb4fd472494`; model type ‏`qwen3`; tokenizer class ‏`Qwen2Tokenizer`; chat-template SHA-256 ‏`00d3026f698ff7f844f9b489b1491b5423ed872b2e5bd7e68b0596c53f7ed784`.
+- ה-smoke test יצר בהצלחה `SFTConfig`, ‏`LoraConfig` ו-`SFTTrainer` על מודל GPT-2 זעיר אקראי; אומת שכל הפרמטרים trainable הם LoRA בלבד והמודל הבסיסי קפוא.
+- warmup אומת כ-`warmup_steps=0.05` (5% מכלל הצעדים). לא נקרא `trainer.train()`, לא נטענו משקולות DictaLM, ולא השתנו משקולות.
+- ארטיפקט דוח+נעילת חבילות: [18086405629](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52380499716/artifacts/18086405629), ‏2,272 bytes, digest ‏`sha256:79098df340e1d53c2e2161c7f391878cb3f2e8a246515932d79443dbd9506f57`.
+- תוצאת שער: `software_environment_ready=true`; ‏`gpu_training_ready=false`; ‏`training_started=false`; ‏`model_weights_changed=false`.
+- משמעות ההצלחה: ממשק הספריות והגדרות המאמן מתאימים במבחן זעיר. היא אינה מוכיחה עדיין שהמודל האמיתי וה-GPU מוכנים לאימון מלא; בפרט, התאמת שמות מודולי LoRA למבנה המשקולות בפועל תידרש בבדיקת מארח GPU לפני האימון.
