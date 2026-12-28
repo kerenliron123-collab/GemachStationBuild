@@ -62,5 +62,15 @@
     "model_weights_changed": false,
     "project_training_run_authorized": false
   },
-  "note_he": "אישור מפורש של מפרסם הטקסט לשאלות 1–4. הוא אינו מאשר התאמה של גרסאות Sefaria הישנות; לכן מסלול זה חל רק על קובץ UXLC הרשמי שגיבובו וגרסתו אומתו. אישור הזכויות אינו עוקף את שערי האיכות ואינו מפעיל אימון."
+  "note_he": "אישור מפורש של מפרסם הטקסט לשאלות 1–4. הוא אינו מאשר התאמה של גרסאות Sefaria הישנות; לכן מסלול זה חל רק על קובץ UXLC הרשמי שגיבובו וגרסתו אומתו. אישור הזכויות אינו עוקף את שערי האיכות ואינו מפעיל אימון.",
+  "project_training_rights_status": {
+    "rights_holder_permission_for_sft_lora_and_weight_distribution": "written_confirmation_received_for_questions_1_through_4",
+    "direct_snapshot_hash_verified": true,
+    "exact_verse_index_built": false,
+    "blind_quality_gate_passed": false,
+    "project_training_run_authorized": false,
+    "dataset_created": false,
+    "training_started": false,
+    "model_weights_changed": false
+  }
 }
