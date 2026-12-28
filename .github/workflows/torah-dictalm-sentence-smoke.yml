@@ -467,12 +467,34 @@ jobs:
           path: blind-review-package/
           if-no-files-found: error
           retention-days: 90
-      - name: Upload private blind mapping key (do not share with reviewer)
+      - name: Encrypt private blind mapping with owner-held GitHub Actions secret
+        id: encrypt_blind_mapping
         if: ${{ always() && steps.blind_packet.outcome == 'success' }}
+        env:
+          BLIND_MAPPING_PASSPHRASE: ${{ secrets.TORAH_BLIND_MAPPING_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BLIND_MAPPING_PASSPHRASE:-}" ]; then
+            echo "encrypted=false" >> "$GITHUB_OUTPUT"
+            echo "MAPPING_KEY_NOT_PERSISTED: configure Actions secret TORAH_BLIND_MAPPING_PASSPHRASE and rerun."
+            echo "Blind ratings cannot be scored until the private mapping key is securely retained."
+            rm -f blind-review-private-key.json
+            exit 0
+          fi
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -in blind-review-private-key.json \
+            -out blind-review-private-key.json.enc \
+            -pass env:BLIND_MAPPING_PASSPHRASE
+          chmod 600 blind-review-private-key.json.enc
+          rm -f blind-review-private-key.json
+          echo "encrypted=true" >> "$GITHUB_OUTPUT"
+          echo "Private mapping encrypted. Only ciphertext will be uploaded."
+      - name: Upload encrypted blind mapping key (owner only; requires passphrase)
+        if: ${{ always() && steps.encrypt_blind_mapping.outputs.encrypted == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: torah-blind-review-private-key
-          path: blind-review-private-key.json
+          name: torah-blind-review-private-key-encrypted
+          path: blind-review-private-key.json.enc
           if-no-files-found: error
           retention-days: 90
       - name: Run two real generation rounds with a disposable memory fixture
@@ -516,16 +538,6 @@ jobs:
             torah-five-domain-model-collaboration.json
             torah-five-domain-console.json
             smoke/torah-five-domain.sqlite3
-            berakhot-memory-experiment.json
-            smoke/berakhot-baseline.sqlite3
-            smoke/berakhot-memory.sqlite3
-            berakhot-memory-repeats.json
-            smoke/berakhot-repeats/
-            multi-source-memory-experiment.json
-            multi-source-memory-experiment.progress.json
-            smoke/multi-source-memory/
-            prior-run-artifact/
-            prior-run-preservation-index.json
           if-no-files-found: warn
           retention-days: 30
       - name: Final completeness gate for all approved source pairs
