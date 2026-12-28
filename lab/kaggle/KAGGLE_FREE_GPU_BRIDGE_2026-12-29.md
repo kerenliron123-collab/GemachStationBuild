@@ -40,3 +40,14 @@ The workflow is committed to torah-lab-stage-c. Credential and physical GPU chec
 ## First authentication attempt
 
 GitHub confirmed the KAGGLE_API_TOKEN secret was present, but Kaggle CLI authentication command returned exit code 1. The first run did not create or submit a kernel and did not allocate a GPU. The workflow now reports token type (not value) and a redacted CLI diagnostic for the next attempt.
+
+
+## Result of Kaggle authentication diagnostic — 29 December 2026
+
+Workflow run 52399120100 failed before creating or submitting a Kaggle kernel. GitHub Actions confirmed the KAGGLE_API_TOKEN secret exists and is masked. The format probe identified its value as JSON credentials content (a kaggle.json document), not a raw KGAT_... personal access token.
+
+This does not prove the username/key inside the JSON are invalid. The CLI auth probe exited non-zero, but the redacted diagnostic step itself failed because the shell here-document was indented incorrectly and RUNNER_TEMP interpolations were escaped literally. No usable Kaggle API error message was captured.
+
+Next: parse the existing JSON only on the runner, use Kaggle CLI's supported credential file mechanism with restrictive permissions, remove the temporary file after use, correct shell interpolation, and rerun only the read-only kaggle kernels list authentication test before creating or running a private kernel.
+
+No kernel was created, no GPU was allocated, no free GPU quota was consumed, no DictaLM weights were loaded, no training was started, and no model weights changed.

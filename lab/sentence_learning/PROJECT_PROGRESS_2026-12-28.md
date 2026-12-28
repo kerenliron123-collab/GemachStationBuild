@@ -427,3 +427,14 @@
 - הפקודה kaggle kernels list --mine --page-size 1 --csv חזרה בקוד 1. הריצה נעצרה לפני יצירת notebook, לפני kaggle kernels push ולפני הפעלת GPU. לא נצרכה מכסת Kaggle GPU.
 - נוספה בדיקת פורמט שאינה מדפיסה את המפתח, ותיעוד אבחון שגיאה שעובר השחרה של ערך הסוד ושל bearer tokens. נדרש rerun כדי לזהות אם הערך הוא KGAT_ personal access token תקין, JSON/legacy credential או מפתח שנדחה על ידי Kaggle.
 - gpu_training_ready נשאר false; לא התחיל אימון ולא שונו משקולות.
+
+
+## תוצאת אבחון Kaggle — 29 בדצמבר 2026, ריצה #3
+
+- Workflow run: [52399120100](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52399120100), על commit ‏8cd269beef760b220e48e348ddfd401dba191591. הריצה הסתיימה FAILURE בשלב אימות Kaggle, לפני הכנת מחברת ולפני הפעלת GPU.
+- GitHub Actions התקין בהצלחה את Kaggle CLI ‏2.2.6, והוכיח שה-secret KAGGLE_API_TOKEN קיים ומועבר למשתנה הסביבה כשהערך מוסתר.
+- בדיקת הפורמט זיהתה שתוכן ה-secret הוא JSON של kaggle.json, ולא מחרוזת personal access token בפורמט KGAT_.... אין להסיק מכך שהאישורים שבתוך הקובץ אינם תקינים; רק אופן ההעברה הנוכחי אינו תואם את משתנה KAGGLE_API_TOKEN.
+- שלב האבחון עצמו חשף שתי תקלות workflow: here-document לא נסגר עקב הזחה, והפניות ל-RUNNER_TEMP נשמרו באופן מילולי בחלק מהפקודות. לכן לא התקבלה הודעת API מלאה ומושחרת מ-Kaggle, ואין עדיין אבחנה אם האישורים נדחו או רק פורמט הקונפיגורציה לא נטען.
+- לא נוצר Kernel ב-Kaggle, לא הופעל kaggle kernels push, לא הוקצה GPU ולא נצרכה מכסת GPU. לא הורדו DictaLM ולא נטענו משקולות.
+- התיקון הבא: להתאים את ה-workflow לתוכן JSON הקיים של kaggle.json — לקרוא את username ואת key בתוך runner זמני באופן מאובטח ולהזין אותם במנגנון האימות הנתמך של Kaggle CLI, בלי להדפיס או לשמור אותם ב-repository/artifact; במקביל לתקן הזחות ו-shell interpolation ולבדוק תחילה kaggle kernels list.
+- סטטוסים נשארים: gpu_training_ready=false, training_started=false, model_weights_changed=false, project_training_run_authorized=false, blind_quality_gate_passed=false.
