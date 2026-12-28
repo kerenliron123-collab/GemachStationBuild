@@ -144,44 +144,11 @@ jobs:
           mkdir -p build/delivery-train-validation/provenance
           cp build/tanach-us-uxlc-sft/provenance/train_validation_provenance.jsonl.gz build/delivery-train-validation/provenance/
           cp build/tanach-sft-preflight.json build/delivery-train-validation/
-      - name: Assemble isolated blind-test artifact
-        run: |
-          mkdir -p build/delivery-blind-test/provenance
-          cp build/tanach-us-uxlc-sft/test.jsonl build/delivery-blind-test/
-          cp build/tanach-us-uxlc-sft/ATTRIBUTION.txt build/delivery-blind-test/
-          cp build/tanach-us-uxlc-sft/provenance/blind_test_provenance.jsonl.gz build/delivery-blind-test/provenance/
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path("build/tanach-us-uxlc-sft/manifest.json").read_text(encoding="utf-8"))
-          blind = {
-              "dataset_mode": manifest["dataset_mode"],
-              "source_archive_sha256": manifest["source_archive_sha256"],
-              "source_index_sha256": manifest["source_index_sha256"],
-              "blind_test_examples": manifest["split_examples"]["test"],
-              "blind_test_source_groups": manifest["split_source_groups"]["test"],
-              "blind_test_dataset_fingerprint": manifest["dataset_fingerprints"]["test"],
-              "blind_test_file_sha256": manifest["dataset_file_sha256"]["test.jsonl"],
-              "test_split_read_for_training": False,
-              "training_started": False,
-              "model_weights_changed": False,
-              "required_attribution": manifest["required_attribution"],
-          }
-          Path("build/delivery-blind-test/blind-test-manifest.json").write_text(
-              json.dumps(blind, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-          )
-          PY
+      # Blind-test text stays on the ephemeral runner; do not publish it as a public artifact.
       - name: Upload train-validation only artifact
         uses: actions/upload-artifact@v4
         with:
           name: tanach-us-uxlc-sft-train-validation
           path: build/delivery-train-validation/
-          if-no-files-found: error
-          retention-days: 90
-      - name: Upload separately held blind-test artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: tanach-us-uxlc-sft-blind-test
-          path: build/delivery-blind-test/
           if-no-files-found: error
           retention-days: 90
