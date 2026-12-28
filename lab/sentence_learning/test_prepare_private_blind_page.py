@@ -1,6 +1,6 @@
 import base64, hashlib, hmac, subprocess, tempfile, unittest
 from pathlib import Path
-from prepare_private_blind_page import CONTEXT, KDF_ITERATIONS, _derive_keys, create_locked_page, encrypt_payload, render_locked_html
+from prepare_private_blind_page import CONTEXT, MAPPING_CONTEXT, KDF_ITERATIONS, _derive_keys, create_locked_page, decrypt_private_file, encrypt_private_file, encrypt_payload, render_locked_html
 
 class PrivateBlindPageTests(unittest.TestCase):
     def test_encrypt_payload_round_trips_with_openssl_and_authenticates(self):
@@ -44,5 +44,46 @@ class PrivateBlindPageTests(unittest.TestCase):
             html=output.read_text(encoding="utf-8")
             self.assertEqual(result["status"],"encrypted");self.assertNotIn("PRIVATE_TEST_PHRASE",html)
             self.assertFalse(output.with_name(output.name+".tmp").exists())
+    def test_private_mapping_file_round_trips_with_hmac_authentication(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); source=root/"mapping.json"; encrypted=root/"mapping.enc"; restored=root/"restored.json"
+            original=b'{"blind_mapping":[{"blind_id":"BLIND-1","arm":"memory"}],"seed":123456789}'
+            source.write_bytes(original)
+            report=encrypt_private_file(source,encrypted,"a-secure-owner-mapping-passphrase-2026")
+            blob=encrypted.read_bytes()
+            self.assertNotIn(b'"blind_mapping"',blob);self.assertFalse(report["plaintext_in_output"] if "plaintext_in_output" in report else False)
+            self.assertEqual(json.loads(blob)["format"],"torah-private-mapping-envelope-v1")
+            result=decrypt_private_file(encrypted,restored,"a-secure-owner-mapping-passphrase-2026")
+            self.assertEqual(restored.read_bytes(),original)
+            self.assertEqual(result["authentication"],"verified-before-decryption")
+
+    def test_tampered_private_mapping_is_rejected_before_plaintext_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); source=root/"mapping.json"; encrypted=root/"mapping.enc"; restored=root/"restored.json"
+            source.write_text('{"blind_mapping":[]}',encoding="utf-8")
+            encrypt_private_file(source,encrypted,"a-secure-owner-mapping-passphrase-2026")
+            envelope=json.loads(encrypted.read_text(encoding="utf-8"))
+            tag=bytearray(base64.b64decode(envelope["payload"]["tag"]));tag[0]^=1
+            envelope["payload"]["tag"]=base64.b64encode(tag).decode("ascii")
+            encrypted.write_text(json.dumps(envelope),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"authentication failed"):
+                decrypt_private_file(encrypted,restored,"a-secure-owner-mapping-passphrase-2026")
+            self.assertFalse(restored.exists())
+
+    def test_wrong_private_mapping_passphrase_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/"mapping.json";encrypted=root/"mapping.enc";restored=root/"restored.json"
+            source.write_text('{"seed":987654321}',encoding="utf-8")
+            encrypt_private_file(source,encrypted,"a-secure-owner-mapping-passphrase-2026")
+            with self.assertRaisesRegex(ValueError,"authentication failed"):
+                decrypt_private_file(encrypted,restored,"a-different-owner-passphrase-2026")
+            self.assertFalse(restored.exists())
+
+    def test_review_and_mapping_payload_contexts_are_not_interchangeable(self):
+        raw=b'{"seed":42}'
+        review_payload=encrypt_payload(raw,"a-secure-owner-mapping-passphrase-2026",context=CONTEXT)
+        with self.assertRaisesRegex(ValueError,"authentication failed"):
+            from prepare_private_blind_page import decrypt_payload
+            decrypt_payload(review_payload,"a-secure-owner-mapping-passphrase-2026",context=MAPPING_CONTEXT)
 
 if __name__=="__main__": unittest.main(verbosity=2)
