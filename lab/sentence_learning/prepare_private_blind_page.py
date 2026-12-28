@@ -8,6 +8,7 @@ from typing import Any
 KDF_ITERATIONS = 600_000
 MIN_PASSPHRASE_LENGTH = 20
 CONTEXT = b"TORAH-BLIND-REVIEW-V1\x00"
+MAPPING_CONTEXT = b"TORAH-BLIND-MAPPING-V1\x00"
 
 def _derive_keys(passphrase: str, salt: bytes) -> tuple[bytes, bytes]:
     if not isinstance(passphrase, str) or len(passphrase) < MIN_PASSPHRASE_LENGTH:
@@ -15,7 +16,7 @@ def _derive_keys(passphrase: str, salt: bytes) -> tuple[bytes, bytes]:
     material = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, KDF_ITERATIONS, dklen=64)
     return material[:32], material[32:]
 
-def encrypt_payload(plaintext: bytes, passphrase: str, *, salt: bytes | None = None, iv: bytes | None = None) -> dict[str, Any]:
+def encrypt_payload(plaintext: bytes, passphrase: str, *, salt: bytes | None = None, iv: bytes | None = None, context: bytes = CONTEXT) -> dict[str, Any]:
     if not isinstance(plaintext, bytes) or not plaintext:
         raise ValueError("The review page must be non-empty bytes.")
     salt = salt or secrets.token_bytes(16)
@@ -32,7 +33,7 @@ def encrypt_payload(plaintext: bytes, passphrase: str, *, salt: bytes | None = N
         raise RuntimeError("OpenSSL is required to encrypt the reviewer page.") from exc
     if encrypted.returncode != 0 or not encrypted.stdout:
         raise RuntimeError("OpenSSL failed to encrypt the reviewer page.")
-    tag = hmac.new(mac_key, CONTEXT + salt + iv + encrypted.stdout, hashlib.sha256).digest()
+    tag = hmac.new(mac_key, context + salt + iv + encrypted.stdout, hashlib.sha256).digest()
     return {
         "version": 1, "kdf": "PBKDF2-HMAC-SHA256", "iterations": KDF_ITERATIONS,
         "cipher": "AES-256-CBC", "mac": "HMAC-SHA256",
@@ -42,6 +43,72 @@ def encrypt_payload(plaintext: bytes, passphrase: str, *, salt: bytes | None = N
         "tag": base64.b64encode(tag).decode("ascii"),
     }
 
+def decrypt_payload(payload: dict[str, Any], passphrase: str, *, context: bytes = CONTEXT) -> bytes:
+    if not isinstance(payload, dict) or payload.get("version") != 1:
+        raise ValueError("Unsupported encrypted payload envelope.")
+    if (payload.get("kdf") != "PBKDF2-HMAC-SHA256" or
+        payload.get("iterations") != KDF_ITERATIONS or
+        payload.get("cipher") != "AES-256-CBC" or
+        payload.get("mac") != "HMAC-SHA256"):
+        raise ValueError("Encrypted payload metadata does not match the required security profile.")
+    try:
+        salt = base64.b64decode(payload["salt"], validate=True)
+        iv = base64.b64decode(payload["iv"], validate=True)
+        ciphertext = base64.b64decode(payload["ciphertext"], validate=True)
+        tag = base64.b64decode(payload["tag"], validate=True)
+    except (KeyError, ValueError, TypeError) as exc:
+        raise ValueError("Encrypted payload is malformed.") from exc
+    if len(salt) != 16 or len(iv) != 16 or not ciphertext or len(tag) != 32:
+        raise ValueError("Encrypted payload has invalid field lengths.")
+    aes_key, mac_key = _derive_keys(passphrase, salt)
+    expected_tag = hmac.new(mac_key, context + salt + iv + ciphertext, hashlib.sha256).digest()
+    if not hmac.compare_digest(tag, expected_tag):
+        raise ValueError("Encrypted payload authentication failed; no plaintext was written.")
+    try:
+        decrypted = subprocess.run(
+            ["openssl", "enc", "-d", "-aes-256-cbc", "-nosalt", "-K", aes_key.hex(), "-iv", iv.hex()],
+            input=ciphertext, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError("OpenSSL is required to decrypt the private file.") from exc
+    if decrypted.returncode != 0:
+        raise ValueError("Authenticated payload could not be decrypted.")
+    return decrypted.stdout
+
+def _atomic_write(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_bytes(data)
+    try:
+        os.chmod(temporary, 0o600)
+    except OSError:
+        pass
+    temporary.replace(path)
+
+def encrypt_private_file(input_path: Path, output_path: Path, passphrase: str) -> dict[str, Any]:
+    plaintext = input_path.read_bytes()
+    if not plaintext:
+        raise ValueError("The private file must not be empty.")
+    payload = encrypt_payload(plaintext, passphrase, context=MAPPING_CONTEXT)
+    envelope = {"format": "torah-private-mapping-envelope-v1", "payload": payload}
+    rendered = json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    _atomic_write(output_path, rendered)
+    return {"status": "encrypted-private-file", "output": str(output_path),
+            "bytes": len(rendered), "plaintext_in_output": False,
+            "cipher": payload["cipher"], "kdf": payload["kdf"],
+            "iterations": payload["iterations"], "authentication": payload["mac"]}
+
+def decrypt_private_file(input_path: Path, output_path: Path, passphrase: str) -> dict[str, Any]:
+    try:
+        envelope = json.loads(input_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("Encrypted private-file envelope cannot be read.") from exc
+    if not isinstance(envelope, dict) or envelope.get("format") != "torah-private-mapping-envelope-v1":
+        raise ValueError("Unsupported private-file envelope format.")
+    plaintext = decrypt_payload(envelope.get("payload"), passphrase, context=MAPPING_CONTEXT)
+    _atomic_write(output_path, plaintext)
+    return {"status": "decrypted-private-file", "output": str(output_path),
+            "bytes": len(plaintext), "authentication": "verified-before-decryption"}
 def render_locked_html(payload: dict[str, Any]) -> str:
     encoded = base64.b64encode(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).decode("ascii")
     return """<!doctype html>
@@ -122,13 +189,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--input",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--passphrase-env",default="TORAH_BLIND_REVIEWER_PASSPHRASE",
-                        help="Environment variable containing the reviewer passphrase; never pass it as a CLI argument.")
+                        help="Environment variable containing the passphrase; never pass it as a CLI argument.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--encrypt-raw",action="store_true",help="Encrypt an arbitrary private file as an authenticated envelope.")
+    mode.add_argument("--decrypt-raw",action="store_true",help="Authenticate and decrypt a private-file envelope locally.")
     args=parser.parse_args(argv)
     try:
         passphrase=os.environ.get(args.passphrase_env,"")
         if len(passphrase)<MIN_PASSPHRASE_LENGTH:
             raise ValueError(f"Environment variable {args.passphrase_env} must contain at least {MIN_PASSPHRASE_LENGTH} characters.")
-        report=create_locked_page(args.input,args.output,passphrase)
+        if args.encrypt_raw:
+            report=encrypt_private_file(args.input,args.output,passphrase)
+        elif args.decrypt_raw:
+            report=decrypt_private_file(args.input,args.output,passphrase)
+        else:
+            report=create_locked_page(args.input,args.output,passphrase)
     except Exception as exc:
         print(json.dumps({"status":"failed","error":str(exc)},ensure_ascii=False));return 2
     print(json.dumps(report,ensure_ascii=False,indent=2));return 0
