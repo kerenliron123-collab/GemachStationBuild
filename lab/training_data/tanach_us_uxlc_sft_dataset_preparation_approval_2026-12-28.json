@@ -15,4 +15,5 @@
   "blind_quality_gate_required_before_training": true,
   "main_branch_changes_authorized": false,
   "merge_authorized": false,
-  "note_he": "האישור הנוכחי מתיר יצירת ובדיקת מאגר SFT%���u�5����u�[�X��\�5�5�u�u�u�5�u�5�u�u��5�5�u�5�5�u�5�H5�5�u�u�u�5�5�5�5��ѕ�ԐK5�5�u�u�5�u�H5��u���u�5�u�5�5�H5�5����u�5�5�u��5�5�5��5���5�5��u�u�u�5ꋈ��B
+  "note_he": "האישור הנוכחי מתיר יצירת ובדיקת מאגר SFT מתוך מקור Tanach.us הישיר שאושר. הוא אינו אישור להרצת SFT/LoRA, לשינוי משקולות או לעקיפת שער ההערכה העיוורת."
+}
