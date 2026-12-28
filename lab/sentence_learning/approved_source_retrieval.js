@@ -112,7 +112,13 @@
       lookupBySourceId: sourceId => {
         const record = byId.get(String(sourceId || ''));
         return record ? { found: true, record } : { found: false, reason: 'source_id_not_found' };
-      }
+      },
+      listReferences: () => Object.freeze(accepted.map(record => Object.freeze({
+        reference: record.reference,
+        displayReference: record.reference_aliases[0] || record.reference,
+        versionTitle: record.version_title,
+        license: record.license
+      })))
     });
   }
 
@@ -171,9 +177,16 @@
         output.style.display = 'none';
         metadata.style.display = 'none';
         attribution.style.display = 'none';
-        status.textContent = result.reason === 'reference_ambiguous'
-          ? 'נמצאו מראי מקום כפולים; השליפה נחסמה.'
-          : 'לא נמצא מקור מאושר במראה המקום המדויק.';
+        if (result.reason === 'reference_ambiguous') {
+          status.textContent = 'נמצאו מראי מקום כפולים; השליפה נחסמה.';
+        } else {
+          const available = typeof retriever.listReferences === 'function'
+            ? retriever.listReferences().map(item => item.displayReference || item.reference).filter(Boolean)
+            : [];
+          status.textContent = available.length
+            ? 'לא נמצא מקור מאושר למראה המקום שהוזן. המקורות הזמינים כרגע: ' + available.join(' · ') + '.'
+            : 'לא נמצא מקור מאושר למראה המקום שהוזן.';
+        }
         return result;
       }
       currentText = result.record.source_text;
