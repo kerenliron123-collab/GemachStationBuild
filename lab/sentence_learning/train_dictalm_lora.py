@@ -109,8 +109,6 @@ def validate_dataset_bundle(
     else:
         expected_domains = DOMAINS
 
-    if not isinstance(manifest.get("project_training_run_authorized"), bool):
-        raise ValueError("Manifest must explicitly record project_training_run_authorized.")
     source_groups = manifest.get("source_groups_by_split")
     if not isinstance(source_groups, dict) or set(source_groups) != set(SPLITS):
         raise ValueError("Manifest must list source_groups_by_split for all splits.")

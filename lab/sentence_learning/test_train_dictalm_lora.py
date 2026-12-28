@@ -27,7 +27,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
-    def _write_tanakh_bundle(self, root: Path):
+    def _write_tanach_bundle(self, root: Path):
         root.mkdir(parents=True, exist_ok=True)
         import hashlib
         splits = {
