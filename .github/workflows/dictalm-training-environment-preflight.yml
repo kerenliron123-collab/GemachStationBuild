@@ -52,13 +52,17 @@ jobs:
           from pathlib import Path
 
           import torch
+          from accelerate import init_empty_weights
           from datasets import Dataset
           from peft import LoraConfig, TaskType
           from tokenizers import Tokenizer, models, pre_tokenizers
-          from transformers import GPT2Config, GPT2LMHeadModel, PreTrainedTokenizerFast
+          from transformers import (
+              AutoConfig, AutoModelForCausalLM, GPT2Config, GPT2LMHeadModel,
+              PreTrainedTokenizerFast,
+          )
           from trl import SFTConfig, SFTTrainer
 
-          from dictalm_environment_preflight import run_environment_preflight
+          from dictalm_environment_preflight import MODEL_ID, run_environment_preflight
 
           output = Path("build-dictalm-environment")
           report = run_environment_preflight(
@@ -87,6 +91,34 @@ jobs:
               raise SystemExit("DictaLM tokenizer has no chat template.")
           if model_metadata.get("weight_tensors_downloaded") is not False:
               raise SystemExit("Model-weight download is forbidden in this metadata-only check.")
+
+          # Build a model skeleton on the meta device from the pinned config only.
+          # This verifies real Qwen3 LoRA target names without downloading/loading weights.
+          model_config = AutoConfig.from_pretrained(
+              MODEL_ID, revision=revision, trust_remote_code=False
+          )
+          with init_empty_weights():
+              architecture_probe = AutoModelForCausalLM.from_config(
+                  model_config, trust_remote_code=False
+              )
+          target_modules = [
+              "q_proj", "k_proj", "v_proj", "o_proj",
+              "gate_proj", "up_proj", "down_proj",
+          ]
+          module_suffixes = [
+              name.rsplit(".", 1)[-1] for name, _ in architecture_probe.named_modules()
+          ]
+          target_counts = {name: module_suffixes.count(name) for name in target_modules}
+          missing_targets = [name for name, count in target_counts.items() if count < 1]
+          non_meta_parameters = [
+              name for name, parameter in architecture_probe.named_parameters()
+              if parameter.device.type != "meta"
+          ]
+          if missing_targets:
+              raise SystemExit("Pinned model architecture is missing LoRA targets: " + ", ".join(missing_targets))
+          if non_meta_parameters:
+              raise SystemExit("Architecture-only probe allocated real model parameters: " + ", ".join(non_meta_parameters[:10]))
+          del architecture_probe
 
           # Instantiate the same training configuration as the production adapter,
           # but against a tiny random in-memory model. No dataset or real model weights
@@ -175,6 +207,13 @@ jobs:
           if torch.cuda.is_available():
               raise SystemExit("This CPU software-preflight workflow must not be treated as a GPU training run.")
 
+          report["architecture_lora_target_probe"] = {
+              "config_revision": revision,
+              "model_type": model_metadata.get("model_type"),
+              "weights_loaded": False,
+              "meta_parameters_only": True,
+              "target_module_counts": target_counts,
+          }
           report["api_smoke_test"] = {
               "sft_config_instantiated": True,
               "warmup_setting": "warmup_steps=0.05 (5% of total training steps)",
@@ -203,6 +242,7 @@ jobs:
               "tokenizer_class": model_metadata.get("tokenizer_class"),
               "chat_template_sha256": model_metadata.get("chat_template_sha256"),
               "libraries": report["libraries"]["versions"],
+              "architecture_lora_target_probe": report["architecture_lora_target_probe"],
               "api_smoke_test": report["api_smoke_test"],
               "gpu": report["gpu"],
               "training_started": False,
