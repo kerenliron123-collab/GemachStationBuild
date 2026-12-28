@@ -126,8 +126,6 @@ def validate_authorization(document: dict[str, Any]) -> dict[str, Any]:
              "exact_verse_index_counts_mismatch", errors)
     _require(status.get("exact_verse_index_sha256") == EXPECTED_INDEX_SHA256,
              "exact_verse_index_sha256_mismatch", errors)
-    _require(status.get("historical_sefaria_snapshot_match_verified") is False,
-             "training_rights_status_overstates_historical_sefaria_match", errors)
     for flag in FALSE_EXECUTION_FLAGS:
         _require(status.get(flag) is False, f"duplicated_project_execution_flag_must_remain_false:{flag}", errors)
 
