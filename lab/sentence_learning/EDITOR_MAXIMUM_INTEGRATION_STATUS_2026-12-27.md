@@ -185,3 +185,10 @@
 - המניפסט משתמש בברירת המחדל המבודדת של Chrome (`ISOLATED`) במקום `MAIN`.
 - run #15 [52242824350](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52242824350) הסתיים success; Chromium PASS: חיפוש עברי, העתקה מדויקת, דחיית מראה מקום שגוי, אי-חשיפת משתני התוסף לדף, היעדר פאנל פעולות כללי ותוכן העורך ללא שינוי.
 - ארטיפקט מעודכן [18029376005](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52242824350/artifacts/18029376005), גודל 15,962 bytes. בדיקה מקומית של העורך המקורי עדיין ממתינה.
+
+
+## Tanach.us — מקור מאושר ואינדקס פסוקים, 28.12.2026
+- מפרסם המקור אישר בכתב SFT/LoRA, עדכון משקולות, שימוש מסחרי והפצת משקולות, בכפוף לייחוס. האישור חל על UXLC 2.6 build 27.7 הישיר בלבד; נתוני Sefaria הישנים נשארים pending.
+- אינדקס 39 ספרים, 929 פרקים ו-23,213 פסוקים נבנה ונבדק ב-CI [52290431537](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290431537).
+- כתיב/קרי נשמרו בנפרד; 1,111 פסוקים כוללים רכיבי כתיב/קרי. אין flattening או בחירת נוסח. ארטיפקט: [18048136566](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52290431537/artifacts/18048136566).
+- האינדקס טרם מחובר לפאנל העורך. מדיניות UI לכתיב/קרי ובדיקה מקומית נדרשות. לא נוצר dataset ולא הופעל אימון; משקולות ללא שינוי.
