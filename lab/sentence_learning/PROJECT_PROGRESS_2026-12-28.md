@@ -219,3 +219,12 @@
 - בדיקת YAML מקומית עברה. יש לאמת את תוצאות GitHub Actions שהופעלו מה-commit; אין לסמן את בדיקות CI החדשות כמאומתות לפני שהן מסתיימות.
 - אין שינוי במדד התקדמות המוצר: איחוד CI אינו הוכחת איכות תורנית או אימון. שערי זכויות, blind quality ו-project training authorization נשארים סגורים עד להוכחה ואישור נפרד.
 - main לא שונה; PR #1 נשאר פתוח ולא מוזג.
+
+
+## אופטימיזציית CI — תור כתיבות משותף, 28 בדצמבר 2026
+- שלושת workflows הכותבים לענף המחקר משתמשים בקבוצת concurrency משותפת `research-branch-writes-${{ github.ref }}` וב-`queue: max` (עד 100 ממתינות).
+- בוטל מצב שבו build-source-approval-queue היה יכול לבטל ריצה פעילה; record-source-review-approvals אוחד לאותו תור.
+- sync-pending-pd-text-corpus הוגדר להפעלה ידנית בלבד, דורש source_run_id מפורש ואינו משתמש עוד ב-run ID קבוע.
+- דוח מפורט: lab/sentence_learning/CI_WORKFLOW_CONSOLIDATION_2026-12-28.md.
+- בדיקות CI של שינויי ה-workflow נדרשות לפני סימון הצלחה; יש לבדוק שאין התנגשויות commit ושלא נוצרו כתיבות לא צפויות.
+- main לא שונה; PR #1 פתוח ולא מוזג. לא בוצע אימון או שינוי משקולות.

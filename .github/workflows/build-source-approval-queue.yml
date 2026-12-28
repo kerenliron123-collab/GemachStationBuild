@@ -16,8 +16,8 @@ permissions:
   contents: write
   actions: read
 concurrency:
-  group: source-approval-queue-${{ github.ref }}
-  cancel-in-progress: true
+  group: research-branch-writes-${{ github.ref }}
+  queue: max
 jobs:
   build-queue:
     runs-on: ubuntu-latest

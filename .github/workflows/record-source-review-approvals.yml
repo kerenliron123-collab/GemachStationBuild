@@ -15,8 +15,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: source-review-memory-${{ github.ref }}
-  cancel-in-progress: false
+  group: research-branch-writes-${{ github.ref }}
+  queue: max
 
 jobs:
   validate-and-publish:

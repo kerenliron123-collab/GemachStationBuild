@@ -1,14 +1,19 @@
 name: Sync verified pending Public Domain text corpus to research branch
 on:
-  push:
-    branches:
-      - torah-lab-stage-c
-    paths:
-      - .github/workflows/sync-pending-pd-text-corpus.yml
   workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Actions run containing public-domain-text-candidate-corpus
+        required: true
+        type: string
 permissions:
   contents: write
   actions: read
+
+concurrency:
+  group: research-branch-writes-${{ github.ref }}
+  queue: max
+
 jobs:
   sync-pending-corpus:
     runs-on: ubuntu-latest
@@ -26,7 +31,7 @@ jobs:
         with:
           name: public-domain-text-candidate-corpus
           repository: kerenliron123-collab/GemachStationBuild
-          run-id: 52132750468
+          run-id: ${{ inputs.source_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: build/corpus
       - name: Validate corpus size, source coverage and pending-only gates
