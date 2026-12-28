@@ -53,7 +53,7 @@ jobs:
           if p["training_started"] or p["dataset_created"] or p["model_weights_changed"]:
               raise SystemExit("Snapshot workflow must not create a dataset or train")
           idx = json.loads(Path("build/tanach-us-uxlc-27.7/exact-verse-index/tanach_us_uxlc_exact_verse_index_summary.json").read_text(encoding="utf-8"))
-          if idx["book_count"] if "book_count" in idx else idx["unmarked_book_count"] != 39:
+          if idx["unmarked_book_count"] != 39:
               raise SystemExit("Expected 39 books in the exact verse index")
           if idx["verse_count"] != 23213 or idx["chapter_count"] != 929:
               raise SystemExit("Unexpected chapter/verse index totals")
