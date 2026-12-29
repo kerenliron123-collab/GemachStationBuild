@@ -41,9 +41,14 @@ def normalize_letters(text: str, keep_marks: bool = False) -> str:
 
 
 def normalize_words(text: str) -> list[str]:
+    """Return contiguous Hebrew letter runs after removing cantillation/niqqud.
+
+    Splitting on Hebrew runs (rather than whitespace alone) treats maqaf,
+    punctuation and other non-Hebrew symbols consistently as separators.
+    """
     text = unicodedata.normalize("NFC", text)
     text = MARKS.sub("", text)
-    return ["".join(HEBREW.findall(token)) for token in text.split() if HEBREW.search(token)]
+    return HEBREW.findall(text)
 
 
 def edit_distance(a: list | str, b: list | str) -> int:
@@ -61,6 +66,12 @@ def edit_distance(a: list | str, b: list | str) -> int:
 
 
 def metric(reference: str, hypothesis: str) -> dict[str, Any]:
+    """Calculate letter CER and word WER after NFC + Hebrew-only normalization.
+
+    Niqqud/taamim and all non-Hebrew characters are excluded. Final letters remain
+    distinct Hebrew code points. WER tokens are contiguous runs of Hebrew letters,
+    so punctuation and maqaf are treated as word separators.
+    """
     ref_letters = normalize_letters(reference)
     hyp_letters = normalize_letters(hypothesis)
     ref_words = normalize_words(reference)
@@ -72,6 +83,7 @@ def metric(reference: str, hypothesis: str) -> dict[str, Any]:
         "hypothesis_letters": len(hyp_letters),
         "reference_words": len(ref_words),
         "hypothesis_words": len(hyp_words),
+        "normalization": "NFC; remove Hebrew marks U+0591-U+05C7; retain Hebrew letters U+05D0-U+05EA; WER over contiguous Hebrew-letter runs",
     }
 
 
@@ -165,11 +177,17 @@ def main() -> int:
                 "output_characters": len(output_text),
                 "stderr_tail": stderr,
                 "reference": str(ref_path) if ref_path else None,
+                "reference_sha256": sha256_file(ref_path) if ref_path else None,
             }
             if exit_code == 0 and ref_path:
                 row.update(metric(ref_path.read_text(encoding="utf-8"), output_text))
             else:
-                row.update({"cer_letters": None, "wer": None})
+                row.update({
+                    "cer_letters": None, "wer": None,
+                    "reference_letters": None, "hypothesis_letters": None,
+                    "reference_words": None, "hypothesis_words": None,
+                    "normalization": None,
+                })
             rows.append(row)
             print(f"{label}\t{image.name}\texit={exit_code}\ttime={elapsed:.2f}s\tchars={len(output_text)}\tCER={row['cer_letters']}")
 
@@ -180,12 +198,22 @@ def main() -> int:
         "models": [{"label": label, "language": language} for label, language in models],
         "images": [{"path": str(p), "sha256": sha256_file(p), "bytes": p.stat().st_size} for p in images],
         "reference_dir": str(args.reference_dir) if args.reference_dir else None,
+        "metric_profile": {
+            "name": "hebrew_letters_no_marks_hebrew_runs.v1",
+            "unicode_normalization": "NFC",
+            "excluded_marks": "U+0591-U+05C7 (niqqud and taamim)",
+            "included_characters": "Hebrew letters U+05D0-U+05EA; final forms remain distinct",
+            "letter_metric": "Levenshtein distance over normalized Hebrew-letter sequence / reference Hebrew-letter count",
+            "word_metric": "Levenshtein distance over contiguous Hebrew-letter runs after removing marks and non-Hebrew separators / reference token count",
+            "reference_integrity": "SHA-256 of each exact reference file recorded per image/model result",
+            "limitations": "Punctuation, layout order, omitted non-Hebrew marks and niqqud/taamim are not scored by this profile; report separately when relevant."
+        },
         "results": rows,
-        "interpretation": "CER/WER are present only when matching reference files were supplied. Without references this run is operational smoke testing, not an accuracy benchmark.",
+        "interpretation": "CER/WER are present only when matching reference files were supplied. Without references this run is operational smoke testing, not an accuracy benchmark. A reference must be aligned to the exact image region and verified against the correct edition before interpreting the score.",
     }
     (args.output / "run.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     with (args.output / "summary.csv").open("w", encoding="utf-8-sig", newline="") as f:
-        fields = ["model", "language", "image", "image_sha256", "output_sha256", "exit_code", "timed_out", "elapsed_seconds", "output_characters", "cer_letters", "wer", "reference"]
+        fields = ["model", "language", "image", "image_sha256", "output_sha256", "exit_code", "timed_out", "elapsed_seconds", "output_characters", "cer_letters", "wer", "reference", "reference_sha256", "reference_letters", "hypothesis_letters", "reference_words", "hypothesis_words", "normalization"]
         writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
