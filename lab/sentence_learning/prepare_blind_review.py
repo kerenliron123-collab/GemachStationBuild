@@ -191,7 +191,11 @@ def build_blind_packet(
                 {"source_id": source_id, "source_reference": reference,
                  "source_text": source_text, "candidate_text": memory_text,
                  "_arm": "memory", "_model": memory_model, "_prompt": memory_prompt,
-                 "_source_experiment_id": str(report.get("experiment_id", ""))},
+                 "_source_experiment_id": str(report.get("experiment_id", "")),
+                 "_evaluation_permission_id": evaluation_permission["evaluation_permission_id"],
+                 "_source_approval_id": evaluation_permission["source_approval_id"],
+                 "_source_text_sha256": evaluation_permission["source_text_sha256"],
+                 "_source_fingerprint": source_fingerprint},
             ]
             rng.shuffle(pair)
             packet.extend(pair)
