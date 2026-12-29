@@ -284,14 +284,23 @@
       "page_alignment_level": "section_and_printed_page_anchor_only",
       "local_image_downloaded": false,
       "region_coordinates_recorded": false,
-      "exact_hebrew_line_alignment": false
+      "exact_hebrew_line_alignment": false,
+      "browser_image_opened": true,
+      "browser_thumbnail_width_px": 1280,
+      "visible_confirmations": [
+        "The scan image is the PDF page-51 thumbnail (source PDF page index 50).",
+        "The right-to-left Hebrew page visibly carries the Siman 25 heading.",
+        "Multiple separate printed text regions/columns are visible; a single whole-page OCR metric would mix body text, commentary, and layout order."
+      ],
+      "browser_image_reference_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/page51-1280px-שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf.jpg",
+      "ocr_inference_run": false
     },
     "use_boundary": "Visual review is for page navigation and layout stratification only. Do not use the unproofread English Wikisource transcription as Hebrew OCR ground truth."
   },
   "sefaria_siman25_sample": {
     "ref": "Shulchan_Arukh,_Orach_Chayim.25.12",
     "page_url": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.25.12?lang=he",
-    "retrieval": "search-indexed Sefaria Hebrew page result, not API v3 or raw export JSON",
+    "retrieval": "Sefaria search-indexed Hebrew page result plus an external repository's generated, source-derived normalized Hebrew text from its pinned Lemberg export.",
     "returned_scope": "the rendered result exposes the Hebrew text of all of siman 25, including seifim 12 and 13",
     "about_version_confirmation_url": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.417.1?lang=bi&with=About",
     "about_version": "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893",
@@ -305,16 +314,80 @@
       "candidate_hebrew_segments": [
         "25:12",
         "25:13"
-      ]
+      ],
+      "external_reference_witness": {
+        "repository": "matanpaul/lean-shulchan-aruch",
+        "commit": "7850b1b2c4e2b8a931f136272da532404e4410bc",
+        "file": "ShulchanAruch/Books/OrachChayim/From001.lean",
+        "blob_sha": "2a2192e3d0fec8a1d91b59f7e6dac7403873c379",
+        "line_range": "358-378",
+        "sections": 13,
+        "segment_sha256": {
+          "25:12": "80c069b0967f310448613920ee57b654393da1a60223978e32ef200ff6957f9f",
+          "25:13": "2dfae94c11bb041fa1501e0c7e45cc682f5d8064f10f4204f4e639a54cb408f3"
+        }
+      }
     },
-    "status": "candidate_section_text_available_page_alignment_pending",
+    "status": "exact_hebrew_section_witness_available_scan_to_text_line_alignment_pending",
     "limitations": [
-      "Sefaria search result is not a raw JSON payload and has no downloaded-byte SHA-256.",
-      "The text's exact section-level version is inferred from the work's current-version About page, not an explicit version parameter on the search result.",
-      "Wikisource page 51 is marked not proofread and is only a location anchor, not Hebrew ground truth.",
-      "No character-by-character alignment between the scanned page image and Hebrew text has been made.",
-      "The page image preview is not present in the local OCR runtime; no crop or OCR inference has been run."
+      "The external repository witness is generated from Sefaria's Lemberg export; it is not an independent printed edition or independent transcription.",
+      "The external code documents the raw JSON SHA-256 and exact metadata checks, but those uncompressed raw bytes were not recomputed in this runtime.",
+      "The Commons scan source ID NNL_ALEPH001157672 and Sefaria text-source ID NNL_ALEPH002084080 are not proven to identify the same physical copy.",
+      "Wikisource page 51 is marked not proofread and is only a location/section anchor, not Hebrew OCR ground truth.",
+      "The browser thumbnail has been visually opened, but the image could not be downloaded locally; no pixel coordinates, crops, OCR inference, CER, or WER were produced.",
+      "No character-by-character alignment between the printed Hebrew lines and the external normalized Hebrew segments has been made."
     ],
+    "evaluation_only": true,
+    "training_approved": false
+  },
+  "external_source_derived_text_witness": {
+    "repository": "matanpaul/lean-shulchan-aruch",
+    "commit": "7850b1b2c4e2b8a931f136272da532404e4410bc",
+    "label": "External source-derived normalized Hebrew witness; not an independent edition or independent transcription.",
+    "source_edition": "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893",
+    "edition_documentation": {
+      "path": "SOURCES.md",
+      "git_blob_sha": "bb8fd5d4b5ae3d8bbfd068657552223ab60c458b",
+      "statement": "The Hebrew volumes are Sefaria exports, Public Domain, and Orach Chaim is identified as Maginei Eretz, Lemberg 1893."
+    },
+    "source_validation_code": {
+      "path": "tools/corpus.py",
+      "git_blob_sha": "e7121fe01cc198fda38fbb761a9d5abcf867f8f4",
+      "behavior": "Checks SHA-256 of uncompressed JSON bytes and exact title, versionTitle, language he, and license Public Domain.",
+      "raw_uncompressed_json_sha256_pin": "43674e34511a5634e5fdbdf6d4ed13d53c1873e4ad3cab7ebc7f1feb89fc62d7",
+      "verification_in_this_runtime": "not_recomputed_from_source_bytes"
+    },
+    "generation_code": {
+      "path": "tools/generate.py",
+      "git_blob_sha": "e7121fe01cc198fda38fbb761a9d5abcf867f8f4",
+      "header": "Generated by tools/generate.py from Sefaria's Lemberg editions."
+    },
+    "normalized_text_file": {
+      "path": "ShulchanAruch/Books/OrachChayim/From001.lean",
+      "git_blob_sha": "2a2192e3d0fec8a1d91b59f7e6dac7403873c379",
+      "lines": "358-378",
+      "object": "oc025",
+      "checked_theorem": "oc025_checked",
+      "total_seifim": 13,
+      "edition_normalization": "The repository documents removal of HTML tags, replacement of br with spaces, HTML entity decoding, and whitespace collapsing."
+    },
+    "segment_fingerprints": {
+      "method": "SHA-256 of the exact UTF-8 text strings decoded from the generated Lean file; no further normalization applied.",
+      "25:12": {
+        "utf8_char_count": 560,
+        "sha256": "80c069b0967f310448613920ee57b654393da1a60223978e32ef200ff6957f9f"
+      },
+      "25:13": {
+        "utf8_char_count": 547,
+        "sha256": "2dfae94c11bb041fa1501e0c7e45cc682f5d8064f10f4204f4e639a54cb408f3"
+      }
+    },
+    "cached_compressed_export": {
+      "path": "source/oc.json.gz",
+      "git_blob_sha": "8ecaa3995633ad73a98c098bbfac24750b106657",
+      "retrieval": "GitHub contents API returned base64-encoded content; not materialized or decompressed in this runtime."
+    },
+    "interpretation": "The generated Hebrew sections provide exact section-text fingerprints and strengthen the Sefaria Lemberg text witness. They do not prove that the Commons scan and the digital text came from the same physical copy and do not constitute a scan-to-text line alignment.",
     "evaluation_only": true,
     "training_approved": false
   }
