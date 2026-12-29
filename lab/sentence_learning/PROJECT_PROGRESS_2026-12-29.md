@@ -172,3 +172,47 @@ model_weights_changed             = false
 ```
 
 הצעד הבא אינו GPU push נוסף: בדיקת Accelerator ו-Environment Preferences בממשק Kaggle / בירור עם Kaggle לגבי העובדה שהשרת מחליף גם בקשת תמונת GPU לתמונת CPU. במקביל אפשר להמשיך רק בהשלמת החלטות הזכויות הנפרדות ובהכנת סביבת blind evaluation בלי לפתוח test או להשתמש במקור שטרם אושר להערכה.
+
+
+## עדכון המשך — הפרדת הרשאת שליפה, אבטחת Blind והשהיית Smoke — 29 בדצמבר 2026
+
+### תיקון מהותי בגבולות ההרשאה
+- התגלה שהמריץ הרב־מקורי הישן בחר את כל 21 אישורי `exact_source_preservation` כאילו הם גם הרשאות להזרקת מקור לזיכרון. זה ערבב בין אישור שימור נוסח לבין היתר שליפה בזמן ריצה.
+- התיקון הושלם ב-`run_approved_memory_experiment.py`, ב-`run_repeated_approved_memory_experiment.py` וב-`run_multi_source_memory_experiment.py`: מריץ זיכרון מחייב כעת קובץ הרשאות נפרד `runtime_memory_permissions.jsonl`, ובודק התאמה מלאה של approval_id, source_id, SHA-256, היקף `read_only_exact_source_retrieval`, ומצב מפורש של `sft_eligible=false`, `lora_eligible=false`, `model_rewrite_allowed=false`, `model_weights_update_allowed=false`.
+- קיים כרגע **מקור אחד בלבד** ברישום השליפה: שולחן ערוך, אורח חיים קי״ז:ד׳, מהדורת Maginei Eretz, למברג 1893, Public Domain לפי הרישום המדויק. הרשאתו מוגבלת לשליפה מדויקת לקריאה בלבד. אין ממנה הרשאת פרפרזה, SFT, LoRA או עדכון משקולות.
+- הרשומה מקושרת ל-`approved_pd_source_memory_data.js` באמצעות Git blob SHA מאומת `ce0f55b05176881fdbaf9043779c99ab72849491`; ה-CI של ה-smoke העתידי בודק שהגיבוב והמקור עדיין תואמים.
+- הוספתי לכל דו״ח ניסוי רב־מקורי רשימת `runtime_retrieval_permissions` עם מזהה ההרשאה, המקור וההיקף, בלי לכלול את טקסט ההרשאה או תוכן נוסף שלא נדרש.
+
+### השלכה על שער ההערכה העיוורת
+- שער איכות כללי עדיין מחייב לפחות 20 זוגות מקורות מזווגים וגבול תחתון חיובי ברווח סמך 95%.
+- כרגע יש **מקור אחד בלבד** שמורשה לשליפה לזיכרון בזמן ריצה. לכן אי אפשר עדיין להפיק 20 זוגות תקינים; נדרשות הרשאות שליפה נפרדות למקורות נוספים, ורק לאחר אימותן ניתן לצרף אותם לניסוי.
+- 21 אישורי שימור הנוסח אינם נספרים כמקורות מורשים לזיכרון. 14 החלטות זכויות SFT נשארו בנפרד: 14 pending, 0 הרשאות אימון. אין להסיק מהרשאת שליפה על היתר אימון.
+
+### בדיקות תוכנה ואבטחה — תוצאות מאומתות
+- בדיקת המעבדה #423 [52513059202](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52513059202) עברה: **274 בדיקות Python** וכן בדיקות Node/source-bridge.
+- בדיקת אבטחת Blind #30 [52513524308](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52513524308) עברה: **16 בדיקות**. ביניהן הצפנת דף, אימות HMAC, פענוח WebCrypto, הצפנת מפתח מיפוי עם הקשר נפרד, דחיית סיסמה שגויה ודחיית שינוי ciphertext.
+- דף המעריך ומפתח המיפוי מועלים, כאשר ה-smoke יופעל בעתיד, כארטיפקטים נפרדים ומוצפנים. אין עוד שלב שמעלה HTML גלוי או מפתח מיפוי גלוי.
+- נדרשים שני GitHub Actions secrets נפרדים: `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE`. ה-workflow בודק ששניהם קיימים ושונים; ללא שניהם הוא מוחק את קובצי ה-plaintext ולא מעלה דבר. עדיין לא אומת שה-secrets הוגדרו בפועל במאגר.
+
+### הגנה על הרצת Smoke קיימת
+- ה-workflow `torah-dictalm-sentence-smoke.yml` כובה זמנית עם `if: false` ברמת ה-job והוגדר `cancel-in-progress: true`. הסיבה: הגרסה הישנה יכלה להעלות עמוד מעריך גלוי לפני שההצפנה הושלמה.
+- ריצה #79 [52512395093](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52512395093) בוטלה לפני שלב יצירת חבילת Blind והעלאתה. ריצות ההמשך #80–#83 סומנו `skipped`; לא התחיל Smoke חדש.
+- הארטיפקט היחיד של #79 הוא `dicta-two-round-memory-smoke` [18141147555](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52512395093). נבדק מבנה ה-ZIP בלבד: יומן שרת, קובץ console JSON ריק ו-SQLite. ב-SQLite נמצאו 3 רשומות source_groups ו-0 sentence_variants; לא נפתחו ערכי טקסט ולא נפתחו test או מפתח תשובות. לא נמצא בארטיפקט דף Blind או מפתח מיפוי. הארטיפקט אינו holdout פרטי ואינו הוכחת איכות.
+- ה-SMOKE יישאר כבוי עד שיש 20 מקורות עם הרשאת שליפה נפרדת, עדכוני workflow מוצפנים, ובדיקת סודות התהליך. הוספת encryption workflow הושלמה בקוד; ההפעלה המעשית עדיין אינה מאושרת.
+
+### שערים נוכחיים
+```
+runtime_retrieval_authorized_sources = 1
+training_authorized_sources          = 0
+project_training_run_authorized      = false
+blind_quality_gate_passed            = false
+gpu_training_ready                   = false
+training_started                     = false
+model_weights_changed                = false
+```
+
+### הצעד הבא
+1. להשלים הרשאות שליפה נפרדות ומדויקות למקורות נוספים; אין להסב אישורי שימור נוסח להיתרי שליפה.
+2. להגיע לפחות ל-20 מקורות מזווגים שמותרים לשליפה ולבדוק holdout פרטי חדש, כשהמיפוי נשאר מוצפן ונפרד.
+3. לבדוק ידנית ב-Kaggle את Accelerator/Environment Preferences לפני ניסיון GPU נוסף; אין לבצע push נוסף עד לפתרון החלפת תמונת GPU לתמונת CPU.
+4. להמשיך לקבל החלטות אימון נפרדות לכל מקור; כרגע 0 מתוך 14 זכאים. אין אימון או שינוי משקולות.
