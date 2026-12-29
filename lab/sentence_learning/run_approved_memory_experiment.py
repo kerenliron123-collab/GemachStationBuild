@@ -145,6 +145,78 @@ def load_approval_records(path: Path) -> list[dict[str, Any]]:
     return records
 
 
+DEFAULT_RUNTIME_APPROVAL_ID = "human-source-preservation-source-preservation-shulchan_aruch-8b59fda9120fb9e9"
+
+
+def load_runtime_permission_records(path: Path) -> list[dict[str, Any]]:
+    """Load the separate, source-specific registry for read-only runtime retrieval."""
+    records = load_approval_records(path)
+    for index, record in enumerate(records, 1):
+        if not isinstance(record, dict):
+            raise ValueError(f"Runtime permission record {index} must be an object.")
+    return records
+
+
+def validate_runtime_permission(
+    approval: dict[str, Any],
+    permission: dict[str, Any],
+) -> dict[str, Any]:
+    """Require explicit retrieval scope, exact source hash, and closed training/weight scopes."""
+    if not isinstance(permission, dict):
+        raise ValueError("A separate runtime retrieval permission record is required.")
+    required = (
+        "permission_id", "permission_status", "approval_id", "source_id",
+        "source_text_sha256", "runtime_retrieval_allowed", "usage_scope",
+        "sft_eligible", "lora_eligible", "model_rewrite_allowed",
+        "model_weights_update_allowed", "permission_source_path",
+        "permission_source_git_blob_sha",
+    )
+    missing = [field for field in required if field not in permission or permission[field] in (None, "")]
+    if missing:
+        raise ValueError("Runtime permission record is incomplete: " + ", ".join(missing))
+    if permission["permission_status"] != "approved":
+        raise ValueError("Runtime retrieval permission is not approved.")
+    if permission["runtime_retrieval_allowed"] is not True:
+        raise ValueError("Source has no explicit runtime retrieval permission.")
+    if permission["usage_scope"] != "read_only_exact_source_retrieval":
+        raise ValueError("Only read-only exact-source retrieval permission is accepted.")
+    if permission["approval_id"] != approval.get("approval_id"):
+        raise ValueError("Runtime permission approval_id does not match the source approval.")
+    if permission["source_id"] != approval.get("source_id"):
+        raise ValueError("Runtime permission source_id does not match the source approval.")
+    actual_hash = hashlib.sha256(str(approval.get("source_text", "")).encode("utf-8")).hexdigest()
+    if permission["source_text_sha256"] != actual_hash:
+        raise ValueError("Runtime permission SHA-256 does not match the exact source text.")
+    if approval.get("source_text_sha256") and approval["source_text_sha256"] != actual_hash:
+        raise ValueError("Source approval SHA-256 does not match the exact source text.")
+    for field in (
+        "sft_eligible", "lora_eligible", "model_rewrite_allowed",
+        "model_weights_update_allowed",
+    ):
+        if permission[field] is not False:
+            raise ValueError(f"Runtime retrieval permission must explicitly keep {field}=false.")
+    if approval.get("approval_scope") != "exact_source_preservation_only":
+        raise ValueError("The underlying preservation approval must retain its exact-only scope.")
+    return permission
+
+
+def select_runtime_permission(
+    approval: dict[str, Any],
+    permissions: list[dict[str, Any]],
+) -> dict[str, Any]:
+    matches = [
+        row for row in permissions
+        if isinstance(row, dict) and row.get("approval_id") == approval.get("approval_id")
+    ]
+    if len(matches) != 1:
+        raise ValueError(
+            "Expected exactly one separate runtime retrieval permission for approval_id "
+            + str(approval.get("approval_id"))
+            + f"; found {len(matches)}."
+        )
+    return validate_runtime_permission(approval, matches[0])
+
+
 def load_approval(path: Path) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     required = (
@@ -464,24 +536,37 @@ def main() -> int:
         type=Path,
         default=Path("lab/sentence_learning/human_approvals.jsonl"),
     )
-    parser.add_argument("--baseline-db", type=Path, default=Path("smoke/berakhot-baseline.sqlite3"))
-    parser.add_argument("--memory-db", type=Path, default=Path("smoke/berakhot-memory.sqlite3"))
-    parser.add_argument("--output", type=Path, default=Path("berakhot-memory-experiment.json"))
+    parser.add_argument("--approval-id", default=DEFAULT_RUNTIME_APPROVAL_ID)
+    parser.add_argument(
+        "--runtime-permissions",
+        type=Path,
+        default=Path("lab/sentence_learning/runtime_memory_permissions.jsonl"),
+        help="Separate source-specific read-only runtime-retrieval permission register.",
+    )
+    parser.add_argument("--baseline-db", type=Path, default=Path("smoke/shulchan-117-baseline.sqlite3"))
+    parser.add_argument("--memory-db", type=Path, default=Path("smoke/shulchan-117-memory.sqlite3"))
+    parser.add_argument("--output", type=Path, default=Path("shulchan-117-memory-experiment.json"))
     parser.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     args = parser.parse_args()
     try:
         approval_rows = load_approval_records(args.approval)
-        matches = [
-            item for item in approval_rows
-            if item.get("approval_id") == "user-approval-berakhot-2a-preserve-source-2026-12-23"
-        ]
+        matches = [item for item in approval_rows if item.get("approval_id") == args.approval_id]
         if len(matches) != 1:
-            raise ValueError("Expected exactly one matching Berakhot user-approval record.")
+            raise ValueError("Expected exactly one matching exact-source approval record.")
         approval = load_approval_from_object(matches[0])
+        permission_rows = load_runtime_permission_records(args.runtime_permissions)
+        permission = select_runtime_permission(approval, permission_rows)
         report = run_experiment(
             approval, args.baseline_db, args.memory_db, args.endpoint, args.model
         )
+        report["runtime_retrieval_permission"] = {
+            "permission_id": permission["permission_id"],
+            "usage_scope": permission["usage_scope"],
+            "sft_eligible": False,
+            "lora_eligible": False,
+            "model_weights_update_allowed": False,
+        }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
             json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -492,7 +577,10 @@ def main() -> int:
         report = {
             "status": "failed",
             "error": f"{type(exc).__name__}: {exc}",
-            "claim_limit": "No cumulative-learning or quality claim may be made from a failed run.",
+            "claim_limit": "No memory-injection or quality claim may be made from a failed or unauthorized run.",
+            "runtime_retrieval_permission_required": True,
+            "training_started": False,
+            "model_weights_changed": False,
         }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(

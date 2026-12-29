@@ -8,6 +8,7 @@ from sentence_lab import GENERATION_SYSTEM
 from run_approved_memory_experiment import (
     load_approval_from_object,
     load_approval_records,
+    validate_runtime_permission,
     run_experiment,
     score_candidate_fidelity,
 )
@@ -99,6 +100,58 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
                 [item["approval_id"] for item in load_approval_records(path)],
                 ["test-approval", "second-test-approval"],
             )
+
+    def test_runtime_retrieval_requires_a_separate_matching_permission(self):
+        row = approval_record()
+        row["source_id"] = "test-source-001"
+        row["source_text_sha256"] = hashlib.sha256(SOURCE.encode("utf-8")).hexdigest()
+        row["approval_scope"] = "exact_source_preservation_only"
+        permission = {
+            "permission_id": "test-runtime-001",
+            "permission_status": "approved",
+            "approval_id": row["approval_id"],
+            "source_id": row["source_id"],
+            "source_text_sha256": row["source_text_sha256"],
+            "runtime_retrieval_allowed": True,
+            "usage_scope": "read_only_exact_source_retrieval",
+            "sft_eligible": False,
+            "lora_eligible": False,
+            "model_rewrite_allowed": False,
+            "model_weights_update_allowed": False,
+            "permission_source_path": "test-fixture/runtime_memory_permissions.jsonl",
+            "permission_source_git_blob_sha": "a" * 40,
+        }
+        validated = load_approval_from_object(row)
+        self.assertEqual(
+            validate_runtime_permission(validated, permission)["usage_scope"],
+            "read_only_exact_source_retrieval",
+        )
+        denied = dict(permission, runtime_retrieval_allowed=False)
+        with self.assertRaisesRegex(ValueError, "no explicit runtime retrieval permission"):
+            validate_runtime_permission(validated, denied)
+
+    def test_runtime_retrieval_permission_rejects_training_scope(self):
+        row = approval_record()
+        row["source_id"] = "test-source-001"
+        row["source_text_sha256"] = hashlib.sha256(SOURCE.encode("utf-8")).hexdigest()
+        row["approval_scope"] = "exact_source_preservation_only"
+        permission = {
+            "permission_id": "test-runtime-001",
+            "permission_status": "approved",
+            "approval_id": row["approval_id"],
+            "source_id": row["source_id"],
+            "source_text_sha256": row["source_text_sha256"],
+            "runtime_retrieval_allowed": True,
+            "usage_scope": "read_only_exact_source_retrieval",
+            "sft_eligible": False,
+            "lora_eligible": False,
+            "model_rewrite_allowed": False,
+            "model_weights_update_allowed": True,
+            "permission_source_path": "test-fixture/runtime_memory_permissions.jsonl",
+            "permission_source_git_blob_sha": "a" * 40,
+        }
+        with self.assertRaisesRegex(ValueError, "model_weights_update_allowed=false"):
+            validate_runtime_permission(load_approval_from_object(row), permission)
 
     def test_only_exact_approved_source_can_seed_memory(self):
         approval = load_approval_from_object(approval_record())

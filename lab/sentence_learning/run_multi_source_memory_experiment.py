@@ -20,6 +20,8 @@ from run_approved_memory_experiment import (
     ExperimentArmError,
     load_approval_from_object,
     load_approval_records,
+    load_runtime_permission_records,
+    validate_runtime_permission,
     run_experiment,
 )
 
@@ -63,9 +65,11 @@ def _is_retryable_failure(exc: Exception) -> bool:
 
 def select_approved_records(
     rows: list[dict[str, Any]],
+    runtime_permissions: list[dict[str, Any]],
     approval_ids: list[str] | None = None,
     max_sources: int | None = None,
 ) -> list[dict[str, Any]]:
+    """Select only exact-source approvals with a separate read-only retrieval permission."""
     seen_ids: set[str] = set()
     seen_sources: set[str] = set()
     approved: list[dict[str, Any]] = []
@@ -74,18 +78,35 @@ def select_approved_records(
         for row in rows
         if isinstance(row, dict) and str(row.get("approval_id", "")).strip()
     }
+    permission_by_id: dict[str, dict[str, Any]] = {}
+    for permission in runtime_permissions:
+        if not isinstance(permission, dict):
+            raise ValueError("Every runtime permission must be a JSON object.")
+        permission_id = str(permission.get("permission_id", "")).strip()
+        approval_id = str(permission.get("approval_id", "")).strip()
+        if not permission_id or not approval_id:
+            raise ValueError("Runtime permission is missing permission_id or approval_id.")
+        if approval_id in permission_by_id:
+            raise ValueError(f"Duplicate runtime retrieval permission for {approval_id}.")
+        permission_by_id[approval_id] = permission
 
+    permitted_ids = {
+        approval_id for approval_id, permission in permission_by_id.items()
+        if permission.get("runtime_retrieval_allowed") is True
+    }
     if approval_ids:
         missing = [value for value in approval_ids if value not in by_id]
         if missing:
             raise ValueError("Requested approval IDs were not found: " + ", ".join(missing))
+        unpermitted = [value for value in approval_ids if value not in permitted_ids]
+        if unpermitted:
+            raise ValueError(
+                "Requested source has no explicit runtime retrieval permission: "
+                + ", ".join(unpermitted)
+            )
         candidates = [by_id[value] for value in approval_ids]
     else:
-        candidates = [
-            row for row in rows
-            if row.get("status") == "approved"
-            and row.get("approval_type") == "exact_source_preservation"
-        ]
+        candidates = [by_id[value] for value in by_id if value in permitted_ids]
 
     for row in candidates:
         approval_id = str(row.get("approval_id", "")).strip()
@@ -95,6 +116,10 @@ def select_approved_records(
             raise ValueError(f"Duplicate approval_id in selected records: {approval_id}")
         seen_ids.add(approval_id)
         validated = load_approval_from_object(row)
+        permission = permission_by_id.get(approval_id)
+        if permission is None:
+            raise ValueError(f"Missing runtime retrieval permission for {approval_id}.")
+        validate_runtime_permission(validated, permission)
         source_key = source_fingerprint(
             str(validated["source_text"]),
             str(validated["domain"]),
@@ -111,16 +136,25 @@ def select_approved_records(
                 "deduplicate them before running."
             )
         seen_sources.add(source_key)
+        validated = dict(validated)
+        validated["_runtime_retrieval_permission"] = {
+            "permission_id": permission["permission_id"],
+            "usage_scope": permission["usage_scope"],
+            "sft_eligible": False,
+            "lora_eligible": False,
+            "model_weights_update_allowed": False,
+        }
         approved.append(validated)
 
     if not approved:
-        raise ValueError("No explicitly approved exact-source-preservation records were selected.")
+        raise ValueError(
+            "No exact-source approvals with separate read-only runtime retrieval permission were selected."
+        )
     if max_sources is not None:
         if max_sources < 1:
             raise ValueError("max_sources must be positive.")
         approved = approved[:max_sources]
     return approved
-
 
 def _build_report(
     approvals: list[dict[str, Any]],
@@ -175,6 +209,9 @@ def _build_report(
             "each_source_has_separate_baseline_and_memory_databases": True,
             "memory_is_scoped_to_exact_source_only": True,
             "only_explicitly_approved_records_included": True,
+            "runtime_retrieval_permission_required": True,
+            "only_explicitly_approved_runtime_retrieval_records_included": True,
+            "preservation_approval_does_not_imply_retrieval_permission": True,
             "one_retry_for_malformed_json_or_transient_timeout": True,
             "failure_of_one_source_does_not_stop_remaining_sources": True,
             "progress_is_written_after_each_source": True,
@@ -381,9 +418,13 @@ def main() -> int:
         "--approvals", type=Path,
         default=Path("lab/sentence_learning/human_approvals.jsonl"),
     )
+    parser.add_argument(
+        "--runtime-permissions", type=Path,
+        default=Path("lab/sentence_learning/runtime_memory_permissions.jsonl"),
+        help="Separate source-specific read-only runtime retrieval permissions.",
+    )
     parser.add_argument("--approval-id", action="append", default=None,
-                        help="Select an exact approval ID. Repeat to select multiple records. "
-                             "Without this option, all explicit exact-source approvals are used.")
+                        help="Select a retrieval-authorized approval ID. Repeat for multiple sources.")
     parser.add_argument("--max-sources", type=int, default=None)
     parser.add_argument("--db-root", type=Path, default=Path("smoke/multi-source-memory"))
     parser.add_argument("--output", type=Path, default=Path("multi-source-memory-experiment.json"))
@@ -396,7 +437,10 @@ def main() -> int:
     args = parser.parse_args()
     try:
         records = load_approval_records(args.approvals)
-        approvals = select_approved_records(records, args.approval_id, args.max_sources)
+        permissions = load_runtime_permission_records(args.runtime_permissions)
+        approvals = select_approved_records(
+            records, permissions, args.approval_id, args.max_sources
+        )
         progress_output = args.progress_output or args.output.with_name(
             args.output.stem + ".progress.json"
         )
@@ -415,26 +459,34 @@ def main() -> int:
             "attempted_source_count": report["attempted_source_count"],
             "completed_source_count": report["completed_source_count"],
             "failed_source_count": report["failed_source_count"],
+            "runtime_retrieval_permission_required": True,
+            "runtime_retrieval_permissions": [
+                item["_runtime_retrieval_permission"]["permission_id"]
+                for item in approvals
+            ],
             "generator_model": report["generator_model"],
             "prompt_version": report["prompt_version"],
             "progress_output": str(progress_output),
             "output": str(args.output),
             "quality_claim": report["quality_claim"],
         }, ensure_ascii=False, indent=2))
-        # A partial run is intentionally a normal process exit so the workflow can
-        # finish its remaining checks, upload artifacts, and then fail its final gate.
         return 0
     except Exception as exc:
         failure = {
             "status": "failed_before_source_loop",
             "error": f"{type(exc).__name__}: {exc}",
-            "quality_claim": "No multi-source learning or quality claim may be made from a failed run.",
+            "runtime_retrieval_permission_required": True,
+            "quality_claim": "No multi-source learning or quality claim may be made from a failed or unauthorized run.",
+            "training_started": False,
+            "model_weights_changed": False,
         }
         _write_json_atomic(args.output, failure)
         if args.progress_output:
             _write_json_atomic(args.progress_output, failure)
         print(json.dumps(failure, ensure_ascii=False, indent=2))
         return 2
+
+
 
 
 if __name__ == "__main__":

@@ -21,12 +21,15 @@ from sentence_lab import (
 from run_approved_memory_experiment import (
     load_approval_from_object,
     load_approval_records,
+    load_runtime_permission_records,
+    select_runtime_permission,
+    validate_runtime_permission,
     run_experiment,
 )
 from sentence_lab import OpenAICompatibleClient
 
 
-APPROVAL_ID = "user-approval-berakhot-2a-preserve-source-2026-12-23"
+APPROVAL_ID = "human-source-preservation-source-preservation-shulchan_aruch-8b59fda9120fb9e9"
 
 
 def _score_arm(arm: dict[str, Any], source_text: str, required_terms: list[str]) -> dict[str, Any]:
@@ -214,9 +217,15 @@ def main() -> int:
         default=Path("lab/sentence_learning/human_approvals.jsonl"),
     )
     parser.add_argument("--approval-id", default=APPROVAL_ID)
+    parser.add_argument(
+        "--runtime-permissions",
+        type=Path,
+        default=Path("lab/sentence_learning/runtime_memory_permissions.jsonl"),
+        help="Separate source-specific read-only runtime-retrieval permission register.",
+    )
     parser.add_argument("--repeats", type=int, default=5)
-    parser.add_argument("--db-dir", type=Path, default=Path("smoke/berakhot-repeats"))
-    parser.add_argument("--output", type=Path, default=Path("berakhot-memory-repeats.json"))
+    parser.add_argument("--db-dir", type=Path, default=Path("smoke/shulchan-117-repeats"))
+    parser.add_argument("--output", type=Path, default=Path("shulchan-117-memory-repeats.json"))
     parser.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     args = parser.parse_args()
@@ -225,8 +234,10 @@ def main() -> int:
         records = load_approval_records(args.approval)
         matches = [item for item in records if item.get("approval_id") == args.approval_id]
         if len(matches) != 1:
-            raise ValueError("Expected exactly one matching explicit approval record.")
+            raise ValueError("Expected exactly one matching exact-source approval record.")
         approval = load_approval_from_object(matches[0])
+        permission_rows = load_runtime_permission_records(args.runtime_permissions)
+        permission = select_runtime_permission(approval, permission_rows)
         result = run_repeated_experiment(
             approval=approval,
             db_dir=args.db_dir,
@@ -234,6 +245,13 @@ def main() -> int:
             endpoint=args.endpoint,
             model=args.model,
         )
+        result["runtime_retrieval_permission"] = {
+            "permission_id": permission["permission_id"],
+            "usage_scope": permission["usage_scope"],
+            "sft_eligible": False,
+            "lora_eligible": False,
+            "model_weights_update_allowed": False,
+        }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
             json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -244,7 +262,10 @@ def main() -> int:
         failure = {
             "status": "failed",
             "error": f"{type(exc).__name__}: {exc}",
-            "claim_limit": "No repeatability or quality claim may be made from a failed run.",
+            "claim_limit": "No repeatability or quality claim may be made from an unauthorized or failed run.",
+            "runtime_retrieval_permission_required": True,
+            "training_started": False,
+            "model_weights_changed": False,
         }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
@@ -252,6 +273,7 @@ def main() -> int:
         )
         print(json.dumps(failure, ensure_ascii=False, indent=2))
         return 2
+
 
 
 if __name__ == "__main__":

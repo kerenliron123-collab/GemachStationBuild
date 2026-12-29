@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -13,6 +14,10 @@ from run_multi_source_memory_experiment import (
 def approval(approval_id, source_text, domain, work, reference):
     return {
         "approval_id": approval_id,
+        "source_id": approval_id + "-source",
+        "source_text_sha256": hashlib.sha256(source_text.encode("utf-8")).hexdigest(),
+        "approval_scope": "exact_source_preservation_only",
+        "model_rewrite_approval": False,
         "status": "approved",
         "approval_type": "exact_source_preservation",
         "domain": domain,
@@ -64,23 +69,62 @@ class MultiSourceMemoryTests(unittest.TestCase):
             approval("approval-b", "מקור שני לצורך ניסוי רב מקורי.", "gemara_bavli", "ברכות", "ב׳ ע״א"),
         ]
 
-    def test_selects_only_explicitly_approved_exact_source_records(self):
+    def permissions(self, rows=None):
+        selected = rows if rows is not None else self.rows()
+        return [
+            {
+                "permission_id": "test-runtime-" + row["approval_id"],
+                "permission_status": "approved",
+                "approval_id": row["approval_id"],
+                "source_id": row["source_id"],
+                "source_text_sha256": row["source_text_sha256"],
+                "runtime_retrieval_allowed": True,
+                "usage_scope": "read_only_exact_source_retrieval",
+                "sft_eligible": False,
+                "lora_eligible": False,
+                "model_rewrite_allowed": False,
+                "model_weights_update_allowed": False,
+                "permission_source_path": "test-fixture/runtime_memory_permissions.jsonl",
+                "permission_source_git_blob_sha": "a" * 40,
+            }
+            for row in selected
+        ]
+
+    def test_preservation_approvals_without_runtime_permission_are_not_selected(self):
+        with self.assertRaisesRegex(ValueError, "No exact-source approvals"):
+            select_approved_records(self.rows(), [])
+
+    def test_runtime_permission_hash_must_match_exact_approval_text(self):
+        rows = self.rows()
+        permissions = self.permissions(rows)
+        permissions[0]["source_text_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            select_approved_records(rows, permissions, ["approval-a"])
+
+    def test_runtime_permission_cannot_enable_training_or_weight_updates(self):
+        rows = self.rows()
+        permissions = self.permissions(rows)
+        permissions[0]["model_weights_update_allowed"] = True
+        with self.assertRaisesRegex(ValueError, "model_weights_update_allowed=false"):
+            select_approved_records(rows, permissions, ["approval-a"])
+
+    def test_selects_only_explicitly_approved_runtime_retrieval_records(self):
         rows = self.rows() + [{
             **self.rows()[0],
             "approval_id": "pending-candidate",
             "status": "pending_human_review",
         }]
-        selected = select_approved_records(rows)
+        selected = select_approved_records(rows, self.permissions())
         self.assertEqual([row["approval_id"] for row in selected], ["approval-a", "approval-b"])
 
     def test_requested_unapproved_record_is_rejected(self):
         pending = self.rows()[0]
         pending["status"] = "pending_human_review"
         with self.assertRaises(ValueError):
-            select_approved_records([pending], ["approval-a"])
+            select_approved_records([pending], self.permissions([self.rows()[0]]), ["approval-a"])
 
     def test_multi_source_run_keeps_each_source_in_separate_baseline_and_memory_arms(self):
-        approvals = select_approved_records(self.rows())
+        approvals = select_approved_records(self.rows(), self.permissions())
         with tempfile.TemporaryDirectory() as tmp:
             report = run_multi_source_experiment(
                 approvals,
@@ -128,7 +172,7 @@ class MultiSourceMemoryTests(unittest.TestCase):
                 return super().complete(system, user, temperature)
 
         FailOnceClient.failed_sources = set()
-        approvals = select_approved_records(self.rows())
+        approvals = select_approved_records(self.rows(), self.permissions())
         with tempfile.TemporaryDirectory() as tmp:
             report = run_multi_source_experiment(
                 approvals,
@@ -167,7 +211,7 @@ class MultiSourceMemoryTests(unittest.TestCase):
                 return super().complete(system, user, temperature)
 
         TimeoutOnceClient.timed_out_sources = set()
-        approvals = select_approved_records(self.rows())
+        approvals = select_approved_records(self.rows(), self.permissions())
         with tempfile.TemporaryDirectory() as tmp:
             report = run_multi_source_experiment(
                 approvals,
@@ -223,7 +267,7 @@ class MultiSourceMemoryTests(unittest.TestCase):
                 return client
 
             report = run_multi_source_experiment(
-                select_approved_records(rows),
+                select_approved_records(rows, self.permissions(rows)),
                 Path(tmp) / "db",
                 endpoint="http://127.0.0.1:8080/v1/chat/completions",
                 model="fake-multi-source-model",
@@ -255,7 +299,7 @@ class MultiSourceMemoryTests(unittest.TestCase):
         first = self.rows()[0]
         duplicate = dict(first, approval_id="approval-a-duplicate")
         with self.assertRaisesRegex(ValueError, "same source"):
-            select_approved_records([first, duplicate])
+            select_approved_records([first, duplicate], self.permissions([first, duplicate]))
 
 
 if __name__ == "__main__":
