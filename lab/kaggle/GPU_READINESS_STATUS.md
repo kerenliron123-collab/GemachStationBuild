@@ -157,3 +157,32 @@ Official Kaggle Docker references distinguish the CPU image `gcr.io/kaggle-image
 - NvidiaTeslaT4 הוא מזהה ה-accelerator המתועד של Kaggle ל-GPU T4 ×2; לכן אין כרגע בסיס לשנות את מזהה החומרה. המצב מעיד שהבקשה התקבלה אך סביבת הריצה בפועל לא הקצתה NVIDIA/CUDA. סיבת ההקצאה בצד Kaggle עדיין אינה מוכחת.
 - החלטה תפעולית: אין לשלוח עוד ניסיונות חוזרים עד לבירור הקצאת accelerator בחשבון/בסביבת Kaggle או לקבלת אבחון נוסף. ה-GPU נשאר NOT READY.
 - ריצת GitHub Actions: 52623627679 — failed בשלב בדיקת ה-Smoke החומרתי; אין לסמן readiness כ-pass.
+
+
+## Latest Fresh result after explicit GPU image request — 29 December 2026
+
+The latest attempt was [GitHub Actions run 52624749481](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52624749481), targeting the exact existing notebook `kerenavigdor/torah-lab-gpu-preflight-fresh`.
+
+Before execution, all automation checks passed:
+- Local upload metadata contained `enable_gpu=true`, `machine_shape=NvidiaTeslaT4`, `docker_image=gcr.io/kaggle-gpu-images/python`, and `docker_image_pinning_type=latest`.
+- The Fresh metadata-only Quick Save succeeded.
+- A read-only pull confirmed no notebook-level `dockerImageVersionId` or non-empty CPU pin before the actual run.
+- The Quick Save session settled, quota check passed, and no other active project GPU probe was found.
+- The run submitted successfully as Kaggle kernel version 14.
+
+The actual runtime still failed the hardware smoke test:
+- `KAGGLE_DOCKER_IMAGE`: `gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66` (CPU image).
+- PyTorch: `2.11.0+cpu`; `torch.version.cuda=null`.
+- `/dev/nvidia*`: no device nodes; `nvidia-smi` not found.
+- `torch.cuda.is_available()=false`; device count 0; no GPU memory allocation or compute.
+- No model weights or datasets were loaded; no training started.
+
+A further read-only pull after the failed run again returned the CPU image pin for the same Fresh notebook, despite the explicit official GPU image in the push request. Therefore the remaining failure is now outside the repository's local metadata configuration: Kaggle accepts the API request and T4 machine shape but provisions/records the CPU image. The exact server-side reason (account entitlement, backend mapping, or service defect) is not exposed by the available API response and must not be guessed.
+
+## Final operational state
+
+- Branch work is isolated to `torah-gpu-readiness`.
+- `main` and `torah-lab-stage-c` were not modified.
+- The GPU workflow is now manual-only with a confirmation input. Future commits cannot spend GPU quota automatically.
+- No additional GPU retries should be made until Kaggle support/account diagnostics explain why a valid `NvidiaTeslaT4` request still gets the CPU image.
+- GPU readiness remains **NOT READY**. The smoke test did not pass.
