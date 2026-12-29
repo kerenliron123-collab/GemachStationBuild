@@ -112,3 +112,21 @@ A search-indexed Hebrew page for [Shulchan Arukh, Orach Chayim 25:12](https://ww
 Sefaria's [About view for Orach Chayim 417:1](https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.417.1?lang=bi&with=About) confirms the current work-wide version: **Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893**; source NLI; digitization Sefaria; license Public Domain.
 
 Important boundary: the section text was obtained from a search-indexed default browser page, not from the version-parameterized API or the raw JSON export. No source payload bytes or local SHA-256 were received. Treat it as an exact-version candidate for manual sample alignment, not as file-level provenance closure or a frozen OCR reference.
+
+
+## NLI catalogue candidates — separate records and rights must not be merged
+
+A targeted NLI catalogue search found several similarly titled *Maginei Eretz / Shulchan Aruch Orach Chaim* records. They are **separate catalogue objects**, not proof of the Commons scan's physical-copy identity:
+
+| NLI current ID | Catalogue/scan evidence | Terms shown | Decision |
+|---|---|---|---|
+| `NNL_ALEPH990020840800205171` | Sefaria text-source record, titled `זה שולחן הטהור`; tagged Shulchan Arukh Orach Chayim. No image link shown on the retrieved page. | Public Domain, free use including commercial | Text-source record only; does not prove which scan copy was digitized. |
+| `NNL_ALEPH990020976620205171` | Separate *מגיני ארץ* record; a Rosetta thumbnail with asset `FL248763846` was opened. The description refers to the commentator set and an earlier Vilna printing. No page number or exact edition match was established. | Public Domain, non-commercial use only | Separate research lead; not usable for commercial training or product source approval. |
+| `NNL_ALEPH990020845730205171` | Separate *מגיני ארץ* record describing Turei Zahav, Magen Avraham, Ateret Zekenim, Be'er HaGolah and others. | Public Domain, non-commercial use only | Do not transfer rights or physical-copy identity to the target scan. |
+| `NNL_ALEPH990020698490205171` | Separate *Shulchan Aruch Orach Chaim* record; its page links to Rosetta asset `FL225326597`, but the image route did not open. Publication year, publisher and extent were not exposed in the retrieved page. | Public Domain, free use including commercial | Permissive rights label alone is insufficient; edition and scan identity remain unverified. |
+| `NNL_ALEPH990020840930205171` | Separate *מגיני ארץ* record listing 25 commentators. | Copyright protected; no use license | Exclude from reuse. |
+| `NNL_ALEPH997012281018805171` | Separate *ספר מגיני ארץ: שלחן ערוך אורח חיים* record. No scan/image link or edition particulars exposed. | Public Domain, free use including commercial | Metadata lead only; not a substitute scan. |
+
+Sources: [Sefaria text-source record](https://www.nli.org.il/he/books/NNL_ALEPH990020840800205171/NLI), [non-commercial scan candidate with thumbnail](https://www.nli.org.il/he/books/NNL_ALEPH990020976620205171/NLI), [second non-commercial Maginei Eretz record](https://www.nli.org.il/he/books/NNL_ALEPH990020845730205171/NLI), [separate PD Shulchan Aruch catalogue record](https://www.nli.org.il/he/books/NNL_ALEPH990020698490205171/NLI), [restricted 25-commentary record](https://www.nli.org.il/he/books/NNL_ALEPH990020840930205171/NLI), [PD catalogue-only Maginei Eretz record](https://www.nli.org.il/en/books/NNL_ALEPH997012281018805171/NLI).
+
+**Conclusion:** no alternate NLI catalogue candidate currently proves both the exact Lemberg 1893 physical copy and commercial-use rights for the page-51 scan. The Commons PDF remains the only scan with a known full-file checksum and a visually opened page-51 image. Keep scan/text identity pending; do not substitute any of the catalogue thumbnails or transfer licensing between records.
