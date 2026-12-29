@@ -142,3 +142,24 @@
 - דוחות stage-c עצמם עודכנו ותואמים: 17 בקשות Blind pending, 0 הרשאות Blind, 0 holdout/packet, 14 החלטות אימון pending, 0 מקורות אימון מורשים; התקדמות הפרויקט 43%.
 
 הדוח המלא עודכן עם סנכרון זה: [STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md](STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md).
+
+
+## עדכון stage-c — 17 הרשאות Blind ואימות CI עדכני — 29.12.2026
+
+- ראש ענף stage-c שנבדק: `9906590cf1b186fcc697dd92a137120cd074e81b`.
+- מאגר הרשאות ההערכה העיוורת כולל **17 הרשאות מאושרות** בהיקף `private_blind_evaluation_only`; כולן מאפשרות Blind/private holdout בלבד. אין להן הרשאת runtime retrieval, SFT, LoRA או עדכון משקולות.
+- תור ההחלטות כולל 17 רשומות `approved_by_user`. CI #52598347029 אישר 17 הרשאות, 17 מקורות המורשים להכנת packet, החרגה אחת בשל שימוש קודם ב-Blind ו-24/24 בדיקות.
+- CI מעבדת הלמידה #52598347032 עבר: 301 בדיקות Python ו-95 בדיקות Node. באותו commit שני ה-workflows רצו בנפרד על אותו SHA.
+- עדיין לא נוצר holdout או packet ולא נאספו דירוגים חדשים. 17 הרשאות אינן משלימות את רף האיכות של לפחות 20 מקורות מזווגים; נדרשים לפחות שלושה מקורות נוספים, ולאחר מכן דירוג והשגת שיפור מובהק לפי שער האיכות.
+- 14 החלטות זכויות אימון pending; 0 הרשאות אימון; GPU false; אימון לא התחיל, המשקולות לא השתנו; התקדמות הפרויקט 43%.
+- דוח revalidation מעודכן: [STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md](STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md).
+
+## ממצא ייעול CI — כפילות 24 בדיקות וביטולי pushes
+
+- באותו commit stage-c שני workflows הופעלו: הכללי [#52598347032](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598347032) והייעודי Blind [#52598347029](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598347029).
+- הכללי הריץ 301 בדיקות Python; הייעודי הריץ 24 בדיקות מארבעה מודולים שכבר נכללים ב-`python -m unittest` הכללי. לכן 24 בדיקות בוצעו פעמיים על אותו SHA.
+- במדגם 100 Actions runs אחרונות: 33 ריצות מעבדת למידה, 9 מהן cancelled (27.3%); concurrency מוגדר `cancel-in-progress: true`.
+- המלצה למסלול האורכי: להשאיר ב-workflow הייעודי את validator, compile ו-OpenSSL, ולהריץ את 24 בדיקות ה-unittest שם רק ב-`workflow_dispatch`; על push הן כבר נכללות בחבילת 301 הבדיקות הכללית. לפני אימוץ יש לשמר כיסוי נתיבים מלא. בנוסף, לרכז שינויים קשורים ל-commit אחד לפני push, ולא לשנות concurrency policy.
+- דוח audit: [CI_DUPLICATE_TESTS_AND_PUSH_CANCELLATION_AUDIT_2026-12-29.md](CI_DUPLICATE_TESTS_AND_PUSH_CANCELLATION_AUDIT_2026-12-29.md).
+
+הבדיקה נשארה לקריאה בלבד ב-stage-c. במסלול המחקר נשמרו דוחות והמלצות בלבד; לא שונו workflows, הרשאות, נתוני ניסוי, main או production. אין PR או merge.
