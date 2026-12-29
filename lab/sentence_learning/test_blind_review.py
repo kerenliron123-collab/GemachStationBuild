@@ -131,6 +131,55 @@ class BlindReviewTests(unittest.TestCase):
                 load_blind_source_permissions()
             validate.assert_called_once()
 
+    def test_exact_cc_by_sa_40_version_is_rendered_without_downgrading_to_generic(self):
+        row = {
+            "source_approval_id": "human-source-preservation-source-preservation-rambam-test",
+            "source_id": "rambam-test",
+            "source_text_sha256": "a" * 64,
+            "work": "Mishneh Torah",
+            "reference": "Mishneh Torah, Test 1:1",
+            "version_title": "Wikisource Mishneh Torah (דפוס; pinned page revision)",
+            "license": "CC-BY-SA 4.0",
+            "source_url": "https://example.org/exact-source?oldid=123",
+            "attribution_url": "https://example.org/attribution",
+            "rights_evidence_urls": [
+                "https://example.org/exact-source?oldid=123",
+                "https://example.org/attribution",
+                "https://creativecommons.org/licenses/by-sa/4.0/",
+            ],
+            "rights_status": "verified",
+            "source_checks": {
+                "reference_checked": True, "edition_checked": True,
+                "source_text_checked": True, "license_checked": True,
+                "attribution_checked": True,
+            },
+            "private_blind_holdout_eligible": True,
+            "public_test_overlap": False,
+            "permission_status": "approved",
+            "usage_scope": "private_blind_evaluation_only",
+            "blind_evaluation_allowed": True,
+            "sft_eligible": False, "lora_eligible": False,
+            "model_rewrite_allowed": False, "model_weights_update_allowed": False,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "permissions.json"
+            path.write_text(json.dumps({
+                "schema_version": 1,
+                "approval_scope": "private_blind_evaluation_only",
+                "permissions": [row],
+            }, ensure_ascii=False), encoding="utf-8")
+            with patch(
+                "prepare_blind_review.validate_blind_evaluation_source_permissions",
+                return_value={"status": "validated"},
+            ):
+                loaded = load_blind_source_permissions(path)
+        metadata = loaded[row["source_approval_id"]]
+        self.assertIn("4.0", metadata["license_version_note"])
+        self.assertIn(
+            "https://creativecommons.org/licenses/by-sa/4.0/",
+            {item["url"] for item in metadata["license_reference_urls"]},
+        )
+
     def test_packet_hides_arm_and_model_mapping(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "experiment.json"
