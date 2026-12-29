@@ -60,7 +60,7 @@ model_weights_changed              = false
 ## עדכון לאחר אישור שליפה ואימות מדויק — 29 בדצמבר 2026
 
 המשתמש אישר במפורש שליפה חד-פעמית של שלושת המועמדים לצורך אימות נוסח, מהדורה, SHA-256, רישיון וייחוס בלבד (source_metadata_and_exact_text_verification_only). השליפה הושלמה מקובצי הייצוא של Sefaria, דרך מאגר Sefaria/database_export ב-Hugging Face, בגרסה נעולה:
-956177e19a38350a6f1ae95b5d283b180d8b9147.
+bcae86630cee5a81feb9126d7e60142468188465.
 
 ### תוצאות אימות
 
@@ -71,9 +71,9 @@ model_weights_changed              = false
 | CAND-YER-MK-1-7-3 | ירושלמי מועד קטן א׳:ז׳:ג׳ | text[0][6][2] | Guggenheimer, Berlin, De Gruyter 1999–2015; מקור וייחוס: NLI, רשומה NNL_ALEPH001901012; CC-BY | 202,754 bytes | ab3270a47525daa00fdbf269c8c8746c81f07a75 | 3b3d03160305edc73f469d104ed6c7ca239ba9442cb8246e18312e762a75937a |
 
 קובצי המקור המדויקים:
-- [MAM — Exodus JSON](https://huggingface.co/Sefaria/database_export/blob/956177e19a38350a6f1ae95b5d283b180d8b9147/json/Tanakh/Torah/Exodus/Hebrew/Miqra%20according%20to%20the%20Masorah.json)
-- [Wikisource Talmud Bavli — Bava Metzia JSON](https://huggingface.co/Sefaria/database_export/blob/956177e19a38350a6f1ae95b5d283b180d8b9147/json/Talmud/Bavli/Seder%20Nezikin/Bava%20Metzia/Hebrew/Wikisource%20Talmud%20Bavli.json)
-- [Guggenheimer — Jerusalem Talmud Moed Katan JSON](https://huggingface.co/Sefaria/database_export/blob/956177e19a38350a6f1ae95b5d283b180d8b9147/json/Talmud/Yerushalmi/Seder%20Moed/Jerusalem%20Talmud%20Moed%20Katan/Hebrew/The%20Jerusalem%20Talmud%2C%20edition%20by%20Heinrich%20W.%20Guggenheimer.%20Berlin%2C%20De%20Gruyter%2C%201999-2015.json)
+- [MAM — Exodus JSON](https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Tanakh/Torah/Exodus/Hebrew/Miqra%20according%20to%20the%20Masorah.json)
+- [Wikisource Talmud Bavli — Bava Metzia JSON](https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Talmud/Bavli/Seder%20Nezikin/Bava%20Metzia/Hebrew/Wikisource%20Talmud%20Bavli.json)
+- [Guggenheimer — Jerusalem Talmud Moed Katan JSON](https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Talmud/Yerushalmi/Seder%20Moed/Jerusalem%20Talmud%20Moed%20Katan/Hebrew/The%20Jerusalem%20Talmud%2C%20edition%20by%20Heinrich%20W.%20Guggenheimer.%20Berlin%2C%20De%20Gruyter%2C%201999-2015.json)
 
 ### הטקסטים שנשלפו
 
@@ -101,7 +101,22 @@ model_weights_changed              = false
 
 - אימות הנוסח, המהדורה, הייחוס והרישיון הושלם לשלושת המועמדים בהיקף של שליפת מטא-נתונים וטקסט מדויק בלבד.
 - שלושת המועמדים אינם מקורות מאושרים ל-Blind או לאימון. נדרשת הרשאת private_blind_evaluation_only נפרדת לכל מקור, לאחר בדיקת חפיפה מלאה.
-- בדיקת החפיפה שבוצעה קודם מול initial_test_sources.jsonl, expanded_test_sources.jsonl ורישומי ההערכה הידועים מ-23 בדצמבר היא ראשונית בלבד. בדיקת חפיפה מלאה מול כל מאגרי הניסוי/הבדיקה וה-SHA-ים עדיין לא בוצעה.
+- הושלמה בדיקת חפיפה ממוקדת read-only מול: initial_test_sources.jsonl, expanded_test_sources.jsonl, human_source_review_decisions.jsonl (22 רשומות), runtime_memory_permissions.jsonl (19), blind_evaluation_source_permissions.json (17), blind_evaluation_source_permission_requests.jsonl, pending_source_approval_queue.jsonl (20), additional_pending_source_candidates.jsonl, validated_pending_source_approval_queue.jsonl, approved_runtime_source_memory_data.js, approved_pd_source_memory_data.js, approved_source_retrieval.js, human_approvals.jsonl, single_source_experiment_target.json, וכן דוחות הניסוי והביקורות מ-23–24 בדצמבר.
+- הושוו הטקסטים המנורמלים של שלושת המועמדים מול טקסטי 22 החלטות שימור המקור ומול 19 הרשאות השליפה, 17 הרשאות ה-Blind, 3 המקורות בקובץ initial, 5 בקובץ expanded ו-20 רשומות תור המקור: לא נמצאה התאמה מלאה או הכלה טקסטואלית.
+- נסרקו גם 8 מאגרי/רשומות מקורות אימון ומועמדי PD: SOURCE_RESOLUTION_REGISTER, public_domain_text_candidates (44 רשומות), public_domain_source_evidence (59), public_domain_exact_source_audit (3), nli_public_domain_candidates (22), sefaria_public_domain_seed_candidates (67), open_license_text_alternatives (2), external_public_domain_scan_sources (7). לא נמצאה התאמה טקסטואלית מלאה לקטעי המועמדים.
+- **שמות כ׳:א׳ — לא כשיר כרגע ל-holdout נקי:** מראה המקום מופיע גם ברשומת מועמד אחרת בתור sefaria_public_domain_seed_candidates.jsonl תחת המהדורה Tanach with Text Only (status=pending_api_probe; training_authorized=false; dataset_imported=false). בנוסף, מאגר Tanach.us UXLC שהוכן כולל את פסוקי ספר שמות; לא נבדקה עדיין החלוקה המדויקת של פסוק זה ל-train/validation/test. אין לסווג את הפסוק כ-holdout נקי עד בדיקת split-level מול מאגר Tanach.us והכרעה על חפיפה לפי מראה מקום.
+- **בבא מציעא כ״ז ע״א:א׳ — לא נמצאה חפיפה במאגרים שנסרקו:** לא נמצאו מראה המקום, מזהה המועמד או טקסט הקטע ברשומות המקור/הרשאה, בדוחות הניסוי, ברשימות הבדיקה או במאגרי מועמדי האימון שנבדקו. זהו מועמד ההרחבה היחיד שאין בו כרגע דגל חפיפה ידוע בבדיקה הממוקדת; עדיין נדרשת הרשאת Blind נפרדת ואין כאן אישור לשימוש.
+- **ירושלמי מועד קטן א׳:ז׳:ג׳ — אין חפיפה שנמצאה, אך רישוי נשאר pending:** המטא-נתונים בייצוא Sefaria מציינים CC-BY ו-versionSource לרשומת NLI ‏NNL_ALEPH001901012. עם זאת, רשומת הקטלוג של NLI שאליה הכתובת מפנה מציגה תנאי שימוש "כפוף לזכויות יוצרים – אין רישיון שימוש" ומבהירה שהעתקה/פרסום/הנגשה/תרגום/עיבוד עשויים לחייב רישיון מבעל הזכויות. נדרשת הבהרת תחולת CC-BY על התמלול הדיגיטלי המדויק מבעל הזכויות/הספק לפני שימוש נוסף. אין לקדם אותו ל-Blind כרגע.
+- בדיקת החפיפה היא ממוקדת מול הקבצים/הרשומות המפורטים לעיל; אין לטעון לסריקה מלאה של כל 127 קובצי התיעוד/מאגרי המחקר. מפתחות תשובות ותוכן holdout פרטי לא נפתחו.
 - לא נוספו רשומות ל-blind_evaluation_source_permissions.json, ל-approved_runtime_source_memory_data.js או לכל קובץ הרשאות אחר. מספר הרשאות Blind פעילות נשאר 17; הרשאות חדשות למועמדים: 0.
 - לא נוצר holdout או Blind packet, לא נוצרו זוגות baseline/memory, לא בוצע inference, לא נוצרו פלטי מודל, לא בוצע אימון, לא הופעל GPU ולא השתנו משקולות.
 - הקוד והנתונים התפעוליים לא שונו; עודכן תיעוד המחקר בלבד. main/production לא שונו ולא בוצע merge.
+
+
+## תיקון זיהוי snapshot והחלטת חפיפה — בדיקה חוזרת, 29 בדצמבר 2026
+
+- זיהוי ה-revision תוקן לאחר בדיקת היסטוריית Hugging Face: מאגר המקור הוא `Sefaria/database_export` ב-namespace של model; ה-commit הנעול הנכון הוא `bcae86630cee5a81feb9126d7e60142468188465` (Update export #8, ‏17.1.2024). המזהה הקודם `956177e19a38350a6f1ae95b5d283b180d8b9147` אינו commit SHA של snapshot זה ולכן הוחלף.
+- אומת שוב מול ה-tree ב-commit זה: MAM Exodus file ‏328,496 bytes, blob `bef62f44b39a6668605a8f58d92439ac4487f5a8`; Wikisource Bavli Bava Metzia file ‏821,095 bytes, blob `ee2c197abc0eb0168c20e0b8b07d59db354d3baa`; Guggenheimer Yerushalmi Moed Katan file ‏202,754 bytes, blob `ab3270a47525daa00fdbf269c8c8746c81f07a75`.
+- קריאה מלאה של שלושת קובצי ה-JSON וחילוץ הנתיבים `text[19][0]`, `text[52][0]`, `text[0][6][2]` חזרו על אותם SHA-256 שמופיעים לעיל. בשמות הוסרו רק HTML/סימוני פרשה תצוגתיים וריפוד; בשני קטעי הגמרא הוחלו NFC ואיחוד רווחים בלבד. הניקוד והטעמים נשמרו.
+- תוצאת השימוש: אין הרשאות Blind חדשות; 17 ההרשאות הקודמות נשארו ללא שינוי. שמות כ׳:א׳ נשאר pending לבדיקת split; בבא מציעא נשאר מועמד pending להרשאת Blind נפרדת; ירושלמי מועד קטן נשאר pending להבהרת זכויות. לא נוצרו packet/holdout או זוגות, לא בוצע inference/אימון ולא הופעל GPU או שינוי משקולות.
+- מקורות NLI: [רשומת NLI שאליה מפנה versionSource](https://www.nli.org.il/he/books/NNL_ALEPH001901012/NLI) מפנה בפועל לרשומה הקטלוגית של ספרו של Guggenheimer, ושם מוצגת אזהרת זכויות יוצרים ללא רישיון שימוש; יש להתייחס לכך כחסם עד להבהרת תחולת רישיון Sefaria על הטקסט המדויק.
