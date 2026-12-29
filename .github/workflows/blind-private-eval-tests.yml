@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - torah-lab-stage-c
-      - torah-lab-reviewer-provenance-20261229
+      - torah-lab-reviewer-provenance-20261229-v2
     paths:
       - lab/sentence_learning/prepare_blind_review.py
       - lab/sentence_learning/validate_blind_evaluation_permissions.py
