@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only audit of persisted Kaggle Fresh notebook accelerator metadata."""
 # Trigger a post-run read-only audit of the Fresh notebook's persisted image and accelerator metadata.
+# Trigger a contemporaneous read-only status check after the explicit GPU-image run was submitted.
 # Trigger a read-only session status inspection after the pin-clear quick-save.
 from __future__ import annotations
 import argparse
