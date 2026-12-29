@@ -56,6 +56,42 @@ def first_candidate(arm_data: dict[str, Any]) -> str | None:
     return None
 
 
+
+def build_reviewer_provenance(permission: dict[str, Any]) -> dict[str, Any]:
+    """Expose only verified source/edition/license evidence needed by a private reviewer."""
+    required = ("version_title", "license", "source_url", "attribution_url", "rights_evidence_urls")
+    missing = [name for name in required if not str(permission.get(name, "")).strip()]
+    if missing:
+        raise ValueError("Blind reviewer provenance is incomplete: " + ", ".join(missing))
+
+    source_url = str(permission["source_url"]).strip()
+    attribution_url = str(permission["attribution_url"]).strip()
+    evidence_urls = permission["rights_evidence_urls"]
+    if not isinstance(evidence_urls, list) or not evidence_urls:
+        raise ValueError("Blind reviewer provenance requires source-specific rights evidence URLs.")
+    evidence_urls = list(dict.fromkeys(str(url).strip() for url in evidence_urls))
+    if any(not url.startswith("https://") for url in [source_url, attribution_url, *evidence_urls]):
+        raise ValueError("Blind reviewer provenance links must all use HTTPS.")
+    if source_url not in evidence_urls or attribution_url not in evidence_urls:
+        raise ValueError("Blind reviewer provenance must retain both the exact source and attribution evidence.")
+
+    return {
+        "source_edition": str(permission["version_title"]).strip(),
+        "source_license": str(permission["license"]).strip(),
+        "source_url": source_url,
+        "attribution_url": attribution_url,
+        "license_version_note": (
+            "תווית הרישיון מוצגת כפי שנרשמה במרשם ההרשאות. "
+            "אין להסיק מספר גרסה שאינו מצוין במפורש באסמכתאות המקור."
+        ),
+        "license_reference_urls": [
+            {"label": "מקור הטקסט והמהדורה", "url": source_url},
+            {"label": "ייחוס / רשומת קטלוג", "url": attribution_url},
+        ],
+        "license_evidence_urls": evidence_urls,
+    }
+
+
 def build_blind_packet(
     input_paths: list[Path],
     study_id: str,
@@ -161,6 +197,7 @@ def build_blind_packet(
                 continue
             evaluation_permission = validate_report_source_permission(report, source, source_text, blind_permissions)
             source_id = str(evaluation_permission["source_id"])
+            reviewer_metadata = build_reviewer_provenance(evaluation_permission)
             if source_id in source_ids_seen:
                 raise ValueError(f"{path}: duplicate source supplied more than once.")
             source_ids_seen.add(source_id)
@@ -182,6 +219,7 @@ def build_blind_packet(
             pair = [
                 {"source_id": source_id, "source_reference": reference,
                  "source_text": source_text, "candidate_text": baseline_text,
+                 **reviewer_metadata,
                  "_arm": "baseline", "_model": baseline_model, "_prompt": baseline_prompt,
                  "_source_experiment_id": str(report.get("experiment_id", "")),
                  "_evaluation_permission_id": evaluation_permission["evaluation_permission_id"],
@@ -190,6 +228,7 @@ def build_blind_packet(
                  "_source_fingerprint": source_fingerprint},
                 {"source_id": source_id, "source_reference": reference,
                  "source_text": source_text, "candidate_text": memory_text,
+                 **reviewer_metadata,
                  "_arm": "memory", "_model": memory_model, "_prompt": memory_prompt,
                  "_source_experiment_id": str(report.get("experiment_id", "")),
                  "_evaluation_permission_id": evaluation_permission["evaluation_permission_id"],
@@ -240,6 +279,13 @@ def build_blind_packet(
             "source_reference": row["source_reference"],
             "source_text": row["source_text"],
             "candidate_text": row["candidate_text"],
+            "source_edition": row["source_edition"],
+            "source_license": row["source_license"],
+            "source_url": row["source_url"],
+            "attribution_url": row["attribution_url"],
+            "license_version_note": row["license_version_note"],
+            "license_reference_urls": row["license_reference_urls"],
+            "license_evidence_urls": row["license_evidence_urls"],
         })
         output_key.append({
             "blind_id": blind_id,
