@@ -1269,7 +1269,7 @@
     "private_blind_holdout_eligible": false,
     "blind_evaluation_allowed": false
   }
-]));
+]);
   if (typeof module !== 'undefined' && module.exports) module.exports = records;
   if (root) root.ApprovedRuntimeSourceMemory = records;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
