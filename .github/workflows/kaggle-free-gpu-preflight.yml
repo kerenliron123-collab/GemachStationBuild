@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
-      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_CONFIG_DIR: ${{ runner.temp }}/kaggle-config
     steps:
       - name: Check out research branch
         uses: actions/checkout@v4
@@ -41,51 +41,67 @@ jobs:
       - name: Configure Kaggle CLI credentials securely
         shell: bash
         env:
-          KAGGLE_CONFIG_DIR: ${{ runner.temp }}/kaggle-config
+          CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
+          umask 077
           mkdir -p "$KAGGLE_CONFIG_DIR"
           chmod 700 "$KAGGLE_CONFIG_DIR"
-          python - <<'PY'
+
+          first_char="$(printf '%s' "$CREDENTIAL_INPUT" | sed 's/^[[:space:]]*//' | cut -c1)"
+          if [[ "$first_char" == "{" ]]; then
+            python - <<'PY'
           import json, os
           from pathlib import Path
 
-          raw = os.environ.get("KAGGLE_API_TOKEN", "")
-          if not raw:
-              raise SystemExit("KAGGLE_API_TOKEN secret is missing.")
-          if raw.lstrip().startswith("{"):
-              try:
-                  data = json.loads(raw)
-              except json.JSONDecodeError:
-                  raise SystemExit("KAGGLE_API_TOKEN contains malformed JSON credentials.")
-              if not isinstance(data, dict):
-                  raise SystemExit("Kaggle JSON credentials must be an object.")
-              username = data.get("username")
-              key = data.get("key")
-              if not isinstance(username, str) or not username.strip() or not isinstance(key, str) or not key.strip():
-                  raise SystemExit("Kaggle JSON credentials must contain non-empty username and key fields.")
-              target = Path(os.environ["KAGGLE_CONFIG_DIR"]) / "kaggle.json"
-              target.write_text(json.dumps({"username": username, "key": key}) + "\n", encoding="utf-8")
-              target.chmod(0o600)
-              print("Configured Kaggle CLI using the supplied JSON credential format; values suppressed.")
-          elif raw.startswith("KGAT_"):
-              print("Detected raw Kaggle personal access token; using CLI token authentication.")
-          else:
-              raise SystemExit("KAGGLE_API_TOKEN format is not recognized; expected kaggle.json JSON or KGAT_ token.")
+          raw = os.environ.get("CREDENTIAL_INPUT", "")
+          try:
+              data = json.loads(raw)
+          except json.JSONDecodeError:
+              raise SystemExit("Kaggle credential input is malformed JSON.")
+          if not isinstance(data, dict):
+              raise SystemExit("Kaggle JSON credentials must be an object.")
+          username = data.get("username")
+          key = data.get("key")
+          if not isinstance(username, str) or not username.strip() or not isinstance(key, str) or not key.strip():
+              raise SystemExit("Kaggle JSON credentials must contain non-empty username and key fields.")
+          target = Path(os.environ["KAGGLE_CONFIG_DIR"]) / "kaggle.json"
+          target.write_text(json.dumps({"username": username, "key": key}), encoding="utf-8")
+          target.chmod(0o600)
+          print("Configured Kaggle CLI from JSON credentials; values suppressed.")
           PY
-          if [[ "$KAGGLE_API_TOKEN" == \\{* ]]; then
-            unset KAGGLE_API_TOKEN
+          elif [[ "$CREDENTIAL_INPUT" == KGAT_* ]]; then
+            printf 'KAGGLE_API_TOKEN=%s\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
+            export KAGGLE_API_TOKEN="$CREDENTIAL_INPUT"
+            echo "Configured Kaggle CLI using the personal access token; value suppressed."
+          else
+            echo "::error::Unrecognized Kaggle credential format. Expected kaggle.json JSON or a KGAT_ token."
+            exit 1
           fi
-          kaggle kernels list --mine --page-size 1 --csv > "$RUNNER_TEMP/kaggle-owned-kernels.csv"
-          echo "Kaggle API authentication succeeded (read-only kernel listing)."
 
-      - name: Remove temporary Kaggle credentials
-        if: always()
-        shell: bash
-        env:
-          KAGGLE_CONFIG_DIR: ${{ runner.temp }}/kaggle-config
-        run: |
-          rm -f "$KAGGLE_CONFIG_DIR/kaggle.json"
+          unset CREDENTIAL_INPUT
+          if kaggle kernels list --mine --page-size 1 --csv > "$RUNNER_TEMP/kaggle-owned-kernels.csv" 2> "$RUNNER_TEMP/kaggle-auth.stderr"; then
+            echo "Kaggle API authentication succeeded (read-only kernel listing)."
+          else
+            auth_status=$?
+            echo "::error::Kaggle read-only authentication check failed (exit code ${auth_status}). Redacted CLI diagnostic:"
+            python - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          log = Path(os.environ["RUNNER_TEMP"], "kaggle-auth.stderr").read_text(encoding="utf-8", errors="replace")
+          for secret_name in ("KAGGLE_API_TOKEN", "CREDENTIAL_INPUT"):
+              secret = os.environ.get(secret_name, "")
+              if secret:
+                  log = log.replace(secret, "[REDACTED]")
+          log = re.sub(r"(?i)(authorization\\s*[:=]\\s*(?:bearer\\s+)?)[^\\s,;]+", r"\\1[REDACTED]", log)
+          log = re.sub(r"(?i)(api[_ -]?key|token|password|secret)(\\s*[:=]\\s*)[^\\s,;]+", r"\\1\\2[REDACTED]", log)
+          log = re.sub(r"\\bKGAT_[A-Za-z0-9._~-]+\\b", "[REDACTED]", log)
+          print(log[:4000] if log.strip() else "Kaggle CLI returned no diagnostic text.")
+          PY
+            exit "$auth_status"
+          fi
+
       - name: Prepare private GPU probe kernel
         id: prepare
         run: |
@@ -154,3 +170,10 @@ jobs:
           path: ${{ runner.temp }}/kaggle-gpu-output/gpu-preflight.json
           if-no-files-found: error
           retention-days: 14
+
+      - name: Remove temporary Kaggle credentials
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$KAGGLE_CONFIG_DIR"
+          printf 'KAGGLE_API_TOKEN=\n' >> "$GITHUB_ENV"
