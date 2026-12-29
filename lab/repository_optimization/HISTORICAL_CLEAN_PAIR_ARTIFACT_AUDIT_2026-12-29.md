@@ -69,3 +69,7 @@ Baseline עבר strict mechanical fidelity בשניים מארבעת המקור�
 ## גבולות ביצוע
 
 הבדיקה קראה רק את multi-source experiment artifact ואת מרשמי המקורות/ההרשאות. לא נפתח answer key ולא שונו קובצי stage-c, main, production, workflows, permissions, secrets, checkpoints או weights. לא נוצר Blind packet ולא בוצע אימון.
+
+## עדכון המשך — מיקומי ליידן מועמדים, לא זוגות — 29.12.2026
+
+נוספה רשימת 16 מוקדי סריקה מטא־נתוניים ב־16 מסכתות כתב־יד ליידן. הם אינם תוצאות ניסוי ואינם מצטרפים ל-4 הזוגות הקיימים. ההשוואה מול train/validation נעשתה לפי reference מובנים בלבד; לא נקראו טקסטי מקור ולא נפתח answer key. כל 16 נשארו ללא exact reference verification, text-overlap verification, source retrieval authorization או private blind eligibility. פרטים: `LEIDEN_YERUSHALMI_METADATA_CANDIDATE_SHORTLIST_2026-12-29.md`.
