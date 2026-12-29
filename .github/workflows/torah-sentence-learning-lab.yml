@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - torah-lab-stage-c
+      - torah-lab-reviewer-provenance-20261229
     paths:
       - .github/workflows/torah-sentence-learning-lab.yml
       - lab/sentence_learning/**/*.py
