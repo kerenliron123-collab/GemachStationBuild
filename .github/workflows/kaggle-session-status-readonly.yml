@@ -4,7 +4,7 @@ run-name: Kaggle session status — ${{ github.ref_name }}
 on:
   push:
     branches:
-      - torah-lab-stage-c
+      - torah-lab-gpu-allocation-20261229
     paths:
       - ".github/workflows/kaggle-session-status-readonly.yml"
   workflow_dispatch:
@@ -76,10 +76,12 @@ jobs:
           set -euo pipefail
           kaggle kernels list --mine --page-size 20 --csv > "${RUNNER_TEMP}/owned-kernels.csv"
           echo "Kaggle read-only authentication: success."
-          echo "Owned-kernel list captured; only the two explicitly configured probe refs will be queried."
+          echo "Owned-kernel list captured; only the project probe refs will be queried."
           for ref in \
             "kerenavigdor/torah-lab-gpu-preflight-gpu-image" \
-            "kerenavigdor/torah-lab-gpu-preflight"; do
+            "kerenavigdor/torah-lab-gpu-preflight" \
+            "kerenavigdor/torah-lab-gpu-preflight-clean-runtime-2026-12-29" \
+            "kerenavigdor/torah-lab-gpu-provisioning-probe-2026-12-29"; do
             echo "----- Kernel status: ${ref} -----"
             set +e
             output="$(kaggle kernels status "${ref}" 2>&1)"
@@ -91,7 +93,7 @@ jobs:
           echo "Read-only session inspection completed. No kernel was pushed, run, stopped, or modified."
 
           mkdir -p "${RUNNER_TEMP}/kaggle-readback"
-          kaggle kernels pull "kerenavigdor/torah-lab-gpu-preflight-gpu-image" \
+          kaggle kernels pull "kerenavigdor/torah-lab-gpu-provisioning-probe-2026-12-29" \
             --path "${RUNNER_TEMP}/kaggle-readback" \
             --metadata
           python - <<'PY'
@@ -124,6 +126,7 @@ jobs:
                   )
               },
               "remote_notebook_filename": notebooks[0].name,
+              "readback_scope": "metadata only; no run/push/stop; no model/data loaded",
           }, ensure_ascii=False))
           PY
 
