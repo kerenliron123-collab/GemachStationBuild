@@ -33,3 +33,10 @@
 - [תיעוד גשר Kaggle](./kaggle/KAGGLE_FREE_GPU_BRIDGE_2026-12-29.md)
 - [בדיקת Kaggle run #4](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52399346620)
 - [ענף המחקר](https://github.com/kerenliron123-collab/GemachStationBuild/tree/torah-lab-stage-c)
+
+
+### תיקון גשר Kaggle — 29 בדצמבר, המשך
+- נבדק קובץ ה-workflow עצמו ונמצאו בו שתי בעיות נוספות: טיפול לא נכון במפתח JSON מסוג kaggle.json, ושגיאות escaping במשתני shell ובתו newline.
+- תוקן workflow כך שיזהה JSON credentials או token גולמי, ייצור קובץ kaggle.json זמני בהרשאות 600 בתוך runner בלבד, יבצע קודם פקודת read-only `kaggle kernels list`, ויסיר את הקובץ הזמני ב-cleanup.
+- התיקון נשמר בענף המחקר בשני commits: `2c66ef7` ו-`98f5b65`. ריצה חדשה על commit `98f5b65` נוצרה וממתינה/בתהליך: [Kaggle preflight run](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52466734677).
+- בשלב הדיווח הזה עדיין אין תוצאה של אימות Kaggle, אין אישור GPU ואין אימון. יש להמתין לתוצאת הריצה האחרונה; אין להסתמך על הריצה הישנה שהשתמשה ב-workflow הפגום.
