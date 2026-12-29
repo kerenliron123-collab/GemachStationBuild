@@ -131,3 +131,44 @@
 - ריצת מעבדת הבדיקות #420 נשארת הצלחה: 263 בדיקות Python עברו. בניית מאגר Tanach.us ו-preflight #13 נשארו הצלחה. אף אחת מהריצות הללו לא פתחה את שער האימון.
 - שערים: `project_training_run_authorized=false`, `blind_quality_gate_passed=false`, `gpu_training_ready=false`, `training_started=false`, `model_weights_changed=false`.
 - הצעד הבא: לבצע בדיקת סטטוס read-only של ה-Kernel הקיים בלבד; אין לשלוח GPU push כל עוד הוא מסומן פעיל/בתור. במקביל, יש להשלים החלטות זכויות נפרדות לכל אחת מ-14 הרשומות ולהכין holdout עיוור פרטי חדש. אין להשתמש במבחן הציבורי הקיים כהוכחה עיוורת.
+
+
+### עדכון סופי למסלול האורכי — ריצות Kaggle #28–#31, קריאת metadata וזכויות — 29 בדצמבר 2026
+
+#### Kaggle: האימות נפתר; הקצאת GPU עדיין נכשלת
+- read-only authentication אומת בהצלחה שוב ושוב, לרבות בריצה #36 של בדיקת זכויות ובהרצות Kaggle #28–#31. אין עוד חסם authentication.
+- מכסת GPU נמדדה ב-API כ-30.00h זמינות; זהו נתון מכסה מדווח ולא הוכחה להקצאה פיזית.
+- בריצה #28 `52471209621`, ההרצה התקדמה מ-QUEUED ל-RUNNING ואז ERROR. דוח הלוג: `torch 2.11.0+cpu`, `torch_cuda_build=null`, `cuda_available=false`, `gpu_device_count=0`, `nvidia_smi_output=FileNotFoundError`; סביבת הריצה הייתה `gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66` (תמונת CPU).
+- בריצה #30 `52472167588` הוסר שלב `--no-run` ונוצר slug פרטי חדש שהוגש ישירות עם `--accelerator NvidiaTeslaT4`. גם אז השרת שמר `docker_image` של CPU. בדיקת read-only ריצה #5 `52472542234` החזירה: `enable_gpu=true`, `machine_shape=NvidiaTeslaT4`, אך `docker_image=gcr.io/kaggle-images/python@sha256:7de5...`; שדות notebook accelerator לא הוחזרו.
+- בריצה #31 `52472679645` נבדקה גם תמונת GPU המוצהרת של Kaggle, `gcr.io/kaggle-gpu-images/python`, כ-`docker_image` מפורש. בקשת ההרצה נשלחה בהצלחה אך ההרצה שוב קיבלה תמונת CPU זהה, `torch 2.11.0+cpu`, ללא CUDA וללא התקן NVIDIA.
+- בדיקת read-only ריצה #6 `52472866255` אישרה שהשרת שמר עבור ה-slug `torah-lab-gpu-preflight-gpu-image` את `docker_image=gcr.io/kaggle-images/python@sha256:7de5...`, למרות שבקשת היצירה כללה את תמונת ה-GPU. היא גם אישרה ששני Kernels קודמים נמצאים במצב ERROR ולא נותרו סשנים פעילים/בתור.
+- קוד ה-CLI של Kaggle נבדק: `kaggle kernels push --accelerator NvidiaTeslaT4` ממפה את המאיץ ל-`machine_shape`; בנוסף הוא מעביר `enable_gpu` מהמטא-נתונים ואת `docker_image` שסופק. שלושת הערכים נשלחו כמצופה, אך השרת החזיר/הריץ תמונת CPU. תמונת ה-GPU הרשמית אכן קיימת לפי Kaggle Docker README, אך השרת לא השאיר אותה בגרסה שנוצרה.
+- **החלטה תפעולית:** לא להריץ עוד ניסיונות GPU אוטומטיים או להחליף תמונות בניחוש. חסם האימות והסשנים נפתר; חסם ה-provisioning/בחירת סביבת GPU הוא כעת בצד Kaggle או בהגדרה/זכאות החשבון. נדרשת בדיקה ידנית ב-Kaggle Notebook UI של Accelerator/Environment preferences או בירור עם Kaggle לפני ניסיון נוסף. עד אז `gpu_training_ready=false`.
+- אין דוח `gpu-preflight.json`; לא אומתו CUDA, דגם GPU בפועל או VRAM.
+
+קישורים: [GPU preflight #28](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52471209621), [GPU preflight #30](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52472167588), [GPU preflight #31](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52472679645), [metadata read-only #6](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52472866255).
+
+#### זכויות אימון: החלטות פרטניות נוצרו ואומתו ב-CI
+- נוצר `lab/training_data/training_rights_decisions.jsonl` עם 14 רשומות החלטה, כל אחת מקושרת ל-source_id, מראה מקום, מהדורה, רישיון ו-SHA-256 המדויק; לכל 14 הערך `decision=pending`, `training_authorized=false`, וה-scope הנוכחי נשאר `exact_source_preservation_only`.
+- מסמך המקביל `lab/training_data/TRAINING_RIGHTS_PER_SOURCE_STATUS_2026-12-29.md` מפרט את אותן 14 הרשומות: 5 תנ״ך, 4 בבלי, 4 ירושלמי, 1 שולחן ערוך.
+- CI ריצה #36 `52471405678` עברה: `rights_review_submissions_validated`, ‏14 pending, ‏0 training-authorized. Preflight המאמן מצא 14 התאמות מקור, 14 ממתינות לזכויות אימון, 0 קבוצות מקור ייחודיות זכאיות; לכן `dataset_prepared=false`, `training_started=false`, `model_weights_changed=false`. לא נקראה מחיצת test ולא נוצר dataset חלקי.
+- Artifact חבילת בדיקת זכויות: [18124201784](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52471405678/artifacts/18124201784); artifact אבחון SFT: [18123947372](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52471405678/artifacts/18123947372).
+- אין להסב אף אישור שימור נוסח להרשאת אימון. נדרשת החלטה נפרדת לכל מקור, עם בסיס זכות, רישיון/גרסה, היקף שימוש, מזהה מקור ו-hash.
+
+#### מה נותר נכון
+- Tanach.us UXLC: 46,426 דוגמאות (37,190 train; 4,774 validation; 4,462 test); ארטיפקט train+validation בלבד, digest מתועד; preflight עבר אך אישור הפרויקט להרצת אימון נשאר false.
+- ה-baseline הטכני של validation loss נוסף למאמן לפני optimizer step; 263 בדיקות Python עברו ב-run #420 `52469696126`.
+- שער blind quality עדיין נכשל: רק 2 זוגות קודמים, 4 דירוגים, מעריך יחיד, delta ‏-0.6667 ו-CI 95% ‏[-1.3333, 0]. דרושים לפחות 20 זוגות וגבול תחתון חיובי. נדרש holdout פרטי חדש; המבחן הציבורי הקיים אינו סודי.
+- אין אימון, אין טעינת משקולות לאימון, אין שינוי משקולות, אין קריאת test או מפתח תשובות, אין שינוי main/ייצור ואין מיזוג PR. לא להריץ run72/run74.
+
+#### שערים
+```
+training_authorized_sources       = 0
+project_training_run_authorized   = false
+blind_quality_gate_passed         = false
+gpu_training_ready                = false
+training_started                  = false
+model_weights_changed             = false
+```
+
+הצעד הבא אינו GPU push נוסף: בדיקת Accelerator ו-Environment Preferences בממשק Kaggle / בירור עם Kaggle לגבי העובדה שהשרת מחליף גם בקשת תמונת GPU לתמונת CPU. במקביל אפשר להמשיך רק בהשלמת החלטות הזכויות הנפרדות ובהכנת סביבת blind evaluation בלי לפתוח test או להשתמש במקור שטרם אושר להערכה.
