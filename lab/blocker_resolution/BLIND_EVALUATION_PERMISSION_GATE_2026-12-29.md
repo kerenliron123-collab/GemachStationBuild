@@ -45,9 +45,9 @@ The validator reported:
 }
 ```
 
-The actual file `lab/sentence_learning/blind_evaluation_source_permissions.json` currently contains an empty `permissions` array. A successful validator run is not a grant of permission.
+The statement above that the registry was empty describes the pre-approval first-pass state and is superseded by the later explicit user-approval section below. The current registry contains 18 source-specific approvals for private blind evaluation only; the validator success is evidence that those recorded approvals match the source records, not a grant beyond the user's recorded scope.
 
-## 18 possible source candidates — not yet approved for blind evaluation
+## 18-source candidate list — original snapshot before separate user approval
 
 All entries below have source-preservation records and read-only retrieval permissions. Those permissions do **not** authorize blind evaluation. A separate, explicit user approval is required for every included source, with scope `private_blind_evaluation_only`.
 
@@ -90,7 +90,7 @@ The user's Genesis 1:1 SFT exclusion remains unchanged. Any future permission fo
 
 ## Additional source requirement
 
-The 18 possible candidates do not meet the required minimum of 20 complete paired sources. At least **two more independently verified source groups** are required.
+The 18 approved sources do not meet the required minimum of 20 complete paired sources. At least **two more independently verified source groups** are required.
 
 A possible source pool is the separately authorized direct Tanach.us UXLC 2.6 build 27.7 snapshot:
 - 39 unmarked book XML files; 929 chapters; 23,213 verses.
@@ -169,3 +169,30 @@ Remaining before evaluation:
 1. Add at least two further non-overlapping, separately approved source groups.
 2. Fix the reviewer-facing HTML so each source displays its recorded edition, attribution URL, and license label/link without revealing A/B arm mapping.
 3. Only then prepare a new private holdout, with reviewer page and owner mapping encrypted separately.
+
+
+## Correction of historical gate-state text — 29 December 2026
+
+The earlier pre-approval snapshot and the later approval update were both retained in this report; this correction makes the current state unambiguous.
+
+- The user explicitly approved the 18 listed sources for `private_blind_evaluation_only`.
+- The active registry `blind_evaluation_source_permissions.json` contains 18 rows; CI [#52598306604](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598306604) passed 10 regression tests and validated the exact source approvals and hashes.
+- The 18 records cover Tanakh 5, Bavli 4, Yerushalmi 4, Rambam 4, and Shulchan Arukh 1.
+- The two-source shortfall remains: at least 2 additional exact, non-overlapping source groups are needed for the defined 20-pair quality claim.
+- No blind packet, reviewer page, or holdout has yet been generated from experiment outputs. The page must display the recorded edition, attribution link, and license evidence without exposing A/B mapping.
+- Training permissions remain separate and closed. This blind-evaluation registry grants 0 retrieval or training permissions.
+
+Current gate:
+```
+active_read_only_runtime_sources             = 19
+blind_evaluation_authorized_sources          = 18
+minimum_paired_sources_required              = 20
+additional_source_groups_needed              = 2
+private_blind_holdout_created                = false
+blind_quality_gate_passed                   = false
+training_authorized_sources                  = 0
+project_training_run_authorized              = false
+gpu_training_ready                           = false
+training_started                             = false
+model_weights_changed                        = false
+```
