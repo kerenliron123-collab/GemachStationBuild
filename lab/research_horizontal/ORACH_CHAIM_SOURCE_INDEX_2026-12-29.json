@@ -461,5 +461,84 @@
     },
     "download_status": "blocked_in_current_runtime",
     "nli_iiif_manifest_status": "documented_presentation_api_route_attempted_but_host_unavailable_from_browser_and_runtime"
+  },
+  "nli_catalogue_candidate_audit": {
+    "checked_date": "2026-12-29",
+    "rule": "Similar titles and tags do not prove physical-copy identity or transfer rights. Each NLI catalogue record is a separate rights and provenance object.",
+    "records": [
+      {
+        "legacy_or_current_id": "NNL_ALEPH990020840800205171",
+        "relation": "Sefaria text-source current NLI record",
+        "title": "זה שולחן הטהור",
+        "tags": [
+          "שלחן ערוך. אורח חיים"
+        ],
+        "rights": "Public Domain – Free Use, including commercial use",
+        "image_or_scan_exposed_on_catalog_page": false,
+        "interpretation": "Digital-text source record; no page-image link was exposed on the current catalogue page. It does not independently identify the Commons physical scan."
+      },
+      {
+        "legacy_or_current_id": "NNL_ALEPH990020976620205171",
+        "relation": "Separate NLI Maginei Eretz catalogue record",
+        "title": "מגיני ארץ",
+        "description": "Shulchan Aruch Orach Chaim with Turei Zahav, Magen Avraham, Be'er HaGolah, Ateret Zekenim and additional material; description references an earlier Vilna printing.",
+        "rights": "Public Domain – Non-Commercial Use Only",
+        "thumbnail_asset_id": "FL248763846",
+        "thumbnail_url": "https://rosetta.nli.org.il/delivery/DeliveryManagerServlet?dps_func=thumbnail&dps_pid=FL248763846",
+        "thumbnail_opened_in_browser": true,
+        "exact_page_number": null,
+        "exact_edition_match_to_commons_scan": "not established",
+        "physical_copy_identity": "not established",
+        "use_decision": "Do not use for commercial training, product material, or source approval. Treat as a separate non-commercial research lead only."
+      },
+      {
+        "legacy_or_current_id": "NNL_ALEPH990020845730205171",
+        "relation": "Separate NLI Maginei Eretz catalogue record",
+        "title": "ספר מגיני ארץ ... שלחן ערוך אורח חיים עם טורי זהב, מגן אברהם, עטרת זקנים, באר הגולה, פרי חדש ואבן העוזר",
+        "rights": "Public Domain – Non-Commercial Use Only",
+        "image_or_scan_exposed_on_catalog_page": true,
+        "exact_edition_match_to_commons_scan": "not established",
+        "use_decision": "Not eligible for commercial-use approval; do not infer identity with the Commons scan."
+      },
+      {
+        "legacy_or_current_id": "NNL_ALEPH990020698490205171",
+        "relation": "Separate NLI Shulchan Aruch Orach Chaim catalogue record",
+        "title": "שלחן ערוך אורח חיים",
+        "description": "Descriptive title includes Be'er HaGolah, Be'er Heitev and other additions; record lists former Valmadonna Trust ownership.",
+        "rights": "Public Domain – Free Use, including commercial use",
+        "thumbnail_asset_id": "FL225326597",
+        "thumbnail_url": "https://rosetta.nli.org.il/delivery/DeliveryManagerServlet?dps_func=thumbnail&dps_pid=FL225326597",
+        "thumbnail_opened_in_browser": false,
+        "exact_edition_match_to_commons_scan": "not established",
+        "metadata_gaps": [
+          "publication year",
+          "publisher",
+          "extent"
+        ],
+        "use_decision": "Rights label is permissive, but edition and physical-copy identity are unverified; do not use as a substitute scan."
+      },
+      {
+        "legacy_or_current_id": "NNL_ALEPH990020840930205171",
+        "relation": "Separate NLI Maginei Eretz catalogue record",
+        "title": "ספר מגיני ארץ with a detailed list of 25 commentators",
+        "rights": "Copyright protected – no use license",
+        "use_decision": "Exclude from reuse; do not transfer rights from the related PD catalogue record."
+      },
+      {
+        "legacy_or_current_id": "NNL_ALEPH997012281018805171",
+        "relation": "Separate NLI Maginei Eretz catalogue record",
+        "title": "ספר מגיני ארץ: שלחן ערוך אורח חיים",
+        "rights": "Public Domain – Free Use, including commercial use",
+        "image_or_scan_exposed_on_catalog_page": false,
+        "metadata_gaps": [
+          "publisher",
+          "year",
+          "extent",
+          "edition"
+        ],
+        "use_decision": "Metadata lead only; no scan or edition match verified."
+      }
+    ],
+    "conclusion": "The exact Commons scan remains the only scan with known full-file checksum and a confirmed page-51 image. The separate NLI catalogue records demonstrate why title/tag similarity cannot replace a physical-copy match. Keep the scan/text relationship pending."
   }
 }
