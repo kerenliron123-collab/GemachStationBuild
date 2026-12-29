@@ -20,6 +20,12 @@ LOCKED_FALSE = ("runtime_retrieval_allowed", "sft_eligible", "lora_eligible", "m
 LICENSES = {"public domain", "cc-by", "cc-by-sa"}
 PUBLIC_TEST_SOURCE_ID = "tanakh-genesis-1-3-additional-20261224"
 RIGHTS_BLOCKED_SOURCE_ID = "shulchan_aruch-a932a57ff15306a05af8"
+PRIOR_BLIND_EVALUATION_SOURCES = {
+    "tanakh-d898ea63697883bb01a8": {
+        "reference": "Genesis 31:39",
+        "study_id": "torah-strict-fidelity-blind-2026-12-23-run-51411248949",
+    },
+}
 
 
 def read_json(path: Path, label: str) -> dict[str, Any]:
@@ -81,6 +87,40 @@ def validate_blind_evaluation_source_permissions(
         raise ValueError("Genesis 1:3 must remain explicitly excluded for public-test overlap.")
     if PUBLIC_TEST_SOURCE_ID not in {row.get("source_id") for row in sources}:
         raise ValueError("The public-test-overlap exclusion no longer matches a known source.")
+
+    source_by_id = unique_by(sources, "source_id", "Source registry")
+    prior_blind_exclusion_count = 0
+    for prior_source_id, prior_meta in PRIOR_BLIND_EVALUATION_SOURCES.items():
+        prior_exclusion = exclusion_by_source.get(prior_source_id)
+        prior_source = source_by_id.get(prior_source_id)
+        if (
+            not prior_exclusion
+            or prior_exclusion.get("status") != "excluded_prior_blind_evaluation"
+            or prior_exclusion.get("prior_study_id") != prior_meta["study_id"]
+            or prior_exclusion.get("reference") != prior_meta["reference"]
+            or prior_exclusion.get("public_test_overlap") is not False
+            or prior_source is None
+            or prior_source.get("reference") != prior_meta["reference"]
+        ):
+            raise ValueError(
+                f"{prior_meta['reference']} must remain excluded because it was used in a prior blind evaluation."
+            )
+        prior_approval = approvals.get(prior_source.get("approval_id"))
+        exact_prior_text = prior_approval.get("source_text") if prior_approval else None
+        if not isinstance(exact_prior_text, str) or not exact_prior_text:
+            raise ValueError(f"Prior blind-evaluation source {prior_meta['reference']} has no exact approved text.")
+        prior_digest = hashlib.sha256(exact_prior_text.encode("utf-8")).hexdigest()
+        if (
+            prior_approval.get("source_id") != prior_source_id
+            or prior_approval.get("reference") != prior_meta["reference"]
+            or prior_approval.get("status") != "approved"
+            or prior_approval.get("approval_scope") != SOURCE_SCOPE
+            or prior_approval.get("source_text_sha256") != prior_digest
+            or prior_source.get("source_text_sha256") != prior_digest
+            or prior_exclusion.get("source_text_sha256") != prior_digest
+        ):
+            raise ValueError(f"Prior blind-evaluation exclusion for {prior_meta['reference']} does not match its exact source hash.")
+        prior_blind_exclusion_count += 1
     rights_exclusion = exclusion_by_source.get(RIGHTS_BLOCKED_SOURCE_ID)
     runtime_rights_exclusion = runtime_exclusions.get(RIGHTS_BLOCKED_SOURCE_ID)
     if not rights_exclusion or not runtime_rights_exclusion or rights_exclusion.get("status") != "blocked_due_rights_conflict":
@@ -177,6 +217,7 @@ def validate_blind_evaluation_source_permissions(
         "approved_blind_evaluation_sources": len(permission_rows),
         "source_registry_records": len(sources),
         "excluded_public_test_overlap_sources": 1,
+        "excluded_prior_blind_evaluation_sources": prior_blind_exclusion_count,
         "blocked_rights_conflict_sources": 1,
         "training_authorized_sources_from_this_registry": 0,
         "runtime_retrieval_authorized_by_this_registry": 0,
@@ -199,9 +240,10 @@ def main(argv: list[str] | None = None) -> int:
         result = validate_blind_evaluation_source_permissions(
             args.permissions, args.exclusions, args.approvals, args.source_registry, args.runtime_exclusions
         )
-        if result["approved_blind_evaluation_sources"] != 18:
+        if result["approved_blind_evaluation_sources"] != 17:
             raise ValueError(
-                "Expected exactly 18 approved sources in this user decision; "
+                "Expected exactly 17 eligible approved sources after excluding public-test overlap "
+                "and prior blind-evaluation exposure; "
                 f"found {result['approved_blind_evaluation_sources']}."
             )
     except Exception as exc:
