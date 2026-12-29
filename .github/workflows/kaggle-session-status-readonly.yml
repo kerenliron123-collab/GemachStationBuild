@@ -90,6 +90,43 @@ jobs:
           done
           echo "Read-only session inspection completed. No kernel was pushed, run, stopped, or modified."
 
+          mkdir -p "${RUNNER_TEMP}/kaggle-readback"
+          kaggle kernels pull "kerenavigdor/torah-lab-gpu-preflight-fresh" \
+            --path "${RUNNER_TEMP}/kaggle-readback" \
+            --metadata
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"], "kaggle-readback")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          metadata_files = [p for p in files if p.name == "kernel-metadata.json"]
+          notebooks = [p for p in files if p.suffix.lower() == ".ipynb"]
+          if len(metadata_files) != 1 or len(notebooks) != 1:
+              raise SystemExit("Could not identify one saved kernel metadata file and notebook.")
+          metadata = json.loads(metadata_files[0].read_text(encoding="utf-8"))
+          notebook = json.loads(notebooks[0].read_text(encoding="utf-8"))
+          kaggle = (notebook.get("metadata") or {}).get("kaggle") or {}
+          print(json.dumps({
+              "kernel_metadata": {
+                  key: metadata.get(key)
+                  for key in (
+                      "id", "title", "code_file", "kernel_type", "is_private",
+                      "enable_gpu", "machine_shape", "docker_image",
+                      "docker_image_pinning_type",
+                  )
+              },
+              "notebook_kaggle_metadata": {
+                  key: kaggle.get(key)
+                  for key in (
+                      "accelerator", "isGpuEnabled", "dockerImageVersionId",
+                      "gpuType", "machineShape",
+                  )
+              },
+              "remote_notebook_filename": notebooks[0].name,
+          }, ensure_ascii=False))
+          PY
+
       - name: Remove temporary Kaggle credentials
         if: always()
         shell: bash
