@@ -2,26 +2,28 @@
   "schema_version": 1,
   "candidate_set_id": "rambam-blind-evaluation-candidates-2026-12-29",
   "branch": "torah-lab-blocker-resolution",
-  "status": "pending_textual_variant_and_edition_review; user approval not received",
+  "status": "user_approved_for_private_blind_evaluation_only; exact Wikisource page revisions are the benchmark; textual variants and physical-print-edition identity remain disclosed limitations",
   "usage_scope_requested": "private_blind_evaluation_only",
   "independent_parent_work_groups": 1,
   "parent_work_group": "Mishneh Torah (Rambam)",
   "source_host": "he.wikisource.org",
   "candidates": [
     {
-      "source_id_proposed": "rambam-84ba903193abc3208474",
-      "source_preservation_approval_id_proposed": "human-source-preservation-rambam-84ba903193abc3208474",
-      "blind_evaluation_permission_id_proposed": "blind-evaluation-only-rambam-84ba903193abc3208474",
+      "source_id_proposed": "rambam-98766ba89f5e6384fad2",
+      "source_preservation_approval_id_proposed": "human-source-preservation-rambam-98766ba89f5e6384fad2",
+      "blind_evaluation_permission_id_proposed": "blind-evaluation-only-rambam-98766ba89f5e6384fad2",
       "reference": "Mishneh Torah, Torah Study 2:1",
       "oldid": 2736176,
       "source_url": "https://he.wikisource.org/w/index.php?title=רמב%22ם_הלכות_תלמוד_תורה_ב_א&oldid=2736176",
-      "source_text_sha256": "84ba903193abc32084747dd375b5a5c390adf927e60848220f05a74372b39744",
+      "source_text_sha256": "98766ba89f5e6384fad2857b8e389f9069a02ce1dbf44e2b25f3e7c3cb4804c8",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "page_proofreading_status": "not_proofread",
-      "active_permission_added": false,
-      "textual_crosscheck_status": "variant_found_in_Mechon_Mamre_comparison",
-      "source_edition_resolution_pending": true
+      "active_permission_added": true,
+      "textual_crosscheck_status": "variant_documented; exact page-level benchmark is authorized",
+      "source_edition_resolution_pending": true,
+      "user_approved_for_private_blind_evaluation": true,
+      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim"
     },
     {
       "source_id_proposed": "rambam-12ba488370b34dfbb4e4",
@@ -34,9 +36,11 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "page_proofreading_status": "not_proofread",
-      "active_permission_added": false,
-      "textual_crosscheck_status": "variant_found_in_Mechon_Mamre_comparison",
-      "source_edition_resolution_pending": true
+      "active_permission_added": true,
+      "textual_crosscheck_status": "variant_documented; exact page-level benchmark is authorized",
+      "source_edition_resolution_pending": true,
+      "user_approved_for_private_blind_evaluation": true,
+      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim"
     },
     {
       "source_id_proposed": "rambam-9e06d101e394534c5d28",
@@ -49,15 +53,17 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "page_proofreading_status": "no_corrected_chapter_text_shown",
-      "active_permission_added": false,
-      "textual_crosscheck_status": "variant_found_in_Mechon_Mamre_comparison",
-      "source_edition_resolution_pending": true
+      "active_permission_added": true,
+      "textual_crosscheck_status": "variant_documented; exact page-level benchmark is authorized",
+      "source_edition_resolution_pending": true,
+      "user_approved_for_private_blind_evaluation": true,
+      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim"
     }
   ],
   "controls": {
-    "source_preservation_approval_received": false,
-    "private_blind_evaluation_approval_received": false,
-    "blind_permission_registry_entries": 0,
+    "source_preservation_approval_received": true,
+    "private_blind_evaluation_approval_received": true,
+    "blind_permission_registry_entries": 3,
     "runtime_retrieval_allowed": false,
     "sft_eligible": false,
     "lora_eligible": false,
@@ -69,7 +75,7 @@
     "private_holdout_created": false,
     "inference_run": false
   },
-  "note": "Three distinct passages from one parent work; the current validator counts source records, not independent parent-work groups. Approval remains pending.",
+  "note": "User explicitly authorized preservation of the three exact passages and private blind evaluation only. Permission records are active but the benchmark must be described as the precise Wikisource oldid, not a universal/canonical wording or identified physical print edition. The three passages are one parent-work group and one source host. No holdout, packet, inference or training was created.",
   "external_comparison": {
     "source": "Mechon Mamre Mishneh Torah pages",
     "role": "comparison_only_not_candidate_source",
