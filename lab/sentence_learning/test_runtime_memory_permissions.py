@@ -192,9 +192,9 @@ class RuntimeMemoryPermissionRegistryTests(unittest.TestCase):
         self.assertTrue(all(path.is_file() for path in paths))
         report = validate_runtime_memory_permissions(*paths)
         self.assertEqual(report["status"], "validated")
-        self.assertEqual(report["runtime_retrieval_permissions"], 19)
-        self.assertEqual(report["runtime_registry_records"], 19)
-        self.assertEqual(report["license_counts"], {"CC-BY": 4, "CC-BY-SA": 14, "Public Domain": 1})
+        self.assertEqual(report["runtime_retrieval_permissions"], 20)
+        self.assertEqual(report["runtime_registry_records"], 20)
+        self.assertEqual(report["license_counts"], {"CC-BY": 4, "CC-BY-SA": 15, "Public Domain": 1})
 
 
 if __name__ == "__main__":
