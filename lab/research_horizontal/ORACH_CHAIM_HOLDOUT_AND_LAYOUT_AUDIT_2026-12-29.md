@@ -209,3 +209,14 @@ This section supersedes the earlier provisional note about NLI identifiers and p
 - The two exact source identifiers are not yet shown to be the same physical copy. Therefore scan/text copy identity remains `pending`, even though the rights status recorded for both relevant source objects is permissive.
 
 The exact base JSON also has an independent, code-documented SHA-256 pin from `matanpaul/lean-shulchan-aruch`, commit `7850b1b2c4e2b8a931f136272da532404e4410bc`: `43674e34511a5634e5fdbdf6d4ed13d53c1873e4ad3cab7ebc7f1feb89fc62d7`. The downloader now rejects a downloaded base JSON that does not match it. This external pin still needs to be recomputed against downloaded bytes.
+
+
+## Source downloader test result — 2026-12-29
+
+The corrected downloader and test file were verified byte-for-byte against the files committed in the horizontal research branch. Their local Git blob SHA-1 values match the remote blobs. The command:
+
+`python -m unittest discover -s /tmp/ocr-verify/lab/research_horizontal/tests -v`
+
+completed with **10 tests passed**. The downloader's `--help` output also ran successfully.
+
+This verifies the script's offline logic and file integrity only. It does not mean the source JSON files have been downloaded or that the external SHA-256 pin has been recomputed on local source bytes. Network retrieval, page mapping, overlap testing, and OCR hold-out freezing remain pending.

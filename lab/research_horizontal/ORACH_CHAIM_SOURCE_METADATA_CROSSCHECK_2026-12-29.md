@@ -68,3 +68,18 @@ The 13 commentary JSON files receive metadata validation and their own recorded 
 - Download of all 14 current JSON payloads: **pending network access**.
 - Page-to-segment alignment, model overlap audit, OCR hold-out freeze and CER/WER: **not performed**.
 - No training, GPU or paid cloud use; no changes to stage-c, production code, weights, train/test data or central progress report.
+
+
+## Offline verification run — 2026-12-29
+
+The exact committed downloader and test contents were copied into a temporary local verification folder. The following command was run:
+
+`python -m unittest discover -s /tmp/ocr-verify/lab/research_horizontal/tests -v`
+
+Result: **10 tests passed**. The verified cases cover the Git blob header, exact index selection, rejection of incomplete/missing-URL records, edition metadata validation, the pinned base JSON SHA-256 acceptance/rejection paths, and the fact that commentary files are not compared against the base-text pin.
+
+The local files' Git blob SHA-1 values were also calculated and matched the exact remote GitHub blobs:
+- downloader: `0dcf84a5cc4c87220bd9ab2d465a62593d1283bd`
+- unit tests: `66b529e8757ba0dcb7e857d9d01b573f55e201d2`
+
+The CLI `--help` command also completed successfully. No live source download was attempted in this verification; DNS/network access remains the blocker. Therefore no downloaded bytes, locally recomputed base JSON SHA-256, page alignment, or OCR score is claimed.
