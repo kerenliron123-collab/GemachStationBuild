@@ -122,13 +122,13 @@ test('real approval registry has twenty eligible records and one legacy block', 
   if (!fs.existsSync(registryPath)) return; // The full registry is present in the repository CI checkout.
   const parsed = bridge.parseApprovalJsonl(fs.readFileSync(registryPath, 'utf8'));
   assert.equal(parsed.errors.length, 0);
-  assert.equal(parsed.records.length, 21);
+  assert.equal(parsed.records.length, 22);
   const decisions = await Promise.all(
     parsed.records.map(record => bridge.validateSourceRecord(record, { subtle: webcrypto.subtle }))
   );
   const eligible = decisions.filter(item => item.eligible);
   const blocked = decisions.filter(item => !item.eligible);
-  assert.equal(eligible.length, 20);
+  assert.equal(eligible.length, 21);
   assert.equal(blocked.length, 1);
   assert.equal(blocked[0].reason, 'approval_scope_missing_or_too_broad');
   assert.ok(decisions.every(item => item.eligible === true || item.eligible === false));
