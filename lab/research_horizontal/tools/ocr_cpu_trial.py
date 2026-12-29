@@ -48,7 +48,7 @@ def normalize_words(text: str) -> list[str]:
     punctuation and other non-Hebrew symbols consistently as separators.
     """
     text = unicodedata.normalize("NFC", text)
-    text = MARKS.sub("", text)
+    text = DIACRITICS.sub("", text)
     return HEBREW_RUN.findall(text)
 
 
