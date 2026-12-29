@@ -1,0 +1,34 @@
+name: Horizontal OCR research checks
+
+on:
+  push:
+    branches:
+      - torah-lab-horizontal-research
+    paths:
+      - "lab/research_horizontal/tools/**"
+      - "lab/research_horizontal/tests/**"
+      - ".github/workflows/horizontal-ocr-research-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check out research branch only
+        uses: actions/checkout@v4
+        with:
+          ref: torah-lab-horizontal-research
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile research tools and tests
+        run: python -m compileall -q lab/research_horizontal/tools lab/research_horizontal/tests
+
+      - name: Run offline research unit tests
+        run: python -m unittest discover -s lab/research_horizontal/tests -p "test_*.py" -v
