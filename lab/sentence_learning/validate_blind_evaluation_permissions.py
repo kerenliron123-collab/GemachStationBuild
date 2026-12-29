@@ -165,9 +165,9 @@ def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSI
         split_entry=split_sources.get(source_id)
         if split_entry is None:
             raise ValueError(f"{pid} is missing from the current split-isolation manifest.")
+        if split_entry.get("source_approval_id")!=source_approval or split_entry.get("source_text_sha256")!=digest or split_entry.get("reference")!=row["reference"]:
+            raise ValueError(f"{pid} does not match its split-isolation evidence.")
         if split_entry.get("split_clean") is True:
-            if split_entry.get("source_approval_id")!=source_approval or split_entry.get("source_text_sha256")!=digest or split_entry.get("reference")!=row["reference"]:
-                raise ValueError(f"{pid} does not match its split-isolation evidence.")
             split_clean_count+=1
         else:
             split_blocked_count+=1
@@ -194,7 +194,7 @@ def validate_report_source_permission(report:dict[str,Any],source:dict[str,Any],
     split_entry=split_sources.get(str(permission.get("source_id","")))
     if not isinstance(split_entry,dict) or split_entry.get("split_clean") is not True:
         raise ValueError("Source is not split-isolated from train, validation and public blind questions.")
-    if split_entry.get("source_text_sha256")!=digest or split_entry.get("source_approval_id")!=approval_id:
+    if split_entry.get("source_text_sha256")!=digest or split_entry.get("source_approval_id")!=approval_id or split_entry.get("reference")!=permission.get("reference"):
         raise ValueError("Source does not match the clean split-isolation evidence.")
     if permission.get("permission_status")!="approved" or permission.get("approved_by")!=APPROVER or permission.get("usage_scope")!=SCOPE: raise ValueError("Permission lacks separate explicit approval or correct scope.")
     if permission.get("blind_evaluation_allowed") is not True or permission.get("private_blind_holdout_eligible") is not True: raise ValueError("Permission does not authorize private blind review.")
