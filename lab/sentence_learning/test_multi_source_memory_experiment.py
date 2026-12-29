@@ -6,6 +6,7 @@ from pathlib import Path
 
 from sentence_lab import GENERATION_SYSTEM
 from run_multi_source_memory_experiment import (
+    load_isolated_pair_permissions,
     run_multi_source_experiment,
     select_approved_records,
 )
@@ -90,6 +91,74 @@ class MultiSourceMemoryTests(unittest.TestCase):
             for row in selected
         ]
 
+    def isolated_fixture(self, root):
+        source_ids = [
+            "rambam-98766ba89f5e6384fad2",
+            "rambam-12ba488370b34dfbb4e4",
+            "rambam-9e06d101e394534c5d28",
+        ]
+        rows = []
+        blind_rows = []
+        grants = []
+        for index, source_id in enumerate(source_ids, 1):
+            approval_id = "human-source-preservation-" + source_id
+            source_text = f"מקור רמב״ם {index} מדויק לצורך בדיקת הרשאה מבודדת."
+            row = approval(
+                approval_id, source_text, "rambam",
+                "משנה תורה", f"הלכה {index}:1",
+            )
+            row["source_id"] = source_id
+            rows.append(row)
+            blind_rows.append({
+                "evaluation_permission_id": "blind-evaluation-only-" + source_id,
+                "source_approval_id": approval_id,
+                "source_id": source_id,
+                "source_text_sha256": row["source_text_sha256"],
+                "work": row["work"],
+                "reference": row["reference"],
+                "permission_status": "approved",
+                "usage_scope": "private_blind_evaluation_only",
+                "blind_evaluation_allowed": True,
+                "private_blind_holdout_eligible": True,
+                "public_test_overlap": False,
+            })
+            grants.append({
+                "permission_id": "isolated-blind-memory-" + source_id,
+                "approval_id": approval_id,
+                "source_id": source_id,
+                "source_text_sha256": row["source_text_sha256"],
+                "blind_evaluation_permission_id": blind_rows[-1]["evaluation_permission_id"],
+                "user_blind_approval_id": "user-blind-" + str(index),
+                "permission_status": "approved",
+                "approved_by": "user_explicit_blind_memory_comparison_approval",
+                "approved_at": "2026-12-29",
+                "approval_evidence": "User explicitly approved isolated private blind pair generation.",
+                "usage_scope": "private_blind_memory_comparison_only",
+                "execution_context": "isolated_experiment_databases_only",
+                "allowed_operations": [
+                    "generate_baseline_memory_pair",
+                    "inject_exact_approved_source_into_isolated_memory_arm",
+                    "prepare_private_blind_evaluation_pair",
+                ],
+                "pair_generation_allowed": True,
+                "memory_injection_allowed": True,
+                "private_blind_evaluation_only": True,
+                "editor_runtime_retrieval_allowed": False,
+                "runtime_retrieval_allowed": False,
+                "sft_eligible": False,
+                "lora_eligible": False,
+                "model_rewrite_allowed": False,
+                "model_weights_update_allowed": False,
+                "training_dataset_change_allowed": False,
+            })
+        path = root / "isolated-permissions.json"
+        path.write_text(json.dumps({
+            "schema_version": 1,
+            "approval_scope": "private_blind_memory_comparison_only",
+            "permissions": grants,
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        return rows, blind_rows, load_isolated_pair_permissions(path), grants
+
     def test_preservation_approvals_without_runtime_permission_are_not_selected(self):
         with self.assertRaisesRegex(ValueError, "No exact-source approvals"):
             select_approved_records(self.rows(), [])
@@ -122,6 +191,76 @@ class MultiSourceMemoryTests(unittest.TestCase):
         pending["status"] = "pending_human_review"
         with self.assertRaises(ValueError):
             select_approved_records([pending], self.permissions([self.rows()[0]]), ["approval-a"])
+
+    def test_isolated_private_blind_permission_authorizes_pair_generation_without_runtime_access(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, blind_rows, grants, _ = self.isolated_fixture(Path(tmp))
+            selected = select_approved_records(
+                rows, [], blind_permissions=blind_rows,
+                isolated_pair_permissions=grants,
+            )
+            self.assertEqual(len(selected), 3)
+            self.assertTrue(all("_isolated_pair_permission" in row for row in selected))
+            self.assertTrue(all("_runtime_retrieval_permission" not in row for row in selected))
+            self.assertTrue(all(row["_pair_execution_permission"]["runtime_retrieval_allowed"] is False for row in selected))
+
+    def test_isolated_private_blind_permission_supports_mixed_pair_report_without_runtime_grant(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, blind_rows, grants, _ = self.isolated_fixture(Path(tmp))
+            selected = select_approved_records(
+                rows, [], blind_permissions=blind_rows,
+                isolated_pair_permissions=grants,
+            )
+            report = run_multi_source_experiment(
+                selected,
+                Path(tmp) / "db",
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-multi-source-model",
+                client_factory=MultiSourceFakeClient,
+            )
+        self.assertEqual(report["status"], "multi_source_memory_comparison_completed")
+        self.assertEqual(report["source_count"], 3)
+        self.assertEqual(report["runtime_retrieval_permissions"], [])
+        self.assertEqual(len(report["isolated_blind_memory_comparison_permissions"]), 3)
+        self.assertEqual(len(report["pair_execution_permissions"]), 3)
+        self.assertTrue(all(not item["editor_runtime_retrieval_allowed"] for item in report["pair_execution_permissions"]))
+        self.assertTrue(all(not item["model_weights_update_allowed"] for item in report["pair_execution_permissions"]))
+        self.assertFalse(report["model_weights_changed"])
+
+    def test_isolated_permission_rejects_attempt_to_open_runtime_or_training(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, blind_rows, _, grants = self.isolated_fixture(Path(tmp))
+            grants[0]["runtime_retrieval_allowed"] = True
+            path = Path(tmp) / "tampered.json"
+            path.write_text(json.dumps({
+                "schema_version": 1,
+                "approval_scope": "private_blind_memory_comparison_only",
+                "permissions": grants,
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "improperly opens runtime retrieval or training"):
+                load_isolated_pair_permissions(path)
+
+    def test_isolated_permission_exact_source_hash_must_match_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, blind_rows, grants, _ = self.isolated_fixture(Path(tmp))
+            grants[0]["source_text_sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "does not match the blind-approved exact source"):
+                select_approved_records(
+                    rows, [], blind_permissions=blind_rows,
+                    isolated_pair_permissions={
+                        row["approval_id"]: row for row in grants
+                    },
+                )
+
+    def test_isolated_permission_requires_separate_blind_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, _, grants, _ = self.isolated_fixture(Path(tmp))
+            with self.assertRaisesRegex(ValueError, "requires the separate blind-only registry"):
+                select_approved_records(
+                    rows, [], isolated_pair_permissions={
+                        row["approval_id"]: row for row in grants
+                    },
+                )
 
     def test_multi_source_run_keeps_each_source_in_separate_baseline_and_memory_arms(self):
         approvals = select_approved_records(self.rows(), self.permissions())
