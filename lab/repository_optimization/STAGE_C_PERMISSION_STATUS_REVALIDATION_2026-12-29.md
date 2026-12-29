@@ -145,9 +145,21 @@
 - כל 17 הרשומות מסומנות `blind_evaluation_allowed=true` ו-`private_blind_holdout_eligible=true`; במקביל `runtime_retrieval_allowed=false`, `sft_eligible=false`, `lora_eligible=false` ו-`model_weights_update_allowed=false`.
 - תור הבקשות כולל 17 רשומות `approved_by_user`. אימות ה-CI אישר `approved_blind_evaluation_sources=17`, `packet_generation_authorized_sources=17`, `source_registry_records=19` והחרגה אחת בשל הערכה עיוורת קודמת.
 - CI אבטחת Blind [#52598347029](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598347029) עבר 24/24. באותו commit עבר גם CI כללי [#52598347032](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598347032): 301 בדיקות Python ו-95 בדיקות Node.
-- 17 הרשאות הן הרשאות מקור להכנת הערכה; אין משמעותן ש-holdout או packet כבר נוצרו. דוחות stage-c עדיין מציינים 0 holdout, 0 packet ו-0 דירוגים חדשים.
-- נותרו לפחות שלושה מקורות מזווגים עד לרף 20 המקורות של שער האיכות, וגם לאחר מכן נדרש שיפור חיובי עם רווח סמך תחתון חיובי.
+- 17 הרשאות הן הרשאות מקור להכנת הערכה; אין משמעותן ש-holdout או packet כבר נוצרו. דוחות stage-c מציינים 0 holdout, 0 packet ו-0 דירוגים חדשים.
+- בדיקת דוחות ההשוואה הקיימים לא מצאה זוגות baseline/memory מוכנים עבור אף אחד מ-17 המקורות. יצירת מועמדים חדשים באמצעות inference אינה כלולה בהרשאת evaluation-only ודורשת אישור נפרד. לכן החסם המיידי הוא היעדר זוגות קיימים והיעדר הרשאת יצירה, לא רק מספר המקורות.
+- רף האיכות עדיין מחייב לפחות 20 מקורות מזווגים ושיפור חיובי עם גבול תחתון חיובי של רווח סמך 95%. גם הוספת שלוש הרשאות מקור בלבד לא תספיק בלי זוגות baseline/memory תקפים ודירוגים.
 - החרגות נשמרו: Genesis 1:3 בשל חפיפה ל-test ציבורי; Genesis 31:39 בשל שימוש בהערכה עיוורת קודמת.
 - 14 החלטות זכויות אימון נשארות pending ו-0 הרשאות אימון. אין אישור פרויקט לאימון; GPU לא אומת; לא התחיל אימון והמשקולות לא השתנו; התקדמות כוללת 43%.
 
 אין להסב הרשאות Blind להרשאות שליפה או אימון. לא בוצע inference, לא נוצר holdout או packet ולא שונו קובצי stage-c במסגרת מסלול המחקר.
+
+
+## סנכרון נוסף מול ראש stage-c העדכני — 29.12.2026
+
+ראש הענף התקדם ל-`9797dc677cb7e8737eab448096234b94311b3bdb`. ההשוואה מול `9906590cf1b186fcc697dd92a137120cd074e81b` מראה ששונו רק:
+- `lab/sentence_learning/HANDOFF_2026-12-29.md`
+- `lab/sentence_learning/PROJECT_PROGRESS_2026-12-29.md`
+
+קובצי ההרשאות, מאמת Blind, workflow והבדיקות לא השתנו לאחר CI #52598347029 ו-#52598347032. לראש התיעודי החדש לא נמצאו ריצות push; לכן אין לטעון שהופעל CI נוסף על commit זה.
+
+**תיקון צעד ההמשך:** דוחות stage-c העדכניים אומרים שאין דוחות זוגיים baseline/memory מוכנים עבור 17 המקורות. יצירת מועמדים חדשים ב-inference אינה כלולה בהרשאת private_blind_evaluation_only. יש להשתמש בדוחות קיימים שהופקו כדין או להמתין להרשאה נפרדת ומפורשת ליצירת מועמדים; אין להפעיל מודל אוטומטית.
