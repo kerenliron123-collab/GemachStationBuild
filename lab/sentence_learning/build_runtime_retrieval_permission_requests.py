@@ -86,6 +86,8 @@ def _validate_approval(row: dict[str, Any]) -> tuple[str, dict[str, list[str]]]:
         raise ValueError(f"{approval_id}: explicit existing source-preservation consent is missing.")
     if consent.get("scope") != EXACT_ONLY_SCOPE or consent.get("source_text_sha256") != source_hash:
         raise ValueError(f"{approval_id}: existing consent scope/hash mismatch.")
+    if not isinstance(consent.get("evidence"), str) or not consent["evidence"].strip():
+        raise ValueError(f"{approval_id}: existing source-preservation consent evidence is missing.")
     checks = row.get("source_checks")
     if not isinstance(checks, dict) or any(checks.get(name) is not True for name in SOURCE_CHECKS):
         raise ValueError(f"{approval_id}: one or more source checks are incomplete.")
