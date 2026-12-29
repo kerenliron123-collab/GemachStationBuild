@@ -1,0 +1,34 @@
+# GPU allocation fix — 29 December 2026
+
+## Previous diagnosis
+
+The read-only Kaggle inspection established that API authentication succeeds, but the existing saved probe kernel `kerenavigdor/torah-lab-gpu-preflight-gpu-image` was bound to a CPU Docker image even though its saved metadata requested `enable_gpu=true` and `machine_shape=NvidiaTeslaT4`. Its prior execution was not proof of GPU allocation.
+
+## Engineering correction on this branch
+
+The new branch `torah-lab-gpu-allocation-20261229` isolates a fresh Kaggle kernel slug so the old saved CPU-image association cannot be reused:
+
+- New private kernel: `torah-lab-gpu-preflight-clean-runtime-20261229`.
+- Use only the supported accelerator metadata `enable_gpu=true` and `machine_shape=NvidiaTeslaT4`.
+- Do not send `docker_image`, `docker_image_pinning_type`, or an old notebook `dockerImageVersionId`.
+- Submit with the explicit CLI flag `--accelerator NvidiaTeslaT4`.
+- The notebook must prove CUDA is available, `nvidia-smi` sees a device, device 0 has at least 8 GiB free VRAM, and CUDA matrix multiplication succeeds.
+- The notebook loads no DictaLM weights, dataset, user corpus, or training material.
+
+This follows Kaggle's current CLI metadata reference and its explicit `--accelerator` option. The current CLI documentation lists `NvidiaTeslaT4` for GPU T4 ×2 and warns that a successful push alone does not prove which runtime was actually provisioned.
+
+## Execution gates
+
+A successful GitHub Actions run alone is insufficient. The uploaded hardware report must have `status=gpu_preflight_passed`, CUDA available, a positive GPU count, an NVIDIA device report, at least 8 GiB free on device 0, and a successful CUDA matrix operation.
+
+Even after this hardware gate passes, project SFT/LoRA remains blocked until the separate blind-quality gate and all source/authorization requirements pass. This probe is not an instruction to start training.
+
+## State at branch creation
+
+- Kaggle API authentication: verified previously.
+- Old probe kernel: CPU image / ERROR; superseded, not reused.
+- Fresh-runtime GPU probe: pending Actions execution.
+- CUDA allocation: not yet verified.
+- SFT/LoRA training: not started.
+- Base-model and adapter weights: unchanged.
+- `main`, production, and deployment: untouched.
