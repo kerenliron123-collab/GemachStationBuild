@@ -50,4 +50,10 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
    validate_report_source_permission(report,source,TEXT,{"source-approval-1":p})
  def test_report_text_hash_must_match_permission(self):
   with self.assertRaisesRegex(ValueError,"SHA-256"):validate_report_source_permission({"approval_id":"source-approval-1"},{"work":"Test Work","reference":"Test Work 1:1"},TEXT+" changed",{"source-approval-1":permission_row()})
+ def test_source_with_permission_but_no_split_allowlist_is_rejected(self):
+  p=permission_row()
+  report={"approval_id":"source-approval-1"}
+  source={"work":"Test Work","reference":"Test Work 1:1"}
+  with self.assertRaisesRegex(ValueError,"not split-isolated"):
+   validate_report_source_permission(report,source,TEXT,{"source-approval-1":p})
 if __name__=="__main__":unittest.main(verbosity=2)
