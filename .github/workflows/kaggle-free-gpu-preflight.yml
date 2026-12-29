@@ -1,14 +1,8 @@
-# Hardware-only probe. Run manually only after the Kaggle account is eligible for GPU access.
+# Manual hardware-only probe for the exact existing Fresh notebook.
 name: Kaggle free GPU preflight
 run-name: Kaggle GPU preflight — ${{ github.ref_name }}
 
 on:
-  push:
-    branches:
-      - torah-gpu-readiness
-    paths:
-      - "lab/kaggle/prepare_kaggle_probe.py"
-      - "lab/kaggle/gpu_preflight.ipynb"
   workflow_dispatch:
     inputs:
       confirm_gpu_eligible:
