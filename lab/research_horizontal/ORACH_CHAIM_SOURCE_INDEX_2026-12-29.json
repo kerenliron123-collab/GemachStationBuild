@@ -287,5 +287,35 @@
       "exact_hebrew_line_alignment": false
     },
     "use_boundary": "Visual review is for page navigation and layout stratification only. Do not use the unproofread English Wikisource transcription as Hebrew OCR ground truth."
+  },
+  "sefaria_siman25_sample": {
+    "ref": "Shulchan_Arukh,_Orach_Chayim.25.12",
+    "page_url": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.25.12?lang=he",
+    "retrieval": "search-indexed Sefaria Hebrew page result, not API v3 or raw export JSON",
+    "returned_scope": "the rendered result exposes the Hebrew text of all of siman 25, including seifim 12 and 13",
+    "about_version_confirmation_url": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.417.1?lang=bi&with=About",
+    "about_version": "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893",
+    "about_version_source": "National Library of Israel; digitized by Sefaria",
+    "about_version_license": "Public Domain",
+    "mapping_candidate": {
+      "commons_pdf_page": 51,
+      "printed_page": 23,
+      "siman": 25,
+      "wikisource_page_content": "sections 12 and 13, English translation",
+      "candidate_hebrew_segments": [
+        "25:12",
+        "25:13"
+      ]
+    },
+    "status": "candidate_section_text_available_page_alignment_pending",
+    "limitations": [
+      "Sefaria search result is not a raw JSON payload and has no downloaded-byte SHA-256.",
+      "The text's exact section-level version is inferred from the work's current-version About page, not an explicit version parameter on the search result.",
+      "Wikisource page 51 is marked not proofread and is only a location anchor, not Hebrew ground truth.",
+      "No character-by-character alignment between the scanned page image and Hebrew text has been made.",
+      "The page image preview is not present in the local OCR runtime; no crop or OCR inference has been run."
+    ],
+    "evaluation_only": true,
+    "training_approved": false
   }
 }

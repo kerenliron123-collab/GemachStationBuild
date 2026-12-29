@@ -103,3 +103,12 @@ The API request itself could not be fetched by this runtime. No API response, se
 The Commons cover preview and PDF page 51 thumbnail were visually inspected through the Commons/Wikisource rendering. The cover reads `מגיני ארץ / שולחן ערוך אורח חיים / חלק ראשון / ירושלים`; page 51 is a dense multi-column page with central body text and commentary regions. Wikisource labels it Orach Chaim 25 and printed page 23, but its English text is marked not proofread. This provides a section/page navigation anchor and layout evidence, not verified Hebrew transcript or proof that the scanned physical copy is the same catalogue copy as the Sefaria digital text source.
 
 The browser-rendered page thumbnail could not be downloaded into the local runtime. No scan SHA-256, local crop, OCR, or text-line alignment has been produced.
+
+
+## Sefaria section text lookup — 2026-12-29
+
+A search-indexed Hebrew page for [Shulchan Arukh, Orach Chayim 25:12](https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.25.12?lang=he) now exposes the entire Hebrew siman 25, all 13 seifim. The page's displayed default text includes seifim 12 and 13, which are the candidate segments indicated by the PDF-page-51 Wikisource navigation anchor.
+
+Sefaria's [About view for Orach Chayim 417:1](https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.417.1?lang=bi&with=About) confirms the current work-wide version: **Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893**; source NLI; digitization Sefaria; license Public Domain.
+
+Important boundary: the section text was obtained from a search-indexed default browser page, not from the version-parameterized API or the raw JSON export. No source payload bytes or local SHA-256 were received. Treat it as an exact-version candidate for manual sample alignment, not as file-level provenance closure or a frozen OCR reference.

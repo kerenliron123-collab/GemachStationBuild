@@ -240,3 +240,20 @@ The Commons file page and two rendered page previews were opened directly.
 ### Revised use
 
 The page is now a stronger **visual navigation/layout-stratification anchor** for siman 25. The base text and commentary blocks must still be aligned separately to the exact Sefaria Hebrew payload (or another proven edition-equivalent witness). Keep the exact scan-to-text copy relationship, all 14 payload downloads, model overlap, and hold-out freeze pending.
+
+
+## Sefaria Hebrew siman-25 sample now accessible — 2026-12-29
+
+A search-indexed Sefaria result for [Shulchan Arukh, Orach Chayim 25:12](https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.25.12?lang=he) exposed the Hebrew text of all 13 seifim in siman 25, including seifim 12 and 13. This is an important improvement over the previously available English Wikisource page.
+
+Sefaria's [About view for the same Orach Chayim work](https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.417.1?lang=bi&with=About) reports the current version as **Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893**, Source: NLI, Digitization: Sefaria, License: Public Domain. The search result was the default text view, not an API request with an explicit version parameter; therefore preserve this as a strong section-text candidate, not as a raw export verification.
+
+### Proposed page 51 sample pairing
+
+- Physical scan anchor: PDF page 51 / printed page 23 / Siman 25.
+- Wikisource page 51 currently renders English text for seifim 12–13, but the page is marked **needs proofreading**.
+- Candidate base-text segments for the first alignment pass: `25:12` and `25:13`.
+- Printed commentary blocks on the same page must be identified and matched separately to their own Sefaria commentary records; do not compare every printed column to the base text.
+- The Sefaria browser result is not the 14-file JSON export and has no local SHA-256. It does not remove the requirement to retrieve and verify the underlying raw payload before calling the hold-out frozen.
+
+The Hebrew segment text is now available for manual alignment work. The page/text pair remains **pending** until the printed Hebrew lines are checked against the page image. No CER/WER or model comparison has yet been run on this page.
