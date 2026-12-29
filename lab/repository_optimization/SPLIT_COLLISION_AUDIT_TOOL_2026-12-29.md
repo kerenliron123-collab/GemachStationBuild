@@ -4,11 +4,11 @@
 הכלי audit_split_content_collisions.py מאפשר להריץ מחדש בדיקת חפיפת תוכן בין train, validation ומבחן עיוור לפני שימוש בהערכת איכות. הוא נועד למסלול המחקר; הוא אינו בונה קורפוס, אינו משנה נתונים ואינו חלק מ-workflow פעיל.
 
 ## הגנה על blind
-- קלט blind הוא קובץ השאלות בלבד (questions.jsonl), לא מפתח תשובות.
+- קלט blind הוא קובץ השאלות בלבד (questions.jsonl), לא מפתח תשובות. הכלי תומך גם במעטפת ZIP חיצונית של GitHub שמכילה ZIP פנימי בשם torah-blind-test-questions.zip.
 - הכלי בודק רק שאלות מסוג reference_lookup_exact_excerpt, שבהן הקטע עצמו מופיע בתוך נוסח השאלה.
 - שאלות verbatim_retrieval_exact_reference מכילות מראה מקום ולא את נוסח המקור, ולכן אינן משמשות לבדיקת חפיפת קטעים.
 - עבור תוצאת blind נשמר question_id בלבד. הכלי אינו מחפש או טוען record_id, תשובות, מפתחות מיפוי, סודות או טקסט תשובה צפוי.
-- שם קובץ שמזוהה בבירור כ-answer key נדחה. בתוך ZIP של blind נפתח רק questions.jsonl; שום member אחר אינו נקרא.
+- שם קובץ שמזוהה בבירור כ-answer key נדחה. בתוך ZIP ישיר או ZIP פנימי נפתח רק questions.jsonl; שום member אחר, ובפרט answer_key, אינו מפוענח או נקרא.
 
 ## נרמול
 1. Unicode NFKC.
@@ -54,7 +54,7 @@ python lab/repository_optimization/audit_split_content_collisions.py \
 
 נמצאו 8 שאלות excerpt עיוורות בעלות קטע זהה לאחר נרמול לקטע ב־train או validation. יש לספור אותן כשמונה שאלות excerpt מושפעות, לא 16: לכל רשומה קיימת גם שאלת reference-only, אך היא אינה מכילה את אותו קטע ולכן אינה חפיפת טקסט בבדיקה זו.
 
-זמן ריצה שנמדד: 15.86 שניות; peak RSS כ־266 MB. אלו נתוני ריצה אחת על Artifacts אלה, לא התחייבות לביצועים בסביבה אחרת.
+זמן ריצה בשחזור מול מעטפת ה־ZIP המקורית של GitHub: 15.79 שניות; peak RSS ‏266,700 KB (כ־260.4 MiB). אלו נתוני ריצה אחת על Artifacts אלה, לא התחייבות לביצועים בסביבה אחרת.
 
 דוח שחזור קריא: SPLIT_COLLISION_AUDIT_REPRODUCTION_2026-12-29.md.
 
@@ -68,4 +68,4 @@ python lab/repository_optimization/audit_split_content_collisions.py \
 ## תוצאות בדיקות תוכנה
 בתיקיית lab/repository_optimization להריץ:
 cd lab/repository_optimization && python -m unittest -v test_audit_split_content_collisions.py
-8 בדיקות עברו: ניקוד/טעמים, NFKC ו־HTML entities, שמירת גבולות מילים, JSONL.GZ, ZIP blind עם מפתח תשובות שאינו נקרא, דחיית קובץ answer key, וזיהוי חפיפות בין חלוקות.
+9 בדיקות עברו: נרמול ניקוד/טעמים, NFKC ו־HTML entities, שמירת גבולות מילים, JSONL.GZ, ZIP blind ישיר, ZIP חיצוני עם ZIP פנימי, הוכחה שקובץ answer_key לא מפוענח, דחיית קובץ answer key, וזיהוי חפיפות בין חלוקות.
