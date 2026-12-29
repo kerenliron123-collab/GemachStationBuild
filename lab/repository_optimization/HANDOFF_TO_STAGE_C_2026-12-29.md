@@ -197,3 +197,18 @@
 - דוח מלא והצעת תיקון: [KAGGLE_GPU_PREFLIGHT_RETRY_AUDIT_2026-12-29.md](KAGGLE_GPU_PREFLIGHT_RETRY_AUDIT_2026-12-29.md).
 
 אין לבצע ניסיון GPU נוסף עד לשינוי מאומת ב-runtime/accelerator metadata או לתיקון מאומת מצד Kaggle. בדיקה זו הייתה לקריאה בלבד; לא נשלח kernel, לא נצרכה quota, לא שונו workflows/branches אחרות, ולא הופעל אימון.
+
+
+## Snapshot עדכני — split collision audit של 17 הרשאות Blind — 29.12.2026
+
+- ראש stage-c: 9797dc677cb7e8737eab448096234b94311b3bdb.
+- 17 הרשאות Blind אושרו והוולידטור עבר CI. ריצות #52598347029 ו-#52598347032 הצליחו; 24/24 בדיקות Blind, 301/301 Python ו-95/95 Node.
+- בדיקה עצמאית מול train/validation מצאה 13/17 חפיפות תוכן: 12 התאמות SHA מדויקות ועוד בראשית א׳:א׳ עם התאמת מראה מקום ורצף עיצורים מלא. 12 מקורות ב-train ומקור אחד ב-validation.
+- ארבעת המקורות היחידים ללא חפיפה שנמצאה: ארבעה קטעי רמב״ם — ערכין וחרמין ד׳:כ״ח; מעשר שני ונטע רבעי ז׳:ב׳; מכירה י״ט:א׳; חובל ומזיק ג׳:י״א.
+- לא נמצאה התאמת תוכן ל-17 המקורות בתוך questions.jsonl של ה-Blind הציבורי. מפתח התשובות לא נפתח.
+- המאמת ב-stage-c אינו משווה ל-train/validation; לכן private_blind_holdout_eligible=true אינו הוכחה לבידוד בפועל. מומלץ להוסיף split-isolation fail-closed ולסמן 13 כמוחרגי private holdout, בלי לפרש זאת כביטול הרשאת הערכה.
+- אין זוגות baseline/memory זמינים עבור 17 המקורות; 0 packet ו-0 דירוגים. אין inference או יצירת מועמדים חדשים בהרשאת evaluation-only.
+- זכויות אימון נותרו 14 pending;‏ training_authorized=0; GPU=false; training_started=false; weights unchanged; progress=43%.
+- כלי מחקר: audit_blind_holdout_split_collisions.py ו-test_audit_blind_holdout_split_collisions.py; דוח מלא: BLIND_HOLDOUT_SPLIT_COLLISION_AUDIT_2026-12-29.md.
+
+העדכון בענף המחקר בלבד. stage-c,‏ main ו-production לא שונו.

@@ -69,3 +69,9 @@
 ## גבולות ההצעה
 
 זהו מסמך proposal בלבד בענף torah-lab-repo-optimization. לא שונו קוד, הרשאות, workflow, מפתחות או נתונים ב-stage-c. אין כאן מתן הרשאה למקור כלשהו. בעל המסלול האורכי צריך לאמץ ולממש את השינוי בענף שלו לאחר סקירה.
+
+## סטטוס יישום ו-gap שנותר — 29.12.2026
+
+הפער המקורי של היעדר הרשאת Blind נפתר ב-stage-c: נוספו מרשם הרשאות נפרד, validator fail-closed ודרישת הרשאה לכל מקור בתוך build_blind_packet. לאחר תיקון באג העתקת metadata לשתי זרועות הזוג, CI הצליח: 24/24 בדיקות Blind, 301/301 Python ו-95/95 Node.
+
+עם זאת, נמצא פער נוסף: ה-validator בודק public_test_overlap, SHA ו-scope, אך אינו בודק אם התוכן כבר קיים ב-train או validation. audit על 17 ההרשאות הפעילות מצא 13 חפיפות ו-4 מקורות ללא חפיפה שנמצאה. לכן ההצעה המקורית נחשבת מיושמת, אך נשארה דרישת המשך: split-isolation check fail-closed לפני private holdout eligibility ולפני packet. פרטי הממצא: BLIND_HOLDOUT_SPLIT_COLLISION_AUDIT_2026-12-29.md.

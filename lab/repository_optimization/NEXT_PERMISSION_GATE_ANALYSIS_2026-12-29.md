@@ -48,3 +48,15 @@
 ## פער אכיפה שנמצא בקוד — הרשאת Blind
 
 בדיקת הקוד המעמיקה מצאה ש-build_blind_packet ב-prepare_blind_review.py בודק זוגיות ו-strict fidelity אך אינו בודק הרשאת Blind לכל מקור. מריץ multi-source שומר מזהי runtime permission, אך אינו מעביר בדוח את blind_evaluation_allowed/private_blind_holdout_eligible; בדיקות test_blind_review.py אינן כוללות מקרי דחייה עבור read-only בלבד, הרשאה חסרה או public_test_overlap. ה-workflow הכבד עדיין מושבת, ולכן זהו פער הגנתי latent ולא הרצה לא מורשית שזוהתה. הצעת תיקון מפורטת, עם שדות הרשאה ובדיקות fail-closed: BLIND_PERMISSION_ENFORCEMENT_PROPOSAL_2026-12-29.md.
+
+
+## Revalidation לאחר אישור 17 הרשאות Blind — ממצא חפיפת train/validation
+
+הפרדת הרשאות Blind הושלמה בענף stage-c: 17/17 הרשאות אושרו, CI עבר, והמאמת דורש אישור נפרד לכל מקור. אבל audit עצמאי גילה שהוולידטור אינו בודק split-isolation: 13 מתוך 17 המקורות כבר נכללים ב-train/validation (12 התאמות SHA מדויקות; בראשית א׳:א׳ התאמת מראה מקום ורצף עיצורים מלא). ארבעת קטעי הרמב״ם אינם מופיעים ב-splits או בשאלות Blind שנבדקו.
+
+1. אין להשתמש ב-13 המקורות החופפים כ-private holdout, גם אם אישור Blind נשאר תקף להערכה מוגבלת אחרת.
+2. להוסיף ל-validator ול-builder בדיקת split membership / content SHA / normalized consonants מול train ו-validation. חוסר ב-artifact או manifest חייב להיכשל סגור.
+3. ארבעת קטעי הרמב״ם נשארים מועמדים בלבד: אין עבורם זוגות baseline/memory מוכנים, ואין להריץ inference ללא הרשאה מפורשת.
+4. דרושים לפחות 16 מקורות חדשים ללא חפיפה כדי להגיע לסף 20 זוגות, לאחר אימות זכויות/מהדורה והרשאת Blind מתאימה.
+
+הדוח וכלי השחזור: BLIND_HOLDOUT_SPLIT_COLLISION_AUDIT_2026-12-29.md. שמונה בדיקות יחידה עברו. אין שינוי stage-c.
