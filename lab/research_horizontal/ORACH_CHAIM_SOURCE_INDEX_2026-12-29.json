@@ -306,6 +306,13 @@
         "upload.wikimedia.org direct original PDF",
         "upload.wikimedia.org thumbnail hostname",
         "Commons Special:Redirect/file"
+      ],
+      "image_preview_direct_page_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/page51-1280px-שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf.jpg",
+      "visible_page_anchors": [
+        "Siman heading כ״ה is visible at the top of the scanned page.",
+        "Printed page numeral כ״ג is visible at the top margin.",
+        "Wikisource's section text identifies sections 12 and 13 on this scanned page.",
+        "Image displays a dense page with multiple separately printed regions/columns."
       ]
     },
     "use_boundary": "Visual review is for page navigation and layout stratification only. Do not use the unproofread English Wikisource transcription as Hebrew OCR ground truth."
@@ -403,5 +410,33 @@
     "interpretation": "The generated Hebrew sections provide exact section-text fingerprints and strengthen the Sefaria Lemberg text witness. They do not prove that the Commons scan and the digital text came from the same physical copy and do not constitute a scan-to-text line alignment.",
     "evaluation_only": true,
     "training_approved": false
+  },
+  "scan_file_integrity": {
+    "source_page": "Wikisource file page for שולחן ערוך אורח חיים חלק ראשון.pdf, mirroring the Commons file record",
+    "file_title": "שולחן ערוך אורח חיים חלק ראשון.pdf",
+    "media_type": "application/pdf",
+    "byte_length": 115817770,
+    "display_size": "110.45 MB",
+    "page_count": 325,
+    "original_page_dimensions_px": [
+      1620,
+      2435
+    ],
+    "sha1": "8a44ff43bfcc1b2b3e3bcc1f07e099bf91fd58fd",
+    "algorithm": "SHA-1",
+    "checksum_interpretation": "Official file-integrity fingerprint displayed by Wikimedia/Wikisource; useful for verifying an eventual local copy, not a legal conclusion or proof of exact print-copy identity.",
+    "file_description": "Jerusalem 1958–1961 mechanical reprint of the Lemberg 1893 edition",
+    "file_status": "The page-51 scan image is viewable through Wikisource at 1280 px thumbnail width, but neither that image nor the 110.45 MB source PDF could be downloaded to the local runtime.",
+    "metadata_url": "https://he.wikisource.org/wiki/קובץ:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf",
+    "scan_index_url": "https://en.wikisource.org/wiki/Index:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf",
+    "index_metadata": {
+      "title": "Shulchan Aruch, Orach Chaim Volume 1",
+      "year": 1893,
+      "location": "Lemberg",
+      "progress": "To be proofread",
+      "transclusion": "Index not transcluded or unreviewed"
+    },
+    "download_status": "blocked_in_current_runtime",
+    "nli_iiif_manifest_status": "documented_presentation_api_route_attempted_but_host_unavailable_from_browser_and_runtime"
   }
 }
