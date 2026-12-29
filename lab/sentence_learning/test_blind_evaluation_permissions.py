@@ -131,7 +131,7 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
     def test_valid_private_blind_permission_passes_without_opening_training_or_retrieval(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = validate_blind_evaluation_source_permissions(*self.write_fixture(Path(tmp)))
-            self.assertEqual(result["approved_blind_evaluation_sources"], 1)
+            self.assertEqual(result["approved_blind_evaluation_permission_records"], 1)
             self.assertEqual(result["training_authorized_sources_from_this_registry"], 0)
             self.assertEqual(result["runtime_retrieval_authorized_by_this_registry"], 0)
 
