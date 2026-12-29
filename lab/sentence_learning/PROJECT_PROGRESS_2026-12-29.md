@@ -68,3 +68,54 @@
 - נוצר מסמך תיאום מעודכן: [PARALLEL_WORK_PLAN_2026-12-29.md](./PARALLEL_WORK_PLAN_2026-12-29.md).
 - נוצר כתב משימה לצ'אט ג': [REPOSITORY_OPTIMIZATION_MANDATE_2026-12-29.md](../repository_optimization/REPOSITORY_OPTIMIZATION_MANDATE_2026-12-29.md) בענף השלישי.
 - לא בוצע שינוי בקוד אימון, ב-workflows או ב-main; לא בוצע merge.
+
+
+## עדכון מסלול אורכי — מצב מאומת לאחר ריצות Kaggle #14–#25 — 29 בדצמבר 2026
+
+### תמונת מצב עדכנית
+- ההתקדמות הכוללת נשארת **43%**. הושלמו תיקון האימות, בניית מאגר Tanach.us, בדיקות תוכנה ומדידת baseline טכנית; אך GPU/CUDA/VRAM עדיין לא אומתו, שער ההערכה העיוורת סגור, והרשאת הפרויקט להרצת אימון אינה קיימת.
+- **Kaggle authentication אומת בפועל**: בריצות #14 ואילך פקודת read-only `kaggle kernels list --mine --page-size 1 --csv` הסתיימה בהצלחה. מקור הכשל המקורי בריצות #6/#7 היה קדימות של משתנה `KAGGLE_API_TOKEN` שהכיל מסמך JSON, במקום שימוש ב-`kaggle.json`. ה-workflow תוקן כך שה-JSON נשאר בקובץ זמני בהרשאות מצומצמות, אין הדפסת סודות, והקובץ נמחק ב-cleanup.
+- יתרת Kaggle GPU אומתה: **30.00 שעות זמינות**, שימוש 0.00h בעת הבדיקה, רענון מכסה 2 בינואר 2027. זו מכסה מדווחת בלבד, לא הוכחה להקצאת GPU.
+- בריצה #18 Kaggle אישר במטא-נתונים `enable_gpu=true` ו-`machine_shape=NvidiaTeslaT4`, אך סביבת המחברת סיפקה `torch 2.11.0+cpu`, ללא CUDA וללא GPU device. הריצה נכשלה לפני דוח חומרה.
+- בריצה #21 שמירה חדשה ב-`--no-run` נכשלה עם 409 עקב אי-התאמה בין ה-slug לכותרת. הכותרת תוקנה ל-`Torah Lab GPU Preflight Fresh`.
+- בריצה #23 שמירת kernel פרטי חדש הצליחה. משיכת הקבצים החזירה בפועל `torah-lab-gpu-preflight-fresh.ipynb` ואת `kernel-metadata.json`; אומתו `enable_gpu=true`, `NvidiaTeslaT4`, `is_private=true`, ללא `docker_image` וללא `dockerImageVersionId`. Kaggle לא החזיר שדה `docker_image_pinning_type`; תנאי האימות עודכן כך שהיעדר שדה זה מתקבל רק כאשר לא קיים שום pin מפורש. הריצה עצרה לפני הקצאת GPU.
+- ריצה #25 נוצרה על commit `ae45285b0670548e0dcdd46d8dc8c73ef7c6866b`; יש לבדוק את תוצאתה. היא אמורה לבצע שמירה, אימות מטא-נתונים, ורק אחר כך להפעיל את probe הקצר. אין להסיק הצלחת GPU לפני קבלת דוח `gpu-preflight.json` שמוכיח CUDA, שם GPU, מספר התקנים ו-VRAM.
+
+### הישגים מאומתים במסלול SFT/LoRA
+- מאגר Tanach.us UXLC 2.6 build 27.7 נבנה מחדש ואומת בריצה #13: **46,426 דוגמאות** — 37,190 train, 4,774 validation, 4,462 test. החלוקה נעשתה לפי קבוצות מקור ויעדי XML כדי למנוע זליגה בין מחיצות.
+- ארטיפקט מסירה חדש כולל **train + validation בלבד**, ולא מכיל את טקסט test: [Artifact 18123181426](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469696135/artifacts/18123181426). גודל 3,737,694 בתים; digest: `sha256:6e879d33d3f08733972132637d85d5a2917af2174a10f8dd5d449c753ddbc577`.
+- ה-preflight של המאמן הסתיים ב-`sft_training_preflight_passed`; גיבובי הקבצים, provenance, הייחוס, הרשאת המפרסם והפרדת test אומתו. פלט ה-CI מאשר `test_split_read_for_training=false`, `project_training_run_authorized=false`, `training_started=false`, `model_weights_changed=false`.
+- בדיקות DictaLM software/model metadata preflight בריצה #6 הצליחו: הותקנו התלויות הנעולות, נבדקו חוזי API של TRL/PEFT ונבדקו metadata של DictaLM בלבד; לא נטענו משקולות ולא התחיל אימון.
+- נוסף למאמן `train_dictalm_lora.py` baseline של validation loss **לפני** צעד optimizer ראשון, באותה מחיצת validation ובאותו מודל/adapter zero-delta מאומת. לאחר האימון, אם יאושר בעתיד, יישמרו trained validation loss, delta והאם ה-loss השתפר; הדוח מסמן במפורש שמדובר במדד טכני ולא במדד איכות עיוור/אנושי.
+- ריצת בדיקות המעבדה #420 עברה לאחר השינוי: **263 בדיקות Python עברו**. ריצת בניית המאגר/preflight #13 עברה אף היא.
+
+### זכויות מקור — הפרדה מחייבת בין סוגי אישור
+- Tanach.us Inc. העניק הרשאת מפרסם מפורשת למקורות התנ"ך המדויקים במאגר UXLC 2.6 build 27.7, בכפוף להיקף ולייחוס המוגדרים. רישום המקור מאמת 39 קובצי ספר, 929 פרקים ו-23,213 פסוקים. הרשאת המפרסם כוללת שימוש SFT/LoRA ועדכון משקולות בהיקף המפורט, אך **אינה הרשאת הפרויקט להתחיל ריצה**.
+- קיימת הרשאת משתמש להכנת מאגר Tanach.us; אין להסיק ממנה אישור לביצוע אימון.
+- ביומן `human_approvals.jsonl` קיימות 21 החלטות לשימור נוסח מדויק בלבד; **אפס מהן כוללות הרשאת אימון משקולות**. אין להסב `exact_source_preservation_only` להרשאת אימון או לזכות שליפה.
+- בתור זכויות SFT הפעיל נותרו 14 מועמדים עם התאמות מקור מדויקות ל-train/validation; **14/14 ממתינים להחלטה נפרדת ומגובה-אסמכתה, 0 כשירים כרגע**. שתי רשומות מוחרגות נשארות מחוץ למסלול הפעיל.
+- בקובץ מקורות הזיכרון קיים מקור אחד עם היתר שליפה מוגבל, אך `sft_eligible=false`, `lora_eligible=false` ו-`model_weights_update_allowed=false`. הוא אינו פותח את שער האימון.
+- מצב שערי זכויות: `project_training_run_authorized=false`; אין אישור להרצת אימון לכלל המאגר ואין אישור אוטומטי ממקור אחד לכל מקור אחר.
+
+### הערכה עיוורת והפרדת test
+- התוצאה האנושית הקודמת כוללת 2 מקורות מזווגים בלבד, 4 דירוגים ומעריך יחיד. במדגם זה ציון האיכות של memory היה נמוך מה-baseline ב-0.6667; רווח סמך bootstrap 95% להפרש היה `[-1.3333, 0]`. סטטוס: `insufficient_paired_sources`; אין אות חיובי מוכח.
+- שער האיכות מחייב לפחות 20 מקורות מזווגים, שיפור חיובי, וגבול תחתון של רווח סמך 95% מעל אפס. השער לא עבר.
+- אין להשתמש ב-test הקיים כהערכה עיוורת סודית: טקסט המקור וה-builder פומביים. התוכן הוסר מארטיפקט ציבורי, והארטיפקט המוקדם נמחק, אך זה אינו הופך את התוכן לסודי. לפני הערכת איכות סופית יש ליצור holdout חדש ומוגן/מוצפן ולהפריד את מפתחו.
+- כלי ההצפנה לדף מעריך פרטי כבר קיים בענף, אך אינו מייצר מקורות מותרים חדשים ואינו מחליף דירוגים אנושיים.
+
+### שערים מחייבים — נכון לעדכון זה
+- `project_training_run_authorized=false`
+- `blind_quality_gate_passed=false`
+- `gpu_training_ready=false` — ממתין לדוח חומרה עם CUDA ו-VRAM אמיתיים.
+- `training_started=false`
+- `model_weights_changed=false`
+- אין לקרוא מחיצת test או מפתח תשובות במהלך preflight/אימון.
+- לא נערך שינוי ב-main או בייצור; לא מוזג PR; לא הורצו מחדש run72/run74.
+
+### צעדים הבאים
+1. לבדוק את ריצה #25 ואת הדוח בפועל. אם CUDA עדיין חסר לאחר אימות המטא-נתונים הנקיים, לעצור ניסיונות Kaggle נוספים ולתעד חסם provisioning/סביבת הריצה במקום לבצע ניסיונות עיוורים.
+2. לפתוח החלטות זכויות נפרדות לכל אחד מ-14 מקורות ההכשרה; אישור חייב לציין scope, מהדורה, hash ובסיס זכות.
+3. לאסוף לפחות 20 זוגות הערכה ממקורות שמותר להשתמש בהם, להכין holdout פרטי חדש ולהפעיל דירוג עיוור; אין לטעון שיפור בלי CI תחתון חיובי.
+4. לשמור את `project_training_run_authorized=false` עד אישור מפורש נפרד. רק לאחר מעבר GPU, איכות, זכויות ואישור פרויקט, ניתן יהיה לבצע SFT/LoRA ולמדוד לפני/אחרי.
+
+קישורים: [Kaggle run #18](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52468803769), [Kaggle run #23](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469680401), [Kaggle run #25](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469910629), [מעבדת בדיקות #420](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469696126), [בניית מאגר ו-preflight #13](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469696135).
