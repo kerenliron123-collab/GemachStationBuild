@@ -175,6 +175,32 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Wait for the Fresh metadata quick-save session to settle
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          settled=false
+          for attempt in $(seq 1 24); do
+            if ! kaggle kernels status "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/fresh-save-status.txt" 2>&1; then
+              cat "${RUNNER_TEMP}/fresh-save-status.txt"
+              exit 1
+            fi
+            status="$(cat "${RUNNER_TEMP}/fresh-save-status.txt")"
+            echo "Fresh save status (poll ${attempt}/24): ${status}"
+            normalized="$(printf '%s' "${status}" | tr '[:upper:]' '[:lower:]')"
+            if [[ "${normalized}" == *complete* || "${normalized}" == *error* || "${normalized}" == *success* ]]; then
+              settled=true
+              break
+            fi
+            sleep 5
+          done
+          if [[ "${settled}" != true ]]; then
+            echo "::error::Fresh notebook status did not settle after metadata-only Quick Save. No GPU run was submitted."
+            exit 1
+          fi
+
       - name: Verify Kaggle GPU quota (read-only)
         env:
           KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
@@ -288,13 +314,14 @@ jobs:
           # Inspect only this project's known GPU preflight kernels. Unrelated user
           # notebooks must not block this probe, and a not-yet-created kernel must
           # never be synthesized as a status query (the former false-blocker).
+          current_ref = os.environ["KAGGLE_KERNEL_REF"]
+          # Current Fresh was checked separately after Quick Save settled; inspect
+          # only other project probes here to avoid a false self-conflict.
           probe_refs = [
               ref for ref in owned_refs
-              if ref.split("/", 1)[-1].startswith("torah-lab-gpu-preflight")
+              if ref != current_ref
+              and ref.split("/", 1)[-1].startswith("torah-lab-gpu-preflight")
           ]
-          current_ref = os.environ["KAGGLE_KERNEL_REF"]
-          if current_ref in owned_refs and current_ref not in probe_refs:
-              probe_refs.append(current_ref)
 
           active = []
           errors = []
