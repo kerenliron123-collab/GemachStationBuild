@@ -65,7 +65,7 @@ jobs:
               if not isinstance(username, str) or not username.strip() or not isinstance(key, str) or not key.strip():
                   raise SystemExit("Kaggle JSON credentials must contain non-empty username and key fields.")
               target = Path(os.environ["KAGGLE_CONFIG_DIR"]) / "kaggle.json"
-              target.write_text(json.dumps({"username": username, "key": key}) + "\\n", encoding="utf-8")
+              target.write_text(json.dumps({"username": username, "key": key}) + "\n", encoding="utf-8")
               target.chmod(0o600)
               print("Configured Kaggle CLI using the supplied JSON credential format; values suppressed.")
           elif raw.startswith("KGAT_"):
