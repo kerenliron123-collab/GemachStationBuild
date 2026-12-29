@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "candidate_set_id": "rambam-blind-evaluation-candidates-2026-12-29",
+  "branch": "torah-lab-blocker-resolution",
+  "status": "pending_user_approval_and_proofreading_limitations",
+  "usage_scope_requested": "private_blind_evaluation_only",
+  "independent_parent_work_groups": 1,
+  "parent_work_group": "Mishneh Torah (Rambam)",
+  "source_host": "he.wikisource.org",
+  "candidates": [
+    {
+      "source_id_proposed": "rambam-84ba903193abc3208474",
+      "source_preservation_approval_id_proposed": "human-source-preservation-rambam-84ba903193abc3208474",
+      "blind_evaluation_permission_id_proposed": "blind-evaluation-only-rambam-84ba903193abc3208474",
+      "reference": "Mishneh Torah, Torah Study 2:1",
+      "oldid": 2736176,
+      "source_url": "https://he.wikisource.org/w/index.php?title=רמב%22ם_הלכות_תלמוד_תורה_ב_א&oldid=2736176",
+      "source_text_sha256": "84ba903193abc32084747dd375b5a5c390adf927e60848220f05a74372b39744",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "page_proofreading_status": "not_proofread",
+      "active_permission_added": false
+    },
+    {
+      "source_id_proposed": "rambam-12ba488370b34dfbb4e4",
+      "source_preservation_approval_id_proposed": "human-source-preservation-rambam-12ba488370b34dfbb4e4",
+      "blind_evaluation_permission_id_proposed": "blind-evaluation-only-rambam-12ba488370b34dfbb4e4",
+      "reference": "Mishneh Torah, Sabbath 1:1",
+      "oldid": 2734267,
+      "source_url": "https://he.wikisource.org/w/index.php?title=רמב%22ם_הלכות_שבת_א_א&oldid=2734267",
+      "source_text_sha256": "12ba488370b34dfbb4e4c545bf4f0261f5682fd51e7ee1ef26a66bc80e7f952f",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "page_proofreading_status": "not_proofread",
+      "active_permission_added": false
+    },
+    {
+      "source_id_proposed": "rambam-9e06d101e394534c5d28",
+      "source_preservation_approval_id_proposed": "human-source-preservation-rambam-9e06d101e394534c5d28",
+      "blind_evaluation_permission_id_proposed": "blind-evaluation-only-rambam-9e06d101e394534c5d28",
+      "reference": "Mishneh Torah, Foundations of the Torah 1:1",
+      "oldid": 2734848,
+      "source_url": "https://he.wikisource.org/w/index.php?title=רמב%22ם_הלכות_יסודי_התורה_א_א&oldid=2734848",
+      "source_text_sha256": "9e06d101e394534c5d28690cda969fdbbfd39ba2eb6e56ab62daa2839a42f2d8",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "page_proofreading_status": "no_corrected_chapter_text_shown",
+      "active_permission_added": false
+    }
+  ],
+  "controls": {
+    "source_preservation_approval_received": false,
+    "private_blind_evaluation_approval_received": false,
+    "blind_permission_registry_entries": 0,
+    "runtime_retrieval_allowed": false,
+    "sft_eligible": false,
+    "lora_eligible": false,
+    "model_rewrite_allowed": false,
+    "model_weights_update_allowed": false,
+    "training_dataset_changed": false,
+    "training_exclusions_applied": false,
+    "blind_packet_created": false,
+    "private_holdout_created": false,
+    "inference_run": false
+  },
+  "note": "Three distinct passages from one parent work; the current validator counts source records, not independent parent-work groups. Approval remains pending."
+}
