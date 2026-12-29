@@ -130,7 +130,7 @@ test('retrieved records are deeply immutable', async () => {
 test('committed browser memory contains only the verified approved source and is retrievable', async () => {
   const retriever = await retrieval.createRetriever(bundledMemory, webcrypto);
   const result = retriever.lookup('אורח חיים קי״ז:ד׳');
-  assert.equal(retriever.summary().verifiedRecordCount, 19);
+  assert.equal(retriever.summary().verifiedRecordCount, 20);
   assert.equal(result.found, true);
   assert.equal(result.record.reference, 'Shulchan Arukh, Orach Chayim 117:4');
   assert.equal(result.record.version_title, 'Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893');
@@ -138,6 +138,17 @@ test('committed browser memory contains only the verified approved source and is
   assert.equal(result.record.sft_eligible, false);
   assert.equal(result.record.model_weights_update_allowed, false);
   assert.equal(result.record.source_text_sha256, '30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513');
+  const bava = retriever.lookup('בבא מציעא כ״ז ע״א:א׳');
+  assert.equal(bava.found, true);
+  assert.equal(bava.record.reference, 'Bava Metzia 27a:1');
+  assert.equal(bava.record.license, 'CC-BY-SA');
+  assert.equal(bava.record.source_text_sha256, '86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766');
+  assert.equal(bava.record.public_test_overlap, true);
+  assert.equal(bava.record.private_blind_holdout_eligible, false);
+  assert.equal(bava.record.blind_evaluation_allowed, false);
+  assert.equal(bava.record.sft_eligible, false);
+  assert.equal(bava.record.lora_eligible, false);
+  assert.equal(bava.record.model_weights_update_allowed, false);
   const yoma = retriever.lookup('Yoma 38a:6');
   assert.equal(yoma.found, true);
   assert.equal(yoma.record.license, 'CC-BY-SA');
