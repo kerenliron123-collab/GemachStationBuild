@@ -112,7 +112,7 @@ jobs:
             --github-output "${GITHUB_OUTPUT}" \
             --notebook lab/kaggle/gpu_preflight.ipynb
 
-      - name: Verify first-run metadata: no image override, latest compatible runtime
+      - name: "Verify first-run metadata: no image override, latest compatible runtime"
         run: |
           python - <<'PY'
           import json
