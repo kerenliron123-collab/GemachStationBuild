@@ -19,8 +19,11 @@ from pathlib import Path
 
 EXPORT_COMMIT = "b271cadec2cb978599a7742a7626eefc37a41cfa"
 EXPORT_INDEX_BLOB = "d838e3a90536a79afbef70d73a686fbf2c54b1ce"
-VERSION_TITLE = "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893"
+INDEX_VERSION_TITLE = "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893"
+PAYLOAD_VERSION_TITLE = "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893"
 EXPECTED_MAIN_TITLE = "Shulchan Arukh, Orach Chayim"
+EXPECTED_LANGUAGE = "he"
+EXPECTED_LICENSE = "Public Domain"
 INDEX_URL = (
     "https://raw.githubusercontent.com/Sefaria/Sefaria-Export/"
     + EXPORT_COMMIT + "/books.json"
@@ -40,7 +43,7 @@ def git_blob_sha1(data: bytes) -> str:
 
 def get_bytes(url: str, timeout: int) -> bytes:
     request = urllib.request.Request(
-        url, headers={"User-Agent": "Torah-Lab-source-audit/1.1"}
+        url, headers={"User-Agent": "Torah-Lab-source-audit/1.2"}
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         if response.status != 200:
@@ -58,7 +61,7 @@ def select_records(index: dict) -> list[dict]:
     rows = [
         row for row in index.get("books", [])
         if row.get("language") == "Hebrew"
-        and row.get("versionTitle") == VERSION_TITLE
+        and row.get("versionTitle") == INDEX_VERSION_TITLE
         and "Shulchan Arukh" in row.get("categories", [])
     ]
     rows.sort(key=lambda row: (
@@ -75,6 +78,27 @@ def select_records(index: dict) -> list[dict]:
     if any(not row.get("json_url") for row in rows):
         raise RuntimeError("One or more exact-version records have no JSON URL.")
     return rows
+
+
+def validate_payload(payload: dict, expected_title: str) -> None:
+    """Reject payloads that do not identify the requested Hebrew PD edition."""
+    if not isinstance(payload, dict):
+        raise RuntimeError(f"{expected_title}: JSON root is not an object")
+    expected = {
+        "title": expected_title,
+        "versionTitle": PAYLOAD_VERSION_TITLE,
+        "language": EXPECTED_LANGUAGE,
+        "license": EXPECTED_LICENSE,
+    }
+    mismatches = []
+    for field, wanted in expected.items():
+        actual = payload.get(field)
+        if actual != wanted:
+            mismatches.append(f"{field}: expected {wanted!r}, got {actual!r}")
+    if mismatches:
+        raise RuntimeError(
+            f"{expected_title}: payload metadata mismatch: " + "; ".join(mismatches)
+        )
 
 
 def main() -> int:
@@ -103,7 +127,8 @@ def main() -> int:
         print(f"Verified exact index: {EXPORT_COMMIT}")
         print(f"Index Git blob SHA-1: {actual_index_blob}")
         print(f"Index SHA-256: {sha256(index_bytes)}")
-        print(f"Matched exact version: {VERSION_TITLE}")
+        print(f"Index versionTitle: {INDEX_VERSION_TITLE}")
+        print(f"Payload versionTitle expected: {PAYLOAD_VERSION_TITLE}")
         print(f"Records: {len(rows)} (base text + 13 commentaries)")
         for number, row in enumerate(rows, 1):
             print(f"{number:02d}. {row['title']}")
@@ -130,29 +155,37 @@ def main() -> int:
                 filename = f"{number:02d}-{safe_name(row['title'])}.json"
                 content = get_bytes(row["json_url"], args.timeout)
                 parsed = json.loads(content.decode("utf-8"))
+                validate_payload(parsed, row["title"])
                 (stage / filename).write_bytes(content)
                 downloaded.append({
                     "title": row["title"],
-                    "version_title": row["versionTitle"],
+                    "index_version_title": row["versionTitle"],
+                    "payload_version_title": parsed["versionTitle"],
+                    "language": parsed["language"],
+                    "license": parsed["license"],
+                    "version_source": parsed.get("versionSource"),
                     "url": row["json_url"],
                     "filename": filename,
                     "bytes": len(content),
                     "sha256": sha256(content),
                     "json_root_type": type(parsed).__name__,
-                    "download_status": "downloaded_and_json_parsed"
+                    "download_status": "downloaded_json_and_edition_metadata_verified"
                 })
                 print(
-                    f"Downloaded {number}/{len(rows)}: "
+                    f"Downloaded and verified {number}/{len(rows)}: "
                     f"{filename} ({len(content)} bytes)"
                 )
 
             result_manifest = {
-                "schema": "sefaria_orach_chaim_download_manifest.v1",
+                "schema": "sefaria_orach_chaim_download_manifest.v2",
                 "retrieved_utc": datetime.now(timezone.utc).isoformat(),
                 "export_commit": EXPORT_COMMIT,
                 "export_index_blob_sha": EXPORT_INDEX_BLOB,
                 "export_index_sha256": sha256(index_bytes),
-                "version_title_exact": VERSION_TITLE,
+                "index_version_title_exact": INDEX_VERSION_TITLE,
+                "payload_version_title_exact": PAYLOAD_VERSION_TITLE,
+                "expected_language": EXPECTED_LANGUAGE,
+                "expected_license": EXPECTED_LICENSE,
                 "records_downloaded": len(downloaded),
                 "records": downloaded,
                 "use_boundary": {
