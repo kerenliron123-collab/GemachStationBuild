@@ -909,5 +909,27 @@
     "training_started": false,
     "model_weights_changed": false
   },
-  "main_or_production_changed": false
+  "main_or_production_changed": false,
+  "named_exclusions": [
+    {
+      "reference": "Bava Metzia 27a:1",
+      "source_id": "gemara_bavli-86c745d083600e77c26b",
+      "source_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+      "granted_scope": "read_only_exact_source_retrieval_only",
+      "separate_private_blind_evaluation_permission": false,
+      "exact_train_overlap": true,
+      "public_question_overlap_min_chars": 24,
+      "private_blind_holdout_eligible": false,
+      "reason_code": "retrieval_permission_not_blind_permission_and_split_overlap"
+    },
+    {
+      "reference": "Jerusalem Talmud Kiddushin Chapter 1 — Leiden Or. 4720",
+      "source_id": "leiden-yerushalmi-qidushin-ch01",
+      "public_question_overlap_count": 4,
+      "source_text_verification_status": "unverified_partial_manuscript_review",
+      "separate_private_blind_evaluation_permission": false,
+      "private_blind_holdout_eligible": false,
+      "reason_code": "four_public_blind_question_overlaps_and_transcription_unverified"
+    }
+  ]
 }

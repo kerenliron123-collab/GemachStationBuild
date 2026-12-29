@@ -42,6 +42,18 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertNotIn('"answer_key"', serialized)
         self.assertNotIn('"candidate_text"', serialized)
 
+    def test_previously_named_non_holdout_sources_remain_excluded(self):
+        manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        exclusions = {row["reference"]: row for row in manifest["named_exclusions"]}
+        bava = exclusions["Bava Metzia 27a:1"]
+        kiddushin = exclusions["Jerusalem Talmud Kiddushin Chapter 1 — Leiden Or. 4720"]
+        self.assertFalse(bava["separate_private_blind_evaluation_permission"])
+        self.assertFalse(bava["private_blind_holdout_eligible"])
+        self.assertTrue(bava["exact_train_overlap"])
+        self.assertFalse(kiddushin["separate_private_blind_evaluation_permission"])
+        self.assertFalse(kiddushin["private_blind_holdout_eligible"])
+        self.assertEqual(kiddushin["public_question_overlap_count"], 4)
+
     def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         gate = manifest["quality_gate"]
