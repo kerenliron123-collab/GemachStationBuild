@@ -105,9 +105,10 @@ def build_test_packet(input_paths, study_id, seed=42):
 
 
 class BlindReviewTests(unittest.TestCase):
-    def test_current_registry_has_separate_18_source_blind_permissions(self):
+    def test_current_registry_has_17_eligible_sources_and_excludes_prior_blind_use(self):
         permissions = load_blind_source_permissions()
-        self.assertEqual(len(permissions), 18)
+        self.assertEqual(len(permissions), 17)
+        self.assertNotIn("human-source-preservation-source-preservation-tanakh-d898ea63697883bb", permissions)
         for approval_id, row in permissions.items():
             self.assertTrue(approval_id)
             self.assertTrue(row["source_edition"])
