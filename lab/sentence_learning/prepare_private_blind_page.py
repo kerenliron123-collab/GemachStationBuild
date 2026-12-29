@@ -8,6 +8,7 @@ from typing import Any
 KDF_ITERATIONS = 600_000
 MIN_PASSPHRASE_LENGTH = 20
 CONTEXT = b"TORAH-BLIND-REVIEW-V1\x00"
+MAPPING_CONTEXT = b"TORAH-BLIND-MAPPING-V1\x00"
 
 def _derive_keys(passphrase: str, salt: bytes) -> tuple[bytes, bytes]:
     if not isinstance(passphrase, str) or len(passphrase) < MIN_PASSPHRASE_LENGTH:
@@ -15,13 +16,22 @@ def _derive_keys(passphrase: str, salt: bytes) -> tuple[bytes, bytes]:
     material = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, KDF_ITERATIONS, dklen=64)
     return material[:32], material[32:]
 
-def encrypt_payload(plaintext: bytes, passphrase: str, *, salt: bytes | None = None, iv: bytes | None = None) -> dict[str, Any]:
+def encrypt_payload(
+    plaintext: bytes,
+    passphrase: str,
+    *,
+    salt: bytes | None = None,
+    iv: bytes | None = None,
+    context: bytes = CONTEXT,
+) -> dict[str, Any]:
     if not isinstance(plaintext, bytes) or not plaintext:
         raise ValueError("The review page must be non-empty bytes.")
     salt = salt or secrets.token_bytes(16)
     iv = iv or secrets.token_bytes(16)
     if len(salt) != 16 or len(iv) != 16:
         raise ValueError("Salt and IV must each contain exactly 16 bytes.")
+    if not isinstance(context, bytes) or not context:
+        raise ValueError("Encryption context must be non-empty bytes.")
     aes_key, mac_key = _derive_keys(passphrase, salt)
     try:
         encrypted = subprocess.run(
@@ -32,7 +42,7 @@ def encrypt_payload(plaintext: bytes, passphrase: str, *, salt: bytes | None = N
         raise RuntimeError("OpenSSL is required to encrypt the reviewer page.") from exc
     if encrypted.returncode != 0 or not encrypted.stdout:
         raise RuntimeError("OpenSSL failed to encrypt the reviewer page.")
-    tag = hmac.new(mac_key, CONTEXT + salt + iv + encrypted.stdout, hashlib.sha256).digest()
+    tag = hmac.new(mac_key, context + salt + iv + encrypted.stdout, hashlib.sha256).digest()
     return {
         "version": 1, "kdf": "PBKDF2-HMAC-SHA256", "iterations": KDF_ITERATIONS,
         "cipher": "AES-256-CBC", "mac": "HMAC-SHA256",
@@ -41,6 +51,52 @@ def encrypt_payload(plaintext: bytes, passphrase: str, *, salt: bytes | None = N
         "ciphertext": base64.b64encode(encrypted.stdout).decode("ascii"),
         "tag": base64.b64encode(tag).decode("ascii"),
     }
+
+def decrypt_payload(
+    payload: dict[str, Any],
+    passphrase: str,
+    *,
+    context: bytes = CONTEXT,
+) -> bytes:
+    """Authenticate and decrypt an encrypted review or owner-mapping payload."""
+    if not isinstance(payload, dict):
+        raise ValueError("Encrypted payload must be a JSON object.")
+    if payload.get("version") != 1 or payload.get("kdf") != "PBKDF2-HMAC-SHA256":
+        raise ValueError("Unsupported encrypted payload version or KDF.")
+    if payload.get("iterations") != KDF_ITERATIONS:
+        raise ValueError("Unexpected PBKDF2 iteration count.")
+    if payload.get("cipher") != "AES-256-CBC" or payload.get("mac") != "HMAC-SHA256":
+        raise ValueError("Unsupported encryption or authentication algorithm.")
+    if not isinstance(context, bytes) or not context:
+        raise ValueError("Decryption context must be non-empty bytes.")
+    try:
+        salt = base64.b64decode(payload["salt"], validate=True)
+        iv = base64.b64decode(payload["iv"], validate=True)
+        ciphertext = base64.b64decode(payload["ciphertext"], validate=True)
+        tag = base64.b64decode(payload["tag"], validate=True)
+    except (KeyError, ValueError, TypeError) as exc:
+        raise ValueError("Encrypted payload contains invalid base64 fields.") from exc
+    if len(salt) != 16 or len(iv) != 16 or not ciphertext or len(tag) != 32:
+        raise ValueError("Encrypted payload has invalid salt, IV, ciphertext or HMAC lengths.")
+    aes_key, mac_key = _derive_keys(passphrase, salt)
+    expected_tag = hmac.new(
+        mac_key, context + salt + iv + ciphertext, hashlib.sha256
+    ).digest()
+    if not hmac.compare_digest(tag, expected_tag):
+        raise ValueError("Encrypted payload authentication failed.")
+    try:
+        decrypted = subprocess.run(
+            ["openssl", "enc", "-d", "-aes-256-cbc", "-nosalt",
+             "-K", aes_key.hex(), "-iv", iv.hex()],
+            input=ciphertext, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError("OpenSSL is required to decrypt the encrypted payload.") from exc
+    if decrypted.returncode != 0:
+        raise RuntimeError("OpenSSL failed to decrypt the authenticated payload.")
+    return decrypted.stdout
+
 
 def render_locked_html(payload: dict[str, Any]) -> str:
     encoded = base64.b64encode(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).decode("ascii")

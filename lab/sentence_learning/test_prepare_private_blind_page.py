@@ -1,6 +1,9 @@
 import base64, hashlib, hmac, subprocess, tempfile, unittest
 from pathlib import Path
-from prepare_private_blind_page import CONTEXT, KDF_ITERATIONS, _derive_keys, create_locked_page, encrypt_payload, render_locked_html
+from prepare_private_blind_page import (
+    CONTEXT, MAPPING_CONTEXT, KDF_ITERATIONS, _derive_keys, create_locked_page,
+    decrypt_payload, encrypt_payload, render_locked_html,
+)
 
 class PrivateBlindPageTests(unittest.TestCase):
     def test_encrypt_payload_round_trips_with_openssl_and_authenticates(self):
@@ -17,6 +20,30 @@ class PrivateBlindPageTests(unittest.TestCase):
                                  input=ciphertext,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
         self.assertEqual(decrypted.returncode,0,decrypted.stderr.decode(errors="replace"))
         self.assertEqual(decrypted.stdout,plaintext)
+
+    def test_owner_mapping_payload_round_trips_with_separate_authenticated_context(self):
+        plaintext = b'{"study_id":"private-study","blind_mapping":[]}'
+        passphrase = "a-distinct-owner-mapping-passphrase-2026"
+        payload = encrypt_payload(plaintext, passphrase, context=MAPPING_CONTEXT)
+        self.assertEqual(
+            decrypt_payload(payload, passphrase, context=MAPPING_CONTEXT),
+            plaintext,
+        )
+        with self.assertRaisesRegex(ValueError, "authentication failed"):
+            decrypt_payload(payload, passphrase + "-wrong", context=MAPPING_CONTEXT)
+        with self.assertRaisesRegex(ValueError, "authentication failed"):
+            decrypt_payload(payload, passphrase, context=CONTEXT)
+
+    def test_tampered_owner_mapping_ciphertext_is_rejected_before_decryption(self):
+        plaintext = b'{"study_id":"private-study","blind_mapping":[]}'
+        passphrase = "a-distinct-owner-mapping-passphrase-2026"
+        payload = encrypt_payload(plaintext, passphrase, context=MAPPING_CONTEXT)
+        tampered = dict(payload)
+        ciphertext = bytearray(base64.b64decode(tampered["ciphertext"]))
+        ciphertext[-1] ^= 1
+        tampered["ciphertext"] = base64.b64encode(ciphertext).decode("ascii")
+        with self.assertRaisesRegex(ValueError, "authentication failed"):
+            decrypt_payload(tampered, passphrase, context=MAPPING_CONTEXT)
 
     def test_random_salt_and_iv_are_generated_for_each_encryption(self):
         text=b"<!doctype html><html><body>sample</body></html>"

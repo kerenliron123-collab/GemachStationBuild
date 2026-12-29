@@ -514,10 +514,23 @@ jobs:
             --input blind-review.html \
             --output blind-reviewer-access.html \
             --passphrase-env TORAH_BLIND_REVIEWER_PASSPHRASE
-          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
-            -in blind-review-private-key.json \
-            -out blind-review-private-key.json.enc \
-            -pass env:TORAH_BLIND_MAPPING_PASSPHRASE
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from prepare_private_blind_page import MAPPING_CONTEXT, decrypt_payload, encrypt_payload
+
+          plain = Path("blind-review-private-key.json").read_bytes()
+          passphrase = os.environ["TORAH_BLIND_MAPPING_PASSPHRASE"]
+          encrypted = encrypt_payload(plain, passphrase, context=MAPPING_CONTEXT)
+          assert decrypt_payload(encrypted, passphrase, context=MAPPING_CONTEXT) == plain
+          output = Path("blind-review-private-key.json.enc")
+          output.write_text(json.dumps(encrypted, separators=(",", ":")), encoding="utf-8")
+          try:
+              os.chmod(output, 0o600)
+          except OSError:
+              pass
+          print("Owner mapping encrypted and authenticated; plaintext not uploaded.")
+          PY
           chmod 600 blind-reviewer-access.html blind-review-private-key.json.enc
           test -s blind-reviewer-access.html
           test -s blind-review-private-key.json.enc

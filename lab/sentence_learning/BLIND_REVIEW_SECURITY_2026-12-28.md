@@ -27,17 +27,34 @@
 4. רק לאחר שהדירוגים ננעלו, בעל הפרויקט מפענח את מפתח המיפוי במחשב מקומי, ממפה את הדירוגים ומפיק scorecard.
 
 ## פענוח מפתח המיפוי לבעל הפרויקט בלבד
+מפתח המיפוי מוצפן בנפרד מדף המעריך, עם סיסמה אחרת, PBKDF2-HMAC-SHA256 (600,000 איטרציות), AES-256-CBC ו-HMAC-SHA256. נוסף גם הקשר קריפטוגרפי ייעודי `TORAH-BLIND-MAPPING-V1`, כך שקובץ מיפוי לא יתקבל בטעות כקובץ דף מעריך.
+
 שמור את הסוד במשתנה סביבה מקומי, ולא כטקסט קבוע בשורת הפקודה:
 ```bash
-read -s BLIND_MAPPING_PASSPHRASE
-export BLIND_MAPPING_PASSPHRASE
-openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
-  -in blind-review-private-key.json.enc \
-  -out blind-review-private-key.json \
-  -pass env:BLIND_MAPPING_PASSPHRASE
-unset BLIND_MAPPING_PASSPHRASE
+read -s TORAH_BLIND_MAPPING_PASSPHRASE
+export TORAH_BLIND_MAPPING_PASSPHRASE
+python - <<'PY'
+import json, os
+from pathlib import Path
+from prepare_private_blind_page import MAPPING_CONTEXT, decrypt_payload
+
+encrypted = json.loads(Path("blind-review-private-key.json.enc").read_text(encoding="utf-8"))
+plaintext = decrypt_payload(
+    encrypted,
+    os.environ["TORAH_BLIND_MAPPING_PASSPHRASE"],
+    context=MAPPING_CONTEXT,
+)
+target = Path("blind-review-private-key.json")
+target.write_bytes(plaintext)
+try:
+    os.chmod(target, 0o600)
+except OSError:
+    pass
+print("Owner mapping decrypted and authenticated locally.")
+PY
+unset TORAH_BLIND_MAPPING_PASSPHRASE
 ```
-הקובץ המפוענח מכיל את מיפוי A/B ואת ה-seed. יש לשמור אותו מקומית בלבד ולמחוק אותו לאחר הפקת הדוח.
+הפענוח מאמת HMAC לפני ניסיון AES. אם הסיסמה שגויה, ההקשר אינו מתאים או הקובץ שונה — הפענוח נעצר. הקובץ המפוענח מכיל את מיפוי A/B ואת ה-seed; יש לשמור אותו מקומית בלבד ולמחוק לאחר הפקת הדוח.
 
 ## שערי החלטה
 - נדרשים לפחות 20 מקורות מזווגים מלאים ודירוג אנושי עיוור.
@@ -63,3 +80,7 @@ unset BLIND_MAPPING_PASSPHRASE
 
 ## בדיקת תאימות לדפדפן — 29 בדצמבר 2026
 נוספה בדיקת WebCrypto באמצעות Node.js WebCrypto API: היא מייצרת payload ב-Python/OpenSSL, מאמתת את HMAC בדומה לדפדפן, מפענחת AES-CBC ובודקת שה-HTML שהתקבל זהה לבייטים המקוריים לאחר UTF-8. הבדיקה אינה משתמשת בטקסט תורני אמיתי או בסודות הפרויקט. היא בודקת תאימות קריפטוגרפית בין היצרן למימוש הלקוח, אך אינה תחליף לבדיקה ידנית של UX ב-Chrome.
+
+
+## אימות מפתח מיפוי — 29 בדצמבר 2026
+נוספה בדיקת round-trip למפתח המיפוי עם הקשר נפרד `TORAH-BLIND-MAPPING-V1`, HMAC-SHA256, דחיית סיסמה שגויה ודחיית שינוי ciphertext לפני פענוח. שתי סיסמאות שונות נדרשות בשלב ההפקה; אין להעלות plaintext או מפתח גלוי לארטיפקט.
