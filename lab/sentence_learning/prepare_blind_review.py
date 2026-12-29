@@ -15,6 +15,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from validate_blind_evaluation_permissions import validate_blind_evaluation_source_permissions
+
 
 def read_reports(path: Path) -> list[dict[str, Any]]:
     value = json.loads(path.read_text(encoding="utf-8"))
@@ -41,7 +43,7 @@ def read_reports(path: Path) -> list[dict[str, Any]]:
 
 DEFAULT_BLIND_PERMISSIONS = Path("lab/sentence_learning/blind_evaluation_source_permissions.json")
 WIKISOURCE_LICENSE_POLICY_URL = "https://en.wikisource.org/wiki/Wikisource:Licensing"
-WIKISOURCE_CC_BY_SA_40_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
+CREATIVE_COMMONS_OVERVIEW_URL = "https://creativecommons.org/cc-licenses/"
 SEFARIA_LICENSE_GUIDANCE_URL = (
     "https://help.sefaria.org/hc/en-us/articles/18490043237148-"
     "How-to-Find-and-Understand-Licensing-or-Copyright-Information"
@@ -56,7 +58,10 @@ def _https_url(value: Any, label: str) -> str:
 
 
 def load_blind_source_permissions(path: Path = DEFAULT_BLIND_PERMISSIONS) -> dict[str, dict[str, Any]]:
-    """Load exact-source reviewer metadata from the separate blind-only permission registry."""
+    """Validate the complete permission chain, then load reviewer-safe source metadata."""
+    validation = validate_blind_evaluation_source_permissions(permissions_path=path)
+    if validation.get("status") != "validated":
+        raise ValueError("Blind-evaluation source-permission chain did not validate.")
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -118,12 +123,13 @@ def load_blind_source_permissions(path: Path = DEFAULT_BLIND_PERMISSIONS) -> dic
         license_key = str(row["license"]).strip().casefold()
         if license_key == "cc-by-sa":
             license_note = (
-                "הסיווג במרשם הוא CC-BY-SA. הקישורים מציגים את מדיניות Wikisource "
-                "ואת תנאי CC BY-SA 4.0; יש לעיין גם בדף המקור לכל חריג נקודתי."
+                "הסיווג במרשם הוא CC-BY-SA, אך מספר גרסת הרישיון לא צוין ברשומת המקור. "
+                "הקישור ל-Creative Commons הוא הסבר כללי בלבד ואינו קובע גרסת רישיון; "
+                "יש להסתמך על רשומת המקור המדויקת ועל ראיות הזכויות המצורפות."
             )
             license_links = [
                 {"label": "מדיניות הרישוי של Wikisource", "url": WIKISOURCE_LICENSE_POLICY_URL},
-                {"label": "תנאי CC BY-SA 4.0", "url": WIKISOURCE_CC_BY_SA_40_URL},
+                {"label": "הסבר כללי על רישיונות Creative Commons (ללא קביעת גרסה)", "url": CREATIVE_COMMONS_OVERVIEW_URL},
             ]
         elif license_key == "cc-by":
             license_note = (
@@ -132,6 +138,7 @@ def load_blind_source_permissions(path: Path = DEFAULT_BLIND_PERMISSIONS) -> dic
             )
             license_links = [
                 {"label": "הנחיות Sefaria לרישוי לפי מהדורה", "url": SEFARIA_LICENSE_GUIDANCE_URL},
+                {"label": "הסבר כללי על רישיונות Creative Commons (ללא קביעת גרסה)", "url": CREATIVE_COMMONS_OVERVIEW_URL},
                 {"label": "קובץ המקור המדויק ורשומת הגרסה", "url": source_url},
             ]
         elif license_key == "public domain":
