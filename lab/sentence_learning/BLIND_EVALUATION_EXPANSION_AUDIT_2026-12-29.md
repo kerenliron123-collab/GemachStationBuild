@@ -55,3 +55,53 @@ gpu_training_ready                 = false
 training_started                   = false
 model_weights_changed              = false
 ```
+
+
+## עדכון לאחר אישור שליפה ואימות מדויק — 29 בדצמבר 2026
+
+המשתמש אישר במפורש שליפה חד-פעמית של שלושת המועמדים לצורך אימות נוסח, מהדורה, SHA-256, רישיון וייחוס בלבד (source_metadata_and_exact_text_verification_only). השליפה הושלמה מקובצי הייצוא של Sefaria, דרך מאגר Sefaria/database_export ב-Hugging Face, בגרסה נעולה:
+956177e19a38350a6f1ae95b5d283b180d8b9147.
+
+### תוצאות אימות
+
+| מזהה מועמד | מראה מקום | מיקום במבנה הייצוא | מהדורה / מקור / רישיון | גודל קובץ | Git blob OID | SHA-256 של הקטע המנורמל |
+|---|---|---|---|---:|---|---|
+| CAND-EXODUS-20-1 | שמות כ׳:א׳ | text[19][0] | MAM; מקור וייחוס: Wikisource; CC-BY-SA | 328,496 bytes | bef62f44b39a6668605a8f58d92439ac4487f5a8 | f22d04e1662fff71db660d028eb7121ffb234be980da2403009edb7fc3982ae5 |
+| CAND-BM-27A-1 | בבא מציעא כ״ז ע״א, קטע 1 | text[52][0] | Wikisource Talmud Bavli; מקור: he.wikisource.org; CC-BY-SA | 821,095 bytes | ee2c197abc0eb0168c20e0b8b07d59db354d3baa | 86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766 |
+| CAND-YER-MK-1-7-3 | ירושלמי מועד קטן א׳:ז׳:ג׳ | text[0][6][2] | Guggenheimer, Berlin, De Gruyter 1999–2015; מקור וייחוס: NLI, רשומה NNL_ALEPH001901012; CC-BY | 202,754 bytes | ab3270a47525daa00fdbf269c8c8746c81f07a75 | 3b3d03160305edc73f469d104ed6c7ca239ba9442cb8246e18312e762a75937a |
+
+קובצי המקור המדויקים:
+- [MAM — Exodus JSON](https://huggingface.co/Sefaria/database_export/blob/956177e19a38350a6f1ae95b5d283b180d8b9147/json/Tanakh/Torah/Exodus/Hebrew/Miqra%20according%20to%20the%20Masorah.json)
+- [Wikisource Talmud Bavli — Bava Metzia JSON](https://huggingface.co/Sefaria/database_export/blob/956177e19a38350a6f1ae95b5d283b180d8b9147/json/Talmud/Bavli/Seder%20Nezikin/Bava%20Metzia/Hebrew/Wikisource%20Talmud%20Bavli.json)
+- [Guggenheimer — Jerusalem Talmud Moed Katan JSON](https://huggingface.co/Sefaria/database_export/blob/956177e19a38350a6f1ae95b5d283b180d8b9147/json/Talmud/Yerushalmi/Seder%20Moed/Jerusalem%20Talmud%20Moed%20Katan/Hebrew/The%20Jerusalem%20Talmud%2C%20edition%20by%20Heinrich%20W.%20Guggenheimer.%20Berlin%2C%20De%20Gruyter%2C%201999-2015.json)
+
+### הטקסטים שנשלפו
+
+**שמות כ׳:א׳ — MAM**
+
+    וַיְדַבֵּ֣ר אֱלֹהִ֔ים אֵ֛ת כׇּל־הַדְּבָרִ֥ים הָאֵ֖לֶּה לֵאמֹֽר׃
+
+**בבא מציעא כ״ז ע״א — Wikisource Talmud Bavli, קטע 1**
+
+    בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר וכן תני תנא קמיה דרב נחמן ל"ש אלא בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר
+
+**ירושלמי מועד קטן א׳:ז׳:ג׳ — Guggenheimer**
+
+    רִבִּי אִילָא רִבִּי לָֽעְזָר בְּשֵׁם רִבִּי חֲנִינָה. עַל שֵׁם שֶׂאֵין מְעָֽרְבִין שִׂמְחָה בְשִׂמְחָה. רִבִּי לָא שָׁמַע לָהּ מִן הָדָא כִּ֣י ׀ חֲנוּכַּת הַמִּזְבֵּ֗חַ עָשׂוּ֙ שִׁבְעַ֣ת יָמִ֔ים וְהֶחָ֖ג שִׁבְעַ֥ת יָמִֽים׃ רִבִּי יַעֲקֹב בַּר אָחָא שָׁמַע לָּהּ מִן הָדָא מַלֵּ֖א שְׁבוּעַ זֹ֑את. רִבִּי אַבָּהוּ בְשֵׁם רִבִּי לָֽעְזָר. מִפְּנֵי הַטּוֹרַח. תַּנֵּי אֲבָל מִתְכַּוֵּין הוּא וְנוֹשֵׂא מֵעֶרֶב הָרֶגֶל. לֵית הָדָא פְלִיגָא עַל רִבִּי לָֽעְזָר. לֵית הָדָא פְלִיגָא עַל רִבִּי יוֹחָנָן. וַאֲפִילוּ עַל רִבִּי חֲנִינָה לֵית הִיא פְלִיגָא. אָמַר רִבִּי בָּא. עֲלַת כַּלְּתָא נַפְקַת טִרְחוּתָא.
+
+### שיטת חישוב ואימות
+
+- כל שלושת הקבצים נקראו במלואם מהגרסה הנעולה שצוינה לעיל; המטא-נתונים versionTitle, versionSource ו-license נקראו מתוך קובצי הייצוא עצמם.
+- SHA-256 חושב על הטקסט של הקטע בלבד, אחרי פענוח ישויות HTML, הסרת תגיות עיצוב/תצוגה בלבד, נרמול Unicode NFC ואיחוד רווחים. לא בוצע נרמול שמסיר ניקוד או טעמים.
+- בשמות כ׳:א׳ הוסר גם סימון פרשה תצוגתי <span class="mam-spi-samekh">{ס}</span> וריפוד &nbsp; שמופיעים אחרי סוף הפסוק; הם אינם חלק מנוסח הפסוק.
+- נבדקה תקינות שיטת הנרמול מול רשומת MAM קיימת בפרויקט — בראשית א׳:א׳: החישוב החוזר הפיק את אותו SHA-256 שכבר שמור ברשומה הקיימת (8e5dd6eab35248f889d880d2996f69f6253c016a9e76c394670abe438ec974de).
+- דפי Sefaria למיקומים המדויקים מאשרים את מראה המקום ואת גרסת המקור/רישיון: [בבא מציעא כ״ז ע״א:א׳](https://www.sefaria.org/Bava_Metzia.27a.1?lang=bi&vhe=hebrew%7CWikisource_Talmud_Bavli&with=About), [ירושלמי מועד קטן א׳:ז׳:ג׳](https://www.sefaria.org/Jerusalem_Talmud_Moed_Katan.1.7.3?lang=bi&with=About), [שמות כ׳:א׳ בגרסת MAM](https://www.sefaria.org/Exodus.20.1?lang=bi&vhe=hebrew%7CMiqra_according_to_the_Masorah&with=About). נתוני הרישיון והייחוס אומתו בנוסף מתוך שדות הגרסה בקובצי הייצוא.
+
+### החלטת סטטוס והגבלות
+
+- אימות הנוסח, המהדורה, הייחוס והרישיון הושלם לשלושת המועמדים בהיקף של שליפת מטא-נתונים וטקסט מדויק בלבד.
+- שלושת המועמדים אינם מקורות מאושרים ל-Blind או לאימון. נדרשת הרשאת private_blind_evaluation_only נפרדת לכל מקור, לאחר בדיקת חפיפה מלאה.
+- בדיקת החפיפה שבוצעה קודם מול initial_test_sources.jsonl, expanded_test_sources.jsonl ורישומי ההערכה הידועים מ-23 בדצמבר היא ראשונית בלבד. בדיקת חפיפה מלאה מול כל מאגרי הניסוי/הבדיקה וה-SHA-ים עדיין לא בוצעה.
+- לא נוספו רשומות ל-blind_evaluation_source_permissions.json, ל-approved_runtime_source_memory_data.js או לכל קובץ הרשאות אחר. מספר הרשאות Blind פעילות נשאר 17; הרשאות חדשות למועמדים: 0.
+- לא נוצר holdout או Blind packet, לא נוצרו זוגות baseline/memory, לא בוצע inference, לא נוצרו פלטי מודל, לא בוצע אימון, לא הופעל GPU ולא השתנו משקולות.
+- הקוד והנתונים התפעוליים לא שונו; עודכן תיעוד המחקר בלבד. main/production לא שונו ולא בוצע merge.
