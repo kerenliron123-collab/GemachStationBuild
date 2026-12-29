@@ -110,6 +110,7 @@ def main() -> int:
         "enable_gpu": "true",
         "enable_internet": "false",
         "machine_shape": "NvidiaTeslaT4",
+        "docker_image_pinning_type": "latest",
         "dataset_sources": [],
         "competition_sources": [],
         "kernel_sources": [],
@@ -117,8 +118,10 @@ def main() -> int:
     }
     if metadata.get("enable_gpu") != "true" or metadata.get("machine_shape") != "NvidiaTeslaT4":
         raise SystemExit("Prepared kernel metadata does not request the NVIDIA T4 accelerator.")
-    if "docker_image" in metadata or "docker_image_pinning_type" in metadata:
-        raise SystemExit("GPU runtime must not inherit or pin a stale Docker image.")
+    if "docker_image" in metadata:
+        raise SystemExit("Fresh GPU probe must not explicitly select or pin a Docker image.")
+    if metadata.get("docker_image_pinning_type") != "latest":
+        raise SystemExit("Fresh GPU probe must request the latest accelerator-compatible Kaggle runtime image.")
     if "docker_image_pinning_type" in metadata:
         raise SystemExit("Fresh GPU probe must not pin a Kaggle Docker image.")
     (args.output_dir / "kernel-metadata.json").write_text(

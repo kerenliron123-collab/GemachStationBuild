@@ -112,7 +112,7 @@ jobs:
             --github-output "${GITHUB_OUTPUT}" \
             --notebook lab/kaggle/gpu_preflight.ipynb
 
-      - name: Verify first-run kernel metadata locally (no Docker image pin)
+      - name: Verify first-run metadata: no image override, latest compatible runtime
         run: |
           python - <<'PY'
           import json
@@ -127,7 +127,7 @@ jobs:
               "enable_gpu": str(metadata.get("enable_gpu")).lower() == "true",
               "machine_shape": metadata.get("machine_shape") == "NvidiaTeslaT4",
               "docker_image_override_absent": "docker_image" not in metadata,
-              "docker_image_pinning_absent": "docker_image_pinning_type" not in metadata,
+              "docker_image_pinning_latest": metadata.get("docker_image_pinning_type") == "latest",
               "notebook_image_pin_absent": not kaggle_metadata.get("dockerImageVersionId"),
           }
           print(json.dumps(checks, ensure_ascii=False))
@@ -402,6 +402,8 @@ jobs:
               raise SystemExit("Kaggle saved version did not retain enable_gpu=true.")
           if metadata.get("machine_shape") != "NvidiaTeslaT4":
               raise SystemExit("Kaggle saved version did not retain NvidiaTeslaT4.")
+          if metadata.get("docker_image_pinning_type") != "latest":
+              raise SystemExit("Kaggle saved version did not retain docker_image_pinning_type=latest.")
           image = str(metadata.get("docker_image") or "")
           if "kaggle-images/python" in image and "kaggle-gpu-images/python" not in image:
               raise SystemExit("Kaggle saved version still points at the CPU Docker image.")
