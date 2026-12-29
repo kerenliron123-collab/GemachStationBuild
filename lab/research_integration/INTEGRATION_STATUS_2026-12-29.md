@@ -45,10 +45,12 @@
 
 הקוד מחייב קישורי HTTPS, מאמת שקישור המקור והייחוס כלולים באסמכתאות, אינו מנחש גרסת רישיון שאינה מתועדת, ואינו חושף למעריך מזהי הרשאה או שיוך A/B.
 
-### CI מאומת על הגרסה הראשונה
-- Torah sentence learning lab validation — run 52600055033: success.
-- Private blind evaluation security tests — run 52600061022: success.
-- הגרסה הראשונה נפתחה ב-PR #4, אבל stage-c התקדם מאז בשלושה commits תיעודיים. לא בוצע merge. כדי להימנע מבסיס ישן נוצר v2 ישירות מראש stage-c והקוד הועתק אליו באופן נקודתי. יש להריץ CI מחדש על v2 לפני PR חדש.
+### CI מאומת על ענף האינטגרציה העדכני
+- ריצת הגרסה הראשונה עברה: lab #52600055033 ו-private Blind #52600061022.
+- לאחר ש-stage-c התקדם בשלושה commits תיעודיים, נוצר ענף v2 ישירות מראש stage-c העדכני `a157638c464108ea20bb94ac6e9085423b9eabd5`. ההעברה נעשתה בשישה קבצים בלבד, ללא שינוי מרשמי הרשאות.
+- CI על v2 עבר: Torah sentence learning lab validation — run #52609811683; Private blind evaluation security tests — run #52609818145.
+- PR #5 פתוח כ-Draft ומבוסס על ראש stage-c העדכני: https://github.com/kerenliron123-collab/GemachStationBuild/pull/5.
+- PR #4 הישן נסגר כבקשה שהוחלפה, עם קישור ל-PR #5. לא בוצע merge באף אחד מהענפים.
 - PR #4 נשאר היסטורי/ישן; אין למזג אותו. לאחר הצלחת ה-CI של v2 יש לפתוח PR חדש מבוסס על הראש העדכני, ולסגור את #4 כבקשה שהוחלפה.
 
 ## הרחבת מקורות Blind — ממתינה לאישור מוגבל
