@@ -362,6 +362,7 @@ jobs:
           primary = next((device for device in devices if device.get("index") == 0), None)
           checks = {
               "gpu_preflight_passed": report.get("status") == "gpu_preflight_passed",
+              "gpu_docker_image": "kaggle-gpu-images/python" in str(report.get("kaggle_docker_image") or ""),
               "cuda_available": report.get("cuda_available") is True,
               "gpu_device_count_positive": int(report.get("gpu_device_count") or 0) >= 1,
               "nvidia_smi_ok": report.get("nvidia_smi_ok") is True,
