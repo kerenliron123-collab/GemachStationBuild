@@ -149,6 +149,9 @@
 
 נוסף כלי מחקרי לקריאה בלבד: `audit_split_content_collisions.py`, עם שמונה בדיקות יחידה. הוא בודק train ו־validation מול השאלות מסוג `reference_lookup_exact_excerpt` בלבד; שאלות reference-only אינן נספרות כחפיפת טקסט. בקובצי ZIP הוא קורא את member של החלוקה המבוקשת, ובעבור blind קורא רק `questions.jsonl`; אינו פותח מפתח תשובות.
 
-ריצה חוזרת מול ה־Artifacts של 26.12.2026 הפיקה בדיוק את התוצאות הקודמות: 10 train-validation, 7 train-blind, 1 validation-blind; אפס התאמות SHA-256 של טקסט גולמי. בתוך train נמצאו 35 קבוצות של טקסט מנורמל חוזר; ב־validation וב־blind אפס. זמן ריצה שנמדד: 17.12 שניות ו־peak RSS של כ־266 MB בסביבת הבדיקה הנוכחית.
+ריצה חוזרת מול ה־Artifacts של 26.12.2026 הפיקה בדיוק את התוצאות הקודמות: 10 train-validation, 7 train-blind, 1 validation-blind; אפס התאמות SHA-256 של טקסט גולמי. בתוך train נמצאו 35 קבוצות של טקסט מנורמל חוזר; ב־validation וב־blind אפס. זמן ריצה שנמדד: 15.86 שניות ו־peak RSS של כ־266 MB בסביבת הבדיקה הנוכחית.
 
 הכלי אינו מחובר ל־CI, לא הוסף ל־workflow, אינו משנה datasets או שערי אימון, ואינו מאמת הרשאות מקור או מראי מקום. הוראות שימוש בקובץ `SPLIT_COLLISION_AUDIT_TOOL_2026-12-29.md`; תוצאת שחזור ב־`SPLIT_COLLISION_AUDIT_REPRODUCTION_2026-12-29.md`.
+
+
+העברת מצב למסלול האורכי נשמרה בקובץ `HANDOFF_TO_STAGE_C_2026-12-29.md` בענף המחקר בלבד.
