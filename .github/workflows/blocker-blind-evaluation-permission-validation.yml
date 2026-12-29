@@ -7,6 +7,9 @@ on:
       - torah-lab-blocker-resolution
     paths:
       - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/isolated_blind_memory_comparison_permissions.json
+      - lab/sentence_learning/run_multi_source_memory_experiment.py
+      - lab/sentence_learning/test_multi_source_memory_experiment.py
       - lab/sentence_learning/blind_evaluation_source_exclusions.json
       - lab/sentence_learning/approved_pd_source_memory_data.js
       - lab/sentence_learning/human_approvals.jsonl
@@ -43,10 +46,66 @@ jobs:
         run: |
           python -m py_compile lab/sentence_learning/validate_blind_evaluation_permissions.py
           python lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - name: Validate the exact 20-source pair-generation permission intersection
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from run_multi_source_memory_experiment import (
+              load_isolated_pair_permissions,
+              select_approved_records,
+          )
+          from run_approved_memory_experiment import (
+              load_approval_records,
+              load_runtime_permission_records,
+          )
+          from validate_blind_evaluation_permissions import validate_blind_evaluation_source_permissions
+
+          root = Path("lab/sentence_learning")
+          blind_path = root / "blind_evaluation_source_permissions.json"
+          validation = validate_blind_evaluation_source_permissions(permissions_path=blind_path)
+          blind_rows = json.loads(blind_path.read_text(encoding="utf-8"))["permissions"]
+          isolated = load_isolated_pair_permissions(
+              root / "isolated_blind_memory_comparison_permissions.json"
+          )
+          approvals = load_approval_records(root / "human_approvals.jsonl")
+          runtime = load_runtime_permission_records(root / "runtime_memory_permissions.jsonl")
+          selected = select_approved_records(
+              approvals, runtime, blind_permissions=blind_rows,
+              isolated_pair_permissions=isolated,
+          )
+          runtime_selected = [row for row in selected if "_runtime_retrieval_permission" in row]
+          isolated_selected = [row for row in selected if "_isolated_pair_permission" in row]
+          assert validation["approved_blind_evaluation_sources"] == 20
+          assert len(selected) == 20
+          assert len(runtime_selected) == 17
+          assert len(isolated_selected) == 3
+          assert all(row["_isolated_pair_permission"]["runtime_retrieval_allowed"] is False for row in isolated_selected)
+          assert all(row["_isolated_pair_permission"]["editor_runtime_retrieval_allowed"] is False for row in isolated_selected)
+          assert all(row["_pair_execution_permission"]["model_weights_update_allowed"] is False for row in selected)
+          assert {row["source_id"] for row in isolated_selected} == {
+              "rambam-98766ba89f5e6384fad2",
+              "rambam-12ba488370b34dfbb4e4",
+              "rambam-9e06d101e394534c5d28",
+          }
+          print(json.dumps({
+              "status": "validated",
+              "blind_evaluation_sources": 20,
+              "runtime_read_only_pair_sources": len(runtime_selected),
+              "isolated_private_blind_pair_sources": len(isolated_selected),
+              "editor_runtime_grants_added": 0,
+              "training_grants_added": 0,
+              "source_ids": [row["source_id"] for row in selected],
+          }, ensure_ascii=False, indent=2))
+          PY
       - name: Compile reviewer packet and attribution page generators
         run: |
           python -m py_compile lab/sentence_learning/prepare_blind_review.py
           python -m py_compile lab/sentence_learning/prepare_blind_review_html.py
+      - name: Compile the isolated pair runner and run focused pair-permission tests
+        run: |
+          python -m py_compile lab/sentence_learning/run_multi_source_memory_experiment.py
+          python -m unittest discover -s lab/sentence_learning -p 'test_multi_source_memory_experiment.py' -v
       - name: Run blind-evaluation, packet-security and attribution regression tests
         run: |
           python -m unittest discover -s lab/sentence_learning -p 'test_blind_*.py' -v
