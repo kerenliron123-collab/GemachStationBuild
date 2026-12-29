@@ -352,7 +352,7 @@
     },
     "source_validation_code": {
       "path": "tools/corpus.py",
-      "git_blob_sha": "e7121fe01cc198fda38fbb761a9d5abcf867f8f4",
+      "git_blob_sha": "3cc78107f56a54f842d2c869c86f479582b8545f",
       "behavior": "Checks SHA-256 of uncompressed JSON bytes and exact title, versionTitle, language he, and license Public Domain.",
       "raw_uncompressed_json_sha256_pin": "43674e34511a5634e5fdbdf6d4ed13d53c1873e4ad3cab7ebc7f1feb89fc62d7",
       "verification_in_this_runtime": "not_recomputed_from_source_bytes"
