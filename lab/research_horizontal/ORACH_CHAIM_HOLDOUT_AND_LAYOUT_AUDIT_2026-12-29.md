@@ -331,3 +331,22 @@ This turn successfully followed the **Image** action from the actual Wikisource 
 The official NLI documentation specifies the manifest pattern `https://iiif.nli.org.il/IIIFv21/DOCID/{DOCID}/manifest` and says that the image identifier used for a page image is supplied by the manifest. The target manifest for `NNL_ALEPH001157672` was attempted but was not accessible in the current browser runtime.
 
 The browser can display the page image, but the same thumbnail URL and the original PDF remain unavailable to the local container downloader. Therefore the image has not been materialized locally and no pixel coordinates, crops, OCR result, CER/WER, or hold-out approval are claimed. The page-to-seif anchor remains the previously documented candidate only.
+
+
+## OCR evaluation harness hardening — 2026-12-29
+
+The existing CPU OCR runner was reviewed before the target scan becomes available locally. Two reproducibility details have been improved in the **horizontal research branch only**:
+
+1. Each per-image OCR result now records the exact reference transcription file's SHA-256, alongside the image and OCR-output hashes. A future CER/WER figure can therefore be tied to an immutable reference file.
+2. Hebrew WER tokenization now splits on contiguous Hebrew-letter runs rather than whitespace alone. Maqaf, punctuation and other non-Hebrew separators are treated consistently as token boundaries.
+3. The run manifest records the normalization profile: NFC; remove niqqud/taamim U+0591–U+05C7; count Hebrew letters U+05D0–U+05EA (including final forms) for CER; calculate WER over contiguous Hebrew-letter runs; retain exact model, image, output and reference hashes.
+
+A new test file, [test_ocr_cpu_trial_metrics.py](tests/test_ocr_cpu_trial_metrics.py), contains nine unit tests covering mark/punctuation normalization, final-letter distinction, maqaf splitting, exact-match zero scores, substitution, insertion/deletion, empty references and content-based file hashing.
+
+**Execution status:** the code and tests were committed, but no test runner result is claimed in this runtime because repository checkout/runtime network access is unavailable. These tests must be run on a connected checkout before treating them as passed. This is harness validation only; no Orach Chaim OCR was executed and no CER/WER score was created.
+
+### Reference handling rule
+
+For the eventual Siman 25 test, reference text must be separated into exact page regions before calculation: the base Shulchan Aruch block and each commentary block are distinct targets. The reference text file hash must be stored per region. The English Wikisource translation is not an accepted Hebrew reference. The generated Sefaria-derived Hebrew witness is a text candidate only until the printed page's physical-copy identity and line correspondence are verified.
+
+No source rights, training permissions, or hold-out approval changed.
