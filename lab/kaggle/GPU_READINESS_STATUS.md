@@ -127,3 +127,12 @@ The manual workflow confirmation now asks the user to confirm the exact Fresh no
 - Those runs received a CPU runtime, but they do not establish the Fresh notebook's runtime eligibility.
 - The Fresh notebook's visible accelerator selection is confirmed from the user's screenshot; an actual running session, CUDA device, VRAM allocation, and matrix operation are still pending.
 - Do not reuse the old CPU-only runs as evidence about the Fresh notebook.
+
+
+## Attempted direct execution from the assistant connection — 29 December 2026
+
+The user explicitly requested that the assistant execute the Fresh notebook GPU smoke test. The branch was briefly configured to allow a narrowly scoped push-triggered hardware-only run and a commit was created on the research branch. GitHub did not create a new Actions run for that commit; the available GitHub connection supports repository file/branch writes and Actions run reads/retries, but does not expose the `workflow_dispatch` action or a direct Actions-run creation operation.
+
+The workflow has therefore been restored to manual-only dispatch with its explicit confirmation input. No new Kaggle kernel was submitted by this attempted invocation, no additional GPU quota was spent, and no model or training data was loaded. The prepared target remains `kerenavigdor/torah-lab-gpu-preflight-fresh` with an exact-existing-kernel guard. The hardware smoke test remains pending.
+
+This is a tool-permission limitation, not another GPU allocation failure. Do not confuse it with the four historical CPU-only runs, which targeted the wrong `gpu-image` notebook.

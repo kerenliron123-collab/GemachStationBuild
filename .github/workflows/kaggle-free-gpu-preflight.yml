@@ -3,11 +3,6 @@ name: Kaggle free GPU preflight
 run-name: Kaggle GPU preflight — ${{ github.ref_name }}
 
 on:
-  push:
-    branches:
-      - torah-gpu-readiness
-    paths:
-      - "lab/kaggle/prepare_kaggle_probe.py"
   workflow_dispatch:
     inputs:
       confirm_gpu_eligible:
@@ -25,7 +20,7 @@ concurrency:
 
 jobs:
   gpu-preflight:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/torah-gpu-readiness') || (github.event_name == 'workflow_dispatch' && inputs.confirm_gpu_eligible == true)
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_gpu_eligible == true
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
