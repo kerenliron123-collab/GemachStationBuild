@@ -195,29 +195,63 @@ jobs:
               raise SystemExit("No Kaggle GPU quota remains; no new GPU kernel will be submitted.")
           PY
 
-          mkdir -p "${RUNNER_TEMP}/kaggle-existing-kernel"
+
+
+      - name: Save fresh private kernel version without executing
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        run: |
+          set -euo pipefail
+          kaggle kernels push \
+            --path "${RUNNER_TEMP}/kaggle-gpu-probe" \
+            --no-run
+          echo "Saved fresh private Kaggle kernel without running cells: ${KAGGLE_KERNEL_REF}"
+
+      - name: Verify saved Kaggle runtime metadata (read-only)
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/kaggle-fresh-kernel"
           kaggle kernels pull "${KAGGLE_KERNEL_REF}" \
-            --path "${RUNNER_TEMP}/kaggle-existing-kernel" \
+            --path "${RUNNER_TEMP}/kaggle-fresh-kernel" \
             --metadata
           python - <<'PY'
           import json
           import os
           from pathlib import Path
 
-          metadata_path = Path(os.environ["RUNNER_TEMP"], "kaggle-existing-kernel", "kernel-metadata.json")
-          if not metadata_path.is_file():
-              raise SystemExit("Kaggle did not return the saved kernel-metadata.json.")
+          root = Path(os.environ["RUNNER_TEMP"], "kaggle-fresh-kernel")
+          metadata_path = root / "kernel-metadata.json"
+          notebook_path = root / "gpu_preflight.ipynb"
+          if not metadata_path.is_file() or not notebook_path.is_file():
+              raise SystemExit("Kaggle did not return the saved kernel metadata and notebook.")
           metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+          notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+          kaggle_notebook_metadata = (notebook.get("metadata") or {}).get("kaggle") or {}
           enabled = str(metadata.get("enable_gpu", "")).strip().lower() == "true"
           shape = metadata.get("machine_shape")
-          print(json.dumps({
+          pinning = metadata.get("docker_image_pinning_type")
+          docker_image_present = bool(metadata.get("docker_image"))
+          image_version_pin_present = bool(kaggle_notebook_metadata.get("dockerImageVersionId"))
+          report = {
               "enable_gpu": enabled,
               "machine_shape": shape,
+              "docker_image_pinning_type": pinning,
+              "docker_image_present": docker_image_present,
+              "notebook_docker_image_version_pin_present": image_version_pin_present,
               "kernel_type": metadata.get("kernel_type"),
               "is_private": metadata.get("is_private"),
-          }, ensure_ascii=False))
+          }
+          print(json.dumps(report, ensure_ascii=False))
           if not enabled or shape != "NvidiaTeslaT4":
-              raise SystemExit("The saved Kaggle kernel does not request the expected NvidiaTeslaT4 GPU.")
+              raise SystemExit("The saved kernel does not request NvidiaTeslaT4.")
+          if pinning != "latest":
+              raise SystemExit("The saved kernel is not configured to use the latest runtime image.")
+          if image_version_pin_present:
+              raise SystemExit("The notebook still pins an old Kaggle Docker image.")
+          if docker_image_present and pinning != "latest":
+              raise SystemExit("The kernel metadata still pins a specific Docker image.")
           PY
 
       - name: Run the short GPU-only preflight on Kaggle
