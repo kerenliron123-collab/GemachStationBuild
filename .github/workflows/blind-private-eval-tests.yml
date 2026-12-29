@@ -46,4 +46,5 @@ jobs:
         run: |
           python -m unittest -v \
             test_blind_review \
-            test_prepare_private_blind_page \\\n            test_private_blind_webcrypto
+            test_prepare_private_blind_page \
+            test_private_blind_webcrypto
