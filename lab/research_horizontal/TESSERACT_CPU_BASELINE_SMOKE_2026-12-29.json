@@ -1,0 +1,49 @@
+{
+  "schema": "hebrew_ocr_cpu_trial.v1",
+  "created_date": "2026-12-29",
+  "tesseract": {
+    "version": "5.5.0",
+    "language": "heb",
+    "oem": 1,
+    "psm": 6
+  },
+  "scope": "Operational smoke test only; Slavuta Talmud central-column crops; not the Orach Chaim target and not an accuracy benchmark.",
+  "aggregate": {
+    "pages_total": 3,
+    "pages_succeeded": 3,
+    "total_elapsed_seconds": 44.2714,
+    "total_output_characters": 7929,
+    "cer_letters": null,
+    "wer": null
+  },
+  "results": [
+    {
+      "image": "central-column.png",
+      "image_sha256": "7eba17170e32404640fdbd46cfdde8e1e40357c52d2141038baec80056088131",
+      "output": "central-column.txt",
+      "output_sha256": "00d0efd2323d160b399f25ea630f16e72f52ee29e407298dc6424f719b8bf433",
+      "output_characters": 993,
+      "elapsed_seconds": 13.6933,
+      "exit_code": 0
+    },
+    {
+      "image": "central-column-2.png",
+      "image_sha256": "333cb593aba3917a6dab2626899984875df44f8dcf84e9a9bb2b9dc1dcb5769d",
+      "output": "central-column-2.txt",
+      "output_sha256": "4c1e0fc39b959c8880c35ec3c43d8f792d2f020ccb533be6d3dc23464bd00483",
+      "output_characters": 2760,
+      "elapsed_seconds": 15.345,
+      "exit_code": 0
+    },
+    {
+      "image": "central-column-3.png",
+      "image_sha256": "2a3ca5fcd12019239e6b51e7f42d49c124633612f3a3d6f149b40863f32b85d2",
+      "output": "central-column-3.txt",
+      "output_sha256": "8d25e50336a38a6494f1126a36bf1d8609261fc9d6c4d44a2441880f167ce2f8",
+      "output_characters": 4176,
+      "elapsed_seconds": 15.2331,
+      "exit_code": 0
+    }
+  ],
+  "interpretation": "No reference text was supplied; CER/WER deliberately omitted. Do not use this result as source approval, model selection evidence, or training data."
+}
