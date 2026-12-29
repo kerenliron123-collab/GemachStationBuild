@@ -130,8 +130,8 @@ class EditorSourcePreservationAdapterTests(unittest.TestCase):
         ]
         eligible = [row for row in outcomes if row["status"] == "eligible_for_human_review"]
         blocked = [row for row in outcomes if row["status"] != "eligible_for_human_review"]
-        self.assertEqual(len(rows), 21)
-        self.assertEqual(len(eligible), 20)
+        self.assertEqual(len(rows), 22)
+        self.assertEqual(len(eligible), 21)
         self.assertEqual(len(blocked), 1)
         self.assertEqual(blocked[0]["reason"], "approval_scope_missing_or_too_broad")
         self.assertTrue(all(row["auto_approved"] is False for row in outcomes))
