@@ -50,7 +50,9 @@ jobs:
         run: |
           python - <<'PY'
           import json
+          import sys
           from pathlib import Path
+          sys.path.insert(0, str(Path("lab/sentence_learning").resolve()))
           from run_multi_source_memory_experiment import (
               load_isolated_pair_permissions,
               select_approved_records,
