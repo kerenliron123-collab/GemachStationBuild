@@ -376,3 +376,14 @@ model_weights_changed = false
 - בדיקות פרטיות [52597432999](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52597432999): **24/24** עברו; המאמת דיווח 0 מקורות מורשים לחבילת Blind.
 - CI מעבדה [52597432984](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52597432984): **301/301 Python**, **95/95 Node** עברו.
 - שערים נשארו: 0 הרשאות Blind, 0 holdout, 0 packet, 0 דירוגים חדשים, 0 inference/אימון/שינוי משקולות. ההתקדמות הכוללת נשארת **43%**.
+
+
+### אישור מפורש והפעלת 17 הרשאות הערכה עיוורת — 29 בדצמבר 2026
+- המשתמש אישר במפורש את כל 17 הבקשות הנפרדות בהיקף private_blind_evaluation_only בלבד.
+- 17 הרשאות נרשמו במאגר blind_evaluation_source_permissions.json, לכל אחת מזהה הרשאה ייחודי, מזהה אישור Blind נפרד, source approval ID, מקור, מהדורה, רישיון, SHA-256, קישורי מקור וייחוס וראיות בדיקות המקור.
+- תור הבקשות עודכן ל-approved_by_user; ההחלטה מתועדת לכל מקור.
+- דגלי runtime_retrieval_allowed, model_rewrite_allowed, sft_eligible, lora_eligible ו-model_weights_update_allowed נשארו false בכל 17 הרשומות.
+- שתי ההחרגות נשמרו: Genesis 1:3 עקב חפיפה למבחן ציבורי; Genesis 31:39 עקב שימוש בהערכה עיוורת קודמת.
+- אין בכך אישור לייצור נוסח חדש או להרצת inference. ההרשאה היא לשימוש במקורות ובמועמדים קיימים לצורך הערכה עיוורת פרטית בלבד.
+- הצעד הבא: לאתר דוחות השוואה קיימים שנוצרו כדין עבור המקורות המאושרים. אין ליצור מועמדים חדשים באמצעות מודל ללא אישור נפרד.
+- לא נוצר holdout ולא הופקה חבילת A/B; לא נאספו דירוגים חדשים. שער האיכות לא עבר. אימון ומשקולות ללא שינוי.
