@@ -104,7 +104,7 @@ def read_candidate_request_summary(split_isolation_path: Path = DEFAULT_SPLIT_IS
     path = split_isolation_path.with_name("blind_evaluation_split_clean_candidate_requests.jsonl")
     if not path.is_file():
         return {"split_clean_candidate_count": 0}
-    rows = read_jsonl(path)
+    rows = read_jsonl(path, "Split-clean blind-evaluation candidate requests")
     if any(row.get("request_status") != "pending_user_decision" for row in rows):
         raise ValueError("Split-clean candidate requests must remain pending until separate user approval.")
     if any(row.get("source_text_checked") is not False for row in rows):
