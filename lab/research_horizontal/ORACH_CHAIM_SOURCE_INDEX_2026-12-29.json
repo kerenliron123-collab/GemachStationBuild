@@ -1,0 +1,242 @@
+{
+  "schema": "sefaria_export_source_manifest.v1",
+  "created_utc": "2026-12-29",
+  "export_repository": "https://github.com/Sefaria/Sefaria-Export",
+  "export_commit": "b271cadec2cb978599a7742a7626eefc37a41cfa",
+  "books_json_git_blob_sha": "d838e3a90536a79afbef70d73a686fbf2c54b1ce",
+  "books_json_bytes": 21838585,
+  "title": "Shulchan Arukh, Orach Chayim",
+  "language": "Hebrew",
+  "version_title_exact": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+  "record_count": 14,
+  "scan": {
+    "commons_file": "שולחן ערוך אורח חיים חלק ראשון.pdf",
+    "commons_url": "https://commons.wikimedia.org/wiki/File:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf",
+    "commons_file_description": "Jerusalem 1958-1961 mechanical reprint of Lemberg 1893",
+    "digitization_source": "Sefaria scan from National Library of Israel record NNL_ALEPH001157672",
+    "license_claim": "Commons page identifies Public Domain Mark 1.0; each digital text/version still requires its version metadata and rights review before any reuse beyond evaluation.",
+    "wiksource_anchor": {
+      "pdf_page": 51,
+      "reference": "Orach Chaim 25",
+      "printed_page": 23,
+      "transcription_status": "needs_proofread",
+      "transcription_not_accepted_as_Hebrew_ground_truth": true
+    }
+  },
+  "records": [
+    {
+      "ordinal": 1,
+      "title": "Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 2,
+      "title": "Ateret Zekenim on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Ateret Zekenim"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Ateret%20Zekenim/Ateret%20Zekenim%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Ateret%20Zekenim/Ateret%20Zekenim%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 3,
+      "title": "Be'er HaGolah on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Be'er HaGolah"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Be%27er%20HaGolah/Be%27er%20HaGolah%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Be%27er%20HaGolah/Be%27er%20HaGolah%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 4,
+      "title": "Beur HaGra on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Beur HaGra"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Beur%20HaGra/Beur%20HaGra%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Beur%20HaGra/Beur%20HaGra%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 5,
+      "title": "Chatam Sofer on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Chatam Sofer"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Chatam%20Sofer/Chatam%20Sofer%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Chatam%20Sofer/Chatam%20Sofer%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 6,
+      "title": "Chok Yaakov on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Chok Yaakov"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Chok%20Yaakov/Chok%20Yaakov%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Chok%20Yaakov/Chok%20Yaakov%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 7,
+      "title": "Chokhmat Shlomo on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Chokhmat Shlomo"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Chokhmat%20Shlomo/Chokhmat%20Shlomo%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Chokhmat%20Shlomo/Chokhmat%20Shlomo%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 8,
+      "title": "Dagul MeRevava on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Dagul MeRevava"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Dagul%20MeRevava/Dagul%20MeRevava%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Dagul%20MeRevava/Dagul%20MeRevava%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 9,
+      "title": "Eshel Avraham on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Eshel Avraham"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Eshel%20Avraham/Eshel%20Avraham%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Eshel%20Avraham/Eshel%20Avraham%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 10,
+      "title": "Levushei Serad on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Levushei Serad"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Levushei%20Serad/Levushei%20Serad%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Levushei%20Serad/Levushei%20Serad%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 11,
+      "title": "Rabbi Akiva Eiger on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Rabbi Akiva Eiger"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Rabbi%20Akiva%20Eiger/Rabbi%20Akiva%20Eiger%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Rabbi%20Akiva%20Eiger/Rabbi%20Akiva%20Eiger%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 12,
+      "title": "Sha'arei Teshuvah on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Sha'arei Teshuvah"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Sha%27arei%20Teshuvah/Sha%27arei%20Teshuvah%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Sha%27arei%20Teshuvah/Sha%27arei%20Teshuvah%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 13,
+      "title": "Turei Zahav on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary",
+        "Turei Zahav"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Turei%20Zahav/Turei%20Zahav%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Turei%20Zahav/Turei%20Zahav%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    },
+    {
+      "ordinal": 14,
+      "title": "Yad Ephraim on Shulchan Arukh, Orach Chayim",
+      "categories": [
+        "Halakhah",
+        "Shulchan Arukh",
+        "Commentary"
+      ],
+      "language": "Hebrew",
+      "version_title": "Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893",
+      "json_url": "https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Commentary/Yad%20Ephraim%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json",
+      "txt_url": "https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Commentary/Yad%20Ephraim%20on%20Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt",
+      "status": "indexed_exact_version_pending_download_alignment_and_rights_recheck"
+    }
+  ],
+  "use_boundary": {
+    "evaluation_candidate_only": true,
+    "training_approved": false,
+    "source_text_approved": false,
+    "page_alignment_approved": false,
+    "note": "Do not copy downloaded text files into Git or the training set. Verify version metadata, scan-page alignment, and model training overlap before freezing a hold-out."
+  }
+}
