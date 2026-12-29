@@ -140,20 +140,56 @@ jobs:
           if not gpu_rows:
               raise SystemExit("Kaggle quota API returned no GPU quota row; refusing another accelerator run.")
           row = gpu_rows[0]
-          raw = row.get("remaining")
-          if isinstance(raw, (int, float)):
-              remaining = float(raw)
-          else:
-              match = re.fullmatch(r"\\s*([0-9]+(?:\\.[0-9]+)?)\\s*h?\\s*", str(raw), flags=re.IGNORECASE)
-              if not match:
-                  raise SystemExit("Kaggle GPU quota response has an unrecognized remaining value; refusing another accelerator run.")
-              remaining = float(match.group(1))
+          safe_rows = [{
+              key: row.get(key)
+              for key in ("resource", "used", "remaining", "total", "refreshAt")
+              if key in row
+          } for row in gpu_rows]
+          print("Kaggle GPU quota (non-sensitive): " + json.dumps(safe_rows, ensure_ascii=False))
+
+          def parse_hours(raw):
+              if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+                  return float(raw)
+              value = str(raw).strip().lower()
+              try:
+                  return float(value)
+              except ValueError:
+                  pass
+              clock = re.fullmatch(r"(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)", value)
+              if clock:
+                  days = float(clock.group(1) or 0)
+                  hours = float(clock.group(2))
+                  minutes = float(clock.group(3))
+                  return days * 24 + hours + minutes / 60
+              pattern = re.compile(
+                  r"(?P<number>\d+(?:\.\d+)?)\s*(?P<unit>days?|d|hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b",
+                  flags=re.IGNORECASE,
+              )
+              matches = list(pattern.finditer(value))
+              remainder = pattern.sub("", value).strip(" ,")
+              if not matches or remainder:
+                  raise ValueError("unrecognized duration format")
+              multipliers = {
+                  "d": 24, "day": 24, "days": 24,
+                  "h": 1, "hr": 1, "hrs": 1, "hour": 1, "hours": 1,
+                  "m": 1 / 60, "min": 1 / 60, "mins": 1 / 60,
+                  "minute": 1 / 60, "minutes": 1 / 60,
+                  "s": 1 / 3600, "sec": 1 / 3600, "secs": 1 / 3600,
+                  "second": 1 / 3600, "seconds": 1 / 3600,
+              }
+              return sum(float(match.group("number")) * multipliers[match.group("unit").lower()]
+                         for match in matches)
+
+          try:
+              remaining = parse_hours(row.get("remaining"))
+          except (TypeError, ValueError) as exc:
+              raise SystemExit(
+                  "Kaggle GPU quota remaining value has an unsupported duration format; "
+                  "raw non-sensitive quota row was printed above. Refusing another GPU run."
+              ) from exc
           print(json.dumps({
               "resource": "GPU",
-              "used": row.get("used"),
-              "remaining_hours": remaining,
-              "total": row.get("total"),
-              "refreshAt": row.get("refreshAt"),
+              "remaining_hours": round(remaining, 4),
           }, ensure_ascii=False))
           if remaining <= 0:
               raise SystemExit("No Kaggle GPU quota remains; no new GPU kernel will be submitted.")
