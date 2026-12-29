@@ -198,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runtime-exclusions", type=Path, default=DEFAULT_RUNTIME_EXCLUSIONS)
     args = parser.parse_args()
     try:
-        result = validate_blind_evaluation_permissions(
+        result = validate_blind_evaluation_source_permissions(
             args.permissions, args.exclusions, args.approvals, args.source_registry, args.runtime_exclusions
         )
     except Exception as exc:
