@@ -16,12 +16,11 @@ All permission records keep `sft_eligible`, `lora_eligible`, `model_rewrite_allo
 19 unique approval IDs were matched against the CI-generated request packet and the underlying exact-source-preservation approvals. The source IDs and SHA-256 values were carried over unchanged. No text was added to or altered in the source approvals.
 
 Domain distribution:
-- Tanakh: 5
+- Tanakh: 6
 - Babylonian Talmud: 4
 - Jerusalem Talmud: 4
 - Rambam: 4
 - Shulchan Aruch: 1
-- Additional Tanakh Genesis records included in the packet count above.
 
 The packet includes Genesis 1:3, which overlaps a public test source. Runtime retrieval is approved, but `private_blind_holdout_eligible` remains false; this source cannot count toward the private blind holdout.
 
