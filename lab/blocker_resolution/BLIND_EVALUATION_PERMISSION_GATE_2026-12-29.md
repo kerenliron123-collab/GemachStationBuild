@@ -241,3 +241,9 @@ model_weights_changed              = false
 ```
 
 Next: source two additional exact-text candidates from a rights-verified pool, create an evaluation-only approval request for those exact records, and do not append them to the active permission registry until explicitly approved.
+
+### Final CI recheck after reviewer metadata integration — 29 December 2026
+
+- Reviewer builder/HTML validation: [#52599695809](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52599695809) — SUCCESS; 17 tests passed; 18 blind-only source permissions validated; 2 additional groups remain required.
+- Separate blind permission/security validation: [#52599719517](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52599719517) — SUCCESS; 27 tests passed; 18 authorized blind-only sources confirmed; training/retrieval flags remain closed.
+- The branch head is `6aa4ec1502b51148ad9745685f6070a8e8fa6f3b`. Candidate documentation is present, but the two Tanach.us sources remain proposed and not authorized for blind evaluation.
