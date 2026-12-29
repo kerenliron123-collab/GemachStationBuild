@@ -187,3 +187,12 @@ Cache key יהיה hash של source revision + SHA + builder version + output sc
 3. **שיפור תהליך ראשון:** manifest immutable עם revision+SHA+rights metadata ו־cache לפי hash; לתקן בהמשך את provenance של source_run_id כדי שלא ייעשה שימוש ב־Artifact ישן.
 
 **גבול אחריות:** מסמך זה מוסר המלצות מחקריות בלבד. המסלול האורכי מחליט אם ומתי לבצע ניסוי, ובאיזה שערי הרשאה. אין להעתיק נתונים, לשנות splits או לעקוף אישור אימון על סמך דוח זה.
+
+
+## תוספת חשובה — Kaggle GPU runtime retries (29.12.2026)
+
+בביקורת היסטוריית GitHub Actions נמצאו 29/29 כישלונות GPU preflight במדגם האחרון. אחד הדוחות החזיר מצב CUDA מפורש של CPU-only (torch 2.11.0+cpu, אין nvidia-smi, אין CUDA device), ו-read-only Kaggle metadata לאחר ההגשה החזיר enable_gpu=true + machine_shape=NvidiaTeslaT4 אך image של CPU. תיעוד Kaggle CLI מתעד enable_gpu, machine_shape ו---accelerator, אך לא את docker_image / docker_image_pinning_type שמופיעים בסקריפט ההכנה. הסיבה המדויקת ל-image mismatch אינה מוכחת.
+
+**המלצת עדיפות גבוהה:** להפוך runtime GPU probe לידני בלבד (workflow_dispatch), לא להפעיל אותו משינוי תיעוד תחת lab/kaggle/**, ולהפעיל ב-push בדיקת static-only שאינה שולחת kernel. להוסיף circuit-breaker שמונע retries חוזרים אחרי CPU-image mismatch, תוך שמירה על status/quota/active-session guards. אין להגיש שוב עד לשינוי/תיקון runtime מאומת.
+
+הדוח המלא: [KAGGLE_GPU_PREFLIGHT_RETRY_AUDIT_2026-12-29.md](KAGGLE_GPU_PREFLIGHT_RETRY_AUDIT_2026-12-29.md). לא שונו workflows או stage-c.
