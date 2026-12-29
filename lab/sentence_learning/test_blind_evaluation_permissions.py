@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from validate_runtime_memory_permissions import git_blob_sha
-from validate_blind_evaluation_permissions import validate_blind_evaluation_permissions
+from validate_blind_evaluation_permissions import validate_blind_evaluation_source_permissions
 
 TEXT = "קטע מקור מדויק לצורך בדיקת הרשאת הערכה עיוורת."
 DIGEST = hashlib.sha256(TEXT.encode("utf-8")).hexdigest()
@@ -151,7 +151,7 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
 
     def test_separate_blind_approval_id_is_required(self):
         with tempfile.TemporaryDirectory() as tmp:
-            paths = self.write_fixture(Path(tmp, "x"), permission_changes={"blind_evaluation_approval_id": APPROVAL_ID})
+            paths = self.write_fixture(Path(tmp), permission_changes={"blind_evaluation_approval_id": APPROVAL_ID})
             with self.assertRaisesRegex(ValueError, "reused the source-preservation"):
                 validate_blind_evaluation_source_permissions(*paths)
 
