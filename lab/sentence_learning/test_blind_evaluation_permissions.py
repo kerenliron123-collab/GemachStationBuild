@@ -17,6 +17,10 @@ SOURCE_ID = "fixture-source-1"
 APPROVAL_ID = "fixture-source-approval-1"
 PUBLIC_TEST_ID = "tanakh-genesis-1-3-additional-20261224"
 RIGHTS_BLOCKED_ID = "shulchan_aruch-a932a57ff15306a05af8"
+PRIOR_BLIND_ID = "tanakh-d898ea63697883bb01a8"
+PRIOR_BLIND_APPROVAL_ID = "prior-blind-source-approval"
+PRIOR_BLIND_TEXT = "טקסט בראשית ל״א:ל״ט שכבר שימש בהערכה עיוורת קודמת."
+PRIOR_BLIND_DIGEST = hashlib.sha256(PRIOR_BLIND_TEXT.encode("utf-8")).hexdigest()
 
 
 def fixture_rows():
@@ -63,23 +67,49 @@ def fixture_rows():
                         "public_test_overlap": True, "source_text_sha256": "1"*64}
     rights_exclusion = {"source_id": RIGHTS_BLOCKED_ID, "status": "blocked_due_rights_conflict",
                         "source_text_sha256": "2"*64}
-    return source, approval, permission, public_source, public_approval, public_exclusion, rights_exclusion
+    prior_source = dict(source)
+    prior_source.update({
+        "source_id": PRIOR_BLIND_ID, "approval_id": PRIOR_BLIND_APPROVAL_ID,
+        "reference": "Genesis 31:39", "source_text": PRIOR_BLIND_TEXT,
+        "source_text_sha256": PRIOR_BLIND_DIGEST,
+    })
+    prior_approval = dict(approval)
+    prior_approval.update({
+        "source_id": PRIOR_BLIND_ID, "approval_id": PRIOR_BLIND_APPROVAL_ID,
+        "reference": "Genesis 31:39", "source_text": PRIOR_BLIND_TEXT,
+        "approved_text": PRIOR_BLIND_TEXT, "source_text_sha256": PRIOR_BLIND_DIGEST,
+    })
+    prior_exclusion = {
+        "source_id": PRIOR_BLIND_ID, "status": "excluded_prior_blind_evaluation",
+        "reference": "Genesis 31:39", "public_test_overlap": False,
+        "prior_study_id": "torah-strict-fidelity-blind-2026-12-23-run-51411248949",
+        "source_text_sha256": PRIOR_BLIND_DIGEST,
+    }
+    return (
+        source, approval, permission, public_source, public_approval,
+        public_exclusion, rights_exclusion, prior_source, prior_approval, prior_exclusion,
+    )
 
 
 class BlindEvaluationPermissionTests(unittest.TestCase):
     def write_fixture(self, root, *, permission_changes=None):
-        source, approval, permission, public_source, public_approval, public_exclusion, rights_exclusion = fixture_rows()
+        (
+            source, approval, permission, public_source, public_approval,
+            public_exclusion, rights_exclusion, prior_source, prior_approval, prior_exclusion,
+        ) = fixture_rows()
         if permission_changes:
             permission.update(permission_changes)
         registry_path = root / "registry.js"
-        registry_rows = [source, public_source]
+        registry_rows = [source, public_source, prior_source]
         registry_path.write_text(
             "'use strict';\nconst records = Object.freeze(" + json.dumps(registry_rows, ensure_ascii=False) + ");\n",
             encoding="utf-8",
         )
         approvals_path = root / "approvals.jsonl"
         approvals_path.write_text(
-            json.dumps(approval, ensure_ascii=False) + "\n" + json.dumps(public_approval, ensure_ascii=False) + "\n",
+            json.dumps(approval, ensure_ascii=False) + "\n"
+            + json.dumps(public_approval, ensure_ascii=False) + "\n"
+            + json.dumps(prior_approval, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         permissions_path = root / "permissions.json"
@@ -90,7 +120,7 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
         }), encoding="utf-8")
         exclusions_path = root / "exclusions.json"
         exclusions_path.write_text(json.dumps({
-            "schema_version": 1, "exclusions": [public_exclusion, rights_exclusion],
+            "schema_version": 1, "exclusions": [public_exclusion, rights_exclusion, prior_exclusion],
         }), encoding="utf-8")
         runtime_exclusions_path = root / "runtime-exclusions.jsonl"
         runtime_exclusions_path.write_text(json.dumps(rights_exclusion) + "\n", encoding="utf-8")
@@ -116,6 +146,35 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
             document["permissions"].append(public_permission)
             doc_path.write_text(json.dumps(document))
             with self.assertRaisesRegex(ValueError, "source set mismatch"):
+                validate_blind_evaluation_source_permissions(*paths)
+
+    def test_previously_blind_reviewed_source_is_excluded_from_new_holdout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = self.write_fixture(Path(tmp))
+            doc_path = Path(tmp) / "permissions.json"
+            document = json.loads(doc_path.read_text())
+            prior_permission = dict(document["permissions"][0])
+            prior_permission.update({
+                "source_id": PRIOR_BLIND_ID,
+                "source_approval_id": PRIOR_BLIND_APPROVAL_ID,
+                "blind_evaluation_approval_id": "blind-prior-review",
+                "evaluation_permission_id": "blind-evaluation-prior-review",
+            })
+            document["permissions"].append(prior_permission)
+            doc_path.write_text(json.dumps(document))
+            with self.assertRaisesRegex(ValueError, "source set mismatch"):
+                validate_blind_evaluation_source_permissions(*paths)
+
+    def test_prior_blind_evaluation_exclusion_cannot_be_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = self.write_fixture(Path(tmp))
+            exclusions_path = Path(tmp) / "exclusions.json"
+            document = json.loads(exclusions_path.read_text())
+            document["exclusions"] = [
+                row for row in document["exclusions"] if row["source_id"] != PRIOR_BLIND_ID
+            ]
+            exclusions_path.write_text(json.dumps(document))
+            with self.assertRaisesRegex(ValueError, "Genesis 31:39 must remain excluded"):
                 validate_blind_evaluation_source_permissions(*paths)
 
     def test_runtime_retrieval_permission_cannot_be_reused(self):
