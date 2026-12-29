@@ -189,3 +189,11 @@ Windows example:
 py -3 lab\research_horizontal\tools\fetch_orach_chaim_reference.py
 py -3 lab\research_horizontal\tools\fetch_orach_chaim_reference.py --download --out D:\TorahLab\orach_chaim_1893_reference
 ```
+
+## Latest source metadata cross-check — 2026-12-29
+
+A more detailed NLI cross-check found three legacy identifiers in the provenance chain. Sefaria's version source points to `NNL_ALEPH002084080`, which the current NLI site redirects to a Public Domain record titled `זה שולחן הטהור`. The separate NLI record linked as `מגיני ארץ` currently displays copyright restrictions. Commons describes the physical scan as a Sefaria scan from `NNL_ALEPH001157672` and marks that scan Public Domain / PDM 1.0. The current relationship between these catalogue records is not established; do not transfer rights between them or treat scan/text identity as proven.
+
+The pinned Sefaria export index and its JSON payload use slightly different versionTitle strings (index without colon; payload with colon). The downloader now checks the exact payload title, versionTitle, language and license before accepting each file, and records the NLI `versionSource` string in its local-only download manifest.
+
+See [ORACH_CHAIM_SOURCE_METADATA_CROSSCHECK_2026-12-29.md](ORACH_CHAIM_SOURCE_METADATA_CROSSCHECK_2026-12-29.md) for the identifier details and independent source-hash lead. Current status remains **pending** for scan/text record identity, full metadata retrieval, page alignment, model overlap and OCR hold-out freeze.
