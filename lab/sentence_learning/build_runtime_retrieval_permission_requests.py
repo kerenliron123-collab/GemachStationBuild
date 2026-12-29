@@ -136,11 +136,16 @@ def build_requests(
             raise ValueError(f"Duplicate runtime permission for {approval_id}.")
         permission_by_approval[approval_id] = permission
 
-    excluded_ids = {
-        str(row.get("approval_id"))
+    exclusions_by_approval = {
+        str(row["approval_id"]): row
         for row in exclusions
-        if row.get("status") in {"excluded", "active", "approved"}
-        and row.get("approval_id")
+        if row.get("approval_id")
+    }
+    # A source exclusion scoped only to SFT is not a ban on read-only retrieval.
+    # Keep such sources out of training while allowing a separate retrieval request.
+    globally_excluded_ids = {
+        approval_id for approval_id, row in exclusions_by_approval.items()
+        if row.get("exclusion_scope") != "exclude_from_sft_training_candidates_only"
     }
 
     # Public/test source IDs are noted for audit; these records are never
@@ -164,7 +169,7 @@ def build_requests(
 
     for approval_id in sorted(approval_by_id):
         row = approval_by_id[approval_id]
-        if approval_id in excluded_ids:
+        if approval_id in globally_excluded_ids:
             excluded_count += 1
             continue
         if approval_id in permission_by_approval:
@@ -180,6 +185,7 @@ def build_requests(
             str(row.get("source_id", "")) in public_test_ids
             or (str(row.get("domain", "")), str(row.get("reference", ""))) in public_test_references
         )
+        sft_exclusion = exclusions_by_approval.get(approval_id)
         if public_test_overlap:
             public_test_count += 1
 
@@ -200,6 +206,16 @@ def build_requests(
             "attribution_url": row.get("attribution_url") or row.get("declared_attribution_url"),
             "existing_approval_scope": EXACT_ONLY_SCOPE,
             "existing_source_checks": {name: True for name in SOURCE_CHECKS},
+            "sft_training_excluded_by_user": bool(
+                sft_exclusion
+                and sft_exclusion.get("exclusion_scope") == "exclude_from_sft_training_candidates_only"
+            ),
+            "sft_training_exclusion_scope": (
+                sft_exclusion.get("exclusion_scope") if sft_exclusion else None
+            ),
+            "sft_training_exclusion_reason": (
+                sft_exclusion.get("reason") if sft_exclusion else None
+            ),
             "source_verification_evidence": evidence,
             "requested_usage_scope": REQUESTED_SCOPE,
             "requested_usage_description": (
@@ -225,7 +241,10 @@ def build_requests(
         "approval_records_seen": len(approvals),
         "existing_runtime_permissions": len(permissions),
         "new_permission_requests": len(requests),
-        "excluded_by_user_exclusion_register": excluded_count,
+        "globally_excluded_by_user_exclusion_register": excluded_count,
+        "sft_only_excluded_sources_retained_for_separate_retrieval_review": sum(
+            1 for item in requests if item["sft_training_excluded_by_user"]
+        ),
         "already_authorized_not_duplicated": already_authorized_count,
         "incomplete_or_unverifiable_approval_records": incomplete_count,
         "overlaps_public_test_sources_not_private_holdout": public_test_count,
