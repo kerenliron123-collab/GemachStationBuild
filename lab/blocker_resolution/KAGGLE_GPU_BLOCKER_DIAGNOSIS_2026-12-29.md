@@ -62,3 +62,7 @@ If the UI shows GPU T4 ×2 saved, only then perform one short GPU-only preflight
 - `blind_quality_gate_passed=false` remains unchanged.
 
 This is a blocker-resolution diagnostic only. It does not grant source permissions or authorize SFT/LoRA.
+
+## Follow-up correction — fresh runtime path (29 December 2026)
+
+The prior saved kernel is not reused. A separate research branch creates a fresh kernel slug, strips explicit Docker-image override/pinning fields, and uses the documented `--accelerator NvidiaTeslaT4` flag. The GPU preflight now also requires ≥8 GiB free on device 0 and a successful `nvidia-smi` check. See `lab/blocker_resolution/GPU_ALLOCATION_FIX_2026-12-29.md`. Hardware confirmation remains pending until the new run produces the machine-readable CUDA report.
