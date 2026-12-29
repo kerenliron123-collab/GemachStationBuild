@@ -32,3 +32,7 @@ Even after this hardware gate passes, project SFT/LoRA remains blocked until the
 - SFT/LoRA training: not started.
 - Base-model and adapter weights: unchanged.
 - `main`, production, and deployment: untouched.
+
+## First clean-runtime CI attempt
+
+GitHub Actions run [#52615786977](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52615786977) stopped safely in the local kernel-preparation step. Kaggle authentication succeeded; the local validator still contained an outdated assertion requiring `docker_image_pinning_type=latest`, which contradicted the new no-pin strategy. The run did not submit a kernel, allocate/consume GPU quota, or load model/data. The stale assertion has been corrected to reject the presence of that field.
