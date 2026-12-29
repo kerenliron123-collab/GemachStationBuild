@@ -58,3 +58,13 @@
 - נוצר מסמך תיאום: [PARALLEL_WORK_PLAN_2026-12-29.md](./PARALLEL_WORK_PLAN_2026-12-29.md).
 - נוצר מסמך משימה לצ'אט הרוחבי: [HORIZONTAL_RESEARCH_MANDATE_2026-12-29.md](../research_horizontal/HORIZONTAL_RESEARCH_MANDATE_2026-12-29.md) בענף `torah-lab-horizontal-research`.
 - אין מיזוג אוטומטי בין הענפים. צ'אט האורכי יבחן ממצאים ורק אז יחליט מה לאמץ. אין שינוי ב-main או בייצור.
+
+
+### הוספת מסלול שלישי — מאגרים וייעול תהליכים — 29 בדצמבר 2026
+- נוספה חלוקה לשלושה צ'אטים בעלי תחומי אחריות נפרדים:
+  - צ'אט א' רוחבי: שיטות למידה, מודלים/ארכיטקטורות, GPU והערכה; אינו אחראי על קטלוג מאגרים או ניתוח אופטימיזציה של תהליכי GitHub.
+  - צ'אט ג' מאגרים וייעול: ענף `torah-lab-repo-optimization`, תיקייה `lab/repository_optimization/`; מאתר מאגרי תורה/עברית/שמע, ספריות קוד וכלי עבודה, בודק איכות/מהדורות/ייחוס/רישוי, ומציע ייעול מדיד לתהליכי עבודה.
+  - צ'אט ב' אורכי: ממשיך ב-`torah-lab-stage-c`, והוא היחיד שמעדכן את דוח ההתקדמות וה-HANDOFF המרכזיים ומחליט אם לאמץ הצעות.
+- נוצר מסמך תיאום מעודכן: [PARALLEL_WORK_PLAN_2026-12-29.md](./PARALLEL_WORK_PLAN_2026-12-29.md).
+- נוצר כתב משימה לצ'אט ג': [REPOSITORY_OPTIMIZATION_MANDATE_2026-12-29.md](../repository_optimization/REPOSITORY_OPTIMIZATION_MANDATE_2026-12-29.md) בענף השלישי.
+- לא בוצע שינוי בקוד אימון, ב-workflows או ב-main; לא בוצע merge.
