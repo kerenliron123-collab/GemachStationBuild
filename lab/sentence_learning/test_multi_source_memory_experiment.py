@@ -138,6 +138,11 @@ class MultiSourceMemoryTests(unittest.TestCase):
         self.assertEqual(report["attempted_source_count"], 2)
         self.assertEqual(report["failed_source_count"], 0)
         self.assertTrue(report["controls"]["same_model_prompt_and_temperature_across_sources"])
+        self.assertEqual(
+            {item["permission_id"] for item in report["runtime_retrieval_permissions"]},
+            {"test-runtime-approval-a", "test-runtime-approval-b"},
+        )
+        self.assertTrue(all(not item["model_weights_update_allowed"] for item in report["runtime_retrieval_permissions"]))
         self.assertTrue(report["controls"]["each_source_has_separate_baseline_and_memory_databases"])
         self.assertTrue(report["all_new_candidates_pending"])
         self.assertFalse(report["human_blind_ratings_collected"])

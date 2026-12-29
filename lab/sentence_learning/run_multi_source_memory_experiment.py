@@ -194,6 +194,18 @@ def _build_report(
         "status": status,
         "study_id": "torah-multi-source-approved-memory-v2-resilient",
         "source_count": completed,
+        "runtime_retrieval_permissions": [
+            {
+                "permission_id": approval["_runtime_retrieval_permission"]["permission_id"],
+                "approval_id": approval["approval_id"],
+                "source_id": approval["source_id"],
+                "usage_scope": approval["_runtime_retrieval_permission"]["usage_scope"],
+                "sft_eligible": False,
+                "lora_eligible": False,
+                "model_weights_update_allowed": False,
+            }
+            for approval in approvals
+        ],
         "selected_source_count": len(approvals),
         "attempted_source_count": attempted,
         "completed_source_count": completed,
