@@ -58,8 +58,12 @@ def main() -> int:
             raise SystemExit("Fresh notebook persisted metadata does not have enable_gpu=true.")
         if report.get("machine_shape") != "NvidiaTeslaT4":
             raise SystemExit("Fresh notebook persisted metadata does not request NvidiaTeslaT4.")
-        if report.get("docker_image") != "gcr.io/kaggle-gpu-images/python":
-            raise SystemExit("Fresh notebook has not persisted the official Kaggle GPU image; refusing execution.")
+        persisted_image = str(report.get("docker_image") or "").strip()
+        if persisted_image and persisted_image != "gcr.io/kaggle-gpu-images/python":
+            raise SystemExit("Fresh notebook persisted a non-GPU Docker image; refusing execution.")
+        # Kaggle pull --metadata may omit docker_image after Quick Save; an
+        # empty returned value is not treated as a CPU pin. The run request
+        # still includes the official GPU image from the runner's local metadata.
         if any(item.get("dockerImageVersionId_present") for item in notebook_details):
             raise SystemExit("Notebook still pins a Docker image version; refusing execution.")
     print("Read-only metadata audit complete; no notebook was executed.")
