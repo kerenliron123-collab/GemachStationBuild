@@ -131,3 +131,15 @@ python -m unittest -v test_verify_blind_split_isolation.py
 - לא נוצרו הרשאות Blind חדשות; לא נוצרו זוגות או packet; לא בוצע inference; לא נוצרה הרשאת אימון.
 - 17 הרשאות Blind הקיימות לא שונו. שלושת המועמדים אינם private holdout חדש בגלל train overlap.
 - כל העבודה הנוכחית היא מחקר read-only ותיעוד בענף `torah-lab-repo-optimization` בלבד. לא שונו `torah-lab-stage-c`,‏ `main` או production; לא שונו workflows, קובצי הרשאות, נתונים, secrets, checkpoints או weights. אין PR או merge.
+
+## עדכון נפרד — אישור שימור העתק מדויק של בבא מציעא — 29.12.2026
+
+ב-stage-c נוסף אישור משתמש לשימור העתק מדויק בלבד עבור בבא מציעא כ״ז ע״א:א׳:
+- `approval_id=human-source-preservation-source-preservation-gemara_bavli-86c745d083600e77`
+- source: Wikisource Talmud Bavli; רישיון מוצהר CC-BY-SA.
+- export revision: `bcae86630cee5a81feb9126d7e60142468188465`; file OID `ee2c197abc0eb0168c20e0b8b07d59db354d3baa`; segment `text[52][0]`.
+- SHA-256 מדויק: `86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766`; הכתיבה החוזרת אומתה: `source_text=approved_text`.
+- Scope: `exact_source_preservation_only`. זה אינו הרשאת runtime retrieval, Blind, inference או training.
+
+המגבלות אינן משתנות: הקטע חופף ל-train (שורה/record_id מתועדים לעיל) ויש בו חפיפה חלקית לביטוי בשאלת Blind הציבורית. לכן אין להשתמש בו כ-holdout בחלוקה הנוכחית, ולא נוצרה הרשאת Blind או runtime חדשה. אישור שימור הנוסח אינו מסיר את חסם ה-split isolation.
+

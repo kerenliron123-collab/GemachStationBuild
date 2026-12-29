@@ -90,3 +90,7 @@
 - 15 מוקדי ליידן אחרים נשארים locator metadata בלבד, לא holdout. לפני כל בקשת Blind חדשה: זכויות, מראה מקום מדויק, טקסט מדויק, SHA, split-isolation מול train/validation ו-public Blind; הרשאת inference נפרדת אם יידרש generation.
 - 4 זוגות רמב"ם היסטוריים נשארים 4/20; נדרשים 16 נוספים. 17 הרשאות Blind פעילות ללא שינוי, 0 חדשות; שער האיכות false; אין inference/אימון/משקולות.
 
+## הבחנה עדכנית — שימור נוסח בבא מציעא אינו הרשאת שימוש במודל — 29.12.2026
+
+נוסף אישור משתמש `exact_source_preservation_only` לקטע בבא מציעא כ״ז ע״א:א׳ (SHA-256 `86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766`). הכתיבה ב-`human_approvals.jsonl` אומתה, אך אין הרשאת runtime retrieval, Blind evaluation, private holdout, inference או training. המקור נמצא ב-train ובעל חפיפה חלקית לביטוי בשאלת Blind ציבורית; לכן נשאר חסום ל-holdout בחלוקה הנוכחית. אין להרחיב את scope ההרשאה או להוסיף אותו למרשם runtime על בסיס אישור השימור.
+
