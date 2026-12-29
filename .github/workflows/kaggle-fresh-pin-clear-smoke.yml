@@ -3,12 +3,13 @@ name: Kaggle free GPU preflight
 run-name: Kaggle GPU preflight — ${{ github.ref_name }}
 
 on:
-  push:
-    branches:
-      - torah-gpu-readiness
-    paths:
-      - "lab/kaggle/prepare_kaggle_probe.py"
   workflow_dispatch:
+    inputs:
+      confirm_fresh_gpu_test:
+        description: "Confirm one hardware-only Smoke Test on the existing Fresh notebook."
+        required: true
+        type: boolean
+        default: false
     inputs:
       confirm_gpu_eligible:
         description: "Confirm the existing Fresh notebook shows GPU T4 x2 selected in Settings → Accelerator, and authorize one hardware-only smoke test."
@@ -25,7 +26,7 @@ concurrency:
 
 jobs:
   gpu-preflight:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/torah-gpu-readiness') || (github.event_name == 'workflow_dispatch' && inputs.confirm_gpu_eligible == true)
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_fresh_gpu_test == true
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
