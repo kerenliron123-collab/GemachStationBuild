@@ -276,7 +276,7 @@ class BlindReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "experiment.json"
             path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "no separate private blind-evaluation permission"):
+            with self.assertRaisesRegex(ValueError, "validated source-permission map"):
                 build_blind_packet([path], "study-no-permission", seed=4, source_permissions={})
 
             wrong = permission_for_report(sample_report())
