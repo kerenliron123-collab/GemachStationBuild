@@ -11,6 +11,7 @@ from typing import Any
 APPROVALS = Path("lab/sentence_learning/human_approvals.jsonl")
 PERMISSIONS = Path("lab/sentence_learning/runtime_memory_permissions.jsonl")
 RUNTIME_JS = Path("lab/sentence_learning/approved_pd_source_memory_data.js")
+EXCLUSIONS = Path("lab/sentence_learning/runtime_retrieval_permission_exclusions.jsonl")
 EXPECTED_JS_PATH = "lab/sentence_learning/approved_pd_source_memory_data.js"
 SCOPE = "read_only_exact_source_retrieval"
 SOURCE_CHECKS = (
@@ -105,9 +106,11 @@ def validate_runtime_memory_permissions(
     approvals_path: Path = APPROVALS,
     permissions_path: Path = PERMISSIONS,
     runtime_js_path: Path = RUNTIME_JS,
+    exclusions_path: Path = EXCLUSIONS,
 ) -> dict[str, Any]:
     approvals = read_jsonl(approvals_path, "Human approvals")
     permissions = read_jsonl(permissions_path, "Runtime permissions")
+    exclusions = read_jsonl(exclusions_path, "Runtime retrieval exclusions")
     if not runtime_js_path.is_file():
         raise ValueError(f"Runtime JS registry is missing: {runtime_js_path}")
     js_bytes = runtime_js_path.read_bytes()
@@ -117,6 +120,17 @@ def validate_runtime_memory_permissions(
     permission_by_id = unique_index(permissions, "permission_id", "Runtime permissions")
     permission_by_approval = unique_index(permissions, "approval_id", "Runtime permissions")
     js_by_approval = unique_index(js_rows, "approval_id", "Runtime JS registry")
+    exclusion_by_approval = unique_index(exclusions, "approval_id", "Runtime retrieval exclusions")
+    active_source_ids = {row.get("source_id") for row in permissions} | {row.get("source_id") for row in js_rows}
+    for approval_id, exclusion in exclusion_by_approval.items():
+        if exclusion.get("status") != "blocked_due_rights_conflict":
+            raise ValueError(f"Runtime exclusion {approval_id} has an unsupported status.")
+        if exclusion.get("exclusion_scope") != "exclude_from_runtime_retrieval_until_rights_resolved":
+            raise ValueError(f"Runtime exclusion {approval_id} has an unsupported scope.")
+        if exclusion.get("runtime_retrieval_allowed") is not False or exclusion.get("training_authorized") is not False:
+            raise ValueError(f"Runtime exclusion {approval_id} must keep retrieval and training disabled.")
+        if approval_id in permission_by_approval or approval_id in js_by_approval or exclusion.get("source_id") in active_source_ids:
+            raise ValueError(f"Rights-conflicted source {approval_id} must not appear in active runtime permissions or registry.")
     if set(permission_by_approval) != set(js_by_approval):
         raise ValueError("Runtime permissions and JS registry contain different approval IDs.")
 
@@ -184,6 +198,7 @@ def validate_runtime_memory_permissions(
         "status": "validated",
         "runtime_retrieval_permissions": len(permissions),
         "runtime_registry_records": len(js_rows),
+        "blocked_rights_exclusions": len(exclusions),
         "training_authorized_sources_from_this_registry": 0,
         "sft_eligible": False,
         "lora_eligible": False,
@@ -199,9 +214,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--approvals", type=Path, default=APPROVALS)
     parser.add_argument("--permissions", type=Path, default=PERMISSIONS)
     parser.add_argument("--runtime-registry", type=Path, default=RUNTIME_JS)
+    parser.add_argument("--exclusions", type=Path, default=EXCLUSIONS)
     args = parser.parse_args(argv)
     try:
-        result = validate_runtime_memory_permissions(args.approvals, args.permissions, args.runtime_registry)
+        result = validate_runtime_memory_permissions(args.approvals, args.permissions, args.runtime_registry, args.exclusions)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:
