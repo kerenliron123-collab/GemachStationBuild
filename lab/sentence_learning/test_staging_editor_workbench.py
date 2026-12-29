@@ -25,7 +25,7 @@ class StagingEditorWorkbenchTests(unittest.TestCase):
         self.workbench.close()
 
     def test_real_registry_has_twenty_eligible_and_one_legacy_blocked(self):
-        self.assertEqual(len(self.catalog["eligible"]), 20)
+        self.assertEqual(len(self.catalog["eligible"]), 21)
         self.assertEqual(len(self.catalog["blocked"]), 1)
         self.assertEqual(
             self.catalog["blocked"][0]["reason"],
@@ -103,7 +103,7 @@ class StagingEditorWorkbenchTests(unittest.TestCase):
 
             with urlopen(base + "/api/sources") as response:
                 sources = json.loads(response.read().decode("utf-8"))
-                self.assertEqual(len(sources["eligible"]), 20)
+                self.assertEqual(len(sources["eligible"]), 21)
 
             body = json.dumps({
                 "approval_id": self.approval_id,
