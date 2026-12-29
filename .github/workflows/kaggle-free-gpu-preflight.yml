@@ -1,3 +1,4 @@
+# Retry only after a read-only Kaggle status check confirms the previous probe is complete.
 name: Kaggle free GPU preflight
 run-name: Kaggle GPU preflight — ${{ github.ref_name }}
 
