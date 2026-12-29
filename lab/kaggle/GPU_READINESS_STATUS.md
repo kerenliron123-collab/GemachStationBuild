@@ -147,7 +147,7 @@ Therefore an empty image field is not sufficient. The generator explicitly sends
 Official Kaggle Docker references distinguish the CPU image `gcr.io/kaggle-images/python` from the GPU image `gcr.io/kaggle-gpu-images/python` ([Kaggle Docker image overview](https://hub.docker.com/r/kaggle/python), [Kaggle docker-python README](https://github.com/Kaggle/docker-python/blob/main/README.md)).
 
 
-## תוצאת GPU בפועל — ריצה חדשה 52623627679 — 30 בדצמבר 2026
+## תוצאת GPU בפועל — ריצה חדשה 52623627679 — 29 בדצמבר 2026
 
 - הוסר pin מפורש של תמונת Docker ונוקה גם pin המטא-נתונים של המחברת; הבדיקה משכה מחדש את המטא-נתונים השמורים ואישרה שאין pin של תמונת CPU.
 - מכסת Kaggle נקראה בהצלחה: 30.00 שעות GPU נותרו, 0.00 שעות נוצלו לפי תגובת המכסה. זהו נתון מכסה בלבד, לא הוכחת הקצאה.
