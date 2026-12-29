@@ -126,7 +126,7 @@ jobs:
           checks = {
               "enable_gpu": metadata.get("enable_gpu") == "true",
               "machine_shape": metadata.get("machine_shape") == "NvidiaTeslaT4",
-              "docker_image_absent": "docker_image" not in metadata,
+              "official_gpu_image": metadata.get("docker_image") == "gcr.io/kaggle-gpu-images/python",
               "docker_image_pinning_type": metadata.get("docker_image_pinning_type") == "latest",
               "notebook_image_pin_absent": not kaggle_metadata.get("dockerImageVersionId"),
           }
@@ -244,7 +244,7 @@ jobs:
                               if row.get(key)), None)
                   if isinstance(ref, str) and "/" in ref and ref not in refs:
                       refs.append(ref)
-          previous_ref = os.environ["KAGGLE_KERNEL_REF"].removesuffix("-first-run")
+          previous_ref = os.environ["KAGGLE_KERNEL_REF"].removesuffix("-gpu-image") + "-first-run"
           if previous_ref not in refs:
               refs.append(previous_ref)
 
