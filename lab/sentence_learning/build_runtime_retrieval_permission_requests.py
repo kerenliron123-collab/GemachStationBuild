@@ -195,6 +195,20 @@ def build_requests(
         for row in [*initial_test, *expanded_test]
         if isinstance(row.get("text"), str) and row.get("text")
     }
+    active_permissions_overlapping_public_test = 0
+    for approval_id in permission_by_approval:
+        active_approval = approval_by_id.get(approval_id, {})
+        active_text = active_approval.get("source_text")
+        active_hash = (
+            hashlib.sha256(active_text.encode("utf-8")).hexdigest()
+            if isinstance(active_text, str) and active_text else ""
+        )
+        if (
+            str(active_approval.get("source_id", "")) in public_test_ids
+            or (str(active_approval.get("domain", "")), str(active_approval.get("reference", ""))) in public_test_references
+            or active_hash in public_test_hashes
+        ):
+            active_permissions_overlapping_public_test += 1
 
     requests: list[dict[str, Any]] = []
     excluded_count = 0
@@ -292,6 +306,7 @@ def build_requests(
         "already_authorized_not_duplicated": already_authorized_count,
         "incomplete_or_unverifiable_approval_records": incomplete_count,
         "overlaps_public_test_sources_not_private_holdout": public_test_count,
+        "active_runtime_permissions_overlapping_public_test_sources_not_private_holdout": active_permissions_overlapping_public_test,
         "requests_pending_user_decision": len(requests),
         "runtime_retrieval_authorized_by_this_queue": 0,
         "training_authorized_by_this_queue": 0,

@@ -63,6 +63,8 @@ jobs:
               raise SystemExit("All remaining eligible requests should be resolved or explicitly blocked.")
           if summary.get("blocked_due_known_rights_conflict") != 1:
               raise SystemExit("The known Choshen Mishpat rights conflict must stay blocked.")
+          if summary.get("active_runtime_permissions_overlapping_public_test_sources_not_private_holdout") != 1:
+              raise SystemExit("Genesis 1:3 remains excluded from private blind evaluation even after retrieval approval.")
           if summary.get("incomplete_or_unverifiable_approval_records") != 1:
               raise SystemExit("The incomplete source approval must remain excluded.")
           if summary.get("sft_only_excluded_sources_retained_for_separate_retrieval_review") != 1:

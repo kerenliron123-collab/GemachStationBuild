@@ -146,6 +146,25 @@ class RuntimeRetrievalPermissionRequestTests(unittest.TestCase):
         self.assertEqual(requests, [])
         self.assertEqual(summary["already_authorized_not_duplicated"], 1)
 
+    def test_active_public_test_overlap_is_reported_after_permission_activation(self):
+        permission = {
+            "approval_id": APPROVAL_ID,
+            "permission_id": "active-permission",
+        }
+        public_test = {
+            "source_id": "unrelated-public-test-id",
+            "domain": "tanakh",
+            "reference": "Different display reference",
+            "text": SOURCE,
+        }
+        self._write(self.permissions, [permission])
+        self._write(self.initial, [public_test])
+        requests, summary = self._build()
+        self.assertEqual(requests, [])
+        self.assertEqual(
+            summary["active_runtime_permissions_overlapping_public_test_sources_not_private_holdout"], 1
+        )
+
     def test_wrong_source_hash_is_not_eligible(self):
         approval = _valid_approval()
         approval["source_text_sha256"] = "0" * 64
