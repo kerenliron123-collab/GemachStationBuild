@@ -295,3 +295,26 @@ A local image download was attempted through the direct Commons thumbnail, the u
 **Still pending:** local image acquisition; local source JSON download and recomputation of its raw-byte SHA-256; physical-copy identity between the Commons scan and Sefaria digital text; column segmentation and line-level alignment; any OCR/CER/WER result; model-overlap check; hold-out freeze.
 
 No SFT/LoRA, paid compute, app/production, training workflow, or stage-c files were changed.
+
+
+## Official scan-file integrity metadata and access-route check — 2026-12-29
+
+The Hebrew Wikisource file page for [שולחן ערוך אורח חיים חלק ראשון.pdf](https://he.wikisource.org/wiki/קובץ:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf) exposes the complete mirrored Commons file metadata:
+
+- PDF size: **115,817,770 bytes** (displayed as 110.45 MB).
+- Original page dimensions: **1,620 × 2,435 px**.
+- Page count: **325**.
+- File SHA-1: **`8a44ff43bfcc1b2b3e3bcc1f07e099bf91fd58fd`**.
+- Description: Jerusalem 1958–1961 mechanical reprint of Lemberg 1893.
+- The associated [Wikisource index](https://en.wikisource.org/wiki/Index:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf) describes the work as Shulchan Aruch, Orach Chaim Volume 1, Lemberg, 1893; its transcription status is **To be proofread**, and the index is not transcluded/reviewed.
+
+The page-51 scan image was successfully opened from Wikisource's **Image** link at nominal 1,280 px thumbnail width. It visibly carries the Siman כ״ה heading and printed page numeral כ״ג. Its multi-region layout remains a reason to segment the base text and each commentary block independently.
+
+### Access attempts and current result
+
+- The original 110.45 MB PDF link at Wikimedia was not accessible via the browser tool.
+- The full page-51 thumbnail was displayed in-browser but could not be downloaded using either the `thumb.wikimedia.org` or `upload.wikimedia.org` host from the local runtime.
+- The documented NLI IIIF Presentation API route was attempted for the legacy scan identifier but its host was unavailable through this runtime.
+- Runtime DNS lookup for Wikimedia and general sites is failing, so this is an environment access limitation rather than evidence that the public file is absent.
+
+The official SHA-1 is now recorded so that a future local PDF can be verified byte-for-byte before extracting page 51. **No local PDF/image, page crop, OCR output, CER/WER, or hold-out approval was produced.** The SHA-1 does not resolve the separate physical-copy identity question between the Commons scan record and Sefaria's digital-text source record.
