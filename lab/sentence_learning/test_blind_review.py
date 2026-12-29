@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from apply_blind_reviews import apply_blind_key
-from prepare_blind_review import build_blind_packet
+from prepare_blind_review import build_blind_packet, load_blind_source_permissions
 
 
 def sample_report(source_id="source-1", source_text="טקסט מקור לבדיקה"):
@@ -104,6 +104,18 @@ def build_test_packet(input_paths, study_id, seed=42):
 
 
 class BlindReviewTests(unittest.TestCase):
+    def test_current_registry_has_separate_18_source_blind_permissions(self):
+        permissions = load_blind_source_permissions()
+        self.assertEqual(len(permissions), 18)
+        for approval_id, row in permissions.items():
+            self.assertTrue(approval_id)
+            self.assertTrue(row["source_edition"])
+            self.assertTrue(row["source_license"])
+            self.assertTrue(row["source_url"].startswith("https://"))
+            self.assertTrue(row["attribution_url"].startswith("https://"))
+            self.assertTrue(row["license_reference_urls"])
+            self.assertTrue(row["license_evidence_urls"])
+
     def test_packet_hides_arm_and_model_mapping(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "experiment.json"
