@@ -27,6 +27,6 @@ Source Artifact SHA-256: 57921420f293958e75f067db32309a98a110836bf7a92b1839f07c8
 
 Within-split normalized duplicate groups: train 35 (35 extra rows), validation 0, blind 0.
 
-The 8 blind collisions correspond to 8 reference_lookup_exact_excerpt questions. The paired reference-only prompts are not counted as text-overlap questions because they contain a locator, not the repeated excerpt.
+The final real-artifact rerun took 15.79 seconds with 266,700 KB peak RSS. Nine unit tests passed, including a nested-wrapper fixture with deliberately invalid answer_key JSON to demonstrate that the key member is not read. The 8 blind collisions correspond to 8 reference_lookup_exact_excerpt questions. The paired reference-only prompts are not counted as text-overlap questions because they contain a locator, not the repeated excerpt.
 
-The audit read the train and validation corpora and blind questions file only. It did not read the answer key, source text mapping, secrets, or model outputs. It did not modify the artifacts or any active workflow. This is a content-overlap audit, not a source-rights approval, citation-verification report, or proof of model quality.
+The audit read the train and validation corpora and only questions.jsonl from the nested GitHub blind artifact ZIP. It did not decompress or parse the answer-key member. It did not read the answer key, source text mapping, secrets, or model outputs. It did not modify the artifacts or any active workflow. This is a content-overlap audit, not a source-rights approval, citation-verification report, or proof of model quality.
