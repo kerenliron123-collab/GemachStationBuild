@@ -318,3 +318,16 @@ The page-51 scan image was successfully opened from Wikisource's **Image** link 
 - Runtime DNS lookup for Wikimedia and general sites is failing, so this is an environment access limitation rather than evidence that the public file is absent.
 
 The official SHA-1 is now recorded so that a future local PDF can be verified byte-for-byte before extracting page 51. **No local PDF/image, page crop, OCR output, CER/WER, or hold-out approval was produced.** The SHA-1 does not resolve the separate physical-copy identity question between the Commons scan record and Sefaria's digital-text source record.
+
+
+## Direct scan image opened via Wikisource Page → Image — 2026-12-29
+
+This turn successfully followed the **Image** action from the actual Wikisource [page 51](https://en.wikisource.org/wiki/Page:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/51). The action returned the full page-51 scan thumbnail (1280px variant), rather than only a file-description page. The displayed image visibly confirms:
+
+- Hebrew page heading **סימן כ״ה / הלכות תפילין** and printed page numeral **כ״ג**.
+- A main Shulchan Aruch text area and multiple surrounding commentary regions, divided into separate columns/blocks. Do not score the whole page as one OCR text stream.
+- The associated page transcription explicitly labels itself **needs proofreading** and lines 98–103 provide an English locator for sections 12–13 only.
+
+The official NLI documentation specifies the manifest pattern `https://iiif.nli.org.il/IIIFv21/DOCID/{DOCID}/manifest` and says that the image identifier used for a page image is supplied by the manifest. The target manifest for `NNL_ALEPH001157672` was attempted but was not accessible in the current browser runtime.
+
+The browser can display the page image, but the same thumbnail URL and the original PDF remain unavailable to the local container downloader. Therefore the image has not been materialized locally and no pixel coordinates, crops, OCR result, CER/WER, or hold-out approval are claimed. The page-to-seif anchor remains the previously documented candidate only.
