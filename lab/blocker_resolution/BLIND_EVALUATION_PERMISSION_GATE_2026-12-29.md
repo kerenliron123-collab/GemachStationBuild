@@ -485,3 +485,45 @@ model_weights_changed                             = false
 ```
 
 No change to main, production, runtime permission registries, training datasets, SFT/LoRA or model weights.
+
+
+## עדכון מצב מחייב — ניסיון הפעלה שני נעצר לפני inference — 29 בדצמבר 2026
+
+העדכון הזה גובר על כל תיאור קודם במסמך שלפיו ניסיון ההפעלה הראשון הוא הניסיון האחרון.
+
+- Workflow: [#52614026692](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52614026692), ניסיון (attempt) **2**.
+- הפעולה הופעלה מחדש בהצלחה דרך GitHub Actions, אך נכשלה באותו שלב preflight: `Require two separate encryption secrets before any model execution`.
+- לוג הריצה מראה ששני משתני הסביבה היו ריקים. שמות הסודות הנדרשים הם `TORAH_BLIND_REVIEWER_PASSPHRASE` ו-`TORAH_BLIND_MAPPING_PASSPHRASE`; שניהם חייבים להיות מוגדרים, באורך של 20 תווים לפחות, ושונים זה מזה.
+- הבדיקה נעצרה לפני הורדת מודל, פתרון גרסת מודל, בניית שרת llama.cpp, טעינת מקורות לבקשות inference או הרצת inference. יתר שלבי העבודה סומנו skipped.
+- לא נוצרו זוגות, קובצי מועמדים, packet למעריך, מיפוי בעלים או ארטיפקט; לא נאספו דירוגים ולא התקבלה תוצאת איכות.
+
+### שערי מצב — אחרי ניסיון 2
+
+```
+blind_evaluation_authorized_sources             = 20
+pair_generation_permission_ready_sources        = 20
+runtime_read_only_pair_sources                   = 17
+isolated_private_blind_pair_sources              = 3
+pair_runner_and_permission_CI                    = passed
+owner_mapping_encryption_tests                    = passed
+reviewer_packet_and_privacy_tests                 = passed
+blind_encryption_secrets_configured               = false
+pair_generation_workflow_run                      = stopped_before_model_execution
+pair_generation_workflow_attempt                 = 2
+complete_pairs_generated                         = 0
+private_blind_packet_created                      = false
+private_holdout_created                           = false
+human_blind_ratings_collected                     = 0
+blind_quality_gate_passed                         = false
+training_authorized_sources                       = 0
+project_training_run_authorized                   = false
+gpu_training_ready                                = unverified
+training_started                                  = false
+model_weights_changed                             = false
+```
+
+### הצעד היחיד לשחרור החסם
+
+בעל המאגר צריך להגדיר ב-GitHub תחת **Settings → Secrets and variables → Actions** שני Repository secrets נפרדים, עם השמות המדויקים לעיל. אין לשלוח את הערכים בצ'אט או לשמור אותם בקובץ במאגר. לאחר יצירתם אפשר להפעיל מחדש את אותו workflow דרך Actions. אין טעם לבצע retry נוסף לפני שהסודות הוגדרו.
+
+אין שינוי ב-main, בייצור, במרשם הרשאות runtime, במאגר האימון, ב-SFT/LoRA או במשקולות המודל.
