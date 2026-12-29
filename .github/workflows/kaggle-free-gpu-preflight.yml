@@ -251,12 +251,14 @@ jobs:
           print(json.dumps(report, ensure_ascii=False))
           if not enabled or shape != "NvidiaTeslaT4":
               raise SystemExit("The saved kernel does not request NvidiaTeslaT4.")
-          if pinning != "latest":
-              raise SystemExit("The saved kernel is not configured to use the latest runtime image.")
+          if pinning not in (None, "", "latest"):
+              raise SystemExit("The saved kernel specifies a non-latest runtime image pin.")
           if image_version_pin_present:
               raise SystemExit("The notebook still pins an old Kaggle Docker image.")
           if docker_image_present:
               raise SystemExit("The kernel metadata still contains a specific Docker image.")
+          if pinning in (None, "") and not docker_image_present and not image_version_pin_present:
+              print("Kaggle omitted the optional pinning field; no specific Docker image is pinned.")
           PY
 
       - name: Run the short GPU-only preflight on Kaggle
