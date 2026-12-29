@@ -121,7 +121,16 @@ def load_blind_source_permissions(path: Path = DEFAULT_BLIND_PERMISSIONS) -> dic
             raise ValueError(f"{approval_id} must retain both source and attribution evidence URLs.")
 
         license_key = str(row["license"]).strip().casefold()
-        if license_key == "cc-by-sa":
+        if license_key == "cc-by-sa 4.0":
+            license_note = (
+                "הרישיון המדויק הוא CC BY-SA 4.0; מספר הגרסה מופיע בדף המקור עצמו. "
+                "יש לשמור על ייחוס המקור ולפעול לפי תנאי הרישיון המקושרים."
+            )
+            license_links = [
+                {"label": "תנאי CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/"},
+                {"label": "מדיניות הרישוי של Wikisource", "url": WIKISOURCE_LICENSE_POLICY_URL},
+            ]
+        elif license_key == "cc-by-sa":
             license_note = (
                 "הסיווג במרשם הוא CC-BY-SA, אך מספר גרסת הרישיון לא צוין ברשומת המקור. "
                 "הקישור ל-Creative Commons הוא הסבר כללי בלבד ואינו קובע גרסת רישיון; "
