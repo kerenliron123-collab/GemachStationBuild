@@ -54,7 +54,7 @@ python lab/repository_optimization/audit_split_content_collisions.py \
 
 נמצאו 8 שאלות excerpt עיוורות בעלות קטע זהה לאחר נרמול לקטע ב־train או validation. יש לספור אותן כשמונה שאלות excerpt מושפעות, לא 16: לכל רשומה קיימת גם שאלת reference-only, אך היא אינה מכילה את אותו קטע ולכן אינה חפיפת טקסט בבדיקה זו.
 
-זמן ריצה שנמדד: 17.12 שניות; peak RSS כ־266 MB. אלו נתוני ריצה אחת על Artifacts אלה, לא התחייבות לביצועים בסביבה אחרת.
+זמן ריצה שנמדד: 15.86 שניות; peak RSS כ־266 MB. אלו נתוני ריצה אחת על Artifacts אלה, לא התחייבות לביצועים בסביבה אחרת.
 
 דוח שחזור קריא: SPLIT_COLLISION_AUDIT_REPRODUCTION_2026-12-29.md.
 
