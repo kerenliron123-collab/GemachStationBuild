@@ -15,6 +15,7 @@ on:
       - lab/sentence_learning/run_repeated_approved_memory_experiment.py
       - lab/sentence_learning/MANUAL_REVIEW_BERAKHOT_2A.md
       - lab/sentence_learning/human_approvals.jsonl
+      - .github/workflows/torah-dictalm-sentence-smoke.yml
       - lab/sentence_learning/runtime_memory_permissions.jsonl
       - lab/sentence_learning/approved_pd_source_memory_data.js
   workflow_dispatch:
@@ -23,10 +24,11 @@ permissions:
   actions: read
 concurrency:
   group: dicta-two-round-smoke-${{ github.ref }}
-  # Keep an active real-model experiment; only the newest pending run is retained.
-  cancel-in-progress: false
+  # Safety stop: cancel stale in-progress runs while the real-model/blind workflow is being secured.
+  cancel-in-progress: true
 jobs:
   local-model-smoke:
+    if: false # Temporarily disabled: do not run legacy smoke flow that can upload plaintext reviewer material.
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
