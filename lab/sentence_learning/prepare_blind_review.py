@@ -38,6 +38,117 @@ def read_reports(path: Path) -> list[dict[str, Any]]:
     raise ValueError(f"{path}: report is not a completed baseline/memory comparison.")
 
 
+DEFAULT_BLIND_PERMISSIONS = Path("lab/sentence_learning/blind_evaluation_source_permissions.json")
+WIKISOURCE_LICENSE_POLICY_URL = "https://en.wikisource.org/wiki/Wikisource:Licensing"
+WIKISOURCE_CC_BY_SA_40_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
+SEFARIA_LICENSE_GUIDANCE_URL = (
+    "https://help.sefaria.org/hc/en-us/articles/18490043237148-"
+    "How-to-Find-and-Understand-Licensing-or-Copyright-Information"
+)
+
+
+def _https_url(value: Any, label: str) -> str:
+    text = str(value or "").strip()
+    if not text.startswith("https://"):
+        raise ValueError(f"{label} must be an HTTPS URL.")
+    return text
+
+
+def load_blind_source_permissions(path: Path = DEFAULT_BLIND_PERMISSIONS) -> dict[str, dict[str, Any]]:
+    """Load exact-source reviewer metadata from the separate blind-only permission registry."""
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Could not read blind-evaluation permissions: {exc}") from exc
+    if document.get("schema_version") != 1 or document.get("approval_scope") != "private_blind_evaluation_only":
+        raise ValueError("Blind-evaluation permission registry has an unsupported schema or scope.")
+    rows = document.get("permissions")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Blind-evaluation permission registry is empty.")
+    by_approval: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Every blind-evaluation permission must be an object.")
+        approval_id = str(row.get("source_approval_id", "")).strip()
+        if not approval_id or approval_id in by_approval:
+            raise ValueError("Missing or duplicate source_approval_id in blind-evaluation permissions.")
+        required = (
+            "source_id", "source_text_sha256", "work", "reference", "version_title",
+            "license", "source_url", "attribution_url", "rights_evidence_urls",
+            "permission_status", "usage_scope", "blind_evaluation_allowed",
+            "sft_eligible", "lora_eligible", "model_rewrite_allowed",
+            "model_weights_update_allowed",
+        )
+        missing = [field for field in required if field not in row or row[field] in (None, "")]
+        if missing:
+            raise ValueError(f"{approval_id} is missing permission metadata: {', '.join(missing)}.")
+        if row["permission_status"] != "approved" or row["usage_scope"] != "private_blind_evaluation_only":
+            raise ValueError(f"{approval_id} is not approved for private blind evaluation.")
+        if row["blind_evaluation_allowed"] is not True or any(
+            row[field] is not False for field in (
+                "sft_eligible", "lora_eligible", "model_rewrite_allowed",
+                "model_weights_update_allowed",
+            )
+        ):
+            raise ValueError(f"{approval_id} has invalid blind-evaluation or locked training flags.")
+        if not re.fullmatch(r"[a-f0-9]{64}", str(row["source_text_sha256"])):
+            raise ValueError(f"{approval_id} has an invalid source text SHA-256.")
+        source_url = _https_url(row["source_url"], "source_url")
+        attribution_url = _https_url(row["attribution_url"], "attribution_url")
+        evidence = row["rights_evidence_urls"]
+        if not isinstance(evidence, list) or not evidence:
+            raise ValueError(f"{approval_id} has no rights evidence URLs.")
+        evidence_urls = [_https_url(url, "rights_evidence_url") for url in evidence]
+        if source_url not in evidence_urls or attribution_url not in evidence_urls:
+            raise ValueError(f"{approval_id} must retain both source and attribution evidence URLs.")
+
+        license_key = str(row["license"]).strip().casefold()
+        if license_key == "cc-by-sa":
+            license_note = (
+                "הסיווג במרשם הוא CC-BY-SA. הקישורים מציגים את מדיניות Wikisource "
+                "ואת תנאי CC BY-SA 4.0; יש לעיין גם בדף המקור לכל חריג נקודתי."
+            )
+            license_links = [
+                {"label": "מדיניות הרישוי של Wikisource", "url": WIKISOURCE_LICENSE_POLICY_URL},
+                {"label": "תנאי CC BY-SA 4.0", "url": WIKISOURCE_CC_BY_SA_40_URL},
+            ]
+        elif license_key == "cc-by":
+            license_note = (
+                "הסיווג במרשם הוא CC-BY; מספר גרסת הרישיון לא צוין ברשומת המקור. "
+                "הקישור מוביל להנחיות Sefaria לבדיקת רישיון נפרד לכל מהדורה."
+            )
+            license_links = [
+                {"label": "הנחיות Sefaria לרישוי לפי מהדורה", "url": SEFARIA_LICENSE_GUIDANCE_URL},
+                {"label": "קובץ המקור המדויק ורשומת הגרסה", "url": source_url},
+            ]
+        elif license_key == "public domain":
+            license_note = (
+                "המקור מסומן Public Domain ברשומה המדויקת; קישור הייחוס מוביל לרשומת הקטלוג "
+                "שבה מוצגים תנאי השימוש."
+            )
+            license_links = [
+                {"label": "רשומת הקטלוג ותנאי השימוש", "url": attribution_url},
+            ]
+        else:
+            raise ValueError(f"{approval_id} has an unsupported license label: {row['license']}.")
+
+        by_approval[approval_id] = {
+            "source_edition": str(row["version_title"]),
+            "source_license": str(row["license"]),
+            "source_url": source_url,
+            "attribution_url": attribution_url,
+            "license_version_note": license_note,
+            "license_reference_urls": license_links,
+            "license_evidence_urls": evidence_urls,
+            # This is reviewer-facing provenance only; internal IDs and arm mapping stay private.
+            "_source_id": str(row["source_id"]),
+            "_source_text_sha256": str(row["source_text_sha256"]),
+            "_work": str(row["work"]),
+            "_reference": str(row["reference"]),
+        }
+    return by_approval
+
+
 def first_candidate(arm_data: dict[str, Any]) -> str | None:
     rows = arm_data.get("model_generated_candidates")
     if not isinstance(rows, list):
@@ -58,11 +169,14 @@ def build_blind_packet(
     input_paths: list[Path],
     study_id: str,
     seed: int = 42,
+    source_permissions: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not study_id.strip():
         raise ValueError("A non-empty study_id is required.")
     if not input_paths:
         raise ValueError("At least one experiment report is required.")
+    if not isinstance(source_permissions, dict) or not source_permissions:
+        raise ValueError("A validated source-permission map is required to build the reviewer packet.")
 
     rng = random.Random(seed)
     packet: list[dict[str, Any]] = []
@@ -158,7 +272,8 @@ def build_blind_packet(
                 raise ValueError(f"{path}: duplicate source supplied more than once.")
             source_ids_seen.add(source_id)
 
-            source_text = str(source.get("text", "")).strip()
+            source_text_raw = str(source.get("text", ""))
+            source_text = source_text_raw.strip()
             if not source_text:
                 excluded.append({"source_id": source_id, "reason": "source_text_missing"})
                 continue
@@ -167,6 +282,28 @@ def build_blind_packet(
                 for key in ("work", "reference")
                 if str(source.get(key, "")).strip()
             )
+            approval_id = str(report.get("approval_id", "")).strip()
+            permission = source_permissions.get(approval_id)
+            if permission is None:
+                raise ValueError(
+                    f"{path}: no separate private blind-evaluation permission matches "
+                    f"approval_id {approval_id or '<missing>'}."
+                )
+            exact_digest = hashlib.sha256(source_text_raw.encode("utf-8")).hexdigest()
+            if exact_digest != permission["_source_text_sha256"]:
+                raise ValueError(f"{path}: source text SHA-256 does not match the blind permission.")
+            if (
+                str(source.get("work", "")).strip() != permission["_work"]
+                or str(source.get("reference", "")).strip() != permission["_reference"]
+            ):
+                raise ValueError(f"{path}: source work/reference does not match the blind permission.")
+            reviewer_metadata = {
+                key: permission[key]
+                for key in (
+                    "source_edition", "source_license", "source_url", "attribution_url",
+                    "license_version_note", "license_reference_urls", "license_evidence_urls",
+                )
+            }
             baseline_text = first_candidate(baseline)
             memory_text = first_candidate(memory)
             if baseline_text is None or memory_text is None:
@@ -179,10 +316,12 @@ def build_blind_packet(
             pair = [
                 {"source_id": source_id, "source_reference": reference,
                  "source_text": source_text, "candidate_text": baseline_text,
+                 **reviewer_metadata,
                  "_arm": "baseline", "_model": baseline_model, "_prompt": baseline_prompt,
                  "_source_experiment_id": str(report.get("experiment_id", ""))},
                 {"source_id": source_id, "source_reference": reference,
                  "source_text": source_text, "candidate_text": memory_text,
+                 **reviewer_metadata,
                  "_arm": "memory", "_model": memory_model, "_prompt": memory_prompt,
                  "_source_experiment_id": str(report.get("experiment_id", ""))},
             ]
@@ -225,6 +364,13 @@ def build_blind_packet(
             "source_reference": row["source_reference"],
             "source_text": row["source_text"],
             "candidate_text": row["candidate_text"],
+            "source_edition": row["source_edition"],
+            "source_license": row["source_license"],
+            "source_url": row["source_url"],
+            "attribution_url": row["attribution_url"],
+            "license_version_note": row["license_version_note"],
+            "license_reference_urls": row["license_reference_urls"],
+            "license_evidence_urls": row["license_evidence_urls"],
         })
         output_key.append({
             "blind_id": blind_id,
@@ -284,9 +430,16 @@ def main() -> int:
     parser.add_argument("--key", type=Path, required=True,
                         help="Private mapping JSON. Do not share with the reviewer.")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--source-permissions", type=Path, default=DEFAULT_BLIND_PERMISSIONS,
+        help="Separate, source-specific private blind-evaluation permission registry.",
+    )
     args = parser.parse_args()
     try:
-        packet, key = build_blind_packet(args.input, args.study_id, args.seed)
+        source_permissions = load_blind_source_permissions(args.source_permissions)
+        packet, key = build_blind_packet(
+            args.input, args.study_id, args.seed, source_permissions=source_permissions
+        )
         write_jsonl(args.packet, packet)
         args.key.parent.mkdir(parents=True, exist_ok=True)
         args.key.write_text(json.dumps(key, ensure_ascii=False, indent=2), encoding="utf-8")
