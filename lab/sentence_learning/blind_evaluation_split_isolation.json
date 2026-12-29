@@ -87,7 +87,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-shulchan_aruch-8b59fda9120fb9e9"
       },
       {
         "source_id": "tanakh-genesis-1-1-additional-20261225",
@@ -97,7 +98,8 @@
         "max_validation_shared_chars": 28,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "train_validation_text_overlap"
+        "reason_code": "train_validation_text_overlap",
+        "source_approval_id": "human-source-preservation-source-preservation-additional-tanakh-genesis-1-1-20261225"
       },
       {
         "source_id": "gemara_bavli-65c3bb2dddb2b69356ff",
@@ -107,7 +109,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-65c3bb2dddb2b693"
       },
       {
         "source_id": "gemara_bavli-867f1ff2dafcfcdc9b58",
@@ -117,7 +120,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "train_text_overlap"
+        "reason_code": "train_text_overlap",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-867f1ff2dafcfcdc"
       },
       {
         "source_id": "gemara_bavli-8c6b91ce92d51402d086",
@@ -127,7 +131,8 @@
         "max_validation_shared_chars": 114,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_validation_match"
+        "reason_code": "exact_validation_match",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-8c6b91ce92d51402"
       },
       {
         "source_id": "gemara_bavli-c9ed9b3aae6acfa0a814",
@@ -137,7 +142,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-c9ed9b3aae6acfa0"
       },
       {
         "source_id": "gemara_yerushalmi-0cea43ba30caedb73342",
@@ -147,7 +153,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-0cea43ba30caedb7"
       },
       {
         "source_id": "gemara_yerushalmi-2722de7dd33de4e4859a",
@@ -157,7 +164,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-2722de7dd33de4e4"
       },
       {
         "source_id": "gemara_yerushalmi-6999f28370d328260dc0",
@@ -167,7 +175,8 @@
         "max_validation_shared_chars": 44,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "train_validation_text_overlap"
+        "reason_code": "train_validation_text_overlap",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-6999f28370d32826"
       },
       {
         "source_id": "gemara_yerushalmi-96b8fa495c67294126ae",
@@ -177,7 +186,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-96b8fa495c672941"
       },
       {
         "source_id": "rambam-01d3a81648ce5276f727",
@@ -187,7 +197,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 51,
         "split_clean": false,
-        "reason_code": "train_and_public_question_overlap"
+        "reason_code": "train_and_public_question_overlap",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-01d3a81648ce5276"
       },
       {
         "source_id": "tanakh-75c8b23f534463c7b0c9",
@@ -197,7 +208,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-tanakh-75c8b23f534463c7"
       },
       {
         "source_id": "tanakh-93f55d26fbecc1ba3654",
@@ -207,7 +219,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-tanakh-93f55d26fbecc1ba"
       },
       {
         "source_id": "tanakh-f0dc58c811cecc5be9c1",
@@ -217,7 +230,8 @@
         "max_validation_shared_chars": 0,
         "max_public_question_shared_chars": 0,
         "split_clean": false,
-        "reason_code": "exact_train_match"
+        "reason_code": "exact_train_match",
+        "source_approval_id": "human-source-preservation-source-preservation-tanakh-f0dc58c811cecc5b"
       }
     ]
   },
