@@ -185,3 +185,15 @@
 - נדרש להוסיף Node 22 (ו-OpenSSL check) ל-job הכללי של Python: `test_private_blind_webcrypto.py` מפעיל Node מתוך Python, וכרגע הוא עושה skip אם Node חסר.
 - דוח הצעה מלא עם YAML ו-9 בדיקות קבלה: [CI_BLIND_TEST_DEDUPLICATION_PROPOSAL_2026-12-29.md](CI_BLIND_TEST_DEDUPLICATION_PROPOSAL_2026-12-29.md).
 - לא בוצעו שינויים ב-workflows או בענף stage-c. ההצעה ממתינה לאימוץ על ידי המסלול האורכי; לא נוצר PR ולא בוצע merge.
+
+
+## ביקורת חזרה של Kaggle GPU — 29.12.2026
+
+- במדגם 100 Actions runs האחרונות בענף stage-c נמצאו 29/29 ריצות כושלות של workflow Kaggle GPU preflight #472184493, בין 06:41 ל-07:25 UTC.
+- Run #31 [52472679645](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52472679645) הגיש kernel בהצלחה, אך Kaggle החזיר ERROR. פלט ה-notebook: nvidia-smi לא נמצא, PyTorch 2.11.0+cpu, torch_cuda_build=null, cuda_available=false, gpu_device_count=0.
+- Read-only session Run #6 [52472866255](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52472866255) הצליח באימות/קריאה; ה-metadata שהוחזר הציג enable_gpu=true, machine_shape=NvidiaTeslaT4, אך docker_image=gcr.io/kaggle-images/python@sha256:... (CPU image). 5/6 ריצות read-only status במדגם הצליחו.
+- prepare_kaggle_probe.py מגדיר docker_image ו-docker_image_pinning_type, שאינם חלק מרשימת השדות המתועדת ב-Kaggle CLI; שדות enable_gpu ו-machine_shape וכן --accelerator NvidiaTeslaT4 כן מתועדים. הסיבה המדויקת ל-CPU image למרות accelerator T4 אינה מוכחת.
+- ה-workflow מופעל על lab/kaggle/**, הכולל גם Markdown תיעודי. לכן שינוי מסמך בלבד עשוי להגיש שוב GPU kernel. הצעה: להפוך runtime GPU dispatch לידני בלבד, ליצור static-only validation אוטומטי לקוד/metadata, להפסיק retry אוטומטי לאחר חתימת CPU-image mismatch, ולהשאיר את בדיקות ה-quota/active-session/read-only credentials הקיימות.
+- דוח מלא והצעת תיקון: [KAGGLE_GPU_PREFLIGHT_RETRY_AUDIT_2026-12-29.md](KAGGLE_GPU_PREFLIGHT_RETRY_AUDIT_2026-12-29.md).
+
+אין לבצע ניסיון GPU נוסף עד לשינוי מאומת ב-runtime/accelerator metadata או לתיקון מאומת מצד Kaggle. בדיקה זו הייתה לקריאה בלבד; לא נשלח kernel, לא נצרכה quota, לא שונו workflows/branches אחרות, ולא הופעל אימון.
