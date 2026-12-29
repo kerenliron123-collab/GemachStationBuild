@@ -83,7 +83,7 @@ def main() -> int:
             "Kaggle authentication succeeded, but the CLI did not expose the account handle. "
             "Add KAGGLE_USERNAME as a separate GitHub Actions secret containing your Kaggle profile slug."
         )
-    kernel_ref = f"{username}/torah-lab-gpu-preflight-gpu-image"
+    kernel_ref = f"{username}/torah-lab-gpu-preflight-clean-runtime-20261229"
     args.output_dir.mkdir(parents=True, exist_ok=True)
     notebook_payload = json.loads(args.notebook.read_text(encoding="utf-8"))
     kaggle_metadata = (notebook_payload.get("metadata") or {}).get("kaggle") or {}
@@ -94,26 +94,23 @@ def main() -> int:
     shutil.copy2(args.notebook, args.output_dir / "gpu_preflight.ipynb")
     metadata = {
         "id": kernel_ref,
-        "title": "Torah Lab GPU Preflight GPU Image",
+        "title": "Torah Lab GPU Preflight Clean Runtime 2026-12-29",
         "code_file": "gpu_preflight.ipynb",
         "language": "python",
         "kernel_type": "notebook",
         "is_private": "true",
         "enable_gpu": "true",
-        "enable_tpu": "false",
         "enable_internet": "false",
         "machine_shape": "NvidiaTeslaT4",
-        "docker_image": "gcr.io/kaggle-gpu-images/python",
-        "docker_image_pinning_type": "latest",
         "dataset_sources": [],
         "competition_sources": [],
         "kernel_sources": [],
         "model_sources": [],
     }
-    if metadata.get("docker_image") != "gcr.io/kaggle-gpu-images/python":
-        raise SystemExit("Fresh GPU probe must explicitly request Kaggle's official GPU Docker image.")
     if metadata.get("enable_gpu") != "true" or metadata.get("machine_shape") != "NvidiaTeslaT4":
         raise SystemExit("Prepared kernel metadata does not request the NVIDIA T4 accelerator.")
+    if "docker_image" in metadata or "docker_image_pinning_type" in metadata:
+        raise SystemExit("GPU runtime must not inherit or pin a stale Docker image.")
     if metadata.get("docker_image_pinning_type") != "latest":
         raise SystemExit("Prepared kernel must request the latest compatible Kaggle runtime image.")
     (args.output_dir / "kernel-metadata.json").write_text(
@@ -123,7 +120,8 @@ def main() -> int:
         handle.write(f"kernel_ref={kernel_ref}\n")
         handle.write(f"kaggle_username={username}\n")
     print(f"Prepared private GPU preflight kernel for Kaggle account: {username}")
-    print("Kernel metadata requests NVIDIA T4x2; no model or training data is included.")
+    print("Kernel metadata requests NVIDIA T4x2 via supported accelerator fields only.")
+    print("No Docker image override, model, training data, or user corpus is included.")
     return 0
 
 if __name__ == "__main__":
