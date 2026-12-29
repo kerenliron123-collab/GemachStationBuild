@@ -80,7 +80,7 @@ jobs:
           )
           runtime_selected = [row for row in selected if "_runtime_retrieval_permission" in row]
           isolated_selected = [row for row in selected if "_isolated_pair_permission" in row]
-          assert validation["approved_blind_evaluation_sources"] == 20
+          assert validation["approved_blind_evaluation_permission_records"] == 20
           assert len(selected) == 20
           assert len(runtime_selected) == 17
           assert len(isolated_selected) == 3
