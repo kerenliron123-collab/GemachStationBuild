@@ -162,6 +162,11 @@ def build_requests(
         for row in [*initial_test, *expanded_test]
         if row.get("reference")
     }
+    public_test_hashes = {
+        hashlib.sha256(row["text"].encode("utf-8")).hexdigest()
+        for row in [*initial_test, *expanded_test]
+        if isinstance(row.get("text"), str) and row.get("text")
+    }
 
     requests: list[dict[str, Any]] = []
     excluded_count = 0
@@ -186,6 +191,7 @@ def build_requests(
         public_test_overlap = (
             str(row.get("source_id", "")) in public_test_ids
             or (str(row.get("domain", "")), str(row.get("reference", ""))) in public_test_references
+            or source_hash in public_test_hashes
         )
         sft_exclusion = exclusions_by_approval.get(approval_id)
         if public_test_overlap:
