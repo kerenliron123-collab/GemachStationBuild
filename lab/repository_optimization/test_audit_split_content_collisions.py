@@ -37,6 +37,24 @@ class InputHandlingTests(unittest.TestCase):
             with open_jsonl(p, "blind") as f:
                 self.assertEqual(json.loads(next(f))["question_id"], "q1")
 
+    def test_blind_nested_zip_wrapper_reads_questions_only(self):
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "torah-blind-test-questions.zip"
+            nested_buffer = io.BytesIO()
+            with zipfile.ZipFile(nested_buffer, "w") as nested:
+                nested.writestr("manifest.json", "{}")
+                nested.writestr(
+                    "questions.jsonl",
+                    json.dumps({"question_id": "nested-q", "question_type": "reference_lookup_exact_excerpt", "question": "instruction:\\nקטע"}, ensure_ascii=False) + "\\n",
+                )
+                # Deliberately invalid JSON: success proves this member is not read.
+                nested.writestr("answer_key.jsonl", "THIS IS NOT JSON AND MUST NOT BE OPENED")
+            with zipfile.ZipFile(p, "w") as outer:
+                outer.writestr("torah-blind-test-questions.zip", nested_buffer.getvalue())
+            with open_jsonl(p, "blind") as stream:
+                self.assertEqual(json.loads(next(stream))["question_id"], "nested-q")
+
     def test_rejects_answer_key_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "answer_key.jsonl"
