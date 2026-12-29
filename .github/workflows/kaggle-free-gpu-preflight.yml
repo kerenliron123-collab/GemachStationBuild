@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_gpu_eligible:
-        description: "Confirm this Kaggle account has completed the required phone verification and its UI enables GPU accelerators."
+        description: "Confirm the existing Fresh notebook shows GPU T4 x2 selected in Settings → Accelerator, and authorize one hardware-only smoke test."
         required: true
         type: boolean
         default: false
@@ -110,7 +110,7 @@ jobs:
           fi
           unset CREDENTIAL_INPUT
 
-      - name: Prepare private GPU probe kernel
+      - name: Prepare the exact existing Fresh GPU notebook
         id: prepare
         run: |
           python lab/kaggle/prepare_kaggle_probe.py \
@@ -234,7 +234,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          kaggle kernels list --mine --page-size 20 --csv > "${RUNNER_TEMP}/kaggle-owned-kernels.csv"
+          kaggle kernels list --mine --page-size 100 --csv > "${RUNNER_TEMP}/kaggle-owned-kernels.csv"
           python - <<'PY'
           import csv
           import os
@@ -297,7 +297,7 @@ jobs:
               raise SystemExit("A Torah Lab GPU preflight kernel is already queued/running; refusing another session.")
           PY
 
-      - name: Submit first private kernel version directly with GPU accelerator
+      - name: Update the existing Fresh notebook and run one GPU-only preflight
         env:
           KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
         run: |
@@ -306,7 +306,7 @@ jobs:
             --path "${RUNNER_TEMP}/kaggle-gpu-probe" \
             --accelerator NvidiaTeslaT4 \
             --timeout 600
-          echo "Kaggle GPU preflight kernel submitted: ${KAGGLE_KERNEL_REF}"
+          echo "Updated existing Kaggle Fresh notebook and submitted GPU preflight: ${KAGGLE_KERNEL_REF}"
 
       - name: Wait for Kaggle preflight
         env:

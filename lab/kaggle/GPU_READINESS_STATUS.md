@@ -105,3 +105,25 @@ Kaggle staff state that GPU accelerators are restricted to phone-verified accoun
 ## Preventing unnecessary accelerator retries
 
 A documentation-only update previously triggered another run because the old path filter covered all of `lab/kaggle/**`. The path filter has now been narrowed to the probe implementation and notebook only. In addition, the workflow's GPU job now runs only by manual dispatch with an explicit boolean confirmation that the Kaggle account has completed the required phone verification and the UI enables GPU accelerators. Pushes can no longer spend GPU quota merely because code or report files changed.
+
+
+## Corrected target after the user's Kaggle UI screenshot — 29 December 2026
+
+The user's screenshot shows a Kaggle Notebook titled **Torah Lab GPU Preflight Fresh**, with URL slug `kerenavigdor/torah-lab-gpu-preflight-fresh`. In Settings → Accelerator, the check mark is beside **GPU T4 x2**. The same screenshot shows `Draft saved`, `Draft Session off`, and a `Save Version 7` control. This is evidence that the Fresh notebook's editor draft has GPU T4 x2 selected; it is not yet evidence that a runtime session has allocated a GPU.
+
+Important correction: the four earlier GitHub Actions runs did **not** target this Fresh notebook. The old generator created/updated `kerenavigdor/torah-lab-gpu-preflight-gpu-image`. Those four CPU-only reports therefore describe the wrong Kaggle notebook and cannot be used to conclude that the Fresh notebook is ineligible, that phone verification is missing, or that GPU allocation fails for the Fresh notebook.
+
+Kaggle's CLI maintainers confirm that `NvidiaTeslaT4` is the API identifier for **GPU T4 x2**; it represents two T4 GPUs. They also explain that selecting an accelerator in the editor changes the interactive draft until a version is saved, and that `kaggle kernels push` updates an existing kernel when the exact ID is supplied (otherwise it creates a new kernel). References: [Kaggle CLI issue #1196](https://github.com/Kaggle/kaggle-cli/issues/1196), [Kaggle kernel CLI documentation](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md).
+
+## Fresh notebook targeting correction
+
+The generator now targets `<authenticated-account>/torah-lab-gpu-preflight-fresh`, matching the screenshot's slug. Before writing metadata or submitting a run, it checks the read-only owned-kernel listing for that exact full reference and fails closed if it is absent. It must not silently create a new notebook under another slug. The workflow now lists up to 100 owned kernels and labels the step as updating the exact existing Fresh notebook. It preserves `enable_gpu=true`, `machine_shape=NvidiaTeslaT4`, `docker_image_pinning_type=latest`, and the no-image-pin rule.
+
+The manual workflow confirmation now asks the user to confirm the exact Fresh notebook shows GPU T4 x2 selected and authorizes one hardware-only smoke test. This avoids treating phone verification as established fact.
+
+## Corrected interpretation of previous results
+
+- Four API-triggered runs targeted `torah-lab-gpu-preflight-gpu-image`, not `torah-lab-gpu-preflight-fresh`.
+- Those runs received a CPU runtime, but they do not establish the Fresh notebook's runtime eligibility.
+- The Fresh notebook's visible accelerator selection is confirmed from the user's screenshot; an actual running session, CUDA device, VRAM allocation, and matrix operation are still pending.
+- Do not reuse the old CPU-only runs as evidence about the Fresh notebook.

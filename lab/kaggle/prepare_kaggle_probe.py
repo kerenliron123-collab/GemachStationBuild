@@ -65,6 +65,21 @@ def account_from_kernel_list(path: Path) -> str | None:
         return None
     return None
 
+def kernel_ref_exists(path: Path, expected_ref: str) -> bool:
+    """Require the exact existing notebook; never create a second notebook by typo."""
+    if not path.is_file():
+        return False
+    try:
+        with path.open(newline="", encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                ref = next((row.get(key) for key in ("ref", "Ref", "kernelRef", "kernel_ref")
+                            if row.get(key)), None)
+                if isinstance(ref, str) and ref.strip().lower() == expected_ref.lower():
+                    return True
+    except (OSError, csv.Error):
+        return False
+    return False
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -83,7 +98,12 @@ def main() -> int:
             "Kaggle authentication succeeded, but the CLI did not expose the account handle. "
             "Add KAGGLE_USERNAME as a separate GitHub Actions secret containing your Kaggle profile slug."
         )
-    kernel_ref = f"{username}/torah-lab-gpu-preflight-gpu-image"
+    kernel_ref = f"{username}/torah-lab-gpu-preflight-fresh"
+    if not kernel_ref_exists(args.kernel_list, kernel_ref):
+        raise SystemExit(
+            f"Exact existing Kaggle notebook {kernel_ref!r} was not found in the owned-kernel list. "
+            "Refusing to create or update a different kernel. Confirm the account/slug and retry."
+        )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     notebook_payload = json.loads(args.notebook.read_text(encoding="utf-8"))
     kaggle_metadata = (notebook_payload.get("metadata") or {}).get("kaggle") or {}
@@ -94,7 +114,7 @@ def main() -> int:
     shutil.copy2(args.notebook, args.output_dir / "gpu_preflight.ipynb")
     metadata = {
         "id": kernel_ref,
-        "title": "Torah Lab GPU Preflight GPU Image",
+        "title": "Torah Lab GPU Preflight Fresh",
         "code_file": "gpu_preflight.ipynb",
         "language": "python",
         "kernel_type": "notebook",
@@ -119,8 +139,8 @@ def main() -> int:
     with args.github_output.open("a", encoding="utf-8") as handle:
         handle.write(f"kernel_ref={kernel_ref}\n")
         handle.write(f"kaggle_username={username}\n")
-    print(f"Prepared private GPU preflight kernel for Kaggle account: {username}")
-    print("Kernel metadata requests NVIDIA T4x2; no model or training data is included.")
+    print(f"Prepared update for existing private Kaggle notebook: {kernel_ref}")
+    print("Existing notebook target verified; metadata requests NVIDIA T4x2. No model or training data is included.")
     return 0
 
 if __name__ == "__main__":
