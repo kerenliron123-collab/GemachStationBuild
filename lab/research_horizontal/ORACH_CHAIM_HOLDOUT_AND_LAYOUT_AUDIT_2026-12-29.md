@@ -275,3 +275,23 @@ The Commons page-51 thumbnail was successfully opened in the browser at 1,280 px
 ### Next measurable gate
 
 Obtain the page image and pinned source payload as local files; then segment the main text and each commentary region independently, align only the Hebrew base-text region to seifim 25:12–25:13, and calculate CER after a documented normalization profile. Do not score the full page as a single block and do not promote this pair to training or blind hold-out until source identity and model-overlap checks are complete.
+
+
+## Successful browser opening of the actual page-51 scan image — 2026-12-29
+
+The Commons file page was reopened and its linked [Wikisource page 51](https://en.wikisource.org/wiki/Page:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/51) was opened. Clicking the page's **Image** link successfully displayed the actual page-51 scan thumbnail (nominal 1,280 px wide), not merely the cover or a generic PDF preview.
+
+Visual confirmation:
+- The printed page is right-to-left and has the Siman 25 heading.
+- The page is composed of multiple physically distinct text blocks/columns, with the main Shulchan Aruch text and surrounding printed commentary regions. Reading order and text families must be segmented before scoring.
+- The Wikisource page transcription is explicitly marked **needs proofreading** and its English translation of sections 12–13 remains a page-location anchor only.
+
+A local image download was attempted through the direct Commons thumbnail, the upload.wikimedia original-PDF URL, the upload.wikimedia thumbnail host, and Commons Special:Redirect/file. These routes failed in this runtime. Thus the image was visually reviewed in-browser, but no local image file, crops, page hash, pixel coordinates, or automated OCR exists. This supersedes only the earlier statement that the page-51 thumbnail had not yet been opened; it does **not** supersede the pending statuses for line alignment, hold-out approval, or training permission.
+
+### Current boundary
+
+**Achieved:** actual page image opened; page/Siman anchor confirmed; external generated Hebrew sections 25:12–25:13 available with content fingerprints.
+
+**Still pending:** local image acquisition; local source JSON download and recomputation of its raw-byte SHA-256; physical-copy identity between the Commons scan and Sefaria digital text; column segmentation and line-level alignment; any OCR/CER/WER result; model-overlap check; hold-out freeze.
+
+No SFT/LoRA, paid compute, app/production, training workflow, or stage-c files were changed.
