@@ -170,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     records = build_candidate_records(index, git_blob_sha)
     Path(args.out_jsonl).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out_md).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out_jsonl).write_text("".join(json.dumps(r,ensure_ascii=False,separators=(",",":"))+"\\n" for r in records),encoding="utf-8")
+    Path(args.out_jsonl).write_text("".join(json.dumps(r,ensure_ascii=False,separators=(",",":"))+"\n" for r in records),encoding="utf-8")
     Path(args.out_md).write_text(render_markdown(records,git_blob_sha),encoding="utf-8")
     print(json.dumps({"status":"completed_metadata_only","candidate_tractates":len(records),"scan_pages":sum(r["scan_page_count"] for r in records),"source_index_git_blob_sha":git_blob_sha,"text_extracted":False,"private_blind_permission_created":False,"training_authorized":False},ensure_ascii=False))
     return 0
