@@ -72,7 +72,7 @@ jobs:
               or bava.get("permission_status") != "approved"
               or bava.get("runtime_retrieval_allowed") is not True
               or bava.get("usage_scope") != "read_only_exact_source_retrieval"
-              or bava.get("source_text_sha256") != "86c745d083600e77c26bfcf4934a7d1d4766"
+              or bava.get("source_text_sha256") != "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766"
               or bava.get("private_blind_holdout_eligible") is not False
               or bava.get("blind_evaluation_allowed") is not False
               or any(bava.get(key) is not False for key in ("sft_eligible", "lora_eligible", "model_rewrite_allowed", "model_weights_update_allowed"))
