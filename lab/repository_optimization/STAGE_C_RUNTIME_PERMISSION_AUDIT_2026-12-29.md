@@ -1,63 +1,107 @@
-# Audit מצב הרשאות השליפה ב-stage-c — 29.12.2026
+# בדיקה חוזרת: הרשאות שליפה ב-stage-c — 29.12.2026
+
+> **המסמך מחליף את המסקנות הקודמות בדוח המחקר.** האזהרה על שלושה שדות חסרים ועל 18 אי-התאמות בטקסט ראיית האישור אינה תקפה ל-snapshot העדכני. הוולידטור ורשומות ההרשאה אומתו בהצלחה ב-CI #52590287579.
 
 ## תקציר
 
-בדיקת snapshot עדכני של `torah-lab-stage-c` גילתה שהמצב השתנה מאז snapshot קודם: ברישום הנוכחי יש **19 הרשאות שליפה מאושרות לקריאה מדויקת בלבד**, ולא 20 כפי שנכתב בעדכון המחקר הקודם. כל 19 הרשומות מחוברות לרשומת מקור ולמזהה אישור תואמים, אך הוולידטור הקיים צפוי להיכשל על אי־התאמות בין קובץ ההרשאות לקובץ ה-JS.
+ראש ענף torah-lab-stage-c בעת הבדיקה: 2e73748ad7f25fe70da45b4dad7d2bc32f59dc34.
 
-הבדיקה בוצעה לקריאה בלבד. לא הופעל workflow, לא נקראו holdout או answer key, לא בוצע inference או אימון, ולא שונו קבצים בענף `torah-lab-stage-c`.
+- נמצאו 19 הרשאות שליפה פעילות, כולן מאושרות ובהיקף read_only_exact_source_retrieval.
+- 19 הרשומות תואמות ל-19 רשומות ב-JS ול-19 מזהי מקור ואישור ייחודיים. לכל הרשאה Git blob SHA תואם לקובץ ה-JS הנוכחי.
+- בכל 19 הרשומות חסומות הרשאות SFT, LoRA, שכתוב, עדכון משקולות, הערכה עיוורת ו-holdout פרטי.
+- חושן משפט שפ״ח:ג׳ חסום במכוון בשל סתירת זכויות מתועדת. ברכות ב׳ ע״א/משנה נשאר מחוץ למאגר כי רשומת האישור אינה שלמה.
+- CI אחרון שבדק את קובצי ההרשאות והוולידטור עבר: 293/293 בדיקות Python, 95/95 בדיקות Node, ושלב אימות שרשרת ההרשאות הצליח.
+- אין הרשאות אימון, אין הרשאות holdout/הערכה עיוורת מתוך מאגר השליפה, שער האיכות העיוור סגור, GPU אינו מאומת, אימון לא התחיל והמשקולות לא השתנו.
 
-## מצב הענף והקבצים שנצפו
+## קבצים ו-SHA נוכחיים
 
-בהשוואה לראש הענף שנצפה קודם, `4954b9f27ea9b2fabda579c789bef56451aab990`, ענף `torah-lab-stage-c` התקדם בשני commits. בהשוואה זו השתנו רק:
-- `lab/sentence_learning/approved_runtime_source_memory_data.js`
-- `lab/sentence_learning/runtime_memory_permissions.jsonl`
+| קובץ | Git blob SHA |
+|---|---|
+| runtime_memory_permissions.jsonl | a0cadc9804ef98136b310b0a4b991ee1cb1505ab |
+| approved_runtime_source_memory_data.js | 7913ea74e1638a9bdeaca9e2f89501029227bb1b |
+| human_approvals.jsonl | 09d8acde9b4dbb39ea1ca52dcb54732327707015 |
+| validate_runtime_memory_permissions.py | af6a774ef61ae29c26773ac2b1a9d32926967067 |
+| test_runtime_memory_permissions.py | cd4b98bc0e30a9259fdf88c727e6a29e62dddb3e |
+| runtime_retrieval_permission_exclusions.jsonl | 85206cd5ffbf0c6e7d79d9ac7603cd990ae9fee7 |
+| PROJECT_PROGRESS_2026-12-29.md | 9346e81de3a404162fa872d5f7565b06f658a1c0 |
+| HANDOFF_2026-12-29.md | 1a339a3410da507b88f0aa9ff2f015abbf801dec |
 
-גיבובי Git של הקבצים שנקראו ב-snapshot:
-- `runtime_memory_permissions.jsonl`: `997e2f2dce4ca1e218a595c280dd3f27cb586cda`
-- `approved_runtime_source_memory_data.js`: `cba95f87c1dae96621cf7078a94c33178ac03177`
-- `human_approvals.jsonl`: `09d8acde9b4dbb39ea1ca52dcb54732327707015`
-- `validate_runtime_memory_permissions.py`: `af6a774ef61ae29c26773ac2b1a9d32926967067`
-- `test_runtime_memory_permissions.py`: `cd4b98bc0e30a9259fdf88c727e6a29e62dddb3e`
-- `PROJECT_PROGRESS_2026-12-29.md`: `a1e61a0fa8c4940d1ee142251d3b50763af82053`
-- `HANDOFF_2026-12-29.md`: `37b9b4f42e2e9866dfc6cb3addef4e0d27579415`
+כל 19 הרשומות ב-runtime_memory_permissions.jsonl מצביעות ל-Git blob SHA 7913ea74e1638a9bdeaca9e2f89501029227bb1b, שהוא ה-SHA הנוכחי של קובץ המאגר ב-JS.
 
-## תמונת הרשאות בפועל
+## פילוח המקורות והרישיונות
 
-- רשומות בקובץ ההרשאות: **19**.
-- רשומות בקובץ ה-JS: **19**.
-- רשומות ב-`human_approvals.jsonl`: **21**.
-- כל 19 ההרשאות הן `approved`, עם `runtime_retrieval_allowed=true` והיקף `read_only_exact_source_retrieval`.
-- התאמה חד-חד-ערכית בין 19 מזהי המקור, מזהי האישור ורשומות ה-JS: תקינה.
-- כל 19 הרשומות מפנות ל-Git blob SHA הנוכחי של קובץ ה-JS: תקין.
-- לא נמצאו מזהי הרשאה כפולים, רשומות מקור יתומות או הרשאות ללא אישור מקור מתאים.
-- חלוקה: תנ״ך 6, בבלי 4, ירושלמי 4, רמב״ם 4, שולחן ערוך 1.
-- `sft_eligible=false`, `lora_eligible=false`, `model_rewrite_allowed=false`, `model_weights_update_allowed=false`, `blind_evaluation_allowed=false` ו-`private_blind_holdout_eligible=false` בכל 19 הרשומות.
+| תחום | מספר מקורות פעילים |
+|---|---:|
+| תנ״ך | 6 |
+| תלמוד בבלי | 4 |
+| תלמוד ירושלמי | 4 |
+| רמב״ם | 4 |
+| שולחן ערוך | 1 |
+| סה״כ | 19 |
 
-יש שתי רשומות אישור מקור שאינן מקושרות להרשאת שליפה: ברכות ב׳ ע״א, וכן חושן משפט שפ״ח:ג׳. האחרונה הייתה קיימת ב-snapshot הקודם בתוך רישום הזיכרון, אך כעת הוסרה מקובץ הזיכרון ומקובץ ההרשאות; היא עדיין מופיעה ב-`human_approvals.jsonl`. מאחר שלא תועד במידע שנבדק אם זו שלילה, ביטול הרשאה או הסרה מנהלית, אין לפרש זאת כביטול מפורש; עד להבהרה אין הרשאת שליפה פעילה למקור זה.
+| רישיון לפי הרשומה המדויקת | מספר |
+|---|---:|
+| CC-BY | 4 |
+| CC-BY-SA | 14 |
+| Public Domain | 1 |
 
-**המשמעות לשערים:** מספר ההרשאות הנוכחי הוא 19, כלומר חסרה הרשאה אחת כדי להגיע לסף 20 מקורות שליפה שנזכר בתנאי ה-smoke. בכל מקרה, 19 הרשאות השליפה אינן הרשאות אימון או הערכה עיוורת. יש אפס מקורות מורשים לאימון ואפס מקורות מורשים להערכה עיוורת. בראשית א׳:ג׳ מסומן כבעל חפיפה למבחן ציבורי, ובראשית א׳:א׳ מסומן כהחרגת SFT.
+## החרגות ומגבלות
 
-## חסם בוולידטור
+### חושן משפט שפ״ח:ג׳
 
-הקובץ `validate_runtime_memory_permissions.py` מכוון כעת לקובץ הנכון, `approved_runtime_source_memory_data.js`, ויש בו בדיקה מפורשת של התאמת שדות ההרשאה לרשומת ה-JS. בבדיקת התאמה סטטית מול כל תנאי הוולידטור נמצאו:
+אישור שימור נוסח למקור קיים ב-human_approvals.jsonl, אך הוא אינו הרשאת שליפה. בקשת השליפה לא הופעלה, והמקור רשום ב-runtime_retrieval_permission_exclusions.jsonl עם status=blocked_due_rights_conflict ו-scope=exclude_from_runtime_retrieval_until_rights_resolved.
 
-1. **הרשומת הוותיקה — שו״ע אורח חיים קי״ז:ד׳:** קובץ ההרשאות חסרים השדות `permission_approval_scope`, `sft_training_excluded_by_user` ו-`public_test_overlap`. שלושת השדות קיימים ברשומת ה-JS; שני הדגלים הם `false`. הוולידטור כולל את שלושתם בשדות החובה ולכן הרשומה נכשלת.
-2. **18 הרשומות החדשות:** `permission_approval_evidence` בקובץ ההרשאות מכיל נוסח כללי משותף, בעוד `runtime_retrieval_approval_evidence` ברשומת ה-JS מכיל נוסח פרטני לכל מקור. הוולידטור דורש שוויון טקסטואלי מדויק בין השדות, ולכן כל 18 הרשומות נכשלות בהתאמה זו.
+Sefaria מציג Public Domain למהדורת Lemberg 1898, ואילו רשומת הספרייה הלאומית המדויקת NNL_ALEPH990020977730205171 מציגה copyright_restricted_no_license. הכרך מתואר כמכיל חומר נוסף/ביאורים; הסריקה המדויקת, שכבת גוף הטקסט והפרדת שכבות הביאור לא אומתו. אין מדובר בביטול מפורש של הסכמת המשתמש אלא בחסם זכויות עצמאי. אין להפעיל את המקור עד לפתרון הסתירה.
 
-לכן בדיקת המאגר `test_current_repository_permission_chain_passes` בקובץ `test_runtime_memory_permissions.py` צפויה להיכשל עד ליישור הנתונים. זו **בדיקה סטטית של תנאי הקוד והרשומות**, לא הרצה בפועל של קובץ ה-Python או של GitHub Actions; לא מצאתי אישור CI עדכני ל-snapshot הזה.
+### ברכות ב׳ ע״א/משנה והחרגות נוספות
 
-## פער בדוחות stage-c
+- ברכות ב׳ ע״א/משנה: רשומת האישור אינה שלמה דיה לבדיקות גיבוב, הסכמה ואסמכתאות; לא הופעלה.
+- בראשית א׳:א׳: המשתמש החריג אותו ממחזור SFT; הרשאת השליפה הנפרדת נשארת לקריאה מדויקת בלבד.
+- בראשית א׳:ג׳: מותר לשליפה בלבד, אך מסומן public_test_overlap=true; אינו מתאים ל-holdout פרטי או להערכה עיוורת.
+- בכל 19 הרשאות השליפה blind_evaluation_allowed=false ו-private_blind_holdout_eligible=false.
 
-הקבצים `PROJECT_PROGRESS_2026-12-29.md` ו-`HANDOFF_2026-12-29.md` עדיין מתארים את המצב שקדם לאישור: מקור אחד מורשה ו-19 בקשות ממתינות. הם אינם משקפים את 19 הרשאות השליפה שנמצאו בקבצים החיים, את הסרת חושן משפט שפ״ח:ג׳ מרישום runtime, או את אי-ההתאמות בוולידטור.
+## CI ואימות
 
-## פעולות מומלצות לבעל המסלול האורכי
+- ריצת CI: #52590287579; נבדק commit d77a2b5749a6e7faf223c53436861f1ea0faa277.
+- job python-tests הסתיים success; שלב Validate committed read-only runtime permission chain הצליח; שלב קומפילציה ובדיקות Python הצליח; בניית חבילת בקשות הרשאה הצליחה.
+- job node-tests הסתיים success; בדיקות source bridge הצליחו.
+- ה-HANDOFF העדכני בענף stage-c מדווח שהוולידטור אימת 19/19, ושעברו 293 בדיקות Python ו-95 בדיקות Node.
+- השוואת commit בין d77a2b5… לבין ראש הענף 2e73748… מצאה שלושה commits ששינו מסמכי תיעוד בלבד: HANDOFF_2026-12-29.md, PROJECT_PROGRESS_2026-12-29.md ו-RUNTIME_RETRIEVAL_PERMISSION_REVIEW_GUIDE_2026-12-29.md. קובצי ההרשאות, JS, הוולידטור והבדיקות לא השתנו מאז ה-CI המוצלח.
+- לא נמצאה ריצת CI נפרדת ל-commit התיעוד האחרון; אין שינוי קוד/נתונים מאז הריצה שבדקה את שרשרת ההרשאות.
 
-1. להכריע ולתעד את הסטטוס של חושן משפט שפ״ח:ג׳: האם הרשאת השליפה לא אושרה, בוטלה, או שהרשומה הוסרה מסיבה אחרת. אין להחזיר אותה ללא בסיס הרשאה מפורש.
-2. להשלים ברשומת אורח חיים קי״ז:ד׳ את שדות ה-scope והדגלים החסרים, לפי ההרשאה הקיימת ובאופן תואם לרשומת ה-JS.
-3. ליישר את טקסט ראיית האישור ב-18 הרשומות החדשות בין `runtime_memory_permissions.jsonl` לבין `approved_runtime_source_memory_data.js`. יש לבחור את נוסח הראיה המתועד לכל מקור ולשמור התאמה מדויקת בשני הקבצים.
-4. לעדכן את דוח ההתקדמות ואת ה-handoff המרכזי ל-19 הרשאות שליפה בפועל, 0 הרשאות אימון, 0 הרשאות הערכה עיוורת, ולציין שחסרה הרשאה אחת לסף 20.
-5. להריץ את הוולידטור ואת ה-workflow המהיר לאחר תיקון הנתונים, ולתעד את מזהה הריצה וה-commit שנבדק. אין להפעיל את ה-smoke הכבד, GPU או אימון כתוצאה מהתיקון הזה בלבד.
+## תיקון הממצא הקודם
+
+הדוח הקודם טען סטטית כי ברשומת אורח חיים קי״ז:ד׳ חסרים שלושה שדות וכי טקסט ראיית האישור שונה ב-18 רשומות. ממצא זה אינו מתאר את ה-snapshot הנוכחי ואינו תקלה פתוחה. CI מאוחר יותר הפעיל את הוולידטור עצמו על קובצי ההרשאות והמקורות הנוכחיים ואימת את כל 19 הרשומות. יש להתייחס לדוח הקודם כממצא היסטורי שהתיישן, ולא כהנחיה לתיקון בענף האורכי.
+
+## פערי השערים — ההמלצה למסלול ההמשך
+
+| סוג שימוש | מצב נוכחי |
+|---|---:|
+| שליפה מדויקת לקריאה בלבד | 19 מורשים |
+| שימוש ב-holdout פרטי מתוך הרשאות השליפה | 0 מורשים |
+| הערכה עיוורת מתוך הרשאות השליפה | 0 מורשים |
+| החלטות זכויות אימון | 14 pending;‏ 0 מאושרות |
+| הרשאות אימון | 0 |
+
+קובץ training_rights_decisions.jsonl כולל 14 החלטות, כולן pending ו-training_authorized=false: תנ״ך 5, בבלי 4, ירושלמי 4 ושולחן ערוך 1.
+
+נדרשים לפחות 20 מקורות מזווגים להערכה עיוורת, אך הוספת הרשאת שליפה מספר 20 אינה פותרת את שער ההערכה: כל 19 הרשאות השליפה הקיימות אוסרות שימוש בהערכה עיוורת וב-holdout פרטי. נדרשות הרשאות נפרדות ומפורשות להערכה, לצד holdout פרטי חדש ומוגן. יש לסגור בנפרד את זכויות האימון. אין להסיק מאחת ההרשאות על האחרות.
+
+## שערים קובעים
+
+```
+runtime_retrieval_authorized_sources = 19
+private_blind_holdout_eligible_sources = 0
+blind_evaluation_allowed_sources = 0
+training_authorized_sources = 0
+project_training_run_authorized = false
+blind_quality_gate_passed = false
+gpu_training_ready = false
+training_started = false
+model_weights_changed = false
+overall_project_progress = 43%
+```
 
 ## גבולות
 
-הדוח נשמר בענף המחקר `torah-lab-repo-optimization` בלבד. לא נעשה שינוי ב-`torah-lab-stage-c`, ב-`main`, בייצור, ב-workflows, בנתוני האימון, ב-secrets, ב-checkpoints או במשקולות. אין PR או merge.
+הבדיקה בוצעה לקריאה בלבד בענף torah-lab-stage-c. המסמכים מתעדכנים בענף המחקר בלבד. לא שונו stage-c,‏ main,‏ production, workflows, מקורות, הרשאות, secrets, checkpoints או משקולות. לא נפתח test/answer key, לא הופעל inference ולא בוצע אימון. אין PR או merge.
