@@ -56,5 +56,11 @@ training_started                     = false
 model_weights_changed                = false
 ```
 
-## Remaining validation
-Run the blocker branch's permission CI after these changes. No merge, PR, production change, inference, model training, or weight update was performed.
+## Validation result — PASS
+- GitHub Actions [#52595933708](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52595933708) completed successfully on commit `d83d83c76502a5a431120f15c26f7c721dac074e`.
+- All 8 runtime permission unit tests passed.
+- `validate_runtime_memory_permissions.py` passed against the active registry and rights-exclusion file.
+- Verified: 19 active permission rows, 19 exact matching runtime records, and 1 separately blocked rights-conflict source.
+- All active permission rows point to current registry blob `12cdc767106b35a16bf5aa92e34afe96bb4acf69`.
+
+The earlier statement of a stage-c validator/runtime mismatch is superseded: the current stage-c browser-extension loader, registry, validator, and tests agree. This blocker branch's own extra Choshen Mishpat record was the rights issue corrected here. No merge, PR, production change, inference, training, or weight update was performed.
