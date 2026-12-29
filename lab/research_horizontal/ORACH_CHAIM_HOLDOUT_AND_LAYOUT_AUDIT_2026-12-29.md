@@ -180,7 +180,7 @@ The Wikisource transcription remains unsuitable as Hebrew ground truth: it is an
 The exact index match is now converted into a reproducible local retrieval manifest and script:
 
 - `lab/research_horizontal/ORACH_CHAIM_SOURCE_INDEX_2026-12-29.json` pins Sefaria-Export commit `b271cadec2cb978599a7742a7626eefc37a41cfa`, books.json Git blob `d838e3a90536a79afbef70d73a686fbf2c54b1ce`, exact machine `versionTitle`, and the 14 Hebrew records (base text plus 13 commentary entries).
-- `lab/research_horizontal/tools/fetch_orach_chaim_reference.py` uses Python standard library only. It downloads the pinned index, asserts the exact record count and version string, offers a dry-run by default, and only downloads when `--download` is explicitly supplied. It JSON-validates each record, hashes every file, writes a download manifest, and refuses to overwrite a non-empty output directory.
+- `lab/research_horizontal/tools/fetch_orach_chaim_reference.py` uses Python standard library only. It downloads the pinned index, verifies its Git blob SHA-1, asserts the exact record count and version string, offers a dry-run by default, and only downloads when `--download` is explicitly supplied. It JSON-validates each record, hashes every file, writes a download manifest, and refuses to overwrite a non-empty output directory.
 - Downloaded texts are intended to remain outside Git. The utility does not approve training, rights, or physical-page mapping. It does not run OCR.
 - The runtime's direct GCS and Sefaria API attempts remain inaccessible, so the script has not been able to download the files in this session.
  
