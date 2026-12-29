@@ -105,10 +105,21 @@ def build_test_packet(input_paths, study_id, seed=42):
 
 
 class BlindReviewTests(unittest.TestCase):
-    def test_current_registry_has_17_eligible_sources_and_excludes_prior_blind_use(self):
+    def test_current_registry_has_20_eligible_sources_and_excludes_prior_blind_use(self):
         permissions = load_blind_source_permissions()
-        self.assertEqual(len(permissions), 17)
+        self.assertEqual(len(permissions), 20)
         self.assertNotIn("human-source-preservation-source-preservation-tanakh-d898ea63697883bb", permissions)
+        approved_rambam_ids = {
+            "human-source-preservation-rambam-98766ba89f5e6384fad2",
+            "human-source-preservation-rambam-12ba488370b34dfbb4e4",
+            "human-source-preservation-rambam-9e06d101e394534c5d28",
+        }
+        self.assertTrue(approved_rambam_ids.issubset(set(permissions)))
+        for approval_id in approved_rambam_ids:
+            row = permissions[approval_id]
+            self.assertEqual(row["source_license"], "CC-BY-SA 4.0")
+            self.assertIn("oldid=", row["source_url"])
+            self.assertTrue(row["attribution_url"].startswith("https://"))
         for approval_id, row in permissions.items():
             self.assertTrue(approval_id)
             self.assertTrue(row["source_edition"])
