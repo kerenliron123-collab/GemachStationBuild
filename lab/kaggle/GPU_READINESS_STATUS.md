@@ -93,14 +93,14 @@ Fourth run: [52620890289](https://github.com/kerenliron123-collab/GemachStationB
 
 - Kaggle credential handling and API authentication: passed.
 - GPU request submission: passed.
-- Actual NVIDIA device allocation: not yet established.
+- Actual NVIDIA device allocation for the Fresh notebook: not yet established; the four earlier CPU reports belonged to the different gpu-image notebook.
 - CUDA, real VRAM allocation, and compute smoke test: not yet established.
 - This branch is not GPU-ready until a successful hardware report is saved and verified.
 
 
 ## Account eligibility finding
 
-Kaggle staff state that GPU accelerators are restricted to phone-verified accounts (see the official Kaggle staff replies in [product feedback 268333](https://www.kaggle.com/product-feedback/268333), [product feedback 766456](https://www.kaggle.com/discussions/product-feedback/766456), and [product feedback 659381](https://www.kaggle.com/product-feedback/659381)). This makes account-level verification/eligibility the leading explanation for the four accepted requests that executed with the CPU image. The connector does not expose a read of this account verification flag, so this is a strong diagnosis rather than a direct read of the account state. A positive quota response alone does not confirm GPU entitlement.
+Kaggle staff have stated that GPU accelerator access is restricted to phone-verified accounts (see [product feedback 268333](https://www.kaggle.com/product-feedback/268333), [product feedback 766456](https://www.kaggle.com/discussions/product-feedback/766456), and [product feedback 659381](https://www.kaggle.com/product-feedback/659381)). However, those eligibility statements do not establish the cause of the earlier CPU-only results: all four prior API runs targeted the wrong `torah-lab-gpu-preflight-gpu-image` notebook, not the Fresh notebook shown by the user. The screenshot now confirms that GPU T4 x2 is selected in the Fresh notebook's editor draft. Therefore missing phone verification must not be treated as the current diagnosis. The actual Fresh runtime remains untested until the exact existing Fresh notebook is pushed and run.
 
 ## Preventing unnecessary accelerator retries
 
@@ -119,7 +119,7 @@ Kaggle's CLI maintainers confirm that `NvidiaTeslaT4` is the API identifier for 
 
 The generator now targets `<authenticated-account>/torah-lab-gpu-preflight-fresh`, matching the screenshot's slug. Before writing metadata or submitting a run, it checks the read-only owned-kernel listing for that exact full reference and fails closed if it is absent. It must not silently create a new notebook under another slug. The workflow now lists up to 100 owned kernels and labels the step as updating the exact existing Fresh notebook. It preserves `enable_gpu=true`, `machine_shape=NvidiaTeslaT4`, `docker_image_pinning_type=latest`, and the no-image-pin rule.
 
-The manual workflow confirmation now asks the user to confirm the exact Fresh notebook shows GPU T4 x2 selected and authorizes one hardware-only smoke test. This avoids treating phone verification as established fact.
+The manual workflow confirmation now asks the user to confirm the exact Fresh notebook shows GPU T4 x2 selected and authorizes one hardware-only smoke test. The workflow is manual-only; a commit or documentation update cannot submit a GPU run. This avoids treating phone verification as established fact or spending quota on an unintended notebook.
 
 ## Corrected interpretation of previous results
 
