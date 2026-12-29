@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { webcrypto } = require('node:crypto');
 const retrieval = require('./approved_source_retrieval.js');
-const bundledMemory = require('./approved_pd_source_memory_data.js');
+const bundledMemory = require('./approved_runtime_source_memory_data.js');
 
 async function makeRecord(overrides) {
   const sourceText = 'אם לא שאל מטר בימות  הגשמים מחזירין אותו  אע"פ ששאל  טל אבל אם שאל מטר ולא טל אין מחזירין אותו:';
@@ -12,7 +12,7 @@ async function makeRecord(overrides) {
     'SHA-256', new TextEncoder().encode(sourceText)
   )), b => b.toString(16).padStart(2, '0')).join('');
   return Object.assign({
-    record_type: 'approved_public_domain_source_memory',
+    record_type: 'approved_runtime_source_memory',
     usage_scope: 'read_only_exact_source_retrieval',
     source_id: 'shulchan_aruch-8b59fda9120fb9e9f49d',
     approval_id: 'human-source-preservation-source-preservation-shulchan_aruch-8b59fda9120fb9e9',
@@ -37,7 +37,14 @@ async function makeRecord(overrides) {
     sft_eligible: false,
     lora_eligible: false,
     model_rewrite_approved: false,
-    model_weights_update_allowed: false
+    model_weights_update_allowed: false,
+    runtime_retrieval_approved_by: 'user_explicit_chat_approval',
+    runtime_retrieval_approved_at: '2026-12-29',
+    runtime_retrieval_approval_evidence: 'Explicit read-only retrieval approval.',
+    sft_training_excluded_by_user: false,
+    public_test_overlap: false,
+    private_blind_holdout_eligible: false,
+    blind_evaluation_allowed: false
   }, overrides || {});
 }
 
@@ -68,16 +75,26 @@ test('near matches are not guessed or returned', async () => {
   });
 });
 
-test('non-PD, pending, training-enabled, and rewrite-enabled rows are rejected', async () => {
+test('CC-BY and CC-BY-SA are accepted only with an exact read-only permission and attribution', async () => {
+  const ccBy = await makeRecord({ source_id: 'cc-by', license: 'CC-BY' });
+  const ccBySa = await makeRecord({ source_id: 'cc-by-sa', license: 'CC-BY-SA' });
+  const retriever = await retrieval.createRetriever([ccBy, ccBySa], webcrypto);
+  assert.equal(retriever.summary().verifiedRecordCount, 2);
+  assert.equal(retriever.lookupBySourceId('cc-by').record.attribution_url, 'https://example.org/catalogue');
+  assert.equal(retriever.lookupBySourceId('cc-by-sa').record.license, 'CC-BY-SA');
+});
+
+test('unsupported license, pending, training-enabled, rewrite-enabled, and evaluation-enabled rows are rejected', async () => {
   const pd = await makeRecord();
-  const cc = await makeRecord({ source_id: 'cc', license: 'CC-BY-SA' });
+  const unsupported = await makeRecord({ source_id: 'unsupported', license: 'All Rights Reserved' });
   const pending = await makeRecord({ source_id: 'pending', runtime_retrieval_allowed: false });
   const training = await makeRecord({ source_id: 'training', sft_eligible: true });
   const rewrite = await makeRecord({ source_id: 'rewrite', model_rewrite_approved: true });
-  const retriever = await retrieval.createRetriever([pd, cc, pending, training, rewrite], webcrypto);
+  const evaluation = await makeRecord({ source_id: 'evaluation', blind_evaluation_allowed: true });
+  const retriever = await retrieval.createRetriever([pd, unsupported, pending, training, rewrite, evaluation], webcrypto);
   assert.equal(retriever.summary().verifiedRecordCount, 1);
-  assert.equal(retriever.summary().rejectedRecordCount, 4);
-  assert.equal(retriever.lookupBySourceId('cc').found, false);
+  assert.equal(retriever.summary().rejectedRecordCount, 5);
+  assert.equal(retriever.lookupBySourceId('unsupported').found, false);
 });
 
 test('a source with a mismatched SHA-256 is rejected', async () => {
@@ -113,7 +130,7 @@ test('retrieved records are deeply immutable', async () => {
 test('committed browser memory contains only the verified approved source and is retrievable', async () => {
   const retriever = await retrieval.createRetriever(bundledMemory, webcrypto);
   const result = retriever.lookup('אורח חיים קי״ז:ד׳');
-  assert.equal(retriever.summary().verifiedRecordCount, 1);
+  assert.equal(retriever.summary().verifiedRecordCount, 19);
   assert.equal(result.found, true);
   assert.equal(result.record.reference, 'Shulchan Arukh, Orach Chayim 117:4');
   assert.equal(result.record.version_title, 'Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893');
@@ -121,6 +138,14 @@ test('committed browser memory contains only the verified approved source and is
   assert.equal(result.record.sft_eligible, false);
   assert.equal(result.record.model_weights_update_allowed, false);
   assert.equal(result.record.source_text_sha256, '30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513');
+  const yoma = retriever.lookup('Yoma 38a:6');
+  assert.equal(yoma.found, true);
+  assert.equal(yoma.record.license, 'CC-BY-SA');
+  assert.equal(yoma.record.runtime_retrieval_allowed, true);
+  assert.equal(yoma.record.private_blind_holdout_eligible, false);
+  assert.equal(yoma.record.blind_evaluation_allowed, false);
+  assert.equal(retriever.summary().trainingAuthorizedCount, 0);
+  assert.equal(retriever.summary().modelWeightsChanged, false);
 });
 
 

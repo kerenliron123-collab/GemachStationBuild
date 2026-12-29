@@ -10,8 +10,8 @@ from typing import Any
 
 APPROVALS = Path("lab/sentence_learning/human_approvals.jsonl")
 PERMISSIONS = Path("lab/sentence_learning/runtime_memory_permissions.jsonl")
-RUNTIME_JS = Path("lab/sentence_learning/approved_pd_source_memory_data.js")
-EXPECTED_JS_PATH = "lab/sentence_learning/approved_pd_source_memory_data.js"
+RUNTIME_JS = Path("lab/sentence_learning/approved_runtime_source_memory_data.js")
+EXPECTED_JS_PATH = "lab/sentence_learning/approved_runtime_source_memory_data.js"
 SCOPE = "read_only_exact_source_retrieval"
 SOURCE_CHECKS = (
     "reference_checked", "edition_checked", "source_text_checked",
@@ -25,6 +25,9 @@ REQUIRED_PERMISSION = (
     "permission_id", "permission_status", "approval_id", "source_id",
     "source_text_sha256", "runtime_retrieval_allowed", "usage_scope",
     *LOCKED_FALSE, "permission_source_path", "permission_source_git_blob_sha",
+    "permission_approved_by", "permission_approved_at", "permission_approval_evidence",
+    "permission_approval_scope", "sft_training_excluded_by_user", "public_test_overlap",
+    "private_blind_holdout_eligible", "blind_evaluation_allowed",
 )
 
 
@@ -129,6 +132,16 @@ def validate_runtime_memory_permissions(
             raise ValueError(f"Runtime permission {permission_id} is not explicitly approved for retrieval.")
         if permission["usage_scope"] != SCOPE:
             raise ValueError(f"Runtime permission {permission_id} has an unsupported usage scope.")
+        if permission["permission_approval_scope"] != SCOPE:
+            raise ValueError(f"Runtime permission {permission_id} has an unsupported approval scope.")
+        if permission["permission_approved_by"] != "user_explicit_chat_approval":
+            raise ValueError(f"Runtime permission {permission_id} lacks explicit user approval provenance.")
+        if not isinstance(permission["permission_approved_at"], str) or not permission["permission_approved_at"]:
+            raise ValueError(f"Runtime permission {permission_id} lacks an approval date.")
+        if not isinstance(permission["permission_approval_evidence"], str) or not permission["permission_approval_evidence"].strip():
+            raise ValueError(f"Runtime permission {permission_id} lacks approval evidence.")
+        if permission["private_blind_holdout_eligible"] is not False or permission["blind_evaluation_allowed"] is not False:
+            raise ValueError(f"Runtime permission {permission_id} cannot authorize private blind evaluation.")
         for field in LOCKED_FALSE:
             if permission[field] is not False:
                 raise ValueError(f"Runtime permission {permission_id} must explicitly keep {field}=false.")
@@ -150,6 +163,10 @@ def validate_runtime_memory_permissions(
         source_text = approval.get("source_text")
         if not isinstance(source_text, str) or not source_text:
             raise ValueError(f"Underlying approval for {permission_id} has no exact source text.")
+        if approval.get("license") not in {"Public Domain", "CC-BY", "CC-BY-SA"}:
+            raise ValueError(f"Underlying approval for {permission_id} has an unsupported declared license.")
+        if not approval.get("source_url") or not (approval.get("attribution_url") or approval.get("declared_attribution_url")):
+            raise ValueError(f"Underlying approval for {permission_id} lacks source or attribution URLs.")
         source_sha = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
         if permission["source_text_sha256"] != source_sha or approval.get("source_text_sha256") != source_sha:
             raise ValueError(f"Runtime permission {permission_id} source SHA-256 does not match.")
@@ -166,15 +183,32 @@ def validate_runtime_memory_permissions(
 
         js_record = js_by_approval[approval_id]
         expected_js = {
+            "record_type": "approved_runtime_source_memory",
             "source_id": permission["source_id"],
             "source_text_sha256": source_sha,
             "source_text": source_text,
+            "domain": approval.get("domain"),
+            "work": approval.get("work"),
+            "reference": approval.get("reference"),
+            "version_title": approval.get("version_title"),
+            "license": approval.get("license"),
+            "source_url": approval.get("source_url"),
+            "attribution_url": approval.get("attribution_url") or approval.get("declared_attribution_url"),
+            "source_checks": approval.get("source_checks"),
+            "approval_scope": "exact_source_preservation_only",
             "usage_scope": SCOPE,
             "runtime_retrieval_allowed": True,
+            "runtime_retrieval_approved_by": permission["permission_approved_by"],
+            "runtime_retrieval_approved_at": permission["permission_approved_at"],
+            "runtime_retrieval_approval_evidence": permission["permission_approval_evidence"],
             "sft_eligible": False,
             "lora_eligible": False,
             "model_rewrite_approved": False,
             "model_weights_update_allowed": False,
+            "sft_training_excluded_by_user": permission["sft_training_excluded_by_user"],
+            "public_test_overlap": permission["public_test_overlap"],
+            "private_blind_holdout_eligible": False,
+            "blind_evaluation_allowed": False,
         }
         for field, expected in expected_js.items():
             if js_record.get(field) != expected:
@@ -184,6 +218,10 @@ def validate_runtime_memory_permissions(
         "status": "validated",
         "runtime_retrieval_permissions": len(permissions),
         "runtime_registry_records": len(js_rows),
+        "license_counts": {
+            label: sum(1 for row in js_rows if row.get("license") == label)
+            for label in sorted({row.get("license") for row in js_rows})
+        },
         "training_authorized_sources_from_this_registry": 0,
         "sft_eligible": False,
         "lora_eligible": False,

@@ -18,6 +18,7 @@ RUNTIME_PERMISSIONS = Path("lab/sentence_learning/runtime_memory_permissions.jso
 EXCLUSIONS = Path("lab/training_data/sft_source_exclusions.jsonl")
 INITIAL_TEST = Path("lab/sentence_learning/initial_test_sources.jsonl")
 EXPANDED_TEST = Path("lab/sentence_learning/expanded_test_sources.jsonl")
+RUNTIME_BLOCKS = Path("lab/sentence_learning/runtime_retrieval_permission_exclusions.jsonl")
 
 REQUESTED_SCOPE = "read_only_exact_source_retrieval"
 EXACT_ONLY_SCOPE = "exact_source_preservation_only"
@@ -113,12 +114,14 @@ def build_requests(
     exclusions_path: Path = EXCLUSIONS,
     initial_test_path: Path = INITIAL_TEST,
     expanded_test_path: Path = EXPANDED_TEST,
+    runtime_blocks_path: Path = RUNTIME_BLOCKS,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     approvals = read_jsonl(approvals_path, "Human approvals")
     permissions = read_jsonl(permissions_path, "Runtime permissions")
     exclusions = read_jsonl(exclusions_path, "User exclusions", optional=True)
     initial_test = read_jsonl(initial_test_path, "Initial test sources", optional=True)
     expanded_test = read_jsonl(expanded_test_path, "Expanded test sources", optional=True)
+    runtime_blocks = read_jsonl(runtime_blocks_path, "Runtime retrieval rights blocks", optional=True)
 
     approval_by_id: dict[str, dict[str, Any]] = {}
     for row in approvals:
@@ -150,6 +153,31 @@ def build_requests(
         if row.get("exclusion_scope") != "exclude_from_sft_training_candidates_only"
     }
 
+    runtime_blocks_by_approval: dict[str, dict[str, Any]] = {}
+    for block in runtime_blocks:
+        approval_id = block.get("approval_id")
+        if not isinstance(approval_id, str) or not approval_id.strip():
+            raise ValueError("Every runtime rights block must identify an approval_id.")
+        if approval_id in runtime_blocks_by_approval:
+            raise ValueError(f"Duplicate runtime rights block for {approval_id}.")
+        approval = approval_by_id.get(approval_id)
+        if approval is None:
+            raise ValueError(f"Runtime rights block references unknown approval_id {approval_id}.")
+        expected_hash = hashlib.sha256(str(approval.get("source_text", "")).encode("utf-8")).hexdigest()
+        if block.get("source_text_sha256") != expected_hash or approval.get("source_text_sha256") != expected_hash:
+            raise ValueError(f"Runtime rights block SHA-256 mismatch for {approval_id}.")
+        if block.get("status") != "blocked_due_rights_conflict":
+            raise ValueError(f"Runtime rights block for {approval_id} is not explicitly blocked.")
+        if block.get("exclusion_scope") != "exclude_from_runtime_retrieval_until_rights_resolved":
+            raise ValueError(f"Runtime rights block for {approval_id} has an invalid scope.")
+        if not isinstance(block.get("reason"), str) or not block["reason"].strip():
+            raise ValueError(f"Runtime rights block for {approval_id} lacks a reason.")
+        if not isinstance(block.get("evidence_urls"), list) or not block["evidence_urls"] or any(not _safe_http_url(url) for url in block["evidence_urls"]):
+            raise ValueError(f"Runtime rights block for {approval_id} lacks evidence URLs.")
+        if approval_id in permission_by_approval:
+            raise ValueError(f"Runtime rights block conflicts with an active permission for {approval_id}.")
+        runtime_blocks_by_approval[approval_id] = block
+
     # Public/test source IDs are noted for audit; these records are never
     # promoted to a private blind holdout by this tool.
     public_test_ids = {
@@ -173,11 +201,15 @@ def build_requests(
     already_authorized_count = 0
     incomplete_count = 0
     public_test_count = 0
+    blocked_rights_count = 0
 
     for approval_id in sorted(approval_by_id):
         row = approval_by_id[approval_id]
         if approval_id in globally_excluded_ids:
             excluded_count += 1
+            continue
+        if approval_id in runtime_blocks_by_approval:
+            blocked_rights_count += 1
             continue
         if approval_id in permission_by_approval:
             already_authorized_count += 1
@@ -250,8 +282,12 @@ def build_requests(
         "existing_runtime_permissions": len(permissions),
         "new_permission_requests": len(requests),
         "globally_excluded_by_user_exclusion_register": excluded_count,
+        "blocked_due_known_rights_conflict": blocked_rights_count,
         "sft_only_excluded_sources_retained_for_separate_retrieval_review": sum(
-            1 for item in requests if item["sft_training_excluded_by_user"]
+            1 for approval_id, row in exclusions_by_approval.items()
+            if row.get("exclusion_scope") == "exclude_from_sft_training_candidates_only"
+            and approval_id not in globally_excluded_ids
+            and approval_id not in runtime_blocks_by_approval
         ),
         "already_authorized_not_duplicated": already_authorized_count,
         "incomplete_or_unverifiable_approval_records": incomplete_count,
@@ -267,6 +303,7 @@ def build_requests(
             "This queue is a request packet only; it does not create a runtime permission.",
             "Existing exact-source-preservation consent is not treated as runtime-retrieval consent.",
             "Sources overlapping public test sets are flagged and cannot be counted as a private blind holdout.",
+            "Known source-rights conflicts are excluded from runtime retrieval until resolved and are recorded in a separate block registry.",
             "Only sources with complete source, edition, attribution, license, consent, and hash evidence are included.",
         ],
     }
@@ -280,13 +317,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--exclusions", type=Path, default=EXCLUSIONS)
     parser.add_argument("--initial-test", type=Path, default=INITIAL_TEST)
     parser.add_argument("--expanded-test", type=Path, default=EXPANDED_TEST)
+    parser.add_argument("--runtime-blocks", type=Path, default=RUNTIME_BLOCKS)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--summary", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         requests, summary = build_requests(
             args.approvals, args.permissions, args.exclusions,
-            args.initial_test, args.expanded_test,
+            args.initial_test, args.expanded_test, args.runtime_blocks,
         )
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.summary.parent.mkdir(parents=True, exist_ok=True)

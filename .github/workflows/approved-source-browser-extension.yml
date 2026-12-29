@@ -5,6 +5,7 @@ on:
     paths:
       - lab/sentence_learning/approved_source_retrieval.js
       - lab/sentence_learning/approved_pd_source_memory_data.js
+      - lab/sentence_learning/approved_runtime_source_memory_data.js
       - lab/sentence_learning/browser_extension/**
       - lab/sentence_learning/test_build_browser_extension.py
       - lab/training_data/build_tanach_uxlc_browser_data.py

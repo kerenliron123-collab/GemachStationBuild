@@ -63,11 +63,13 @@ class RuntimeRetrievalPermissionRequestTests(unittest.TestCase):
         self.exclusions = self.root / "exclusions.jsonl"
         self.initial = self.root / "initial.jsonl"
         self.expanded = self.root / "expanded.jsonl"
+        self.runtime_blocks = self.root / "runtime-blocks.jsonl"
         self._write(self.approvals, [_valid_approval()])
         self._write(self.permissions, [])
         self._write(self.exclusions, [])
         self._write(self.initial, [])
         self._write(self.expanded, [])
+        self._write(self.runtime_blocks, [])
 
     def tearDown(self):
         self.temp.cleanup()
@@ -82,7 +84,7 @@ class RuntimeRetrievalPermissionRequestTests(unittest.TestCase):
     def _build(self):
         return build_requests(
             self.approvals, self.permissions, self.exclusions,
-            self.initial, self.expanded,
+            self.initial, self.expanded, self.runtime_blocks,
         )
 
     def test_exact_source_approval_becomes_pending_request_not_permission(self):
@@ -159,6 +161,36 @@ class RuntimeRetrievalPermissionRequestTests(unittest.TestCase):
         requests, summary = self._build()
         self.assertEqual(requests, [])
         self.assertEqual(summary["runtime_retrieval_authorized_by_this_queue"], 0)
+
+    def test_known_rights_conflict_is_blocked_from_new_permission_requests(self):
+        approval = _valid_approval()
+        digest = approval["source_text_sha256"]
+        block = {
+            "approval_id": APPROVAL_ID,
+            "source_text_sha256": digest,
+            "status": "blocked_due_rights_conflict",
+            "exclusion_scope": "exclude_from_runtime_retrieval_until_rights_resolved",
+            "reason": "Exact catalogue entry has an unresolved copyright restriction.",
+            "evidence_urls": ["https://example.org/rights-record"],
+        }
+        self._write(self.runtime_blocks, [block])
+        requests, summary = self._build()
+        self.assertEqual(requests, [])
+        self.assertEqual(summary["blocked_due_known_rights_conflict"], 1)
+        self.assertEqual(summary["runtime_retrieval_authorized_by_this_queue"], 0)
+
+    def test_rights_block_with_mismatched_source_hash_fails_closed(self):
+        block = {
+            "approval_id": APPROVAL_ID,
+            "source_text_sha256": "0" * 64,
+            "status": "blocked_due_rights_conflict",
+            "exclusion_scope": "exclude_from_runtime_retrieval_until_rights_resolved",
+            "reason": "Unresolved rights conflict.",
+            "evidence_urls": ["https://example.org/rights-record"],
+        }
+        self._write(self.runtime_blocks, [block])
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            self._build()
 
     def test_duplicate_approval_ids_fail_closed(self):
         row = _valid_approval()

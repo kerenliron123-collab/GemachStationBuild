@@ -45,7 +45,7 @@
     }
 
     const opts = options || {};
-    const records = Array.isArray(opts.records) ? opts.records : host.ApprovedPdSourceMemory;
+    const records = Array.isArray(opts.records) ? opts.records : host.ApprovedRuntimeSourceMemory;
     if (!Array.isArray(records)) return fail(host, 'approved_source_memory_data_missing');
 
     if (doc.getElementById(PANEL_ID)) return fail(host, 'existing_panel_not_owned_by_addon');
@@ -55,7 +55,7 @@
 
     const retriever = await retrieval.createRetriever(records, host.crypto);
     const summary = retriever.summary();
-    if (!summary.verifiedRecordCount) return fail(host, 'no_verified_public_domain_sources');
+    if (!summary.verifiedRecordCount) return fail(host, 'no_verified_approved_sources');
 
     const container = doc.createElement('section');
     container.id = HOST_ID;

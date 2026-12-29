@@ -14,7 +14,12 @@ async function main() {
   const html = fs.readFileSync(path.join(__dirname, 'fixtures', 'editor_contract.html'), 'utf8');
 
   const pdRecords = require('../approved_pd_source_memory_data.js');
+  const runtimeRecords = require('../approved_runtime_source_memory_data.js');
   const expectedPd = pdRecords[0].source_text;
+  const expectedYomaRecord = runtimeRecords.find(record => record.reference === 'Yoma 38a:6');
+  if (!expectedYomaRecord) throw new Error('approved CC-BY-SA source missing from runtime registry');
+  if (runtimeRecords.length !== 19) throw new Error('expected 19 active runtime source records');
+  const expectedYoma = expectedYomaRecord.source_text;
   require(path.join(extensionDir, 'approved_tanach_uxlc_verse_data.js'));
   require(path.join(extensionDir, 'approved_tanach_uxlc_authorization.js'));
   const tanachData = globalThis.ApprovedTanachUxLCVerseData;
@@ -65,6 +70,7 @@ async function main() {
     const pageGlobals = await page.evaluate(() => ({
       pdRetrieval: typeof window.ApprovedSourceRetrieval,
       pdMemory: typeof window.ApprovedPdSourceMemory,
+      runtimeMemory: typeof window.ApprovedRuntimeSourceMemory,
       pdBootstrap: typeof window.ApprovedSourceRetrievalBootstrap,
       tanachData: typeof window.ApprovedTanachUxLCVerseData,
       tanachAuthorization: typeof window.ApprovedTanachUxLCAuthorization,
@@ -74,7 +80,7 @@ async function main() {
       adapter: typeof window.__editorRuntimeAdapter
     }));
     assert.deepEqual(pageGlobals, {
-      pdRetrieval: 'undefined', pdMemory: 'undefined', pdBootstrap: 'undefined',
+      pdRetrieval: 'undefined', pdMemory: 'undefined', runtimeMemory: 'undefined', pdBootstrap: 'undefined',
       tanachData: 'undefined', tanachAuthorization: 'undefined', tanachRetrieval: 'undefined',
       tanachBootstrap: 'undefined', runtime: 'undefined', adapter: 'undefined'
     });
@@ -86,6 +92,12 @@ async function main() {
     await pdButtons.filter({ hasText: 'אתר מקור' }).click();
     assert.equal(await pdPanel.locator('pre').textContent(), expectedPd);
     assert.equal(await pdPanel.locator('button').filter({ hasText: 'העתק נוסח מדויק' }).isDisabled(), false);
+
+    await pdInput.fill('Yoma 38a:6');
+    await pdButtons.filter({ hasText: 'אתר מקור' }).click();
+    assert.equal(await pdPanel.locator('pre').textContent(), expectedYoma);
+    assert.match(await pdPanel.locator('span').nth(1).textContent(), /CC-BY-SA/);
+    assert.equal(await pdPanel.locator('a').getAttribute('href'), expectedYomaRecord.attribution_url);
 
     const tanachPanel = page.locator('#approved-tanach-uxlc-retrieval-panel');
     const input = tanachPanel.locator('input').first();
@@ -131,6 +143,8 @@ async function main() {
     console.log(JSON.stringify({
       result: 'PASS', browser: 'Chromium', isolatedWorld: true,
       publicDomainSourceStillWorks: true,
+      ccBySaSourceStillWorks: true,
+      approvedRuntimeSourceCount: runtimeRecords.length,
       tanachBooks: 39, tanachVerses: 23213,
       hebrewAndEnglishExactLookup: true, exactXmlCopy: true,
       ketivQereDistinct: true, qereOnlyPreserved: true,

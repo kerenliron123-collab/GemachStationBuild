@@ -13,6 +13,7 @@
       "js": [
         "approved_source_retrieval.js",
         "approved_pd_source_memory_data.js",
+        "approved_runtime_source_memory_data.js",
         "approved_source_retrieval_bootstrap.js",
         "approved_tanach_uxlc_authorization.js",
         "approved_tanach_uxlc_verse_data.js",

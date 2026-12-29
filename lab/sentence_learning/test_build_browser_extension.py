@@ -44,7 +44,8 @@ class BuildTests(unittest.TestCase):
             manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
             scripts = manifest["content_scripts"][0]["js"]
             self.assertEqual(scripts, EXPECTED_ORDER)
-            self.assertEqual(len(scripts), 7)
+            self.assertEqual(len(scripts), 8)
+            self.assertIn("approved_runtime_source_memory_data.js", scripts)
             for forbidden in ("editor_feature_integration.js", "editor_runtime_integration.js",
                               "editor_runtime_integration_bootstrap.js"):
                 self.assertFalse((output / forbidden).exists())
@@ -87,7 +88,7 @@ class BuildTests(unittest.TestCase):
             self.assertIn("manifest.json", names)
             self.assertIn("README_HE.txt", names)
             self.assertTrue(set(EXPECTED_ORDER).issubset(names))
-            self.assertEqual(len([name for name in names if name.endswith(".js")]), 7)
+            self.assertEqual(len([name for name in names if name.endswith(".js")]), 8)
 
 
 if __name__ == "__main__":

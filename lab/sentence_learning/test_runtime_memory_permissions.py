@@ -26,6 +26,13 @@ def build_fixture(root: Path, *, permission_changes=None, js_changes=None):
         "source_text": SOURCE,
         "approved_text": SOURCE,
         "source_text_sha256": source_sha,
+        "domain": "tanakh",
+        "work": "Genesis",
+        "reference": "Genesis 1:1",
+        "version_title": "Miqra according to the Masorah",
+        "license": "CC-BY-SA",
+        "source_url": "https://example.org/source",
+        "attribution_url": "https://example.org/attribution",
         "approval_scope": "exact_source_preservation_only",
         "user_consent": {
             "received": True,
@@ -41,8 +48,27 @@ def build_fixture(root: Path, *, permission_changes=None, js_changes=None):
         },
     }
     js_record = {
-        "record_type": "approved_public_domain_source_memory",
+        "record_type": "approved_runtime_source_memory",
         "approval_id": APPROVAL_ID,
+        "domain": "tanakh",
+        "work": "Genesis",
+        "reference": "Genesis 1:1",
+        "version_title": "Miqra according to the Masorah",
+        "license": "CC-BY-SA",
+        "source_url": "https://example.org/source",
+        "attribution_url": "https://example.org/attribution",
+        "approval_scope": "exact_source_preservation_only",
+        "source_checks": {
+            "reference_checked": True, "edition_checked": True, "source_text_checked": True,
+            "license_checked": True, "attribution_checked": True,
+        },
+        "runtime_retrieval_approved_by": "user_explicit_chat_approval",
+        "runtime_retrieval_approved_at": "2026-12-29",
+        "runtime_retrieval_approval_evidence": "Explicit read-only retrieval approval.",
+        "sft_training_excluded_by_user": False,
+        "public_test_overlap": False,
+        "private_blind_holdout_eligible": False,
+        "blind_evaluation_allowed": False,
         "source_id": SOURCE_ID,
         "source_text_sha256": source_sha,
         "source_text": SOURCE,
@@ -61,13 +87,21 @@ def build_fixture(root: Path, *, permission_changes=None, js_changes=None):
         + json.dumps([js_record], ensure_ascii=False, indent=2)
         + ");\n"
         "  if (typeof module !== 'undefined' && module.exports) module.exports = records;\n"
-        "  if (root) root.ApprovedPdSourceMemory = records;\n"
+        "  if (root) root.ApprovedRuntimeSourceMemory = records;\n"
         "})(typeof globalThis !== 'undefined' ? globalThis : this);\n"
     )
     js_bytes = js_text.encode("utf-8")
     permission = {
         "permission_id": "permission-read-only-fixture",
         "permission_status": "approved",
+        "permission_approved_by": "user_explicit_chat_approval",
+        "permission_approved_at": "2026-12-29",
+        "permission_approval_evidence": "Explicit read-only retrieval approval.",
+        "permission_approval_scope": "read_only_exact_source_retrieval",
+        "sft_training_excluded_by_user": False,
+        "public_test_overlap": False,
+        "private_blind_holdout_eligible": False,
+        "blind_evaluation_allowed": False,
         "approval_id": APPROVAL_ID,
         "source_id": SOURCE_ID,
         "source_text_sha256": source_sha,
@@ -85,7 +119,7 @@ def build_fixture(root: Path, *, permission_changes=None, js_changes=None):
 
     approvals_path = root / "human_approvals.jsonl"
     permissions_path = root / "runtime_memory_permissions.jsonl"
-    js_path = root / "approved_pd_source_memory_data.js"
+    js_path = root / "approved_runtime_source_memory_data.js"
     approvals_path.write_text(json.dumps(approval, ensure_ascii=False) + "\n", encoding="utf-8")
     permissions_path.write_text(json.dumps(permission, ensure_ascii=False) + "\n", encoding="utf-8")
     js_path.write_bytes(js_bytes)
@@ -153,13 +187,14 @@ class RuntimeMemoryPermissionRegistryTests(unittest.TestCase):
         paths = (
             root / "human_approvals.jsonl",
             root / "runtime_memory_permissions.jsonl",
-            root / "approved_pd_source_memory_data.js",
+            root / "approved_runtime_source_memory_data.js",
         )
         self.assertTrue(all(path.is_file() for path in paths))
         report = validate_runtime_memory_permissions(*paths)
         self.assertEqual(report["status"], "validated")
-        self.assertEqual(report["runtime_retrieval_permissions"], 1)
-        self.assertEqual(report["runtime_registry_records"], 1)
+        self.assertEqual(report["runtime_retrieval_permissions"], 19)
+        self.assertEqual(report["runtime_registry_records"], 19)
+        self.assertEqual(report["license_counts"], {"CC-BY": 4, "CC-BY-SA": 14, "Public Domain": 1})
 
 
 if __name__ == "__main__":

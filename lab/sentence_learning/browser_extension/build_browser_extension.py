@@ -12,6 +12,7 @@ LAB_ROOT = HERE.parent
 SOURCES = (
     (LAB_ROOT / "approved_source_retrieval.js", "approved_source_retrieval.js"),
     (LAB_ROOT / "approved_pd_source_memory_data.js", "approved_pd_source_memory_data.js"),
+    (LAB_ROOT / "approved_runtime_source_memory_data.js", "approved_runtime_source_memory_data.js"),
     (HERE / "approved_source_retrieval_bootstrap.js", "approved_source_retrieval_bootstrap.js"),
     (HERE / "approved_tanach_uxlc_retrieval.js", "approved_tanach_uxlc_retrieval.js"),
     (HERE / "approved_tanach_uxlc_bootstrap.js", "approved_tanach_uxlc_bootstrap.js"),
@@ -20,6 +21,7 @@ GENERATED = ("approved_tanach_uxlc_authorization.js", "approved_tanach_uxlc_vers
 EXPECTED_ORDER = [
     "approved_source_retrieval.js",
     "approved_pd_source_memory_data.js",
+    "approved_runtime_source_memory_data.js",
     "approved_source_retrieval_bootstrap.js",
     "approved_tanach_uxlc_authorization.js",
     "approved_tanach_uxlc_verse_data.js",
@@ -73,8 +75,8 @@ def build_extension(output_dir: Path, tanach_data_dir: Path, match_pattern: str 
     }
     if forbidden.intersection(path.name for path in output_dir.iterdir()):
         raise ValueError("editing_runtime_must_not_be_packaged")
-    if len(list(output_dir.glob("*.js"))) != 7:
-        raise ValueError("extension_must_contain_exactly_seven_runtime_scripts")
+    if len(list(output_dir.glob("*.js"))) != 8:
+        raise ValueError("extension_must_contain_exactly_eight_runtime_scripts")
     auth_text = (output_dir / "approved_tanach_uxlc_authorization.js").read_text(encoding="utf-8")
     if '"projectTrainingRunAuthorized":false' not in auth_text:
         raise ValueError("project_training_state_not_locked_in_package")

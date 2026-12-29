@@ -9,7 +9,14 @@
     'reference_checked', 'edition_checked', 'source_text_checked',
     'license_checked', 'attribution_checked'
   ]);
-  const PD_LABELS = new Set(['public domain', 'public-domain', 'public_domain']);
+  const RECORD_TYPES = new Set([
+    'approved_public_domain_source_memory',
+    'approved_runtime_source_memory'
+  ]);
+  const LICENSE_LABELS = new Set([
+    'public domain', 'public-domain', 'public_domain',
+    'cc-by', 'cc-by-sa'
+  ]);
 
   function normalizeReference(value) {
     if (typeof value !== 'string') return '';
@@ -34,9 +41,16 @@
   function recordProblems(record) {
     const problems = [];
     if (!record || typeof record !== 'object') return ['record_not_object'];
-    if (record.record_type !== 'approved_public_domain_source_memory') problems.push('wrong_record_type');
+    if (!RECORD_TYPES.has(record.record_type)) problems.push('wrong_record_type');
     if (record.usage_scope !== 'read_only_exact_source_retrieval') problems.push('wrong_usage_scope');
-    if (!PD_LABELS.has(String(record.license || '').trim().toLocaleLowerCase())) problems.push('not_public_domain');
+    if (!LICENSE_LABELS.has(String(record.license || '').trim().toLocaleLowerCase())) problems.push('unsupported_license');
+    if (record.record_type === 'approved_runtime_source_memory') {
+      if (!record.runtime_retrieval_approved_by || !record.runtime_retrieval_approved_at ||
+          !record.runtime_retrieval_approval_evidence) problems.push('runtime_approval_evidence_missing');
+      if (record.private_blind_holdout_eligible !== false || record.blind_evaluation_allowed !== false) {
+        problems.push('evaluation_scope_not_locked');
+      }
+    }
     if (record.runtime_retrieval_allowed !== true) problems.push('retrieval_not_allowed');
     if (record.sft_eligible !== false || record.lora_eligible !== false) problems.push('training_flag_not_locked');
     if (record.model_rewrite_approved !== false || record.model_weights_update_allowed !== false) {
