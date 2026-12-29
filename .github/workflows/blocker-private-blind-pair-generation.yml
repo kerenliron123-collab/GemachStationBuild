@@ -228,7 +228,9 @@ jobs:
             --study-id torah-private-blind-pairs-2026-12-29
           python - <<'PY'
           import json
+          import sys
           from pathlib import Path
+          sys.path.insert(0, str(Path("lab/sentence_learning").resolve()))
           from prepare_blind_review_html import load_packet
           key = json.loads(Path("run-output/private-mapping.json").read_text(encoding="utf-8"))
           packet = load_packet("run-output/reviewer-packet.jsonl")
@@ -258,8 +260,9 @@ jobs:
             --output artifacts/owner-mapping.encrypted.json \
             --passphrase-env TORAH_BLIND_MAPPING_PASSPHRASE
           python - <<'PY'
-          import json, os, re
+          import json, os, re, sys
           from pathlib import Path
+          sys.path.insert(0, str(Path("lab/sentence_learning").resolve()))
           from prepare_private_blind_page import CONTEXT, decrypt_payload
           from protect_blind_mapping import decrypt_mapping
           locked = Path("artifacts/blind-reviewer-locked.html").read_text(encoding="utf-8")
