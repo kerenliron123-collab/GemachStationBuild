@@ -646,46 +646,6 @@
       "model_weights_update_allowed": false
     },
     {
-      "evaluation_permission_id": "blind-evaluation-only-tanakh-d898ea63697883bb01a8",
-      "blind_evaluation_approval_id": "user-blind-evaluation-only-2026-12-29-17",
-      "source_approval_id": "human-source-preservation-source-preservation-tanakh-d898ea63697883bb",
-      "source_id": "tanakh-d898ea63697883bb01a8",
-      "source_text_sha256": "158c63c167d742e8d63b2cc7b94439c8e9c3a49e3d83e8853d7cbbc5eba5ec13",
-      "domain": "tanakh",
-      "work": "Genesis",
-      "reference": "Genesis 31:39",
-      "version_title": "Miqra according to the Masorah",
-      "license": "CC-BY-SA",
-      "source_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Genesis/Hebrew/Miqra%20according%20to%20the%20Masorah.json",
-      "attribution_url": "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94",
-      "rights_status": "verified",
-      "rights_basis": "Exact source record identifies CC-BY-SA; source edition, exact text, source attribution and source SHA-256 were checked. Required attribution and license notice must appear on the private reviewer page. Scope is private human blind evaluation only.",
-      "rights_evidence_urls": [
-        "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Genesis/Hebrew/Miqra%20according%20to%20the%20Masorah.json",
-        "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94"
-      ],
-      "source_checks": {
-        "reference_checked": true,
-        "edition_checked": true,
-        "source_text_checked": true,
-        "license_checked": true,
-        "attribution_checked": true
-      },
-      "permission_status": "approved",
-      "approved_by": "user_explicit_blind_evaluation_approval",
-      "approved_at": "2026-12-29",
-      "approval_evidence": "User explicitly replied 'מאשר' on 2026-12-29 to the request to use the 18 enumerated eligible sources for private blind evaluation only. No training, SFT, LoRA, rewriting, or model-weight updates are authorized.",
-      "usage_scope": "private_blind_evaluation_only",
-      "blind_evaluation_allowed": true,
-      "private_blind_holdout_eligible": true,
-      "public_test_overlap": false,
-      "runtime_retrieval_allowed": false,
-      "sft_eligible": false,
-      "lora_eligible": false,
-      "model_rewrite_allowed": false,
-      "model_weights_update_allowed": false
-    },
-    {
       "evaluation_permission_id": "blind-evaluation-only-tanakh-f0dc58c811cecc5be9c1",
       "blind_evaluation_approval_id": "user-blind-evaluation-only-2026-12-29-18",
       "source_approval_id": "human-source-preservation-source-preservation-tanakh-f0dc58c811cecc5b",
