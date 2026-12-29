@@ -163,3 +163,14 @@
 - דוח audit: [CI_DUPLICATE_TESTS_AND_PUSH_CANCELLATION_AUDIT_2026-12-29.md](CI_DUPLICATE_TESTS_AND_PUSH_CANCELLATION_AUDIT_2026-12-29.md).
 
 הבדיקה נשארה לקריאה בלבד ב-stage-c. במסלול המחקר נשמרו דוחות והמלצות בלבד; לא שונו workflows, הרשאות, נתוני ניסוי, main או production. אין PR או merge.
+
+
+## עדכון חסם ההערכה העיוורת לאחר סנכרון דוחות stage-c — 29.12.2026
+
+- ראש stage-c העדכני: `9797dc677cb7e8737eab448096234b94311b3bdb`. מאז commit האימות `9906590cf1b186fcc697dd92a137120cd074e81b` השתנו רק דוחות HANDOFF ו-PROJECT_PROGRESS; לכן CI #52598347029 ו-#52598347032 ממשיכים לכסות את קובצי הקוד/הרשאות, ולא נטען שרץ CI נוסף על commit התיעוד.
+- דוחות stage-c אומרים במפורש שאין זוגות baseline/memory מוכנים עבור 17 המקורות המאושרים.
+- הרשאת `private_blind_evaluation_only` אינה כוללת יצירת מועמדים חדשים או inference. אין להפעיל מודל כדי ליצור זוגות ללא הרשאה נפרדת ומפורשת.
+- אפשרות ההמשך המאושרת כרגע היא לאתר דוחות זוגיים קיימים שהופקו כדין; אם אין כאלה, יצירת מועמדים תחייב אישור נוסף ומוגדר. עד אז 0 packet, 0 holdout, 0 דירוגים ו-gate איכות false.
+- עדכון זה מחליף את ההנחה ששלוש הרשאות נוספות בלבד יספיקו: רף 20 הזוגות הוא תנאי הכרחי, אך החסם המיידי הוא היעדר זוגות השוואה תקפים.
+
+דוח CI והכפילות עודכן עם הסנכרון: [CI_DUPLICATE_TESTS_AND_PUSH_CANCELLATION_AUDIT_2026-12-29.md](CI_DUPLICATE_TESTS_AND_PUSH_CANCELLATION_AUDIT_2026-12-29.md).
