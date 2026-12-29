@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "purpose": "Reference and source-SHA-only candidates for split-isolation audit; exact source text intentionally omitted.",
+  "candidates": [
+    {
+      "candidate_id": "CAND-EXODUS-20-1",
+      "work": "Exodus",
+      "reference": "Exodus 20.1",
+      "version_title": "Miqra according to the Masorah",
+      "source_text_sha256": "f22d04e1662fff71db660d028eb7121ffb234be980da2403009edb7fc3982ae5"
+    },
+    {
+      "candidate_id": "CAND-BM-27A-1",
+      "work": "Bava Metzia",
+      "reference": "Bava Metzia 27a.1",
+      "version_title": "Wikisource Talmud Bavli",
+      "source_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766"
+    },
+    {
+      "candidate_id": "CAND-YER-MK-1-7-3",
+      "work": "Jerusalem Talmud Moed Katan",
+      "reference": "Jerusalem Talmud Moed Katan 1.7.3",
+      "version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
+      "source_text_sha256": "3b3d03160305edc73f469d104ed6c7ca239ba9442cb8246e18312e762a75937a"
+    }
+  ],
+  "rights_note": "License and rights are deliberately not used by this split-isolation tool. The Yerushalmi candidate has an unresolved NLI rights conflict documented in the audit report."
+}
