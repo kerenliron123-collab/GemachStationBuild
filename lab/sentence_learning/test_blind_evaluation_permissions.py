@@ -99,13 +99,10 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
         ) = fixture_rows()
         if permission_changes:
             permission.update(permission_changes)
-        registry_path = root / "registry.js"
-        registry_rows = [source, public_source, prior_source]
-        registry_path.write_text(
-            "'use strict';\nconst records = Object.freeze(" + json.dumps(registry_rows, ensure_ascii=False) + ");\n",
-            encoding="utf-8",
-        )
-        approvals_path = root / "approvals.jsonl"
+        # The blind-only source register is the human exact-source-preservation log,
+        # not the runtime retrieval registry. The same file is supplied to both
+        # validator parameters to prove that no retrieval permission is required.
+        approvals_path = root / "human_approvals.jsonl"
         approvals_path.write_text(
             json.dumps(approval, ensure_ascii=False) + "\n"
             + json.dumps(public_approval, ensure_ascii=False) + "\n"
@@ -115,7 +112,8 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
         permissions_path = root / "permissions.json"
         permissions_path.write_text(json.dumps({
             "schema_version": 1, "approval_scope": "private_blind_evaluation_only",
-            "source_registry_git_blob_sha": git_blob_sha(registry_path.read_bytes()),
+            "source_registry_path": "human_approvals.jsonl",
+            "source_registry_git_blob_sha": git_blob_sha(approvals_path.read_bytes()),
             "permissions": [permission],
         }), encoding="utf-8")
         exclusions_path = root / "exclusions.json"
@@ -124,7 +122,7 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
         }), encoding="utf-8")
         runtime_exclusions_path = root / "runtime-exclusions.jsonl"
         runtime_exclusions_path.write_text(json.dumps(rights_exclusion) + "\n", encoding="utf-8")
-        return permissions_path, exclusions_path, approvals_path, registry_path, runtime_exclusions_path
+        return permissions_path, exclusions_path, approvals_path, approvals_path, runtime_exclusions_path
 
     def test_valid_private_blind_permission_passes_without_opening_training_or_retrieval(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -205,7 +203,7 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             paths = self.write_fixture(Path(tmp))
             paths[3].write_text(paths[3].read_text() + "// changed\n", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "stale source-registry Git blob SHA"):
+            with self.assertRaisesRegex(ValueError, "stale source-preservation approval-register Git blob SHA"):
                 validate_blind_evaluation_source_permissions(*paths)
 
     def test_separate_blind_approval_id_is_required(self):
