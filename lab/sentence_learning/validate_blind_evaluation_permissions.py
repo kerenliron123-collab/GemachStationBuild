@@ -4,13 +4,13 @@ from __future__ import annotations
 import argparse, hashlib, json
 from pathlib import Path
 from typing import Any
-from validate_runtime_memory_permissions import git_blob_sha, parse_runtime_js, read_jsonl
+from validate_runtime_memory_permissions import git_blob_sha, read_jsonl
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PERMISSIONS = ROOT / "lab/sentence_learning/blind_evaluation_source_permissions.json"
 DEFAULT_EXCLUSIONS = ROOT / "lab/sentence_learning/blind_evaluation_source_exclusions.json"
 DEFAULT_APPROVALS = ROOT / "lab/sentence_learning/human_approvals.jsonl"
-DEFAULT_SOURCE_REGISTRY = ROOT / "lab/sentence_learning/approved_pd_source_memory_data.js"
+DEFAULT_SOURCE_REGISTRY = DEFAULT_APPROVALS
 DEFAULT_RUNTIME_EXCLUSIONS = ROOT / "lab/sentence_learning/runtime_retrieval_permission_exclusions.jsonl"
 SCOPE = "private_blind_evaluation_only"
 APPROVER = "user_explicit_blind_evaluation_approval"
@@ -73,22 +73,37 @@ def validate_blind_evaluation_source_permissions(
     exclusion_by_source = unique_by(exclusions_doc["exclusions"], "source_id", "Blind-evaluation exclusions")
 
     if not source_registry_path.is_file():
-        raise ValueError(f"Source registry is missing: {source_registry_path}")
+        raise ValueError(f"Source-preservation approval register is missing: {source_registry_path}")
     registry_bytes = source_registry_path.read_bytes()
+    if not approvals_path.is_file() or approvals_path.read_bytes() != registry_bytes:
+        raise ValueError(
+            "The blind source register must be the exact human source-preservation approval register; "
+            "runtime retrieval registry files are not used for blind-only source authorization."
+        )
     if document.get("source_registry_git_blob_sha") != git_blob_sha(registry_bytes):
-        raise ValueError("Permission registry points to a stale source-registry Git blob SHA.")
-    sources = parse_runtime_js(registry_bytes.decode("utf-8"))
-    source_by_approval = unique_by(sources, "approval_id", "Source registry")
+        raise ValueError("Permission registry points to a stale source-preservation approval-register Git blob SHA.")
+    source_approval_rows = read_jsonl(source_registry_path, "Source-preservation approval register")
+    source_by_approval = unique_by(source_approval_rows, "approval_id", "Source-preservation approval register")
     approvals = unique_by(read_jsonl(approvals_path, "Human source approvals"), "approval_id", "Human source approvals")
+    if source_by_approval != approvals:
+        raise ValueError("Source-preservation register and approval log do not match exactly.")
+    eligible_source_approvals = [
+        row for row in source_approval_rows
+        if row.get("status") == "approved"
+        and row.get("approval_type") == "exact_source_preservation"
+        and row.get("approval_scope") == SOURCE_SCOPE
+        and row.get("user_consent", {}).get("received") is True
+        and row.get("user_consent", {}).get("scope") == SOURCE_SCOPE
+    ]
+    source_by_id = unique_by(eligible_source_approvals, "source_id", "Eligible exact-source preservation approvals")
     runtime_exclusions = unique_by(read_jsonl(runtime_exclusions_path, "Runtime rights exclusions"), "source_id", "Runtime rights exclusions")
 
     public_exclusion = exclusion_by_source.get(PUBLIC_TEST_SOURCE_ID)
     if not public_exclusion or public_exclusion.get("status") != "excluded_public_test_overlap" or public_exclusion.get("public_test_overlap") is not True:
         raise ValueError("Genesis 1:3 must remain explicitly excluded for public-test overlap.")
-    if PUBLIC_TEST_SOURCE_ID not in {row.get("source_id") for row in sources}:
-        raise ValueError("The public-test-overlap exclusion no longer matches a known source.")
+    if PUBLIC_TEST_SOURCE_ID not in source_by_id:
+        raise ValueError("The public-test-overlap exclusion no longer matches an approved exact-source record.")
 
-    source_by_id = unique_by(sources, "source_id", "Source registry")
     prior_blind_exclusion_count = 0
     for prior_source_id, prior_meta in PRIOR_BLIND_EVALUATION_SOURCES.items():
         prior_exclusion = exclusion_by_source.get(prior_source_id)
@@ -125,15 +140,12 @@ def validate_blind_evaluation_source_permissions(
     runtime_rights_exclusion = runtime_exclusions.get(RIGHTS_BLOCKED_SOURCE_ID)
     if not rights_exclusion or not runtime_rights_exclusion or rights_exclusion.get("status") != "blocked_due_rights_conflict":
         raise ValueError("Choshen Mishpat 388:3 rights block must remain in both exclusion registers.")
-    if RIGHTS_BLOCKED_SOURCE_ID in {row.get("source_id") for row in sources}:
-        raise ValueError("Rights-blocked Choshen Mishpat source reappeared in the active source registry.")
-
     permission_rows = document.get("permissions")
     if not isinstance(permission_rows, list) or any(not isinstance(row, dict) for row in permission_rows):
         raise ValueError("Permissions must be an array of objects.")
     permission_by_source = unique_by(permission_rows, "source_id", "Blind-evaluation permissions")
     excluded_ids = set(exclusion_by_source)
-    expected_ids = {row.get("source_id") for row in sources if row.get("source_id") not in excluded_ids}
+    expected_ids = {source_id for source_id in source_by_id if source_id not in excluded_ids}
     if set(permission_by_source) != expected_ids:
         missing = sorted(expected_ids - set(permission_by_source))
         unexpected = sorted(set(permission_by_source) - expected_ids)
@@ -215,7 +227,7 @@ def validate_blind_evaluation_source_permissions(
     return {
         "status": "validated",
         "approved_blind_evaluation_sources": len(permission_rows),
-        "source_registry_records": len(sources),
+        "source_preservation_approval_records": len(source_by_id),
         "excluded_public_test_overlap_sources": 1,
         "excluded_prior_blind_evaluation_sources": prior_blind_exclusion_count,
         "blocked_rights_conflict_sources": 1,
@@ -233,7 +245,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--permissions", type=Path, default=DEFAULT_PERMISSIONS)
     parser.add_argument("--exclusions", type=Path, default=DEFAULT_EXCLUSIONS)
     parser.add_argument("--approvals", type=Path, default=DEFAULT_APPROVALS)
-    parser.add_argument("--source-registry", type=Path, default=DEFAULT_SOURCE_REGISTRY)
+    parser.add_argument(
+        "--source-registry", type=Path, default=DEFAULT_SOURCE_REGISTRY,
+        help="Exact-source preservation approval register (human_approvals.jsonl), not the runtime retrieval registry.",
+    )
     parser.add_argument("--runtime-exclusions", type=Path, default=DEFAULT_RUNTIME_EXCLUSIONS)
     args = parser.parse_args()
     try:
