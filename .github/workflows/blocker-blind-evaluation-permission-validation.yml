@@ -1,4 +1,5 @@
 name: Blocker resolution — private blind evaluation permissions
+# Blind-only source approvals are validated against human_approvals.jsonl, never runtime retrieval grants.
 
 on:
   push:
