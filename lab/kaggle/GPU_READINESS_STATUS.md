@@ -145,3 +145,15 @@ The post-run read-only pull after submitting an empty `docker_image` showed Kagg
 Therefore an empty image field is not sufficient. The generator now explicitly selects `gcr.io/kaggle-gpu-images/python` and keeps `docker_image_pinning_type=latest`. The metadata audit now actively enforces that the persisted `docker_image` equals the official GPU image, in addition to `enable_gpu=true`, `machine_shape=NvidiaTeslaT4`, and no notebook-level Docker image version pin. The actual GPU run is blocked unless the persisted metadata passes these checks.
 
 Official Kaggle Docker references distinguish the CPU image `gcr.io/kaggle-images/python` from the GPU image `gcr.io/kaggle-gpu-images/python` ([Kaggle Docker image overview](https://hub.docker.com/r/kaggle/python), [Kaggle docker-python README](https://github.com/Kaggle/docker-python/blob/main/README.md)).
+
+
+## תוצאת GPU בפועל — ריצה חדשה 52623627679 — 30 בדצמבר 2026
+
+- הוסר pin מפורש של תמונת Docker ונוקה גם pin המטא-נתונים של המחברת; הבדיקה משכה מחדש את המטא-נתונים השמורים ואישרה שאין pin של תמונת CPU.
+- מכסת Kaggle נקראה בהצלחה: 30.00 שעות GPU נותרו, 0.00 שעות נוצלו לפי תגובת המכסה. זהו נתון מכסה בלבד, לא הוכחת הקצאה.
+- Kaggle קיבל את גרסת המחברת 11 והמצב עבר QUEUED ואז RUNNING, אך הסתיים ERROR.
+- דו״ח החומרה מתוך הריצה: nvidia_smi_output=FileNotFoundError, torch_cuda_build=null, cuda_available=false, gpu_device_count=0, gpu_memory_allocation_verified=false, gpu_compute_verified=false, status=gpu_preflight_failed.
+- לא הורדו משקולות, לא הוטענו נתוני תורה/Blind, ולא הופעל אימון.
+- NvidiaTeslaT4 הוא מזהה ה-accelerator המתועד של Kaggle ל-GPU T4 ×2; לכן אין כרגע בסיס לשנות את מזהה החומרה. המצב מעיד שהבקשה התקבלה אך סביבת הריצה בפועל לא הקצתה NVIDIA/CUDA. סיבת ההקצאה בצד Kaggle עדיין אינה מוכחת.
+- החלטה תפעולית: אין לשלוח עוד ניסיונות חוזרים עד לבירור הקצאת accelerator בחשבון/בסביבת Kaggle או לקבלת אבחון נוסף. ה-GPU נשאר NOT READY.
+- ריצת GitHub Actions: 52623627679 — failed בשלב בדיקת ה-Smoke החומרתי; אין לסמן readiness כ-pass.
