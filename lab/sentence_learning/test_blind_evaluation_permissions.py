@@ -17,7 +17,10 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
   approvals=root/"approvals.jsonl";approvals.write_text(json.dumps(source_approval_row())+"\n",encoding="utf-8")
   registry=root/"registry.js";registry.write_text("const records = Object.freeze("+json.dumps([source_registry_row()])+");\n",encoding="utf-8")
   permissions=root/"permissions.json";permissions.write_text(json.dumps({"schema_version":1,"permissions":rows}),encoding="utf-8")
-  return permissions,approvals,registry
+  split=root/"split-isolation.json"
+  clean=[{"source_id":"source-1","source_approval_id":"source-approval-1","source_text_sha256":DIGEST,"reference":"Test Work 1:1","split_clean":True,"max_train_shared_chars":0,"max_validation_shared_chars":0,"max_public_question_shared_chars":0}] if rows else []
+  split.write_text(json.dumps({"schema_version":1,"current_permissions_review":{"approved_permission_records":len(rows),"split_clean_permission_records":len(clean),"split_blocked_permission_records":0,"clean_existing_permissions":clean,"blocked_existing_permissions":[]} }),encoding="utf-8")
+  return permissions,approvals,registry,split
  def test_empty_registry_valid_but_authorizes_no_source(self):
   with tempfile.TemporaryDirectory() as tmp:
    result=validate_blind_evaluation_permissions(*self.write_inputs(Path(tmp),[]))
@@ -47,4 +50,10 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
    validate_report_source_permission(report,source,TEXT,{"source-approval-1":p})
  def test_report_text_hash_must_match_permission(self):
   with self.assertRaisesRegex(ValueError,"SHA-256"):validate_report_source_permission({"approval_id":"source-approval-1"},{"work":"Test Work","reference":"Test Work 1:1"},TEXT+" changed",{"source-approval-1":permission_row()})
+ def test_source_with_permission_but_no_split_allowlist_is_rejected(self):
+  p=permission_row()
+  report={"approval_id":"source-approval-1"}
+  source={"work":"Test Work","reference":"Test Work 1:1"}
+  with self.assertRaisesRegex(ValueError,"not split-isolated"):
+   validate_report_source_permission(report,source,TEXT,{"source-approval-1":p})
 if __name__=="__main__":unittest.main(verbosity=2)

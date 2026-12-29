@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,7 +32,39 @@ def _test_permissions_for(paths):
     return permissions
 
 def build_blind_packet(paths, study_id, seed=42):
-    return _build_blind_packet(paths, study_id, seed, blind_permissions=_test_permissions_for(paths))
+    permissions = _test_permissions_for(paths)
+    clean_rows = []
+    for path in paths:
+        for report in read_reports(path):
+            permission = permissions[report["approval_id"]]
+            clean_rows.append({
+                "source_id": permission["source_id"],
+                "source_approval_id": permission["source_approval_id"],
+                "source_text_sha256": permission["source_text_sha256"],
+                "reference": permission["reference"],
+                "split_clean": True,
+                "max_train_shared_chars": 0,
+                "max_validation_shared_chars": 0,
+                "max_public_question_shared_chars": 0,
+            })
+    manifest = {
+        "schema_version": 1,
+        "current_permissions_review": {
+            "approved_permission_records": len(clean_rows),
+            "split_clean_permission_records": len(clean_rows),
+            "split_blocked_permission_records": 0,
+            "clean_existing_permissions": clean_rows,
+            "blocked_existing_permissions": [],
+        },
+    }
+    with tempfile.TemporaryDirectory() as split_temp:
+        split_path = Path(split_temp) / "blind_evaluation_split_isolation.json"
+        split_path.write_text(json.dumps(manifest), encoding="utf-8")
+        return _build_blind_packet(
+            paths, study_id, seed,
+            blind_permissions=permissions,
+            split_isolation_path=split_path,
+        )
 
 
 def sample_report(source_id="source-1", source_text="טקסט מקור לבדיקה"):

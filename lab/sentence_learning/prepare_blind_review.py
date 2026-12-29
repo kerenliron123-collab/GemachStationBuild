@@ -14,7 +14,7 @@ import random
 from pathlib import Path
 from typing import Any
 
-from validate_blind_evaluation_permissions import validate_blind_evaluation_permissions, validate_report_source_permission
+from validate_blind_evaluation_permissions import DEFAULT_SPLIT_ISOLATION, validate_blind_evaluation_permissions, validate_report_source_permission
 
 
 def read_reports(path: Path) -> list[dict[str, Any]]:
@@ -61,6 +61,7 @@ def build_blind_packet(
     study_id: str,
     seed: int = 42,
     blind_permissions: dict[str, dict[str, Any]] | None = None,
+    split_isolation_path: Path = DEFAULT_SPLIT_ISOLATION,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not study_id.strip():
         raise ValueError("A non-empty study_id is required.")
@@ -159,7 +160,7 @@ def build_blind_packet(
             if not source_text.strip():
                 excluded.append({"source_id": str(report.get("approval_id", "")), "reason": "source_text_missing"})
                 continue
-            evaluation_permission = validate_report_source_permission(report, source, source_text, blind_permissions)
+            evaluation_permission = validate_report_source_permission(report, source, source_text, blind_permissions, split_isolation_path=split_isolation_path)
             source_id = str(evaluation_permission["source_id"])
             if source_id in source_ids_seen:
                 raise ValueError(f"{path}: duplicate source supplied more than once.")
@@ -324,6 +325,10 @@ def main() -> int:
             "packet": str(args.packet),
             "private_key": str(args.key),
             "blind_evaluation_permissions_validated": permission_summary["approved_blind_evaluation_sources"],
+            "split_clean_permissioned_sources": permission_summary["split_clean_permissioned_sources"],
+            "split_blocked_approved_permissions": permission_summary["split_blocked_approved_permissions"],
+            "pending_split_clean_candidates": permission_summary["pending_split_clean_candidates"],
+            "evaluation_gate_passed": permission_summary["evaluation_gate_passed"],
         }, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:

@@ -4,11 +4,16 @@ on:
   push:
     branches:
       - torah-lab-stage-c
+      - torah-blind-evaluation
     paths:
       - lab/sentence_learning/prepare_blind_review.py
       - lab/sentence_learning/validate_blind_evaluation_permissions.py
       - lab/sentence_learning/test_blind_evaluation_permissions.py
       - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/blind_evaluation_split_isolation.json
+      - lab/sentence_learning/blind_evaluation_split_clean_candidate_requests.jsonl
+      - lab/sentence_learning/test_blind_evaluation_split_isolation.py
+      - lab/sentence_learning/BLIND_EVALUATION_SPLIT_AUDIT_2026-12-29.md
       - lab/sentence_learning/blind_evaluation_source_exclusions.json
       - lab/sentence_learning/blind_evaluation_source_permission_requests.jsonl
       - lab/sentence_learning/BLIND_EVALUATION_PERMISSION_PLAN_2026-12-29.md
@@ -56,5 +61,6 @@ jobs:
           python -m unittest -v \
             test_blind_review \
             test_blind_evaluation_permissions \
+            test_blind_evaluation_split_isolation \
             test_prepare_private_blind_page \
             test_private_blind_webcrypto
