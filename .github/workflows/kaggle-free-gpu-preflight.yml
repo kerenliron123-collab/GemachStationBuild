@@ -261,6 +261,74 @@ jobs:
               print("Kaggle omitted the optional pinning field; no specific Docker image is pinned.")
           PY
 
+      - name: Inspect recent owned Kaggle sessions (read-only)
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          kaggle kernels list --mine --page-size 20 --csv > "${RUNNER_TEMP}/kaggle-owned-kernels.csv"
+          python - <<'PY'
+          import csv
+          import os
+          import re
+          import subprocess
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          from pathlib import Path
+
+          csv_path = Path(os.environ["RUNNER_TEMP"], "kaggle-owned-kernels.csv")
+          refs = []
+          with csv_path.open(newline="", encoding="utf-8") as handle:
+              for row in csv.DictReader(handle):
+                  ref = next((row.get(key) for key in ("ref", "Ref", "kernelRef", "kernel_ref")
+                              if row.get(key)), None)
+                  if isinstance(ref, str) and "/" in ref and ref not in refs:
+                      refs.append(ref)
+          for ref in (os.environ["KAGGLE_KERNEL_REF"],
+                      os.environ["KAGGLE_KERNEL_REF"].replace("-fresh", "")):
+              if ref not in refs:
+                  refs.append(ref)
+
+          active = []
+          errors = []
+          known = {os.environ["KAGGLE_KERNEL_REF"],
+                   os.environ["KAGGLE_KERNEL_REF"].replace("-fresh", "")}
+
+          def inspect(ref):
+              result = subprocess.run(
+                  ["kaggle", "kernels", "status", ref],
+                  capture_output=True, text=True, timeout=25, check=False,
+              )
+              output = (result.stdout or "") + "\n" + (result.stderr or "")
+              return ref, result.returncode, output.strip()
+
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              futures = [pool.submit(inspect, ref) for ref in refs]
+              for future in as_completed(futures):
+                  ref, code, output = future.result()
+                  if code != 0:
+                      errors.append(ref)
+                      continue
+                  normalized = output.lower()
+                  if "kernelworkerstatus.running" in normalized or "kernelworkerstatus.queued" in normalized:
+                      active.append(ref)
+
+          known_active = [
+              {"kernel": "fresh" if ref.endswith("-fresh") else "previous", "active": True}
+              for ref in active if ref in known
+          ]
+          print({
+              "owned_kernels_checked": len(refs),
+              "active_batch_sessions_found": len(active),
+              "known_probe_sessions": known_active,
+              "unresolved_status_checks": len(errors),
+          })
+          if errors:
+              raise SystemExit("Could not establish status for every recent owned kernel; refusing another run.")
+          if active:
+              raise SystemExit("An owned Kaggle batch kernel is already queued/running; refusing another session.")
+          PY
+
       - name: Run the short GPU-only preflight on Kaggle
         env:
           KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
