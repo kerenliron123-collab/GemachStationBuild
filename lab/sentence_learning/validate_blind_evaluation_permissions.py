@@ -10,6 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 DEFAULT_PERMISSIONS=ROOT/"lab/sentence_learning/blind_evaluation_source_permissions.json"
 DEFAULT_APPROVALS=ROOT/"lab/sentence_learning/human_approvals.jsonl"
 DEFAULT_SOURCE_REGISTRY=ROOT/"lab/sentence_learning/approved_runtime_source_memory_data.js"
+DEFAULT_EXCLUSIONS=ROOT/"lab/sentence_learning/blind_evaluation_source_exclusions.json"
 SCOPE="private_blind_evaluation_only"
 APPROVER="user_explicit_blind_evaluation_approval"
 CHECKS=("reference_checked","edition_checked","source_text_checked","license_checked","attribution_checked")
@@ -29,8 +30,33 @@ def read_permission_document(path: Path)->dict[str,Any]:
 def require_https(value:Any,label:str)->None:
     if not isinstance(value,str) or not value.startswith("https://"): raise ValueError(f"{label} must be an HTTPS URL.")
 
-def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSIONS,approvals_path:Path=DEFAULT_APPROVALS,source_registry_path:Path=DEFAULT_SOURCE_REGISTRY)->dict[str,Any]:
+
+def read_exclusion_document(path: Path = DEFAULT_EXCLUSIONS) -> dict[str, set[str]]:
+    if not path.is_file():
+        raise ValueError(f"Blind-evaluation exclusion manifest is missing: {path}")
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError("Blind-evaluation exclusion manifest is invalid JSON.") from exc
+    if not isinstance(value, dict) or value.get("schema_version") != 1:
+        raise ValueError("Blind-evaluation exclusion manifest must use schema_version=1.")
+    rows = value.get("exclusions")
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise ValueError("Blind-evaluation exclusions must be an array of objects.")
+    source_approval_ids: set[str] = set()
+    source_ids: set[str] = set()
+    for index, row in enumerate(rows, 1):
+        approval_id = str(row.get("source_approval_id", "")).strip()
+        source_id = str(row.get("source_id", "")).strip()
+        if not approval_id or not source_id or row.get("holdout_eligible") is not False:
+            raise ValueError(f"Exclusion {index} is incomplete or not explicitly excluded.")
+        source_approval_ids.add(approval_id)
+        source_ids.add(source_id)
+    return {"source_approval_ids": source_approval_ids, "source_ids": source_ids}
+
+def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSIONS,approvals_path:Path=DEFAULT_APPROVALS,source_registry_path:Path=DEFAULT_SOURCE_REGISTRY,exclusions_path:Path=DEFAULT_EXCLUSIONS)->dict[str,Any]:
     permissions=read_permission_document(permissions_path)["permissions"]
+    exclusions=read_exclusion_document(exclusions_path)
     approvals=read_jsonl(approvals_path,"Human source approvals")
     approval_by_id={str(r.get("approval_id","")):r for r in approvals}
     if len(approval_by_id)!=len(approvals): raise ValueError("Human approvals contain duplicate approval IDs.")
@@ -45,6 +71,8 @@ def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSI
         pid=str(row["evaluation_permission_id"]); blind_approval=str(row["blind_evaluation_approval_id"]); source_approval=str(row["source_approval_id"])
         if pid in seen_ids or blind_approval in seen_approval_ids or source_approval in seen_sources: raise ValueError("Duplicate blind-evaluation permission or source approval.")
         seen_ids.add(pid);seen_approval_ids.add(blind_approval);seen_sources.add(source_approval)
+        if source_approval in exclusions["source_approval_ids"] or str(row["source_id"]) in exclusions["source_ids"]:
+            raise ValueError(f"{pid} is excluded because this source was used in a previous blind evaluation.")
         if blind_approval==source_approval: raise ValueError("Blind evaluation requires an independent approval ID.")
         if row["permission_status"]!="approved": raise ValueError(f"{pid} is not approved.")
         if row["approved_by"]!=APPROVER: raise ValueError(f"{pid} lacks explicit user approval for blind evaluation.")
@@ -75,15 +103,18 @@ def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSI
         registry_checks=source.get("source_checks",{})
         if any(registry_checks.get(k) is not True for k in CHECKS) or row["source_checks"]!=registry_checks: raise ValueError(f"{pid} source checks do not match registry.")
         if not str(row["approved_at"]).strip() or not str(row["approval_evidence"]).strip(): raise ValueError(f"{pid} lacks approval evidence.")
-    return {"status":"validated","schema_version":1,"approved_blind_evaluation_sources":len(permissions),"packet_generation_authorized_sources":len(permissions),"source_registry_records":len(sources),"pending_requests_are_not_permissions":True,"note":"An empty registry is valid but authorizes no source; packet creation must fail closed."}
+    return {"status":"validated","schema_version":1,"approved_blind_evaluation_sources":len(permissions),"packet_generation_authorized_sources":len(permissions),"source_registry_records":len(sources),"excluded_prior_blind_review_sources":len(exclusions["source_ids"]),"pending_requests_are_not_permissions":True,"note":"An empty registry is valid but authorizes no source; packet creation must fail closed."}
 
-def validate_report_source_permission(report:dict[str,Any],source:dict[str,Any],source_text:str,permissions:dict[str,dict[str,Any]]|None)->dict[str,Any]:
+def validate_report_source_permission(report:dict[str,Any],source:dict[str,Any],source_text:str,permissions:dict[str,dict[str,Any]]|None,exclusions_path:Path=DEFAULT_EXCLUSIONS)->dict[str,Any]:
     approval_id=str(report.get("approval_id","")).strip()
     if not approval_id: raise ValueError("Blind-evaluation report is missing source approval ID.")
     if not isinstance(permissions,dict): raise ValueError("A separate blind-evaluation permission registry is required.")
     permission=permissions.get(approval_id)
     if not isinstance(permission,dict): raise ValueError(f"No separate private blind-evaluation permission exists for {approval_id}.")
     if permission.get("source_approval_id")!=approval_id: raise ValueError("Permission refers to a different source approval.")
+    exclusions=read_exclusion_document(exclusions_path)
+    if approval_id in exclusions["source_approval_ids"] or str(permission.get("source_id","")) in exclusions["source_ids"]:
+        raise ValueError("Source was used in a previous blind evaluation and is excluded from a new holdout.")
     digest=hashlib.sha256(source_text.encode("utf-8")).hexdigest()
     if permission.get("source_text_sha256")!=digest: raise ValueError("Permission SHA-256 does not match exact report source text.")
     if not permission.get("source_id"): raise ValueError("Permission lacks source_id.")
@@ -100,8 +131,9 @@ def main(argv:list[str]|None=None)->int:
     parser.add_argument("--permissions",type=Path,default=DEFAULT_PERMISSIONS)
     parser.add_argument("--approvals",type=Path,default=DEFAULT_APPROVALS)
     parser.add_argument("--source-registry",type=Path,default=DEFAULT_SOURCE_REGISTRY)
+    parser.add_argument("--exclusions",type=Path,default=DEFAULT_EXCLUSIONS)
     args=parser.parse_args(argv)
-    try: result=validate_blind_evaluation_permissions(args.permissions,args.approvals,args.source_registry)
+    try: result=validate_blind_evaluation_permissions(args.permissions,args.approvals,args.source_registry,args.exclusions)
     except Exception as exc:
         print(json.dumps({"status":"failed","error":f"{type(exc).__name__}: {exc}"},ensure_ascii=False,indent=2));return 2
     print(json.dumps(result,ensure_ascii=False,indent=2));return 0

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "exclusions": [
+    {
+      "exclusion_id": "blind-eval-exclusion-prior-review-genesis-31-39-20261223",
+      "source_approval_id": "human-source-preservation-source-preservation-tanakh-d898ea63697883bb",
+      "source_id": "tanakh-d898ea63697883bb01a8",
+      "domain": "tanakh",
+      "work": "Genesis",
+      "reference": "Genesis 31:39",
+      "reason_code": "previous_blind_review_used",
+      "study_id": "torah-strict-fidelity-blind-2026-12-23-run-51411248949",
+      "evidence_path": "lab/sentence_learning/BLIND_REVIEW_RESULTS_2026-12-23.md",
+      "holdout_eligible": false
+    }
+  ]
+}

@@ -40,6 +40,11 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,"public test"):validate_blind_evaluation_permissions(*self.write_inputs(Path(tmp),[p]))
  def test_no_permission_fails_closed_for_packet_source(self):
   with self.assertRaisesRegex(ValueError,"No separate"):validate_report_source_permission({"approval_id":"source-approval-1"},{"work":"Test Work","reference":"Test Work 1:1"},TEXT,{})
+ def test_previously_blind_reviewed_source_cannot_enter_new_holdout(self):
+  p=permission_row();p["source_id"]="tanakh-d898ea63697883bb01a8"
+  report={"approval_id":"source-approval-1"};source={"work":"Test Work","reference":"Test Work 1:1"}
+  with self.assertRaisesRegex(ValueError,"previous blind evaluation"):
+   validate_report_source_permission(report,source,TEXT,{"source-approval-1":p})
  def test_report_text_hash_must_match_permission(self):
   with self.assertRaisesRegex(ValueError,"SHA-256"):validate_report_source_permission({"approval_id":"source-approval-1"},{"work":"Test Work","reference":"Test Work 1:1"},TEXT+" changed",{"source-approval-1":permission_row()})
 if __name__=="__main__":unittest.main(verbosity=2)

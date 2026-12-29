@@ -9,6 +9,7 @@ on:
       - lab/sentence_learning/validate_blind_evaluation_permissions.py
       - lab/sentence_learning/test_blind_evaluation_permissions.py
       - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/blind_evaluation_source_exclusions.json
       - lab/sentence_learning/blind_evaluation_source_permission_requests.jsonl
       - lab/sentence_learning/BLIND_EVALUATION_PERMISSION_PLAN_2026-12-29.md
       - lab/sentence_learning/test_blind_review.py
