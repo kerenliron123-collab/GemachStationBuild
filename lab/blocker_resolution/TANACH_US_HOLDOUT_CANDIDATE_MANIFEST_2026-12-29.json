@@ -1,0 +1,99 @@
+{
+  "schema_version": "torah-blind-holdout-candidate-manifest-v1",
+  "status": "proposed_pending_separate_user_approval",
+  "created_at": "2026-12-29",
+  "branch": "torah-lab-blocker-resolution",
+  "requested_usage_scope": "private_blind_evaluation_only",
+  "source_provider": "Tanach.us Inc.",
+  "source_version": "UXLC 2.6",
+  "source_build": "27.7",
+  "source_archive_url": "https://www.tanach.us/Books/Tanach.xml.zip",
+  "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+  "source_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+  "publisher_license_url": "https://www.tanach.us/License.html",
+  "permission_grant_id": "tanach-us-uxlc-2.6-27.7-publisher-email-2026-12-28",
+  "publisher_permission_scope": {
+    "sft": true,
+    "lora": true,
+    "model_weight_updates": true,
+    "commercial_model_use": true,
+    "model_weight_distribution": true,
+    "attribution_required": true
+  },
+  "attribution_text": "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
+  "candidates": [
+    {
+      "source_id": "uxlc-2.6-27.7:5:6:5",
+      "work": "Deuteronomy",
+      "reference_en": "Deuteronomy 6:5",
+      "reference_he": "דברים ו׳:ה׳",
+      "source_book_file": "Books/Deuteronomy.xml",
+      "source_book_sha256": "7615f0b872e99c47327fec856bc07ff6fcd8a7cfc814121fecda696522f1067f",
+      "source_group_sha256": "9cc0a944e130d4465e1759db752a377376c3d4abae21ef33f16e0ad243338caf",
+      "verse_xml_sha256": "7c1da41a88dc9717e2c2330fbf6a4ff581e07156eab7caba7af574951b3f00bc",
+      "current_split": "train",
+      "current_train_example_count": 2,
+      "current_validation_example_count": 0,
+      "current_test_example_count": 0,
+      "proposed_holdout_only": true
+    },
+    {
+      "source_id": "uxlc-2.6-27.7:27:119:105",
+      "work": "Psalms",
+      "reference_en": "Psalms 119:105",
+      "reference_he": "תהלים קי״ט:קה",
+      "source_book_file": "Books/Psalms.xml",
+      "source_book_sha256": "c03e54c556b7b0c97ae0c28ff55caab72d05e8e4b954ce464d8a4ace033431ff",
+      "source_group_sha256": "801017f7eff4f97ec99f4ee1e5384daf71b8e213a2c1b2b56611fd755f9cf40e",
+      "verse_xml_sha256": "b40b218750af754da17b2ec2944ca689dfc122f580eeef076320981c7fadcfcb",
+      "current_split": "train",
+      "current_train_example_count": 2,
+      "current_validation_example_count": 0,
+      "current_test_example_count": 0,
+      "proposed_holdout_only": true
+    },
+    {
+      "source_id": "uxlc-2.6-27.7:10:11:10",
+      "work": "1 Kings",
+      "reference_en": "1 Kings 11:10",
+      "reference_he": "מלכים א׳ י״א:י׳",
+      "source_book_file": "Books/Kings_1.xml",
+      "source_book_sha256": "bed15c0c99580c9826bfc8ed8f74e7b206b07730220c9cb0c743407c2991bba5",
+      "source_group_sha256": "4a90468fc204e995aaf0afaf1cd38cb25297322d584f61df0876e701f8acc5dc",
+      "verse_xml_sha256": "80a2a4d8eaf127f5b2c86afd2e1dd84b2b78939e64392de0f97bb14c1682067f",
+      "current_split": "train",
+      "current_train_example_count": 2,
+      "current_validation_example_count": 0,
+      "current_test_example_count": 0,
+      "proposed_holdout_only": true
+    }
+  ],
+  "current_training_artifact": {
+    "examples_total": 46426,
+    "train_examples": 37190,
+    "validation_examples": 4774,
+    "test_examples": 4462,
+    "source_groups_are_disjoint": true,
+    "note": "All three candidate chapters are assigned wholly to train. Each candidate verse contributes exactly two train rows (Hebrew and English reference forms)."
+  },
+  "authorization_state": {
+    "user_blind_evaluation_approval": false,
+    "blind_evaluation_permission_registry_entries": 0,
+    "active_source_memory_registry_entries": 0,
+    "read_only_runtime_retrieval_permission_for_these_sources": false,
+    "training_exclusion_applied": false,
+    "new_train_validation_build_created": false,
+    "private_holdout_created": false,
+    "project_training_run_authorized": false,
+    "training_started": false,
+    "model_weights_changed": false
+  },
+  "required_after_approval": [
+    "Record separate user approval for each exact source with scope private_blind_evaluation_only.",
+    "Register publisher-written rights evidence, exact snapshot/archive hash, exact verse hash, source-group hash, and required attribution.",
+    "Add the three exact source IDs to a dedicated future-train exclusion list and rebuild train/validation.",
+    "Require the new preflight to confirm zero of the six candidate train rows remain in train or validation.",
+    "Generate a private paired-source evaluation packet only after the three sources are separately authorized and all 20 source groups are available."
+  ],
+  "note": "This file is a proposal only. It does not grant rights, activate a permission, remove any dataset row, or authorize a model call."
+}
