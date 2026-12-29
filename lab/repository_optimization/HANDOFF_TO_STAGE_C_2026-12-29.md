@@ -114,3 +114,20 @@
 - בדיקות blind-private-eval-tests.yml מכסות packet/הצפנה; לא נמצאו בהן בדיקות הרשאה. ה-workflow הכבד torah-dictalm-sentence-smoke.yml מושבת ב-if:false, ולכן לא זוהתה כרגע הרצה אוטומטית פעילה שיוצרת packet ללא הרשאה. זהו פער הגנתי לפני הפעלה ידנית או עתידית.
 - כל 19 הרשאות השליפה הפעילות מסומנות blind_evaluation_allowed=false ו-private_blind_holdout_eligible=false. אין להשתמש בהן ל-Blind ללא אישור נפרד.
 - הצעה מפורטת: BLIND_PERMISSION_ENFORCEMENT_PROPOSAL_2026-12-29.md. אין שינוי ב-stage-c; זו הצעה בלבד.
+
+
+
+## Revalidation מעודכן של הרשאות stage-c ו-CI — 29.12.2026, snapshot מאוחר
+
+נבדק ראש הענף `torah-lab-stage-c`: `aaf40a1e1ce40e0087e7822e391059228bd17e33`.
+
+- **19 הרשאות שליפה פעילות** תואמות ל-19 רשומות JS; 21 אישורי מקור. כל 19 ההרשאות הן read_only_exact_source_retrieval בלבד, וכל שדות SFT/LoRA/שכתוב/משקולות/Blind/private holdout נשארו false.
+- הוולידטור בפועל עבר ב-CI #52597432984: `status=validated`, 19 הרשאות, 19 רשומות JS. באותה ריצה עברו 301 בדיקות Python ו-95 בדיקות Node.
+- CI פרטיות #52597432999 עבר 24/24; מאמת Blind דיווח 0 הרשאות הערכה פעילות, 0 מקורות מורשים לחבילה, ו-1 החרגה עקב הערכה עיוורת קודמת.
+- 17 בקשות הרשאת Blind נשארו pending_user_decision; 0 holdout פרטי, 0 packet ו-0 דירוגים חדשים.
+- 14 החלטות זכויות אימון עדיין ממתינות; 0 מקורות אימון מורשים. שער איכות עיוור ו-GPU נשארו סגורים; אימון לא התחיל, משקולות לא השתנו; ההתקדמות הכוללת 43%.
+- שני אישורי מקור אינם משויכים להרשאת שליפה: חושן משפט שפ״ח:ג׳ חסום במפורש בשל סתירת זכויות Sefaria PD מול NLI copyright_restricted_no_license והיעדר אימות scan/layer; ברכות ב׳ ע״א/משנה נשאר לא שלם. אין להחזיר אף אחד מהם למרשם ללא סגירת החסם.
+- ממצא קודם על שלושה שדות חסרים ו-18 אי-התאמות ראיית אישור אינו תקלה פעילה: ה-validator האמיתי עבר כעת על ה-snapshot, ואין לתקן מחדש את 19 הרשומות על בסיס הממצא הישן.
+- דוח האימות המלא: [STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md](STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md).
+
+הבדיקה הייתה לקריאה בלבד ב-stage-c; הדוח והעדכון נשמרו בענף המחקר הזה בלבד. לא שונו stage-c, main, production, workflows, נתונים, הרשאות או משקולות; אין PR או merge.
