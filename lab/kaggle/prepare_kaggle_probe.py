@@ -3,6 +3,7 @@
 # User-authorized one-time hardware-only test: target the existing Fresh notebook slug.
 # Send an explicit empty docker_image value so Kaggle clears any persisted CPU-image pin.
 # Queue guard waits for Fresh Quick Save to finish before scheduling its GPU-only run.
+# Re-run only after the workflow gate was updated to require the official Kaggle GPU image.
 from __future__ import annotations
 import argparse, csv, json, os, re, shutil
 from pathlib import Path
