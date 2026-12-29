@@ -196,3 +196,16 @@ gpu_training_ready                           = false
 training_started                             = false
 model_weights_changed                        = false
 ```
+
+## Reviewer source-provenance gate — implementation and CI passed, 29 December 2026
+
+The reviewer-page attribution/license display gap identified above has been fixed on this branch.
+
+- The blind packet builder now requires a corresponding row in the separate 18-source permission registry, matches the experiment report's approval ID and source work/reference, and checks the exact source-text SHA-256.
+- The builder rejects a source if the separate permission is not approved for private blind evaluation only, if the source rights/check metadata is incomplete, if it overlaps public test, or if any retrieval/training/rewrite/weight flag is not explicitly false.
+- The reviewer packet contains source edition, recorded license label, source and attribution URLs, a license-version note, and evidence/policy links; it omits source IDs, approval IDs, rights rationale and all A/B/model/prompt mapping.
+- The HTML page shows the provenance block once per source pair and validates HTTPS URLs, non-empty license/attribution metadata, and identical provenance across the two A/B candidates.
+- CI [#52599458316](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52599458316) passed: compile succeeded, 16 unit tests passed, and the blind permission validator confirmed 18 approved sources and 2 additional source groups still needed.
+- Earlier run #52599326034 failed on two test assertions only; these expectations were corrected and the successful CI above validates the final changes.
+
+No experiment packet was generated, no reviewer page was shared, and no private holdout has been created. The 18 blind approvals are valid for private blind evaluation only; they do not authorize retrieval or training. The defined 20-source quality claim remains blocked until two additional independently authorized source groups are added and all other blind-isolation requirements pass.
