@@ -1,0 +1,332 @@
+name: Blocker resolution — generate encrypted 20-source private blind pairs
+
+on:
+  push:
+    branches:
+      - torah-lab-blocker-resolution
+    paths:
+      - lab/blocker_resolution/PRIVATE_BLIND_PAIR_RUN_REQUEST_2026-12-29.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: torah-private-blind-pair-generation
+  cancel-in-progress: false
+
+jobs:
+  generate-private-blind-pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-blocker-resolution
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Require two separate encryption secrets before any model execution
+        env:
+          REVIEWER_PASSPHRASE: ${{ secrets.TORAH_BLIND_REVIEWER_PASSPHRASE }}
+          MAPPING_PASSPHRASE: ${{ secrets.TORAH_BLIND_MAPPING_PASSPHRASE }}
+        run: |
+          python - <<'PY'
+          import os
+          reviewer = os.environ.get("REVIEWER_PASSPHRASE", "")
+          mapping = os.environ.get("MAPPING_PASSPHRASE", "")
+          if len(reviewer) < 20 or len(mapping) < 20:
+              raise SystemExit(
+                  "STOP: both TORAH_BLIND_REVIEWER_PASSPHRASE and "
+                  "TORAH_BLIND_MAPPING_PASSPHRASE must be configured (minimum 20 characters)."
+              )
+          if reviewer == mapping:
+              raise SystemExit("STOP: reviewer and owner-mapping passphrases must be different.")
+          print("TWO_DISTINCT_BLIND_ENCRYPTION_SECRETS_CONFIRMED")
+          PY
+
+      - name: Revalidate runtime, blind and narrow pair-generation permissions
+        run: |
+          python lab/sentence_learning/validate_runtime_memory_permissions.py
+          python lab/sentence_learning/validate_blind_evaluation_permissions.py
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("lab/sentence_learning").resolve()))
+          from run_approved_memory_experiment import load_approval_records, load_runtime_permission_records
+          from run_multi_source_memory_experiment import load_isolated_pair_permissions, select_approved_records
+          root = Path("lab/sentence_learning")
+          blind = json.loads((root / "blind_evaluation_source_permissions.json").read_text(encoding="utf-8"))["permissions"]
+          isolated = load_isolated_pair_permissions(root / "isolated_blind_memory_comparison_permissions.json")
+          approvals = load_approval_records(root / "human_approvals.jsonl")
+          runtime = load_runtime_permission_records(root / "runtime_memory_permissions.jsonl")
+          selected = select_approved_records(
+              approvals, runtime, blind_permissions=blind,
+              isolated_pair_permissions=isolated,
+          )
+          runtime_sources = [x for x in selected if "_runtime_retrieval_permission" in x]
+          isolated_sources = [x for x in selected if "_isolated_pair_permission" in x]
+          assert len(selected) == 20 and len(runtime_sources) == 17 and len(isolated_sources) == 3
+          assert all(x["_isolated_pair_permission"]["editor_runtime_retrieval_allowed"] is False for x in isolated_sources)
+          assert all(x["_pair_execution_permission"]["model_weights_update_allowed"] is False for x in selected)
+          print("PAIR_SOURCE_SET_CONFIRMED: 20 total = 17 read-only grants + 3 isolated-only grants")
+          print("EDITOR_RUNTIME_GRANTS_ADDED: 0")
+          print("TRAINING_GRANTS_ADDED: 0")
+          PY
+
+      - name: Install the inference runner dependency
+        run: python -m pip install --disable-pip-version-check huggingface_hub
+
+      - name: Resolve and pin the quantized DictaLM artifact revision
+        id: model
+        run: |
+          python - <<'PY'
+          from huggingface_hub import HfApi, hf_hub_download
+          repo_id = "Aminadaven/DictaLM-3.0-1.7B-Instruct-GGUF"
+          filename = "dictalm-1.7b-q4km.gguf"
+          revision = HfApi().model_info(repo_id).sha
+          if not revision or len(revision) != 40:
+              raise SystemExit("Could not resolve immutable GGUF repository revision.")
+          path = hf_hub_download(repo_id=repo_id, filename=filename, revision=revision, local_dir="models/dictalm")
+          print("DICTALM_GGUF_REVISION:", revision)
+          print("DICTALM_MODEL_FILE_READY:", bool(path))
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"revision={revision}\n")
+          PY
+
+      - name: Checkout the verified llama.cpp server revision
+        id: llama
+        run: |
+          git init llama.cpp
+          git -C llama.cpp remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C llama.cpp fetch --depth 1 origin 70138320ccbce7c21f6a59cb34c2d01f786dbbbe
+          git -C llama.cpp checkout --detach FETCH_HEAD
+          revision=$(git -C llama.cpp rev-parse HEAD)
+          test "$revision" = "70138320ccbce7c21f6a59cb34c2d01f786dbbbe"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the CPU llama.cpp build cache
+        uses: actions/cache@v4
+        with:
+          path: llama.cpp/build
+          key: blocker-llama-cpp-${{ runner.os }}-${{ steps.llama.outputs.revision }}-openblas-cpu
+
+      - name: Build or reuse local CPU llama-server
+        run: |
+          missing=()
+          for package in cmake build-essential libopenblas-dev; do
+            if ! dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed'; then
+              missing+=("$package")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          fi
+          if [ ! -x llama.cpp/build/bin/llama-server ]; then
+            cmake -S llama.cpp -B llama.cpp/build \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=OFF \
+              -DGGML_OPENMP=ON \
+              -DGGML_BLAS=ON \
+              -DGGML_BLAS_VENDOR=OpenBLAS
+            cmake --build llama.cpp/build --config Release --target llama-server -j 2
+          fi
+          test -x llama.cpp/build/bin/llama-server
+
+      - name: Start the local model endpoint
+        run: |
+          MODEL=$(find models/dictalm -name 'dictalm-1.7b-q4km.gguf' -type f | head -n 1)
+          test -n "$MODEL"
+          nohup ./llama.cpp/build/bin/llama-server \
+            --model "$MODEL" \
+            --host 127.0.0.1 \
+            --port 8080 \
+            --alias dicta-il/DictaLM-3.0-1.7B-Instruct \
+            --ctx-size 4096 \
+            --n-predict 1400 \
+            --threads 4 \
+            > dictalm-server.log 2>&1 &
+          python - <<'PY'
+          import time, urllib.request
+          for attempt in range(180):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=2) as response:
+                      if response.status == 200:
+                          print("LOCAL_DICTALM_SERVER_READY")
+                          break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise SystemExit("Local DictaLM server did not become ready.")
+          PY
+
+      - name: Generate 20 controlled baseline/memory source pairs
+        run: |
+          mkdir -p run-output
+          python lab/sentence_learning/run_multi_source_memory_experiment.py \
+            --approvals lab/sentence_learning/human_approvals.jsonl \
+            --runtime-permissions lab/sentence_learning/runtime_memory_permissions.jsonl \
+            --blind-permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --isolated-pair-permissions lab/sentence_learning/isolated_blind_memory_comparison_permissions.json \
+            --max-sources 20 \
+            --db-root run-output/isolated-databases \
+            --output run-output/pairs.json \
+            --progress-output run-output/pairs.progress.json \
+            --max-json-retries 1 \
+            --endpoint http://127.0.0.1:8080/v1/chat/completions \
+            --model dicta-il/DictaLM-3.0-1.7B-Instruct
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("run-output/pairs.json").read_text(encoding="utf-8"))
+          expected = {
+              "status": "multi_source_memory_comparison_completed",
+              "selected_source_count": 20,
+              "attempted_source_count": 20,
+              "completed_source_count": 20,
+              "failed_source_count": 0,
+              "source_coverage_complete": True,
+              "model_weights_changed": False,
+              "human_blind_ratings_collected": False,
+          }
+          for key, value in expected.items():
+              if report.get(key) != value:
+                  raise SystemExit(f"PAIR_RUN_GATE_FAILED: {key}: expected {value!r}, got {report.get(key)!r}")
+          if len(report.get("reports", [])) != 20:
+              raise SystemExit("PAIR_RUN_GATE_FAILED: expected 20 completed source reports.")
+          for item in report["reports"]:
+              if item.get("baseline", {}).get("approved_memory_examples_in_prompt") != 0:
+                  raise SystemExit("Baseline arm did not receive zero memory examples.")
+              if item.get("memory", {}).get("approved_memory_examples_in_prompt") != 1:
+                  raise SystemExit("Memory arm did not receive exactly one source-specific example.")
+              if item.get("controls", {}).get("strict_source_fidelity_enabled_in_both_arms") is not True:
+                  raise SystemExit("Strict source fidelity was not enabled in both arms.")
+              if item.get("baseline", {}).get("all_generated_candidates_pending") is not True:
+                  raise SystemExit("Baseline candidate was not left pending.")
+              if item.get("memory", {}).get("all_generated_candidates_pending") is not True:
+                  raise SystemExit("Memory candidate was not left pending.")
+          print("TWENTY_COMPLETE_CONTROLLED_PAIRS_GENERATED")
+          print("QUALITY_CLAIM: none; blinded human rating still required")
+          print("MODEL_WEIGHTS_CHANGED: false")
+          PY
+
+      - name: Build the reviewer packet and separate private mapping
+        run: |
+          python lab/sentence_learning/prepare_blind_review.py \
+            --input run-output/pairs.json \
+            --study-id torah-private-blind-pairs-2026-12-29 \
+            --packet run-output/reviewer-packet.jsonl \
+            --key run-output/private-mapping.json \
+            --seed 20261229 \
+            --source-permissions lab/sentence_learning/blind_evaluation_source_permissions.json
+          python lab/sentence_learning/prepare_blind_review_html.py \
+            --input run-output/reviewer-packet.jsonl \
+            --output run-output/reviewer-page.html \
+            --study-id torah-private-blind-pairs-2026-12-29
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from prepare_blind_review_html import load_packet
+          key = json.loads(Path("run-output/private-mapping.json").read_text(encoding="utf-8"))
+          packet = load_packet("run-output/reviewer-packet.jsonl")
+          pairs = {row["pair_code"] for row in packet}
+          assert key.get("source_count") == 20
+          assert key.get("rating_count") == 40
+          assert len(key.get("blind_mapping", [])) == 40
+          assert len(pairs) == 20
+          assert len(packet) == 40
+          assert key.get("quality_claim_gate", {}).get("enough_sources_for_positive_quality_claim") is True
+          print("BLIND_REVIEW_PACKET_VERIFIED: 20 pairs / 40 rating rows")
+          print("PRIVATE_MAPPING_SEPARATE: true")
+          PY
+
+      - name: Encrypt reviewer page and owner mapping with different secrets
+        env:
+          TORAH_BLIND_REVIEWER_PASSPHRASE: ${{ secrets.TORAH_BLIND_REVIEWER_PASSPHRASE }}
+          TORAH_BLIND_MAPPING_PASSPHRASE: ${{ secrets.TORAH_BLIND_MAPPING_PASSPHRASE }}
+        run: |
+          mkdir -p artifacts
+          python lab/sentence_learning/prepare_private_blind_page.py \
+            --input run-output/reviewer-page.html \
+            --output artifacts/blind-reviewer-locked.html \
+            --passphrase-env TORAH_BLIND_REVIEWER_PASSPHRASE
+          python lab/sentence_learning/protect_blind_mapping.py encrypt \
+            --input run-output/private-mapping.json \
+            --output artifacts/owner-mapping.encrypted.json \
+            --passphrase-env TORAH_BLIND_MAPPING_PASSPHRASE
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from prepare_private_blind_page import CONTEXT, decrypt_payload
+          from protect_blind_mapping import decrypt_mapping
+          locked = Path("artifacts/blind-reviewer-locked.html").read_text(encoding="utf-8")
+          match = re.search(r'<script id="encrypted-payload" type="application/octet-stream">(.*?)</script>', locked, re.S)
+          if not match:
+              raise SystemExit("Encrypted reviewer page payload not found.")
+          payload = json.loads(match.group(1))
+          clear = decrypt_payload(payload, os.environ["TORAH_BLIND_REVIEWER_PASSPHRASE"], context=CONTEXT)
+          if b"<!doctype html" not in clear[:256].lower():
+              raise SystemExit("Reviewer page encryption round-trip failed.")
+          mapping_result = decrypt_mapping(
+              Path("artifacts/owner-mapping.encrypted.json"),
+              Path("run-output/mapping-roundtrip-check.json"),
+              os.environ["TORAH_BLIND_MAPPING_PASSPHRASE"],
+          )
+          if mapping_result["entries"] != 40:
+              raise SystemExit("Owner mapping encryption round-trip failed.")
+          if os.environ["TORAH_BLIND_REVIEWER_PASSPHRASE"] == os.environ["TORAH_BLIND_MAPPING_PASSPHRASE"]:
+              raise SystemExit("Reviewer and owner mapping encryption keys must remain distinct.")
+          print("REVIEWER_PAGE_ENCRYPTION: authenticated and round-trip verified")
+          print("OWNER_MAPPING_ENCRYPTION: authenticated and round-trip verified")
+          print("SEPARATE_ENCRYPTION_KEYS: verified")
+          PY
+
+      - name: Write non-sensitive run summary and remove all plaintext experiment outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("run-output/pairs.json").read_text(encoding="utf-8"))
+          mapping = json.loads(Path("run-output/private-mapping.json").read_text(encoding="utf-8"))
+          summary = {
+              "status": "twenty_complete_pairs_generated_and_encrypted",
+              "study_id": "torah-private-blind-pairs-2026-12-29",
+              "selected_source_count": report["selected_source_count"],
+              "completed_source_count": report["completed_source_count"],
+              "reviewer_pair_count": mapping["source_count"],
+              "reviewer_rating_rows": mapping["rating_count"],
+              "generator_model": report["generator_model"],
+              "prompt_version": report["prompt_version"],
+              "generation_temperature": report["generation_temperature"],
+              "reviewer_page_encrypted": True,
+              "owner_mapping_encrypted_separately": True,
+              "plaintext_packet_uploaded": False,
+              "plaintext_mapping_uploaded": False,
+              "human_blind_ratings_collected": False,
+              "blind_quality_gate_passed": False,
+              "training_authorized": False,
+              "training_started": False,
+              "model_weights_changed": False
+          }
+          Path("artifacts/pair-run-summary.json").write_text(
+              json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          PY
+          rm -rf run-output
+          rm -rf models llama.cpp
+          rm -f dictalm-server.log
+
+      - name: Upload encrypted private blind-review files only
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-private-blind-review-2026-12-29
+          path: |
+            artifacts/blind-reviewer-locked.html
+            artifacts/owner-mapping.encrypted.json
+            artifacts/pair-run-summary.json
+          if-no-files-found: error
+          retention-days: 14
