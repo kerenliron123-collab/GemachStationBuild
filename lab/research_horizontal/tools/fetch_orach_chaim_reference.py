@@ -33,6 +33,11 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def git_blob_sha1(data: bytes) -> str:
+    header = b"blob " + str(len(data)).encode("ascii") + b"\\0"
+    return hashlib.sha1(header + data).hexdigest()
+
+
 def get_bytes(url: str, timeout: int) -> bytes:
     request = urllib.request.Request(
         url,
@@ -86,9 +91,16 @@ def main() -> int:
 
     try:
         index_bytes = get_bytes(INDEX_URL, args.timeout)
+        actual_index_blob = git_blob_sha1(index_bytes)
+        if actual_index_blob != EXPORT_INDEX_BLOB:
+            raise RuntimeError(
+                "Pinned books.json Git blob mismatch: "
+                f"expected {EXPORT_INDEX_BLOB}, got {actual_index_blob}"
+            )
         index = json.loads(index_bytes.decode("utf-8"))
         rows = select_records(index)
         print(f"Verified exact index: {EXPORT_COMMIT}")
+        print(f"Index Git blob SHA-1: {actual_index_blob}")
         print(f"Index SHA-256: {sha256(index_bytes)}")
         print(f"Matched exact version: {VERSION_TITLE}")
         print(f"Records: {len(rows)} (base text + 13 commentaries)")
