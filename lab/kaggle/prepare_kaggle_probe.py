@@ -122,8 +122,6 @@ def main() -> int:
         raise SystemExit("Fresh GPU probe must not explicitly select or pin a Docker image.")
     if metadata.get("docker_image_pinning_type") != "latest":
         raise SystemExit("Fresh GPU probe must request the latest accelerator-compatible Kaggle runtime image.")
-    if "docker_image_pinning_type" in metadata:
-        raise SystemExit("Fresh GPU probe must not pin a Kaggle Docker image.")
     (args.output_dir / "kernel-metadata.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
@@ -131,7 +129,7 @@ def main() -> int:
         handle.write(f"kernel_ref={kernel_ref}\n")
         handle.write(f"kaggle_username={username}\n")
     print(f"Prepared private GPU preflight kernel for Kaggle account: {username}")
-    print("Kernel metadata requests NVIDIA T4x2 via supported accelerator fields only.")
+    print("Kernel metadata requests NVIDIA T4x2 and the latest compatible runtime, with no explicit docker_image.")
     print("No Docker image override, model, training data, or user corpus is included.")
     return 0
 

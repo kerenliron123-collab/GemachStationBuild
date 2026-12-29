@@ -56,3 +56,7 @@ Read-only workflow [#52616756934](https://github.com/kerenliron123-collab/Gemach
 The correction now follows Kaggle Kernels team guidance: omit `docker_image`, but set `docker_image_pinning_type="latest"` so the platform selects the latest runtime compatible with the requested accelerator. The prior change had removed both fields, leaving the backend to persist its default CPU image. The workflow's local and remote checks now require the `latest` setting, while the runtime report separately requires the actual GPU image, CUDA, visible NVIDIA devices, at least 8 GiB free VRAM and a successful CUDA operation.
 
 The hardware request still has not been proven: the previous fresh-kernel run used CPU PyTorch 2.11.0+cpu, had no `/dev/nvidia*` devices, `nvidia-smi` was absent, and CUDA device count was zero. No model/data were loaded and training remains stopped.
+
+## Local validator contradiction corrected
+
+Run [#52617055524](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52617055524) stopped safely during local preparation, before submitting to Kaggle. A leftover guard still rejected the presence of `docker_image_pinning_type` even when set to `latest`. That contradictory guard has been removed; the positive requirement for `docker_image_pinning_type=latest` and the prohibition on an explicit `docker_image` remain.
