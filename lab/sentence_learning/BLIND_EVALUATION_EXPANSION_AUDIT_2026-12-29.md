@@ -196,3 +196,23 @@ Hashes של הטקסט המנורמל לפי נרמול בדיקת ה-split:
 - `Torah training-rights gate validation`, run `52614563785`: **success**. 15 רשומות בתור בדיקת זכויות; 15 התאמות מדויקות לקורפוס; 15 ממתינות לזכויות אימון נפרדות; 0 דוגמאות זכאיות לאימון. לא הוכן dataset, לא התחיל אימון ולא השתנו משקולות.
 - ספירות שאומתו מחדש אחרי העדכון: 22 רשומות שימור מקור; 19 הרשאות שליפה פעילות; 17 הרשאות Blind פעילות; 17 בקשות Blind קיימות. המקור החדש של בבא מציעא אינו מופיע בהרשאות הפעילות או במאגר Blind.
 - ה-CI לא שינה את היקף ההרשאות: בקשת השליפה של בבא מציעא נשארת `pending_user_decision`; אין אישור runtime, אין אישור Blind ואין אישור אימון.
+
+
+## אישור והפעלת שליפה מדויקת לקריאה בלבד — בבא מציעא כ״ז ע״א:א׳ — 29 בדצמבר 2026
+
+- המשתמש הורה במפורש "תתעדכן ובצע" בתגובה לבקשת השליפה הממתינה. ההוראה נרשמה כהסכמה נפרדת להיקף `read_only_exact_source_retrieval` עבור המקור הזה בלבד.
+- הופעלה רשומת הרשאה `runtime-retrieval-gemara-bavli-86c745d083600e77` ב-`runtime_memory_permissions.jsonl`; המרשם מכיל כעת **20** הרשאות פעילות.
+- נוסף אותו מקור למרשם `approved_runtime_source_memory_data.js`, עם alias עברי למראה המקום:
+  - מקור: Bava Metzia 27a:1 — Wikisource Talmud Bavli, CC-BY-SA.
+  - source_id: `gemara_bavli-86c745d083600e77c26b`.
+  - SHA-256: `86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766`.
+  - Git blob של מרשם ה-JS: `d413e7ddacb3e4e8ae17d3cc0569ac12a8b1c7fc`; כל 20 הרשאות השליפה מקושרות לאותו blob.
+- הרשאת השימוש מוגבלת לקריאה בלבד ולהצגת/העתקת הנוסח המאושר ללא שינוי. היא אינה כוללת Blind, holdout, inference או יצירת מועמדי מודל, פרפרזה, שכתוב, SFT, LoRA, אימון או שינוי משקולות.
+- בשל חפיפה ל-Train וביטוי חופף קצר בשאלת Blind ציבורית, `public_test_overlap=true`; `private_blind_holdout_eligible=false` ו-`blind_evaluation_allowed=false`. אין להכניס מקור זה ל-holdout הנוכחי.
+- מאגרי Blind לא השתנו: **17** הרשאות פעילות ו-17 בקשות; אין הרשאת Blind חדשה לבבא מציעא. אין הרשאת אימון חדשה.
+- CI:
+  - Torah sentence learning lab run `52617707352`: **success** — 301 בדיקות Python ו-95 בדיקות Node עברו; שרשרת ההרשאות אומתה, ותור בקשות שליפה חדשות נשאר ריק (20 מקורות כבר מורשים).
+  - Approved source browser extension run `52617630087`: **success** — Chromium smoke test אישר `bavaMetziaReadOnlySourceWorks=true`, `blindAndTrainingRemainDisabled=true`, ומרשם של 20 מקורות.
+  - שער זכויות האימון האחרון run `52614563785`: **success** — 15 מקורות ממתינים לאישור זכויות אימון נפרד, 0 דוגמאות זכאיות לאימון.
+- ספירות מאומתות אחרי העדכון: 22 רשומות שימור מקור; 20 הרשאות שליפה; 17 הרשאות Blind; 17 בקשות Blind. אימון לא התחיל; GPU לא הופעל; משקולות לא השתנו.
+- ציון הפרויקט נשאר **43%**; שער האיכות עדיין false. אין שינוי ב-main/production ואין merge.
