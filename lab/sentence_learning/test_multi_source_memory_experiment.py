@@ -227,6 +227,19 @@ class MultiSourceMemoryTests(unittest.TestCase):
         self.assertTrue(all(not item["model_weights_update_allowed"] for item in report["pair_execution_permissions"]))
         self.assertFalse(report["model_weights_changed"])
 
+    def test_isolated_permission_rejects_duplicate_allowed_operations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, _, grants = self.isolated_fixture(Path(tmp))
+            grants[0]["allowed_operations"].append(grants[0]["allowed_operations"][0])
+            path = Path(tmp) / "duplicate-operations.json"
+            path.write_text(json.dumps({
+                "schema_version": 1,
+                "approval_scope": "private_blind_memory_comparison_only",
+                "permissions": grants,
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unexpected isolated operation set"):
+                load_isolated_pair_permissions(path)
+
     def test_isolated_permission_rejects_attempt_to_open_runtime_or_training(self):
         with tempfile.TemporaryDirectory() as tmp:
             rows, blind_rows, _, grants = self.isolated_fixture(Path(tmp))
