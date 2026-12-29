@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Download the exact Sefaria Hebrew Orach Chayim 1893-version text files.
+"""Download exact Sefaria Hebrew Orach Chayim 1893-version text files.
 
-This is a SOURCE-RETRIEVAL utility only. It does not create training data, approve
-licenses, map physical scan pages, or run OCR. Downloaded texts stay outside Git.
-Python 3.9+, standard library only.
+Source-retrieval utility only: it does not approve training, rights, page mapping,
+or OCR. Downloaded texts stay outside Git. Python 3.9+, standard library only.
 """
 from __future__ import annotations
 
@@ -34,14 +33,14 @@ def sha256(data: bytes) -> str:
 
 
 def git_blob_sha1(data: bytes) -> str:
-    header = b"blob " + str(len(data)).encode("ascii") + b"\\0"
+    """Return Git's SHA-1 for a blob, including its NUL-terminated header."""
+    header = b"blob " + str(len(data)).encode("ascii") + b"\0"
     return hashlib.sha1(header + data).hexdigest()
 
 
 def get_bytes(url: str, timeout: int) -> bytes:
     request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Torah-Lab-source-audit/1.0"}
+        url, headers={"User-Agent": "Torah-Lab-source-audit/1.1"}
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         if response.status != 200:
@@ -73,6 +72,8 @@ def select_records(index: dict) -> list[dict]:
         )
     if rows[0].get("title") != EXPECTED_MAIN_TITLE:
         raise RuntimeError("Exact base Shulchan Arukh record was not first.")
+    if any(not row.get("json_url") for row in rows):
+        raise RuntimeError("One or more exact-version records have no JSON URL.")
     return rows
 
 
@@ -108,7 +109,7 @@ def main() -> int:
             print(f"{number:02d}. {row['title']}")
             print(f"    {row['json_url']}")
         if not args.download:
-            print("\\nDry run only. Add --download to fetch the JSON records.")
+            print("\nDry run only. Add --download to fetch the JSON records.")
             return 0
 
         target = args.out.expanduser().resolve()
@@ -120,16 +121,16 @@ def main() -> int:
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
 
-        stage = Path(tempfile.mkdtemp(prefix=target.name + ".partial-", dir=target.parent))
+        stage = Path(tempfile.mkdtemp(
+            prefix=target.name + ".partial-", dir=target.parent
+        ))
         downloaded = []
         try:
             for number, row in enumerate(rows, 1):
                 filename = f"{number:02d}-{safe_name(row['title'])}.json"
                 content = get_bytes(row["json_url"], args.timeout)
-                # Validate JSON syntax before accepting a record.
                 parsed = json.loads(content.decode("utf-8"))
-                out_path = stage / filename
-                out_path.write_bytes(content)
+                (stage / filename).write_bytes(content)
                 downloaded.append({
                     "title": row["title"],
                     "version_title": row["versionTitle"],
@@ -140,7 +141,10 @@ def main() -> int:
                     "json_root_type": type(parsed).__name__,
                     "download_status": "downloaded_and_json_parsed"
                 })
-                print(f"Downloaded {number}/{len(rows)}: {filename} ({len(content)} bytes)")
+                print(
+                    f"Downloaded {number}/{len(rows)}: "
+                    f"{filename} ({len(content)} bytes)"
+                )
 
             result_manifest = {
                 "schema": "sefaria_orach_chaim_download_manifest.v1",
@@ -156,17 +160,20 @@ def main() -> int:
                     "training_approved": False,
                     "page_alignment_approved": False,
                     "source_text_approved": False,
-                    "note": "Do not upload source text files to Git or use for training. Complete rights, scan alignment and model-overlap audits first."
+                    "note": (
+                        "Do not upload source text files to Git or use for training. "
+                        "Complete rights, scan alignment and model-overlap audits first."
+                    )
                 }
             }
             (stage / "download_manifest.json").write_text(
-                json.dumps(result_manifest, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(result_manifest, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8"
             )
             if target.exists():
                 target.rmdir()
             stage.rename(target)
-            print(f"\\nCompleted: {target}")
+            print(f"\nCompleted: {target}")
             print("Downloaded source files are local-only; not copied to Git.")
             return 0
         except Exception:
