@@ -226,17 +226,19 @@ def validate_blind_evaluation_source_permissions(
 
     return {
         "status": "validated",
-        "approved_blind_evaluation_sources": len(permission_rows),
+        "approved_blind_evaluation_permission_records": len(permission_rows),
         "source_preservation_approval_records": len(source_by_id),
         "excluded_public_test_overlap_sources": 1,
         "excluded_prior_blind_evaluation_sources": prior_blind_exclusion_count,
         "blocked_rights_conflict_sources": 1,
         "training_authorized_sources_from_this_registry": 0,
         "runtime_retrieval_authorized_by_this_registry": 0,
-        "private_blind_holdout_eligible_sources": len(permission_rows),
-        "minimum_paired_sources_required": 20,
-        "additional_source_groups_needed": max(0, 20 - len(permission_rows)),
-        "note": "Approval is limited to private blind evaluation only; this registry does not create experiment pairs or authorize training."
+        "additional_permission_records_needed_to_reach_20": max(0, 20 - len(permission_rows)),
+        "pair_completeness_checked": False,
+        "complete_paired_source_groups_verified": None,
+        "private_blind_holdout_created": False,
+        "blind_quality_gate_passed": False,
+        "note": "This validator checks source permission records and provenance only. It does not inspect paired experiment outputs, prove 20 complete source pairs, create a private holdout, or authorize training."
     }
 
 
@@ -255,11 +257,11 @@ def main(argv: list[str] | None = None) -> int:
         result = validate_blind_evaluation_source_permissions(
             args.permissions, args.exclusions, args.approvals, args.source_registry, args.runtime_exclusions
         )
-        if result["approved_blind_evaluation_sources"] != 20:
+        if result["approved_blind_evaluation_permission_records"] != 20:
             raise ValueError(
-                "Expected exactly 20 eligible approved sources after excluding public-test overlap "
-                "and prior blind-evaluation exposure; "
-                f"found {result['approved_blind_evaluation_sources']}."
+                "Expected exactly 20 approved private blind-evaluation permission records after "
+                "applying source exclusions; "
+                f"found {result['approved_blind_evaluation_permission_records']}."
             )
     except Exception as exc:
         print(json.dumps({"status": "failed", "error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False, indent=2))
