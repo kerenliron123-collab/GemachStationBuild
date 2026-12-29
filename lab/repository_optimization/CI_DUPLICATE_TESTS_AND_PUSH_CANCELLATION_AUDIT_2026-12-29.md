@@ -143,3 +143,17 @@ GitHub מתעד ש-`cancel-in-progress: true` מבטל workflow פעיל באו�
 - יצירת מועמדים חדשים באמצעות inference אינה כלולה בהרשאת evaluation-only ונדרשת הרשאה נפרדת.
 
 לכן מדידת כפילות ה-CI נשארת מבוססת על ה-workflows והלוגים של commit `9906590...`; אין שינוי במסקנת 24 בדיקות כפולות. צעד ההמשך למסלול האורכי הוא לפתור את היעדר זוגות ההשוואה במסגרת הרשאות תקפות, ולא להפעיל inference אוטומטי.
+
+
+## הצעה מפורטת למימוש בטוח ולתיקון כיסוי נתיבים
+
+בדיקת תלות נוספת הראתה שלושה נתיבים חסרים ב-`blind-private-eval-tests.yml`, למרות שהם נקראים/מיובאים ב-validator:
+- `approved_runtime_source_memory_data.js`
+- `human_approvals.jsonl`
+- `validate_runtime_memory_permissions.py`
+
+בנוסף, `test_private_blind_webcrypto.py` מפעיל Node.js מתוך Python, אך job ה-Python הכללי אינו מתקין במפורש Node 22; אם Node אינו זמין, הבדיקה מדלגת. הצעת היישום מוסיפה Node 22 ו-OpenSSL ל-job הכללי, מעבירה את 24 בדיקות היחידה ב-workflow Blind ל-`workflow_dispatch` בלבד, ומשאירה את validator/compile ב-push.
+
+הצעה מלאה עם מפת תלות, YAML מוצע ו-9 בדיקות קבלה: [CI_BLIND_TEST_DEDUPLICATION_PROPOSAL_2026-12-29.md](CI_BLIND_TEST_DEDUPLICATION_PROPOSAL_2026-12-29.md).
+
+**סטטוס:** הצעה בלבד. לא שונו workflows; המימוש וה-CI שאחריו שייכים למסלול האורכי.
