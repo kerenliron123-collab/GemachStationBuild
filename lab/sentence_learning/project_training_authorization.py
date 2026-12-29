@@ -14,13 +14,6 @@ EXPECTED_SOURCE = {
         "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), "
         "Tanach.us Inc., West Redding, CT, USA, Oct 2026."
     ),
-    "source_book_xml_files": 39,
-    "source_chapters": 929,
-    "source_verses": 23213,
-    "train_examples": 37190,
-    "validation_examples": 4774,
-    "test_examples": 4462,
-    "total_examples": 46426,
 }
 EXPECTED_SCOPE = (
     "39 canonical unmarked Biblical Hebrew XML book files from this exact direct official "

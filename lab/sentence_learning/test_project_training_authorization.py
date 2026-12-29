@@ -21,9 +21,6 @@ def authorization():
             "authorized_source_scope": "39 canonical unmarked Biblical Hebrew XML book files from this exact direct official snapshot only; exclude DH-marked files, third-party fonts, website design/site files, and historical Sefaria snapshots.",
             "publisher_permission": "Written confirmation for SFT, LoRA, model-weight updates, commercial model use and model-weight distribution, with attribution.",
             "required_attribution": "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
-            "source_book_xml_files": 39, "source_chapters": 929, "source_verses": 23213,
-            "train_examples": 37190, "validation_examples": 4774, "test_examples": 4462,
-            "total_examples": 46426,
             "source_training_eligibility": "eligible_after_project_quality_and_GPU_gates_pass",
             "dataset_build_result": "success; train/validation-only artifact uploaded",
             "verified_dataset_counts": {
