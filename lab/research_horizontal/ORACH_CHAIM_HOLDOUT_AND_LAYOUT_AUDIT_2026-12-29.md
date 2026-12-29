@@ -367,3 +367,17 @@ This is a **logic-level check of the normalization and metric functions**, not e
 - SHA-256 for each exact reference transcript file.
 
 No images were processed and no OCR accuracy claim is made.
+
+
+## Isolated horizontal-research CI — 2026-12-29
+
+A dedicated GitHub Actions workflow was added on this research branch only:
+
+- Workflow: [horizontal-ocr-research-ci.yml](https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-lab-horizontal-research/.github/workflows/horizontal-ocr-research-ci.yml)
+- Trigger is restricted to pushes on `torah-lab-horizontal-research` that touch horizontal research tools/tests or this workflow file.
+- It checks out `torah-lab-horizontal-research` explicitly, sets up Python 3.11, runs `compileall` on the research tool/test directories, and runs offline unit tests. It has read-only contents permission and no model/data download or inference step.
+- Run [52613870524](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52613870524), for commit `6004b417ba6fe46e4981b86fa189a49cd97afe97`, completed with **success**.
+- Both workflow steps succeeded: compile step and `unittest discover`.
+- The logs confirm **19 tests passed** in 0.002 seconds: 10 source downloader/provenance utility tests and 9 Hebrew OCR metric tests.
+
+This closes the code-level validation gate for the source-fetcher and metric harness. It does not establish source scan/text identity, OCR accuracy, model superiority, a blind hold-out, or training permission. No target scan was processed, no model was run, and no training workflow/weights were touched.
