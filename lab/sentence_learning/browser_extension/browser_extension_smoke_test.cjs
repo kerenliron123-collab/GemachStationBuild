@@ -18,8 +18,18 @@ async function main() {
   const expectedPd = pdRecords[0].source_text;
   const expectedYomaRecord = runtimeRecords.find(record => record.reference === 'Yoma 38a:6');
   if (!expectedYomaRecord) throw new Error('approved CC-BY-SA source missing from runtime registry');
-  if (runtimeRecords.length !== 19) throw new Error('expected 19 active runtime source records');
+  if (runtimeRecords.length !== 20) throw new Error('expected 20 active runtime source records');
   const expectedYoma = expectedYomaRecord.source_text;
+  const expectedBavaRecord = runtimeRecords.find(record => record.reference === 'Bava Metzia 27a:1');
+  if (!expectedBavaRecord) throw new Error('approved read-only Bava Metzia source missing from runtime registry');
+  if (
+    expectedBavaRecord.private_blind_holdout_eligible !== false ||
+    expectedBavaRecord.blind_evaluation_allowed !== false ||
+    expectedBavaRecord.sft_eligible !== false ||
+    expectedBavaRecord.lora_eligible !== false ||
+    expectedBavaRecord.model_weights_update_allowed !== false
+  ) throw new Error('Bava Metzia runtime permission exceeded read-only scope');
+
   require(path.join(extensionDir, 'approved_tanach_uxlc_verse_data.js'));
   require(path.join(extensionDir, 'approved_tanach_uxlc_authorization.js'));
   const tanachData = globalThis.ApprovedTanachUxLCVerseData;
@@ -98,6 +108,12 @@ async function main() {
     assert.equal(await pdPanel.locator('pre').textContent(), expectedYoma);
     assert.match(await pdPanel.locator('span').nth(1).textContent(), /CC-BY-SA/);
     assert.equal(await pdPanel.locator('a').getAttribute('href'), expectedYomaRecord.attribution_url);
+    await pdInput.fill('בבא מציעא כ״ז ע״א:א׳');
+    await pdButtons.filter({ hasText: 'אתר מקור' }).click();
+    assert.equal(await pdPanel.locator('pre').textContent(), expectedBavaRecord.source_text);
+    assert.match(await pdPanel.locator('span').nth(1).textContent(), /CC-BY-SA/);
+    assert.equal(await pdPanel.locator('a').getAttribute('href'), expectedBavaRecord.attribution_url);
+
 
     const tanachPanel = page.locator('#approved-tanach-uxlc-retrieval-panel');
     const input = tanachPanel.locator('input').first();
@@ -143,7 +159,7 @@ async function main() {
     console.log(JSON.stringify({
       result: 'PASS', browser: 'Chromium', isolatedWorld: true,
       publicDomainSourceStillWorks: true,
-      ccBySaSourceStillWorks: true,
+      ccBySaSourceStillWorks: true, bavaMetziaReadOnlySourceWorks: true, blindAndTrainingRemainDisabled: true,
       approvedRuntimeSourceCount: runtimeRecords.length,
       tanachBooks: 39, tanachVerses: 23213,
       hebrewAndEnglishExactLookup: true, exactXmlCopy: true,
