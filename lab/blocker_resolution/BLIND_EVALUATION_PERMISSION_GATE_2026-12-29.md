@@ -6,11 +6,11 @@ Cross-branch evidence reviewed: `torah-lab-stage-c` at commit `3f5e5b238fac40aa7
 
 ## Executive result
 
-The blind-evaluation implementation and its security tests pass, but the actual authorization registry is empty. The validator therefore authorizes **0 sources** and packet generation is correctly fail-closed.
+The user explicitly approved the 18 eligible sources in this report for **private blind evaluation only**. A separate registry was created at `lab/sentence_learning/blind_evaluation_source_permissions.json`, and its fail-closed validator now confirms **18 authorized sources**.
 
-The active read-only runtime registry contains 19 source records. One of them (Genesis 1:3) overlaps a public test and cannot be used as a private blind holdout. This leaves **18 possible candidates**, short of the project's minimum of 20 paired sources.
+The active source registry contains 19 records. Genesis 1:3 overlaps a public test and remains excluded; Choshen Mishpat 388:3 remains blocked by the exact-edition rights conflict. The other 18 records are separately approved for private blind evaluation. The original Genesis 1:1 SFT exclusion remains in force; its new blind-evaluation approval does not authorize training.
 
-No blind packet was created, no source was authorized for blind evaluation, no ratings were collected, and no model inference, training, or weight update was performed.
+The project minimum remains **20 complete paired sources**. Two additional source groups are still needed. No blind packet was created, no ratings were collected, and no model inference, training, or weight update was performed.
 
 ## Verified implementation status on stage-c
 
@@ -21,16 +21,27 @@ Successful GitHub Actions:
 - [Private blind evaluation security tests #52596605842](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52596605842)
 - [Torah sentence learning lab validation #52596605880](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52596605880)
 
-The security workflow completed 23 tests successfully, including blind packet checks, separate-permission checks, encrypted reviewer-page tests, and browser WebCrypto interoperability.
+The stage-c security workflow completed 23 tests successfully, including blind packet checks, separate-permission checks, encrypted reviewer-page tests, and browser WebCrypto interoperability.
 
-The security validator reported:
+For the new blocker-branch registry, CI [#52598306604](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598306604) passed:
+- 18 approved blind-evaluation source permissions validated against 19 source registry records.
+- 1 public-test-overlap source excluded.
+- 1 rights-conflict source kept blocked.
+- 0 retrieval permissions and 0 training permissions granted by this registry.
+- 10/10 permission regression tests passed.
+
+The validator reported:
 ```json
 {
   "status": "validated",
-  "approved_blind_evaluation_sources": 0,
-  "packet_generation_authorized_sources": 0,
+  "approved_blind_evaluation_sources": 18,
   "source_registry_records": 19,
-  "pending_requests_are_not_permissions": true
+  "excluded_public_test_overlap_sources": 1,
+  "blocked_rights_conflict_sources": 1,
+  "training_authorized_sources_from_this_registry": 0,
+  "runtime_retrieval_authorized_by_this_registry": 0,
+  "minimum_paired_sources_required": 20,
+  "additional_source_groups_needed": 2
 }
 ```
 
@@ -135,3 +146,26 @@ model_weights_changed                      = false
 ```
 
 This report is a blocker assessment only. It does not grant any new source permission and does not change stage-c, main, production, or any peer research branch.
+
+
+## User approval and active permission registry — 29 December 2026
+
+The user replied **"מאשר"** on 29 December 2026 to the explicit request to use the 18 listed sources for private blind evaluation only. This is a separate permission scope, not an expansion of the earlier read-only retrieval permission or any training permission.
+
+Created:
+- `lab/sentence_learning/blind_evaluation_source_permissions.json` — 18 separate source-specific approvals.
+- `lab/sentence_learning/blind_evaluation_source_exclusions.json` — explicit exclusions for Genesis 1:3 public-test overlap and Choshen Mishpat 388:3 rights conflict.
+- `lab/sentence_learning/validate_blind_evaluation_permissions.py` — fail-closed matching of exact approval, source hash, edition, source URLs, attribution, licensing metadata, and closed non-evaluation permissions.
+- `lab/sentence_learning/test_blind_evaluation_permissions.py` — 10 regression tests.
+- `.github/workflows/blocker-blind-evaluation-permission-validation.yml` — isolated branch CI.
+
+Successful CI: [#52598306604](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598306604), commit `862e5f211d99fda2931e77beea591d706a218b0c`.
+
+The permission register contains 18 sources: Tanakh 5, Bavli 4, Yerushalmi 4, Rambam 4, Shulchan Arukh 1. Licenses recorded from the exact source metadata: CC-BY-SA 13, CC-BY 4, Public Domain 1.
+
+Every record has `usage_scope=private_blind_evaluation_only`; the flags for runtime retrieval, SFT, LoRA, rewriting and model-weight updates are all `false`. Genesis 1:3 is excluded because it overlaps a public test; Choshen Mishpat 388:3 remains rights-blocked. No blind packet or holdout has yet been generated.
+
+Remaining before evaluation:
+1. Add at least two further non-overlapping, separately approved source groups.
+2. Fix the reviewer-facing HTML so each source displays its recorded edition, attribution URL, and license label/link without revealing A/B arm mapping.
+3. Only then prepare a new private holdout, with reviewer page and owner mapping encrypted separately.
