@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from apply_blind_reviews import apply_blind_key
 from prepare_blind_review import build_blind_packet, load_blind_source_permissions
@@ -115,6 +116,19 @@ class BlindReviewTests(unittest.TestCase):
             self.assertTrue(row["attribution_url"].startswith("https://"))
             self.assertTrue(row["license_reference_urls"])
             self.assertTrue(row["license_evidence_urls"])
+            if row["source_license"].casefold() == "cc-by-sa":
+                urls = {link["url"] for link in row["license_reference_urls"]}
+                self.assertIn("https://creativecommons.org/cc-licenses/", urls)
+                self.assertFalse(any("/licenses/by-sa/4.0" in url for url in urls))
+
+    def test_permission_loader_fails_closed_when_full_chain_validation_fails(self):
+        with patch(
+            "prepare_blind_review.validate_blind_evaluation_source_permissions",
+            side_effect=ValueError("stale source-registry Git blob SHA"),
+        ) as validate:
+            with self.assertRaisesRegex(ValueError, "stale source-registry Git blob SHA"):
+                load_blind_source_permissions()
+            validate.assert_called_once()
 
     def test_packet_hides_arm_and_model_mapping(self):
         with tempfile.TemporaryDirectory() as temp:
