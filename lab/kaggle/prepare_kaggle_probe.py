@@ -33,6 +33,22 @@ def account_from_cache() -> str | None:
             return candidate
     return None
 
+def account_from_legacy_config(config_dir: Path) -> str | None:
+    credentials = config_dir / "kaggle.json"
+    if not credentials.is_file():
+        return None
+    try:
+        data = json.loads(credentials.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    candidate = data.get("username")
+    if not isinstance(candidate, str):
+        return None
+    candidate = candidate.strip().lower()
+    return candidate if USERNAME_RE.fullmatch(candidate) else None
+
 def account_from_kernel_list(path: Path) -> str | None:
     if not path.is_file():
         return None
@@ -56,9 +72,12 @@ def main() -> int:
     parser.add_argument("--github-output", type=Path, required=True)
     parser.add_argument("--notebook", type=Path, required=True)
     args = parser.parse_args()
-    if not os.environ.get("KAGGLE_API_TOKEN"):
-        raise SystemExit("KAGGLE_API_TOKEN is missing from the GitHub Actions secret environment.")
-    username = account_from_cache() or account_from_kernel_list(args.kernel_list)
+    config_dir = Path(os.environ.get("KAGGLE_CONFIG_DIR", Path.home() / ".kaggle"))
+    has_file_credentials = (config_dir / "kaggle.json").is_file()
+    has_token_credentials = bool(os.environ.get("KAGGLE_API_TOKEN"))
+    if not (has_file_credentials or has_token_credentials):
+        raise SystemExit("Kaggle credentials are missing after the read-only authentication check.")
+    username = account_from_cache() or account_from_legacy_config(config_dir) or account_from_kernel_list(args.kernel_list)
     if not username:
         raise SystemExit(
             "Kaggle authentication succeeded, but the CLI did not expose the account handle. "
