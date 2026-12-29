@@ -90,7 +90,7 @@ jobs:
             printf '%s\n' "${output}"
             echo "STATUS_EXIT_CODE=${status_code}"
           done
-          echo "Read-only session inspection completed. No kernel was pushed, run, stopped, or modified."
+          echo "Read-only session inspection completed after latest-compatible-image submission (v3). No kernel was pushed, run, stopped, or modified by this workflow."
 
           mkdir -p "${RUNNER_TEMP}/kaggle-readback"
           kaggle kernels pull "kerenavigdor/torah-lab-gpu-provisioning-probe-2026-12-29" \
