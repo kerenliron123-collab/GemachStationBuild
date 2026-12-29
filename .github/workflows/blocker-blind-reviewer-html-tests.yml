@@ -1,0 +1,42 @@
+name: Blocker resolution — blind reviewer source metadata tests
+
+on:
+  push:
+    branches:
+      - torah-lab-blocker-resolution
+    paths:
+      - lab/sentence_learning/prepare_blind_review.py
+      - lab/sentence_learning/test_blind_review.py
+      - lab/sentence_learning/prepare_blind_review_html.py
+      - lab/sentence_learning/test_blind_review_html.py
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/blind_evaluation_source_exclusions.json
+      - lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - .github/workflows/blocker-blind-reviewer-html-tests.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  blind-reviewer-metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile reviewer packet and HTML modules
+        run: |
+          python -m py_compile \
+            lab/sentence_learning/prepare_blind_review.py \
+            lab/sentence_learning/prepare_blind_review_html.py
+      - name: Run paired-packet and reviewer-page tests
+        run: |
+          python -m unittest discover \
+            -s lab/sentence_learning \
+            -p 'test_blind_review*.py' -v
+      - name: Validate the separate blind-only permission registry
+        run: |
+          python lab/sentence_learning/validate_blind_evaluation_permissions.py
