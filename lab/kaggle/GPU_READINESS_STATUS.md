@@ -100,7 +100,7 @@ Fourth run: [52620890289](https://github.com/kerenliron123-collab/GemachStationB
 
 ## Account eligibility finding
 
-Kaggle staff state that GPU accelerators are restricted to phone-verified accounts (see the official Kaggle staff replies in [product feedback 268333](https://www.kaggle.com/product-feedback/268333), [product feedback 766456](https://www.kaggle.com/discussions/product-feedback/766456), and [product feedback 659381](https://www.kaggle.com/product-feedback/659381)). This makes account-level verification/eligibility the leading explanation for the three accepted requests that executed with the CPU image. The connector does not expose a read of this account verification flag, so this is a strong diagnosis rather than a direct read of the account state. A positive quota response alone does not confirm GPU entitlement.
+Kaggle staff state that GPU accelerators are restricted to phone-verified accounts (see the official Kaggle staff replies in [product feedback 268333](https://www.kaggle.com/product-feedback/268333), [product feedback 766456](https://www.kaggle.com/discussions/product-feedback/766456), and [product feedback 659381](https://www.kaggle.com/product-feedback/659381)). This makes account-level verification/eligibility the leading explanation for the four accepted requests that executed with the CPU image. The connector does not expose a read of this account verification flag, so this is a strong diagnosis rather than a direct read of the account state. A positive quota response alone does not confirm GPU entitlement.
 
 ## Preventing unnecessary accelerator retries
 
