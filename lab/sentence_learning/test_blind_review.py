@@ -3,13 +3,43 @@ import unittest
 from pathlib import Path
 
 from apply_blind_reviews import apply_blind_key
-from prepare_blind_review import build_blind_packet
+import hashlib
+from prepare_blind_review import build_blind_packet as _build_blind_packet, read_reports
+
+def _test_permissions_for(paths):
+    permissions = {}
+    for path in paths:
+        for report in read_reports(path):
+            source = report["source"]
+            source_id = report["test_source_id"]
+            permissions[report["approval_id"]] = {
+                "evaluation_permission_id": "blind-permission-" + source_id,
+                "source_approval_id": report["approval_id"],
+                "source_id": source_id,
+                "source_text_sha256": hashlib.sha256(source["text"].encode("utf-8")).hexdigest(),
+                "work": source["work"], "reference": source["reference"],
+                "permission_status": "approved",
+                "approved_by": "user_explicit_blind_evaluation_approval",
+                "usage_scope": "private_blind_evaluation_only",
+                "blind_evaluation_allowed": True,
+                "private_blind_holdout_eligible": True,
+                "public_test_overlap": False,
+                "runtime_retrieval_allowed": False, "sft_eligible": False,
+                "lora_eligible": False, "model_rewrite_allowed": False,
+                "model_weights_update_allowed": False, "rights_status": "verified",
+            }
+    return permissions
+
+def build_blind_packet(paths, study_id, seed=42):
+    return _build_blind_packet(paths, study_id, seed, blind_permissions=_test_permissions_for(paths))
 
 
 def sample_report(source_id="source-1", source_text="טקסט מקור לבדיקה"):
     return {
         "status": "approved_memory_comparison_completed",
         "experiment_id": "single-source-experiment",
+        "approval_id": "approval-" + source_id,
+        "test_source_id": "source-id-" + source_id,
         "source": {
             "work": "מקור",
             "reference": "מקום לדוגמה",

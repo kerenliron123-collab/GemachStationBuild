@@ -14,6 +14,8 @@ import random
 from pathlib import Path
 from typing import Any
 
+from validate_blind_evaluation_permissions import validate_blind_evaluation_permissions, validate_report_source_permission
+
 
 def read_reports(path: Path) -> list[dict[str, Any]]:
     value = json.loads(path.read_text(encoding="utf-8"))
@@ -58,11 +60,14 @@ def build_blind_packet(
     input_paths: list[Path],
     study_id: str,
     seed: int = 42,
+    blind_permissions: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not study_id.strip():
         raise ValueError("A non-empty study_id is required.")
     if not input_paths:
         raise ValueError("At least one experiment report is required.")
+    if not isinstance(blind_permissions, dict):
+        raise ValueError("A separate blind-evaluation permission registry is required.")
 
     rng = random.Random(seed)
     packet: list[dict[str, Any]] = []
@@ -150,18 +155,16 @@ def build_blind_packet(
                 raise ValueError(f"{path}: prompt version is missing or differs between arms.")
             model_versions.add((baseline_model, baseline_prompt))
 
-            source_id = str(baseline.get("source_fingerprint", "")).strip()
-            if not source_id:
-                source_text = str(source.get("text", ""))
-                source_id = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+            source_text = str(source.get("text", ""))
+            if not source_text.strip():
+                excluded.append({"source_id": str(report.get("approval_id", "")), "reason": "source_text_missing"})
+                continue
+            evaluation_permission = validate_report_source_permission(report, source, source_text, blind_permissions)
+            source_id = str(evaluation_permission["source_id"])
             if source_id in source_ids_seen:
                 raise ValueError(f"{path}: duplicate source supplied more than once.")
             source_ids_seen.add(source_id)
-
-            source_text = str(source.get("text", "")).strip()
-            if not source_text:
-                excluded.append({"source_id": source_id, "reason": "source_text_missing"})
-                continue
+            source_fingerprint = str(baseline.get("source_fingerprint", "")).strip()
             reference = " — ".join(
                 str(source.get(key, "")).strip()
                 for key in ("work", "reference")
@@ -180,7 +183,11 @@ def build_blind_packet(
                 {"source_id": source_id, "source_reference": reference,
                  "source_text": source_text, "candidate_text": baseline_text,
                  "_arm": "baseline", "_model": baseline_model, "_prompt": baseline_prompt,
-                 "_source_experiment_id": str(report.get("experiment_id", ""))},
+                 "_source_experiment_id": str(report.get("experiment_id", "")),
+                 "_evaluation_permission_id": evaluation_permission["evaluation_permission_id"],
+                 "_source_approval_id": evaluation_permission["source_approval_id"],
+                 "_source_text_sha256": evaluation_permission["source_text_sha256"],
+                 "_source_fingerprint": source_fingerprint},
                 {"source_id": source_id, "source_reference": reference,
                  "source_text": source_text, "candidate_text": memory_text,
                  "_arm": "memory", "_model": memory_model, "_prompt": memory_prompt,
@@ -209,6 +216,10 @@ def build_blind_packet(
         model = row.pop("_model")
         prompt = row.pop("_prompt")
         source_experiment_id = row.pop("_source_experiment_id")
+        evaluation_permission_id = row.pop("_evaluation_permission_id")
+        source_approval_id = row.pop("_source_approval_id")
+        source_text_sha256 = row.pop("_source_text_sha256")
+        source_fingerprint = row.pop("_source_fingerprint")
         source_id = row["source_id"]
         if source_id not in pair_codes:
             pair_codes[source_id] = f"PAIR-{len(pair_codes) + 1:03d}"
@@ -235,6 +246,10 @@ def build_blind_packet(
             "generator_model": model,
             "prompt_version": prompt,
             "source_experiment_id": source_experiment_id,
+            "blind_evaluation_permission_id": evaluation_permission_id,
+            "source_approval_id": source_approval_id,
+            "source_text_sha256": source_text_sha256,
+            "source_fingerprint": source_fingerprint,
         })
         seen_arm_per_source.setdefault(source_id, set()).add(arm)
 
@@ -284,9 +299,15 @@ def main() -> int:
     parser.add_argument("--key", type=Path, required=True,
                         help="Private mapping JSON. Do not share with the reviewer.")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--blind-permissions", type=Path, default=Path("lab/sentence_learning/blind_evaluation_source_permissions.json"))
+    parser.add_argument("--source-approvals", type=Path, default=Path("lab/sentence_learning/human_approvals.jsonl"))
+    parser.add_argument("--source-registry", type=Path, default=Path("lab/sentence_learning/approved_runtime_source_memory_data.js"))
     args = parser.parse_args()
     try:
-        packet, key = build_blind_packet(args.input, args.study_id, args.seed)
+        permission_summary = validate_blind_evaluation_permissions(args.blind_permissions, args.source_approvals, args.source_registry)
+        permission_doc = json.loads(args.blind_permissions.read_text(encoding="utf-8"))
+        permission_by_approval = {row["source_approval_id"]: row for row in permission_doc["permissions"]}
+        packet, key = build_blind_packet(args.input, args.study_id, args.seed, blind_permissions=permission_by_approval)
         write_jsonl(args.packet, packet)
         args.key.parent.mkdir(parents=True, exist_ok=True)
         args.key.write_text(json.dumps(key, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -298,6 +319,7 @@ def main() -> int:
             "excluded_sources": key["excluded_sources"],
             "packet": str(args.packet),
             "private_key": str(args.key),
+            "blind_evaluation_permissions_validated": permission_summary["approved_blind_evaluation_sources"],
         }, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:

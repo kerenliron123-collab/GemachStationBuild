@@ -6,6 +6,11 @@ on:
       - torah-lab-stage-c
     paths:
       - lab/sentence_learning/prepare_blind_review.py
+      - lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - lab/sentence_learning/test_blind_evaluation_permissions.py
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/blind_evaluation_source_permission_requests.jsonl
+      - lab/sentence_learning/BLIND_EVALUATION_PERMISSION_PLAN_2026-12-29.md
       - lab/sentence_learning/test_blind_review.py
       - lab/sentence_learning/prepare_private_blind_page.py
       - lab/sentence_learning/test_prepare_private_blind_page.py
@@ -40,11 +45,15 @@ jobs:
         run: |
           python -m py_compile \
             lab/sentence_learning/prepare_blind_review.py \
-            lab/sentence_learning/prepare_private_blind_page.py
-      - name: Run blind-packet and private-page unit tests
+            lab/sentence_learning/prepare_private_blind_page.py \
+            lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - name: Validate separate blind-evaluation source permissions
+        run: python lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - name: Run blind-packet, permission and private-page unit tests
         working-directory: lab/sentence_learning
         run: |
           python -m unittest -v \
             test_blind_review \
+            test_blind_evaluation_permissions \
             test_prepare_private_blind_page \
             test_private_blind_webcrypto
