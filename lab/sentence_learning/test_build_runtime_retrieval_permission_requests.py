@@ -122,9 +122,10 @@ class RuntimeRetrievalPermissionRequestTests(unittest.TestCase):
 
     def test_public_test_overlap_is_flagged_and_not_private_holdout(self):
         test_source = {
-            "source_id": SOURCE_ID,
+            "source_id": "unrelated-public-test-id",
             "domain": "tanakh",
-            "reference": "Genesis 1:1",
+            "reference": "Different display reference",
+            "text": SOURCE,
         }
         self._write(self.initial, [test_source])
         requests, summary = self._build()
