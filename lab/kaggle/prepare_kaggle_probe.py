@@ -94,7 +94,7 @@ def main() -> int:
     shutil.copy2(args.notebook, args.output_dir / "gpu_preflight.ipynb")
     metadata = {
         "id": kernel_ref,
-        "title": "Torah Lab GPU Preflight",
+        "title": "Torah Lab GPU Preflight Fresh",
         "code_file": "gpu_preflight.ipynb",
         "language": "python",
         "kernel_type": "notebook",
