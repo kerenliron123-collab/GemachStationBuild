@@ -2,11 +2,7 @@ name: Audit Fresh Kaggle notebook metadata (read-only)
 run-name: Fresh Kaggle metadata audit — ${{ github.ref_name }}
 
 on:
-  push:
-    branches:
-      - torah-gpu-readiness
-    paths:
-      - "lab/kaggle/fresh_metadata_audit.py"
+  workflow_dispatch:
 
 permissions:
   contents: read
