@@ -1,0 +1,43 @@
+name: Blocker resolution — private blind evaluation permissions
+
+on:
+  push:
+    branches:
+      - torah-lab-blocker-resolution
+    paths:
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/blind_evaluation_source_exclusions.json
+      - lab/sentence_learning/approved_pd_source_memory_data.js
+      - lab/sentence_learning/human_approvals.jsonl
+      - lab/sentence_learning/runtime_retrieval_permission_exclusions.jsonl
+      - lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - lab/sentence_learning/test_blind_evaluation_permissions.py
+      - lab/sentence_learning/validate_runtime_memory_permissions.py
+      - .github/workflows/blocker-blind-evaluation-permission-validation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blocker-private-blind-evaluation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-private-blind-evaluation-permissions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate the existing read-only runtime permission chain
+        run: python lab/sentence_learning/validate_runtime_memory_permissions.py
+      - name: Compile and validate blind-evaluation permission registry
+        run: |
+          python -m py_compile lab/sentence_learning/validate_blind_evaluation_permissions.py
+          python lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - name: Run blind-evaluation permission regression tests
+        run: |
+          python -m unittest discover -s lab/sentence_learning -p 'test_blind_evaluation_permissions.py' -v
