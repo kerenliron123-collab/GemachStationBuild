@@ -5,7 +5,7 @@ run-name: Kaggle GPU preflight — ${{ github.ref_name }}
 on:
   push:
     branches:
-      - torah-lab-stage-c
+      - torah-lab-gpu-allocation-20261229
     paths:
       - ".github/workflows/kaggle-free-gpu-preflight.yml"
       - "lab/kaggle/**"
@@ -124,10 +124,10 @@ jobs:
           notebook = json.loads((root / "gpu_preflight.ipynb").read_text(encoding="utf-8"))
           kaggle_metadata = (notebook.get("metadata") or {}).get("kaggle") or {}
           checks = {
-              "enable_gpu": metadata.get("enable_gpu") == "true",
+              "enable_gpu": str(metadata.get("enable_gpu")).lower() == "true",
               "machine_shape": metadata.get("machine_shape") == "NvidiaTeslaT4",
-              "official_gpu_image": metadata.get("docker_image") == "gcr.io/kaggle-gpu-images/python",
-              "docker_image_pinning_type": metadata.get("docker_image_pinning_type") == "latest",
+              "docker_image_override_absent": "docker_image" not in metadata,
+              "docker_image_pinning_absent": "docker_image_pinning_type" not in metadata,
               "notebook_image_pin_absent": not kaggle_metadata.get("dockerImageVersionId"),
           }
           print(json.dumps(checks, ensure_ascii=False))
@@ -244,13 +244,21 @@ jobs:
                               if row.get(key)), None)
                   if isinstance(ref, str) and "/" in ref and ref not in refs:
                       refs.append(ref)
-          previous_ref = os.environ["KAGGLE_KERNEL_REF"].removesuffix("-gpu-image") + "-first-run"
-          if previous_ref not in refs:
-              refs.append(previous_ref)
+          current_ref = os.environ["KAGGLE_KERNEL_REF"]
+          username = current_ref.split("/", 1)[0]
+          legacy_refs = {
+              f"{username}/torah-lab-gpu-preflight",
+              f"{username}/torah-lab-gpu-preflight-gpu-image",
+              f"{username}/torah-lab-gpu-preflight-first-run",
+          }
+          for ref in legacy_refs:
+              if ref not in refs:
+                  refs.append(ref)
 
           active = []
           errors = []
-          known = {previous_ref}
+          known_labels = {current_ref: "fresh-runtime"}
+          known_labels.update({ref: "legacy-probe" for ref in legacy_refs})
 
           def inspect(ref):
               result = subprocess.run(
@@ -272,8 +280,8 @@ jobs:
                       active.append(ref)
 
           known_active = [
-              {"kernel": "fresh" if ref.endswith("-fresh") else "previous", "active": True}
-              for ref in active if ref in known
+              {"kernel": known_labels[ref], "active": True}
+              for ref in active if ref in known_labels
           ]
           print({
               "owned_kernels_checked": len(refs),
@@ -345,6 +353,64 @@ jobs:
             --force
           test -s "${RUNNER_TEMP}/kaggle-gpu-output/gpu-preflight.json"
           python -m json.tool "${RUNNER_TEMP}/kaggle-gpu-output/gpu-preflight.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          report = json.loads(Path(os.environ["RUNNER_TEMP"], "kaggle-gpu-output", "gpu-preflight.json").read_text(encoding="utf-8"))
+          devices = report.get("devices") or []
+          primary = next((device for device in devices if device.get("index") == 0), None)
+          checks = {
+              "gpu_preflight_passed": report.get("status") == "gpu_preflight_passed",
+              "cuda_available": report.get("cuda_available") is True,
+              "gpu_device_count_positive": int(report.get("gpu_device_count") or 0) >= 1,
+              "nvidia_smi_ok": report.get("nvidia_smi_ok") is True,
+              "primary_device_at_least_8_gib_free": (
+                  primary is not None
+                  and float(primary.get("free_vram_gib_at_probe") or 0) >= 8.0
+              ),
+              "cuda_matmul_ok": bool(primary and primary.get("smoke_matmul_ok") is True),
+              "training_not_started": report.get("training_started") is False,
+              "model_weights_not_loaded": report.get("model_weights_loaded") is False,
+              "dataset_not_loaded": report.get("dataset_loaded") is False,
+          }
+          print(json.dumps({"hardware_validation": checks}, ensure_ascii=False))
+          if not all(checks.values()):
+              raise SystemExit("Kaggle hardware report did not meet every GPU preflight criterion.")
+          PY
+
+      - name: Verify saved accelerator metadata (read-only)
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/kaggle-remote-readback"
+          kaggle kernels pull "${KAGGLE_KERNEL_REF}" \
+            --path "${RUNNER_TEMP}/kaggle-remote-readback" \
+            --metadata
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"], "kaggle-remote-readback")
+          metadata_files = list(root.rglob("kernel-metadata.json"))
+          if len(metadata_files) != 1:
+              raise SystemExit("Could not identify exactly one saved Kaggle metadata file.")
+          metadata = json.loads(metadata_files[0].read_text(encoding="utf-8"))
+          if str(metadata.get("enable_gpu")).lower() != "true":
+              raise SystemExit("Kaggle saved version did not retain enable_gpu=true.")
+          if metadata.get("machine_shape") != "NvidiaTeslaT4":
+              raise SystemExit("Kaggle saved version did not retain NvidiaTeslaT4.")
+          image = str(metadata.get("docker_image") or "")
+          if "kaggle-images/python" in image and "kaggle-gpu-images/python" not in image:
+              raise SystemExit("Kaggle saved version still points at the CPU Docker image.")
+          print(json.dumps({
+              "enable_gpu": metadata.get("enable_gpu"),
+              "machine_shape": metadata.get("machine_shape"),
+              "docker_image": image or None,
+              "saved_accelerator_metadata_verified": True,
+          }, ensure_ascii=False))
+          PY
 
       - name: Upload non-sensitive GPU report
         uses: actions/upload-artifact@v4
