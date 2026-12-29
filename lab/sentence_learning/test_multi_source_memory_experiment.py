@@ -242,24 +242,22 @@ class MultiSourceMemoryTests(unittest.TestCase):
 
     def test_isolated_permission_exact_source_hash_must_match_approval(self):
         with tempfile.TemporaryDirectory() as tmp:
-            rows, blind_rows, grants, _ = self.isolated_fixture(Path(tmp))
-            grants[0]["source_text_sha256"] = "0" * 64
+            rows, blind_rows, _, grant_rows = self.isolated_fixture(Path(tmp))
+            grant_rows[0]["source_text_sha256"] = "0" * 64
             with self.assertRaisesRegex(ValueError, "does not match the blind-approved exact source"):
                 select_approved_records(
                     rows, [], blind_permissions=blind_rows,
                     isolated_pair_permissions={
-                        row["approval_id"]: row for row in grants
+                        row["approval_id"]: row for row in grant_rows
                     },
                 )
 
     def test_isolated_permission_requires_separate_blind_approval(self):
         with tempfile.TemporaryDirectory() as tmp:
-            rows, _, grants, _ = self.isolated_fixture(Path(tmp))
+            rows, _, isolated_grants, _ = self.isolated_fixture(Path(tmp))
             with self.assertRaisesRegex(ValueError, "requires the separate blind-only registry"):
                 select_approved_records(
-                    rows, [], isolated_pair_permissions={
-                        row["approval_id"]: row for row in grants
-                    },
+                    rows, [], isolated_pair_permissions=isolated_grants,
                 )
 
     def test_multi_source_run_keeps_each_source_in_separate_baseline_and_memory_arms(self):
