@@ -315,3 +315,14 @@ blind_quality_gate_passed                  = false
 training_started                           = false
 model_weights_changed                      = false
 ```
+
+## אישור שלושת מקורות הרמב״ם — 29 בדצמבר 2026
+
+- המשתמש אישר במפורש את שלושת הקטעים המדויקים של משנה תורה לשימור נוסח ולהערכה עיוורת פרטית בלבד.
+- נוספו 3 רשומות ל־`human_approvals.jsonl` ו־3 הרשאות נפרדות ל־`blind_evaluation_source_permissions.json`; מרשם המקורות מצביע על blob SHA עדכני של קובץ האישורים.
+- היקף: `private_blind_evaluation_only`; `runtime_retrieval_allowed=false`, `sft_eligible=false`, `lora_eligible=false`, `model_rewrite_allowed=false`, `model_weights_update_allowed=false` בכל שלוש הרשומות.
+- תיקון שלמות: SHA-256 של הלכות תלמוד תורה ב׳:א׳ במסמך ההצעה לא תאם למחרוזת המדויקת. הטקסט וה־oldid נשארו ללא שינוי; הגיבוב חושב מחדש ותוקן ל־`98766ba89f5e6384fad2857b8e389f9069a02ce1dbf44e2b25f3e7c3cb4804c8`, ומזהה המקור שונה בהתאם. שני הגיבובים האחרים תואמים.
+- שני דפי המקור הראשונים מסומנים „לא בדוק”; המגבלה נשמרה במטא־נתונים ואינה מוצגת כהגהה מלאה.
+- שער הספירה עודכן ל־20 מקורות מאושרים; החרגות Genesis 1:3, Genesis 31:39 (הערכה קודמת) ו־Choshen Mishpat 388:3 (התנגשות זכויות) נשארו ללא שינוי.
+- עדיין לא נוצרו זוגות ניסוי, חבילת בודק או private blind holdout; לא בוצעה הרצת מודל, דירוג, שליפה, SFT/LoRA או שינוי משקולות.
+- ריכוז מקורות: כל שלושת הפריטים החדשים הם מתוך משנה תורה, ולכן תוצאות ההערכה חייבות לציין את הריכוז הזה.
