@@ -142,6 +142,13 @@ jobs:
               break
             fi
             if [[ "${normalized}" == *error* || "${normalized}" == *failed* || "${normalized}" == *cancelled* ]]; then
+              echo "::error::Kaggle reported a failed kernel execution. Fetching its saved notebook logs."
+              if kaggle kernels logs "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-kernel.log" 2>&1; then
+                tail -c 12000 "${RUNNER_TEMP}/kaggle-kernel.log"
+              else
+                echo "Kaggle logs command did not return a log file; diagnostic follows:"
+                tail -c 4000 "${RUNNER_TEMP}/kaggle-kernel.log" || true
+              fi
               exit 1
             fi
             sleep 15
