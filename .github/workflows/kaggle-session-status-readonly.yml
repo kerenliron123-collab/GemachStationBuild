@@ -78,7 +78,7 @@ jobs:
           echo "Kaggle read-only authentication: success."
           echo "Owned-kernel list captured; only the two explicitly configured probe refs will be queried."
           for ref in \
-            "kerenavigdor/torah-lab-gpu-preflight-fresh" \
+            "kerenavigdor/torah-lab-gpu-preflight-first-run" \
             "kerenavigdor/torah-lab-gpu-preflight"; do
             echo "----- Kernel status: ${ref} -----"
             set +e
@@ -91,7 +91,7 @@ jobs:
           echo "Read-only session inspection completed. No kernel was pushed, run, stopped, or modified."
 
           mkdir -p "${RUNNER_TEMP}/kaggle-readback"
-          kaggle kernels pull "kerenavigdor/torah-lab-gpu-preflight-fresh" \
+          kaggle kernels pull "kerenavigdor/torah-lab-gpu-preflight-first-run" \
             --path "${RUNNER_TEMP}/kaggle-readback" \
             --metadata
           python - <<'PY'
