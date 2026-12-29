@@ -119,3 +119,15 @@
 4. לשמור את `project_training_run_authorized=false` עד אישור מפורש נפרד. רק לאחר מעבר GPU, איכות, זכויות ואישור פרויקט, ניתן יהיה לבצע SFT/LoRA ולמדוד לפני/אחרי.
 
 קישורים: [Kaggle run #18](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52468803769), [Kaggle run #23](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469680401), [Kaggle run #25](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469910629), [מעבדת בדיקות #420](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469696126), [בניית מאגר ו-preflight #13](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469696135).
+
+
+### תיקון מצב לאחר ריצות Kaggle #25–#26 — 29 בדצמבר 2026
+- ריצה #25 [52469910629](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52469910629) עברה: read-only auth, בדיקת מכסה, שמירת Kernel פרטי חדש ללא הרצה ואימות חוזר של המטא-נתונים. המטא-נתונים אישרו `enable_gpu=true`, ‏`NvidiaTeslaT4`, ‏`is_private=true`, ללא `docker_image` וללא `dockerImageVersionId`. שלב ההרצה נדחה על ידי Kaggle עם `Maximum batch CPU session count of 1 reached`. לא הופק דוח CUDA/VRAM.
+- ריצה #26 [52470146924](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52470146924) הוסיפה בדיקת סשנים בבעלות החשבון, בקריאה בלבד. נמצאו 2 kernels לבדיקה, אחד מהם — ה-Kernel החדש `torah-lab-gpu-preflight-fresh` — סומן פעיל/בתור. לכן שלב GPU push דולג. אין כרגע ראיה שהוקצה GPU; יש להימנע מהרצת סשן נוסף עד שהמצב יתנקה.
+- מסקנה מעודכנת: Kaggle authentication מאומת; מכסה מדווחת 30.00h; הגדרת מאיץ נשמרת נכון; **ביצוע GPU בפועל עדיין חסום על ידי סשן פעיל/מגבלת batch CPU session**. אין לסמן `gpu_training_ready=true`.
+- נוצר רישום פרטני חדש: [TRAINING_RIGHTS_PER_SOURCE_STATUS_2026-12-29.md](../training_data/TRAINING_RIGHTS_PER_SOURCE_STATUS_2026-12-29.md). הוא מפרט את 14 מקורות ה-SFT הפעילים, מזהה, מראה מקום, מהדורה, רישיון, SHA-256 והחלטת האימון החסרה לכל אחד.
+- פילוח הרשומות הפעילות: 5 תנ״ך CC-BY-SA, 4 בבלי CC-BY-SA, 4 ירושלמי CC-BY, 1 שולחן ערוך אורח חיים Public Domain. בכל 14 הרשומות קיים רק scope של שימור נוסח מדויק; **0/14 קיבלו הרשאת אימון**. ארבע רשומות רמב״ם אינן בתחום המחזור הנוכחי; שתי רשומות הוחרגו לפי בקשת המשתמש; רשומת ברכות ב׳ ע״א אינה שלמה דיה להיכלל בתור.
+- תור 44 מועמדי ה-Public Domain נפרד מתור 14 הרשומות. גם בו 0 הרשאות אימון; חושן משפט למברג 1898 חסום בשל סתירת זכויות, ואורח חיים/יורה דעה עדיין ממתינים לאימות סריקה/מהדורה/שכבות.
+- ריצת מעבדת הבדיקות #420 נשארת הצלחה: 263 בדיקות Python עברו. בניית מאגר Tanach.us ו-preflight #13 נשארו הצלחה. אף אחת מהריצות הללו לא פתחה את שער האימון.
+- שערים: `project_training_run_authorized=false`, `blind_quality_gate_passed=false`, `gpu_training_ready=false`, `training_started=false`, `model_weights_changed=false`.
+- הצעד הבא: לבצע בדיקת סטטוס read-only של ה-Kernel הקיים בלבד; אין לשלוח GPU push כל עוד הוא מסומן פעיל/בתור. במקביל, יש להשלים החלטות זכויות נפרדות לכל אחת מ-14 הרשומות ולהכין holdout עיוור פרטי חדש. אין להשתמש במבחן הציבורי הקיים כהוכחה עיוורת.
