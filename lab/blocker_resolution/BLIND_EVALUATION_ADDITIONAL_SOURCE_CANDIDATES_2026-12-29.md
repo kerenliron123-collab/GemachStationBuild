@@ -127,3 +127,6 @@ model_weights_changed                          = false
 ```
 
 **נדרשת החלטת המשתמש:** האם אתה מאשר את שלושת הקטעים המדויקים המפורטים לעיל לשימור נוסח ולהערכה עיוורת פרטית בלבד, בכפוף למגבלות ולייחוס שנרשמו, ללא שליפה, אימון או שינוי משקולות?
+
+
+Machine-readable source and train-partition metadata: [TANACH_US_HOLDOUT_CANDIDATE_MANIFEST_2026-12-29.json](TANACH_US_HOLDOUT_CANDIDATE_MANIFEST_2026-12-29.json). It is a pending proposal only; no permission or train exclusion has been applied.
