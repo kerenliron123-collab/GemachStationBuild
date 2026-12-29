@@ -168,3 +168,13 @@ Hashes של הטקסט המנורמל לפי נרמול בדיקת ה-split:
 - 17 הרשאות Blind הקיימות לא שונו; לא נוצרו הרשאות חדשות. קובצי ההרשאות והמרשם הפעיל לא שונו.
 - נדרשת בחירה של מקורות אחרים שאינם חופפים ל-Train/Validation או לשאלות Blind ציבוריות, ולאחר מכן שליפה ואימות מלאים והרשאת Blind נפרדת. ארבעת מקטעי הרמב״ם שנותרו ללא חפיפה הם מועמדים קיימים בלבד; הם אינם מספיקים לבדם לרף של 20 זוגות.
 - לא נוצרו זוגות, packet או holdout; לא בוצע inference חדש, GPU, אימון או שינוי משקולות. לא שונו workflows, main או production.
+
+
+### שימור מקור מדויק אושר — בבא מציעא כ״ז ע״א:א׳ — 29 בדצמבר 2026
+
+- התקבל מהמשתמש אישור מפורש לשימור העתק מדויק בלבד, ונרשמה רשומת אישור ב-`human_approvals.jsonl`: `human-source-preservation-source-preservation-gemara_bavli-86c745d083600e77`.
+- מקור: `Wikisource Talmud Bavli`, קובץ Bava Metzia במהדורת Sefaria export הנעולה ב-revision `bcae86630cee5a81feb9126d7e60142468188465`; file OID `ee2c197abc0eb0168c20e0b8b07d59db354d3baa`; קטע `text[52][0]`; רישיון המוצהר בקובץ: `CC-BY-SA`; ייחוס: Wikisource Talmud Bavli.
+- SHA-256 של הטקסט המדויק: `86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766`. השדות `source_text` ו-`approved_text` ברשומת האישור זהים בדיוק למקטע המקור.
+- **הגבלת שימוש:** המקור נמצא פעם אחת ב-Train של run `52008908088` (record_id `df9f78bb20270d2afdb92457eca5f85ff596bdd077543a6b6af71a9733f264dc`) ובנוסף נמצאה חפיפה חלקית לביטוי קצר בשאלת Blind ציבורית `0e332a996f709be49c950d26`. הוא אינו holdout נקי לחלוקה הנוכחית. לא נוצרה עבורו בקשת Blind.
+- אישור זה הוא `exact_source_preservation_only`. לא ניתנה הרשאת שליפה בזמן ריצה; לכן לא נוספה רשומה ל-`approved_runtime_source_memory_data.js` או ל-`runtime_memory_permissions.jsonl`. מאגר 19 הרשאות השליפה ו-17 הרשאות Blind הפעילות נשארו ללא שינוי.
+- לא הופקו זוגות או פלטי מודל, לא בוצע inference, אימון SFT/LoRA, הפעלת GPU או שינוי משקולות. לא שונו main/production ולא בוצע merge.
