@@ -131,3 +131,14 @@
 - דוח האימות המלא: [STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md](STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md).
 
 הבדיקה הייתה לקריאה בלבד ב-stage-c; הדוח והעדכון נשמרו בענף המחקר הזה בלבד. לא שונו stage-c, main, production, workflows, נתונים, הרשאות או משקולות; אין PR או merge.
+
+
+
+## סנכרון snapshot לאחר עדכון תיעוד נוסף ב-stage-c — 29.12.2026
+
+- ראש ענף stage-c העדכני: `93ba13edba6a039c3237a57c8e6bff755f8381ee`.
+- השוואה מול commit האימות `aaf40a1e1ce40e0087e7822e391059228bd17e33` מראה ששני הקבצים היחידים שהשתנו אחריו הם `lab/sentence_learning/HANDOFF_2026-12-29.md` ו-`lab/sentence_learning/PROJECT_PROGRESS_2026-12-29.md`. אין שינוי בקובצי הרשאות/מקורות/JS/validator/tests.
+- לכן תוצאות CI #52597432984 (19/19 הרשאות מאומתות, 301 Python, 95 Node) ו-#52597432999 (24/24 בדיקות פרטיות, 0 הרשאות Blind) עדיין מכסות את קובצי הליבה הנוכחיים. לא נטען שריצת CI חדשה הופעלה על commit התיעוד.
+- דוחות stage-c עצמם עודכנו ותואמים: 17 בקשות Blind pending, 0 הרשאות Blind, 0 holdout/packet, 14 החלטות אימון pending, 0 מקורות אימון מורשים; התקדמות הפרויקט 43%.
+
+הדוח המלא עודכן עם סנכרון זה: [STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md](STAGE_C_PERMISSION_STATUS_REVALIDATION_2026-12-29.md).
