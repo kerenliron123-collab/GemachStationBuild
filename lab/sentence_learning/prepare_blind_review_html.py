@@ -12,10 +12,25 @@ from typing import Any
 REQUIRED_FIELDS = {
     "blind_id", "pair_code", "candidate_label",
     "source_reference", "source_text", "candidate_text",
+    "source_edition", "source_license", "source_url", "attribution_url",
+    "license_version_note", "license_reference_urls", "license_evidence_urls",
 }
+PACKET_FIELDS = (
+    "blind_id", "pair_code", "candidate_label",
+    "source_reference", "source_text", "candidate_text",
+    "source_edition", "source_license", "source_url", "attribution_url",
+    "license_version_note", "license_reference_urls", "license_evidence_urls",
+)
+PAIR_SHARED_FIELDS = (
+    "source_reference", "source_text", "source_edition", "source_license",
+    "source_url", "attribution_url", "license_version_note",
+    "license_reference_urls", "license_evidence_urls",
+)
 FORBIDDEN_FIELDS = {
     "arm", "generator_model", "prompt_version", "source_id",
-    "source_experiment_id", "approved_memory_examples_in_prompt",
+    "approval_id", "evaluation_permission_id", "blind_evaluation_approval_id",
+    "source_approval_id", "source_experiment_id", "rights_basis",
+    "approved_memory_examples_in_prompt",
 }
 
 
@@ -49,8 +64,32 @@ def load_packet(path: Path | str) -> list[dict[str, Any]]:
             raise ValueError(f"Line {line_number}: invalid pair_code or candidate_label.")
         if not str(row["candidate_text"]).strip() or not str(row["source_text"]).strip():
             raise ValueError(f"Line {line_number}: source and candidate text are required.")
+        for field in ("source_edition", "source_license", "license_version_note"):
+            if not str(row[field]).strip():
+                raise ValueError(f"Line {line_number}: {field} is required.")
+        for field in ("source_url", "attribution_url"):
+            if not isinstance(row[field], str) or not row[field].startswith("https://"):
+                raise ValueError(f"Line {line_number}: {field} must be an HTTPS URL.")
+        reference_links = row["license_reference_urls"]
+        evidence_links = row["license_evidence_urls"]
+        if not isinstance(reference_links, list) or not reference_links:
+            raise ValueError(f"Line {line_number}: license_reference_urls must be a non-empty list.")
+        if any(
+            not isinstance(link, dict)
+            or not str(link.get("label", "")).strip()
+            or not isinstance(link.get("url"), str)
+            or not link["url"].startswith("https://")
+            for link in reference_links
+        ):
+            raise ValueError(f"Line {line_number}: every license reference needs a label and HTTPS URL.")
+        if not isinstance(evidence_links, list) or not evidence_links:
+            raise ValueError(f"Line {line_number}: license_evidence_urls must be a non-empty list.")
+        if any(not isinstance(url, str) or not url.startswith("https://") for url in evidence_links):
+            raise ValueError(f"Line {line_number}: license evidence URLs must all use HTTPS.")
+        if row["source_url"] not in evidence_links or row["attribution_url"] not in evidence_links:
+            raise ValueError(f"Line {line_number}: exact source and attribution URLs must be retained as evidence.")
         seen_ids.add(blind_id)
-        rows.append({key: row[key] for key in REQUIRED_FIELDS})
+        rows.append({key: row[key] for key in PACKET_FIELDS})
 
     if not rows:
         raise ValueError("The reviewer packet is empty.")
@@ -63,15 +102,19 @@ def load_packet(path: Path | str) -> list[dict[str, Any]]:
             raise ValueError(f"{pair_code}: expected exactly one A and one B candidate.")
         if len({row["source_text"] for row in pair}) != 1:
             raise ValueError(f"{pair_code}: the two candidates do not share the same source text.")
+        for field in PAIR_SHARED_FIELDS:
+            signatures = {
+                json.dumps(row[field], ensure_ascii=False, sort_keys=True)
+                for row in pair
+            }
+            if len(signatures) != 1:
+                raise ValueError(f"{pair_code}: paired candidates have inconsistent {field} metadata.")
     return rows
 
 
 def render_html(rows: list[dict[str, Any]], study_id: str = "Torah blind review") -> str:
     clean_rows = [
-        {key: row[key] for key in (
-            "blind_id", "pair_code", "candidate_label",
-            "source_reference", "source_text", "candidate_text",
-        )}
+        {key: row[key] for key in PACKET_FIELDS}
         for row in rows
     ]
     payload = json.dumps(clean_rows, ensure_ascii=False, separators=(",", ":"))
@@ -101,6 +144,9 @@ h2{font-size:1.12rem;margin:0 0 10px}
 h3{font-size:1rem;margin:0 0 8px}
 .muted{color:#5e6b7c;font-size:.92rem}
 .source{white-space:pre-wrap;background:#f7f8fb;border-radius:9px;padding:14px}
+.provenance{background:#f8fafc;border:1px solid #e5e9ef;border-radius:9px;padding:12px;margin:10px 0 16px}
+.provenance-links{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:6px}
+.provenance a{color:#174f91;text-decoration:underline;overflow-wrap:anywhere}
 .candidates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .candidate{margin:0;min-width:0}
 .candidate-text{white-space:pre-wrap;min-height:70px;padding:12px;background:#fbfcfe;border:1px solid #e5e9ef;border-radius:9px;margin-bottom:12px}
@@ -165,6 +211,26 @@ for(const [pairCode,pairRows] of groups){
  if(pairRows[0].source_reference)pair.append(node("div","muted",pairRows[0].source_reference));
  pair.append(node("h3","","טקסט המקור"));
  pair.append(node("div","source",pairRows[0].source_text));
+ const meta=pairRows[0];
+ const provenance=node("section","provenance");
+ provenance.append(node("div","", "מהדורה: "+meta.source_edition));
+ provenance.append(node("div","", "רישיון כפי שנרשם במקור: "+meta.source_license));
+ provenance.append(node("div","muted",meta.license_version_note));
+ const links=node("div","provenance-links");
+ function addProvenanceLink(label,url){
+  const anchor=node("a","",label);
+  anchor.href=url;anchor.target="_blank";anchor.rel="noopener noreferrer";
+  links.append(anchor);
+ }
+ addProvenanceLink("רשומת המקור המדויקת",meta.source_url);
+ addProvenanceLink("דף הייחוס",meta.attribution_url);
+ for(const link of meta.license_reference_urls)addProvenanceLink(link.label,link.url);
+ meta.license_evidence_urls.forEach((url,index)=>{
+  if(url!==meta.source_url&&url!==meta.attribution_url){
+   addProvenanceLink("אסמכתת זכויות "+(index+1),url);
+  }
+ });
+ provenance.append(links);pair.append(provenance);
  const grid=node("div","candidates");
  for(const row of pairRows.sort((a,b)=>a.candidate_label.localeCompare(b.candidate_label))){
   const card=node("article","candidate");
