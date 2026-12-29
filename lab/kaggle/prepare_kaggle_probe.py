@@ -83,7 +83,15 @@ def main() -> int:
             "Kaggle authentication succeeded, but the CLI did not expose the account handle. "
             "Add KAGGLE_USERNAME as a separate GitHub Actions secret containing your Kaggle profile slug."
         )
-    kernel_ref = f"{username}/torah-lab-gpu-preflight-clean-runtime-20261229"
+    kernel_slug = "torah-lab-gpu-preflight-clean-runtime-2026-12-29"
+    kernel_title = "Torah Lab GPU Preflight Clean Runtime 2026-12-29"
+    title_slug = re.sub(r"[^a-z0-9]+", "-", kernel_title.lower()).strip("-")
+    if title_slug != kernel_slug:
+        raise SystemExit(
+            f"Kaggle kernel title/ID mismatch: title resolves to {title_slug!r}, "
+            f"but metadata ID requests {kernel_slug!r}."
+        )
+    kernel_ref = f"{username}/{kernel_slug}"
     args.output_dir.mkdir(parents=True, exist_ok=True)
     notebook_payload = json.loads(args.notebook.read_text(encoding="utf-8"))
     kaggle_metadata = (notebook_payload.get("metadata") or {}).get("kaggle") or {}
@@ -94,7 +102,7 @@ def main() -> int:
     shutil.copy2(args.notebook, args.output_dir / "gpu_preflight.ipynb")
     metadata = {
         "id": kernel_ref,
-        "title": "Torah Lab GPU Preflight Clean Runtime 2026-12-29",
+        "title": kernel_title,
         "code_file": "gpu_preflight.ipynb",
         "language": "python",
         "kernel_type": "notebook",
