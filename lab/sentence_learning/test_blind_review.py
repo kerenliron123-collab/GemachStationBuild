@@ -17,6 +17,14 @@ def _test_permissions_for(paths):
                 "source_approval_id": report["approval_id"],
                 "source_id": source_id,
                 "source_text_sha256": hashlib.sha256(source["text"].encode("utf-8")).hexdigest(),
+                "version_title": "מהדורת בדיקה",
+                "license": "CC-BY",
+                "source_url": "https://example.org/source/" + source_id,
+                "attribution_url": "https://example.org/attribution/" + source_id,
+                "rights_evidence_urls": [
+                    "https://example.org/source/" + source_id,
+                    "https://example.org/attribution/" + source_id,
+                ],
                 "work": source["work"], "reference": source["reference"],
                 "permission_status": "approved",
                 "approved_by": "user_explicit_blind_evaluation_approval",
@@ -91,10 +99,18 @@ class BlindReviewTests(unittest.TestCase):
                 self.assertEqual(set(row), {
                     "blind_id", "pair_code", "candidate_label",
                     "source_reference", "source_text", "candidate_text",
+                    "source_edition", "source_license", "source_url", "attribution_url",
+                    "license_version_note", "license_reference_urls", "license_evidence_urls",
                 })
                 self.assertNotIn("arm", row)
                 self.assertNotIn("generator_model", row)
                 self.assertNotIn("prompt_version", row)
+                self.assertNotIn("source_approval_id", row)
+                self.assertNotIn("evaluation_permission_id", row)
+                self.assertNotIn("source_id", row)
+                self.assertIn("source_edition", row)
+                self.assertIn("source_license", row)
+                self.assertIn("attribution_url", row)
             self.assertEqual({row["candidate_label"] for row in packet}, {"A", "B"})
             self.assertEqual({row["pair_code"] for row in packet}, {"PAIR-001"})
 
