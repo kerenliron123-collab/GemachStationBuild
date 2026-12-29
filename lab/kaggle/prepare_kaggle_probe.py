@@ -103,15 +103,12 @@ def main() -> int:
         "enable_tpu": "false",
         "enable_internet": "false",
         "machine_shape": "NvidiaTeslaT4",
-        "docker_image": "gcr.io/kaggle-gpu-images/python",
         "docker_image_pinning_type": "latest",
         "dataset_sources": [],
         "competition_sources": [],
         "kernel_sources": [],
         "model_sources": [],
     }
-    if metadata.get("docker_image") != "gcr.io/kaggle-gpu-images/python":
-        raise SystemExit("Fresh GPU probe must explicitly request Kaggle's official GPU Docker image.")
     if metadata.get("enable_gpu") != "true" or metadata.get("machine_shape") != "NvidiaTeslaT4":
         raise SystemExit("Prepared kernel metadata does not request the NVIDIA T4 accelerator.")
     if metadata.get("docker_image_pinning_type") != "latest":

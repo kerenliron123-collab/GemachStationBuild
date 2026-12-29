@@ -126,7 +126,7 @@ jobs:
           checks = {
               "enable_gpu": metadata.get("enable_gpu") == "true",
               "machine_shape": metadata.get("machine_shape") == "NvidiaTeslaT4",
-              "official_gpu_image": metadata.get("docker_image") == "gcr.io/kaggle-gpu-images/python",
+              "docker_image_pin_absent": "docker_image" not in metadata,
               "docker_image_pinning_type": metadata.get("docker_image_pinning_type") == "latest",
               "notebook_image_pin_absent": not kaggle_metadata.get("dockerImageVersionId"),
           }
