@@ -1,0 +1,95 @@
+name: Torah training-rights branch validation (no training)
+on:
+  push:
+    branches:
+      - torah-training-rights
+    paths:
+      - lab/training_data/training_rights_decisions.jsonl
+      - lab/training_data/build_training_rights_review.py
+      - lab/training_data/test_training_rights_review.py
+      - lab/training_data/validate_training_rights_decisions.py
+      - lab/training_data/test_validate_training_rights_decisions.py
+      - lab/training_data/sft_source_exclusions.jsonl
+      - lab/sentence_learning/human_approvals.jsonl
+      - .github/workflows/torah-training-rights-branch-ci.yml
+permissions:
+  contents: read
+concurrency:
+  group: torah-training-rights-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rights-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out only the rights-review branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-training-rights
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests — rights queue and decision validator
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_training_rights_review.py' -v
+          python -m unittest discover -s lab/training_data -p 'test_validate_training_rights_decisions.py' -v
+      - name: Build the 15-source rights queue (no corpus or blind-test access)
+        run: |
+          mkdir -p build/rights-review
+          python lab/training_data/build_training_rights_review.py \
+            --approvals lab/sentence_learning/human_approvals.jsonl \
+            --exclusions lab/training_data/sft_source_exclusions.jsonl \
+            --output build/rights-review/queue.jsonl
+      - name: Validate 15-to-15 decisions and keep every source pending
+        run: |
+          python lab/training_data/validate_training_rights_decisions.py \
+            --queue build/rights-review/queue.jsonl \
+            --decisions lab/training_data/training_rights_decisions.jsonl \
+            --output-dir build/rights-review/validation
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("build/rights-review")
+          summary = json.loads((root / "training_rights_review_summary.json").read_text(encoding="utf-8"))
+          queue = [json.loads(x) for x in (root / "queue.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+          decisions = [json.loads(x) for x in Path("lab/training_data/training_rights_decisions.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+          result = json.loads((root / "validation/rights_review_submission_report.json").read_text(encoding="utf-8"))
+          statuses = [json.loads(x) for x in (root / "validation/rights_review_submission_status.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+
+          queue_ids = [x["approval_id"] for x in queue]
+          decision_ids = [x["approval_id"] for x in decisions]
+          assert len(queue) == 15, f"expected 15 active rights rows, got {len(queue)}"
+          assert len(set(queue_ids)) == 15, "duplicate source approval_id in active queue"
+          assert len(decisions) == 15, f"expected 15 decisions, got {len(decisions)}"
+          assert len(set(decision_ids)) == 15, "duplicate decision approval_id"
+          assert set(queue_ids) == set(decision_ids), "decision ledger must cover exactly the active queue"
+          assert summary["review_queue_records"] == 15
+          assert summary["user_excluded_sft_candidates"] == 2
+          assert summary["training_authorized_records"] == 0
+          assert result["pending"] == 15 and result["invalid"] == 0
+          assert result["ready_for_independent_rights_review"] == 0
+          assert result["training_authorized_records"] == 0
+          assert all(x["decision"] == "pending" and x["training_authorized"] is False for x in decisions)
+          assert all(x["status"] == "pending" and x["training_authorized"] is False for x in statuses)
+          assert result["training_started"] is False
+          assert result["model_weights_changed"] is False
+          assert not (root / "dataset").exists()
+          print(json.dumps({
+              "active_sources": len(queue),
+              "decision_records": len(decisions),
+              "pending": result["pending"],
+              "invalid": result["invalid"],
+              "training_authorized": result["training_authorized_records"],
+              "excluded_by_user": summary["user_excluded_sft_candidates"],
+              "training_started": result["training_started"],
+              "model_weights_changed": result["model_weights_changed"],
+              "blind_test_artifacts_downloaded": False,
+              "blind_test_answer_key_read": False
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Assert no training command, dataset or blind-test input was run
+        run: |
+          test ! -e build/rights-review/dataset
+          echo "Rights-only validation complete; no SFT/LoRA, model training, corpus download, blind-test or answer-key access."
