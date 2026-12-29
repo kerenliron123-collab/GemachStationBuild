@@ -128,7 +128,11 @@ def load_isolated_pair_permissions(path: Path) -> dict[str, dict[str, Any]]:
             "inject_exact_approved_source_into_isolated_memory_arm",
             "prepare_private_blind_evaluation_pair",
         }
-        if not isinstance(row["allowed_operations"], list) or set(row["allowed_operations"]) != expected_operations:
+        if (
+            not isinstance(row["allowed_operations"], list)
+            or len(row["allowed_operations"]) != len(expected_operations)
+            or set(row["allowed_operations"]) != expected_operations
+        ):
             raise ValueError(f"{approval_id} has an unexpected isolated operation set.")
         if not str(row["approval_evidence"]).strip():
             raise ValueError(f"{approval_id} lacks user-approval evidence.")
