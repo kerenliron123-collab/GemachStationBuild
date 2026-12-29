@@ -83,8 +83,14 @@ def main() -> int:
             "Kaggle authentication succeeded, but the CLI did not expose the account handle. "
             "Add KAGGLE_USERNAME as a separate GitHub Actions secret containing your Kaggle profile slug."
         )
-    kernel_ref = f"{username}/torah-lab-gpu-preflight"
+    kernel_ref = f"{username}/torah-lab-gpu-preflight-fresh"
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    notebook_payload = json.loads(args.notebook.read_text(encoding="utf-8"))
+    kaggle_metadata = (notebook_payload.get("metadata") or {}).get("kaggle") or {}
+    if kaggle_metadata.get("dockerImageVersionId"):
+        raise SystemExit(
+            "The local notebook contains a pinned Kaggle Docker image; refusing to submit a stale runtime."
+        )
     shutil.copy2(args.notebook, args.output_dir / "gpu_preflight.ipynb")
     metadata = {
         "id": kernel_ref,
@@ -97,6 +103,7 @@ def main() -> int:
         "enable_tpu": "false",
         "enable_internet": "false",
         "machine_shape": "NvidiaTeslaT4",
+        "docker_image_pinning_type": "latest",
         "dataset_sources": [],
         "competition_sources": [],
         "kernel_sources": [],
