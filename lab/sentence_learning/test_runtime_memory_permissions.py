@@ -86,10 +86,12 @@ def build_fixture(root: Path, *, permission_changes=None, js_changes=None):
     approvals_path = root / "human_approvals.jsonl"
     permissions_path = root / "runtime_memory_permissions.jsonl"
     js_path = root / "approved_pd_source_memory_data.js"
+    exclusions_path = root / "runtime_retrieval_permission_exclusions.jsonl"
     approvals_path.write_text(json.dumps(approval, ensure_ascii=False) + "\n", encoding="utf-8")
     permissions_path.write_text(json.dumps(permission, ensure_ascii=False) + "\n", encoding="utf-8")
     js_path.write_bytes(js_bytes)
-    return approvals_path, permissions_path, js_path
+    exclusions_path.write_text("", encoding="utf-8")
+    return approvals_path, permissions_path, js_path, exclusions_path
 
 
 class RuntimeMemoryPermissionRegistryTests(unittest.TestCase):
@@ -148,6 +150,21 @@ class RuntimeMemoryPermissionRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate permission_id"):
             validate_runtime_memory_permissions(*paths)
 
+
+    def test_rights_conflicted_source_cannot_be_in_active_runtime_registry(self):
+        paths = build_fixture(self.root)
+        exclusion = {
+            "approval_id": APPROVAL_ID,
+            "source_id": SOURCE_ID,
+            "status": "blocked_due_rights_conflict",
+            "exclusion_scope": "exclude_from_runtime_retrieval_until_rights_resolved",
+            "runtime_retrieval_allowed": False,
+            "training_authorized": False,
+        }
+        paths[3].write_text(json.dumps(exclusion, ensure_ascii=False) + "\\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "must not appear in active runtime"):
+            validate_runtime_memory_permissions(*paths)
+
     def test_current_repository_permission_chain_passes(self):
         root = Path(__file__).resolve().parent
         paths = (
@@ -158,8 +175,9 @@ class RuntimeMemoryPermissionRegistryTests(unittest.TestCase):
         self.assertTrue(all(path.is_file() for path in paths))
         report = validate_runtime_memory_permissions(*paths)
         self.assertEqual(report["status"], "validated")
-        self.assertEqual(report["runtime_retrieval_permissions"], 20)
-        self.assertEqual(report["runtime_registry_records"], 20)
+        self.assertEqual(report["runtime_retrieval_permissions"], 19)
+        self.assertEqual(report["runtime_registry_records"], 19)
+        self.assertEqual(report["blocked_rights_exclusions"], 1)
 
 
 if __name__ == "__main__":
