@@ -350,3 +350,8 @@ A new test file, [test_ocr_cpu_trial_metrics.py](tests/test_ocr_cpu_trial_metric
 For the eventual Siman 25 test, reference text must be separated into exact page regions before calculation: the base Shulchan Aruch block and each commentary block are distinct targets. The reference text file hash must be stored per region. The English Wikisource translation is not an accepted Hebrew reference. The generated Sefaria-derived Hebrew witness is a text candidate only until the printed page's physical-copy identity and line correspondence are verified.
 
 No source rights, training permissions, or hold-out approval changed.
+
+
+### WER token grouping correction — 2026-12-29
+
+A logic-level check of the first WER normalization revision showed that using the single-character Hebrew regex would split every Hebrew character into an individual token. This was corrected before treating the harness as ready: the runner now uses a dedicated contiguous-run regex (`[\\ u05D0-\\ u05EA]+`, without spaces in the actual pattern) for WER tokens, while retaining the single-letter regex for CER. The nine unit tests cover words, maqaf separators, substitutions and empty references. The tests are still not recorded as executed on the repository checkout; only the logic was independently sanity-checked in this runtime.
