@@ -125,3 +125,12 @@
 
 הכלי אינו מחובר ל-CI ואינו משנה stage-c. יש להוסיף אותו רק דרך שינוי נפרד, לאחר אימות שה-CI משתמש באותו corpus snapshot שבו נוצרו זוגות ההשוואה. שער זה בודק Train/Validation בלבד ואינו מחליף public Blind overlap, rights review, historical-use review או הרשאות inference/Blind.
 
+## בדיקת עקביות בין Rights Gate ל-split-isolation — הושלמה — 29.12.2026
+
+Rights Gate run 52614563785 צרך artifact 17927781503 מ-run 51988156675; split-isolation audit השתמש ב-artifact 17934748913 מ-run 52008908088. שלושת רכיבי החלוקה הפנימיים זהים byte-for-byte:
+- manifest SHA-256: 65d4cf3b25dd30504ea723c418a76a56d4545f5488e23c1415177ad632a660e4
+- train SHA-256: 4298f61e24c01cca1d1c2d09b0366442345dfaec7be9f223d4e49633277ccefb
+- validation SHA-256: b829f2b650a8fb9164628a3d4dd120140d043ae600339c30f6a0fe624db867cc
+
+שני snapshots הניבו 101,539 Train, 12,480 Validation ו-3/3 מועמדים חסומים. לא נפתח Test או answer key. החשש ל-snapshot mismatch נשלל עבור Train/Validation. מומלץ להעביר artifact digest מפורש בין jobs ולעגן אימות על אותו payload, בלי להסתמך רק על Run ID.
+

@@ -301,3 +301,11 @@
 
 הכלי אינו מחובר ל-CI ואינו משולב ב-stage-c. בדיקת pass מכסה train/validation בלבד ואינה הרשאת מקור, זכויות, Blind, inference או training. אין שינוי ב-workflows או בהרשאות; אין PR/merge.
 
+## אימות זהות snapshot של Rights Gate מול split audit — 29.12.2026
+
+נמצא ש-Rights Gate run 52614563785 הוריד בפועל artifact 17927781503 מ-run 51988156675, בעוד בדיקת split-isolation השתמשה ב-artifact 17934748913 מ-run 52008908088. קובצי manifest.json, train.jsonl.gz ו-validation.jsonl.gz נמצאו זהים byte-for-byte (SHA-256 זהים בכל קובץ).
+
+שני ה-artifacts מונים 101,539 Train, 12,480 Validation ו-12,326 Test. כלי split-isolation הורץ בנפרד על שני ה-artifacts: בשניהם 3/3 מועמדים נחסמו ו-0 עברו. Test split ו-answer-key לא נפתחו.
+
+לכן אין פער תוכן בין ה-Rights Gate לבין split audit עבור Train/Validation. להמשך מומלץ לקשור workflows ל-artifact digest מפורש ולא להסתמך רק על Run ID. דוח: TRAIN_VALIDATION_ARTIFACT_SNAPSHOT_COMPARISON_2026-12-29.md; metadata: TRAIN_VALIDATION_ARTIFACT_SNAPSHOT_COMPARISON_2026-12-29.json.
+

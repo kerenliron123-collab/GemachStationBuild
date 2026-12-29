@@ -1,0 +1,70 @@
+{
+  "audit_date": "2026-12-29",
+  "conclusion": "train_validation_payloads_byte_identical",
+  "rights_gate_run": {
+    "run_id": 52614563785,
+    "head_sha": "fc31db263ba49038c752ed7f7e34b8043407725a",
+    "conclusion": "success"
+  },
+  "rights_gate_corpus": {
+    "run_id": 51988156675,
+    "head_sha": "0255ad3328d224b3f777a011101415fa0722c0d0",
+    "artifact_id": 17927781503,
+    "artifact_sha256": "e6defd24e3a6580efbc6ec9ee71a05b2671e700bf1206e039cac99f458c5986f"
+  },
+  "split_audit_corpus": {
+    "run_id": 52008908088,
+    "head_sha": "e89ed83c75f5d23682b9a283e6e70e410837a14a",
+    "artifact_id": 17934748913,
+    "artifact_sha256": "3a8abe7131adf766678430579fc9cb2ad96094e08d4966ddcf1a61bea1dd4fa6"
+  },
+  "inner_members": {
+    "manifest.json": {
+      "byte_identical": true,
+      "sha256": "65d4cf3b25dd30504ea723c418a76a56d4545f5488e23c1415177ad632a660e4"
+    },
+    "train.jsonl.gz": {
+      "byte_identical": true,
+      "sha256": "4298f61e24c01cca1d1c2d09b0366442345dfaec7be9f223d4e49633277ccefb"
+    },
+    "validation.jsonl.gz": {
+      "byte_identical": true,
+      "sha256": "b829f2b650a8fb9164628a3d4dd120140d043ae600339c30f6a0fe624db867cc"
+    }
+  },
+  "manifest_counts": {
+    "train": 101539,
+    "validation": 12480,
+    "test": 12326
+  },
+  "split_audit_results": {
+    "run_519881": {
+      "rows_scanned": {
+        "train": 101539,
+        "validation": 12480
+      },
+      "candidate_count": 3,
+      "blocked": 3,
+      "passed_train_validation_only": 0,
+      "test_split_content_opened": false,
+      "blind_answer_key_opened": false
+    },
+    "run_520089": {
+      "rows_scanned": {
+        "train": 101539,
+        "validation": 12480
+      },
+      "candidate_count": 3,
+      "blocked": 3,
+      "passed_train_validation_only": 0,
+      "test_split_content_opened": false,
+      "blind_answer_key_opened": false
+    }
+  },
+  "candidates": [
+    "CAND-EXODUS-20-1",
+    "CAND-BM-27A-1",
+    "CAND-YER-MK-1-7-3"
+  ],
+  "note": "Hash comparison limited to manifest/train/validation. No test split or answer-key content opened."
+}
