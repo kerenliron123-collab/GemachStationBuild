@@ -56,3 +56,20 @@
 - עדכון דוח הניסויים.
 
 לא בוצעו שינויים ב־torah-lab-stage-c, main, production, workflows, train/validation/test, secrets, checkpoints או weights. אין PR או merge.
+
+
+## עדכון מצב מקביל בענף האורכי — 29.12.2026, snapshot מאוחר
+
+נבדק ראש הענף `torah-lab-stage-c`: `4954b9f27ea9b2fabda579c789bef56451aab990`. מאז snapshot הקודם `364029acf4340e5e448ec3cf58a6d4bf0449629b` נוספו שני commits ששינו רק:
+- `lab/sentence_learning/approved_runtime_source_memory_data.js`
+- `lab/sentence_learning/runtime_memory_permissions.jsonl`
+
+בדיקה ישירה של קובצי הרישום מצאה:
+- 20 רשומות הרשאת שליפה, כולן `permission_status=approved` ו־`runtime_retrieval_allowed=true`.
+- פילוח: תנ״ך 6, בבלי 4, ירושלמי 4, רמב״ם 4, שולחן ערוך 2.
+- 19 הרשאות נוספות קיבלו תיעוד מפורש שאושרו לשימוש `read_only_exact_source_retrieval`; הרשאה אחת קיימת קודמת נשמרה ללא שינוי.
+- בכל 20 הרשומות: `sft_eligible=false`, `lora_eligible=false`, `blind_evaluation_allowed=false`, `private_blind_holdout_eligible=false`.
+- לכן יש כעת 20 מקורות לשליפה מדויקת בלבד, אך **אפס מקורות המורשים לאימון ואפס מקורות/זוגות המורשים להערכה עיוורת** לפי שדות ההרשאה. אין להתייחס ל־20 אלה כהשלמת שער 20 הזוגות.
+- בדיקת commit status של GitHub החזירה רשימת statuses ריקה; לא מצאתי אישור CI לרישום החדש, ולכן נדרש אימות validator/CI בענף האורכי.
+
+העדכון נצפה בלבד; מסמך זה עודכן בענף המחקר ולא נכתב דבר לענף `torah-lab-stage-c`. הרשאות השליפה אינן משנות את מסקנות ה־collision audit: 8 שאלות excerpt עיוורות חופפות היסטוריות, והכלי החדש אינו רשאי לפתוח מפתח תשובות. אין אימון, שינוי משקולות או שינוי ל־main/production.
