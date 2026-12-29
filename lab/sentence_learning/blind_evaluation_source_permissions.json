@@ -2,8 +2,8 @@
   "schema_version": 1,
   "approval_date": "2026-12-29",
   "approval_scope": "private_blind_evaluation_only",
-  "source_registry_path": "lab/sentence_learning/approved_pd_source_memory_data.js",
-  "source_registry_git_blob_sha": "12cdc767106b35a16bf5aa92e34afe96bb4acf69",
+  "source_registry_path": "lab/sentence_learning/human_approvals.jsonl",
+  "source_registry_git_blob_sha": "09d8acde9b4dbb39ea1ca52dcb54732327707015",
   "permissions": [
     {
       "evaluation_permission_id": "blind-evaluation-only-shulchan_aruch-8b59fda9120fb9e9f49d",
