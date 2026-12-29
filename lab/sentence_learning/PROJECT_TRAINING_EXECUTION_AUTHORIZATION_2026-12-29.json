@@ -1,0 +1,78 @@
+{
+  "schema_version": "torah-project-training-execution-authorization-v1",
+  "approval_id": "user-project-training-execution-authorization-2026-12-29",
+  "approved_at": "2026-12-29",
+  "approval_evidence": "On 2026-12-29 the user explicitly answered כן to the direct question asking whether, in addition to blind evaluation and model-output generation, model-weight training was authorized.",
+  "project_training_execution_authorized": true,
+  "authorization_scope": "research_branch_only",
+  "approved_training_method": [
+    "SFT",
+    "LoRA"
+  ],
+  "weight_update_scope": "LoRA adapter weights only; the selected DictaLM base model remains frozen by the current trainer.",
+  "start_training_immediately": false,
+  "current_execution_status": "blocked_pending_quality_gate_and_gpu_preflight",
+  "permitted_source_allowlist": [
+    {
+      "provider": "Tanach.us Inc.",
+      "source_version": "UXLC 2.6",
+      "source_build": "27.7",
+      "source_archive": "Tanach.xml.zip",
+      "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+      "exact_verse_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+      "authorized_source_scope": "39 canonical unmarked Biblical Hebrew XML book files from this exact direct official snapshot only; exclude DH-marked files, third-party fonts, website design/site files, and historical Sefaria snapshots.",
+      "publisher_permission": "Written confirmation for SFT, LoRA, model-weight updates, commercial model use and model-weight distribution, with attribution.",
+      "required_attribution": "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
+      "dataset_preparation_run_id": 52469696135,
+      "dataset_train_validation_artifact_id": 18123181426,
+      "dataset_train_validation_artifact_name": "tanach-us-uxlc-sft-train-validation",
+      "verified_dataset_counts": {
+        "source_book_xml_files": 39,
+        "chapters": 929,
+        "verses": 23213,
+        "total_examples": 46426,
+        "train_examples": 37190,
+        "validation_examples": 4774,
+        "test_examples": 4462
+      },
+      "dataset_build_result": "success; train/validation-only artifact uploaded; blind test text not published in the artifact",
+      "source_training_eligibility": "eligible_after_project_quality_and_GPU_gates_pass"
+    }
+  ],
+  "other_sources_policy": {
+    "status": "not_authorized_for_training",
+    "rule": "Every other source requires its own separately verified training-rights decision bound to the exact source, edition/version, license, attribution and text SHA-256. Exact-copy preservation or private blind-evaluation permission does not grant SFT/LoRA or weight-update permission.",
+    "current_private_blind_permissions": 17,
+    "private_blind_scope": "private_blind_evaluation_only"
+  },
+  "execution_gates": {
+    "minimum_blind_paired_sources": 20,
+    "blind_evaluation_must_be_private_and_source_authorized": true,
+    "blind_scorecard_evidence_status": "positive_quality_signal",
+    "paired_quality_score_gain_must_be_greater_than_zero": true,
+    "bootstrap_95_ci_lower_bound_must_be_greater_than_zero": true,
+    "GPU_CUDA_preflight_required": true,
+    "minimum_free_GPU_VRAM_GiB": 8,
+    "immutable_base_model_commit_SHA_required": true,
+    "train_validation_provenance_and_file_hashes_must_validate": true,
+    "blind_test_partition_must_not_be_opened_loaded_or_used_for_training": true,
+    "only_train_and_validation_partitions_may_be_loaded_for_training": true
+  },
+  "non_authorized_operations": {
+    "training_on_sources_with_pending_or_conflicted_rights": true,
+    "use_of_private_blind_only_sources_for_training": true,
+    "reading_or_training_on_blind_test_content": true,
+    "base_model_full_finetuning_outside_the_current_LoRA_adapter_path": true,
+    "changes_to_main_or_production": true,
+    "merging_or_deploying_without_separate_explicit_approval": true
+  },
+  "last_verified_state": {
+    "blind_evaluation_permissions_approved": 17,
+    "qualifying_blind_paired_sources_verified": 0,
+    "blind_quality_gate_passed": false,
+    "CPU_software_and_model_metadata_preflight": "success; does not verify CUDA/GPU availability",
+    "GPU_training_ready": false,
+    "training_started": false,
+    "model_weights_changed": false
+  }
+}
