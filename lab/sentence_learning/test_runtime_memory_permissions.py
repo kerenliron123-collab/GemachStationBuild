@@ -158,8 +158,8 @@ class RuntimeMemoryPermissionRegistryTests(unittest.TestCase):
         self.assertTrue(all(path.is_file() for path in paths))
         report = validate_runtime_memory_permissions(*paths)
         self.assertEqual(report["status"], "validated")
-        self.assertEqual(report["runtime_retrieval_permissions"], 1)
-        self.assertEqual(report["runtime_registry_records"], 1)
+        self.assertEqual(report["runtime_retrieval_permissions"], 20)
+        self.assertEqual(report["runtime_registry_records"], 20)
 
 
 if __name__ == "__main__":
