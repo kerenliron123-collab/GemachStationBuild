@@ -2,7 +2,7 @@
   "schema_version": 1,
   "candidate_set_id": "rambam-blind-evaluation-candidates-2026-12-29",
   "branch": "torah-lab-blocker-resolution",
-  "status": "pending_user_approval_and_proofreading_limitations",
+  "status": "pending_textual_variant_and_edition_review; user approval not received",
   "usage_scope_requested": "private_blind_evaluation_only",
   "independent_parent_work_groups": 1,
   "parent_work_group": "Mishneh Torah (Rambam)",
@@ -19,7 +19,9 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "page_proofreading_status": "not_proofread",
-      "active_permission_added": false
+      "active_permission_added": false,
+      "textual_crosscheck_status": "variant_found_in_Mechon_Mamre_comparison",
+      "source_edition_resolution_pending": true
     },
     {
       "source_id_proposed": "rambam-12ba488370b34dfbb4e4",
@@ -32,7 +34,9 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "page_proofreading_status": "not_proofread",
-      "active_permission_added": false
+      "active_permission_added": false,
+      "textual_crosscheck_status": "variant_found_in_Mechon_Mamre_comparison",
+      "source_edition_resolution_pending": true
     },
     {
       "source_id_proposed": "rambam-9e06d101e394534c5d28",
@@ -45,7 +49,9 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "page_proofreading_status": "no_corrected_chapter_text_shown",
-      "active_permission_added": false
+      "active_permission_added": false,
+      "textual_crosscheck_status": "variant_found_in_Mechon_Mamre_comparison",
+      "source_edition_resolution_pending": true
     }
   ],
   "controls": {
@@ -63,5 +69,30 @@
     "private_holdout_created": false,
     "inference_run": false
   },
-  "note": "Three distinct passages from one parent work; the current validator counts source records, not independent parent-work groups. Approval remains pending."
+  "note": "Three distinct passages from one parent work; the current validator counts source records, not independent parent-work groups. Approval remains pending.",
+  "external_comparison": {
+    "source": "Mechon Mamre Mishneh Torah pages",
+    "role": "comparison_only_not_candidate_source",
+    "rights_checked_for_reuse": false,
+    "results": [
+      {
+        "reference": "Mishneh Torah, Torah Study 2:1",
+        "url": "https://mechon-mamre.org/i/1302.htm",
+        "comparison": "Several wording variants, including Wikisource 'מחרימין את העיר' versus Mechon Mamre 'מחריבין את העיר'.",
+        "status": "textual_variant_requires_edition_resolution"
+      },
+      {
+        "reference": "Mishneh Torah, Sabbath 1:1",
+        "url": "https://www.mechon-mamre.org/i/3101.htm",
+        "comparison": "Small wording difference: Wikisource 'ומהו חייב' versus Mechon Mamre 'ומה הוא חייב'; punctuation and biblical-reference display also differ.",
+        "status": "minor_textual_variant"
+      },
+      {
+        "reference": "Mishneh Torah, Foundations of the Torah 1:1",
+        "url": "https://mechon-mamre.org/i/1101.htm",
+        "comparison": "Several spelling/wording variants, including 'כל נמצא' versus 'כל הנמצא' and 'מאמתת המצאו' versus 'מאמיתת הימצאו'.",
+        "status": "textual_variant_requires_edition_resolution"
+      }
+    ]
+  }
 }
