@@ -56,3 +56,7 @@ model_weights_changed                = false
 The validation chain now includes the rights-exclusion registry and fails if an excluded source appears in either the active permission file or JS registry. It also validates exact source SHA-256, user approval provenance, source checks, and the active registry Git blob SHA.
 
 No inference, SFT/LoRA, training, or model-weight changes were run.
+
+
+### CI validation confirmation
+GitHub Actions [#52595933708](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52595933708) passed on 29 December 2026. All 8 permission tests passed and the repository validator confirmed 19 active permission records, 19 matching source-registry records, and 1 blocked rights-conflict exclusion. The blocked Choshen Mishpat source is absent from both active runtime files. The active permission rows all reference registry blob `12cdc767106b35a16bf5aa92e34afe96bb4acf69`.
