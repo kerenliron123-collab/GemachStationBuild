@@ -126,7 +126,7 @@ def main() -> int:
         "enable_tpu": "false",
         "enable_internet": "false",
         "machine_shape": "NvidiaTeslaT4",
-        "docker_image": "",
+        "docker_image": "gcr.io/kaggle-gpu-images/python",
         "docker_image_pinning_type": "latest",
         "dataset_sources": [],
         "competition_sources": [],
