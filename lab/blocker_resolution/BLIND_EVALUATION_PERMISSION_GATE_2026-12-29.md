@@ -333,3 +333,10 @@ model_weights_changed                      = false
 - Workflow דף המעריך: [#52611261789](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52611261789) — SUCCESS; כל 18 בדיקות דף המעריך והמטא־נתונים עברו.
 - הספירה 20 מתייחסת לרשומות מקור מאושרות ולמראי מקום ייחודיים, לא ל־20 זוגות ניסוי מלאים ולא לגיוון בין חיבורים. שלושת הקטעים החדשים הם כולם ממשנה תורה ומוויקיטקסט; וריאנטי הנוסח מול מכון ממרא מתועדים. כל השימוש הוא לפי גרסת Wikisource oldid המדויקת בלבד.
 - עדיין אין private blind holdout, חבילת בודק, זוגות מלאים מאומתים או תוצאות איכות עיוורות. אימון, SFT/LoRA ועדכון משקולות לא החלו.
+
+### Revalidation after exact-version and textual-variant metadata update — 29 December 2026
+
+- Permission validation CI [#52611585760](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52611585760) — SUCCESS. Runtime read-only permission validation passed; blind permission validation returned 20 approved private blind-evaluation source records, 0 runtime-retrieval permissions through this registry, and 0 additional records needed for the 20-record count. All 30 permission/packet/security/provenance tests passed.
+- Reviewer metadata CI [#52611585736](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52611585736) — SUCCESS; all 18 reviewer-page/metadata tests passed, and the separate permission registry again validated at 20 records.
+- The three Rambam passages remain scoped to their exact Wikisource page revisions. Differences versus Mechon Mamre are documented but not adjudicated; those pages are comparison-only and are not being used as licensed candidate text. Their parent-work/source-host concentration is also recorded.
+- This is a permission/provenance CI pass only. No 20-pair completeness result, human blind quality result, holdout packet, inference, SFT/LoRA, or weight update is claimed.
