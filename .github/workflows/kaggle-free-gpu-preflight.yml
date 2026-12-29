@@ -5,7 +5,7 @@ run-name: Kaggle GPU preflight — ${{ github.ref_name }}
 on:
   push:
     branches:
-      - torah-lab-stage-c
+      - torah-gpu-readiness
     paths:
       - ".github/workflows/kaggle-free-gpu-preflight.yml"
       - "lab/kaggle/**"
@@ -237,20 +237,27 @@ jobs:
           from pathlib import Path
 
           csv_path = Path(os.environ["RUNNER_TEMP"], "kaggle-owned-kernels.csv")
-          refs = []
+          owned_refs = []
           with csv_path.open(newline="", encoding="utf-8") as handle:
               for row in csv.DictReader(handle):
                   ref = next((row.get(key) for key in ("ref", "Ref", "kernelRef", "kernel_ref")
                               if row.get(key)), None)
-                  if isinstance(ref, str) and "/" in ref and ref not in refs:
-                      refs.append(ref)
-          previous_ref = os.environ["KAGGLE_KERNEL_REF"].removesuffix("-gpu-image") + "-first-run"
-          if previous_ref not in refs:
-              refs.append(previous_ref)
+                  if isinstance(ref, str) and "/" in ref and ref not in owned_refs:
+                      owned_refs.append(ref)
+
+          # Inspect only this project's known GPU preflight kernels. Unrelated user
+          # notebooks must not block this probe, and a not-yet-created kernel must
+          # never be synthesized as a status query (the former false-blocker).
+          probe_refs = [
+              ref for ref in owned_refs
+              if ref.split("/", 1)[-1].startswith("torah-lab-gpu-preflight")
+          ]
+          current_ref = os.environ["KAGGLE_KERNEL_REF"]
+          if current_ref in owned_refs and current_ref not in probe_refs:
+              probe_refs.append(current_ref)
 
           active = []
           errors = []
-          known = {previous_ref}
 
           def inspect(ref):
               result = subprocess.run(
@@ -261,7 +268,7 @@ jobs:
               return ref, result.returncode, output.strip()
 
           with ThreadPoolExecutor(max_workers=5) as pool:
-              futures = [pool.submit(inspect, ref) for ref in refs]
+              futures = [pool.submit(inspect, ref) for ref in probe_refs]
               for future in as_completed(futures):
                   ref, code, output = future.result()
                   if code != 0:
@@ -271,20 +278,16 @@ jobs:
                   if "kernelworkerstatus.running" in normalized or "kernelworkerstatus.queued" in normalized:
                       active.append(ref)
 
-          known_active = [
-              {"kernel": "fresh" if ref.endswith("-fresh") else "previous", "active": True}
-              for ref in active if ref in known
-          ]
           print({
-              "owned_kernels_checked": len(refs),
-              "active_batch_sessions_found": len(active),
-              "known_probe_sessions": known_active,
-              "unresolved_status_checks": len(errors),
+              "owned_kernels_checked": len(owned_refs),
+              "project_probe_kernels_checked": len(probe_refs),
+              "active_project_probe_sessions": active,
+              "unresolved_project_status_checks": errors,
           })
           if errors:
-              raise SystemExit("Could not establish status for every recent owned kernel; refusing another run.")
+              raise SystemExit("Could not establish status for an existing project GPU probe; refusing another run.")
           if active:
-              raise SystemExit("An owned Kaggle batch kernel is already queued/running; refusing another session.")
+              raise SystemExit("A Torah Lab GPU preflight kernel is already queued/running; refusing another session.")
           PY
 
       - name: Submit first private kernel version directly with GPU accelerator
