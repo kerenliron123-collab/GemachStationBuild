@@ -256,5 +256,14 @@
       "source_file": "tools/corpus.py",
       "verification_status": "external_pin_not_yet_recomputed_against_downloaded_bytes"
     }
+  },
+  "sefaria_v3_api_sample_reference": {
+    "api_endpoint": "https://www.sefaria.org/api/v3/texts/{tref}",
+    "ref": "Shulchan_Arukh,_Orach_Chayim.25",
+    "version_query": "hebrew|Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893",
+    "fill_in_missing_segments": 0,
+    "requested_for": "Targeted section sample for visual page 51 / Siman 25 alignment only",
+    "status": "documented_route_not_yet_fetched",
+    "note": "This section API response is not the full raw export and cannot substitute for the 14-record export or its whole-file SHA-256."
   }
 }

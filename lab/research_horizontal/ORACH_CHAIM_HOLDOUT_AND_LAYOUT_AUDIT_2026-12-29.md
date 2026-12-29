@@ -220,3 +220,8 @@ The corrected downloader and test file were verified byte-for-byte against the f
 completed with **10 tests passed**. The downloader's `--help` output also ran successfully.
 
 This verifies the script's offline logic and file integrity only. It does not mean the source JSON files have been downloaded or that the external SHA-256 pin has been recomputed on local source bytes. Network retrieval, page mapping, overlap testing, and OCR hold-out freezing remain pending.
+
+
+## Targeted API route for first page alignment
+
+For a focused first alignment, Sefaria's Texts v3 API documentation supports an exact-version request to `Shulchan_Arukh,_Orach_Chayim.25` with `version=hebrew|Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893` and `fill_in_missing_segments=0`. This avoids silently filling missing text from another edition. The API route is documented but the response was not obtained in this runtime; the first sample remains pending. It is a page-alignment helper only, not the full 14-record corpus or an authorization for training.

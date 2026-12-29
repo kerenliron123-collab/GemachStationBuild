@@ -83,3 +83,16 @@ The local files' Git blob SHA-1 values were also calculated and matched the exac
 - unit tests: `66b529e8757ba0dcb7e857d9d01b573f55e201d2`
 
 The CLI `--help` command also completed successfully. No live source download was attempted in this verification; DNS/network access remains the blocker. Therefore no downloaded bytes, locally recomputed base JSON SHA-256, page alignment, or OCR score is claimed.
+
+
+## Targeted section retrieval route
+
+Sefaria's current Texts v3 API documentation states that a request can select one exact edition with `version=language|versionTitle`, and that `fill_in_missing_segments=0` prevents missing sections from being filled from another version. This provides a smaller first retrieval to align a printed page before downloading the entire 14-record export.
+
+Documented sample target for this project:
+- Ref: `Shulchan_Arukh,_Orach_Chayim.25`
+- Exact version: `hebrew|Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893`
+- `fill_in_missing_segments=0`
+- API documentation: https://developers.sefaria.org/reference/get-v3-texts
+
+The API request itself could not be fetched by this runtime. No API response, section text bytes, or response hash is claimed. If retrieved locally, preserve the returned versionTitle, versionSource, license and raw response SHA-256, and do not treat a single siman as the complete export or as a training permission.
