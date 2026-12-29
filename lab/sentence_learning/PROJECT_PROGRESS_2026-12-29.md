@@ -329,3 +329,33 @@ model_weights_changed                = false
 - ה-smoke הכבד של DictaLM נשאר כבוי. לא בוצעו inference, אימון, שינוי משקולות או קריאה לתוכן test/מפתח תשובות.
 - ההתקדמות הכוללת נשארת **43%**; שליפת מקורות היא תשתית למנגנון זיכרון ולא הוכחת שיפור איכות.
 - כל העדכונים בענף `torah-lab-stage-c` בלבד. אין שינוי ב-`main` או בייצור ואין מיזוג.
+
+
+### מסלול הערכה עיוורת — הקמת הרשאות נפרדות ותור בקשות — 29 בדצמבר 2026
+- נבנתה הפרדה קשיחה בין הרשאות שליפה מדויקת לבין הרשאות הערכה עיוורת. 19 הרשאות השליפה הקיימות אינן מועתקות ואינן משמשות להרשאת Blind.
+- נוצר מאגר חדש blind_evaluation_source_permissions.json ובו permissions: []. אפס מקורות מורשים כעת להערכה עיוורת.
+- נבנה תור נפרד blind_evaluation_source_permission_requests.jsonl הכולל 18 בקשות ממתינות בלבד להיקף private_blind_evaluation_only. כל בקשה כוללת source approval ID, מזהה מקור, מראה מקום, מהדורה, רישיון, SHA-256, קישורי מקור וייחוס ובדיקות מקור. אין בו טקסט מקור.
+- פילוח 18 המועמדים: תנ״ך 5, בבלי 4, ירושלמי 4, רמב״ם 4, שולחן ערוך 1; רישיונות: CC-BY 4, CC-BY-SA 13, Public Domain 1.
+- בראשית א׳:ג׳ הוחרג עקב חפיפה למבחן ציבורי. חושן משפט שפ״ח:ג׳ נותר חסום בשל סתירת זכויות; ברכות ב׳ ע״א/משנה נותרה מחוץ לתור בשל נתוני אישור חסרים.
+- validate_blind_evaluation_permissions.py מאמת אישור משתמש נפרד, מזהה אישור נפרד מאישור שימור המקור, היקף מדויק, רישיון/מהדורה/ייחוס, SHA-256, חמש בדיקות מקור, והיעדר חפיפה ל-test ציבורי. הוא כופה runtime_retrieval_allowed=false, sft_eligible=false, lora_eligible=false, model_rewrite_allowed=false, model_weights_update_allowed=false.
+- prepare_blind_review.py שונה כך שחבילת Blind לא תיווצר ללא רשומת אישור הערכה פרטנית לכל מקור. אישור שליפה בלבד נדחה. פרטי האישור נשמרים במפתח המיפוי הפרטי, ולא בדף המעריך.
+- בדיקות אבטחה [#31](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52596605842) עברו: 23/23 בדיקות; מאמת ההרשאות אישר 0 מקורות מורשים ו-0 מקורות שניתן להכניס לחבילה.
+- CI מעבדה [#447](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52596605880) עבר: 300/300 Python, 95/95 Node, וכן בדיקת שרשרת הרשאות ובניית תור הבקשות הקיים.
+- Commit תיקון סופי: 3f5e5b238fac40aa7045732fd90d246260ae1ab9 בענף torah-lab-stage-c.
+- לא נוצר holdout פרטי, לא הופקה חבילת A/B, לא נאספו דירוגים, לא הורץ inference, לא נקראו test/מפתח תשובות, ולא הופעל אימון או שינוי משקולות.
+
+### מצב שערי הערכה מעודכן
+runtime_retrieval_authorized_sources = 19
+blind_evaluation_permission_requests_pending = 18
+blind_evaluation_authorized_sources = 0
+private_blind_holdout_created = false
+blind_packet_created = false
+blind_quality_gate_passed = false
+training_authorized_sources = 0
+project_training_run_authorized = false
+gpu_training_ready = false
+training_started = false
+model_weights_changed = false
+
+- ההתקדמות הכוללת נשארת 43%. הושלמה תשתית ההרשאות וה-gate, לא הוכח שיפור איכות.
+- הצעד הבא: החלטה מפורשת ונפרדת של המשתמש לגבי בקשות ההערכה. רק מקורות שיקבלו אישור חדש יוכלו להשתתף ביצירת החבילה העיוורת.
