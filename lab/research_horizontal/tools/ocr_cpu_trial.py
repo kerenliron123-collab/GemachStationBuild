@@ -22,7 +22,7 @@ from typing import Any
 
 HEBREW = re.compile(r"[\u05D0-\u05EA]")
 HEBREW_RUN = re.compile(r"[\u05D0-\u05EA]+")
-MARKS = re.compile(r"[\u0591-\u05C7]")
+DIACRITICS = re.compile(r"[\u0591-\u05BD\u05BF-\u05C7]")
 SPACE = re.compile(r"\s+")
 
 
@@ -37,7 +37,7 @@ def sha256_file(path: Path) -> str:
 def normalize_letters(text: str, keep_marks: bool = False) -> str:
     text = unicodedata.normalize("NFC", text)
     if not keep_marks:
-        text = MARKS.sub("", text)
+        text = DIACRITICS.sub("", text)
     return "".join(HEBREW.findall(text))
 
 
@@ -84,7 +84,7 @@ def metric(reference: str, hypothesis: str) -> dict[str, Any]:
         "hypothesis_letters": len(hyp_letters),
         "reference_words": len(ref_words),
         "hypothesis_words": len(hyp_words),
-        "normalization": "NFC; remove Hebrew marks U+0591-U+05C7; retain Hebrew letters U+05D0-U+05EA; WER over contiguous Hebrew-letter runs",
+        "normalization": "NFC; remove Hebrew diacritics U+0591-U+05BD and U+05BF-U+05C7; preserve maqaf and punctuation separators; retain Hebrew letters U+05D0-U+05EA; WER over contiguous Hebrew-letter runs",
     }
 
 
@@ -202,10 +202,10 @@ def main() -> int:
         "metric_profile": {
             "name": "hebrew_letters_no_marks_hebrew_runs.v1",
             "unicode_normalization": "NFC",
-            "excluded_marks": "U+0591-U+05C7 (niqqud and taamim)",
+            "excluded_marks": "U+0591-U+05BD and U+05BF-U+05C7 (niqqud and taamim); U+05BE maqaf is preserved as a token separator",
             "included_characters": "Hebrew letters U+05D0-U+05EA; final forms remain distinct",
             "letter_metric": "Levenshtein distance over normalized Hebrew-letter sequence / reference Hebrew-letter count",
-            "word_metric": "Levenshtein distance over contiguous Hebrew-letter runs after removing marks and non-Hebrew separators / reference token count",
+            "word_metric": "Levenshtein distance over contiguous Hebrew-letter runs after removing niqqud/taamim but preserving maqaf and non-Hebrew separators / reference token count",
             "reference_integrity": "SHA-256 of each exact reference file recorded per image/model result",
             "limitations": "Punctuation, layout order, omitted non-Hebrew marks and niqqud/taamim are not scored by this profile; report separately when relevant."
         },
