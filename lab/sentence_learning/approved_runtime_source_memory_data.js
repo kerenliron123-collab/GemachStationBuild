@@ -1268,7 +1268,72 @@
     "public_test_overlap": false,
     "private_blind_holdout_eligible": false,
     "blind_evaluation_allowed": false
-  }
+  },
+{
+  "record_type": "approved_runtime_source_memory",
+  "usage_scope": "read_only_exact_source_retrieval",
+  "source_id": "gemara_bavli-86c745d083600e77c26b",
+  "approval_id": "human-source-preservation-source-preservation-gemara_bavli-86c745d083600e77",
+  "domain": "gemara_bavli",
+  "work": "Bava Metzia",
+  "reference": "Bava Metzia 27a:1",
+  "reference_aliases": [
+    "בבא מציעא כ״ז ע״א:א׳"
+  ],
+  "version_title": "Wikisource Talmud Bavli",
+  "license": "CC-BY-SA",
+  "source_url": "https://storage.googleapis.com/sefaria-export/json/Talmud/Bavli/Seder%20Nezikin/Bava%20Metzia/Hebrew/Wikisource%20Talmud%20Bavli.json",
+  "attribution_url": "https://he.wikisource.org/wiki/תלמוד_בבלי",
+  "source_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+  "source_text": "בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר וכן תני תנא קמיה דרב נחמן ל\"ש אלא בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר",
+  "approved_by": "user_explicit_chat_approval",
+  "approved_at": "2026-12-29",
+  "approval_scope": "exact_source_preservation_only",
+  "source_checks": {
+    "reference_checked": true,
+    "edition_checked": true,
+    "source_text_checked": true,
+    "license_checked": true,
+    "attribution_checked": true
+  },
+  "source_verification_provenance": {
+    "reviewer_type": "assistant_independent_source_audit",
+    "reviewer_id": "GPT-6",
+    "checked_at": "2026-12-29",
+    "source_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+    "canonical_attribution_url": "https://he.wikisource.org/wiki/תלמוד_בבלי",
+    "evidence_by_check": {
+      "reference_checked": [
+        "https://www.sefaria.org/api/ref/Bava%20Metzia%2027a.1"
+      ],
+      "edition_checked": [
+        "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Talmud/Bavli/Seder%20Nezikin/Bava%20Metzia/Hebrew/Wikisource%20Talmud%20Bavli.json"
+      ],
+      "source_text_checked": [
+        "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Talmud/Bavli/Seder%20Nezikin/Bava%20Metzia/Hebrew/Wikisource%20Talmud%20Bavli.json"
+      ],
+      "license_checked": [
+        "https://storage.googleapis.com/sefaria-export/json/Talmud/Bavli/Seder%20Nezikin/Bava%20Metzia/Hebrew/Wikisource%20Talmud%20Bavli.json"
+      ],
+      "attribution_checked": [
+        "https://he.wikisource.org/wiki/תלמוד_בבלי"
+      ]
+    },
+    "limitations": "The exact segment is preserved from the locked Sefaria export revision. It occurs in the current Train split and a short phrase overlaps a public Blind question; it is not eligible as a private blind holdout. This runtime permission allows only exact read-only retrieval, not evaluation or model output."
+  },
+  "runtime_retrieval_allowed": true,
+  "sft_eligible": false,
+  "lora_eligible": false,
+  "model_rewrite_approved": false,
+  "model_weights_update_allowed": false,
+  "runtime_retrieval_approved_by": "user_explicit_chat_approval",
+  "runtime_retrieval_approved_at": "2026-12-29",
+  "runtime_retrieval_approval_evidence": "The user explicitly instructed “תתעדכן ובצע” in direct response to the pending, source-specific read-only runtime retrieval request for Bava Metzia 27a:1. This approval applies only to exact, read-only source retrieval for this source. It does not authorize Blind evaluation, inference-generated candidates, paraphrase, rewriting, SFT, LoRA, training, or model-weight updates.",
+  "sft_training_excluded_by_user": false,
+  "public_test_overlap": true,
+  "private_blind_holdout_eligible": false,
+  "blind_evaluation_allowed": false
+}
 ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = records;
   if (root) root.ApprovedRuntimeSourceMemory = records;
