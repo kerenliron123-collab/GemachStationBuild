@@ -134,3 +134,20 @@
 - `lab/sentence_learning/PROJECT_PROGRESS_2026-12-29.md`
 
 קובצי ההרשאות, קובץ ה-JS, אישורי המקור, הוולידטור והבדיקות לא השתנו לאחר CI #52597432984 ו-CI #52597432999. לכן פלטי ה-CI המוצגים לעיל ממשיכים לכסות את קוד/נתוני ההרשאות הנוכחיים; אין לטעון שה-commit התיעודי האחרון עצמו הריץ CI חדש. דוחות stage-c עודכנו כעת ומציגים 17 בקשות Blind ממתינות ואת תוצאות ה-CI האחרונות.
+
+
+## עדכון מהותי — 17 הרשאות הערכה עיוורת אושרו — 29.12.2026
+
+הסעיפים הקודמים שתיארו 0 הרשאות Blind מתייחסים ל-snapshot קודם, ומוחלפים במצב הבא:
+
+- ראש ענף `torah-lab-stage-c` כעת: `9906590cf1b186fcc697dd92a137120cd074e81b`.
+- מאגר `blind_evaluation_source_permissions.json` מכיל **17 הרשאות מאושרות** בהיקף `private_blind_evaluation_only`.
+- כל 17 הרשומות מסומנות `blind_evaluation_allowed=true` ו-`private_blind_holdout_eligible=true`; במקביל `runtime_retrieval_allowed=false`, `sft_eligible=false`, `lora_eligible=false` ו-`model_weights_update_allowed=false`.
+- תור הבקשות כולל 17 רשומות `approved_by_user`. אימות ה-CI אישר `approved_blind_evaluation_sources=17`, `packet_generation_authorized_sources=17`, `source_registry_records=19` והחרגה אחת בשל הערכה עיוורת קודמת.
+- CI אבטחת Blind [#52598347029](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598347029) עבר 24/24. באותו commit עבר גם CI כללי [#52598347032](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52598347032): 301 בדיקות Python ו-95 בדיקות Node.
+- 17 הרשאות הן הרשאות מקור להכנת הערכה; אין משמעותן ש-holdout או packet כבר נוצרו. דוחות stage-c עדיין מציינים 0 holdout, 0 packet ו-0 דירוגים חדשים.
+- נותרו לפחות שלושה מקורות מזווגים עד לרף 20 המקורות של שער האיכות, וגם לאחר מכן נדרש שיפור חיובי עם רווח סמך תחתון חיובי.
+- החרגות נשמרו: Genesis 1:3 בשל חפיפה ל-test ציבורי; Genesis 31:39 בשל שימוש בהערכה עיוורת קודמת.
+- 14 החלטות זכויות אימון נשארות pending ו-0 הרשאות אימון. אין אישור פרויקט לאימון; GPU לא אומת; לא התחיל אימון והמשקולות לא השתנו; התקדמות כוללת 43%.
+
+אין להסב הרשאות Blind להרשאות שליפה או אימון. לא בוצע inference, לא נוצר holdout או packet ולא שונו קובצי stage-c במסגרת מסלול המחקר.
