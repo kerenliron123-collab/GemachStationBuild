@@ -136,3 +136,12 @@ The user explicitly requested that the assistant execute the Fresh notebook GPU 
 The workflow has therefore been restored to manual-only dispatch with its explicit confirmation input. No new Kaggle kernel was submitted by this attempted invocation, no additional GPU quota was spent, and no model or training data was loaded. The prepared target remains `kerenavigdor/torah-lab-gpu-preflight-fresh` with an exact-existing-kernel guard. The hardware smoke test remains pending.
 
 This is a tool-permission limitation, not another GPU allocation failure. Do not confuse it with the four historical CPU-only runs, which targeted the wrong `gpu-image` notebook.
+
+
+## Explicit GPU image pin after CPU fallback — 29 December 2026
+
+The post-run read-only pull after submitting an empty `docker_image` showed Kaggle normalized it back to the CPU image `gcr.io/kaggle-images/python@sha256:7de5e149...`, despite `enable_gpu=true` and `machine_shape=NvidiaTeslaT4`. The actual runtime likewise used PyTorch `2.11.0+cpu`, with no CUDA device.
+
+Therefore an empty image field is not sufficient. The generator now explicitly selects `gcr.io/kaggle-gpu-images/python` and keeps `docker_image_pinning_type=latest`. The metadata audit now actively enforces that the persisted `docker_image` equals the official GPU image, in addition to `enable_gpu=true`, `machine_shape=NvidiaTeslaT4`, and no notebook-level Docker image version pin. The actual GPU run is blocked unless the persisted metadata passes these checks.
+
+Official Kaggle Docker references distinguish the CPU image `gcr.io/kaggle-images/python` from the GPU image `gcr.io/kaggle-gpu-images/python` ([Kaggle Docker image overview](https://hub.docker.com/r/kaggle/python), [Kaggle docker-python README](https://github.com/Kaggle/docker-python/blob/main/README.md)).
