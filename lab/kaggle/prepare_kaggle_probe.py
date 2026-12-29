@@ -2,6 +2,7 @@
 """Prepare a private Kaggle GPU preflight kernel without exposing credentials."""
 # User-authorized one-time hardware-only test: target the existing Fresh notebook slug.
 # Send an explicit empty docker_image value so Kaggle clears any persisted CPU-image pin.
+# Queue guard waits for Fresh Quick Save to finish before scheduling its GPU-only run.
 from __future__ import annotations
 import argparse, csv, json, os, re, shutil
 from pathlib import Path
