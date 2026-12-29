@@ -1,65 +1,92 @@
-# סקירת בקשות להרשאת שליפה נפרדת — 29 בדצמבר 2026
+# סקירת הרשאות שליפה בזמן ריצה — מצב סופי ל־29 בדצמבר 2026
 
-## מטרת המסמך
+## תוצאה
 
-המסמך מתאר חבילת בקשות הרשאה נפרדת לשליפה בזמן ריצה של מקורות שאושרו בעבר **לשימור נוסח מדויק בלבד**. אין במסמך או בחבילת הבקשות מתן הרשאה בפועל.
+המשתמש אישר במפורש את 19 בקשות השליפה שנבנו מתוך אישורי שימור נוסח קיימים, בהיקף `read_only_exact_source_retrieval` בלבד.
 
-## ההבחנה בין סוגי ההרשאה
+לאחר בדיקת זכויות פרטנית:
+- **18 מתוך 19 בקשות חדשות הופעלו**.
+- בקשת חושן משפט שפ״ח:ג׳, למברג 1898, נשארה חסומה בגלל סתירת זכויות מול רשומת הספרייה הלאומית.
+- יחד עם ההרשאה הקודמת לשולחן ערוך אורח חיים קי״ז:ד׳, יש כעת **19 מקורות פעילים לשליפה מדויקת לקריאה בלבד**.
+- אין בקשות זכאיות נוספות שממתינות להחלטה; מקור אחד חסום בזכויות ומקור אחד (ברכות ב׳ ע״א/משנה) עדיין לא שלם לאימות.
 
-- `exact_source_preservation_only`: אישור קיים לשמירת עותק מדויק של המקור המאומת. הוא אינו כולל שליפה לזיכרון או הזרקה להקשר המודל.
-- `read_only_exact_source_retrieval`: ההרשאה המבוקשת כעת. היא תאפשר להביא את הטקסט המדויק בלבד כקלט לקריאה/הקשר בניסוי השוואת זיכרון. אין בכך היתר לשכתוב, פרפרזה, יצירת מקור חדש, SFT, LoRA, אימון או עדכון משקולות.
-- `pending_user_decision`: סטטוס כל בקשה בחבילה. אין להעתיק בקשה זו אל `runtime_memory_permissions.jsonl` ואין לאפשר שליפה עד להחלטה מפורשת נפרדת.
+## היקף ההרשאה
 
-## תוצאת בניית החבילה
+ההרשאה מאפשרת להציג או לספק כקלט את הטקסט המדויק של המקור המאושר בלבד, ללא שינוי. היא אינה מתירה:
+- פרפרזה, שכתוב, ניסוח מודל או שינוי בטקסט המקור.
+- אימון SFT, LoRA או עדכון משקולות.
+- אישור תוכן חדש שנוצר על ידי המודל.
+- שימוש במקור כ-holdout פרטי או כראיה להערכה עיוורת.
 
-הפקה אומתה בריצת CI [#52584395171](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52584395171).
+הדגלים לכל 19 הרשומות הפעילות נשארים false עבור SFT, LoRA, שכתוב, עדכון משקולות, private holdout ו-blind evaluation.
 
-| מדד | תוצאה |
+## חלוקה של המקורות הפעילים
+
+| תחום | מקורות פעילים |
 |---|---:|
-| רשומות אישור מקור שנבדקו | 21 |
-| הרשאות שליפה שכבר קיימות | 1 |
-| בקשות שליפה חדשות שנוצרו | 19 |
-| בקשות ממתינות להחלטה | 19 |
-| רשומות לא שלמות/לא ניתנות לאימות | 1 |
-| מקורות שכבר הורשו ולא שוכפלו | 1 |
-| מקורות שהוחרגו מאימון SFT בלבד אך נשארו לבדיקת שליפה | 2 |
-| מקורות חדשים שקיבלו הרשאת שליפה בחבילה | 0 |
-| מקורות שקיבלו הרשאת אימון בחבילה | 0 |
+| תנ״ך | 6 |
+| תלמוד בבלי | 4 |
+| תלמוד ירושלמי | 4 |
+| רמב״ם | 4 |
+| שולחן ערוך | 1 |
+| **סה״כ** | **19** |
 
-### חלוקה לפי תחום
+| רישיון לפי הרשומה המדויקת | מספר |
+|---|---:|
+| CC-BY | 4 |
+| CC-BY-SA | 14 |
+| Public Domain | 1 |
 
-- תנ״ך: 6
-- תלמוד בבלי: 4
-- תלמוד ירושלמי: 4
-- רמב״ם: 4
-- שולחן ערוך: 1
+רוב המקורות בעלי רישיון CC. מנוע השליפה בודק את תווית הרישיון ואת קישור הייחוס; אין להתייחס אליהם כ-Public Domain.
 
-### חריגים והגבלות
+## מקור חסום: חושן משפט שפ״ח:ג׳
 
-1. **ברכות ב׳ ע״א, משנה** — לא נכלל. חסרים בו נתוני גיבוב/הסכמה/אסמכתאות מלאים הדרושים לבדיקה אוטומטית.
-2. **בראשית א׳:א׳ וחושן משפט שפ״ח:ג׳** — רשומות ההחרגה מציינות שהן מחוץ למועמדי SFT בלבד. הן נשארות מוחרגות מאימון; נכללו בבקשות השליפה רק מפני שהיקף ההחרגה הרשום אינו איסור שליפה. גם עבורן אין הרשאה עד החלטה נפרדת.
-3. **בראשית א׳:ג׳** — נמצא חפיפה למבחן ציבורי קיים. הבקשה מסומנת `public_test_overlap=true` ואינה מתאימה לשמש holdout פרטי. היא אינה נספרת כמקור חדש ל-holdout.
-4. כל 19 הבקשות מסומנות `private_blind_holdout_eligible=false`. יצירת holdout פרטי נפרד היא משימה עצמאית ודורשת מקורות והסכמות מתאימים.
+- מהדורה: *Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898*.
+- Sefaria exact-version metadata מציג Public Domain.
+- רשומת הספרייה הלאומית המדויקת `NNL_ALEPH990020977730205171` מציגה `copyright_restricted_no_license` — כפוף לזכויות יוצרים וללא רישיון שימוש.
+- הכרך מתואר ככולל חומר נוסף/ביאורים. סריקה מדויקת, שכבת גוף הטקסט והפרדת שכבות הביאור טרם אומתו.
+- בשל הסתירה, המקור אינו כלול ב-`approved_runtime_source_memory_data.js` ואינו נמצא ב-`runtime_memory_permissions.jsonl`.
+- חסימת המקור רשומה ב-`runtime_retrieval_permission_exclusions.jsonl`, עם SHA-256 וקישורי ראיות:
+  - https://www.sefaria.org/Shulchan_Arukh%2C_Choshen_Mishpat.2.1?lang=bi&vhe=hebrew%7CShulhan_Arukh%2C_Hoshen_ha-Mishpat%2C_Lemberg%2C_1898&with=About
+  - https://www.nli.org.il/he/books/NNL_ALEPH990020977730205171/NLI
 
-## איך משתמשים בחבילת הבקשות
+המקור יוכל להיבחן מחדש רק לאחר פתרון סתירת הזכויות וזיהוי מדויק של המהדורה והטקסט. החרגת המשתמש ממחזור SFT נשמרת בנפרד; אין להסיק ממנה את חסם הזכויות, או להפך.
 
-חבילת ה-CI היא ארטיפקט בשם `torah-runtime-retrieval-permission-request-packet`, בריצת [#52584395171](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52584395171). היא כוללת:
-- `runtime-retrieval-permission-requests.jsonl` — 19 בקשות עם מזהה אישור, מקור, מראה מקום, מהדורה, רישיון, גיבוב, קישורי מקור/ייחוס וראיות האימות. הטקסט המלא של המקור אינו מועתק לחבילה.
-- `runtime-retrieval-permission-summary.json` — ספירות, חלוקה לפי תחומים ומגבלות.
+## החרגות והגבלות הערכה
 
-כדי לאשר בעתיד, נדרשת החלטה מפורשת שמציינת את `approval_id` המדויק לכל מקור ואת היקף `read_only_exact_source_retrieval`. אין להניח אישור גורף מאישור שימור נוסח קודם. רק לאחר ההחלטה ניתן ליצור רשומת runtime permission נפרדת, עם SHA-256 תואם וכל דגלי האימון/שכתוב/עדכון משקולות נעולים ל-`false`.
+- **בראשית א׳:א׳** — נשאר מוחרג ממחזור SFT בלבד לפי בקשת המשתמש, אך מותר לשליפה לקריאה בלבד בהיקף שאושר.
+- **בראשית א׳:ג׳** — מותר לשליפה לקריאה בלבד, אך חופף למבחן ציבורי קיים. הוא מסומן `public_test_overlap=true`; אסור לספור אותו כ-holdout פרטי או להשתמש בו להערכה עיוורת.
+- **ברכות ב׳ ע״א/משנה** — לא הופעל, משום שרשומת האישור חסרה נתוני גיבוב/הסכמה/אסמכתאות מלאים.
+- כל 19 הרשומות הפעילות מסומנות `private_blind_holdout_eligible=false` ו-`blind_evaluation_allowed=false`. נדרש אישור/מאגר נפרד ו-holdout פרטי חדש לפני הערכה עיוורת. אישור שליפה אינו אישור הערכה.
 
-## שערים לאחר בניית החבילה
+## קבצים קובעים
+
+- מאגר המקורות הפעיל: `lab/sentence_learning/approved_runtime_source_memory_data.js`
+- הרשאות שליפה: `lab/sentence_learning/runtime_memory_permissions.jsonl`
+- חסמי זכויות: `lab/sentence_learning/runtime_retrieval_permission_exclusions.jsonl`
+- בודק התאמות והרשאות: `lab/sentence_learning/validate_runtime_memory_permissions.py`
+- מנוע שליפה: `lab/sentence_learning/approved_source_retrieval.js`
+
+## תוצאות בדיקה
+
+- CI מהיר [#52590287579](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52590287579): success; 19 הרשאות תואמות ל-19 רשומות; רישיונות CC-BY 4, CC-BY-SA 14, Public Domain 1; **293 בדיקות Python ו-95 בדיקות Node עברו**. בניית תור הבקשות דיווחה 0 בקשות חדשות, 1 חסם זכויות, 1 רשומה לא שלמה, וחפיפה פעילה אחת למבחן ציבורי.
+- בדיקת חבילת הדפדפן ו-Chromium [#52589503045](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52589503045): success. אומתו שליפה מדויקת של Public Domain ושל CC-BY-SA, הצגת ייחוס, lookup עברי ואנגלי, העתקה מדויקת ושמירה על מסמך העריכה ללא שינוי.
+- ארטיפקט חבילת הדפדפן: [18174455507](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52589503045/artifacts/18174455507).
+
+## שערים
 
 ```
-runtime_retrieval_authorized_sources = 1
-pending_runtime_retrieval_requests   = 19
+runtime_retrieval_authorized_sources = 19
+runtime_retrieval_blocked_rights_sources = 1
+runtime_retrieval_requests_pending = 0
+incomplete_source_approvals = 1
 training_authorized_sources          = 0
 project_training_run_authorized      = false
 blind_quality_gate_passed            = false
+private_blind_holdout_created        = false
 gpu_training_ready                   = false
 training_started                     = false
 model_weights_changed                = false
 ```
 
-ה-smoke הכבד נשאר כבוי. לא בוצעו inference, אימון, שינוי משקולות או קריאה לתוכן test/מפתח תשובות.
+ה-smoke הכבד של DictaLM נשאר כבוי. לא הופעל inference או אימון, לא נקראו test/answer key, ולא השתנו משקולות. ההתקדמות הכוללת של הפרויקט נשארת 43%.
