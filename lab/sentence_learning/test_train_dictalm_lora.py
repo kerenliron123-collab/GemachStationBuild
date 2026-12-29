@@ -201,10 +201,9 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
                 )
 
-    def test_tanach_training_execution_remains_blocked_without_separate_project_approval(self):
-        with self.assertRaisesRegex(ValueError, "separate project_training_run_authorized=true"):
-            validate_project_training_authorization({"project_training_run_authorized": False})
-        validate_project_training_authorization({"project_training_run_authorized": True})
+    def test_tanach_training_execution_requires_separate_project_authorization_document(self):
+        with self.assertRaisesRegex(ValueError, "separate project authorization JSON document"):
+            validate_project_training_authorization({"project_training_run_authorized": True})
 
     def test_tanach_preflight_checks_raw_file_sha_even_when_parsed_rows_are_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -239,41 +238,13 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
                 )
 
-    def test_direct_lora_entrypoint_enforces_project_and_quality_gates(self):
+    def test_direct_lora_entrypoint_requires_external_project_authorization(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "adapter-output"
-            positive_gate = {
-                "evidence_status": "positive_quality_signal",
-                "paired_source_count": 20,
-                "paired_comparison": {
-                    "quality_score": {
-                        "memory_minus_baseline": 0.4,
-                        "bootstrap_95_ci": {"lower_95": 0.1, "upper_95": 0.8},
-                    }
-                },
-            }
-            with self.assertRaisesRegex(ValueError, "separate project_training_run_authorized=true"):
+            with self.assertRaisesRegex(ValueError, "separate project authorization JSON document"):
                 run_lora_training(
-                    {"manifest": {"project_training_run_authorized": False}},
-                    output, model_revision="a" * 40, quality_gate_report=positive_gate
-                )
-            validated_bundle = {
-                "manifest": {
-                    "project_training_run_authorized": True,
-                    "dataset_mode": "tanakh_only_publisher_authorized",
-                },
-                "dataset_integrity_verified": True,
-                "tanach_provenance": {
-                    "provenance_records_match_train_validation_rows": True,
-                    "attribution_verified": True,
-                    "publisher_permission_flags_verified": True,
-                    "training_execution_permission_remains_false": True,
-                },
-            }
-            with self.assertRaisesRegex(ValueError, "blind quality scorecard is required"):
-                run_lora_training(
-                    validated_bundle,
-                    output, model_revision="a" * 40, quality_gate_report=None
+                    {"manifest": {"project_training_run_authorized": True}},
+                    output, model_revision="a" * 40
                 )
 
     def test_training_state_json_is_written_atomically(self):

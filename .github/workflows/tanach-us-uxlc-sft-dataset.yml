@@ -4,12 +4,16 @@ on:
   push:
     branches:
       - torah-lab-stage-c
+      - torah-lab-project-training-authorization-20261229
     paths:
       - lab/training_data/build_tanach_us_uxlc_sft_dataset.py.gz
       - lab/training_data/test_build_tanach_us_uxlc_sft_dataset.py.gz
       - lab/training_data/tanach_us_uxlc_sft_dataset_preparation_approval_2026-12-28.json
       - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
       - lab/training_data/validate_tanach_training_permission.py
+      - lab/sentence_learning/PROJECT_TRAINING_EXECUTION_AUTHORIZATION_2026-12-29.json
+      - lab/sentence_learning/project_training_authorization.py
+      - lab/sentence_learning/test_project_training_authorization.py
       - lab/sentence_learning/train_dictalm_lora.py
       - lab/sentence_learning/test_train_dictalm_lora.py
       - .github/workflows/tanach-us-uxlc-sft-dataset.yml
@@ -30,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: torah-lab-stage-c
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -67,7 +71,9 @@ jobs:
         run: |
           python lab/sentence_learning/train_dictalm_lora.py \
             --dataset-dir build/tanach-us-uxlc-sft \
-            --output-dir build/train-preflight-output | tee build/tanach-sft-preflight.json
+            --output-dir build/train-preflight-output \\
+            --project-authorization lab/sentence_learning/PROJECT_TRAINING_EXECUTION_AUTHORIZATION_2026-12-29.json \\
+            | tee build/tanach-sft-preflight.json
       - name: Verify counts, file hashes and closed training gates
         run: |
           python - <<'PY'
@@ -110,10 +116,12 @@ jobs:
               raise SystemExit("Trainer did not verify the blind-test count.")
           if preflight.get("test_split_read_for_training") is not False:
               raise SystemExit("Blind-test partition was read by the training preflight.")
-          if preflight.get("project_training_run_authorized") is not False:
-              raise SystemExit("The project-run authorization gate was not preserved.")
-          if preflight.get("training_execution_blocked_pending_project_approval") is not True:
-              raise SystemExit("The preflight must explicitly report the closed execution gate.")
+          if preflight.get("project_training_run_authorized") is not True:
+              raise SystemExit("The separate project authorization was not verified.")
+          if preflight.get("training_execution_blocked_pending_project_approval") is not False:
+              raise SystemExit("The explicit project approval was not recognized.")
+          if preflight.get("training_execution_blocked_pending_quality_and_gpu_gates") is not True:
+              raise SystemExit("The independent blind-quality and GPU gates must remain required.")
           if preflight.get("dataset_file_sha256_verified") is not True:
               raise SystemExit("Trainer did not verify raw train/validation file hashes.")
           provenance = preflight.get("tanach_provenance") or {}
@@ -142,7 +150,8 @@ jobs:
           print("IDENTICAL_TARGETS_DISJOINT:", manifest["identical_verse_xml_targets_are_disjoint"])
           print("TRAINER_PREFLIGHT:", preflight["status"])
           print("BLIND_TEST_READ:", preflight["test_split_read_for_training"])
-          print("PROJECT_TRAINING_RUN_AUTHORIZED:", manifest["project_training_run_authorized"])
+          print("PROJECT_TRAINING_RUN_AUTHORIZED:", preflight["project_training_run_authorized"])
+          print("QUALITY_AND_GPU_GATES_STILL_REQUIRED:", preflight["training_execution_blocked_pending_quality_and_gpu_gates"])
           print("TRAINING_STARTED:", manifest["training_started"])
           print("MODEL_WEIGHTS_CHANGED:", manifest["model_weights_changed"])
           PY

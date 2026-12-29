@@ -13,6 +13,7 @@ from collections import Counter
 import math
 
 from dictalm_environment_preflight import run_environment_preflight, resolve_model_revision
+from project_training_authorization import validate_project_training_authorization as _validate_project_training_authorization
 
 MODEL_ID = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}
@@ -324,12 +325,15 @@ def validate_dataset_bundle(
     }
 
 
-def validate_project_training_authorization(manifest: dict[str, Any]) -> None:
-    """Require a separate, explicit project decision before any model-weight update."""
-    if manifest.get("project_training_run_authorized") is not True:
+def validate_project_training_authorization(
+    manifest: dict[str, Any], authorization_document: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Require the dated project authorization and its exact source allowlist."""
+    if authorization_document is None:
         raise ValueError(
-            "Training blocked: separate project_training_run_authorized=true approval is required."
+            "Training blocked: the separate project authorization JSON document is required."
         )
+    return _validate_project_training_authorization(manifest, authorization_document)
 
 
 def validate_quality_gate_report(report: dict[str, Any] | None) -> dict[str, Any]:
@@ -364,11 +368,14 @@ def run_lora_training(
     bundle: dict[str, Any], output_dir: Path | str, min_vram_gb: float = 8.0,
     model_revision: str | None = None,
     quality_gate_report: dict[str, Any] | None = None,
+    project_authorization: dict[str, Any] | None = None,
 ):
     if not isinstance(model_revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", model_revision):
         raise ValueError("Training requires an immutable 40-character model commit SHA.")
     model_revision = model_revision.lower()
-    validate_project_training_authorization(bundle.get("manifest", {}))
+    project_authorization_report = validate_project_training_authorization(
+        bundle.get("manifest", {}), project_authorization
+    )
     if bundle.get("dataset_integrity_verified") is not True:
         raise ValueError("Training blocked: dataset must pass validate_dataset_bundle before execution.")
     if bundle.get("manifest", {}).get("dataset_mode") != "tanakh_only_publisher_authorized":
@@ -577,6 +584,7 @@ def run_lora_training(
         "environment_preflight_path": str(output / "environment-preflight.json"),
         "dataset_fingerprints": bundle["manifest"].get("dataset_fingerprints"),
         "quality_gate": validated_quality_gate,
+        "project_authorization": project_authorization_report,
         "dataset_seed": bundle["manifest"].get("seed"),
         "training_method": "LoRA-SFT",
         "adapter_path": str(adapter_dir),
@@ -624,6 +632,7 @@ def main() -> int:
     parser.add_argument("--dataset-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--quality-gate", type=Path)
+    parser.add_argument("--project-authorization", type=Path)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--min-vram-gb", type=float, default=8.0)
     parser.add_argument("--model-revision")
@@ -634,6 +643,17 @@ def main() -> int:
     args = parser.parse_args()
     try:
         bundle = validate_dataset_bundle(args.dataset_dir)
+        project_authorization_document = None
+        project_authorization_report = None
+        if args.project_authorization is not None:
+            project_authorization_document = json.loads(
+                args.project_authorization.read_text(encoding="utf-8")
+            )
+            project_authorization_report = validate_project_training_authorization(
+                bundle["manifest"], project_authorization_document
+            )
+        elif args.execute:
+            raise ValueError("--project-authorization is required with --execute.")
         report = {
             "status": "sft_training_preflight_passed",
             "base_model": MODEL_ID,
@@ -644,16 +664,17 @@ def main() -> int:
             "test_split_read_for_training": False,
             "model_weights_changed": False,
             "training_started": False,
-            "project_training_run_authorized": bundle["manifest"].get("project_training_run_authorized") is True,
-            "training_execution_blocked_pending_project_approval": (
-                bundle["manifest"].get("project_training_run_authorized") is not True
-            ),
+            "project_training_run_authorized": project_authorization_report is not None,
+            "project_authorization": project_authorization_report,
+            "training_execution_blocked_pending_project_approval": project_authorization_report is None,
+            "training_execution_blocked_pending_quality_and_gpu_gates": True,
             "dataset_file_sha256_verified": bundle.get("dataset_file_sha256_verified") is True,
             "tanach_provenance": bundle.get("tanach_provenance"),
             "dataset_integrity_verified": bundle.get("dataset_integrity_verified") is True,
         }
         if args.execute:
-            validate_project_training_authorization(bundle["manifest"])
+            if project_authorization_document is None:
+                raise ValueError("--project-authorization is required with --execute.")
             if args.quality_gate is None:
                 raise ValueError("--quality-gate is required with --execute.")
             if args.model_revision and args.resolve_model_revision:
@@ -671,11 +692,13 @@ def main() -> int:
                 bundle, args.output_dir, args.min_vram_gb,
                 model_revision=model_revision,
                 quality_gate_report=quality_gate_report,
+                project_authorization=project_authorization_document,
             ))
         else:
             report["note"] = (
-                "Preflight only. Actual training needs --execute and a positive blind scorecard "
-                "with at least 20 paired sources."
+                "Preflight only. Actual training needs --execute, a verified project authorization, "
+                "a positive blind scorecard with at least 20 paired sources, an immutable model SHA, "
+                "and a successful CUDA/GPU preflight."
             )
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         return 0
