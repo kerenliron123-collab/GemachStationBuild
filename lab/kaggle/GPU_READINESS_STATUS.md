@@ -39,7 +39,7 @@ No Kaggle kernel was created, no GPU was allocated, and no GPU quota was consume
 - Local GPU metadata validation: passed.
 - Kaggle GPU quota query: passed, but a quota row is not proof of account eligibility or an allocation.
 - Project GPU request submission: accepted by Kaggle.
-- Actual NVIDIA GPU allocation: failed to materialize in three inspected runs; all produced the standard CPU image.
+- Actual NVIDIA GPU allocation: failed to materialize in four inspected runs; all produced the standard CPU image.
 - CUDA detection, VRAM allocation, and GPU compute smoke test: failed; no device detected.
 - The notebook confirmed no model weights, no datasets, and no training were used.
 
@@ -73,6 +73,8 @@ The hardware report captured by the log was:
 
 This proves the first authenticated Kaggle run did execute a kernel but was silently assigned the standard CPU runtime despite the requested T4 accelerator. It does not prove whether the remaining issue is Kaggle's backend/account allocation or image metadata selection.
 
+A second attempt on the original image-pinned configuration, [run 52620430616](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620430616), submitted another kernel version and produced the identical CPU-only report: the same standard CPU image, `torch 2.11.0+cpu`, no CUDA, no NVIDIA nodes, and zero devices.
+
 ## Follow-up correction and second run
 
 Kaggle CLI issue [#1197](https://github.com/Kaggle/kaggle-cli/issues/1197) documents a related case where a pinned CPU/GPU Docker image caused a requested accelerator workload to execute on the standard CPU image. The documented workaround is to remove the `docker_image` pin and retain `docker_image_pinning_type: latest`, while ensuring the notebook does not carry a `dockerImageVersionId`.
@@ -83,9 +85,9 @@ On 29 December 2026 commit `d0b94321ccc73c6fed7150fb06f7c7cd913d116a`:
 - Changed the local guard to require that no `docker_image` pin is present.
 - The notebook remains free of Kaggle Docker-image version metadata.
 
-Second run: [52620743418](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620743418), completed with the same hardware result as the first: Kaggle accepted the T4 request and entered QUEUED/RUNNING, but the runtime was again `gcr.io/kaggle-images/python`, PyTorch `2.11.0+cpu`, CUDA unavailable, no NVIDIA device nodes, and no GPU memory allocation. Removing the explicit `docker_image` field therefore did not resolve the allocation problem.
+Third run after removing the explicit image pin: [52620743418](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620743418), completed with the same hardware result: Kaggle accepted the T4 request and entered QUEUED/RUNNING, but the runtime was still `gcr.io/kaggle-images/python`, PyTorch `2.11.0+cpu`, CUDA unavailable, no NVIDIA device nodes, and no GPU memory allocation. Removing the explicit `docker_image` field therefore did not resolve the allocation problem.
 
-Third run: [52620890289](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620890289), triggered by a documentation-only update before the push path filter was narrowed, completed with the same CPU-only result: standard Kaggle CPU image, PyTorch `2.11.0+cpu`, no CUDA, and no NVIDIA device allocation. It did not load model weights or training data.
+Fourth run: [52620890289](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620890289), triggered by a documentation-only update before the push path filter was narrowed, completed with the same CPU-only result: standard Kaggle CPU image, PyTorch `2.11.0+cpu`, no CUDA, and no NVIDIA device allocation. It did not load model weights or training data.
 
 ## Current factual status
 
