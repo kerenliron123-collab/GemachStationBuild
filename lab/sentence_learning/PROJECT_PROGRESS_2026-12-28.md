@@ -438,3 +438,15 @@
 - לא נוצר Kernel ב-Kaggle, לא הופעל kaggle kernels push, לא הוקצה GPU ולא נצרכה מכסת GPU. לא הורדו DictaLM ולא נטענו משקולות.
 - התיקון הבא: להתאים את ה-workflow לתוכן JSON הקיים של kaggle.json — לקרוא את username ואת key בתוך runner זמני באופן מאובטח ולהזין אותם במנגנון האימות הנתמך של Kaggle CLI, בלי להדפיס או לשמור אותם ב-repository/artifact; במקביל לתקן הזחות ו-shell interpolation ולבדוק תחילה kaggle kernels list.
 - סטטוסים נשארים: gpu_training_ready=false, training_started=false, model_weights_changed=false, project_training_run_authorized=false, blind_quality_gate_passed=false.
+
+
+## עדכון מצב Kaggle — ריצה #4, 29 בדצמבר 2026, 08:40 שעון ישראל
+
+- Workflow run [52399346620](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52399346620), על HEAD ‏5950b041f61f7383072f5a91ed391d30ba4ba987, הסתיים FAILURE בשלב Verify token without printing it.
+- שלבי checkout, התקנת Python והתקנת Kaggle CLI ‏2.2.6 עברו בהצלחה. ה-secret ‏KAGGLE_API_TOKEN זמין ב-runner ומוסתר בלוגים.
+- בדיקת הפורמט זיהתה שוב שה-secret מכיל JSON של kaggle.json ולא raw KGAT_ token. עדיין לא הוכח שה-username/key שבתוך JSON תקינים או שגויים.
+- הודעת האימות המפורטת לא התקבלה: ה-workflow עדיין מכיל here-document עם הזחה שגויה, וכן הפניות RUNNER_TEMP עם backslash שנשמר מילולית. עקב כך האבחון נכשל לפני הצגת הודעת Kaggle המושחרת.
+- כל שלבי הכנת Kernel, העלאתו, הפעלת GPU, הורדת דוח החומרה והעלאת artifact דולגו. לא נוצר Kernel, לא הוקצה GPU ולא נצרכה מכסת Kaggle.
+- מסקנה: החיבור GitHub→Actions והעברת ה-secret הוכחו; אימות Kaggle עצמו עדיין לא הוכח. יש לתקן קודם את workflow כדי לקבל JSON credential באופן נתמך — ליצור זמנית קובץ ~/.kaggle/kaggle.json מתוך username/key שנחלצים רק בתוך runner, עם chmod 600 ומחיקה בסיום — ולתקן את ההזחות וה-interpolation. לאחר מכן להריץ רק kaggle kernels list כבדיקת read-only.
+- ההתקדמות הכוללת נשארת 43%. gpu_training_ready=false, project_training_run_authorized=false, blind_quality_gate_passed=false, training_started=false, model_weights_changed=false.
+- main נשאר ‏bfb7827401f5cbdcad1e8818e56100ff68855a87; לא בוצע merge ולא שונו ייצור או משקולות.

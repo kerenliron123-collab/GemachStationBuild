@@ -51,3 +51,12 @@ This does not prove the username/key inside the JSON are invalid. The CLI auth p
 Next: parse the existing JSON only on the runner, use Kaggle CLI's supported credential file mechanism with restrictive permissions, remove the temporary file after use, correct shell interpolation, and rerun only the read-only kaggle kernels list authentication test before creating or running a private kernel.
 
 No kernel was created, no GPU was allocated, no free GPU quota was consumed, no DictaLM weights were loaded, no training was started, and no model weights changed.
+
+
+## Latest Kaggle preflight attempt — run 4
+
+Run 52399346620 failed at Kaggle authentication before kernel creation. The GitHub Actions secret was present and masked; its format probe again identified JSON credentials content, not a raw KGAT_ token. No evidence yet establishes whether the username/key inside the JSON are valid, because diagnostic output itself did not complete.
+
+The failure still points to two workflow implementation defects: the Python here-document terminator is not aligned correctly, and RUNNER_TEMP references in the authentication step contain literal escaping. The next safe attempt should parse the JSON only inside the runner, write a temporary $HOME/.kaggle/kaggle.json with mode 600, run the read-only kaggle kernels list, and remove the credential file in an always() cleanup step.
+
+No private kernel was created, no GPU was allocated, no Kaggle GPU quota was consumed, no DictaLM model/data were loaded, and no training or weight changes occurred.
