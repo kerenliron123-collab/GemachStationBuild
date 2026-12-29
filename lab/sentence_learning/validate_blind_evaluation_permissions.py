@@ -98,8 +98,6 @@ def validate_blind_evaluation_source_permissions(
         missing = sorted(expected_ids - set(permission_by_source))
         unexpected = sorted(set(permission_by_source) - expected_ids)
         raise ValueError(f"Permission source set mismatch; missing={missing}; unexpected={unexpected}.")
-    if len(permission_rows) != 18:
-        raise ValueError(f"Expected exactly 18 approved sources in this user decision; found {len(permission_rows)}.")
 
     seen_permission_ids, seen_approval_ids = set(), set()
     for row in permission_rows:
@@ -201,6 +199,11 @@ def main(argv: list[str] | None = None) -> int:
         result = validate_blind_evaluation_source_permissions(
             args.permissions, args.exclusions, args.approvals, args.source_registry, args.runtime_exclusions
         )
+        if result["approved_blind_evaluation_sources"] != 18:
+            raise ValueError(
+                "Expected exactly 18 approved sources in this user decision; "
+                f"found {result['approved_blind_evaluation_sources']}."
+            )
     except Exception as exc:
         print(json.dumps({"status": "failed", "error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False, indent=2))
         return 2
