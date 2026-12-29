@@ -2,7 +2,7 @@
   "schema_version": 1,
   "candidate_set_id": "rambam-blind-evaluation-candidates-2026-12-29",
   "branch": "torah-lab-blocker-resolution",
-  "status": "user_approved_for_private_blind_evaluation_only; exact Wikisource page revisions are the benchmark; textual variants and physical-print-edition identity remain disclosed limitations",
+  "status": "approved_private_blind_evaluation_only; separate memory-comparison inference permission is still missing",
   "usage_scope_requested": "private_blind_evaluation_only",
   "independent_parent_work_groups": 1,
   "parent_work_group": "Mishneh Torah (Rambam)",
@@ -23,7 +23,11 @@
       "textual_crosscheck_status": "variant_documented; exact page-level benchmark is authorized",
       "source_edition_resolution_pending": true,
       "user_approved_for_private_blind_evaluation": true,
-      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim"
+      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim",
+      "blind_evaluation_permission_active": true,
+      "runtime_retrieval_permission_active": false,
+      "private_blind_memory_comparison_inference_permission": false,
+      "memory_comparison_runner_eligible": false
     },
     {
       "source_id_proposed": "rambam-12ba488370b34dfbb4e4",
@@ -40,7 +44,11 @@
       "textual_crosscheck_status": "variant_documented; exact page-level benchmark is authorized",
       "source_edition_resolution_pending": true,
       "user_approved_for_private_blind_evaluation": true,
-      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim"
+      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim",
+      "blind_evaluation_permission_active": true,
+      "runtime_retrieval_permission_active": false,
+      "private_blind_memory_comparison_inference_permission": false,
+      "memory_comparison_runner_eligible": false
     },
     {
       "source_id_proposed": "rambam-9e06d101e394534c5d28",
@@ -57,7 +65,11 @@
       "textual_crosscheck_status": "variant_documented; exact page-level benchmark is authorized",
       "source_edition_resolution_pending": true,
       "user_approved_for_private_blind_evaluation": true,
-      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim"
+      "evaluation_reference_scope": "exact Wikisource page revision only; not a general normative-text claim",
+      "blind_evaluation_permission_active": true,
+      "runtime_retrieval_permission_active": false,
+      "private_blind_memory_comparison_inference_permission": false,
+      "memory_comparison_runner_eligible": false
     }
   ],
   "controls": {
@@ -73,9 +85,12 @@
     "training_exclusions_applied": false,
     "blind_packet_created": false,
     "private_holdout_created": false,
-    "inference_run": false
+    "inference_run": false,
+    "runtime_retrieval_permission_entries": 0,
+    "private_blind_memory_comparison_inference_approved": false,
+    "memory_comparison_runner_eligible": false
   },
-  "note": "User explicitly authorized preservation of the three exact passages and private blind evaluation only. Permission records are active but the benchmark must be described as the precise Wikisource oldid, not a universal/canonical wording or identified physical print edition. The three passages are one parent-work group and one source host. No holdout, packet, inference or training was created.",
+  "note": "The three exact passages are approved for private blind evaluation only. They do not have editor runtime retrieval permission or the separate authorization needed to inject them as memory examples for new baseline-vs-memory inference. Do not run the memory arm until that exact scope is separately approved. No packet, holdout, inference or training was performed.",
   "external_comparison": {
     "source": "Mechon Mamre Mishneh Torah pages",
     "role": "comparison_only_not_candidate_source",
