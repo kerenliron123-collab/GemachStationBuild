@@ -216,3 +216,33 @@ model_weights_changed                = false
 2. להגיע לפחות ל-20 מקורות מזווגים שמותרים לשליפה ולבדוק holdout פרטי חדש, כשהמיפוי נשאר מוצפן ונפרד.
 3. לבדוק ידנית ב-Kaggle את Accelerator/Environment Preferences לפני ניסיון GPU נוסף; אין לבצע push נוסף עד לפתרון החלפת תמונת GPU לתמונת CPU.
 4. להמשיך לקבל החלטות אימון נפרדות לכל מקור; כרגע 0 מתוך 14 זכאים. אין אימון או שינוי משקולות.
+
+
+## עדכון בדיקת שרשרת הרשאות שליפה ו-CI מהיר — 29 בדצמבר 2026
+
+### מה נוסף ואומת
+- נוסף `validate_runtime_memory_permissions.py`: בדיקה מקומית ומהירה של הקשר בין `human_approvals.jsonl`, `runtime_memory_permissions.jsonl` ו-`approved_pd_source_memory_data.js`.
+- הבדיקה דורשת אישור מקור מפורש בהיקף `exact_source_preservation_only`, התאמה של מזהה המקור והאישור, העתק מדויק, SHA-256 זהה, בדיקות מקור מלאות, והסכמה מפורשת בהיקף המדויק.
+- נבדק גם שהרשאת השליפה מוגבלת ל-`read_only_exact_source_retrieval`, שכל דגלי SFT/LoRA/שכתוב/עדכון משקולות נשארים false, שקובץ ה-JS מכיל בדיוק את אותם אישורים, וש-Git blob SHA שמור ברשומה תואם לבייטים בפועל של קובץ ה-JS.
+- נוספו 7 בדיקות ממוקדות: שרשרת תקינה, חסימת דגלי אימון/שכתוב, SHA ישן, SHA מקור שגוי, אי-התאמת טקסט ב-JS, הרשאה כפולה, ובדיקת רישום המאגר בפועל.
+- ה-workflow המהיר `torah-sentence-learning-lab.yml` מפעיל כעת את הבדיקה המעשית לפני חבילת בדיקות Python. לא נוספה תלות במודל, ב-GPU, ברשת או ב-holdout.
+
+### תוצאת CI מאומתת
+- ריצת [Torah sentence learning lab validation #52583076648](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52583076648) עברה בהצלחה על commit `79447f1a62cadf7f39b59dd98599bb3820ba57f1`.
+- שלב בדיקת שרשרת ההרשאות עבר: `status=validated`, מקור אחד מורשה לשליפה, ו-`training_authorized_sources_from_this_registry=0`.
+- בדיקות Python עברו: **283/283** ב-13.116 שניות. בדיקות Node/source-bridge עברו גם הן.
+- אין כאן אישור חדש, הרחבת הרשאה או הפעלת מודל. הבדיקה רק מוודאת שהרשומות והקבצים המחוברים אליהן עקביים.
+
+### שערים — ללא שינוי
+```
+runtime_retrieval_authorized_sources = 1
+training_authorized_sources          = 0
+project_training_run_authorized      = false
+blind_quality_gate_passed            = false
+gpu_training_ready                   = false
+training_started                     = false
+model_weights_changed                = false
+```
+- ה-smoke הכבד נשאר כבוי. לא הופעל inference, לא נקראו test/holdout או מפתח תשובות, לא בוצע אימון ולא השתנו משקולות.
+- אחוז ההתקדמות הכולל נשאר **43%**; בדיקת CI ותיקוף הרשאות משפרים אמינות ובטיחות, אך אינם פותרים את חסמי 20 המקורות, blind quality או GPU.
+- כל השינויים בענף `torah-lab-stage-c` בלבד; אין שינוי ב-`main` או בייצור ואין מיזוג.
