@@ -60,7 +60,7 @@ jobs:
               raise SystemExit("Existing exact-copy consents must not be upgraded to training permission.")
           if summary.get("training_started") is not False or summary.get("model_weights_changed") is not False:
               raise SystemExit("Rights preflight must not start training or modify model weights.")
-          if summary.get("review_queue_records") != 14:
+          if summary.get("review_queue_records") != 15:
               raise SystemExit(f"Expected 14 active review sources, got {summary.get('review_queue_records')}")
           if summary.get("user_excluded_sft_candidates") != 2:
               raise SystemExit("The two user-requested exclusions were not applied to the review queue.")
@@ -98,14 +98,14 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path("build/sft-preflight/preflight_report.json").read_text(encoding="utf-8"))
-          if report.get("rights_queue_records") != 14:
+          if report.get("rights_queue_records") != 15:
               raise SystemExit("Unexpected active rights-queue size.")
-          if report.get("sft_exclusion_records") != 2 or report.get("active_rights_queue_records") != 14:
+          if report.get("sft_exclusion_records") != 2 or report.get("active_rights_queue_records") != 15:
               raise SystemExit("The two user-elected SFT exclusions were not applied exactly.")
-          if report.get("total_reviewed_source_records") != 16:
+          if report.get("total_reviewed_source_records") != 17:
               raise SystemExit("The two excluded source records must remain in the audit count.")
-          if report.get("corpus_exact_matches") != 14 or report.get("matched_but_pending_training_rights") != 14:
-              raise SystemExit("Expected the remaining 14 sources to match and remain pending separate training rights.")
+          if report.get("corpus_exact_matches") != 15 or report.get("matched_but_pending_training_rights") != 15:
+              raise SystemExit("Expected the remaining 15 sources to match and remain pending separate training rights.")
           if report.get("unmatched_or_metadata_mismatch") != 0:
               raise SystemExit("Active rights queue still contains an unmatched source.")
           if report.get("eligible_training_examples") != 0:
