@@ -340,3 +340,45 @@ model_weights_changed                      = false
 - Reviewer metadata CI [#52611585736](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52611585736) — SUCCESS; all 18 reviewer-page/metadata tests passed, and the separate permission registry again validated at 20 records.
 - The three Rambam passages remain scoped to their exact Wikisource page revisions. Differences versus Mechon Mamre are documented but not adjudicated; those pages are comparison-only and are not being used as licensed candidate text. Their parent-work/source-host concentration is also recorded.
 - This is a permission/provenance CI pass only. No 20-pair completeness result, human blind quality result, holdout packet, inference, SFT/LoRA, or weight update is claimed.
+
+
+## Current execution-readiness correction — 29 December 2026
+
+This is the current authoritative snapshot and supersedes earlier handoff/gate passages that still describe 17 blind approvals / 3 blind sources missing or describe the three Rambam passages as unapproved.
+
+- Current branch head verified by CI: `6dc75e561bab744a880daf6e77a28d4f04766f05`.
+- Blind permission registry: **20** exact-source approvals for `private_blind_evaluation_only`. Permission CI [#52611585760](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52611585760) succeeded: validator returned 20; 30 permission/packet/security/provenance tests passed.
+- Reviewer metadata CI [#52611585736](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52611585736) succeeded: 18 reviewer-page/metadata tests passed.
+- Read-only runtime registry: **19** grants and 19 JS memory records. Runtime CI [#52611580434](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52611580434) succeeded: 8 tests passed; validator returned 19; 0 training-authorized sources.
+- Intersecting both sets while respecting public-test and prior-blind exclusions leaves **17** sources eligible for a new baseline/memory comparison with the current runner.
+- The three approved Rambam passages (Torah Study 2:1, Sabbath 1:1, Foundations of the Torah 1:1) are blind-only. They have no separate read-only runtime retrieval grant, and their blind registry rows explicitly keep runtime retrieval false. Therefore they cannot currently enter the memory arm in `run_multi_source_memory_experiment.py`.
+- No new multi-source experiment bundle containing 20 complete pairs was found in tracked branch files. Historical human review recorded two source pairs, four ratings and one evaluator; that old review is not a new private holdout, is not sufficient for the current 20-source claim, and must not be counted again.
+- No new blind packet, private holdout, human ratings, inference, training, SFT/LoRA or model-weight changes occurred.
+
+Added the execution-readiness audit: `lab/blocker_resolution/BLIND_PAIR_EXECUTION_READINESS_2026-12-29.md`. The Rambam source audit and manifest were also updated: their approval is active for private blind evaluation only, while memory-comparison inference and runtime retrieval remain unapproved.
+
+### Exact next authorization gate
+
+Do **not** open general editor runtime retrieval for the three new sources merely to make the experiment runner pass. Prefer a separate, narrower user-approved scope such as `private_blind_memory_comparison_only`, limited to:
+- loading the three exact Wikisource oldid passages into isolated baseline/memory experiment databases;
+- generating paired outputs for private blind human evaluation only;
+- storing the source-to-arm mapping separately and encrypted.
+
+It must not authorize editor runtime retrieval, rewriting, SFT, LoRA, training or weight updates. The runner would need to validate this separate permission type explicitly and fail closed by default. Until that permission is separately approved and implemented, only the 17-source intersection is eligible for new pairs; the overall 20-pair quality gate remains closed.
+
+Current state:
+```
+blind_evaluation_authorized_sources          = 20
+runtime_retrieval_authorized_sources         = 19
+sources_with_both_permissions_for_new_pairs = 17
+new_complete_20_source_pair_bundle           = false
+private_blind_holdout_created                = false
+human_ratings_on_new_holdout                 = 0
+blind_quality_gate_passed                    = false
+training_authorized_sources                  = 0
+project_training_run_authorized              = false
+gpu_training_ready                           = unverified
+training_started                             = false
+model_weights_changed                        = false
+```
+
