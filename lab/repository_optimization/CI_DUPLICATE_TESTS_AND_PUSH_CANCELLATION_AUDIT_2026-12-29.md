@@ -130,3 +130,16 @@ GitHub מתעד ש-`cancel-in-progress: true` מבטל workflow פעיל באו�
 - GitHub Actions workflow syntax — path filters, negative patterns ו-concurrency: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 - GitHub Actions concurrency control: https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
 
+
+
+## עדכון snapshot לאחר שינוי תיעוד ב-stage-c — 29.12.2026
+
+ראש ענף stage-c העדכני הוא `9797dc677cb7e8737eab448096234b94311b3bdb`. ההשוואה מול commit `9906590cf1b186fcc697dd92a137120cd074e81b` מצאה שינוי בשני קובצי תיעוד בלבד: `PROJECT_PROGRESS_2026-12-29.md` ו-`HANDOFF_2026-12-29.md`. לא השתנו קובצי workflows, קוד, הרשאות או בדיקות. לא נוצרו workflows חדשים ל-commit התיעודי.
+
+המסמכים המעודכנים מאשרים:
+- 17 הרשאות Blind פעילות; 0 בקשות ממתינות.
+- לא נמצאו זוגות baseline/memory מוכנים עבור 17 המקורות.
+- אין holdout, packet או דירוגים חדשים.
+- יצירת מועמדים חדשים באמצעות inference אינה כלולה בהרשאת evaluation-only ונדרשת הרשאה נפרדת.
+
+לכן מדידת כפילות ה-CI נשארת מבוססת על ה-workflows והלוגים של commit `9906590...`; אין שינוי במסקנת 24 בדיקות כפולות. צעד ההמשך למסלול האורכי הוא לפתור את היעדר זוגות ההשוואה במסגרת הרשאות תקפות, ולא להפעיל inference אוטומטי.
