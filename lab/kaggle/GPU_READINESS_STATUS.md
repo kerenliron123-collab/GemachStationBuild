@@ -39,7 +39,7 @@ No Kaggle kernel was created, no GPU was allocated, and no GPU quota was consume
 - Local GPU metadata validation: passed.
 - Kaggle GPU quota query: passed, but a quota row is not proof of account eligibility or an allocation.
 - Project GPU request submission: accepted by Kaggle.
-- Actual NVIDIA GPU allocation: failed to materialize in two inspected runs; both produced the standard CPU image.
+- Actual NVIDIA GPU allocation: failed to materialize in three inspected runs; all produced the standard CPU image.
 - CUDA detection, VRAM allocation, and GPU compute smoke test: failed; no device detected.
 - The notebook confirmed no model weights, no datasets, and no training were used.
 
@@ -85,6 +85,8 @@ On 29 December 2026 commit `d0b94321ccc73c6fed7150fb06f7c7cd913d116a`:
 
 Second run: [52620743418](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620743418), completed with the same hardware result as the first: Kaggle accepted the T4 request and entered QUEUED/RUNNING, but the runtime was again `gcr.io/kaggle-images/python`, PyTorch `2.11.0+cpu`, CUDA unavailable, no NVIDIA device nodes, and no GPU memory allocation. Removing the explicit `docker_image` field therefore did not resolve the allocation problem.
 
+Third run: [52620890289](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620890289), triggered by a documentation-only update before the push path filter was narrowed, completed with the same CPU-only result: standard Kaggle CPU image, PyTorch `2.11.0+cpu`, no CUDA, and no NVIDIA device allocation. It did not load model weights or training data.
+
 ## Current factual status
 
 - Kaggle credential handling and API authentication: passed.
@@ -96,7 +98,7 @@ Second run: [52620743418](https://github.com/kerenliron123-collab/GemachStationB
 
 ## Account eligibility finding
 
-Kaggle staff state that GPU accelerators are restricted to phone-verified accounts (see the official Kaggle staff replies in [product feedback 268333](https://www.kaggle.com/product-feedback/268333), [product feedback 766456](https://www.kaggle.com/discussions/product-feedback/766456), and [product feedback 659381](https://www.kaggle.com/product-feedback/659381)). This makes account-level verification/eligibility the leading explanation for the two accepted requests that executed with the CPU image. The connector does not expose a read of this account verification flag, so this is a strong diagnosis rather than a direct read of the account state. A positive quota response alone does not confirm GPU entitlement.
+Kaggle staff state that GPU accelerators are restricted to phone-verified accounts (see the official Kaggle staff replies in [product feedback 268333](https://www.kaggle.com/product-feedback/268333), [product feedback 766456](https://www.kaggle.com/discussions/product-feedback/766456), and [product feedback 659381](https://www.kaggle.com/product-feedback/659381)). This makes account-level verification/eligibility the leading explanation for the three accepted requests that executed with the CPU image. The connector does not expose a read of this account verification flag, so this is a strong diagnosis rather than a direct read of the account state. A positive quota response alone does not confirm GPU entitlement.
 
 ## Preventing unnecessary accelerator retries
 
