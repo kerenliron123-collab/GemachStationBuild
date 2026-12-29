@@ -355,3 +355,15 @@ No source rights, training permissions, or hold-out approval changed.
 ### WER token grouping correction — 2026-12-29
 
 A logic-level check of the first WER normalization revision showed that using the single-character Hebrew regex would split every Hebrew character into an individual token. This was corrected before treating the harness as ready: the runner now uses a dedicated contiguous-run regex (`[\\ u05D0-\\ u05EA]+`, without spaces in the actual pattern) for WER tokens, while retaining the single-letter regex for CER. The nine unit tests cover words, maqaf separators, substitutions and empty references. The tests are still not recorded as executed on the repository checkout; only the logic was independently sanity-checked in this runtime.
+
+
+### Final normalization sanity check — 2026-12-29
+
+The corrected functions were checked with ten direct logic assertions in an isolated Python check, all passing: diacritics/punctuation filtering, preservation of final-letter distinctions, multi-letter word grouping, maqaf token separation, exact-match zero scores, letter substitution CER, word substitution WER, insertion/deletion edit distance, empty-reference behavior, and SHA-256 file hashing.
+
+This is a **logic-level check of the normalization and metric functions**, not execution of the committed nine-test `unittest` module or the full OCR runner. The repository test module remains to be run on a connected checkout. The checked source revision uses:
+- `HEBREW_RUN = re.compile(r"[\u05D0-\u05EA]+")`;
+- `DIACRITICS = re.compile(r"[\u0591-\u05BD\u05BF-\u05C7]")`, deliberately excluding U+05BE maqaf so WER sees it as a separator;
+- SHA-256 for each exact reference transcript file.
+
+No images were processed and no OCR accuracy claim is made.
