@@ -35,14 +35,15 @@ No Kaggle kernel was created, no GPU was allocated, and no GPU quota was consume
 
 ## Current verification status
 
-- YAML/configuration patch: committed on this branch.
-- Notebook memory-allocation smoke-test patch: committed on this branch.
-- Kaggle authentication after correction: pending execution.
-- GPU reservation and runtime visibility: not yet proven.
-- CUDA execution and VRAM allocation: not yet proven.
-- Hardware type and exact available memory: pending the GPU report artifact.
+- Kaggle API authentication using the existing JSON credential secret: passed.
+- Local GPU metadata validation: passed.
+- Kaggle GPU quota query: passed, but a quota row is not proof of account eligibility or an allocation.
+- Project GPU request submission: accepted by Kaggle.
+- Actual NVIDIA GPU allocation: failed to materialize in two inspected runs; both produced the standard CPU image.
+- CUDA detection, VRAM allocation, and GPU compute smoke test: failed; no device detected.
+- The notebook confirmed no model weights, no datasets, and no training were used.
 
-Do not describe GPU readiness as passed until the report shows `gpu_preflight_passed`, CUDA is available, at least one device is detected, a non-zero CUDA memory allocation is recorded, and the matrix operation succeeds.
+Do not describe GPU readiness as passed until a report shows `gpu_preflight_passed`, a CUDA-capable NVIDIA device is detected, actual VRAM is allocated, and the matrix operation succeeds.
 
 ## What remains before controlled model training
 
@@ -82,7 +83,7 @@ On 29 December 2026 commit `d0b94321ccc73c6fed7150fb06f7c7cd913d116a`:
 - Changed the local guard to require that no `docker_image` pin is present.
 - The notebook remains free of Kaggle Docker-image version metadata.
 
-Second run: [52620743418](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620743418). Authentication, metadata validation, quota check, queue inspection, and kernel submission passed. The run is/was still at the Kaggle runtime polling step when this report was updated; the second hardware result is not yet confirmed.
+Second run: [52620743418](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620743418), completed with the same hardware result as the first: Kaggle accepted the T4 request and entered QUEUED/RUNNING, but the runtime was again `gcr.io/kaggle-images/python`, PyTorch `2.11.0+cpu`, CUDA unavailable, no NVIDIA device nodes, and no GPU memory allocation. Removing the explicit `docker_image` field therefore did not resolve the allocation problem.
 
 ## Current factual status
 
@@ -91,3 +92,12 @@ Second run: [52620743418](https://github.com/kerenliron123-collab/GemachStationB
 - Actual NVIDIA device allocation: not yet established.
 - CUDA, real VRAM allocation, and compute smoke test: not yet established.
 - This branch is not GPU-ready until a successful hardware report is saved and verified.
+
+
+## Account eligibility finding
+
+Kaggle staff state that GPU accelerators are restricted to phone-verified accounts (see the official Kaggle staff replies in [product feedback 268333](https://www.kaggle.com/product-feedback/268333), [product feedback 766456](https://www.kaggle.com/discussions/product-feedback/766456), and [product feedback 659381](https://www.kaggle.com/product-feedback/659381)). This makes account-level verification/eligibility the leading explanation for the two accepted requests that executed with the CPU image. The connector does not expose a read of this account verification flag, so this is a strong diagnosis rather than a direct read of the account state. A positive quota response alone does not confirm GPU entitlement.
+
+## Preventing unnecessary accelerator retries
+
+A documentation-only update previously triggered another run because the old path filter covered all of `lab/kaggle/**`. The path filter has now been narrowed to the probe implementation and notebook only. In addition, the workflow's GPU job now runs only by manual dispatch with an explicit boolean confirmation that the Kaggle account has completed the required phone verification and the UI enables GPU accelerators. Pushes can no longer spend GPU quota merely because code or report files changed.

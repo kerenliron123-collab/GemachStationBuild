@@ -1,4 +1,4 @@
-# Retry only after a read-only Kaggle status check confirms the previous probe is complete.
+# Hardware-only probe. Run manually only after the Kaggle account is eligible for GPU access.
 name: Kaggle free GPU preflight
 run-name: Kaggle GPU preflight — ${{ github.ref_name }}
 
@@ -10,6 +10,12 @@ on:
       - "lab/kaggle/prepare_kaggle_probe.py"
       - "lab/kaggle/gpu_preflight.ipynb"
   workflow_dispatch:
+    inputs:
+      confirm_gpu_eligible:
+        description: "Confirm this Kaggle account has completed the required phone verification and its UI enables GPU accelerators."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,6 +26,7 @@ concurrency:
 
 jobs:
   gpu-preflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_gpu_eligible == true
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
