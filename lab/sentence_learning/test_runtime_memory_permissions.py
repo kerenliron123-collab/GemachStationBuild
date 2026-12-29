@@ -161,7 +161,7 @@ class RuntimeMemoryPermissionRegistryTests(unittest.TestCase):
             "runtime_retrieval_allowed": False,
             "training_authorized": False,
         }
-        paths[3].write_text(json.dumps(exclusion, ensure_ascii=False) + "\\n", encoding="utf-8")
+        paths[3].write_text(json.dumps(exclusion, ensure_ascii=False) + "\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "must not appear in active runtime"):
             validate_runtime_memory_permissions(*paths)
 
