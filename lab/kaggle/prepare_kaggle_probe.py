@@ -111,8 +111,8 @@ def main() -> int:
         raise SystemExit("Prepared kernel metadata does not request the NVIDIA T4 accelerator.")
     if "docker_image" in metadata or "docker_image_pinning_type" in metadata:
         raise SystemExit("GPU runtime must not inherit or pin a stale Docker image.")
-    if metadata.get("docker_image_pinning_type") != "latest":
-        raise SystemExit("Prepared kernel must request the latest compatible Kaggle runtime image.")
+    if "docker_image_pinning_type" in metadata:
+        raise SystemExit("Fresh GPU probe must not pin a Kaggle Docker image.")
     (args.output_dir / "kernel-metadata.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
