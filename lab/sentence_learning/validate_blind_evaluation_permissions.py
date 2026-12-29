@@ -255,9 +255,9 @@ def main(argv: list[str] | None = None) -> int:
         result = validate_blind_evaluation_source_permissions(
             args.permissions, args.exclusions, args.approvals, args.source_registry, args.runtime_exclusions
         )
-        if result["approved_blind_evaluation_sources"] != 17:
+        if result["approved_blind_evaluation_sources"] != 20:
             raise ValueError(
-                "Expected exactly 17 eligible approved sources after excluding public-test overlap "
+                "Expected exactly 20 eligible approved sources after excluding public-test overlap "
                 "and prior blind-evaluation exposure; "
                 f"found {result['approved_blind_evaluation_sources']}."
             )
