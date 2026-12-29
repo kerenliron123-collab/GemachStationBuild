@@ -59,8 +59,21 @@ jobs:
               raise SystemExit("A runtime retrieval request must never authorize training.")
           if summary.get("already_authorized_not_duplicated") != 19:
               raise SystemExit("The 19 currently active permissions must not be duplicated.")
-          if summary.get("new_permission_requests") != 0:
-              raise SystemExit("All remaining eligible requests should be resolved or explicitly blocked.")
+          if summary.get("new_permission_requests") != 1 or summary.get("requests_pending_user_decision") != 1 or len(requests) != 1:
+              raise SystemExit("Expected exactly one separate, pending runtime-retrieval request for the newly preserved source.")
+          request = requests[0]
+          if (
+              request.get("approval_id") != "human-source-preservation-source-preservation-gemara_bavli-86c745d083600e77"
+              or request.get("source_id") != "gemara_bavli-86c745d083600e77c26b"
+              or request.get("reference") != "Bava Metzia 27a:1"
+              or request.get("existing_approval_scope") != "exact_source_preservation_only"
+              or request.get("requested_usage_scope") != "read_only_exact_source_retrieval"
+              or request.get("request_status") != "pending_user_decision"
+              or request.get("permission_status") != "not_approved"
+              or request.get("approval_required_from_user") is not True
+              or request.get("private_blind_holdout_eligible") is not False
+          ):
+              raise SystemExit("The only new request must remain pending, exact-source-bound, and ineligible for Blind.")
           if summary.get("blocked_due_known_rights_conflict") != 1:
               raise SystemExit("The known Choshen Mishpat rights conflict must stay blocked.")
           if summary.get("active_runtime_permissions_overlapping_public_test_sources_not_private_holdout") != 1:
@@ -81,7 +94,7 @@ jobs:
               if item.get("private_blind_holdout_eligible") is not False:
                   raise SystemExit("A public or existing source was marked as a private holdout.")
           print(json.dumps(summary, ensure_ascii=False, indent=2))
-          print("ALL_ELIGIBLE_RUNTIME_PERMISSION_REQUESTS_RESOLVED; RIGHTS_CONFLICT_REMAINS_BLOCKED")
+          print("BAVA_METZIA_RUNTIME_RETRIEVAL_REQUEST_PENDING; NO_RUNTIME_PERMISSION_OR_BLIND_HOLDOUT_GRANTED")
           PY
       - name: Upload source-specific retrieval permission request packet
         uses: actions/upload-artifact@v4
