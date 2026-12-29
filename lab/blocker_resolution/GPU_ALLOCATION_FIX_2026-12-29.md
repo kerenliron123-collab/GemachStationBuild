@@ -36,3 +36,9 @@ Even after this hardware gate passes, project SFT/LoRA remains blocked until the
 ## First clean-runtime CI attempt
 
 GitHub Actions run [#52615786977](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52615786977) stopped safely in the local kernel-preparation step. Kaggle authentication succeeded; the local validator still contained an outdated assertion requiring `docker_image_pinning_type=latest`, which contradicted the new no-pin strategy. The run did not submit a kernel, allocate/consume GPU quota, or load model/data. The stale assertion has been corrected to reject the presence of that field.
+
+## Second clean-runtime attempt — kernel slug mismatch
+
+Run [#52615965106](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52615965106) passed credential setup, local metadata validation, GPU quota verification, and the read-only checks of existing Kaggle sessions. Kaggle accepted the push and returned a notebook URL whose slug was generated from the title, but the workflow queried a different slug because the date format differed (`2026-12-29` versus `20261229`). The status request was denied for that mismatched reference, so no CUDA report was produced and GPU allocation remains unverified.
+
+The preparation script now derives/validates that the kernel ID exactly matches Kaggle's title-derived slug and uses `torah-lab-gpu-preflight-clean-runtime-2026-12-29`, the same slug returned by Kaggle's push response. The next run first checks the already-created private notebook through the owned-kernel list before any new submission.
