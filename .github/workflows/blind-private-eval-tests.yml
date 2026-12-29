@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - torah-lab-stage-c
+      - torah-lab-reviewer-provenance-20261229-v2
     paths:
       - lab/sentence_learning/prepare_blind_review.py
       - lab/sentence_learning/validate_blind_evaluation_permissions.py
@@ -14,6 +15,8 @@ on:
       - lab/sentence_learning/BLIND_EVALUATION_PERMISSION_PLAN_2026-12-29.md
       - lab/sentence_learning/test_blind_review.py
       - lab/sentence_learning/prepare_private_blind_page.py
+      - lab/sentence_learning/prepare_blind_review_html.py
+      - lab/sentence_learning/test_blind_review_html.py
       - lab/sentence_learning/test_prepare_private_blind_page.py
       - lab/sentence_learning/test_private_blind_webcrypto.py
       - lab/sentence_learning/BLIND_REVIEW_SECURITY_2026-12-28.md
@@ -47,6 +50,7 @@ jobs:
           python -m py_compile \
             lab/sentence_learning/prepare_blind_review.py \
             lab/sentence_learning/prepare_private_blind_page.py \
+            lab/sentence_learning/prepare_blind_review_html.py \
             lab/sentence_learning/validate_blind_evaluation_permissions.py
       - name: Validate separate blind-evaluation source permissions
         run: python lab/sentence_learning/validate_blind_evaluation_permissions.py
@@ -57,4 +61,5 @@ jobs:
             test_blind_review \
             test_blind_evaluation_permissions \
             test_prepare_private_blind_page \
+            test_blind_review_html \
             test_private_blind_webcrypto
