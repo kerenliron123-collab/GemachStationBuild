@@ -174,3 +174,14 @@
 - עדכון זה מחליף את ההנחה ששלוש הרשאות נוספות בלבד יספיקו: רף 20 הזוגות הוא תנאי הכרחי, אך החסם המיידי הוא היעדר זוגות השוואה תקפים.
 
 דוח CI והכפילות עודכן עם הסנכרון: [CI_DUPLICATE_TESTS_AND_PUSH_CANCELLATION_AUDIT_2026-12-29.md](CI_DUPLICATE_TESTS_AND_PUSH_CANCELLATION_AUDIT_2026-12-29.md).
+
+
+## הצעת מימוש לייעול CI — 29.12.2026
+
+- הוכחה כפילות של 24 בדיקות Blind בין ה-workflow הייעודי לבין `python -m unittest` במעבדה הכללית כאשר שניהם מופעלים על אותו push.
+- הוצעה חלוקת אחריות: המעבדה הכללית מריצה את כל 301 הבדיקות; ה-workflow הייעודי ממשיך להריץ validator/compile/OpenSSL ב-push, ומריץ את 24 בדיקות היחידה רק ב-`workflow_dispatch`.
+- זוהו שלושה נתיבי תלות שחסרים ב-path filter של workflow Blind: `approved_runtime_source_memory_data.js`, `human_approvals.jsonl`, `validate_runtime_memory_permissions.py`. יש להוסיף אותם כדי ששינוי בנתוני המקור או parser יפעיל את המאמת.
+- הוצע להוסיף את קובצי workflow Blind ו-DictaLM smoke ל-paths של המעבדה הכללית כדי ששינוי בתצורת pipeline יפעיל את בדיקות המעבדה המלאות.
+- נדרש להוסיף Node 22 (ו-OpenSSL check) ל-job הכללי של Python: `test_private_blind_webcrypto.py` מפעיל Node מתוך Python, וכרגע הוא עושה skip אם Node חסר.
+- דוח הצעה מלא עם YAML ו-9 בדיקות קבלה: [CI_BLIND_TEST_DEDUPLICATION_PROPOSAL_2026-12-29.md](CI_BLIND_TEST_DEDUPLICATION_PROPOSAL_2026-12-29.md).
+- לא בוצעו שינויים ב-workflows או בענף stage-c. ההצעה ממתינה לאימוץ על ידי המסלול האורכי; לא נוצר PR ולא בוצע merge.
