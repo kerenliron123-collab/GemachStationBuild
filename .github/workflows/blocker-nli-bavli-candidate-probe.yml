@@ -1,0 +1,39 @@
+name: Blocker resolution — NLI Bavli scan metadata probe
+
+on:
+  push:
+    branches:
+      - torah-lab-blocker-resolution
+    paths:
+      - lab/nli_bavli_candidate_probe.py
+      - .github/workflows/blocker-nli-bavli-candidate-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-catalogue-and-scan-endpoints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install HTTP dependency
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Inspect six exact NLI Bavli catalogue records
+        run: |
+          python lab/nli_bavli_candidate_probe.py \
+            --output nli-bavli-candidate-probe.json \
+            | tee nli-bavli-candidate-probe.log
+      - name: Upload metadata-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-bavli-candidate-metadata
+          path: |
+            nli-bavli-candidate-probe.json
+            nli-bavli-candidate-probe.log
+          if-no-files-found: error
+          retention-days: 30
