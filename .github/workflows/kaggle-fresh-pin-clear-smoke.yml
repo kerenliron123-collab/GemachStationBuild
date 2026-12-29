@@ -153,7 +153,7 @@ jobs:
             --no-run
           echo "Saved Fresh notebook metadata without execution."
 
-      - name: Re-pull Fresh metadata and require the official GPU image to be persisted
+      - name: Re-pull Fresh metadata and reject any persisted CPU image pin
         env:
           KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
         run: |
