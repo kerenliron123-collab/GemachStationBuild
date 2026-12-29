@@ -313,7 +313,30 @@
         "Printed page numeral כ״ג is visible at the top margin.",
         "Wikisource's section text identifies sections 12 and 13 on this scanned page.",
         "Image displays a dense page with multiple separately printed regions/columns."
-      ]
+      ],
+      "direct_image_link_click_succeeded": true,
+      "page_image_source_page": "https://en.wikisource.org/wiki/Page:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/51",
+      "page_image_link_kind": "Wikisource Page action: Image",
+      "direct_image_opened_in_browser": true,
+      "thumbnail_variant": "1280px page51 image",
+      "visible_page_content": {
+        "top_heading": "סימן כ״ה / הלכות תפילין (as shown on image and corroborated by page text)",
+        "printed_page_numeral": "כ״ג",
+        "layout": "Printed Hebrew page with one main text region and multiple surrounding commentary regions, visibly separated into distinct columns/blocks. Boundaries are not yet mapped in pixel coordinates.",
+        "section_anchor": "Page transcription lines 98–103 give sections 12 and 13; page status remains not proofread."
+      },
+      "local_image_download_attempts": [
+        "thumb.wikimedia.org direct page51 1280px URL via container downloader — failed",
+        "upload.wikimedia.org thumb URL via container downloader — failed",
+        "upload.wikimedia.org original 110.45 MB PDF URL — inaccessible"
+      ],
+      "nli_iiif_manifest": {
+        "documented_pattern": "https://iiif.nli.org.il/IIIFv21/DOCID/{DOCID}/manifest",
+        "target_docid": "NNL_ALEPH001157672",
+        "target_manifest_url": "https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH001157672/manifest",
+        "result": "not_accessible_in_current_browser_runtime",
+        "official_documentation_url": "https://www.nli.org.il/en/research-and-teach/open-library/image-api"
+      }
     },
     "use_boundary": "Visual review is for page navigation and layout stratification only. Do not use the unproofread English Wikisource transcription as Hebrew OCR ground truth."
   },
