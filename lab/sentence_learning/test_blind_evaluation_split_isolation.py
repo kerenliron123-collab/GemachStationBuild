@@ -1,0 +1,54 @@
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LAB = ROOT / "lab" / "sentence_learning"
+
+class BlindEvaluationSplitIsolationTests(unittest.TestCase):
+    def test_current_permissions_are_exactly_classified(self):
+        manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        clean = manifest["current_permissions_review"]["clean_existing_permissions"]
+        blocked = manifest["current_permissions_review"]["blocked_existing_permissions"]
+        self.assertEqual(manifest["current_permissions_review"]["approved_permission_records"], 17)
+        self.assertEqual(len(clean), 3)
+        self.assertEqual(len(blocked), 14)
+        ids = [row["source_id"] for row in clean + blocked]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_only_split_clean_current_permissions_are_allowlisted(self):
+        manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        clean = {row["source_id"] for row in manifest["current_permissions_review"]["clean_existing_permissions"]}
+        blocked = {row["source_id"] for row in manifest["current_permissions_review"]["blocked_existing_permissions"]}
+        self.assertEqual(len(clean), 3)
+        self.assertEqual(len(blocked), 14)
+        self.assertFalse(clean & blocked)
+        self.assertNotIn("rambam-01d3a81648ce5276f727", clean)
+
+    def test_new_candidates_are_pending_not_active_permissions(self):
+        request_path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
+        rows = [json.loads(line) for line in request_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(rows), 18)
+        self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
+        self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in rows))
+        self.assertTrue(all(row["source_checks"]["source_text_checked"] is False for row in rows))
+        self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
+        self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
+
+    def test_candidate_manifest_contains_no_plaintext_or_answer_material(self):
+        manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        serialized = json.dumps(manifest, ensure_ascii=False).casefold()
+        self.assertNotIn('"source_text"', serialized)
+        self.assertNotIn('"answer_key"', serialized)
+        self.assertNotIn('"candidate_text"', serialized)
+
+    def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
+        manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        gate = manifest["quality_gate"]
+        self.assertEqual(gate["minimum_paired_sources"], 20)
+        self.assertEqual(gate["current_clean_authorized_sources"], 3)
+        self.assertFalse(gate["evaluation_gate_passed"])
+        self.assertFalse(gate["positive_quality_claim_allowed"])
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

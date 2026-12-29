@@ -324,6 +324,10 @@ def main() -> int:
             "packet": str(args.packet),
             "private_key": str(args.key),
             "blind_evaluation_permissions_validated": permission_summary["approved_blind_evaluation_sources"],
+            "split_clean_permissioned_sources": permission_summary["split_clean_permissioned_sources"],
+            "split_blocked_approved_permissions": permission_summary["split_blocked_approved_permissions"],
+            "pending_split_clean_candidates": permission_summary["pending_split_clean_candidates"],
+            "evaluation_gate_passed": permission_summary["evaluation_gate_passed"],
         }, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:
