@@ -20,7 +20,7 @@
 | validation ↔ blind test | 1 |
 | **סה״כ** | **18** |
 
-חפיפת source_text_sha256 מדויקת בין החלוקות: 0 בכל שלושת המעברים. נמצאו 8 רשומות blind מושפעות, כל אחת עם שתי שאלות — 16 מזהי שאלות. אלו חזרות תוכן בין מראי־מקומות שונים, לא הוכחה לאותו record או לזליגת מקור מדויקת. בתוך חלוקות: 35 מפתחות מנורמלים חוזרים ב־train, 0 ב־validation ו־0 ב־blind.
+חפיפת source_text_sha256 מדויקת בין החלוקות: 0 בכל שלושת המעברים. נמצאו 8 שאלות blind מסוג reference_lookup_exact_excerpt שהקטע המצוטט בהן חוזר בחלוקה אחרת. לכל רשומת מבחן יש גם שאלת reference-only, אך היא אינה מכילה את הקטע החוזר ולכן אינה נספרת כשאלת חפיפת טקסט. אלו חזרות תוכן בין מראי־מקומות שונים, לא הוכחה לאותו record או לזליגת מקור מדויקת. בתוך חלוקות: 35 מפתחות מנורמלים חוזרים ב־train, 0 ב־validation ו־0 ב־blind.
 
 ## רישום הזוגות
 מזהי הרשומות מוצגים בקידומת 12 התווים הראשונים לצורך קריאות; מראי המקום ומזהי השאלות מדויקים.
@@ -46,21 +46,24 @@
 | TB-007 | train/blind | Yevamot 39a.11 | Sanhedrin 62a.27 | d7479527b64a | 36829de510e0 | abbec9528816d29e0009a8e9e2c5f951b9ce3561786ebb40785dc3ecd2fc50b7 |
 | VB-001 | validation/blind | Menachot 17a.17 | Zevachim 35a.12 | 8300cf505b06 | b708627750bc | bfb44cf6cbbed64b8927213635a82be6effd12e79223325a173574cefb31f17b |
 
-## מזהי שאלות blind שנפגעו
-| Collision | reference_lookup_exact_excerpt | verbatim_retrieval_exact_reference |
-|---|---|---|
-| TB-001 | d6b67eae267871db58d690df | 7de51f063aab67267710aa3f |
-| TB-002 | 22b8ea66286f069c9942b9cd | 1106d83ef9f3916398a49f52 |
-| TB-003 | 835d732945683603e92fea0f | b896906cd8cb77dd862d602d |
-| TB-004 | 696a771f81374c1a6be16577 | eea20808f78ba7f55cdc31e8 |
-| TB-005 | 6e99d33b04ed8b7635a9df39 | 8b67a7064059433686cbd606 |
-| TB-006 | b01d753f5be4095dfb753c04 | 7f8a513689e3b5459a53b715 |
-| TB-007 | 749aa444cebf6e548251fbd3 | 4007d1fe1f1dd583e3faef87 |
-| VB-001 | 73528099b7cd04176dc50065 | 2fe5e0d77006d60b47a2d41f |
+## מזהי שאלות blind עם קטע excerpt חופף
+
+הכלי החוזר משתמש בקובץ השאלות בלבד ומזהה את שאלות ה־excerpt החופפות. שמונת המזהים הבאים הם השאלות שבהן הקטע המנורמל מופיע בפועל; שאלות ה־reference-only הנלוות אינן נספרות כחפיפת טקסט.
+
+| Collision | reference_lookup_exact_excerpt question_id |
+|---|---|
+| TB-001 | d6b67eae267871db58d690df |
+| TB-002 | 22b8ea66286f069c9942b9cd |
+| TB-003 | 835d732945683603e92fea0f |
+| TB-004 | 696a771f81374c1a6be16577 |
+| TB-005 | 6e99d33b04ed8b7635a9df39 |
+| TB-006 | b01d753f5be4095dfb753c04 |
+| TB-007 | 749aa444cebf6e548251fbd3 |
+| VB-001 | 73528099b7cd04176dc50065 |
 
 ## המלצה למסלול האורכי
 1. להשאיר את ה־Artifacts ההיסטוריים ללא שינוי.
-2. לסמן את 8 רשומות ה־blind (16 שאלות) pending או להוציאן ממדד איתור מראי־המקום, עד ליצירת מבחן חדש ונקי מחזרות מנורמלות.
+2. לסמן את 8 שאלות ה־excerpt החופפות ב־blind כ־pending או להוציאן ממדד איתור מראי־המקום, עד ליצירת מבחן חדש ונקי מחזרות מנורמלות.
 3. לדווח בנפרד על 10 חזרות train-validation כגורם אפשרי להערכת validation אופטימית.
 4. ב־build חדש, להוסיף grouping גלובלי לפי מפתח טקסט מנורמל מעבר ליחידות המקור או collision gate שחוסם/מבודד חזרות לפני הרכבת blind test.
 5. אין להשתמש בדוח זה כהוכחת זכויות או אישור אימון. training_started=false; הרשאות אימון נפרדות מאיכות החלוקה.
@@ -69,3 +72,10 @@
 Shulchan Arukh, Choshen Mishpat 388:3 מ־Wikisource, רישיון CC BY-SA 4.0, מסומן unchecked, ונמצא ב־blind בלבד. הוא נשאר pending לשימוש הערכה ואינו מאושר לאימון. יש לשמר provenance נפרד.
 
 לא שונו datasets, prompts, answer keys, workflows, secrets, checkpoints, משקולות או branch פעיל כלשהו. זהו audit בענף torah-lab-repo-optimization בלבד.
+
+## כלי audit חוזר
+
+נוסף כלי Python לקריאה בלבד: `audit_split_content_collisions.py`, עם שמונה בדיקות יחידה. הוא מקבל train/validation JSONL או ZIP, ו־blind questions ZIP או JSONL. הוא קורא רק `questions.jsonl` ומנתח רק את שאלות מסוג reference_lookup_exact_excerpt בלבד; שאלות reference-only מנותבות החוצה. הכלי אינו קורא מפתח תשובות, אינו משנה Artifacts ואינו מחובר ל־workflow פעיל.
+
+הכלי שוחזר מול Artifacts מ־26.12.2026: 10 train-validation, 7 train-blind, 1 validation-blind; אפס התאמות SHA של טקסט גולמי. הוא מאשר 8 שאלות excerpt blind מושפעות, ולא 16. פרטי הפעלה ומגבלות בקובץ `SPLIT_COLLISION_AUDIT_TOOL_2026-12-29.md`; פלט השחזור ב־`SPLIT_COLLISION_AUDIT_REPRODUCTION_2026-12-29.md`.
+
