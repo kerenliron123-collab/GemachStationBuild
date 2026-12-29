@@ -274,3 +274,44 @@ gpu_training_ready                           = false
 training_started                             = false
 model_weights_changed                       = false
 ```
+
+
+## תיקון מועמדי ההשלמה והשלמת CI — 29 בדצמבר 2026
+
+### סטטוס מרשם/CI
+- מקור Genesis 31:39, שכבר השתתף בהערכה מ־23.12.2026, הוצא מהמרשם הפעיל ומופיע ב-`blind_evaluation_source_exclusions.json` עם `excluded_prior_blind_evaluation`.
+- המרשם מכיל כעת **17** מקורות כשירים; נדרשים **3** מקורות חדשים כדי להגיע ל־20.
+- תיקון סביבת הבדיקה הושלם: רשומות fixture כעת כוללות את שדות מקור/גרסה/רישיון/ייחוס הנדרשים, ומתאימות למאמת שמסתמך על `human_approvals.jsonl` בלבד.
+- CI [#52609842339](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52609842339) עבר: runtime permission validation, blind-only permission validation, קומפילציית מחוללי החבילה והדף, ו־30 בדיקות `test_blind_*.py`.
+- CI reviewer page [#52609650902](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52609650902) עבר בנפרד.
+- הכשל הקודם #52609650875 היה כשל fixture בלבד: הוא לא הכיל את שדה `domain` ועוד מטא־נתוני אישור המקור שנדרשו אחרי המעבר למרשם שימור המקור. ה-fixture תוקן, והריצה העוקבת #52609842339 עברה.
+
+### ביטול מועמדי Tanach.us הקודמים
+- דברים ו׳:ה׳ ותהלים קי״ט:קה נמצאו בפועל ב-`train.jsonl` של מאגר Tanach.us; הם אינם מועמדים להערכה עיוורת חדשה. אין לספור אותם, ואין להשתמש בהיעדרם מ-validation כהוכחת הפרדה מ-train.
+- הצעת המקורות שבמסמך זה הוחלפה בשלושה קטעי רמב״ם חדשים, ממראי מקום נפרדים. שלושתם אינם במאגר Tanach.us ואינם בין 17 ההרשאות הפעילות.
+
+### שלושה מועמדים מוצעים — pending user approval
+1. **משנה תורה, הלכות תלמוד תורה ב׳:א׳** — Wikisource oldid 2736176; SHA-256: `84ba903193abc32084747dd375b5a5c390adf927e60848220f05a74372b39744`.
+2. **משנה תורה, הלכות שבת א׳:א׳** — Wikisource oldid 2734267; SHA-256: `12ba488370b34dfbb4e4c545bf4f0261f5682fd51e7ee1ef26a66bc80e7f952f`.
+3. **משנה תורה, הלכות יסודי התורה א׳:א׳** — Wikisource oldid 2734848; SHA-256: `9e06d101e394534c5d28690cda969fdbbfd39ba2eb6e56ab62daa2839a42f2d8`.
+
+מסמך המקורות כולל את הקטעים המדויקים, קישורי הדפים הקבועים, קישורי רישוי, קישורי הצלבה, ומזהי source/approval מוצעים: `lab/blocker_resolution/BLIND_EVALUATION_ADDITIONAL_SOURCE_CANDIDATES_2026-12-29.md`.
+
+- בכל שלושת דפי Wikisource מופיע רישיון **CC BY-SA 4.0** במפורש בתחתית הדף; הייחוס נדרש.
+- דפי תלמוד תורה ב׳:א׳ ושבת א׳:א׳ מציגים במפורש שהדף „לא בדוק”. זה מתועד כמגבלה, ולא כטענה שהנוסח עבר הגהה מלאה. דף יסודי התורה א׳:א׳ אינו מסומן כך בתצוגה שנבדקה, אך גם לגביו אין הסקה שהדף עבר בדיקת הגהה רשמית.
+- שלושת הקטעים שייכים למשנה תורה; מדובר בשלושה מראי מקום נפרדים אך במקור־על אחד. יש לציין את הריכוז הזה כשמחשבים תוצאות.
+- הם עדיין **הצעות בלבד**: לא נוספו ל-`human_approvals.jsonl`, לא נרשמו בהרשאות blind, לא ניתנה הרשאת שליפה, ולא נפתחו דגלי SFT/LoRA/rewriting/weights.
+
+Current gate:
+```
+blind_evaluation_authorized_sources        = 17
+candidate_sources_pending_user_approval    = 3
+additional_source_groups_needed            = 3
+permission_registry_additions              = 0
+runtime_retrieval_permission_additions     = 0
+training_permission_additions              = 0
+private_blind_holdout_created              = false
+blind_quality_gate_passed                  = false
+training_started                           = false
+model_weights_changed                      = false
+```
