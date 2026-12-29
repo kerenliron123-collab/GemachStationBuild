@@ -46,6 +46,10 @@ jobs:
         run: |
           python -m unittest discover -s lab/training_data -p 'test_validate_tanach_training_permission.py' -v
           python -m unittest discover -s lab/training_data -p 'test_build_tanach_us_uxlc_sft_dataset.py' -v
+      - name: Test explicit project source authorization
+        env:
+          PYTHONPATH: lab/sentence_learning
+        run: python -m unittest discover -s lab/sentence_learning -p 'test_project_training_authorization.py' -v
       - name: Test DictaLM preflight and execution locks
         env:
           PYTHONPATH: lab/sentence_learning
