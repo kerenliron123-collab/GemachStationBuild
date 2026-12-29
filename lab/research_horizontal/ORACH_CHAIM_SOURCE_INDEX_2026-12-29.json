@@ -293,7 +293,20 @@
         "Multiple separate printed text regions/columns are visible; a single whole-page OCR metric would mix body text, commentary, and layout order."
       ],
       "browser_image_reference_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/page51-1280px-שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf.jpg",
-      "ocr_inference_run": false
+      "ocr_inference_run": false,
+      "wikisource_image_link_opened": true,
+      "wikisource_page_url": "https://en.wikisource.org/wiki/Page:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/51",
+      "image_preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/page51-1280px-שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf.jpg",
+      "image_preview_opened_in_browser": true,
+      "nominal_preview_width_px": 1280,
+      "observable_layout": "Full-page scan visually confirms a dense right-to-left multi-region print layout: the Shulchan Aruch main text and separately printed commentary regions occupy distinct blocks/columns; a whole-page OCR score would mix reading orders and text families.",
+      "visible_anchor": "Siman 25 heading",
+      "download_attempts": [
+        "thumb.wikimedia.org direct preview",
+        "upload.wikimedia.org direct original PDF",
+        "upload.wikimedia.org thumbnail hostname",
+        "Commons Special:Redirect/file"
+      ]
     },
     "use_boundary": "Visual review is for page navigation and layout stratification only. Do not use the unproofread English Wikisource transcription as Hebrew OCR ground truth."
   },
