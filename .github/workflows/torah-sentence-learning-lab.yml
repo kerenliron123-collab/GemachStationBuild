@@ -27,9 +27,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Validate committed read-only runtime permission chain
+        run: |
+          python lab/sentence_learning/validate_runtime_memory_permissions.py
       - name: Compile and run Python tests
         run: |
-          python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py
+          python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py lab/sentence_learning/validate_runtime_memory_permissions.py
           cd lab/sentence_learning
           python -m unittest
   node-tests:
