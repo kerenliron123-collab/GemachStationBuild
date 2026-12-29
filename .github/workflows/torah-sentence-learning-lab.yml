@@ -32,9 +32,59 @@ jobs:
           python lab/sentence_learning/validate_runtime_memory_permissions.py
       - name: Compile and run Python tests
         run: |
-          python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py lab/sentence_learning/validate_runtime_memory_permissions.py
+          python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py lab/sentence_learning/validate_runtime_memory_permissions.py lab/sentence_learning/build_runtime_retrieval_permission_requests.py
           cd lab/sentence_learning
           python -m unittest
+      - name: Build pending per-source runtime retrieval permission requests
+        run: |
+          python lab/sentence_learning/build_runtime_retrieval_permission_requests.py \
+            --output build/runtime-retrieval-permission-requests.jsonl \
+            --summary build/runtime-retrieval-permission-summary.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("build/runtime-retrieval-permission-summary.json").read_text(encoding="utf-8"))
+          requests = [
+              json.loads(line)
+              for line in Path("build/runtime-retrieval-permission-requests.jsonl").read_text(encoding="utf-8").splitlines()
+              if line.strip()
+          ]
+          if summary.get("status") != "pending_review_queue_built":
+              raise SystemExit("Runtime permission request queue was not built.")
+          if summary.get("new_permission_requests") != len(requests):
+              raise SystemExit("Request queue count does not match its summary.")
+          if summary.get("runtime_retrieval_authorized_by_this_queue") != 0:
+              raise SystemExit("A pending request must never authorize runtime retrieval.")
+          if summary.get("training_authorized_by_this_queue") != 0:
+              raise SystemExit("A runtime retrieval request must never authorize training.")
+          if summary.get("already_authorized_not_duplicated") != 1:
+              raise SystemExit("The existing permission must not be duplicated.")
+          if summary.get("incomplete_or_unverifiable_approval_records") != 1:
+              raise SystemExit("The incomplete source approval must remain excluded.")
+          if summary.get("sft_only_excluded_sources_retained_for_separate_retrieval_review") != 2:
+              raise SystemExit("SFT-only exclusions must remain excluded from training but reviewable for separate retrieval.")
+          for item in requests:
+              if item.get("request_status") != "pending_user_decision" or item.get("permission_status") != "not_approved":
+                  raise SystemExit("A request was not left pending.")
+              if item.get("runtime_retrieval_allowed") is not False:
+                  raise SystemExit("A pending request has runtime retrieval enabled.")
+              if any(item.get(key) is not False for key in (
+                  "sft_eligible", "lora_eligible", "model_rewrite_allowed", "model_weights_update_allowed"
+              )):
+                  raise SystemExit("A pending request has an open training or rewrite flag.")
+              if item.get("private_blind_holdout_eligible") is not False:
+                  raise SystemExit("A public or existing source was marked as a private holdout.")
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          print("ALL_RUNTIME_PERMISSION_REQUESTS_REMAIN_PENDING")
+          PY
+      - name: Upload source-specific retrieval permission request packet
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-runtime-retrieval-permission-request-packet
+          path: |
+            build/runtime-retrieval-permission-requests.jsonl
+            build/runtime-retrieval-permission-summary.json
+          retention-days: 30
   node-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
