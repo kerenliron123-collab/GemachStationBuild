@@ -99,3 +99,77 @@ Dataset: https://huggingface.co/datasets/sivan22/orach-chaim
 ## Next action
 
 The next useful action is to obtain a small, reproducible local page set from the Commons PDF (or a direct NLI/Sefaria page image endpoint), then retrieve the exact Sefaria v3 version text and freeze only page/text pairs that can be visually aligned and overlap-checked.
+
+
+## Exact Sefaria export index match — verified 2026-12-29
+
+A new, stronger locator was verified through the official `Sefaria/Sefaria-Export` public repository.
+
+- Repository README states the repository is a lightweight index for Sefaria's public Google Cloud Storage export; the text corpus itself is in that public bucket. The README documents the hierarchy `json/{categories}/{title}/{language}/{versionTitle}.json` and says `books.json` contains exact download URLs.
+- `books.json` on the repository's `master` branch was fetched and parsed (21,838,585 bytes; 19,875 index entries).
+- The exact base title/language pair exists:
+  - `title`: `Shulchan Arukh, Orach Chayim`
+  - `language`: `Hebrew`
+  - **machine `versionTitle` (exact string):** `Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893`
+  - category: `Halakhah / Shulchan Arukh`
+- This machine versionTitle has **no colon** after “Maginei Eretz”; the Sefaria site's About display includes a colon. API calls and export paths must use the exact machine string, not the display punctuation.
+
+### Exact data URL
+
+Base text JSON:
+https://storage.googleapis.com/sefaria-export/json/Halakhah/Shulchan%20Arukh/Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.json
+
+Base text TXT:
+https://storage.googleapis.com/sefaria-export/txt/Halakhah/Shulchan%20Arukh/Shulchan%20Arukh%2C%20Orach%20Chayim/Hebrew/Maginei%20Eretz%20Shulchan%20Aruch%20Orach%20Chaim%2C%20Lemberg%2C%201893.txt
+
+### Companion text files under the same versionTitle
+
+The index contains **14 Hebrew Shulchan Arukh category entries** sharing this exact machine `versionTitle`: the base text plus 13 commentary entries:
+
+1. Shulchan Arukh, Orach Chayim
+2. Ateret Zekenim
+3. Be'er HaGolah
+4. Beur HaGra
+5. Chatam Sofer
+6. Chok Yaakov
+7. Chokhmat Shlomo
+8. Dagul MeRevava
+9. Eshel Avraham
+10. Levushei Serad
+11. Rabbi Akiva Eiger
+12. Sha'arei Teshuvah
+13. Turei Zahav
+14. Yad Ephraim
+
+This is a material improvement over a single generic text source: page layout work can map the main text and individual commentary blocks to the corresponding independent Sefaria records, rather than scoring every column against one combined transcription.
+
+### Page-level anchor
+
+The Wikimedia/Wikisource scan page `Page:...pdf/51` exposes the page heading as Orach Chaim 25 and the scanned image itself visibly carries printed page number 23. The image includes the main text and several distinct commentary blocks. This is a **verified section-level anchor** (PDF/Wikisource page 51 → Orach Chaim 25 / printed page 23), but not yet a line-by-line page alignment.
+
+- Page image: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/page51-1280px-שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf.jpg
+- Wikisource page record: https://en.wikisource.org/wiki/Page:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/51
+
+### Retrieval limitation
+
+The index and exact URLs were successfully retrieved through GitHub, but direct access to the Google Cloud Storage object failed from this runtime because external DNS resolution is unavailable (`Temporary failure in name resolution`). The API and index identify the official source and exact version; **the text JSON bytes were not obtained here**, no hash for the content file was computed, and no line-level alignment is claimed.
+
+The Wikisource transcription remains unsuitable as Hebrew ground truth: it is an English translation and is still marked “This page needs to be proofread.” Use its page heading only as a location anchor. Do not substitute it for the Sefaria Hebrew text.
+
+### Revised status
+
+- Scan edition and Commons rights metadata: identified.
+- Sefaria site display version and Public Domain status: verified.
+- Exact machine versionTitle and export URLs: verified from Sefaria's official export index.
+- Main text + 13 matching commentary records: indexed and counted.
+- PDF page 51 → Siman 25: verified at section level.
+- Download of actual Sefaria text JSON/TXT: **pending network access**.
+- Page-to-segment and commentary-region mapping: **pending**.
+- Complete text overlap test against candidate model training banks: **pending**.
+- Hold-out freeze and CER/WER: **not performed**.
+
+## References for the export path
+
+- Sefaria export repository and README: https://github.com/Sefaria/Sefaria-Export
+- Exact index: https://github.com/Sefaria/Sefaria-Export/blob/master/books.json
+- Sefaria API v3 documentation: https://developers.sefaria.org/reference/get-v3-texts
