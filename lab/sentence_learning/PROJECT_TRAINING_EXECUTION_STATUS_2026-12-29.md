@@ -64,3 +64,39 @@
 ## תיקון כשל CI ראשון — 29.12.2026
 
 CI ראשון (run 52616117481) אישר שהבדיקות הקודמות למאמן עברו: בדיקות זכויות Tanach.us, בניית המאגר, ו-18 בדיקות trainer. השלב האחרון של preflight נעצר לפני קריאת מסמך ההרשאה בגלל שתי תווי backslash עודפים בפקודת shell של ה-workflow (`unrecognized arguments: \\`). זו שגיאת workflow ולא דחיית הרשאה/אי-התאמה במקור. תוקנו רצפי המשך השורה; ה-run הבא צריך לאמת בפועל את התאמת מסמך ההרשאה ל-manifest. לא הופעל אימון ולא שונו משקולות.
+
+
+## אימות CI סופי — 29.12.2026
+
+**תוצאה: SUCCESS — GitHub Actions run 52616484465 (run #16).**
+
+בדיקות שהושלמו בהצלחה:
+- הרשאת מפרסם ותחום המקור המדויק: 10/10.
+- בניית מאגר הפסוקים וחלוקת המקורות: 5/5.
+- וולידטור הרשאת הפרויקט ורשימת ההיתרים: 7/7.
+- קדם־בדיקת מאמן DictaLM, שלמות המאגר, מניעת דליפה ושערי איכות: 18/18.
+
+תוצאת ה־preflight בפועל:
+- `PROJECT_TRAINING_RUN_AUTHORIZED=true` — רק למסמך ההרשאה ולמקור Tanach.us המוגדר בו.
+- `TRAINER_PREFLIGHT=sft_training_preflight_passed`.
+- 46,426 דוגמאות: train ‏37,190; validation ‏4,774; test ‏4,462.
+- `BLIND_TEST_READ=false`.
+- `QUALITY_AND_GPU_GATES_STILL_REQUIRED=true`.
+- `TRAINING_STARTED=false`; `MODEL_WEIGHTS_CHANGED=false`.
+
+ה־Artifact שנמסר: `tanach-us-uxlc-sft-train-validation`, ID ‏18184602592, גודל 3,738,089 bytes, SHA-256 ‏`8f13883b9cc49a471e450e97b92ff56d2145af0f6edc469724dfdda9732f64bc`; תוקף עד 29 במרץ 2027. הוא כולל train ו־validation בלבד — לא את תוכן test.
+
+## גבולות הרשאה אחרי הסגירה
+
+- מקור אימון עם הרשאת מפרסם והרשאת פרויקט מאומתות: **מקור אחד — Tanach.us UXLC 2.6 build 27.7, 39 קובצי הספר שהוגדרו באישור**.
+- 17 הרשאות blind נשארו להערכה עיוורת פרטית בלבד; אין להשתמש בהן לאימון.
+- 14 רשומות שימור הנוסח נשארו `pending` להרשאת אימון נפרדת.
+- 44 מועמדי Public Domain אינם הרשאות אימון; מועמדים שטרם עברו אימות מהדורה/קטלוג נשארו pending, ורשומת זכויות מסוכסכת נשארה חסומה.
+- לא הורחב ההיתר למקורות אחרים, לא נקראו נתוני test, ולא נעשה אימון.
+
+## מצב Git
+
+- ענף המחקר: `torah-lab-project-training-authorization-20261229`.
+- GitHub Actions run: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52616484465
+- Artifact: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52616484465/artifacts/18184602592
+- `main` נשאר ב־`bfb7827401f5cbdcad1e8818e56100ff68855a87`; לא בוצעו merge, שינוי ייצור או פריסה.
