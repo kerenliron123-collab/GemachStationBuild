@@ -7,8 +7,8 @@ on:
     branches:
       - torah-gpu-readiness
     paths:
-      - ".github/workflows/kaggle-free-gpu-preflight.yml"
-      - "lab/kaggle/**"
+      - "lab/kaggle/prepare_kaggle_probe.py"
+      - "lab/kaggle/gpu_preflight.ipynb"
   workflow_dispatch:
 
 permissions:
