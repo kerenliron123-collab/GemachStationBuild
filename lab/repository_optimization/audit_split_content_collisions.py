@@ -11,6 +11,7 @@ import contextlib
 import gzip
 import hashlib
 import html
+import io
 import json
 import unicodedata
 import zipfile
@@ -42,27 +43,42 @@ def normalize_text(value: str) -> str:
     return " ".join("".join(chars).split())
 
 
-def _pick_zip_member(zf: zipfile.ZipFile, kind: str) -> str:
+def _zip_member_candidates(zf: zipfile.ZipFile, kind: str) -> list[str]:
     names = [n for n in zf.namelist() if not n.endswith("/")]
     if kind == "blind":
-        candidates = [n for n in names if Path(n).name == "questions.jsonl"]
-    elif kind == "train":
-        candidates = [n for n in names if Path(n).name in {"train.jsonl", "train.jsonl.gz"}]
-    elif kind == "validation":
-        candidates = [n for n in names if Path(n).name in {"validation.jsonl", "validation.jsonl.gz"}]
-    else:
-        raise ValueError(f"unsupported split kind: {kind}")
+        return [n for n in names if Path(n).name == "questions.jsonl"]
+    if kind == "train":
+        return [n for n in names if Path(n).name in {"train.jsonl", "train.jsonl.gz"}]
+    if kind == "validation":
+        return [n for n in names if Path(n).name in {"validation.jsonl", "validation.jsonl.gz"}]
+    raise ValueError(f"unsupported split kind: {kind}")
+
+
+def _pick_zip_member(zf: zipfile.ZipFile, kind: str) -> str:
+    candidates = _zip_member_candidates(zf, kind)
     if len(candidates) != 1:
         raise ValueError(
             f"expected exactly one {kind} JSONL member in ZIP; found {candidates}. "
-            "Blind ZIPs must contain questions.jsonl, never an answer-key member."
+            "Blind archives must expose exactly one questions.jsonl member; answer keys are never opened."
         )
     return candidates[0]
 
 
 @contextlib.contextmanager
+def _open_zip_member(zf: zipfile.ZipFile, member: str) -> Iterator[TextIO]:
+    with zf.open(member, "r") as raw:
+        if member.lower().endswith(".gz"):
+            with gzip.GzipFile(fileobj=raw, mode="rb") as decompressed:
+                with io.TextIOWrapper(decompressed, encoding="utf-8") as text_stream:
+                    yield text_stream
+        else:
+            with io.TextIOWrapper(raw, encoding="utf-8") as text_stream:
+                yield text_stream
+
+
+@contextlib.contextmanager
 def open_jsonl(path: str | Path, kind: str) -> Iterator[TextIO]:
-    """Open JSONL, JSONL.GZ, or a ZIP containing the named split member."""
+    """Open JSONL, JSONL.GZ, a split ZIP, or a GitHub-wrapped blind ZIP."""
     path = Path(path)
     suffix = path.name.lower()
     stem = path.stem.lower().replace("-", "_")
@@ -71,17 +87,36 @@ def open_jsonl(path: str | Path, kind: str) -> Iterator[TextIO]:
 
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as zf:
-            member = _pick_zip_member(zf, kind)
-            with zf.open(member, "r") as raw:
-                if member.lower().endswith(".gz"):
-                    with gzip.GzipFile(fileobj=raw, mode="rb") as decompressed:
-                        import io
-                        with io.TextIOWrapper(decompressed, encoding="utf-8") as text_stream:
+            direct = _zip_member_candidates(zf, kind)
+            if len(direct) == 1:
+                with _open_zip_member(zf, direct[0]) as text_stream:
+                    yield text_stream
+                return
+
+            if kind == "blind" and not direct:
+                # GitHub Actions may wrap the blind questions ZIP in an outer ZIP
+                # named after the artifact. Open only questions.jsonl inside it.
+                names = [n for n in zf.namelist() if not n.endswith("/")]
+                nested_candidates = [
+                    n for n in names
+                    if n.lower().endswith(".zip")
+                    and "answer" not in Path(n).name.lower()
+                ]
+                if len(nested_candidates) == 1:
+                    with zf.open(nested_candidates[0], "r") as nested_raw:
+                        nested_bytes = nested_raw.read()
+                    with zipfile.ZipFile(io.BytesIO(nested_bytes)) as nested_zip:
+                        member = _pick_zip_member(nested_zip, "blind")
+                        with _open_zip_member(nested_zip, member) as text_stream:
                             yield text_stream
-                else:
-                    import io
-                    with io.TextIOWrapper(raw, encoding="utf-8") as text_stream:
-                        yield text_stream
+                    return
+
+            raise ValueError(
+                f"expected exactly one {kind} JSONL member in ZIP; "
+                f"found {direct}. Nested blind archive candidates: "
+                f"{nested_candidates if kind == 'blind' and not direct else []}. "
+                "Blind archives must contain questions.jsonl; answer-key files are never opened."
+            )
         return
 
     if suffix.endswith(".gz"):
