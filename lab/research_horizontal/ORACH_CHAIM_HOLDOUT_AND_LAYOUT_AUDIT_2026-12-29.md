@@ -257,3 +257,21 @@ Sefaria's [About view for the same Orach Chayim work](https://www.sefaria.org/Sh
 - The Sefaria browser result is not the 14-file JSON export and has no local SHA-256. It does not remove the requirement to retrieve and verify the underlying raw payload before calling the hold-out frozen.
 
 The Hebrew segment text is now available for manual alignment work. The page/text pair remains **pending** until the printed Hebrew lines are checked against the page image. No CER/WER or model comparison has yet been run on this page.
+
+
+## External source-derived Hebrew witness for Siman 25 — 2026-12-29
+
+A targeted read of the external repository [matanpaul/lean-shulchan-aruch](https://github.com/matanpaul/lean-shulchan-aruch/tree/7850b1b2c4e2b8a931f136272da532404e4410bc) produced a stronger Hebrew text reference for the page-51 candidate:
+
+- Its [SOURCES.md](https://github.com/matanpaul/lean-shulchan-aruch/blob/7850b1b2c4e2b8a931f136272da532404e4410bc/SOURCES.md) identifies the Orach Chayim source as the Sefaria Hebrew export of **Maginei Eretz, Lemberg 1893**, and says the source file is a gzip-compressed JSON export whose Sefaria license field is Public Domain.
+- Its [tools/corpus.py](https://github.com/matanpaul/lean-shulchan-aruch/blob/7850b1b2e4b8a931f136272da532404e4410bc/tools/corpus.py) pins SHA-256 `43674e34511a5634e5fdbdf6d4ed13d53c1873e4ad3cab7ebc7f1feb89fc62d7` for the **uncompressed** Orach Chayim JSON and checks exact title, versionTitle, language `he`, and license `Public Domain`. The code was inspected, but this raw SHA was not recomputed from source bytes in this runtime.
+- Its [generator](https://github.com/matanpaul/lean-shulchan-aruch/blob/7850b1b2c4e2b8a931f136272da532404e4410bc/tools/generate.py) says the generated Lean text comes from Sefaria's Lemberg editions. Its generated file [From001.lean, lines 358–378](https://github.com/matanpaul/lean-shulchan-aruch/blob/7850b1b2c4e2b8a931f136272da532404e4410bc/ShulchanAruch/Books/OrachChayim/From001.lean#L358-L378) contains `oc025` and a kernel-checked theorem `oc025_checked` confirming **13 seifim**.
+- Exact UTF-8 fingerprints were computed from the decoded generated text strings: **25:12** (560 characters) SHA-256 `80c069b0967f310448613920ee57b654393da1a60223978e32ef200ff6957f9f`; **25:13** (547 characters) SHA-256 `2dfae94c11bb041fa1501e0c7e45cc682f5d8064f10f4204f4e639a54cb408f3`. These are reference-text fingerprints, not OCR scores.
+
+This strengthens the text side of the sample and gives exact Hebrew segment boundaries. It is **not an independent printed edition or independent transcription**: it is generated from the same Sefaria Lemberg export. The Wikisource page-51 transcription still identifies the page as Siman 25 and displays sections 12–13, but is explicitly marked **needs proofreading**; it remains a location anchor only. See the [page transcription](https://en.wikisource.org/wiki/Page:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/51).
+
+The Commons page-51 thumbnail was successfully opened in the browser at 1,280 px width. The visible scan confirms a dense right-to-left page with the Siman 25 heading and multiple separate printed text regions. It could not be downloaded to the local runtime. Therefore there are still no local crops, pixel coordinates, line-level visual matches, OCR inference, CER/WER results, or approved hold-out. The exact scan/text physical-copy identity remains pending.
+
+### Next measurable gate
+
+Obtain the page image and pinned source payload as local files; then segment the main text and each commentary region independently, align only the Hebrew base-text region to seifim 25:12–25:13, and calculate CER after a documented normalization profile. Do not score the full page as a single block and do not promote this pair to training or blind hold-out until source identity and model-overlap checks are complete.
