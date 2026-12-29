@@ -20,6 +20,17 @@
       "public_test_overlap": false,
       "reason": "Exact Lemberg 1898 edition has conflicting Sefaria Public Domain metadata and NLI copyright-restricted/no-use-license record; remains excluded from private blind evaluation until the rights conflict and exact text-layer identity are resolved.",
       "recorded_at": "2026-12-29"
+    },
+    {
+      "source_id": "tanakh-d898ea63697883bb01a8",
+      "approval_id": "human-source-preservation-source-preservation-tanakh-d898ea63697883bb",
+      "reference": "Genesis 31:39",
+      "source_text_sha256": "158c63c167d742e8d63b2cc7b94439c8e9c3a49e3d83e8853d7cbbc5eba5ec13",
+      "status": "excluded_prior_blind_evaluation",
+      "public_test_overlap": false,
+      "prior_study_id": "torah-strict-fidelity-blind-2026-12-23-run-51411248949",
+      "reason": "This exact source was already used in a prior blind evaluation on 2026-12-23; it must not be reused in a new private holdout or counted toward independent paired-source coverage.",
+      "recorded_at": "2026-12-29"
     }
   ]
 }
