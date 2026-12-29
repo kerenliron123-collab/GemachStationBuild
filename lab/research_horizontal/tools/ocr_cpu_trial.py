@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 HEBREW = re.compile(r"[\u05D0-\u05EA]")
-HEBREW_RUN = re.compile(r"[\\u05D0-\\u05EA]+")
+HEBREW_RUN = re.compile(r"[\u05D0-\u05EA]+")
 MARKS = re.compile(r"[\u0591-\u05C7]")
 SPACE = re.compile(r"\s+")
 
