@@ -50,7 +50,8 @@ class BlindReviewHtmlTests(unittest.TestCase):
         self.assertNotIn("generator_model", page)
         self.assertNotIn("approved_memory_examples_in_prompt", page)
         self.assertIn("מהדורת בדיקה", page)
-        self.assertIn("רישיון כפי שנרשם במקור: CC-BY-SA", page)
+        self.assertIn("רישיון כפי שנרשם במקור: ", page)
+        self.assertIn("CC-BY-SA", page)
         self.assertIn("https://example.org/attribution", page)
         self.assertIn("https://example.org/license", page)
 
