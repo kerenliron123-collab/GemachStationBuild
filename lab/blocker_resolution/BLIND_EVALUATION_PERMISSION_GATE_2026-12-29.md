@@ -209,3 +209,35 @@ The reviewer-page attribution/license display gap identified above has been fixe
 - Earlier run #52599326034 failed on two test assertions only; these expectations were corrected and the successful CI above validates the final changes.
 
 No experiment packet was generated, no reviewer page was shared, and no private holdout has been created. The 18 blind approvals are valid for private blind evaluation only; they do not authorize retrieval or training. The defined 20-source quality claim remains blocked until two additional independently authorized source groups are added and all other blind-isolation requirements pass.
+
+
+## Latest blocker patch — full-chain validation and license-version accuracy — 29 December 2026
+
+The prior provenance implementation was rechecked on the live blocker branch. The reviewer HTML already rendered edition, the recorded license label, exact source and attribution URLs, and supporting links; its packet parser already required HTTPS links and matching provenance across both A/B rows. No duplicate HTML rewrite was needed.
+
+A remaining control gap was closed in the standard packet-generation path:
+- `load_blind_source_permissions()` now calls `validate_blind_evaluation_source_permissions()` before loading any permission rows. Packet generation through the CLI therefore stops if the permission registry has a stale source-registry Git blob SHA, a missing/mismatched exact-source approval or hash, an invalid exclusion, incomplete source/rights checks, or any reopened retrieval/training/rewrite/weight flag.
+- Added regression coverage proving the loader fails closed when the full-chain validator rejects a stale registry.
+- Corrected the reviewer metadata for unversioned `CC-BY` / `CC-BY-SA` labels. The packet no longer links those records to CC BY-SA 4.0 as if that version had been verified. It links to the generic official Creative Commons overview and explicitly states that the exact license version was not recorded; the exact source, attribution and rights-evidence links remain present.
+- Updated the blocker CI workflow to compile both packet/page generators and run all `test_blind_*.py` suites whenever the permission, packet, or reviewer-page code/tests change.
+
+Successful validation: [CI #52599719517](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52599719517) on commit `a3c3b09a8c4ae2eec91b89b91bb507ccf68a7890`. The runtime permission check, blind registry validator, packet/page compilation, and blind-evaluation / packet-security / attribution regression-test step all completed successfully.
+
+The 18 user-approved sources and their scopes are unchanged. The two-source shortfall remains. No reviewer packet or page was generated/shared, no ratings or inference occurred, and no retrieval, training, SFT/LoRA, rewriting, or weight update was authorized or performed. No main/production/peer branch was changed and no merge or PR was opened.
+
+Current gate:
+```
+blind_evaluation_authorized_sources = 18
+minimum_complete_paired_sources    = 20
+additional_source_groups_needed    = 2
+permission_chain_guard             = passing
+reviewer_provenance_display        = implemented_and_tested
+private_blind_holdout_created      = false
+blind_quality_gate_passed          = false
+training_authorized_sources        = 0
+project_training_run_authorized    = false
+training_started                   = false
+model_weights_changed              = false
+```
+
+Next: source two additional exact-text candidates from a rights-verified pool, create an evaluation-only approval request for those exact records, and do not append them to the active permission registry until explicitly approved.
