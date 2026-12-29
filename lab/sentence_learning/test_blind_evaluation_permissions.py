@@ -35,7 +35,11 @@ def fixture_rows():
     }
     approval = {
         "approval_id": APPROVAL_ID, "status": "approved", "approval_type": "exact_source_preservation",
-        "source_id": SOURCE_ID, "source_text": TEXT, "approved_text": TEXT, "source_text_sha256": DIGEST,
+        "source_id": SOURCE_ID, "domain": "tanakh", "work": "Test Work",
+        "reference": "Test Work 1:1", "version_title": "Verified Test Edition",
+        "license": "Public Domain", "source_url": source["source_url"],
+        "attribution_url": source["attribution_url"],
+        "source_text": TEXT, "approved_text": TEXT, "source_text_sha256": DIGEST,
         "approval_scope": "exact_source_preservation_only", "source_checks": dict(CHECKS),
         "user_consent": {"received": True, "scope": "exact_source_preservation_only"},
     }
