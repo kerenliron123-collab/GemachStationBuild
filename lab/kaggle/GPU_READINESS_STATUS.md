@@ -55,3 +55,39 @@ Do not describe GPU readiness as passed until the report shows `gpu_preflight_pa
 
 - Notebook memory allocation report and assertions: commit `754fa0da9e01ec6ee38eba1f927b663573d0b674`.
 - Authentication path, queue guard, and GPU-branch workflow trigger: commit `40c94ff0eb46874da50257e767615dc904d19812`.
+
+
+## Actual runtime result — first corrected credential run (29 Dec 2026)
+
+GitHub Actions run [52620380603](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620380603) authenticated with Kaggle, passed the local metadata check, read-only quota check, and project-kernel queue check, and successfully submitted a private kernel with `--accelerator NvidiaTeslaT4`. Kaggle reported the kernel transitioning through `QUEUED` and `RUNNING`, then `ERROR`.
+
+The hardware report captured by the log was:
+
+- Runtime image: `gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66` (CPU image, not the GPU image).
+- PyTorch: `2.11.0+cpu`; `torch.version.cuda` was `null`.
+- `/dev/nvidia*`: no device nodes.
+- `nvidia-smi`: not found.
+- CUDA availability: false; devices: 0; GPU memory allocation and compute: false.
+- No model weights, datasets, or training were loaded or started.
+
+This proves the first authenticated Kaggle run did execute a kernel but was silently assigned the standard CPU runtime despite the requested T4 accelerator. It does not prove whether the remaining issue is Kaggle's backend/account allocation or image metadata selection.
+
+## Follow-up correction and second run
+
+Kaggle CLI issue [#1197](https://github.com/Kaggle/kaggle-cli/issues/1197) documents a related case where a pinned CPU/GPU Docker image caused a requested accelerator workload to execute on the standard CPU image. The documented workaround is to remove the `docker_image` pin and retain `docker_image_pinning_type: latest`, while ensuring the notebook does not carry a `dockerImageVersionId`.
+
+On 29 December 2026 commit `d0b94321ccc73c6fed7150fb06f7c7cd913d116a`:
+- Removed the explicit `docker_image` field from the generated Kaggle kernel metadata.
+- Kept `machine_shape=NvidiaTeslaT4`, `enable_gpu=true`, and `docker_image_pinning_type=latest`.
+- Changed the local guard to require that no `docker_image` pin is present.
+- The notebook remains free of Kaggle Docker-image version metadata.
+
+Second run: [52620743418](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52620743418). Authentication, metadata validation, quota check, queue inspection, and kernel submission passed. The run is/was still at the Kaggle runtime polling step when this report was updated; the second hardware result is not yet confirmed.
+
+## Current factual status
+
+- Kaggle credential handling and API authentication: passed.
+- GPU request submission: passed.
+- Actual NVIDIA device allocation: not yet established.
+- CUDA, real VRAM allocation, and compute smoke test: not yet established.
+- This branch is not GPU-ready until a successful hardware report is saved and verified.
