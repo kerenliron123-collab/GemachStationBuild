@@ -107,7 +107,7 @@ def read_candidate_request_summary(split_isolation_path: Path = DEFAULT_SPLIT_IS
     rows = read_jsonl(path, "Split-clean blind-evaluation candidate requests")
     if any(row.get("request_status") != "pending_user_decision" for row in rows):
         raise ValueError("Split-clean candidate requests must remain pending until separate user approval.")
-    if any(row.get("source_text_checked") is not False for row in rows):
+    if any(row.get("source_checks", {}).get("source_text_checked") is not False for row in rows):
         raise ValueError("Unverified candidate text must not be marked source_text_checked.")
     return {"split_clean_candidate_count": len(rows)}
 
