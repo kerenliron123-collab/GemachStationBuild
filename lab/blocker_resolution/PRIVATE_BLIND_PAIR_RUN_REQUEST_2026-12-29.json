@@ -1,0 +1,35 @@
+{
+  "request_id": "private-blind-pair-run-2026-12-29-01",
+  "requested_at": "2026-12-29",
+  "branch": "torah-lab-blocker-resolution",
+  "execution": "one_time_controlled_baseline_memory_pair_generation",
+  "exact_source_count": 20,
+  "required_intersection": {
+    "read_only_runtime_retrieval_sources": 17,
+    "isolated_private_blind_memory_comparison_sources": 3
+  },
+  "study_id": "torah-private-blind-pairs-2026-12-29",
+  "scope": "private_blind_evaluation_only",
+  "outputs": {
+    "reviewer_page": "encrypted_with_TORAH_BLIND_REVIEWER_PASSPHRASE",
+    "owner_mapping": "separately_encrypted_with_TORAH_BLIND_MAPPING_PASSPHRASE",
+    "plaintext_packets_uploaded": false,
+    "plaintext_mapping_uploaded": false
+  },
+  "controls": {
+    "runtime_editor_permission_changes": 0,
+    "training_permission_changes": 0,
+    "dataset_changes": 0,
+    "sft_or_lora": false,
+    "model_weight_updates": false,
+    "automatic_candidate_approval": false,
+    "human_blind_ratings_collected": false
+  },
+  "source_ids": {
+    "isolated_only_rambam": [
+      "rambam-98766ba89f5e6384fad2",
+      "rambam-12ba488370b34dfbb4e4",
+      "rambam-9e06d101e394534c5d28"
+    ]
+  }
+}
