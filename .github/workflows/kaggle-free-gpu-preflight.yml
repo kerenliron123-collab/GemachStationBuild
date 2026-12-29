@@ -222,12 +222,17 @@ jobs:
           from pathlib import Path
 
           root = Path(os.environ["RUNNER_TEMP"], "kaggle-fresh-kernel")
-          metadata_path = root / "kernel-metadata.json"
-          notebook_path = root / "gpu_preflight.ipynb"
-          if not metadata_path.is_file() or not notebook_path.is_file():
-              raise SystemExit("Kaggle did not return the saved kernel metadata and notebook.")
-          metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-          notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+          files = [path for path in root.rglob("*") if path.is_file()]
+          print("Kaggle pull files: " + json.dumps([str(path.relative_to(root)) for path in files]))
+          metadata_candidates = [path for path in files if path.name == "kernel-metadata.json"]
+          notebook_candidates = [path for path in files if path.suffix.lower() == ".ipynb"]
+          if len(metadata_candidates) != 1 or len(notebook_candidates) != 1:
+              raise SystemExit(
+                  "Expected one pulled kernel-metadata.json and one .ipynb; "
+                  f"found metadata={len(metadata_candidates)}, notebooks={len(notebook_candidates)}."
+              )
+          metadata = json.loads(metadata_candidates[0].read_text(encoding="utf-8"))
+          notebook = json.loads(notebook_candidates[0].read_text(encoding="utf-8"))
           kaggle_notebook_metadata = (notebook.get("metadata") or {}).get("kaggle") or {}
           enabled = str(metadata.get("enable_gpu", "")).strip().lower() == "true"
           shape = metadata.get("machine_shape")
@@ -250,8 +255,8 @@ jobs:
               raise SystemExit("The saved kernel is not configured to use the latest runtime image.")
           if image_version_pin_present:
               raise SystemExit("The notebook still pins an old Kaggle Docker image.")
-          if docker_image_present and pinning != "latest":
-              raise SystemExit("The kernel metadata still pins a specific Docker image.")
+          if docker_image_present:
+              raise SystemExit("The kernel metadata still contains a specific Docker image.")
           PY
 
       - name: Run the short GPU-only preflight on Kaggle
