@@ -71,8 +71,8 @@ jobs:
         run: |
           python lab/sentence_learning/train_dictalm_lora.py \
             --dataset-dir build/tanach-us-uxlc-sft \
-            --output-dir build/train-preflight-output \\
-            --project-authorization lab/sentence_learning/PROJECT_TRAINING_EXECUTION_AUTHORIZATION_2026-12-29.json \\
+            --output-dir build/train-preflight-output \
+            --project-authorization lab/sentence_learning/PROJECT_TRAINING_EXECUTION_AUTHORIZATION_2026-12-29.json \
             | tee build/tanach-sft-preflight.json
       - name: Verify counts, file hashes and closed training gates
         run: |
