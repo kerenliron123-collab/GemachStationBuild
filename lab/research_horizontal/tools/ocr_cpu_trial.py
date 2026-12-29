@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 HEBREW = re.compile(r"[\u05D0-\u05EA]")
+HEBREW_RUN = re.compile(r"[\\u05D0-\\u05EA]+")
 MARKS = re.compile(r"[\u0591-\u05C7]")
 SPACE = re.compile(r"\s+")
 
@@ -48,7 +49,7 @@ def normalize_words(text: str) -> list[str]:
     """
     text = unicodedata.normalize("NFC", text)
     text = MARKS.sub("", text)
-    return HEBREW.findall(text)
+    return HEBREW_RUN.findall(text)
 
 
 def edit_distance(a: list | str, b: list | str) -> int:
