@@ -118,7 +118,8 @@ jobs:
           import json
           from pathlib import Path
 
-          root = Path("${RUNNER_TEMP}") / "kaggle-gpu-probe"
+          import os
+          root = Path(os.environ["RUNNER_TEMP"]) / "kaggle-gpu-probe"
           metadata = json.loads((root / "kernel-metadata.json").read_text(encoding="utf-8"))
           notebook = json.loads((root / "gpu_preflight.ipynb").read_text(encoding="utf-8"))
           kaggle_metadata = (notebook.get("metadata") or {}).get("kaggle") or {}
@@ -243,15 +244,13 @@ jobs:
                               if row.get(key)), None)
                   if isinstance(ref, str) and "/" in ref and ref not in refs:
                       refs.append(ref)
-          for ref in (os.environ["KAGGLE_KERNEL_REF"],
-                      os.environ["KAGGLE_KERNEL_REF"].replace("-fresh", "")):
-              if ref not in refs:
-                  refs.append(ref)
+          previous_ref = os.environ["KAGGLE_KERNEL_REF"].removesuffix("-first-run")
+          if previous_ref not in refs:
+              refs.append(previous_ref)
 
           active = []
           errors = []
-          known = {os.environ["KAGGLE_KERNEL_REF"],
-                   os.environ["KAGGLE_KERNEL_REF"].replace("-fresh", "")}
+          known = {previous_ref}
 
           def inspect(ref):
               result = subprocess.run(
