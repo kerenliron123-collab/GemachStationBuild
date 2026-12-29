@@ -511,3 +511,35 @@ model_weights_changed = false
   - שער זכויות האימון האחרון run `52614563785`: **success** — 15 מקורות ממתינים לאישור זכויות אימון נפרד, 0 דוגמאות זכאיות לאימון.
 - ספירות מאומתות אחרי העדכון: 22 רשומות שימור מקור; 20 הרשאות שליפה; 17 הרשאות Blind; 17 בקשות Blind. אימון לא התחיל; GPU לא הופעל; משקולות לא השתנו.
 - ציון הפרויקט נשאר **43%**; שער האיכות עדיין false. אין שינוי ב-main/production ואין merge.
+
+
+## תיאום ושילוב שלושת מסלולי העבודה — 30 בדצמבר 2026
+
+### שילוב שבוצע בענף המחקר
+- PR #6 [Integrate training-rights audit](https://github.com/kerenliron123-collab/GemachStationBuild/pull/6) מוזג ב-squash ל-`torah-lab-stage-c`; commit שילוב: `4c7023466ce4722c3619f34edb15d3c27f4802ba`.
+- PR #7 [Add strict blind split-isolation gates](https://github.com/kerenliron123-collab/GemachStationBuild/pull/7) מוזג ב-squash ל-`torah-lab-stage-c`; commit שילוב: `98b904f403527e74001827ebc6b72b8f45e47e61`.
+- שני המיזוגים נשארו בתוך ענף המחקר. `main` לא השתנה; ראשו נשאר `bfb7827401f5cbdcad1e8818e56100ff68855a87`. ראש `torah-lab-stage-c` לאחר המיזוגים: `98b904f403527e74001827ebc6b72b8f45e47e61`.
+
+### בדיקות לאחר המיזוג
+- Torah training-rights gate validation, run `52624484716`: success. בדיקות הזכויות ובניית התור עברו; 15 מקורות פעילים, 15 החלטות pending תואמות, 0 הרשאות אימון, לא הופעל אימון ולא השתנו משקולות.
+- Torah sentence learning lab validation, run `52624541503`: success. 308 בדיקות Python עברו; בדיקות Node של source bridge עברו; בדיקת שרשרת הרשאות השליפה עברה.
+- Private blind evaluation security tests, run `52624541569`: success. מאמת ההרשאות וה-manifest עברו; 31 בדיקות עברו. אין בכך פתיחת שער האיכות.
+
+### מצב שלושת המסלולים לאחר תיאום
+1. **הרשאות אימון:** תור 15 מקורות; 15/15 החלטות מתועדות; 0 מאושרים לאימון; 15 pending. המיזוג הוסיף audit/ledger בלבד. אין SFT/LoRA, אימון או שינוי משקולות.
+2. **הערכה עיוורת:** 17 הרשאות קיימות; 3 מקורות נקיים ומורשים; 14 חסומים עקב חפיפה ל-Train/Validation/שאלות ציבוריות. 18 חלופות נקיות ברמת הפיצול בלבד, אך הנוסח/המהדורה טרם אומתו והן ממתינות להרשאה נפרדת. נדרשים לפחות 17 מקורות חדשים מאומתים ומורשים כדי להגיע לסף 20. לא נוצר packet ולא נפתח מפתח התשובות.
+3. **GPU:** נשאר בענף נפרד `torah-gpu-readiness`, ולא מוזג. הריצה `52623627679` קיבלה ב-Kaggle QUEUED/RUNNING אך נכשלה בחומרה: אין NVIDIA device, אין CUDA, אין VRAM allocation ואין חישוב GPU. יתרת מכסה של 30 שעות אינה הוכחת הקצאה. יש לעצור ניסיונות חוזרים עד בירור סיבת סביבת ה-CPU.
+
+### שערים ואחוז התקדמות
+- `project_training_run_authorized=false`
+- `blind_quality_gate_passed=false`
+- `gpu_training_ready=false`
+- `training_started=false`
+- `model_weights_changed=false`
+- ההתקדמות הכוללת נשארת **43%**. שני מיזוגים ו-CI ירוק מאשרים תשתית, הפרדת נתונים וכיסוי החלטות; הם אינם הוכחה לשיפור איכות, אינם משלימים 20 זוגות blind ואינם מאשרים GPU/אימון. לכן אין בסיס מקצועי להעלות את המדד ל-50%.
+
+### המשך ממוקד
+- Blind: להשלים אימות מקור/מהדורה עצמאי עבור 18 המועמדים, ולאחר מכן לקבל הרשאה נפרדת לכל מקור. אסור להחליש את שער החפיפה או להכניס את 14 המקורות החסומים.
+- GPU: לברר מדוע ה-Kaggle T4 request מפעיל סביבת CPU למרות metadata שהתקבל; לא לבצע עוד push/ריצות עד לבירור.
+- Training rights: להמשיך פניות זכויות והכרעות נפרדות; אין לשנות `pending` ללא ראיות והרשאה מפורשת.
+- אין שינוי ב-main/production, אין אימון ואין שינוי משקולות.
