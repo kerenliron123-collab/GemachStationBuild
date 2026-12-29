@@ -10,12 +10,21 @@ import re
 from pathlib import Path
 from typing import Any
 from collections import Counter
+import math
 
 from dictalm_environment_preflight import run_environment_preflight, resolve_model_revision
 
 MODEL_ID = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}
 SPLITS = ("train", "validation", "test")
+
+
+def _extract_validation_loss(metrics: dict[str, Any], prefix: str) -> float:
+    key = f"{prefix}_loss"
+    value = metrics.get(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+        raise RuntimeError(f"Validation metrics are missing a finite {key} value.")
+    return float(value)
 
 
 def _fingerprint(rows: list[dict[str, Any]]) -> str:
@@ -445,7 +454,7 @@ def run_lora_training(
 
     lora = LoraConfig(
         task_type=TaskType.CAUSAL_LM, r=8, lora_alpha=16, lora_dropout=0.05,
-        target_modules=targets, bias="none",
+        target_modules=targets, bias="none", init_lora_weights=True,
     )
     args = SFTConfig(
         output_dir=str(output / "trainer_checkpoints"),
@@ -486,6 +495,37 @@ def run_lora_training(
     if not trainable or any("lora_" not in name for name in trainable):
         raise RuntimeError("Base model parameters are unexpectedly trainable; aborting.")
 
+    lora_b_parameters = [
+        parameter.detach()
+        for name, parameter in trainer.model.named_parameters()
+        if "lora_B" in name
+    ]
+    if not lora_b_parameters or any(torch.count_nonzero(parameter).item() != 0 for parameter in lora_b_parameters):
+        raise RuntimeError("LoRA initialization is not a zero-delta adapter; baseline would not represent the base model.")
+
+    # Capture the frozen base model's validation loss before any optimizer step.
+    # PEFT's default no-op initialization is verified above; no source/test split is read here.
+    baseline_validation_metrics = trainer.evaluate(metric_key_prefix="baseline")
+    baseline_validation_loss = _extract_validation_loss(
+        baseline_validation_metrics, "baseline"
+    )
+    baseline_report = {
+        "status": "base_model_validation_baseline_completed",
+        "base_model": MODEL_ID,
+        "model_revision": model_revision,
+        "dataset_fingerprints": bundle["manifest"].get("dataset_fingerprints"),
+        "validation_examples": len(bundle["validation_rows"]),
+        "validation_metrics": baseline_validation_metrics,
+        "validation_loss": baseline_validation_loss,
+        "metric_scope": "validation_loss_only_not_blind_human_quality",
+        "lora_adapter_initialization_is_zero_delta": True,
+        "training_started": False,
+        "model_weights_changed": False,
+        "test_split_loaded": False,
+        "test_split_read": False,
+    }
+    _write_json_atomic(output / "baseline-validation-report.json", baseline_report)
+
     state_path = output / "training-state.json"
     _write_json_atomic(state_path, {
         "status": "training_started",
@@ -494,6 +534,8 @@ def run_lora_training(
         "environment_preflight": str(output / "environment-preflight.json"),
         "dataset_fingerprints": bundle["manifest"].get("dataset_fingerprints"),
         "quality_gate": validated_quality_gate,
+        "baseline_validation_loss": baseline_validation_loss,
+        "baseline_report": str(output / "baseline-validation-report.json"),
         "base_model_frozen": True,
         "test_split_loaded_for_training": False,
         "test_split_read_for_training": False,
@@ -515,7 +557,11 @@ def run_lora_training(
     adapter_dir = output / "adapter"
     trainer.save_model(str(adapter_dir))
     tokenizer.save_pretrained(str(adapter_dir))
-    validation_metrics = trainer.evaluate()
+    trained_validation_metrics = trainer.evaluate(metric_key_prefix="trained")
+    trained_validation_loss = _extract_validation_loss(
+        trained_validation_metrics, "trained"
+    )
+    validation_loss_delta = trained_validation_loss - baseline_validation_loss
     adapter_files = [
         p for p in adapter_dir.rglob("*")
         if p.is_file() and p.name in {"adapter_model.safetensors", "adapter_model.bin"}
@@ -550,7 +596,14 @@ def run_lora_training(
         ),
         "base_model_frozen": True,
         "train_metrics": train_result.metrics,
-        "validation_metrics": validation_metrics,
+        "baseline_validation_metrics": baseline_validation_metrics,
+        "trained_validation_metrics": trained_validation_metrics,
+        "baseline_validation_loss": baseline_validation_loss,
+        "trained_validation_loss": trained_validation_loss,
+        "validation_loss_delta_trained_minus_baseline": validation_loss_delta,
+        "validation_loss_improved": validation_loss_delta < 0,
+        "validation_metric_scope": "validation_loss_only_not_blind_human_quality",
+        "baseline_report_path": str(output / "baseline-validation-report.json"),
         "model_weights_changed": True,
         "change_scope": "LoRA adapter weights only; original DictaLM base weights remain unchanged.",
     }
