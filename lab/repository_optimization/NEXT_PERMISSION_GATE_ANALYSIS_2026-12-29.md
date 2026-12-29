@@ -44,3 +44,7 @@
 ## החלטה
 
 המשימה בעלת התשואה הגבוהה ביותר אינה להוסיף עוד הרשאת שליפה, אלא ליצור **מסלול הרשאה נפרד ל-Blind/holdout** ובמקביל לסגור **זכויות אימון לפי מקור**. שתי הפעולות הן תנאים נפרדים; אין לעקוף אף אחת מהן.
+
+## פער אכיפה שנמצא בקוד — הרשאת Blind
+
+בדיקת הקוד המעמיקה מצאה ש-build_blind_packet ב-prepare_blind_review.py בודק זוגיות ו-strict fidelity אך אינו בודק הרשאת Blind לכל מקור. מריץ multi-source שומר מזהי runtime permission, אך אינו מעביר בדוח את blind_evaluation_allowed/private_blind_holdout_eligible; בדיקות test_blind_review.py אינן כוללות מקרי דחייה עבור read-only בלבד, הרשאה חסרה או public_test_overlap. ה-workflow הכבד עדיין מושבת, ולכן זהו פער הגנתי latent ולא הרצה לא מורשית שזוהתה. הצעת תיקון מפורטת, עם שדות הרשאה ובדיקות fail-closed: BLIND_PERMISSION_ENFORCEMENT_PROPOSAL_2026-12-29.md.

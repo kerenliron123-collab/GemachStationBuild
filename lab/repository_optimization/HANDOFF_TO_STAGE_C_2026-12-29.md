@@ -106,3 +106,11 @@
 - דוח revalidation מלא: STAGE_C_RUNTIME_PERMISSION_AUDIT_2026-12-29.md. ניתוח פערי ההרשאה והמלצת ההמשך: NEXT_PERMISSION_GATE_ANALYSIS_2026-12-29.md.
 
 העדכון נשמר בענף המחקר בלבד. אין שינוי ב-stage-c, main או production, ואין PR/merge.
+
+## ממצא נוסף למסלול האורכי — אכיפת הרשאת Blind לפני יצירת packet
+
+- בדיקה ישירה של run_multi_source_memory_experiment.py, prepare_blind_review.py ו-test_blind_review.py מצאה ששלב יצירת Blind מאמת paired reports ו-strict fidelity, אך אינו מאמת הרשאה נפרדת להערכה עיוורת/holdout לכל מקור.
+- דוח multi-source שומר permission_id/approval_id/source_id ו-usage_scope, אך לא מעביר blind_evaluation_allowed או private_blind_holdout_eligible. בונה packet אינו מקבל קובץ הרשאות Blind ואינו משווה SHA מול הרשאה כזו.
+- בדיקות blind-private-eval-tests.yml מכסות packet/הצפנה; לא נמצאו בהן בדיקות הרשאה. ה-workflow הכבד torah-dictalm-sentence-smoke.yml מושבת ב-if:false, ולכן לא זוהתה כרגע הרצה אוטומטית פעילה שיוצרת packet ללא הרשאה. זהו פער הגנתי לפני הפעלה ידנית או עתידית.
+- כל 19 הרשאות השליפה הפעילות מסומנות blind_evaluation_allowed=false ו-private_blind_holdout_eligible=false. אין להשתמש בהן ל-Blind ללא אישור נפרד.
+- הצעה מפורטת: BLIND_PERMISSION_ENFORCEMENT_PROPOSAL_2026-12-29.md. אין שינוי ב-stage-c; זו הצעה בלבד.
