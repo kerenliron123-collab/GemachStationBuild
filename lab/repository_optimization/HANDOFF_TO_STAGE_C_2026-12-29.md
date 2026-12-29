@@ -1,18 +1,108 @@
+# Handoff למסלול האורכי — audit חפיפות חוזר — 29.12.2026
+
+## עדכון מסלול המחקר
+- ענף המחקר: torah-lab-repo-optimization
+- ראש ענף המחקר בעת ההעברה: 85304a8c12f43de42311ada44b4a221c8168fd61
+- קובץ הכלי: lab/repository_optimization/audit_split_content_collisions.py
+- בדיקות: lab/repository_optimization/test_audit_split_content_collisions.py — 8/8 עברו מקומית.
+- הוראות: SPLIT_COLLISION_AUDIT_TOOL_2026-12-29.md
+- שחזור היסטורי: SPLIT_COLLISION_AUDIT_REPRODUCTION_2026-12-29.md
+- דוח ניסויים: EXPERIMENT_RESULTS_2026-12-29.md
+- רישום מלא: NORMALIZED_SPLIT_COLLISION_REGISTER_2026-12-29.md
+
+## ממצאי audit ששוחזרו
+על Artifacts של run 52008908088 (26.12.2026):
+- train: 101,539.
+- validation: 12,480.
+- blind excerpt prompts מסוג reference_lookup_exact_excerpt: 12,326.
+- train-validation: 10 חפיפות מנורמלות.
+- train-blind: 7.
+- validation-blind: 1.
+- raw exact SHA-256: אפס בכל המעברים.
+- 35 קבוצות כפילות מנורמלת בתוך train; אפס בתוך validation ו-blind.
+- זמן ריצה בסביבת הבדיקה: 17.12 שניות; peak RSS כ־266 MB.
+
+**תיקון ספירה חשוב:** 8 שאלות blind מסוג reference_lookup_exact_excerpt מושפעות. לכל רשומה יש גם prompt מסוג verbatim_retrieval_exact_reference, אבל הוא מציג מראה מקום בלבד ולא את הקטע החוזר. אין לספור 16 שאלות מושפעות; יש לסמן/להחריג 8 שאלות excerpt בלבד במדד איתור מראי המקום עד להכרעה.
+
+הכלי קורא את train, validation ואת questions.jsonl בלבד; אינו פותח answer key או מפת מיפוי. הוא כלי audit ולא משנה Artifacts, workflows, הרשאות או משקולות. הכלי אינו מאמת מראי מקום או רישיונות.
+
+## עדכון שנצפה במסלול האורכי בעת ההעברה
+ענף torah-lab-stage-c נצפה כעת ב־364029acf4340e5e448ec3cf58a6d4bf0449629b.
+מאז head הקודם שנבדק, נוספו בניית בקשות הרשאת שליפה נפרדת ו־CI:
+- 19 בקשות שליפה נוספות נוצרו במצב pending_user_decision בלבד.
+- מקור אחד בלבד מורשה כרגע לשליפה; 19 בקשות נוספות אינן הרשאות.
+- 0 מקורות מורשים לאימון.
+- project_training_run_authorized=false.
+- blind_quality_gate_passed=false.
+- gpu_training_ready=false.
+- training_started=false; model_weights_changed=false.
+- אחוז התקדמות כולל כפי שמופיע בדוח stage-c: 43%.
+- ה-smoke הכבד נשאר כבוי. לא להסב pending permission requests להרשאות; נדרשת החלטה נפרדת.
+
+## פעולות מומלצות למסלול האורכי
+1. בכל build חדש להריץ את כלי ה־collision audit על פלט train/validation ועל blind questions בלבד, ולשמור JSON + Markdown כתוצרים של אותה ריצה.
+2. לא להוסיף את הכלי כ־CI gate אוטומטי לפני החלטה איך לטפל בנוסחאות חוזרות, התאמות קצרות ופסוקים מקבילים. אפשר להפעיל ידנית/בשלב בדיקת איכות.
+3. עד להכרעה, לסמן את 8 שאלות ה־excerpt החופפות ב־blind כ־pending או להוציאן ממדד reference lookup. לנהל בנפרד את 10 חזרות train-validation.
+4. לא לשנות את ה־Artifacts הישנים. יצירת holdout חדש מחייבת build, manifest ו־SHA חדשים; אין לקרוא מפתח תשובות במסגרת audit הזה.
+5. להמשיך להפריד בין הרשאת שליפה, הרשאת הערכה והרשאת אימון. במיוחד, Choshen Mishpat 388:3 נשאר pending לשימוש הערכה ואינו מאושר לאימון על בסיס הדוח הזה.
+
+## תחום השינויים בענף המחקר
+השינויים האחרונים בענף זה מוגבלים לששת הקבצים תחת lab/repository_optimization:
+- כלי Python חדש.
+- בדיקות יחידה חדשות.
+- מדריך שימוש.
+- דוח שחזור.
+- תיקון רישום השאלות שנפגעו.
+- עדכון דוח הניסויים.
+
+לא בוצעו שינויים ב־torah-lab-stage-c, main, production, workflows, train/validation/test, secrets, checkpoints או weights. אין PR או merge.
+
+
+## עדכון מצב מקביל בענף האורכי — 29.12.2026, snapshot מאוחר
+
+נבדק ראש הענף `torah-lab-stage-c`: `4954b9f27ea9b2fabda579c789bef56451aab990`. מאז snapshot הקודם `364029acf4340e5e448ec3cf58a6d4bf0449629b` נוספו שני commits ששינו רק:
+- `lab/sentence_learning/approved_runtime_source_memory_data.js`
+- `lab/sentence_learning/runtime_memory_permissions.jsonl`
+
+בדיקה ישירה של קובצי הרישום מצאה:
+- 20 רשומות הרשאת שליפה, כולן `permission_status=approved` ו־`runtime_retrieval_allowed=true`.
+- פילוח: תנ״ך 6, בבלי 4, ירושלמי 4, רמב״ם 4, שולחן ערוך 2.
+- 19 הרשאות נוספות קיבלו תיעוד מפורש שאושרו לשימוש `read_only_exact_source_retrieval`; הרשאה אחת קיימת קודמת נשמרה ללא שינוי.
+- בכל 20 הרשומות: `sft_eligible=false`, `lora_eligible=false`, `blind_evaluation_allowed=false`, `private_blind_holdout_eligible=false`.
+- לכן יש כעת 20 מקורות לשליפה מדויקת בלבד, אך **אפס מקורות המורשים לאימון ואפס מקורות/זוגות המורשים להערכה עיוורת** לפי שדות ההרשאה. אין להתייחס ל־20 אלה כהשלמת שער 20 הזוגות.
+- בדיקת commit status של GitHub החזירה רשימת statuses ריקה; לא מצאתי אישור CI לרישום החדש, ולכן נדרש אימות validator/CI בענף האורכי.
+
+העדכון נצפה בלבד; מסמך זה עודכן בענף המחקר ולא נכתב דבר לענף `torah-lab-stage-c`. הרשאות השליפה אינן משנות את מסקנות ה־collision audit: 8 שאלות excerpt עיוורות חופפות היסטוריות, והכלי החדש אינו רשאי לפתוח מפתח תשובות. אין אימון, שינוי משקולות או שינוי ל־main/production.
+
+
+## תיקון snapshot הרשאות stage-c — בדיקה מאוחרת יותר, 29.12.2026
+
+הסעיף הקודם שתיאר 20 הרשאות שליפה מתייחס ל-snapshot קודם ומוחלף בממצאים העדכניים:
+
+- כעת נמצאו 19 הרשאות `read_only_exact_source_retrieval` מאושרות, מול 19 רשומות JS תואמות ו-21 אישורי מקור. חלוקה: תנ״ך 6, בבלי 4, ירושלמי 4, רמב״ם 4, שולחן ערוך 1.
+- התאמה של מזהי מקור/אישור וגיבוב Git של קובץ ה-JS תקינה. עדיין 0 הרשאות אימון ו-0 הרשאות הערכה עיוורת. נדרש מקור נוסף אחד כדי להגיע לסף 20 מקורות שליפה ל-smoke.
+- חושן משפט שפ״ח:ג׳ הופיע ב-snapshot הקודם והוסר כעת מרישום runtime ומקובץ ההרשאות, אך נשאר ב-`human_approvals.jsonl`. סיבת ההסרה אינה מפורשת בקבצים שנבדקו; אין להסיק ביטול מפורש, ואין להחזירו ללא הבהרה והרשאה תקפה.
+- נמצא שהוולידטור הקיים צפוי להיכשל: ברשומת אורח חיים קי״ז:ד׳ חסרים `permission_approval_scope`, `sft_training_excluded_by_user`, `public_test_overlap`; ב-18 הרשומות החדשות שדה ראיית האישור שונה בין JSONL ל-JS ולכן בדיקת השוויון המדויק נכשלת.
+- דוחות stage-c עדיין מתארים 1 הרשאה ו-19 בקשות pending; הם אינם משקפים את הרישום החי.
+
+הבדיקה היא סטטית מול תנאי הוולידטור והרשומות, לא הרצת Python או CI. פירוט, גיבובי הקבצים והצעדים המדויקים: [STAGE_C_RUNTIME_PERMISSION_AUDIT_2026-12-29.md](STAGE_C_RUNTIME_PERMISSION_AUDIT_2026-12-29.md).
+
+הבדיקה נשמרה בענף המחקר בלבד. אין שינוי ב-stage-c, ב-main, בייצור, ב-workflows, בנתונים, בהרשאות או במשקולות.
 
 
 ## תיקון snapshot הרשאות — revalidation אחרי CI מוצלח — 29.12.2026
 
-העדכון הזה **מחליף** את סעיף התיקון הקודם שהסתיים בטענה על שלושה שדות חסרים ו-18 אי-התאמות ראיית אישור. אותה אזהרה אינה תקלה פעילה ב-snapshot העדכני.
+העדכון הזה מחליף את סעיף התיקון הקודם שהסתיים בטענה על שלושה שדות חסרים ו-18 אי-התאמות ראיית אישור. אותה אזהרה אינה תקלה פעילה ב-snapshot העדכני.
 
-- ענף stage-c נבדק בראש `2e73748ad7f25fe70da45b4dad7d2bc32f59dc34`.
+- ענף stage-c נבדק בראש 2e73748ad7f25fe70da45b4dad7d2bc32f59dc34.
 - נמצאו 19 הרשאות שליפה פעילות, 19 רשומות JS תואמות ו-19 approval/source IDs ייחודיים. ה-Git blob SHA בכל ההרשאות תואם ל-JS registry הנוכחי.
 - כל 19 ההרשאות מוגבלות ל-read_only_exact_source_retrieval; SFT/LoRA/שכתוב/עדכון משקולות/Blind/private holdout נשארים false.
-- CI #52590287579 עבר על commit `d77a2b5749a6e7faf223c53436861f1ea0faa277`: permission validator success, Python 293/293, Node 95/95. מאז ועד ראש הענף הנוכחי השתנו רק HANDOFF, PROJECT_PROGRESS ו-RUNTIME_RETRIEVAL_PERMISSION_REVIEW_GUIDE; קובצי ההרשאות, ה-JS, הוולידטור והבדיקות לא השתנו.
+- CI #52590287579 עבר על commit d77a2b5749a6e7faf223c53436861f1ea0faa277: permission validator success, Python 293/293, Node 95/95. מאז ועד ראש הענף הנוכחי השתנו רק HANDOFF, PROJECT_PROGRESS ו-RUNTIME_RETRIEVAL_PERMISSION_REVIEW_GUIDE; קובצי ההרשאות, ה-JS, הוולידטור והבדיקות לא השתנו.
 - חושן משפט שפ״ח:ג׳ אינו בקשת הרשאה שאבדה ללא הסבר: קיים אישור שימור נוסח, אך שליפה חסומה ב-fail-closed exclusion בשל סתירת זכויות Sefaria PD מול NLI copyright_restricted_no_license והיעדר אימות scan/layer. אין להפעיל עד יישוב הסתירה. ברכות ב׳ ע״א/משנה נשאר לא שלם.
 - פילוח 19 הפעילים: תנ״ך 6, בבלי 4, ירושלמי 4, רמב״ם 4, שו״ע 1. רישיונות: CC-BY 4, CC-BY-SA 14, PD 1.
 - קובץ training_rights_decisions.jsonl מכיל 14 החלטות pending ו-0 הרשאות אימון.
 - נקודת ייעול קריטית: הרשאת שליפה 20 לא תפתח את שער ה-Blind; כל 19 הרשאות השליפה אוסרות שימוש ב-holdout ובהערכה עיוורת. צריך מסלול הרשאה נפרד להערכה עיוורת ו-holdout פרטי, ומסלול נפרד לזכויות אימון.
-- שערים נשארים: 19 runtime retrieval;‏ 0 blind/private holdout;‏ 0 training; project_training_run_authorized=false; blind_quality_gate_passed=false; gpu_training_ready=false; training_started=false; model_weights_changed=false. ההתקדמות בפרויקט 43%.
-- דוח revalidation מלא: `STAGE_C_RUNTIME_PERMISSION_AUDIT_2026-12-29.md`. ניתוח פערי ההרשאה והמלצת ההמשך: `NEXT_PERMISSION_GATE_ANALYSIS_2026-12-29.md`.
+- שערים נשארים: 19 runtime retrieval; 0 blind/private holdout; 0 training; project_training_run_authorized=false; blind_quality_gate_passed=false; gpu_training_ready=false; training_started=false; model_weights_changed=false. ההתקדמות בפרויקט 43%.
+- דוח revalidation מלא: STAGE_C_RUNTIME_PERMISSION_AUDIT_2026-12-29.md. ניתוח פערי ההרשאה והמלצת ההמשך: NEXT_PERMISSION_GATE_ANALYSIS_2026-12-29.md.
 
-העדכון הזה נשמר בענף המחקר בלבד. אין שינוי ב-stage-c, main או production, ואין PR/merge.
+העדכון נשמר בענף המחקר בלבד. אין שינוי ב-stage-c, main או production, ואין PR/merge.
