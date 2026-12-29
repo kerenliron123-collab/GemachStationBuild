@@ -96,3 +96,10 @@ Documented sample target for this project:
 - API documentation: https://developers.sefaria.org/reference/get-v3-texts
 
 The API request itself could not be fetched by this runtime. No API response, section text bytes, or response hash is claimed. If retrieved locally, preserve the returned versionTitle, versionSource, license and raw response SHA-256, and do not treat a single siman as the complete export or as a training permission.
+
+
+## Physical scan image review
+
+The Commons cover preview and PDF page 51 thumbnail were visually inspected through the Commons/Wikisource rendering. The cover reads `מגיני ארץ / שולחן ערוך אורח חיים / חלק ראשון / ירושלים`; page 51 is a dense multi-column page with central body text and commentary regions. Wikisource labels it Orach Chaim 25 and printed page 23, but its English text is marked not proofread. This provides a section/page navigation anchor and layout evidence, not verified Hebrew transcript or proof that the scanned physical copy is the same catalogue copy as the Sefaria digital text source.
+
+The browser-rendered page thumbnail could not be downloaded into the local runtime. No scan SHA-256, local crop, OCR, or text-line alignment has been produced.

@@ -265,5 +265,27 @@
     "requested_for": "Targeted section sample for visual page 51 / Siman 25 alignment only",
     "status": "documented_route_not_yet_fetched",
     "note": "This section API response is not the full raw export and cannot substitute for the 14-record export or its whole-file SHA-256."
+  },
+  "scan_page_visual_audit": {
+    "commons_file": "שולחן ערוך אורח חיים חלק ראשון.pdf",
+    "source_page_number_zero_based": 50,
+    "source_page_label": 51,
+    "printed_page_number": 23,
+    "siman": 25,
+    "wikisource_page_url": "https://en.wikisource.org/wiki/Page:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/51",
+    "wikisource_transcription_language": "English",
+    "wikisource_proofread_status": "not_proofread",
+    "wikisource_visible_content_anchor": "Orach Chaim 25 — Laws of tefillin; English page transcription includes sections 12 and 13",
+    "page_image_preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/page51-1280px-שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf.jpg",
+    "cover_image_preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf/page1-1280px-שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf.jpg",
+    "visual_review": {
+      "cover": "The rendered cover visibly reads Maginei Eretz, Shulchan Aruch Orach Chaim, volume I, Jerusalem.",
+      "page_51": "Dense multi-column printed page with central body text and surrounding commentary regions; multiple type/script regions are visible.",
+      "page_alignment_level": "section_and_printed_page_anchor_only",
+      "local_image_downloaded": false,
+      "region_coordinates_recorded": false,
+      "exact_hebrew_line_alignment": false
+    },
+    "use_boundary": "Visual review is for page navigation and layout stratification only. Do not use the unproofread English Wikisource transcription as Hebrew OCR ground truth."
   }
 }

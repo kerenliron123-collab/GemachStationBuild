@@ -225,3 +225,18 @@ This verifies the script's offline logic and file integrity only. It does not me
 ## Targeted API route for first page alignment
 
 For a focused first alignment, Sefaria's Texts v3 API documentation supports an exact-version request to `Shulchan_Arukh,_Orach_Chayim.25` with `version=hebrew|Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893` and `fill_in_missing_segments=0`. This avoids silently filling missing text from another edition. The API route is documented but the response was not obtained in this runtime; the first sample remains pending. It is a page-alignment helper only, not the full 14-record corpus or an authorization for training.
+
+
+## Scan-page visual review — 2026-12-29
+
+The Commons file page and two rendered page previews were opened directly.
+
+- **Cover preview (PDF page 1):** visually reads `מגיני ארץ`, `שולחן ערוך אורח חיים`, `חלק ראשון`, and `ירושלים`. This is consistent with a Lemberg/Maginei Eretz Orach Chaim volume, but it does not by itself identify which NLI physical-copy record supplied the scan.
+- **Page preview (PDF page 51):** the thumbnail is a dense, multi-column page with the main text and surrounding commentary regions. It confirms that one page-level CER score would conflate distinct text blocks and layout/reading-order issues.
+- Commons file details: 325 pages, 1,620 × 2,435 pixels, 110.45 MB, scanned by Sefaria from legacy NLI ID `NNL_ALEPH001157672`, described as a Jerusalem 1958–1961 mechanical reprint of Lemberg 1893; Commons labels the scan Public Domain / PDM 1.0.
+- Wikisource page 51 labels the page `Orach Chaim 25 — Laws of tefillin`, shows printed page number `23`, and displays English text for sections 12–13. The page is explicitly marked **needs proofreading**. Its text is not Hebrew ground truth and cannot be used for CER/WER reference.
+- The thumbnails were viewable in the browser but were **not downloaded into the local OCR environment**. No local crops, pixel coordinates, page hash or OCR result were created.
+
+### Revised use
+
+The page is now a stronger **visual navigation/layout-stratification anchor** for siman 25. The base text and commentary blocks must still be aligned separately to the exact Sefaria Hebrew payload (or another proven edition-equivalent witness). Keep the exact scan-to-text copy relationship, all 14 payload downloads, model overlap, and hold-out freeze pending.
