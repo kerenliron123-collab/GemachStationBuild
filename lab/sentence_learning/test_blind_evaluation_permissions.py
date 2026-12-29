@@ -135,6 +135,16 @@ class BlindEvaluationPermissionTests(unittest.TestCase):
             self.assertEqual(result["training_authorized_sources_from_this_registry"], 0)
             self.assertEqual(result["runtime_retrieval_authorized_by_this_registry"], 0)
 
+    def test_permission_validator_does_not_claim_complete_experiment_pairs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = validate_blind_evaluation_source_permissions(*self.write_fixture(Path(tmp)))
+            self.assertEqual(result["approved_blind_evaluation_permission_records"], 1)
+            self.assertEqual(result["additional_permission_records_needed_to_reach_20"], 19)
+            self.assertIs(result["pair_completeness_checked"], False)
+            self.assertIsNone(result["complete_paired_source_groups_verified"])
+            self.assertIs(result["private_blind_holdout_created"], False)
+            self.assertIs(result["blind_quality_gate_passed"], False)
+
     def test_public_test_overlap_is_rejected_when_added_to_permissions(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = self.write_fixture(Path(tmp))
