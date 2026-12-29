@@ -9,13 +9,25 @@ from pathlib import Path
 from prepare_sft_dataset import prepare_dataset
 from test_prepare_sft_dataset import make_rows
 from train_dictalm_lora import (
-    _write_json_atomic, run_lora_training, validate_dataset_bundle,
+    _extract_validation_loss, _write_json_atomic, run_lora_training, validate_dataset_bundle,
     validate_project_training_authorization, validate_quality_gate,
     validate_quality_gate_report,
 )
 
 
 class TrainDictalmLoraTests(unittest.TestCase):
+    def test_extracts_finite_prefixed_validation_loss(self):
+        self.assertEqual(_extract_validation_loss({"baseline_loss": 2.5}, "baseline"), 2.5)
+        self.assertEqual(_extract_validation_loss({"trained_loss": 1.9}, "trained"), 1.9)
+
+    def test_rejects_missing_or_nonfinite_validation_loss(self):
+        with self.assertRaisesRegex(RuntimeError, "baseline_loss"):
+            _extract_validation_loss({}, "baseline")
+        with self.assertRaisesRegex(RuntimeError, "finite baseline_loss"):
+            _extract_validation_loss({"baseline_loss": float("nan")}, "baseline")
+        with self.assertRaisesRegex(RuntimeError, "finite trained_loss"):
+            _extract_validation_loss({"trained_loss": float("inf")}, "trained")
+
     def _write_bundle(self, root: Path):
         splits, manifest = prepare_dataset(
             make_rows(), seed=42, min_examples=20, min_source_groups=20
