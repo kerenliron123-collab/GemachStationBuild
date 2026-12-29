@@ -198,70 +198,6 @@ jobs:
 
 
 
-      - name: Save fresh private kernel version without executing
-        env:
-          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
-        run: |
-          set -euo pipefail
-          kaggle kernels push \
-            --path "${RUNNER_TEMP}/kaggle-gpu-probe" \
-            --no-run
-          echo "Saved fresh private Kaggle kernel without running cells: ${KAGGLE_KERNEL_REF}"
-
-      - name: Verify saved Kaggle runtime metadata (read-only)
-        env:
-          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
-        run: |
-          set -euo pipefail
-          mkdir -p "${RUNNER_TEMP}/kaggle-fresh-kernel"
-          kaggle kernels pull "${KAGGLE_KERNEL_REF}" \
-            --path "${RUNNER_TEMP}/kaggle-fresh-kernel" \
-            --metadata
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          root = Path(os.environ["RUNNER_TEMP"], "kaggle-fresh-kernel")
-          files = [path for path in root.rglob("*") if path.is_file()]
-          print("Kaggle pull files: " + json.dumps([str(path.relative_to(root)) for path in files]))
-          metadata_candidates = [path for path in files if path.name == "kernel-metadata.json"]
-          notebook_candidates = [path for path in files if path.suffix.lower() == ".ipynb"]
-          if len(metadata_candidates) != 1 or len(notebook_candidates) != 1:
-              raise SystemExit(
-                  "Expected one pulled kernel-metadata.json and one .ipynb; "
-                  f"found metadata={len(metadata_candidates)}, notebooks={len(notebook_candidates)}."
-              )
-          metadata = json.loads(metadata_candidates[0].read_text(encoding="utf-8"))
-          notebook = json.loads(notebook_candidates[0].read_text(encoding="utf-8"))
-          kaggle_notebook_metadata = (notebook.get("metadata") or {}).get("kaggle") or {}
-          enabled = str(metadata.get("enable_gpu", "")).strip().lower() == "true"
-          shape = metadata.get("machine_shape")
-          pinning = metadata.get("docker_image_pinning_type")
-          docker_image_present = bool(metadata.get("docker_image"))
-          image_version_pin_present = bool(kaggle_notebook_metadata.get("dockerImageVersionId"))
-          report = {
-              "enable_gpu": enabled,
-              "machine_shape": shape,
-              "docker_image_pinning_type": pinning,
-              "docker_image_present": docker_image_present,
-              "notebook_docker_image_version_pin_present": image_version_pin_present,
-              "kernel_type": metadata.get("kernel_type"),
-              "is_private": metadata.get("is_private"),
-          }
-          print(json.dumps(report, ensure_ascii=False))
-          if not enabled or shape != "NvidiaTeslaT4":
-              raise SystemExit("The saved kernel does not request NvidiaTeslaT4.")
-          if pinning not in (None, "", "latest"):
-              raise SystemExit("The saved kernel specifies a non-latest runtime image pin.")
-          if image_version_pin_present:
-              raise SystemExit("The notebook still pins an old Kaggle Docker image.")
-          if docker_image_present:
-              raise SystemExit("The kernel metadata still contains a specific Docker image.")
-          if pinning in (None, "") and not docker_image_present and not image_version_pin_present:
-              print("Kaggle omitted the optional pinning field; no specific Docker image is pinned.")
-          PY
-
       - name: Inspect recent owned Kaggle sessions (read-only)
         env:
           KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
@@ -330,6 +266,101 @@ jobs:
               raise SystemExit("An owned Kaggle batch kernel is already queued/running; refusing another session.")
           PY
 
+      - name: Save fresh private kernel version without executing
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        run: |
+          set -euo pipefail
+          kaggle kernels push \
+            --path "${RUNNER_TEMP}/kaggle-gpu-probe" \
+            --no-run
+          echo "Saved fresh private Kaggle kernel without running cells: ${KAGGLE_KERNEL_REF}"
+
+      - name: Verify saved Kaggle runtime metadata (read-only)
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/kaggle-fresh-kernel"
+          kaggle kernels pull "${KAGGLE_KERNEL_REF}" \
+            --path "${RUNNER_TEMP}/kaggle-fresh-kernel" \
+            --metadata
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"], "kaggle-fresh-kernel")
+          files = [path for path in root.rglob("*") if path.is_file()]
+          print("Kaggle pull files: " + json.dumps([str(path.relative_to(root)) for path in files]))
+          metadata_candidates = [path for path in files if path.name == "kernel-metadata.json"]
+          notebook_candidates = [path for path in files if path.suffix.lower() == ".ipynb"]
+          if len(metadata_candidates) != 1 or len(notebook_candidates) != 1:
+              raise SystemExit(
+                  "Expected one pulled kernel-metadata.json and one .ipynb; "
+                  f"found metadata={len(metadata_candidates)}, notebooks={len(notebook_candidates)}."
+              )
+          metadata = json.loads(metadata_candidates[0].read_text(encoding="utf-8"))
+          notebook = json.loads(notebook_candidates[0].read_text(encoding="utf-8"))
+          kaggle_notebook_metadata = (notebook.get("metadata") or {}).get("kaggle") or {}
+          enabled = str(metadata.get("enable_gpu", "")).strip().lower() == "true"
+          shape = metadata.get("machine_shape")
+          pinning = metadata.get("docker_image_pinning_type")
+          docker_image_present = bool(metadata.get("docker_image"))
+          image_version_pin_present = bool(kaggle_notebook_metadata.get("dockerImageVersionId"))
+          report = {
+              "enable_gpu": enabled,
+              "machine_shape": shape,
+              "docker_image_pinning_type": pinning,
+              "docker_image_present": docker_image_present,
+              "notebook_docker_image_version_pin_present": image_version_pin_present,
+              "kernel_type": metadata.get("kernel_type"),
+              "is_private": metadata.get("is_private"),
+          }
+          print(json.dumps(report, ensure_ascii=False))
+          if not enabled or shape != "NvidiaTeslaT4":
+              raise SystemExit("The saved kernel does not request NvidiaTeslaT4.")
+          if pinning not in (None, "", "latest"):
+              raise SystemExit("The saved kernel specifies a non-latest runtime image pin.")
+          if image_version_pin_present:
+              raise SystemExit("The notebook still pins an old Kaggle Docker image.")
+          if docker_image_present:
+              raise SystemExit("The kernel metadata still contains a specific Docker image.")
+          if pinning in (None, "") and not docker_image_present and not image_version_pin_present:
+              print("Kaggle omitted the optional pinning field; no specific Docker image is pinned.")
+          PY
+
+      - name: Wait for metadata-only Kaggle save to release the batch session
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          complete=false
+          for attempt in $(seq 1 24); do
+            if ! kaggle kernels status "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-save-status.txt" 2>&1; then
+              cat "${RUNNER_TEMP}/kaggle-save-status.txt"
+              exit 1
+            fi
+            status="$(cat "${RUNNER_TEMP}/kaggle-save-status.txt")"
+            echo "Metadata-only save status (poll ${attempt}/24): ${status}"
+            normalized="$(printf '%s' "${status}" | tr '[:upper:]' '[:lower:]')"
+            if [[ "${normalized}" == *complete* || "${normalized}" == *success* ]]; then
+              complete=true
+              break
+            fi
+            if [[ "${normalized}" == *error* || "${normalized}" == *failed* || "${normalized}" == *cancelled* ]]; then
+              echo "::error::Kaggle metadata-only save ended in a terminal error."
+              exit 1
+            fi
+            sleep 10
+          done
+          if [[ "${complete}" != true ]]; then
+            echo "::error::Kaggle metadata-only save did not release its batch session within four minutes."
+            exit 1
+          fi
+          echo "Kaggle metadata-only save is complete; batch session is clear for the GPU preflight."
+          
       - name: Run the short GPU-only preflight on Kaggle
         env:
           KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
