@@ -1,3 +1,5 @@
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +12,7 @@ def sample_report(source_id="source-1", source_text="טקסט מקור לבדי�
     return {
         "status": "approved_memory_comparison_completed",
         "experiment_id": "single-source-experiment",
+        "approval_id": f"approval-{source_id}",
         "source": {
             "work": "מקור",
             "reference": "מקום לדוגמה",
@@ -42,13 +45,71 @@ def sample_report(source_id="source-1", source_text="טקסט מקור לבדי�
     }
 
 
+def permission_for_report(report):
+    source = report["source"]
+    source_text = source["text"]
+    source_id = report["baseline"]["source_fingerprint"]
+    digest = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+    return {
+        "source_id": source_id,
+        "source_text_sha256": digest,
+        "work": source["work"],
+        "reference": source["reference"],
+        "version_title": "מהדורת בדיקה",
+        "license": "CC-BY-SA",
+        "source_url": "https://example.org/source.json",
+        "attribution_url": "https://example.org/attribution",
+        "rights_evidence_urls": [
+            "https://example.org/source.json",
+            "https://example.org/attribution",
+        ],
+        "permission_status": "approved",
+        "usage_scope": "private_blind_evaluation_only",
+        "blind_evaluation_allowed": True,
+        "sft_eligible": False,
+        "lora_eligible": False,
+        "model_rewrite_allowed": False,
+        "model_weights_update_allowed": False,
+        "_source_id": source_id,
+        "_source_text_sha256": digest,
+        "_work": source["work"],
+        "_reference": source["reference"],
+        "source_edition": "מהדורת בדיקה",
+        "source_license": "CC-BY-SA",
+        "license_version_note": "הערת רישוי לדוגמה",
+        "license_reference_urls": [
+            {"label": "מדיניות רישוי", "url": "https://example.org/license"},
+        ],
+        "license_evidence_urls": [
+            "https://example.org/source.json",
+            "https://example.org/attribution",
+        ],
+    }
+
+
+def build_test_packet(input_paths, study_id, seed=42):
+    source_permissions = {}
+    for path in input_paths:
+        outer = json.loads(Path(path).read_text(encoding="utf-8"))
+        reports = (
+            outer.get("reports", [])
+            if str(outer.get("status", "")).startswith("multi_source_memory_comparison")
+            else [outer]
+        )
+        for report in reports:
+            source_permissions[report["approval_id"]] = permission_for_report(report)
+    return build_blind_packet(
+        input_paths, study_id, seed, source_permissions=source_permissions
+    )
+
+
 class BlindReviewTests(unittest.TestCase):
     def test_packet_hides_arm_and_model_mapping(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "experiment.json"
             import json
             path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
-            packet, key = build_blind_packet([path], "study-001", seed=17)
+            packet, key = build_test_packet([path], "study-001", seed=17)
 
             self.assertEqual(len(packet), 2)
             self.assertEqual(key["source_count"], 1)
@@ -61,7 +122,13 @@ class BlindReviewTests(unittest.TestCase):
                 self.assertEqual(set(row), {
                     "blind_id", "pair_code", "candidate_label",
                     "source_reference", "source_text", "candidate_text",
+                    "source_edition", "source_license", "source_url",
+                    "attribution_url", "license_version_note",
+                    "license_reference_urls", "license_evidence_urls",
                 })
+                self.assertEqual(row["source_edition"], "מהדורת בדיקה")
+                self.assertEqual(row["source_license"], "CC-BY-SA")
+                self.assertTrue(row["attribution_url"].startswith("https://"))
                 self.assertNotIn("arm", row)
                 self.assertNotIn("generator_model", row)
                 self.assertNotIn("prompt_version", row)
@@ -77,7 +144,7 @@ class BlindReviewTests(unittest.TestCase):
             report["baseline"]["strict_source_fidelity"] = False
             path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "strict-fidelity paired experiments"):
-                build_blind_packet([path], "study-old")
+                build_test_packet([path], "study-old")
 
     def test_packet_is_reproducible_and_discards_control_sentinels(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -89,8 +156,8 @@ class BlindReviewTests(unittest.TestCase):
                 {"text": "נוסח בסיס"},
             ]
             path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
-            packet_a, key_a = build_blind_packet([path], "study-001", seed=9)
-            packet_b, key_b = build_blind_packet([path], "study-001", seed=9)
+            packet_a, key_a = build_test_packet([path], "study-001", seed=9)
+            packet_b, key_b = build_test_packet([path], "study-001", seed=9)
             self.assertEqual(packet_a, packet_b)
             self.assertEqual(key_a, key_b)
             self.assertNotIn("cannot_rewrite", [row["candidate_text"] for row in packet_a])
@@ -100,7 +167,7 @@ class BlindReviewTests(unittest.TestCase):
             path = Path(temp) / "experiment.json"
             import json
             path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
-            packet, key = build_blind_packet([path], "study-001", seed=17)
+            packet, key = build_test_packet([path], "study-001", seed=17)
             ratings = [
                 {
                     "blind_id": row["blind_id"],
@@ -131,7 +198,7 @@ class BlindReviewTests(unittest.TestCase):
                 "reports": [first, second],
             }
             path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
-            packet, key = build_blind_packet([path], "study-multi", seed=23)
+            packet, key = build_test_packet([path], "study-multi", seed=23)
             self.assertEqual(len(packet), 4)
             self.assertEqual(key["source_count"], 2)
             self.assertEqual(key["rating_count"], 4)
@@ -170,7 +237,7 @@ class BlindReviewTests(unittest.TestCase):
                 }],
             }
             path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
-            packet, key = build_blind_packet([path], "study-partial", seed=31)
+            packet, key = build_test_packet([path], "study-partial", seed=31)
             self.assertEqual(key["source_count"], 2)
             self.assertEqual(len(packet), 4)
             self.assertEqual(key["excluded_sources"][0]["source_id"], "approval-failed")
@@ -191,14 +258,29 @@ class BlindReviewTests(unittest.TestCase):
             wrong["memory"]["generator_model"] = "other-model"
             second.write_text(json.dumps(wrong, ensure_ascii=False), encoding="utf-8")
             with self.assertRaises(ValueError):
-                build_blind_packet([first, second], "study-001")
+                build_test_packet([first, second], "study-001")
+
+    def test_rejects_missing_or_mismatched_source_permission(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "experiment.json"
+            path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "no separate private blind-evaluation permission"):
+                build_blind_packet([path], "study-no-permission", seed=4, source_permissions={})
+
+            wrong = permission_for_report(sample_report())
+            wrong["_source_text_sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                build_blind_packet(
+                    [path], "study-wrong-permission", seed=4,
+                    source_permissions={"approval-source-1": wrong},
+                )
 
     def test_duplicate_reviewer_rating_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             import json
             path = Path(temp) / "experiment.json"
             path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
-            packet, key = build_blind_packet([path], "study-001")
+            packet, key = build_test_packet([path], "study-001")
             row = {
                 "blind_id": packet[0]["blind_id"],
                 "reviewer_id": "reviewer-1",
