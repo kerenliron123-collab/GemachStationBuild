@@ -238,5 +238,23 @@
     "source_text_approved": false,
     "page_alignment_approved": false,
     "note": "Do not copy downloaded text files into Git or the training set. Verify version metadata, scan-page alignment, and model training overlap before freezing a hold-out."
+  },
+  "text_source_provenance": {
+    "sefaria_legacy_nli_source_id": "NNL_ALEPH002084080",
+    "nli_current_system_id": "NNL_ALEPH990020840800205171",
+    "nli_current_title": "זה שולחן הטהור",
+    "includes_tag": "Shulhan arukh. Orah hayim",
+    "nli_current_usage_terms": "Public Domain – Free Use, including commercial use",
+    "nli_record_url": "https://www.nli.org.il/he/books/NNL_ALEPH990020840800205171/NLI",
+    "commons_scan_legacy_nli_source_id": "NNL_ALEPH001157672",
+    "commons_scan_url": "https://commons.wikimedia.org/wiki/File:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf",
+    "relationship_between_digital_text_record_and_scanned_physical_copy": "pending_exact_copy_identity",
+    "raw_base_json_sha256_external_pin": {
+      "sha256": "43674e34511a5634e5fdbdf6d4ed13d53c1873e4ad3cab7ebc7f1feb89fc62d7",
+      "source_repository": "matanpaul/lean-shulchan-aruch",
+      "source_commit": "7850b1b2c4e2b8a931f136272da532404e4410bc",
+      "source_file": "tools/corpus.py",
+      "verification_status": "external_pin_not_yet_recomputed_against_downloaded_bytes"
+    }
   }
 }

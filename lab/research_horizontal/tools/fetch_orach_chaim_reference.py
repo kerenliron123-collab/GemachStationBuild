@@ -24,6 +24,10 @@ PAYLOAD_VERSION_TITLE = "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 189
 EXPECTED_MAIN_TITLE = "Shulchan Arukh, Orach Chayim"
 EXPECTED_LANGUAGE = "he"
 EXPECTED_LICENSE = "Public Domain"
+EXPECTED_MAIN_JSON_SHA256 = "43674e34511a5634e5fdbdf6d4ed13d53c1873e4ad3cab7ebc7f1feb89fc62d7"
+EXPECTED_MAIN_SHA256_SOURCE_REPO = "matanpaul/lean-shulchan-aruch"
+EXPECTED_MAIN_SHA256_SOURCE_COMMIT = "7850b1b2c4e2b8a931f136272da532404e4410bc"
+EXPECTED_MAIN_SHA256_SOURCE_PATH = "tools/corpus.py"
 INDEX_URL = (
     "https://raw.githubusercontent.com/Sefaria/Sefaria-Export/"
     + EXPORT_COMMIT + "/books.json"
@@ -43,7 +47,7 @@ def git_blob_sha1(data: bytes) -> str:
 
 def get_bytes(url: str, timeout: int) -> bytes:
     request = urllib.request.Request(
-        url, headers={"User-Agent": "Torah-Lab-source-audit/1.2"}
+        url, headers={"User-Agent": "Torah-Lab-source-audit/1.3"}
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         if response.status != 200:
@@ -101,6 +105,15 @@ def validate_payload(payload: dict, expected_title: str) -> None:
         )
 
 
+def validate_pinned_payload_sha256(expected_title: str, actual_sha256: str) -> None:
+    """Pin the base text to an independent, source-code-documented raw JSON digest."""
+    if expected_title == EXPECTED_MAIN_TITLE and actual_sha256 != EXPECTED_MAIN_JSON_SHA256:
+        raise RuntimeError(
+            "Base Orach Chayim JSON SHA-256 mismatch: "
+            f"expected {EXPECTED_MAIN_JSON_SHA256}, got {actual_sha256}"
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -129,6 +142,7 @@ def main() -> int:
         print(f"Index SHA-256: {sha256(index_bytes)}")
         print(f"Index versionTitle: {INDEX_VERSION_TITLE}")
         print(f"Payload versionTitle expected: {PAYLOAD_VERSION_TITLE}")
+        print(f"Base JSON SHA-256 pin: {EXPECTED_MAIN_JSON_SHA256}")
         print(f"Records: {len(rows)} (base text + 13 commentaries)")
         for number, row in enumerate(rows, 1):
             print(f"{number:02d}. {row['title']}")
@@ -156,6 +170,8 @@ def main() -> int:
                 content = get_bytes(row["json_url"], args.timeout)
                 parsed = json.loads(content.decode("utf-8"))
                 validate_payload(parsed, row["title"])
+                payload_sha256 = sha256(content)
+                validate_pinned_payload_sha256(row["title"], payload_sha256)
                 (stage / filename).write_bytes(content)
                 downloaded.append({
                     "title": row["title"],
@@ -167,7 +183,8 @@ def main() -> int:
                     "url": row["json_url"],
                     "filename": filename,
                     "bytes": len(content),
-                    "sha256": sha256(content),
+                    "sha256": payload_sha256,
+                    "sha256_pin": EXPECTED_MAIN_JSON_SHA256 if row["title"] == EXPECTED_MAIN_TITLE else None,
                     "json_root_type": type(parsed).__name__,
                     "download_status": "downloaded_json_and_edition_metadata_verified"
                 })
@@ -186,6 +203,13 @@ def main() -> int:
                 "payload_version_title_exact": PAYLOAD_VERSION_TITLE,
                 "expected_language": EXPECTED_LANGUAGE,
                 "expected_license": EXPECTED_LICENSE,
+                "main_json_sha256_pin": EXPECTED_MAIN_JSON_SHA256,
+                "main_json_sha256_pin_source": {
+                    "repository": EXPECTED_MAIN_SHA256_SOURCE_REPO,
+                    "commit": EXPECTED_MAIN_SHA256_SOURCE_COMMIT,
+                    "path": EXPECTED_MAIN_SHA256_SOURCE_PATH,
+                    "note": "External source-code pin; this run must still verify it against the downloaded raw JSON bytes."
+                },
                 "records_downloaded": len(downloaded),
                 "records": downloaded,
                 "use_boundary": {

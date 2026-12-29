@@ -197,3 +197,15 @@ A more detailed NLI cross-check found three legacy identifiers in the provenance
 The pinned Sefaria export index and its JSON payload use slightly different versionTitle strings (index without colon; payload with colon). The downloader now checks the exact payload title, versionTitle, language and license before accepting each file, and records the NLI `versionSource` string in its local-only download manifest.
 
 See [ORACH_CHAIM_SOURCE_METADATA_CROSSCHECK_2026-12-29.md](ORACH_CHAIM_SOURCE_METADATA_CROSSCHECK_2026-12-29.md) for the identifier details and independent source-hash lead. Current status remains **pending** for scan/text record identity, full metadata retrieval, page alignment, model overlap and OCR hold-out freeze.
+
+
+## Superseding NLI provenance correction — 2026-12-29
+
+This section supersedes the earlier provisional note about NLI identifiers and possible restrictive terms.
+
+- Sefaria's digital text-source legacy identifier `NNL_ALEPH002084080` resolves to the current NLI page `NNL_ALEPH990020840800205171`, titled **זה שולחן הטהור**. Its tags include Shulchan Arukh, Orach Chayim, and its usage terms are **Public Domain – Free Use**, including commercial use (subject to the page's notice about other legal restrictions).
+- Commons identifies the scan's source as a different legacy NLI identifier, `NNL_ALEPH001157672`, and the Commons PDF itself is labelled Public Domain / PDM 1.0.
+- The previous reference to a similarly named, rights-restricted NLI item must not be treated as the Sefaria text-source record. It is a distinct catalogue item.
+- The two exact source identifiers are not yet shown to be the same physical copy. Therefore scan/text copy identity remains `pending`, even though the rights status recorded for both relevant source objects is permissive.
+
+The exact base JSON also has an independent, code-documented SHA-256 pin from `matanpaul/lean-shulchan-aruch`, commit `7850b1b2c4e2b8a931f136272da532404e4410bc`: `43674e34511a5634e5fdbdf6d4ed13d53c1873e4ad3cab7ebc7f1feb89fc62d7`. The downloader now rejects a downloaded base JSON that does not match it. This external pin still needs to be recomputed against downloaded bytes.

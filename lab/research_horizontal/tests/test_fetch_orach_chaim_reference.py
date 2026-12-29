@@ -97,5 +97,25 @@ class SourceRetrievalUtilityTests(unittest.TestCase):
             module.validate_payload(payload, module.EXPECTED_MAIN_TITLE)
 
 
+    def test_pinned_main_json_sha256_accepts_external_pin(self):
+        module.validate_pinned_payload_sha256(
+            module.EXPECTED_MAIN_TITLE,
+            module.EXPECTED_MAIN_JSON_SHA256,
+        )
+
+    def test_pinned_main_json_sha256_rejects_changed_payload(self):
+        with self.assertRaisesRegex(RuntimeError, "SHA-256 mismatch"):
+            module.validate_pinned_payload_sha256(
+                module.EXPECTED_MAIN_TITLE,
+                "0" * 64,
+            )
+
+    def test_commentary_payload_does_not_use_base_text_hash_pin(self):
+        module.validate_pinned_payload_sha256(
+            "Ateret Zekenim on Shulchan Arukh, Orach Chayim",
+            "0" * 64,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

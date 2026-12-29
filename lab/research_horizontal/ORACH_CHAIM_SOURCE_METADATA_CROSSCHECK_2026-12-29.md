@@ -1,61 +1,70 @@
-# Orach Chaim source metadata cross-check — 2026-12-29
+# Orach Chaim source metadata cross-check — corrected 2026-12-29
 
 ## Decision
 
-The Lemberg 1893 Orach Chaim text remains an **evaluation candidate only**. Its edition metadata is now understood more precisely, but the exact link between the digital text's NLI source record and the Commons scan's NLI source record is unresolved. Do not freeze an OCR hold-out or claim scan/text identity yet.
+The exact Sefaria text-source catalogue record has now been resolved. The previous note that conflated it with similarly named NLI records was incorrect and is superseded by this report.
 
-## Two distinct Sefaria versionTitle strings
+The Hebrew base text remains an **evaluation candidate only**. Its exact source NLI record is currently marked Public Domain — Free Use. The Commons scan is also marked Public Domain / PDM 1.0. However, the catalogue identity of the physical scan and the digital text's source record has not been proved to refer to the exact same physical copy, and page-to-text alignment remains pending.
 
-The official pinned Sefaria export index entry uses the machine index string without a colon:
+## Exact Sefaria text-source NLI record
 
-`Maginei Eretz Shulchan Aruch Orach Chaim, Lemberg, 1893`
+Sefaria's source metadata points to legacy NLI identifier `NNL_ALEPH002084080`. The current NLI system page is:
 
-The JSON payload metadata uses the display/version string with a colon:
+https://www.nli.org.il/he/books/NNL_ALEPH990020840800205171/NLI
 
-`Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893`
+The current record is titled **זה שולחן הטהור**. Its catalogue tags include the Shulchan Arukh, Orach Chayim. The NLI page states:
 
-An independently maintained GitHub repository, `matanpaul/lean-shulchan-aruch`, documents this distinction in `tools/corpus.py`: it removes the colon when constructing the export URL, then validates the downloaded payload's title, colon-bearing versionTitle, language `he`, and license `Public Domain`. Its source guard pins the raw Orach Chaim JSON SHA-256 as:
+- Usage terms: **Public Domain – Free Use**.
+- The item is not subject to copyright in Israel and can be used for any lawful purpose, including commercial use.
+- The page still notes that users must check for additional legal restrictions.
+
+This confirms the usage claim for the exact digital text-source record. It supersedes the earlier statement that this exact record had restrictive terms. Other NLI records with similar titles/description strings are distinct catalogue entries and must not be conflated with this legacy source record.
+
+NLI page checked 2026-12-29: https://www.nli.org.il/he/books/NNL_ALEPH990020840800205171/NLI
+
+## Commons scan record
+
+The Commons file `שולחן ערוך אורח חיים חלק ראשון.pdf` records the scanned item as a Jerusalem 1958–1961 mechanical reprint of the Lemberg 1893 edition, scanned by Sefaria from legacy NLI identifier `NNL_ALEPH001157672`.
+
+Commons records:
+- 325 pages, 1,620 × 2,435 pixels, 110.45 MB.
+- Public Domain; Creative Commons Public Domain Mark 1.0.
+- Commons-reported SHA-1: `8a44ff43bfcc1b2b3e3bcc1f07e099bf91fd58fd`.
+
+Source: https://commons.wikimedia.org/wiki/File:שולחן_ערוך_אורח_חיים_חלק_ראשון.pdf
+
+The Commons source identifier `NNL_ALEPH001157672` is different from Sefaria's digital-text source identifier `NNL_ALEPH002084080`. Both records' respective rights statements are now clear, but the exact physical-copy relationship is not. Keep `scan_text_copy_identity = pending` until the catalog records or the physical title pages establish it.
+
+## Independent raw JSON SHA-256 pin
+
+A separate public repository, `matanpaul/lean-shulchan-aruch`, pins the raw, uncompressed Sefaria Orach Chayim JSON response in `tools/corpus.py`:
 
 `43674e34511a5634e5fdbdf6d4ed13d53c1873e4ad3cab7ebc7f1feb89fc62d7`
 
-That repository also keeps a compressed copy `source/oc.json.gz`. I did not download or independently recompute this raw hash in this environment, so it remains a corroborating external checksum, not a locally verified result.
+The repository's current main branch points to commit `7850b1b2c4e2b8a931f136272da532404e4410bc`. Its code downloads the exact Lemberg 1893 export URL, calculates SHA-256 over the raw response bytes, and checks the payload title, colon-bearing versionTitle, Hebrew language and Public Domain license. The repository also retains a compressed source copy.
 
-## NLI source identifiers: unresolved relationship
+This is an **external digest pin**. It has not yet been recomputed here because the current environment cannot fetch the original GCS object or decompress the external binary mirror. The retrieval utility now checks the downloaded base JSON against this pin; if the digest differs, it stops instead of silently accepting changed content. Do not treat this pin as locally verified until that download check succeeds.
 
-Three identifiers appear in the provenance chain:
+Repository source:
+https://github.com/matanpaul/lean-shulchan-aruch/blob/7850b1b2c4e2b8a931f136272da532404e4410bc/tools/corpus.py
 
-1. **Sefaria version source:** the Sefaria export project records the NLI source URL with legacy identifier `NNL_ALEPH002084080`. The current NLI site redirects this to record `NNL_ALEPH990020840800205171`, displayed as `זה שולחן הטהור`. The current record states Public Domain and includes a subject tag for Shulchan Arukh, Orach Chayim.
-2. **Related NLI record:** the current NLI page links a separate record titled `מגיני ארץ`, now `NNL_ALEPH990020976370205171`. Its current usage terms say copyright applies and no usage license is granted. This is a separate related catalogue record; it is not proof that the Sefaria text itself has those terms.
-3. **Commons scan source:** the Commons scan description identifies a Sefaria scan of NLI legacy identifier `NNL_ALEPH001157672`, and describes the scanned object as a Jerusalem 1958–1961 mechanical reprint of the Lemberg 1893 edition. Commons marks the scan Public Domain / PDM 1.0. The current NLI catalogue target for this legacy ID was not independently resolved in this audit.
+## Updated downloader
 
-The current evidence does not establish whether these are alternate records for the same physical copy, related copies, or distinct bibliographic objects. Keep the exact scan-to-text source relationship `pending`. Do not transfer a license statement from one NLI record to another.
+`tools/fetch_orach_chaim_reference.py` now checks:
+1. Pinned Sefaria Export commit and exact `books.json` Git blob.
+2. The 14 exact-version Hebrew records and their JSON URLs.
+3. Each downloaded payload's exact title, versionTitle, language and Public Domain license.
+4. The base Shulchan Arukh JSON SHA-256 against the independent pin above.
+5. SHA-256 and source metadata for every downloaded text in the local-only manifest.
 
-## Scan/text page anchor
+The 13 commentary JSON files receive metadata validation and their own recorded digest, but no independent digest pin was found for them. Downloaded text remains local-only; no training approval is created.
 
-The Commons PDF is a 325-page scan (1,620 × 2,435 pixels). The inspected page image corresponding to Wikisource PDF page 51 visibly contains several columns and commentary regions. Wikisource page 51 labels the content as Orach Chaim siman 25 and the printed page number 23, but its page transcription is marked unproofread and is not Hebrew ground truth. Page 50 and page 52 provide adjacent location context only.
+## Current status
 
-Thus the anchor `PDF page 51 → Siman 25 / printed page 23` is useful for navigation, not yet a line-level scan-to-text alignment.
-
-## Downloader changes
-
-Updated `tools/fetch_orach_chaim_reference.py`:
-
-- Separate exact `INDEX_VERSION_TITLE` (without colon) from exact `PAYLOAD_VERSION_TITLE` (with colon).
-- Validate each JSON payload's `title`, `versionTitle`, `language`, and `license` before writing it.
-- Record each payload's `versionSource`, exact metadata, and SHA-256 in the local-only manifest.
-- Keep downloaded source texts outside Git and keep all training/page-alignment approvals false.
-
-Added tests for both versionTitle forms, exact edition filtering, known Git blob SHA, missing index URLs, payload metadata success, and rejection of an incorrect versionTitle/license.
-
-## Validation
-
-Local command:
-`python -m unittest discover -s lab/research_horizontal/tests -v`
-
-Result: **7 tests passed**. These are offline unit tests only. The live index, all 14 JSON payloads, raw source hash, page alignment, and OCR scores were not verified in this runtime.
-
-## Boundaries and next step
-
-- No training approval, SFT/LoRA permission, evaluation-holdout freeze, or OCR accuracy claim is created.
-- No model training, GPU, paid cloud, application code, production branch, `torah-lab-stage-c`, train/test data, weights, or central progress report was changed.
-- Next: run the corrected dry-run and download utility in a network-enabled local environment. Verify all 14 JSON metadata records and hashes; compare the base text and commentaries with the third-party normalized mirror; then resolve the three NLI identifiers and align selected scan regions manually before any OCR scoring.
+- Exact Sefaria text-source NLI record and its Public Domain – Free Use usage terms: **verified from current NLI page**.
+- Commons scan page and PDM 1.0 label: **verified**.
+- Independent raw JSON SHA-256 pin: **found in external source code; not locally recomputed**.
+- Exact physical-copy identity between the Commons scan and the Sefaria text source: **pending**.
+- Download of all 14 current JSON payloads: **pending network access**.
+- Page-to-segment alignment, model overlap audit, OCR hold-out freeze and CER/WER: **not performed**.
+- No training, GPU or paid cloud use; no changes to stage-c, production code, weights, train/test data or central progress report.
