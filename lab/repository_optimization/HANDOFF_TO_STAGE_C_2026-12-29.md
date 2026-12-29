@@ -291,4 +291,13 @@
 
 הערה לגבי תמונות: דוח המחקר בענף זה מתעד צפייה ב-20/20 תמונות b150–b159; דוח stage-c לתיחום החפיפה תיעד צפייה ב-b150 right וב-b160 right בלבד. שני הדוחות אינם מתעדים תמלול מדויק או SHA של נוסח כתב־היד. אין להציג את קידושין כמקור טקסט מאומת.
 
+## עדכון — כלי split-isolation הועלה לענף המחקר — 29.12.2026
+
+הכלי והבדיקות נשמרו כעת ב-GitHub, בענף `torah-lab-repo-optimization` בלבד:
+- `lab/repository_optimization/verify_blind_split_isolation.py`
+- `lab/repository_optimization/test_verify_blind_split_isolation.py`
+
+אימות לפני commit: **9/9 בדיקות יחידה עברו**. ריצה על ארטיפקט הקורפוס הנוכחי סרקה 101,539 שורות Train ו-12,480 Validation וחסמה 3/3 מועמדים בשל חפיפה; 0 עברו. הכלי קורא manifest/train/validation בלבד; הוא אינו קורא test split, Blind answer-key או ratings ואינו מפיק מודל/נתונים.
+
+הכלי אינו מחובר ל-CI ואינו משולב ב-stage-c. בדיקת pass מכסה train/validation בלבד ואינה הרשאת מקור, זכויות, Blind, inference או training. אין שינוי ב-workflows או בהרשאות; אין PR/merge.
 

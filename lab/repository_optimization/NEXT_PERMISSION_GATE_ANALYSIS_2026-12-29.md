@@ -119,3 +119,9 @@
 
 זכויות מאגרים ומהדורת כ״ץ אינן מאשרות העתקה לאימון; השימוש כרגע הוא עיון/הצלבה בלבד. קידושין נשאר pending לנוסח מדויק ולזכויות, ובכל מקרה blocked ל-private holdout הנוכחי בגלל חפיפה ל-Blind public.
 
+## עדכון — split-isolation tool committed במחקר, לא נאכף עדיין ב-CI — 29.12.2026
+
+הכלי `verify_blind_split_isolation.py` והבדיקות `test_verify_blind_split_isolation.py` נשמרו בענף המחקר. תוצאות מקומיות: 9/9 unit tests עברו; 101,539 Train + 12,480 Validation נסרקו; 3 מועמדים נחסמו, 0 עברו.
+
+הכלי אינו מחובר ל-CI ואינו משנה stage-c. יש להוסיף אותו רק דרך שינוי נפרד, לאחר אימות שה-CI משתמש באותו corpus snapshot שבו נוצרו זוגות ההשוואה. שער זה בודק Train/Validation בלבד ואינו מחליף public Blind overlap, rights review, historical-use review או הרשאות inference/Blind.
+
