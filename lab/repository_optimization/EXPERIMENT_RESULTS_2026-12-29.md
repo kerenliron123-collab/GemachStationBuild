@@ -98,6 +98,8 @@
 
 בפרט, 8 דוגמאות של blind test חולקות רצף מילים מנורמל עם דוגמה ב־train או validation. בשאלת `reference_lookup_exact_excerpt` הדבר עלול ליצור עמימות: המודל ראה את אותו רצף מילים במקום אחר, אך התשובה המבוקשת היא מראה מקום מסוים. אין בכך הוכחה שהחלוקה דלפה את אותו מקור, אך זה מפחית את עצמאות המדד עבור אותן שאלות.
 
+בבדיקה החוזרת, נעשה שימוש בקובץ השאלות בלבד: 8 שאלות מסוג `reference_lookup_exact_excerpt` מכילות את הקטע החוזר. לכל רשומת blind יש גם שאלת `verbatim_retrieval_exact_reference` שבה מופיע מראה מקום בלבד; היא אינה מכילה את הקטע ולכן אינה נספרת כחפיפת טקסט. בהתאם לכך, יש להתייחס ל־8 שאלות excerpt מושפעות — לא ל־16 שאלות.
+
 **המלצה:** לפני שמציגים את המבחן העיוור כהוכחת איכות סופית, לסמן את 8 דוגמאות המבחן החופפות כ־`pending` או להוציא אותן ממדד איתור המראי־מקום; ולשקול קיבוץ לפי מפתח טקסט מנורמל גם בין מקורות שונים, או לכל הפחות דוח חריגים ייעודי. את 10 התאמות train-validation יש לסמן בנפרד כדי למנוע הערכת יתר של ביצועי validation. אין לשנות את ה־Artifacts הקיימים בלי build חדש, manifest חדש ו־SHA חדש.
 
 **רשומת מקור משלימה:** אחד מ־12,326 מקורות המבחן לא נמצא ב־`extra_text.jsonl` של Artifact המקור. רשומת המפתח מייחסת אותו ל־`Shulchan Arukh, Choshen Mishpat 388:3`, בתעתיק Wikisource CC BY-SA 4.0 המסומן unchecked. הוא נמצא ב־blind test בלבד ולא נמצא ב־train/validation. המקור הזה נכלל כנראה כהשלמה נפרדת ב־builder ואינו מגיע מה־Artifact המקורי; יש לשמר provenance מפורש ולברר אם ההחרגה של המשתמש ממחזור SFT מתירה שימוש לצורך הערכת blind בלבד. עד הבירור: `pending`, לא לאימון.
@@ -142,3 +144,11 @@
 `lab/repository_optimization/NORMALIZED_SPLIT_COLLISION_REGISTER_2026-12-29.md`.
 
 הרישום מאשר 10 train-validation, שבעה train-blind ואחד validation-blind. חפיפת source_text_sha256 מדויקת נותרה אפס בכל המעברים. מזהי השאלות מאפשרים למסלול האורכי לבודד בדיוק את 16 השאלות, מבלי לשנות את ה־Artifacts הישנים. מראי המקום של הרשומות ב־train/validation עדיין מסומנים schema-derived-unverified; מסמך זה אינו מאמת אותם מחדש ואינו מאשר הרשאות אימון.
+
+### 2ד. כלי audit חוזר — שוחזר ואומת
+
+נוסף כלי מחקרי לקריאה בלבד: `audit_split_content_collisions.py`, עם שמונה בדיקות יחידה. הוא בודק train ו־validation מול השאלות מסוג `reference_lookup_exact_excerpt` בלבד; שאלות reference-only אינן נספרות כחפיפת טקסט. בקובצי ZIP הוא קורא את member של החלוקה המבוקשת, ובעבור blind קורא רק `questions.jsonl`; אינו פותח מפתח תשובות.
+
+ריצה חוזרת מול ה־Artifacts של 26.12.2026 הפיקה בדיוק את התוצאות הקודמות: 10 train-validation, 7 train-blind, 1 validation-blind; אפס התאמות SHA-256 של טקסט גולמי. בתוך train נמצאו 35 קבוצות של טקסט מנורמל חוזר; ב־validation וב־blind אפס. זמן ריצה שנמדד: 17.12 שניות ו־peak RSS של כ־266 MB בסביבת הבדיקה הנוכחית.
+
+הכלי אינו מחובר ל־CI, לא הוסף ל־workflow, אינו משנה datasets או שערי אימון, ואינו מאמת הרשאות מקור או מראי מקום. הוראות שימוש בקובץ `SPLIT_COLLISION_AUDIT_TOOL_2026-12-29.md`; תוצאת שחזור ב־`SPLIT_COLLISION_AUDIT_REPRODUCTION_2026-12-29.md`.
