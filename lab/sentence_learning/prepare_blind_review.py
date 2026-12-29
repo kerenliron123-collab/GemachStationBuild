@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +76,8 @@ def load_blind_source_permissions(path: Path = DEFAULT_BLIND_PERMISSIONS) -> dic
         required = (
             "source_id", "source_text_sha256", "work", "reference", "version_title",
             "license", "source_url", "attribution_url", "rights_evidence_urls",
-            "permission_status", "usage_scope", "blind_evaluation_allowed",
+            "rights_status", "source_checks", "private_blind_holdout_eligible",
+            "public_test_overlap", "permission_status", "usage_scope", "blind_evaluation_allowed",
             "sft_eligible", "lora_eligible", "model_rewrite_allowed",
             "model_weights_update_allowed",
         )
@@ -84,10 +86,21 @@ def load_blind_source_permissions(path: Path = DEFAULT_BLIND_PERMISSIONS) -> dic
             raise ValueError(f"{approval_id} is missing permission metadata: {', '.join(missing)}.")
         if row["permission_status"] != "approved" or row["usage_scope"] != "private_blind_evaluation_only":
             raise ValueError(f"{approval_id} is not approved for private blind evaluation.")
-        if row["blind_evaluation_allowed"] is not True or any(
-            row[field] is not False for field in (
+        if (
+            row["blind_evaluation_allowed"] is not True
+            or row["private_blind_holdout_eligible"] is not True
+            or row["public_test_overlap"] is not False
+            or row["rights_status"] != "verified"
+            or not isinstance(row["source_checks"], dict)
+            or any(row["source_checks"].get(name) is not True for name in (
+                "reference_checked", "edition_checked", "source_text_checked",
+                "license_checked", "attribution_checked",
+            ))
+            or any(
+                row[field] is not False for field in (
                 "sft_eligible", "lora_eligible", "model_rewrite_allowed",
                 "model_weights_update_allowed",
+                )
             )
         ):
             raise ValueError(f"{approval_id} has invalid blind-evaluation or locked training flags.")
