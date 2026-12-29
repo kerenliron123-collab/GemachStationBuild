@@ -114,3 +114,81 @@ production_or_main_changed                 = false
 ## הצעד הבא הממוקד
 
 לא לבצע retry להרצת הזוגות עם רשימת המקורות הנוכחית. תחילה להשלים split-isolation ולבחור 20 מקורות holdout נקיים; במקביל יש להגדיר את שני סודות ההצפנה ב-GitHub בלי לחשוף אותם בצ'אט. לאחר מכן ניתן להריץ את ה-workflow המוצפן, לאסוף דירוגים ולחשב את שער האיכות.
+
+
+## עדכון לאחר בדיקה חוזרת — 29 בדצמבר 2026, 23:xx
+
+### ניסיון יצירת הזוגות — attempt 3
+
+Workflow [#52614026692](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52614026692) הופעל מחדש, והסטטוס האחרון שנקרא הוא `in_progress`, ניסיון 3.
+
+שלבים שעברו:
+- שני סודות ההצפנה נמצאו תקינים ונפרדים; בדיקת האורך וההפרדה עברה.
+- אימות הרשאות blind, runtime וההרשאות הצרות ל-3 מקורות הרמב"ם עבר.
+- גרסת מודל DictaLM הכמותי הורדה וננעלה ל-revision קבוע.
+- גרסת llama.cpp ננעלה ל-commit `70138320ccbce7c21f6a59cb34c2d01f786dbbbe`.
+
+השלב הפעיל בבדיקה האחרונה: `Build or reuse local CPU llama-server`. שלבי הפעלת שרת המודל, יצירת הזוגות, יצירת packet, הצפנה והעלאת artifacts עדיין לא החלו. בשלב הבדיקה האחרון:
+- זוגות מלאים: 0 מאומתים.
+- אין packet או מיפוי.
+- אין דירוגים.
+- אין artifacts מההרצה.
+
+### חסם קריטי: ההרצה הנוכחית אינה אוכפת הפרדת Train/Validation
+
+בדיקת workflow בקומיט ההרצה `a7b2b108f472ef928cfa07eb29bba2a497c8d480` מראה ששלב ה-preflight מאמת את צומת 20 ההרשאות, אך אינו בודק חפיפה מול train/validation או את קובץ מועמדי ה-holdout. לכן אין לראות ב-20 הזוגות האפשריים תוצאה של holdout נקי.
+
+הצלבת המקורות הקודמת מצאה ש-13 מתוך 20 המקורות המיועדים חופפים למקורות שנכללו בנתוני train/validation שנבדקו. אם ההרצה הנוכחית תפיק זוגות, יש לסמן אותם כתוצר ניסוי/אבחון בלבד ולא להשתמש בהם כדי לפתוח את שער האיכות, עד להשלמת split-isolation ובדיקה חוזרת.
+
+### מסלול חלופי מוצע למקורות Tanach.us
+
+נמצא manifest בשם `TANACH_US_HOLDOUT_CANDIDATE_MANIFEST_2026-12-29.json` עם שלושה מועמדים מדויקים מ-UXLC 2.6 build 27.7:
+- דברים ו׳:ה׳
+- תהלים קי״ט:קה
+- מלכים א׳ י״א:י׳
+
+שלושתם נמצאים כרגע ב-train, כל אחד בשתי שורות prompt. ה-manifest מסומן `proposed_pending_separate_user_approval`; הוא אינו מעניק הרשאת holdout, אינו מסיר נתונים, ואינו מאפשר inference. נדרשים אישור נפרד לכל מקור, הוצאה של שש השורות מ-train/validation, build חדש ו-preflight המאשר אפס חפיפה, לפני שימוש בהם בהערכה.
+
+### התקדמות באישור וב-preflight לאימון
+
+בענף הנפרד `torah-lab-project-training-authorization-20261229` נוסף מסמך הרשאת פרויקט מאומת:
+- אישור המשתמש להרצת SFT/LoRA בענף מחקר בלבד קיים.
+- רשימת המקורות המורשים לאימון כוללת מקור אחד בלבד: Tanach.us UXLC 2.6 build 27.7, ובדיוק 39 קובצי הספר הלא-מסומנים שבארכיון המאומת.
+- מקורות ה-blind הפרטיים אינם מורשים לאימון; שאר המקורות עדיין מחייבים החלטת זכויות נפרדת.
+- `start_training_immediately=false`; נדרש מעבר איכות ו-GPU לפני הפעלה.
+
+Workflow [#52616484465](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52616484465) עבר בהצלחה ויצר artifact `tanach-us-uxlc-sft-train-validation`, ID `18184602592`:
+- 39 קובצי ספר, 929 פרקים ו-23,213 פסוקים.
+- 46,426 דוגמאות: train ‏37,190; validation ‏4,774; test ‏4,462.
+- ה-artifact שנמסר כולל train ו-validation בלבד; תוכן test לא נכלל ולא נקרא לאימון.
+- המאמן דיווח `sft_training_preflight_passed` ו-`project_training_run_authorized=true` עבור מקור Tanach.us המדויק בלבד.
+- `training_started=false`, `model_weights_changed=false`.
+- האימון נשאר חסום עד שער איכות חיובי ו-GPU/CUDA מאומת עם לפחות 8 GiB VRAM פנוי, וכן SHA קבוע למודל.
+
+בדיקת GPU קודמת נשארה כישלון: `nvidia_smi_output=FileNotFoundError`, `cuda_available=false`, `gpu_device_count=0`. לא נמצאה ריצה מאוחרת יותר שהפכה את תוצאת ה-GPU.
+
+## סטטוס עדכני מתוקן
+
+```
+blind_permission_records                  = 20
+pair_generation_permission_preflight      = passed
+pair_generation_attempt                   = 3
+pair_generation_workflow                  = in_progress
+pair_generation_current_step              = build_cpu_llama_server
+model_download_and_revision_pin           = passed
+complete_new_pair_sources                 = 0
+train_validation_overlap_known_sources    = 13
+current_pair_workflow_checks_split        = false
+private_blind_holdout_validated            = false
+human_blind_ratings                        = 0
+blind_quality_gate_passed                 = false
+project_training_authorized_tanach_only    = true
+project_training_source_count              = 1
+tanach_sft_dataset_preflight               = passed
+training_started                           = false
+model_weights_changed                      = false
+gpu_training_ready                         = false
+main_or_production_changed                 = false
+```
+
+**החלטת עבודה:** אין להחשיב את ההרצה הנוכחית כהערכה עיוורת תקפה גם אם תסתיים בהצלחה טכנית. יש להשלים בדיקת split-isolation ולהפיק חבילת הערכה נקייה לפני חישוב scorecard או פתיחת שער האימון.
