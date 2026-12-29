@@ -10,6 +10,8 @@ on:
       - lab/sentence_learning/isolated_blind_memory_comparison_permissions.json
       - lab/sentence_learning/run_multi_source_memory_experiment.py
       - lab/sentence_learning/test_multi_source_memory_experiment.py
+      - lab/sentence_learning/protect_blind_mapping.py
+      - lab/sentence_learning/test_protect_blind_mapping.py
       - lab/sentence_learning/blind_evaluation_source_exclusions.json
       - lab/sentence_learning/approved_pd_source_memory_data.js
       - lab/sentence_learning/human_approvals.jsonl
@@ -108,6 +110,10 @@ jobs:
         run: |
           python -m py_compile lab/sentence_learning/run_multi_source_memory_experiment.py
           python -m unittest discover -s lab/sentence_learning -p 'test_multi_source_memory_experiment.py' -v
+      - name: Compile and test owner-only mapping encryption
+        run: |
+          python -m py_compile lab/sentence_learning/protect_blind_mapping.py
+          python -m unittest discover -s lab/sentence_learning -p 'test_protect_blind_mapping.py' -v
       - name: Run blind-evaluation, packet-security and attribution regression tests
         run: |
           python -m unittest discover -s lab/sentence_learning -p 'test_blind_*.py' -v
