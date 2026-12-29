@@ -10,6 +10,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--require-clean-gpu-metadata", action="store_true")
     args = parser.parse_args()
 
     root = args.directory
@@ -40,6 +41,7 @@ def main() -> int:
         "machine_shape": metadata.get("machine_shape"),
         "docker_image_present": bool(metadata.get("docker_image")),
         "docker_image": metadata.get("docker_image"),
+        "docker_image_is_empty": not bool(metadata.get("docker_image")),
         "docker_image_pinning_type": metadata.get("docker_image_pinning_type"),
         "notebooks": notebook_details,
         "training_started": False,
