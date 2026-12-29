@@ -1,0 +1,84 @@
+name: Fetch and verify Orach Chaim page 51
+
+on:
+  push:
+    branches:
+      - torah-lab-horizontal-research
+    paths:
+      - ".github/workflows/fetch-orach-chaim-page51.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out horizontal research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-lab-horizontal-research
+
+      - name: Download and verify the public scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/orach-chaim-page51
+          url='https://upload.wikimedia.org/wikipedia/commons/2/2a/%D7%A9%D7%95%D7%9C%D7%97%D7%9F_%D7%A2%D7%A8%D7%95%D7%9A_%D7%90%D7%95%D7%A8%D7%97_%D7%97%D7%99%D7%99%D7%9D_%D7%97%D7%9C%D7%A7_%D7%A8%D7%90%D7%A9%D7%95%D7%9F.pdf'
+          pdf='build/orach-chaim-page51/source.pdf'
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 600 --user-agent 'TorahEditorResearch/1.0 (public-domain scan verification)' "$url" --output "$pdf"
+          actual_bytes="$(stat -c '%s' "$pdf")"
+          actual_sha1="$(sha1sum "$pdf" | awk '{print $1}')"
+          expected_bytes='115817770'
+          expected_sha1='8a44ff43bfcc1b2b3e3bcc1f07e099bf91fd58fd'
+          test "$actual_bytes" = "$expected_bytes"
+          test "$actual_sha1" = "$expected_sha1"
+          echo "Verified PDF bytes=$actual_bytes sha1=$actual_sha1"
+
+      - name: Extract source PDF page 51 at scan scale
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v pdftoppm >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          pdf='build/orach-chaim-page51/source.pdf'
+          info="$(pdfinfo "$pdf")"
+          pages="$(printf '%s\n' "$info" | awk -F: '/^Pages:/ {gsub(/[[:space:]]/, "", $2); print $2}')"
+          test "$pages" = '325'
+          pdftoppm -f 51 -l 51 -singlefile -png -r 150 "$pdf" build/orach-chaim-page51/page-51
+          image='build/orach-chaim-page51/page-51.png'
+          test -s "$image"
+          image_bytes="$(stat -c '%s' "$image")"
+          image_sha256="$(sha256sum "$image" | awk '{print $1}')"
+          image_dims="$(identify -format '%wx%h' "$image" 2>/dev/null || file "$image")"
+          cat > build/orach-chaim-page51/manifest.json <<EOF
+          {
+            "source_url": "$pdf",
+            "source_pdf_bytes": 115817770,
+            "source_pdf_sha1": "8a44ff43bfcc1b2b3e3bcc1f07e099bf91fd58fd",
+            "verified_page_count": 325,
+            "extracted_pdf_page_number_1based": 51,
+            "page_image_file": "page-51.png",
+            "page_image_bytes": $image_bytes,
+            "page_image_sha256": "$image_sha256",
+            "page_image_dimensions": "$image_dims",
+            "extraction": "pdftoppm -f 51 -l 51 -singlefile -png -r 150",
+            "source_url_is_public_domain_commons_scan": true,
+            "evaluation_only": true,
+            "training_approved": false
+          }
+          EOF
+          cat build/orach-chaim-page51/manifest.json
+
+      - name: Upload only the verified page image and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: orach-chaim-page51-verified
+          path: |
+            build/orach-chaim-page51/page-51.png
+            build/orach-chaim-page51/manifest.json
+          if-no-files-found: error
+          retention-days: 30
