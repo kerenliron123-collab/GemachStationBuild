@@ -407,3 +407,81 @@ model_weights_changed                        = false
 - אין לפתוח הרשאת runtime בעורך כקיצור דרך. נדרש מסלול ייעודי ל-`private_blind_memory_comparison_only`, הרשאה מפורשת נפרדת עבור יצירת זוגות, ואחסון מוצפן/פרטי של הפלטים ומיפוי הזרועות.
 - יש לתקן את החרגת בראשית א׳:א׳ ולבנות מחדש train+validation בענף stage-c, ולהוציא גם את יתר פסוקי התנ״ך שנבחרו ל-holdout לפני כל אימון עתידי.
 - עוד לא נוצרו 20 זוגות, holdout פרטי או דירוגים חדשים; שער האיכות ואישור אימון נשארו סגורים.
+
+
+## Pair-runner integration, CI and first launch stop — 29 December 2026
+
+### Scope approval and implementation
+
+The user explicitly approved using the three exact Rambam passages in isolated experiment databases to create baseline/memory pairs for private blind evaluation only. A separate file now records that grant:
+
+- `lab/sentence_learning/isolated_blind_memory_comparison_permissions.json`
+- Scope: `private_blind_memory_comparison_only`
+- Exact allowlist: Torah Study 2:1, Sabbath 1:1, Foundations of the Torah 1:1 (the pinned Wikisource source IDs and SHA-256 values are recorded in the registry).
+- The three rows explicitly keep `runtime_retrieval_allowed=false`, `editor_runtime_retrieval_allowed=false`, `sft_eligible=false`, `lora_eligible=false`, `model_rewrite_allowed=false`, `model_weights_update_allowed=false`, and `training_dataset_change_allowed=false`.
+
+The multi-source pair runner now accepts two distinct permission paths:
+- 17 sources with their existing separate read-only runtime grants;
+- 3 sources with the new exact-source isolated private-blind-pair grant.
+
+The isolated grant cannot be used for editor retrieval. The runner fails closed when the exact blind source approval, SHA-256, source ID, permission ID or locked flags do not match.
+
+### Test/CI result
+
+Permission-validation workflow [#52613935517](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52613935517) completed successfully:
+- 20 exact sources selected for pair generation;
+- 17 via read-only runtime grants and 3 via isolated pair grants;
+- 0 new editor runtime grants;
+- 0 new training grants.
+- 16 multi-source/pair-runner tests passed;
+- 3 owner-mapping encryption tests passed;
+- 31 blind permission/packet/privacy/provenance tests passed.
+
+The runtime permission chain and blind source permission chain also validated. This is implementation and permission validation, not a model-quality result.
+
+### First controlled run attempt
+
+The pair-generation workflow [#52614026692](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52614026692) was triggered on the research branch. It stopped at the first preflight step because both repository Actions secrets were absent/empty:
+- `TORAH_BLIND_REVIEWER_PASSPHRASE`
+- `TORAH_BLIND_MAPPING_PASSPHRASE`
+
+The workflow checked this before downloading the model, compiling the server, reading source text into inference requests, or running inference. Therefore:
+- no model download or inference occurred;
+- no candidate pairs or blind packet were generated;
+- no private mapping was generated;
+- no plaintext or encrypted artifacts were uploaded;
+- no ratings or quality result exist.
+
+### Required user-side setup to resume
+
+In the repository settings, open **Settings → Secrets and variables → Actions → New repository secret** and create these two repository secrets:
+1. `TORAH_BLIND_REVIEWER_PASSPHRASE`
+2. `TORAH_BLIND_MAPPING_PASSPHRASE`
+
+Each value must be at least 20 characters; the two values must be different. Do not send either secret in chat or commit it to the repository. After both exist, the workflow can be re-triggered from **Actions → Blocker resolution — generate encrypted 20-source private blind pairs → Run workflow**, or by updating the one-time run request file.
+
+### Current state
+
+```
+blind_evaluation_authorized_sources             = 20
+pair_generation_permission_ready_sources        = 20
+runtime_read_only_pair_sources                   = 17
+isolated_private_blind_pair_sources              = 3
+pair_runner_and_permission_CI                    = passed
+owner_mapping_encryption_tests                    = passed
+reviewer_packet_and_privacy_tests                 = passed
+blind_encryption_secrets_configured               = false
+pair_generation_workflow_run                      = stopped_before_model_execution
+complete_pairs_generated                         = 0
+private_blind_packet_created                      = false
+private_holdout_created                           = false
+human_blind_ratings_collected                     = 0
+blind_quality_gate_passed                         = false
+training_authorized_sources                       = 0
+project_training_run_authorized                   = false
+gpu_training_ready                                = unverified
+training_started                                  = false
+model_weights_changed                             = false
+```
+
+No change to main, production, runtime permission registries, training datasets, SFT/LoRA or model weights.
