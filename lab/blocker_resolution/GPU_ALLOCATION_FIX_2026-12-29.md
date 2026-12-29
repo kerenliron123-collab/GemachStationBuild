@@ -60,3 +60,26 @@ The hardware request still has not been proven: the previous fresh-kernel run us
 ## Local validator contradiction corrected
 
 Run [#52617055524](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52617055524) stopped safely during local preparation, before submitting to Kaggle. A leftover guard still rejected the presence of `docker_image_pinning_type` even when set to `latest`. That contradictory guard has been removed; the positive requirement for `docker_image_pinning_type=latest` and the prohibition on an explicit `docker_image` remain.
+
+## Final verification and handoff — 29 December 2026
+
+### Confirmed
+- The research branch is `torah-lab-gpu-allocation-20261229`; production and `main` were not changed.
+- The Kaggle CLI push path authenticates and accepts the private kernel version, and its request is submitted with `--accelerator NvidiaTeslaT4`.
+- The preflight also supplies `enable_gpu=true`, `machine_shape=NvidiaTeslaT4`, no explicit `docker_image`, and `docker_image_pinning_type=latest`.
+- Read-only Kaggle metadata pull after the latest version still returns `enable_gpu=true` and `machine_shape=NvidiaTeslaT4`, but `docker_image` is the CPU image `gcr.io/kaggle-images/python@sha256:7de5...` and `docker_image_pinning_type=null`.
+- The executed notebook consequently reports no `/dev/nvidia*` device, `nvidia-smi` missing, PyTorch `2.11.0+cpu`, `cuda_available=false`, and zero CUDA devices. The GPU smoke operation did not pass.
+- The last read-only quota check showed 30.00 GPU hours remaining and 0.00 hours used. The runs fell back to CPU, so this was not quota depletion.
+
+### Key runs
+- GPU preflight v3: [#52617210637](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52617210637) — push accepted, execution failed the real hardware gate because Kaggle provisioned CPU.
+- Read-only metadata readback after v3: [#52617523498](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52617523498) — completed successfully and confirmed the server-side metadata above.
+- The CLI implementation was inspected in Kaggle/kaggle-cli: `kernels_push` assigns `docker_image_pinning_type` and `machine_shape` to the save request. Therefore this branch's local preparation is not silently omitting the requested accelerator fields; the discrepancy occurs after the request reaches Kaggle.
+
+### Current disposition
+**GPU allocation is not verified and must remain an open blocker.** Do not start SFT/LoRA training or load the model/dataset on this path. The hardware probe deliberately did not load weights or user data and did not alter any model weights.
+
+### Required next action
+The remaining supported diagnostic is to open the private notebook in Kaggle's web editor, explicitly select **Settings → Accelerator → GPU T4 ×2**, then use **Save Version / Save & Run All** so the interactive session applies the accelerator. Kaggle's CLI maintainers note that changing the accelerator in the editor only updates the draft until a version is saved. In that session, run the existing hardware preflight and require all of the following before considering the blocker closed: GPU image `kaggle-gpu-images/python`, `nvidia-smi` sees the T4 devices, `torch.cuda.is_available()` is true, at least 8 GiB free VRAM on device 0, and a successful CUDA matrix multiplication. If the interactive UI also provisions CPU, the account/session allocation needs Kaggle-side support; the repeated CLI push path should not be retried blindly.
+
+Notebook: https://www.kaggle.com/code/kerenavigdor/torah-lab-gpu-provisioning-probe-2026-12-29
