@@ -1,0 +1,82 @@
+name: Audit Fresh Kaggle notebook metadata (read-only)
+run-name: Fresh Kaggle metadata audit — ${{ github.ref_name }}
+
+on:
+  push:
+    branches:
+      - torah-gpu-readiness
+    paths:
+      - "lab/kaggle/fresh_metadata_audit.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaggle-fresh-metadata-audit
+  cancel-in-progress: true
+
+jobs:
+  read-only-metadata-audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Kaggle CLI
+        run: python -m pip install --disable-pip-version-check "kaggle==2.2.6"
+      - name: Configure Kaggle credentials securely
+        shell: bash
+        env:
+          CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export KAGGLE_CONFIG_DIR="${RUNNER_TEMP}/kaggle-config"
+          echo "KAGGLE_CONFIG_DIR=$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          chmod 700 "$KAGGLE_CONFIG_DIR"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          raw = os.environ.get("CREDENTIAL_INPUT", "")
+          config = Path(os.environ["KAGGLE_CONFIG_DIR"])
+          if raw.lstrip().startswith("{"):
+              value = json.loads(raw)
+              if not isinstance(value, dict) or not value.get("username") or not value.get("key"):
+                  raise SystemExit("Kaggle JSON credentials are missing username/key.")
+              target = config / "kaggle.json"
+              target.write_text(json.dumps({"username": value["username"], "key": value["key"]}), encoding="utf-8")
+              target.chmod(0o600)
+          elif raw.startswith("KGAT_"):
+              with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+                  f.write("KAGGLE_API_TOKEN=" + raw + "\n")
+          else:
+              raise SystemExit("Kaggle credential secret format is not recognized.")
+          print("Kaggle credentials configured; values suppressed.")
+          PY
+          unset CREDENTIAL_INPUT
+          kaggle kernels list --mine --page-size 1 --csv >/dev/null
+      - name: Pull persisted Fresh metadata (read-only; does not run notebook)
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/fresh-kernel"
+          kaggle kernels pull "$KAGGLE_KERNEL_REF" --path "${RUNNER_TEMP}/fresh-kernel" --metadata
+          python lab/kaggle/fresh_metadata_audit.py --directory "${RUNNER_TEMP}/fresh-kernel" --output "${RUNNER_TEMP}/fresh-kernel/persisted-metadata-audit.json"
+      - name: Upload persisted metadata audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-kaggle-persisted-metadata
+          path: ${{ runner.temp }}/fresh-kernel/persisted-metadata-audit.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove temporary Kaggle credentials
+        if: always()
+        run: rm -rf "${KAGGLE_CONFIG_DIR:-${RUNNER_TEMP}/kaggle-config}"
