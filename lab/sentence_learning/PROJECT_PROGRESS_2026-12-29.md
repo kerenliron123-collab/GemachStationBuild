@@ -40,3 +40,12 @@
 - תוקן workflow כך שיזהה JSON credentials או token גולמי, ייצור קובץ kaggle.json זמני בהרשאות 600 בתוך runner בלבד, יבצע קודם פקודת read-only `kaggle kernels list`, ויסיר את הקובץ הזמני ב-cleanup.
 - התיקון נשמר בענף המחקר בשני commits: `2c66ef7` ו-`98f5b65`. ריצה חדשה על commit `98f5b65` נוצרה וממתינה/בתהליך: [Kaggle preflight run](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52466734677).
 - בשלב הדיווח הזה עדיין אין תוצאה של אימות Kaggle, אין אישור GPU ואין אימון. יש להמתין לתוצאת הריצה האחרונה; אין להסתמך על הריצה הישנה שהשתמשה ב-workflow הפגום.
+
+
+### תיקון סטטוס לאחר בדיקת Actions — 29 בדצמבר 2026
+- נבדקו מחדש ריצות #6 [52466716403](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52466716403) ו-#7 [52466734677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52466734677). שתיהן הסתיימו ב-failure בשלב `Configure Kaggle CLI credentials securely`; שלבי יצירת Kernel והרצת GPU דולגו.
+- ביומן ריצה #7 אושר שקריאת ה-secret כ-JSON ויצירת `kaggle.json` הזמני הצליחו; לאחר מכן `kaggle kernels list --mine --page-size 1 --csv` החזירה exit code 1. לא הופיעה הודעת שגיאה מספקת כדי לאשר אם מדובר באישורים לא תקפים או בהגדרת CLI.
+- בבדיקת קובץ ה-workflow נמצא חשד קונקרטי נוסף: תנאי Bash שנועד לזהות JSON ולבצע `unset KAGGLE_API_TOKEN` כתוב עם escaping שגוי (`\\{*`), ולכן כנראה אינו מזהה ערך JSON שמתחיל ב-`{`. זהו גורם אפשרי לכשל, אך טרם הוכח שהוא הסיבה היחידה.
+- אבטחת הקובץ הזמני נשמרה: הוא נוצר בתוך runner בהרשאות `600` ונמחק בשלב cleanup. תוכן ה-secret לא הודפס.
+- נכון לעדכון זה: אין אימות API מוצלח, אין Kernel שנוצר, אין GPU שהוקצה ואין דוח חומרה. לא התחיל אימון ולא השתנו משקולות.
+- הצעד הבא: לתקן את זיהוי JSON בסביבת Bash ולהוסיף לכידת stderr לא רגישה של פקודת האימות; להריץ מחדש רק את בדיקת read-only. לא להפעיל GPU לפני שהאימות עובר.
