@@ -83,8 +83,8 @@ def main() -> int:
             "Kaggle authentication succeeded, but the CLI did not expose the account handle. "
             "Add KAGGLE_USERNAME as a separate GitHub Actions secret containing your Kaggle profile slug."
         )
-    kernel_slug = "torah-lab-gpu-preflight-clean-runtime-2026-12-29"
-    kernel_title = "Torah Lab GPU Preflight Clean Runtime 2026-12-29"
+    kernel_slug = "torah-lab-gpu-provisioning-probe-2026-12-29"
+    kernel_title = "Torah Lab GPU Provisioning Probe 2026-12-29"
     title_slug = re.sub(r"[^a-z0-9]+", "-", kernel_title.lower()).strip("-")
     if title_slug != kernel_slug:
         raise SystemExit(
