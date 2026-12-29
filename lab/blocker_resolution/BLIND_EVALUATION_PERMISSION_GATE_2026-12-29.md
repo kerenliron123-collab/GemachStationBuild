@@ -247,3 +247,30 @@ Next: source two additional exact-text candidates from a rights-verified pool, c
 - Reviewer builder/HTML validation: [#52599695809](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52599695809) — SUCCESS; 17 tests passed; 18 blind-only source permissions validated; 2 additional groups remain required.
 - Separate blind permission/security validation: [#52599719517](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52599719517) — SUCCESS; 27 tests passed; 18 authorized blind-only sources confirmed; training/retrieval flags remain closed.
 - The branch head is `6aa4ec1502b51148ad9745685f6070a8e8fa6f3b`. Candidate documentation is present, but the two Tanach.us sources remain proposed and not authorized for blind evaluation.
+
+## Current source count correction — 29 December 2026
+
+The previous section that described 18 approved sources / 2 additional sources is superseded by the later source-reuse audit. Genesis 31:39 was found in a prior blind evaluation run and is explicitly excluded from the new holdout.
+
+- Current approved blind-only sources: **17**.
+- Excluded from the new holdout: Genesis 1:3 (public-test overlap), Choshen Mishpat 388:3 (rights conflict), and Genesis 31:39 (prior blind-evaluation reuse).
+- Current CI [#52609842339](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52609842339) passed 30 tests and confirmed 17 permissions, 1 prior-use exclusion, and 3 additional source groups needed.
+- Candidate memo now lists three Tanach.us verses: Deuteronomy 6:5, Psalms 119:105, and 1 Kings 11:10. The exact source records and XML fragment hashes are documented. All three are currently in the existing train partition; none is registered or authorized for blind evaluation. They must be removed from a rebuilt train/validation dataset if the user separately approves them as blind-only sources.
+- NLI Bavli recheck found catalogue PD labels but not a sufficiently verified scan/edition candidate. The metadata probe [#52609672915](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52609672915) received HTTP 403 for all six records; a separate audit file records what can be confirmed from catalogue pages and what remains pending.
+
+Current gate:
+
+```
+active_read_only_runtime_sources             = 19
+blind_evaluation_authorized_sources          = 17
+excluded_prior_blind_evaluation_sources      = 1
+minimum_paired_sources_required              = 20
+additional_source_groups_needed              = 3
+private_blind_holdout_created                = false
+blind_quality_gate_passed                   = false
+training_authorized_sources                  = 0
+project_training_run_authorized              = false
+gpu_training_ready                           = false
+training_started                             = false
+model_weights_changed                       = false
+```
