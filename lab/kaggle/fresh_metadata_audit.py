@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Read-only audit of persisted Kaggle Fresh notebook accelerator metadata."""
+# Trigger a read-only session status inspection after the pin-clear quick-save.
 from __future__ import annotations
 import argparse
 import json
