@@ -374,3 +374,14 @@ Evidence and exact source links: `lab/asr_stage_c/TORAH_TEXT_CORPUS_CANDIDATES_2
 - This is not explicit ML-training/model-derivative permission; no ASR training or dataset redistribution should occur without a written clarification. No machine-readable human transcripts were found.
 - Because the lessons are English, this is only a possible separate English/Yeshivish terminology diagnostic, not a substitute for a Hebrew Gemara benchmark.
 - Status: `pending_training_permission_and_transcripts`. No audio downloaded or labels created.
+## WS4 quality-gate correction — at least 20 independent test recordings — 30 December 2026
+
+A review of the fresh-test gate found that the previous operational command required 20 test clips but did not enforce 20 distinct recording/source groups. This could allow many clips from only a few recordings to satisfy the numeric sample-size gate.
+
+Corrected in the research branch:
+- `verify_human_reviewed_test.py` now accepts `min_test_recordings` and rejects fewer than the requested number of distinct `recording_hash` values in Test.
+- CLI adds `--min-test-recordings`, default 20 (fail-closed operational default).
+- The documented fresh-test command now specifies both `--min-test-clips 20` and `--min-test-recordings 20`.
+- `test_verify_human_reviewed_test.py` adds a regression test proving that a single recording cannot satisfy a two-recording minimum even when all other human-review requirements pass.
+
+This change strengthens the independent-source sample-size gate; it does not create any new audio or labels. CI is expected from the Stage-C validation workflow triggered by the code push. No model weights, production files or `main` changed.
