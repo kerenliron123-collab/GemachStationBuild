@@ -83,15 +83,15 @@ jobs:
           assert len(manifest["sources"]) == 13
           assert manifest["counts"]["out_of_scope_rambam_independent_sources"] == 7
           assert manifest["counts"]["public_overlap_excluded_sources"] == 2
-          assert manifest["counts"]["legacy_excerpt_reservations"] == 8
-          assert len(manifest["legacy_public_excerpt_reservations"]) == 8
+          assert manifest["counts"]["legacy_excerpt_reservations"] == 15
+          assert len(manifest["legacy_public_excerpt_reservations"]) == 15
           assert all(row["permission_status"] == "approved" for row in manifest["sources"])
           assert all(row["usage_scope"] == "private_blind_evaluation_only" for row in manifest["sources"])
           assert all(row["runtime_retrieval_allowed"] is False for row in manifest["sources"])
           assert all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in manifest["sources"])
           assert manifest["policy"]["emit_public_blind_questions"] is False
           assert manifest["policy"]["emit_answer_key"] is False
-          print("REAL_STAGEC_HOLDOUT_MANIFEST_OK: global=20, in_scope=13, legacy_excerpt_reservations=8")
+          print("REAL_STAGEC_HOLDOUT_MANIFEST_OK: global=20, in_scope=13, legacy_excerpt_reservations=15")
           PY
 
       - name: Assert read-only and no blind artifact generation
