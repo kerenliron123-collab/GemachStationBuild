@@ -253,3 +253,13 @@ The 18 new candidates still require final source-authority review and separate e
 - הדוח המפורט: STAGEC_REAL_SOURCE_HOLDOUT_PLAN_RESULT_2026-12-30.md.
 
 **גבול חשוב:** זהו plan-only בלבד. לא נוצרו קובצי Train/Validation/Test בפועל, שאלות Blind, packet או מפתח תשובות; לא הורץ inference/scoring או אימון; המשקולות לא השתנו. שבעת מקורות Rambam מתוך 20 המקורות העצמאיים הם מחוץ לתחום בונה Stage C זה, ולכן נדרשת עבורם בדיקת split/holdout נפרדת. שער ההערכה הכולל לא נפתח: עדיין נדרשת הוכחת 20/20 על snapshot חדש ובדיקת validator לפני יצירת Blind packet.
+
+
+## עדכון תכנון חדש — 20 מקורות עצמאיים ותוכנית Rambam נפרדת — 30.12.2026
+
+1. **Stage C**: run 52837729727 עבר על המקור המורשה. 20 מקורות מוגנים (13 בתחום Stage C ועוד 7 Rambam) נשמרו ב-1,157 רשומות / 41 רכיבים. אפס חפיפות מקוריות או מנורמלות לחלוקות Train/Validation/Test; אפס חפיפות בין שלוש החלוקות.
+2. **Rambam נפרד**: run 52838730733 עבר על 84 קובצי משנה תורה העבריים במהדורת Wikisource Mishneh Torah, רישיון CC-BY-SA. כל תשעת קטעי המקור נמצאו; שבעה עצמאיים ושניים מוחרגים מחפיפה ציבורית. תוכנית השמירה מקצה 14 פרקים / 182 יחידות ל-reserved_holdout. החלוקה המוצעת לשאר: Train 11,902; Validation 1,481; Test 1,490. אפס התנגשויות טקסט מנורמל בין החלוקות הציבוריות.
+3. שתי התוצאות הן plan-only; לא נוצרו קובצי קורפוס, שאלות Blind, answer key או packet. אין inference/scoring, אימון או שינוי משקולות.
+4. **השלב הבא**: למזג את שתי מדיניות ה-holdout לתהליך בנייה אחד בענף מחקר בלבד, עם plan-only חובה, בדיקות 20/20 ו-9/9, ויצירת Blind artifacts כבויה כברירת מחדל. לאחר מכן להפיק snapshot חדש של Train/Validation/Test ולהריץ validator בלתי תלוי. PR #8 עדיין Draft ולא בטוח למיזוג כפי שהוא.
+
+דוחות: \`STAGEC_REAL_SOURCE_HOLDOUT_PLAN_RESULT_2026-12-30.md\` ו-\`RAMBAM_SEPARATE_HOLDOUT_RESULT_2026-12-30.md\` (בענף Rambam).
