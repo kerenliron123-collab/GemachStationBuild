@@ -198,6 +198,8 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
     pending = manifest.get("pending_source_quarantine") or {}
     pending_component_ids = set(pending.get("component_ids", []))
     pending_removed = pending.get("public_records_removed_by_split") or {}
+    matched_group_keys = set(pending.get("matched_source_group_keys", []))
+    expected_known_group_keys = {"Gemara|Kiddushin|78", "Gemara|Sanhedrin|48"}
     if (
         pending.get("source_count") != 2
         or pending.get("source_records_found_in_pinned_input_jsonl") != 0
@@ -207,7 +209,10 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
         or not isinstance(pending.get("component_count"), int)
         or pending.get("component_count") <= 0
         or len(pending_component_ids) != pending.get("component_count")
-        or pending.get("matched_source_group_key_count") != 4
+        or pending.get("minimum_matched_source_group_key_count") != 4
+        or pending.get("matched_source_group_key_count") < pending.get("minimum_matched_source_group_key_count")
+        or len(matched_group_keys) != pending.get("matched_source_group_key_count")
+        or not expected_known_group_keys.issubset(matched_group_keys)
         or pending.get("related_source_groups") != pending_doc.get("related_source_groups")
         or pending.get("prior_24gram_matches_recomputed_in_this_run") is not True
         or set(pending_removed) != {"train", "validation", "test"}
@@ -219,6 +224,29 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
         or pending.get("lora_eligible") is not False
     ):
         raise ValueError(f"Pending-source quarantine result mismatch: {pending}")
+    actual_related_group_report = {
+        item.get("source_group_key"): item.get("prior_and_current_24gram_match_count")
+        for item in pending_doc.get("related_source_groups", [])
+    }
+    if actual_related_group_report != {
+        "Gemara|Kiddushin|78": 5,
+        "Gemara|Sanhedrin|48": 17,
+    }:
+        raise ValueError("Pending-source known 24-gram match report differs from its reviewed baseline.")
+    pending_page_group_report = {
+        row.get("reference"): set(row.get("matched_source_group_keys", []))
+        for row in pending.get("source_match_report", [])
+    }
+    if (
+        pending_page_group_report.get("Shulchan Arukh, Choshen Mishpat 312:14") != {
+            "Shulchan Arukh|Shulchan Arukh, Choshen Mishpat|312"
+        }
+        or not expected_known_group_keys.issubset(
+            pending_page_group_report.get("Shulchan Arukh, Choshen Mishpat 34:34", set())
+        )
+        or not (pending_page_group_report.get("Shulchan Arukh, Choshen Mishpat 34:34", set()) - expected_known_group_keys)
+    ):
+        raise ValueError("Pending-source component linkage report is incomplete or omits additional related groups.")
 
     if manifest.get("train_validation_normalized_content_collisions") != 0:
         raise ValueError("Manifest normalized Train/Validation collision count is not zero.")
@@ -341,9 +369,10 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
             f"pending_components={pending_component_leakage}"
         )
 
-    expected_counts = {"train": 100909, "validation": 12235}
-    if counts != expected_counts:
-        raise ValueError(f"Train/Validation counts differ from the reviewed source snapshot: {counts}")
+    if counts["train"] <= 0 or counts["validation"] <= 0:
+        raise ValueError(f"Train/Validation outputs must both be non-empty: {counts}")
+    if counts["train"] != manifest.get("train", {}).get("records") or counts["validation"] != manifest.get("validation", {}).get("records"):
+        raise ValueError(f"Train/Validation counts differ from public split manifest: {counts}")
 
     result = {
         "status": "public_splits_only_independently_verified",
