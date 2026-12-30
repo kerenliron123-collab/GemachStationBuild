@@ -57,3 +57,35 @@
 - NLI MARC/Primo: https://merhav.nli.org.il/primo-explore/sourceRecord?docId=NNL_ALEPH21174241860005171&vid=NLI
 - Winners, Vienna 1821: https://winners-auctions.com/items/%D7%9E%D7%A1%D7%9B%D7%AA-%D7%91%D7%91%D7%90-%D7%9E%D7%A6%D7%99%D7%A2%D7%90-%D7%95%D7%99%D7%A0%D7%94-%D7%AA%D7%A7%D7%A4%D7%90-1821-%D7%9C%D7%90-%D7%99%D7%93%D7%95%D7%A2-%D7%91%D7%91%D7%99%D7%9C/
 - Halacha Brura: https://www.halachabrura.org/library/library0.htm
+
+
+## מועמד ד׳ — מהדורת וילנא–ראם 1882, סריקת Duke ב-Internet Archive
+
+**נמצא קובץ סריקה מזוהה של בבא מציעא עצמה.** אין לבלבל בינו לבין פריט ארכיון אחר שנפתח קודם.
+
+### פרטי הפריט
+- Source Library: https://sourcelibrary.org/book/talmud-bavli-bava-metzia-vilna-romm-1882-various-romm-press-
+- הכותר מתואר במפורש: Talmud Bavli: Bava Metzia (Vilna, Romm, 1882).
+- מספר תמונות: 636; סטטוס הדף: “Scans only, not transcribed yet”.
+- מקור סריקה לפי Source Library: Internet Archive.
+- רשומת Internet Archive המדויקת: https://archive.org/details/talmudbavliimkol161unse
+- מזהה: `talmudbavliimkol161unse`; ARK: `ark:/13960/s29j3xn1fnx`.
+- פרטי הפריט ב-IA: `v.16 c.1`, שנת 1882, דפוס וילנא–ראם, Contributor: Duke University Libraries, 636 תמונות, 360 PPI, קובץ PDF ברשימת הקבצים בגודל 319.3 MiB.
+- קישור PDF ישיר: https://archive.org/download/talmudbavliimkol161unse/talmudbavliimkol161unse.pdf .
+- בסריקה יש שכבת OCR, אך אין להשתמש בה כתמלול מאושר.
+
+### הצלבת זכויות
+- דף Source Library מסווג את הספר Public Domain ומצהיר שהסריקות הן מן Internet Archive; הוא אינו מציג תמלול כרגע.
+- רשומת האוסף ההורה ב-IA, https://archive.org/details/Talmud_Bavli_Vilna_images, מציגה Public Domain Mark 1.0, ומציינת שמעמד זכויות היוצרים לפי NLI הוא Public Domain / All use permitted.
+- רשומת NLI נוספת לפריט תלמודי של דפוס האלמנה והאחים ראם: https://www.nli.org.il/he/books/NNL_ALEPH990013659320205171/NLI . הרשומה מציגה במפורש „נחלת הכלל – שימוש חופשי”, לרבות שימוש מסחרי בכפוף לדין. עם זאת לא הוכח קשר רשומה-לרשומה חד-חד ערכי לסריקת IA המסוימת.
+- הבחנה חשובה: Source Library קובעת שמותר להשתמש במקור המקורי שבנחלת הכלל, אבל התמלולים, התרגומים, המטא-נתונים, החומר העריכתי ומאגר האתר כפופים לתנאיו; אימון על תוכני האתר דורש רישיון נפרד. הבדיקה הנוכחית נסמכת על רשומת הסריקה של IA ולא על תמלול/תרגום של Source Library.
+- באוסף ההורה הוצגה רשימת כרכים מסודרת מחדש שבה בבא מציעא היא Vol. 13; קובץ המקור של Duke מסומן `v.16 c.1`. אלה תוויות סדר/איגוד שונות. לא לערבב את הקובץ הזה עם `talmudbavliimkol571unse` שנבדק קודם וסומן `v.5+7 c.1`, ואינו מזוהה ככרך בבא מציעא.
+
+### מה עדיין לא נסגר
+- מספר הדימוי/עמוד סריקה המקביל ל-27a:1 לא אותר מתוך 636 התמונות.
+- לא נפתח צילום 27a מתוך קובץ IA המסוים; תמונות 27a הזמינות באתרי ש״ס אחרים אינן הוכחה למקור הסריקה הזה.
+- לא הורד PDF בפועל בסביבת העבודה, ולכן אין SHA-256 מקומי; קובץ PDF בגודל 319.3 MiB מופיע בספריית ההורדות של IA.
+- לא בוצעה השוואה חזותית או תמלול עצמאי לקטע.
+
+### מצב החלטה
+זהו **מועמד סריקה מדויק וחזק**, אך עדיין לא מקור סופי לקטע 27a:1. לא הוחלף המקור הפעיל, לא נוצר תמלול, לא נוצר dataset ולא ניתנה הרשאת אימון למהדורה החלופית. רשומת Wikisource נשארת `pending` ובהיקף שימור מדויק בלבד.
