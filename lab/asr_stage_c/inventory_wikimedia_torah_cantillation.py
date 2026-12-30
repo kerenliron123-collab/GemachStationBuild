@@ -23,6 +23,7 @@ COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 PARENT_PAGE = "מקרא על פי המסורה/ויבינו במקרא"
 PARASHA_PREFIX = PARENT_PAGE + "/פרשת"
 CATEGORY = "Category:Torah and Haftarah cantillation by Asael"
+# This workflow inventories metadata only; it must never fetch media bytes.
 USER_AGENT = (
     "TorahEditorResearchMetadataInventory/1.0 "
     "(https://github.com/kerenliron123-collab/GemachStationBuild; metadata only)"
