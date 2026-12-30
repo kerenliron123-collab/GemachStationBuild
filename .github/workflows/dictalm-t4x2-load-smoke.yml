@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: dictalm-t4x2-readonly-load-smoke
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   readonly-load-smoke:
