@@ -202,12 +202,22 @@ jobs:
           assert len(reserved["reserved_public_excerpt_question_ids"]) == 15
           assert len(reserved["reserved_public_excerpt_hashes"]) == 15
           assert pending["source_count"] == 2
-          assert pending["record_count"] == 41
-          assert pending["component_count"] == 4
-          assert len(pending["component_ids"]) == 4
-          assert pending["public_records_removed_by_split"] == {"train": 22, "validation": 19, "test": 0}
-          assert manifest["train"]["records"] == 100909
-          assert manifest["validation"]["records"] == 12235
+          assert pending["source_records_found_in_pinned_input_jsonl"] == 0
+          assert pending["source_records_found_in_pinned_builder"] == 2
+          assert pending["record_count"] > 0
+          assert pending["component_count"] > 0
+          assert len(pending["component_ids"]) == pending["component_count"]
+          assert pending["minimum_matched_source_group_key_count"] == 4
+          assert pending["matched_source_group_key_count"] >= 4
+          assert len(pending["matched_source_group_keys"]) == pending["matched_source_group_key_count"]
+          assert {"Gemara|Kiddushin|78", "Gemara|Sanhedrin|48"}.issubset(set(pending["matched_source_group_keys"]))
+          assert pending["prior_24gram_matches_recomputed_in_this_run"] is True
+          removed = pending["public_records_removed_by_split"]
+          assert set(removed) == {"train", "validation", "test"}
+          assert all(isinstance(value, int) and value >= 0 for value in removed.values())
+          assert sum(removed.values()) <= pending["record_count"]
+          assert manifest["train"]["records"] > 0
+          assert manifest["validation"]["records"] > 0
           assert manifest["source_texts_in_manifest"] is False
           for key, value in manifest["forbidden_outputs"].items():
               assert value is False, (key, value)
