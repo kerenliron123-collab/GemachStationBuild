@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 WIKISOURCE_API = "https://he.wikisource.org/w/api.php"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 PARENT_PAGE = "מקרא על פי המסורה/ויבינו במקרא"
-PARASHA_PREFIX = PARENT_PAGE + "/פרשת"
+INDEX_PREFIX = PARENT_PAGE + "/"
 CATEGORY = "Category:Torah and Haftarah cantillation by Asael"
 USER_AGENT = (
     "TorahEditorResearchMetadataInventory/1.1 "
@@ -77,7 +77,9 @@ def fetch_wikisource_wikitext(page_title: str) -> tuple[dict[str, Any], str]:
     return parsed, value
 
 
-class ParashaLinkParser(HTMLParser):
+class IndexPageLinkParser(HTMLParser):
+    """Find every linked child page in the Vayavinu index, not only parashot."""
+
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.links: list[str] = []
@@ -95,16 +97,30 @@ class ParashaLinkParser(HTMLParser):
         if not parsed.path.startswith("/wiki/"):
             return
         title = unquote(parsed.path[len("/wiki/"):]).replace("_", " ")
-        if title.startswith(PARASHA_PREFIX):
+        if title.startswith(INDEX_PREFIX) and title != PARENT_PAGE:
             self.links.append(title)
-
 
 class WikitextMappingParser:
     """Read the source templates that declare each file, reader, style and verse span."""
 
     def __init__(self, page_title: str) -> None:
         self.page_title = page_title
-        self.parasha = page_title.rsplit("/פרשת", 1)[-1].strip(" /")
+        self.page_name = page_title.rsplit("/", 1)[-1].strip(" /")
+        if "/פרשת" in page_title:
+            self.collection_type = "weekly_parasha"
+            self.parasha = page_title.rsplit("/פרשת", 1)[-1].strip(" /")
+        elif self.page_name in {"ראש חודש", "שבתות מיוחדות", "פסח", "שבועות", "ראש השנה", "יום הכיפורים", "סוכות", "תעניות ציבור", "תשעה באב", "חנוכה", "פורים"}:
+            self.collection_type = "calendar_reading"
+            self.parasha = ""
+        elif self.page_name in {"יהושע", "שופטים", "שמואל", "מלכים", "ישעיהו", "ירמיהו", "יחזקאל", "תרי עשר"}:
+            self.collection_type = "neviim"
+            self.parasha = ""
+        elif self.page_name in {"תהלים", "משלי", "איוב", "שיר השירים", "רות", "איכה", "קהלת", "אסתר", "דניאל", "עזרא", "דברי הימים"}:
+            self.collection_type = "ketuvim"
+            self.parasha = ""
+        else:
+            self.collection_type = "other_vayavinu_index"
+            self.parasha = ""
 
     def parse(self, wikitext: str) -> list[dict[str, Any]]:
         headings = list(HEADING_RE.finditer(wikitext))
@@ -139,7 +155,9 @@ class WikitextMappingParser:
                         "https://he.wikisource.org/wiki/"
                         + quote(self.page_title.replace(" ", "_"), safe="/")
                     ),
-                    "parasha": self.parasha,
+                    "parasha": self.parasha or None,
+                    "index_page_name": self.page_name,
+                    "index_collection_type": self.collection_type,
                     "section": section,
                     "file_title": file_title,
                     "commons_file_page_url": (
@@ -162,26 +180,52 @@ class WikitextMappingParser:
         return rows
 
 
-def discover_parasha_pages() -> list[str]:
+def discover_index_pages() -> list[str]:
     parsed = fetch_wikisource_parse(PARENT_PAGE, prop="text")
     html = parsed.get("text")
     if not isinstance(html, str):
         raise RuntimeError("wikisource_parent_html_missing")
-    parser = ParashaLinkParser()
+    parser = IndexPageLinkParser()
     parser.feed(html)
     pages = sorted(set(parser.links))
-    if len(pages) < 40:
-        raise RuntimeError(f"unexpectedly_few_parasha_pages:{len(pages)}")
+    if len(pages) <= 54:
+        raise RuntimeError(f"index_page_discovery_incomplete:{len(pages)}")
     return pages
 
 
-def parse_parasha_page(page_title: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def fetch_index_revisions(page_titles: list[str]) -> dict[str, dict[str, Any]]:
+    output: dict[str, dict[str, Any]] = {}
+    for start in range(0, len(page_titles), 50):
+        batch = page_titles[start:start + 50]
+        payload = _request_json(
+            WIKISOURCE_API,
+            {
+                "action": "query",
+                "prop": "revisions",
+                "titles": "|".join(batch),
+                "rvprop": "ids|timestamp",
+                "rvlimit": "1",
+                "format": "json",
+                "formatversion": "2",
+            },
+        )
+        for page in payload.get("query", {}).get("pages", []):
+            title = page.get("title")
+            revisions = page.get("revisions") or []
+            if title and revisions:
+                revision = revisions[0]
+                output[title] = {
+                    "index_revision_id": revision.get("revid"),
+                    "index_revision_timestamp": revision.get("timestamp"),
+                }
+        time.sleep(0.1)
+    return output
+
+
+def parse_index_page(page_title: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     parsed, wikitext = fetch_wikisource_wikitext(page_title)
     rows = WikitextMappingParser(page_title).parse(wikitext)
-    for row in rows:
-        row["index_revision_id"] = parsed.get("revid")
     return parsed, rows
-
 
 def fetch_category_files() -> list[str]:
     titles: list[str] = []
@@ -258,6 +302,7 @@ def fetch_commons_file_metadata(titles: list[str]) -> dict[str, dict[str, Any]]:
                 "commons_author": ext_value("Artist"),
                 "commons_credit": ext_value("Credit"),
                 "commons_source": ext_value("ImageDescription"),
+                "duration_metadata_raw": ext_value("Length"),
                 "license_short_name_raw": license_short,
                 "license_url_raw": license_url,
                 "usage_terms_raw": usage_terms,
@@ -281,21 +326,31 @@ def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def build_inventory(output_dir: Path) -> dict[str, Any]:
-    pages = discover_parasha_pages()
+    pages = discover_index_pages()
+    revisions = fetch_index_revisions(pages)
     mappings: list[dict[str, Any]] = []
     parsed_pages = []
+    collection_counts: Counter[str] = Counter()
+
     for index, page in enumerate(pages, 1):
-        parsed, rows = parse_parasha_page(page)
+        parsed, rows = parse_index_page(page)
+        page_title = parsed.get("title", page)
+        revision = revisions.get(page_title, {})
+        for row in rows:
+            row.update(revision)
+        collection_type = WikitextMappingParser(page).collection_type
+        collection_counts[collection_type] += 1
         parsed_pages.append(
             {
-                "page_title": parsed.get("title", page),
-                "revision_id": parsed.get("revid"),
+                "page_title": page_title,
+                **revision,
+                "collection_type": collection_type,
                 "mapped_rows": len(rows),
             }
         )
         mappings.extend(rows)
         if index % 10 == 0:
-            print(f"parsed {index}/{len(pages)} parasha index pages", flush=True)
+            print(f"parsed {index}/{len(pages)} Vayavinu index pages", flush=True)
         time.sleep(0.15)
 
     category_titles = fetch_category_files()
@@ -308,7 +363,7 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
         file_meta = commons.get(row["file_title"], {})
         joined = {**row, **file_meta}
         joined["passage_group_key"] = (
-            row["parasha"] + "|" + row["verse_range_as_indexed"]
+            row["index_page_title"] + "|" + row["verse_range_as_indexed"]
             if row["verse_range_as_indexed"]
             else ""
         )
@@ -326,12 +381,16 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
                 **meta,
                 "commons_category_member": title in category_set,
                 "vayavinu_index_mapping_count": len(index_rows),
-                "mapped_parasha_sections": sorted(
-                    {row["parasha"] + " | " + row["section"] for row in index_rows}
+                "mapped_index_pages": sorted({row["index_page_title"] for row in index_rows}),
+                "mapped_index_sections": sorted(
+                    {
+                        row["index_page_name"] + " | " + row["section"]
+                        for row in index_rows
+                    }
                 ),
                 "mapped_passage_groups": sorted(
                     {
-                        row["parasha"] + "|" + row["verse_range_as_indexed"]
+                        row["index_page_title"] + "|" + row["verse_range_as_indexed"]
                         for row in index_rows
                         if row["verse_range_as_indexed"]
                     }
@@ -357,10 +416,11 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
     report = {
         "status": "metadata_inventory_created_no_audio_downloaded",
         "category": CATEGORY,
-        "category_file_count": len(category_titles),
-        "parasha_index_page_count": len(pages),
+        "index_page_count": len(pages),
+        "index_pages_by_collection": dict(sorted(collection_counts.items())),
         "index_mapping_row_count": len(mapping_rows),
         "unique_mapped_file_count": len(mapped_titles),
+        "category_file_count": len(category_titles),
         "unique_asset_file_count": len(asset_rows),
         "unique_indexed_readers": dict(sorted(reader_counts.items())),
         "unique_passage_group_count": len(
@@ -394,7 +454,6 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
         encoding="utf-8",
     )
     return report
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
