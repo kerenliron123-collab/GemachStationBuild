@@ -242,3 +242,12 @@ Fixed a sample-size gap in the fresh human-reviewed test validator: the CLI now 
 Found a source-indexed Wikimedia Commons collection: `Torah and Haftarah cantillation by Asael` (1,124 file entries; partial category listing). The `Vayavinu Bamikra` index supplies reader, melody, pronunciation and exact verse ranges for listed files, and sample pages include multiple readers. Sample file licenses vary (CC BY-SA 3.0, CC BY 2.5 option, public-domain dedication); the index page itself is CC BY-SA 4.0. Keep `pending_per_file_rights_and_model_derivative_review`; file-by-file license ledger, exact text reconciliation and model-weight/share-alike review are required before importing. This is cantillation, not Gemara shiur speech.
 
 HUJI Corpus of Spoken Hebrew: 30 conversations, ~12h audio, ~230m transcripts; primary website says academic-research consent while a third-party resource list calls it CC BY 4.0. Keep `pending_scope_clarification`. Detailed evidence: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`.
+## WS4 update — source-indexed Tanakh cantillation inventory
+
+Metadata-only inventory [52849733739](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52849733739) succeeded and parsed 96 Vayavinu child pages, yielding 2,051 audio mappings / 1,867 unique mapped file titles / 2,000 Commons/category assets. Page coverage: weekly parashot 54; calendar readings 11; Ketuvim 11; Neviim 8; Torah-book index 5; Torah text selections 2; combined parashot 1; other 4.
+
+1,913 rows have no exact verse-range field; 52 mapped files lack Commons metadata; 133/1,124 Asael category files lack direct Vayavinu mapping. Duplicate audit: 84 SHA-1 groups, 108 excess filenames among 1,948 hashed assets. Rights metadata distribution (not approval): CC BY-SA 3.0 1,473; CC BY-SA 4.0 395; CC BY 2.5 67; CC0 7; Public Domain 6; missing 52.
+
+13 individual CC0/PD file pages were inspected; they form a candidate queue only (7 sequential Lech Lecha aliyot by one reader, 5 variants of Chukat first aliyah, 1 Bereshit first aliyah). Only the Bereshit file has an exact verse range in the index; all others remain pending. Keep repeated same-passage variants together in one split; no rights-approved or training-approved rows.
+
+Full evidence: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2026-12-30.md` and `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_PERMISSIVE_CANDIDATES_2026-12-30.md`.
