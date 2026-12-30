@@ -85,3 +85,10 @@
 - באותו פלט עדיין לא הופיע blind-run-summary.json, ספירת זוגות, תוצרי reviewer או שורת סיום של ה-runner. לכן inference זוגי והפקת חבילת Blind טרם אומתו כהושלמו.
 - הפעולה הבאה: לבדוק kernels status kerenavigdor/blind-20/3; אם RUNNING, להמשיך מעקב kernels logs kerenavigdor/blind-20/3 -f בלי push נוסף. אם COMPLETE, להוריד outputs ולבדוק את blind-run-summary.json ואת ארבעת הקבצים הנדרשים. אין להריץ מחדש עד לבירור תוצאת גרסה 3.
 - נשמרו כל הגבלות האישור: הערכה חד-פעמית פרטית בלבד; ללא SFT/LoRA/אימון, ללא שינוי משקולות, ללא שימוש במוצר וללא פרסום מיפוי A/B.
+
+## בדיקת המשך — 31 בדצמבר 2026
+
+- בבדיקה נוספת דרך Kaggle CLI, גרסה 3 של kerenavigdor/blind-20 עדיין מחזירה KernelWorkerStatus.RUNNING.
+- ניסיון `kernels logs ... -f` נותק לאחר מספר ניסיונות reconnect ללא נתונים חדשים; זהו כשל בזרם הצגת הלוג, ולא ראיה בפני עצמה לכך שעבודת ה-kernel נכשלה.
+- אין עדיין ראיית סיום, `blind-run-summary.json`, זוגות baseline/memory, או קובצי reviewer/mapping.
+- אין לבצע push נוסף או להפעיל מחדש כל עוד גרסה 3 ב-RUNNING. יש להמשיך בבדיקות status ולשלוף logs/output רק לאחר שההרצה תסתיים או אם הסטטוס יהפוך ל-ERROR.
