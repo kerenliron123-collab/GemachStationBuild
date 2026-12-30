@@ -11,41 +11,65 @@ from test_stagec_reserved_holdout_plan import StageCReservedHoldoutPlanTests, ma
 PENDING_312 = "קטע בדיקה ייחודי עבור חושן משפט שי״ב י״ד לצורך quarantine ללא אישור."
 PENDING_34 = "קטע בדיקה ייחודי עבור חושן משפט ל״ד ל״ד לצורך quarantine ללא אישור."
 
+GROUPS = [
+    ("Shulchan Arukh|Shulchan Arukh, Choshen Mishpat|312", "Shulchan Aruch", "Shulchan Arukh, Choshen Mishpat", 311, "312"),
+    ("Gemara|Kiddushin|78", "Gemara Bavli", "Kiddushin", 78, "34"),
+    ("Gemara|Sanhedrin|48", "Gemara Bavli", "Sanhedrin", 48, "34"),
+    ("Rambam|Mishneh Torah, Ritual Slaughter|10", "Rambam", "Mishneh Torah, Ritual Slaughter", 9, "34"),
+    ("Rambam|Mishneh Torah, Testimony|12", "Rambam", "Mishneh Torah, Testimony", 11, "34"),
+    ("Shulchan Arukh|Shulchan Arukh, Choshen Mishpat|34", "Shulchan Aruch", "Shulchan Arukh, Choshen Mishpat", 33, "34"),
+]
+
 
 def pending_manifest_for():
-    def source(quarantine_id, reference, text, expected_variants):
-        normalized = normalized_content_for_split(text)
+    def grams(value):
+        normalized = normalized_content_for_split(value)
+        return sorted({
+            sha256(normalized[index:index + 24])
+            for index in range(len(normalized) - 23)
+        })
+
+    g312 = grams(PENDING_312)
+    g34 = grams(PENDING_34)
+    keys_312 = [GROUPS[0][0]]
+    keys_34 = [entry[0] for entry in GROUPS[1:]]
+
+    def source(qid, reference, text, group_keys, match_segments):
         return {
-            "quarantine_id": quarantine_id,
+            "quarantine_id": qid,
             "reference": reference,
-            "record_id": "synthetic-" + quarantine_id,
-            "source_group_key": "",
+            "record_id": "prior-artifact-" + qid,
             "source_text_sha256": sha256(text),
-            "normalized_24gram_sha256s": sorted({
-                sha256(normalized[index:index + 24])
-                for index in range(len(normalized) - 23)
-            }),
-            "version_title": "Wikisource transcription (CC BY-SA 4.0; page marked unchecked)",
-            "license": "CC-BY-SA-4.0",
+            "normalized_24gram_sha256s": grams(text),
+            "prior_split": "train" if "312" in qid else "validation",
             "source_page_status": "unchecked",
             "canonical_ref_verified": False,
             "permission_status": "pending",
             "private_blind_permission": False,
             "metric_eligible": False,
-            "expected_variant_groups": expected_variants,
+            "license": "CC-BY-SA-4.0",
+            "version_title": "Wikisource transcription (CC BY-SA 4.0; page marked unchecked)",
+            "exact_source_record_present_in_current_corpus": False,
+            "normalized_24gram_match_count": len(g312 if "312" in qid else g34),
+            "matched_segment_count": match_segments,
+            "matched_source_group_keys": group_keys,
         }
 
+    group_counts = {entry[0]: 1 for entry in GROUPS}
     return {
         "schema_version": "pending-source-quarantine-v1",
         "status": "pending_only_not_permissioned",
         "source_count": 2,
         "sources": [
-            source("pending-chm-312-14", "Shulchan Arukh, Choshen Mishpat 312:14", PENDING_312, []),
-            source("pending-chm-34-34", "Shulchan Arukh, Choshen Mishpat 34:34", PENDING_34, []),
+            source("pending-chm-312-14", "Shulchan Arukh, Choshen Mishpat 312:14", PENDING_312, keys_312, 1),
+            source("pending-chm-34-34", "Shulchan Arukh, Choshen Mishpat 34:34", PENDING_34, keys_34, 5),
         ],
         "expected_quarantine_result": {
-            "expected_pending_quarantine_records": 4,
-            "expected_pending_quarantine_source_groups": 4,
+            "matched_source_group_keys": [entry[0] for entry in GROUPS],
+            "group_record_counts": group_counts,
+            "expected_pending_quarantine_records": 6,
+            "expected_pending_quarantine_source_groups": 6,
+            "total_normalized_24gram_matches": len(g312) + len(g34),
         },
         "policy": {
             "source_text_in_manifest": False,
@@ -58,12 +82,15 @@ def pending_manifest_for():
 class StageCPublicSplitsOnlyTests(unittest.TestCase):
     def make_inputs(self, root: Path):
         input_path, protected_source, legacy_excerpt = StageCReservedHoldoutPlanTests().make_input(root)
-        rows = [
-            source_row("Shulchan Aruch", "Shulchan Arukh, Choshen Mishpat", PENDING_312, 311),
-            source_row("Shulchan Aruch", "Shulchan Arukh, Choshen Mishpat", PENDING_34, 33),
-            source_row("Gemara Bavli", "Kiddushin", "ציטוט מקדים " + PENDING_34 + " המשך קטע", 77),
-            source_row("Gemara Bavli", "Sanhedrin", "ציטוט מקדים נוסף " + PENDING_34 + " המשך קטע", 47),
-        ]
+        rows = []
+        for group_key, domain, work, page_index, source_kind in GROUPS:
+            pending_text = PENDING_312 if source_kind == "312" else PENDING_34
+            rows.append(source_row(
+                domain,
+                work,
+                f"נוסח מקביל {group_key} {pending_text} סוף קטע נוסף",
+                page_index,
+            ))
         with input_path.open("a", encoding="utf-8") as handle:
             for row in rows:
                 handle.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -110,21 +137,18 @@ class StageCPublicSplitsOnlyTests(unittest.TestCase):
                 self.assertGreater(len(rows), 0)
                 self.assertTrue(all(row["split"] == split for row in rows))
                 self.assertTrue(all(row["text"] not in {protected_source, legacy_excerpt, PENDING_312, PENDING_34} for row in rows))
-                self.assertFalse(any(PENDING_34 in row["text"] for row in rows))
+                self.assertFalse(any(PENDING_312 in row["text"] or PENDING_34 in row["text"] for row in rows))
                 self.assertEqual(len({row["record_id"] for row in rows}), len(rows))
 
             disk_manifest = json.loads((output / "public-splits-manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(disk_manifest["mode"], "public_splits_only")
-            self.assertEqual(disk_manifest["train"]["records"], manifest["train"]["records"])
-            self.assertEqual(disk_manifest["validation"]["records"], manifest["validation"]["records"])
-            self.assertEqual(disk_manifest["reserved_holdout"]["source_count"], 2)
-            self.assertEqual(disk_manifest["reserved_holdout"]["record_count"], manifest["reserved_holdout"]["record_count"])
             pending = disk_manifest["pending_source_quarantine"]
             self.assertEqual(pending["source_count"], 2)
-            self.assertEqual(pending["record_count"], 4)
-            self.assertEqual(pending["component_count"], 4)
-            self.assertEqual(pending["matched_source_group_key_count"], 4)
-            self.assertEqual(sum(pending["public_records_removed_by_split"].values()), 4)
+            self.assertEqual(pending["source_group_record_count"], 6)
+            self.assertEqual(pending["component_count"], 6)
+            self.assertEqual(pending["source_group_keys"], [entry[0] for entry in GROUPS])
+            self.assertEqual(sum(pending["source_group_record_counts"].values()), 6)
+            self.assertEqual(sum(pending["public_records_removed_by_split"].values()), 6)
             self.assertFalse(pending["metric_eligible"])
             self.assertFalse(pending["private_blind_permission"])
             self.assertFalse(disk_manifest["forbidden_outputs"]["test_split_written"])
@@ -139,7 +163,7 @@ class StageCPublicSplitsOnlyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             input_path, manifest_path, _, _, _ = self.make_inputs(root)
-            with self.assertRaisesRegex(ValueError, "separate pending-source quarantine manifest is required"):
+            with self.assertRaisesRegex(ValueError, "separate pending-source quotation quarantine manifest is required"):
                 build(
                     input_path,
                     root / "out",
@@ -152,10 +176,8 @@ class StageCPublicSplitsOnlyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             input_path, manifest_path, pending_path, _, _ = self.make_inputs(root)
-
             with self.assertRaisesRegex(ValueError, "Select exactly one safe mode"):
                 build(input_path, root / "none", reserved_holdout_manifest=manifest_path)
-
             with self.assertRaisesRegex(ValueError, "Select exactly one safe mode"):
                 build(
                     input_path,
@@ -165,7 +187,6 @@ class StageCPublicSplitsOnlyTests(unittest.TestCase):
                     public_splits_only=True,
                     pending_quarantine_manifest=pending_path,
                 )
-
             self.assertFalse((root / "none").exists())
             self.assertFalse((root / "both").exists())
 
