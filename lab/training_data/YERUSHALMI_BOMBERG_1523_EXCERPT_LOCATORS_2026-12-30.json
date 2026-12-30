@@ -203,10 +203,20 @@
           "בצילום מופיעה כותרת שור שנגח את הפרה ומספור פרק/הלכה של הדפוס הישן; התאמתו למראה המקום המודרני 5:2:2 לא הוכחה עדיין.",
           "אין להסיק שהמספור תואם רק מכך שרצף המילים נמצא."
         ],
-        "reference_alignment": "pending_print_folio_column_and_old_chapter_halakha_mapping",
+        "reference_alignment": "The modern 5:2:2 segment is confirmed on Sefaria; exact Bomberg folio-side (a-d) and column mapping remains pending.",
         "transcription_created": false,
         "ocr_used_as_final_text": false,
-        "confidence": "high_for_phrase_identity; low_for_modern_locator_alignment"
+        "confidence": "high_for_phrase_identity; low_for_modern_locator_alignment",
+        "modern_reference_evidence": {
+          "modern_sefaria_base_reference": "https://www.sefaria.org/Jerusalem_Talmud_Bava_Kamma.5.2/?lang=bi&vhe=hebrew%7CThe_Jerusalem_Talmud%2C_edition_by_Heinrich_W._Guggenheimer._Berlin%2C_De_Gruyter%2C_1999-2015",
+          "modern_sefaria_segment_reference": "https://www.sefaria.org/Penei_Moshe_on_Jerusalem_Talmud_Bava_Kamma.5.2.2",
+          "modern_reference_evidence": "Sefaria displays Bava Kamma 5:2 as a Mishnah segment followed by a Halakha segment; the latter contains the exact anchor text and the 'הוזק בהן פטור' clause. Penei Moshe 5:2:2 comments specifically on 'הוזק בהן פטור'.",
+          "bomberg_layout_reference": "https://jerusalemtalmud.com/about-these-sources/",
+          "bomberg_layout_note": "Bomberg 1523 has four sides per folio (a-d), and each chapter prints the Mishnah unit(s) first before its Talmud material; modern per-Mishnah/halakha segment boundaries do not translate directly to one scan page.",
+          "modern_locator_confirmed": true,
+          "exact_bomberg_folio_side_column_mapped": false,
+          "mapping_status": "modern_Bava_Kamma_5_2_2_confirmed; Bomberg_folio_side_and_column_still_pending"
+        }
       }
     ],
     "result_summary": {
@@ -221,6 +231,14 @@
       "dataset_created": false,
       "model_weights_changed": false,
       "blind_test_accessed": false
+    },
+    "layout_context": {
+      "source": "https://jerusalemtalmud.com/about-these-sources/",
+      "findings": [
+        "Bomberg 1523 folio has sides a, b, c, d.",
+        "All Mishnah text for a chapter appears first, followed by Talmud material.",
+        "Modern halakha/segment references cannot be assumed to map 1:1 to a single printed location."
+      ]
     }
   }
 }
