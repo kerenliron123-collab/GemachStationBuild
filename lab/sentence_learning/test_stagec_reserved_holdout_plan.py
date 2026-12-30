@@ -177,7 +177,11 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             root = Path(temp)
             input_path, reserved, excerpt = self.make_input(root)
             rows = [json.loads(line) for line in input_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-            variant = next(row for row in rows if row["text"] == "בראשית ברא")
+            variant = next(
+                row for row in rows
+                if row["text"] != reserved
+                and normalized_content_for_split(row["text"]) == normalized_content_for_split(reserved)
+            )
             rows = [row for row in rows if row["text"] != reserved]
             input_path.write_text(
                 "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
