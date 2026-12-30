@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch the isolated Stage-C public-only writer to quarantine unchecked source pages."""
+"""Patch the isolated Stage-C public-only builder with pending quotation quarantine."""
 from __future__ import annotations
 
 import argparse
@@ -14,23 +14,23 @@ def replace_once(source: str, old: str, new: str, label: str) -> str:
 
 
 def apply_builder(source: str) -> str:
-    old_sig = '''    reserved_holdout_manifest: Path | None = None,
+    old_signature = '''    reserved_holdout_manifest: Path | None = None,
     plan_only: bool = False,
     public_splits_only: bool = False,
 ) -> dict[str, Any]:'''
-    new_sig = '''    reserved_holdout_manifest: Path | None = None,
+    new_signature = '''    reserved_holdout_manifest: Path | None = None,
     plan_only: bool = False,
     public_splits_only: bool = False,
     pending_quarantine_manifest: Path | None = None,
 ) -> dict[str, Any]:'''
-    source = replace_once(source, old_sig, new_sig, "pending-manifest build argument")
+    source = replace_once(source, old_signature, new_signature, "pending quarantine build argument")
 
-    old_start = '''    if public_splits_only:
+    old_branch = '''    if public_splits_only:
         if out.exists() and any(out.iterdir()):
 '''
-    new_start = '''    if public_splits_only:
+    new_branch = '''    if public_splits_only:
         if pending_quarantine_manifest is None:
-            raise ValueError("A separate pending-source quarantine manifest is required for public Train/Validation output.")
+            raise ValueError("A separate pending-source quotation quarantine manifest is required.")
         pending_doc = json.loads(pending_quarantine_manifest.read_text(encoding="utf-8"))
         if (
             pending_doc.get("schema_version") != "pending-source-quarantine-v1"
@@ -41,33 +41,31 @@ def apply_builder(source: str) -> str:
             or pending_doc.get("policy", {}).get("source_text_in_manifest") is not False
         ):
             raise ValueError("Pending-source quarantine manifest is malformed or grants an invalid permission scope.")
-        pending_sources = pending_doc.get("sources")
-        if not isinstance(pending_sources, list) or len(pending_sources) != 2:
-            raise ValueError("Expected exactly two pending Choshen Mishpat source rows.")
-        expected_quarantine = pending_doc.get("expected_quarantine_result")
-        if not isinstance(expected_quarantine, dict):
-            raise ValueError("Pending quarantine manifest is missing expected quarantine counts.")
-        expected_quarantine_records = expected_quarantine.get("expected_pending_quarantine_records")
-        expected_quarantine_components = expected_quarantine.get("expected_pending_quarantine_source_groups")
-        if not isinstance(expected_quarantine_records, int) or expected_quarantine_records <= 0:
-            raise ValueError("Pending quarantine expected record count is invalid.")
-        if not isinstance(expected_quarantine_components, int) or expected_quarantine_components <= 0:
-            raise ValueError("Pending quarantine expected component count is invalid.")
-        expected_pending_refs = {
-            "Shulchan Arukh, Choshen Mishpat 312:14",
-            "Shulchan Arukh, Choshen Mishpat 34:34",
-        }
-        if {row.get("reference") for row in pending_sources} != expected_pending_refs:
-            raise ValueError("Pending-source quarantine references do not match the two reviewed unchecked pages.")
 
-        pending_source_hash_to_id = {}
+        from collections import Counter, defaultdict
+        pending_sources = pending_doc.get("sources")
+        expected_pending = pending_doc.get("expected_quarantine_result") or {}
+        if not isinstance(pending_sources, list) or len(pending_sources) != 2:
+            raise ValueError("Expected exactly two pending source records.")
+        expected_group_keys = set(expected_pending.get("matched_source_group_keys", []))
+        expected_group_record_counts = expected_pending.get("group_record_counts")
+        if len(expected_group_keys) != 6 or not isinstance(expected_group_record_counts, dict):
+            raise ValueError("Expected six pending quotation source groups and a group-count map.")
+        if set(expected_group_record_counts) != expected_group_keys:
+            raise ValueError("Pending quarantine group-count keys differ from its matched source groups.")
+        if sum(expected_group_record_counts.values()) != 119:
+            raise ValueError("Pending quarantine expected group-record count must equal 119.")
+
         pending_source_gram_hash_to_ids = defaultdict(set)
-        pending_source_ids = set()
+        pending_source_hash_to_ids = defaultdict(set)
         pending_sources_by_id = {}
+        pending_expected_match_counts = {}
+        pending_expected_segment_counts = {}
+        pending_expected_group_keys_by_id = {}
         for item in pending_sources:
             pending_id = str(item.get("quarantine_id", "")).strip()
             source_hash = str(item.get("source_text_sha256", "")).lower()
-            if not pending_id or pending_id in pending_source_ids:
+            if not pending_id or pending_id in pending_sources_by_id:
                 raise ValueError("Pending quarantine IDs are missing or duplicated.")
             if len(source_hash) != 64 or any(ch not in "0123456789abcdef" for ch in source_hash):
                 raise ValueError(f"Invalid pending-source SHA-256 for {pending_id}.")
@@ -77,77 +75,94 @@ def apply_builder(source: str) -> str:
                 or item.get("canonical_ref_verified") is not False
                 or item.get("private_blind_permission") is not False
                 or item.get("metric_eligible") is not False
-                or item.get("license") != "CC-BY-SA-4.0"
-                or item.get("version_title") != "Wikisource transcription (CC BY-SA 4.0; page marked unchecked)"
+                or item.get("exact_source_record_present_in_current_corpus") is not False
             ):
-                raise ValueError(f"Pending source {pending_id} does not preserve its unchecked/non-permissioned status.")
-            grams = item.get("normalized_24gram_sha256s")
-            if not isinstance(grams, list) or not grams or any(
-                not isinstance(value, str) or len(value) != 64
-                or any(ch not in "0123456789abcdef" for ch in value)
-                for value in grams
-            ):
-                raise ValueError(f"Pending source {pending_id} has invalid normalized 24-gram hashes.")
-            pending_source_ids.add(pending_id)
-            pending_source_hash_to_id[source_hash] = pending_id
+                raise ValueError(f"Pending source {pending_id} must remain unchecked, unpermissioned, and not exact in current input.")
+            gram_hashes = item.get("normalized_24gram_sha256s")
+            if not isinstance(gram_hashes, list) or not gram_hashes:
+                raise ValueError(f"Pending source {pending_id} has no normalized 24-gram hashes.")
+            if any(not isinstance(value, str) or len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value) for value in gram_hashes):
+                raise ValueError(f"Pending source {pending_id} has malformed normalized 24-gram hashes.")
             pending_sources_by_id[pending_id] = item
-            for digest in grams:
-                pending_source_gram_hash_to_ids[digest].add(pending_id)
+            pending_source_hash_to_ids[source_hash].add(pending_id)
+            pending_expected_match_counts[pending_id] = int(item.get("normalized_24gram_match_count", -1))
+            pending_expected_segment_counts[pending_id] = int(item.get("matched_segment_count", -1))
+            pending_expected_group_keys_by_id[pending_id] = set(item.get("matched_source_group_keys", []))
+            if pending_expected_match_counts[pending_id] <= 0 or pending_expected_segment_counts[pending_id] <= 0:
+                raise ValueError(f"Pending source {pending_id} has no expected canonical quotation matches.")
+            for gram_hash in gram_hashes:
+                pending_source_gram_hash_to_ids[gram_hash].add(pending_id)
 
-        pending_group_keys_by_id = {pending_id: set() for pending_id in pending_source_ids}
-        pending_exact_matched = set()
-        pending_grams_by_group = defaultdict(set)
-        pending_matches_by_id = defaultdict(set)
+        pending_matches_by_id = {pending_id: set() for pending_id in pending_sources_by_id}
+        pending_segments_by_id = {pending_id: set() for pending_id in pending_sources_by_id}
+        pending_group_keys_by_id = {pending_id: set() for pending_id in pending_sources_by_id}
+        pending_groups = set()
+        # Scan every canonical included row. The pending page itself is absent from
+        # this edition; all public rows containing any normalized quotation are
+        # quarantined by their complete source-group component.
         for row in included:
-            pending_id = pending_source_hash_to_id.get(row["source_text_sha256"])
-            if pending_id:
-                pending_group_keys_by_id[pending_id].add(row["source_group_key"])
-                pending_exact_matched.add(pending_id)
+            pending_id_for_exact = pending_source_hash_to_ids.get(row["source_text_sha256"], set())
+            if pending_id_for_exact:
+                raise ValueError("An unchecked pending page unexpectedly appears as an exact row in the canonical input.")
             normalized_text = normalized_content_for_split(row["text"])
-            if len(normalized_text) >= 24:
-                for index in range(len(normalized_text) - 23):
-                    gram_digest = sha256(normalized_text[index:index + 24])
-                    for match_id in pending_source_gram_hash_to_ids.get(gram_digest, ()):
-                        pending_group_keys_by_id[match_id].add(row["source_group_key"])
-                        pending_grams_by_group[(match_id, row["source_group_key"])].add(gram_digest)
-                        pending_matches_by_id[match_id].add(gram_digest)
+            if len(normalized_text) < 24:
+                continue
+            matched_ids = set()
+            for index in range(len(normalized_text) - 23):
+                gram_hash = sha256(normalized_text[index:index + 24])
+                matched_ids.update(pending_source_gram_hash_to_ids.get(gram_hash, ()))
+                for pending_id in pending_source_gram_hash_to_ids.get(gram_hash, ()):
+                    pending_matches_by_id[pending_id].add(gram_hash)
+            if matched_ids:
+                group_key = row["source_group_key"]
+                pending_groups.add(group_key)
+                for pending_id in matched_ids:
+                    pending_group_keys_by_id[pending_id].add(group_key)
+                    pending_segments_by_id[pending_id].add(str(row.get("segment_id") or row["text_sha256"]))
 
-        missing_pending = sorted(pending_source_ids - pending_exact_matched)
-        if missing_pending:
-            raise ValueError(f"Unchecked pending source record(s) were not found by exact SHA-256: {missing_pending}.")
-        pending_group_keys = set().union(*pending_group_keys_by_id.values())
-        if len(pending_group_keys) != expected_quarantine_components:
+        for pending_id in pending_sources_by_id:
+            if len(pending_matches_by_id[pending_id]) != pending_expected_match_counts[pending_id]:
+                raise ValueError(
+                    f"Pending source 24-gram matches changed for {pending_id}: "
+                    f"expected {pending_expected_match_counts[pending_id]}, "
+                    f"found {len(pending_matches_by_id[pending_id])}."
+                )
+            if len(pending_segments_by_id[pending_id]) != pending_expected_segment_counts[pending_id]:
+                raise ValueError(
+                    f"Pending source matched-segment count changed for {pending_id}: "
+                    f"expected {pending_expected_segment_counts[pending_id]}, "
+                    f"found {len(pending_segments_by_id[pending_id])}."
+                )
+            if pending_group_keys_by_id[pending_id] != pending_expected_group_keys_by_id[pending_id]:
+                raise ValueError(
+                    f"Pending source group coverage changed for {pending_id}: "
+                    f"expected {sorted(pending_expected_group_keys_by_id[pending_id])}, "
+                    f"found {sorted(pending_group_keys_by_id[pending_id])}."
+                )
+
+        if pending_groups != expected_group_keys:
             raise ValueError(
-                f"Expected {expected_quarantine_components} pending source/quotation groups, found {len(pending_group_keys)}."
+                f"Pending quotation source groups changed: expected {sorted(expected_group_keys)}, "
+                f"found {sorted(pending_groups)}."
             )
-        for pending_id, item in pending_sources_by_id.items():
-            for expected_variant in item.get("expected_variant_groups", []):
-                group_key = expected_variant.get("source_group_key")
-                expected_count = expected_variant.get("matched_24gram_count")
-                actual_count = len(pending_grams_by_group.get((pending_id, group_key), set()))
-                if actual_count != expected_count:
-                    raise ValueError(
-                        f"Pending-source quotation matches changed for {pending_id}/{group_key}: "
-                        f"expected {expected_count}, found {actual_count}."
-                    )
+        actual_group_record_counts = {
+            group_key: sum(1 for row in included if row["source_group_key"] == group_key)
+            for group_key in sorted(pending_groups)
+        }
+        if actual_group_record_counts != expected_group_record_counts:
+            raise ValueError(
+                f"Pending quotation group record counts changed: expected {expected_group_record_counts}, "
+                f"found {actual_group_record_counts}."
+            )
 
-        unknown_pending_groups = pending_group_keys - set(components)
-        if unknown_pending_groups:
-            raise ValueError(f"Pending quarantine source groups are missing from split components: {sorted(unknown_pending_groups)}.")
-        pending_components = {components[key] for key in pending_group_keys}
-        pending_component_ids = {sha256(components[key])[:20] for key in pending_group_keys}
+        pending_components = {components[group_key] for group_key in pending_groups}
+        pending_component_ids = {sha256(components[group_key])[:20] for group_key in pending_groups}
         pending_component_record_count = sum(
             1 for row in deduped if row["split_component_id"] in pending_component_ids
         )
-        if (
-            len(pending_components) != expected_quarantine_components
-            or pending_component_record_count != expected_quarantine_records
-        ):
-            raise ValueError(
-                f"Pending quarantine changed: expected {expected_quarantine_components} components / "
-                f"{expected_quarantine_records} records, found {len(pending_components)} components / "
-                f"{pending_component_record_count} records."
-            )
+        if pending_component_record_count < sum(expected_group_record_counts.values()):
+            raise ValueError("Pending quarantine components contain fewer records than the expected six source groups.")
+
         pending_removed_by_split = {}
         for split in ("train", "validation", "test"):
             before = len(partitions[split])
@@ -156,52 +171,52 @@ def apply_builder(source: str) -> str:
                 if row["split_component_id"] not in pending_component_ids
             ]
             pending_removed_by_split[split] = before - len(partitions[split])
-        if sum(pending_removed_by_split.values()) != expected_quarantine_records:
-            raise ValueError(
-                f"Expected to remove exactly {expected_quarantine_records} pending/quarantine records from public splits, "
-                f"found {pending_removed_by_split}."
-            )
+        if sum(pending_removed_by_split.values()) != pending_component_record_count:
+            raise ValueError("Pending quarantine did not remove every record in its linked source components.")
+
         pending_group_report = []
         for pending_id, item in pending_sources_by_id.items():
             pending_group_report.append({
                 "quarantine_id": pending_id,
                 "reference": item["reference"],
-                "exact_sha256_matched": pending_id in pending_exact_matched,
+                "exact_source_record_present_in_current_corpus": False,
                 "normalized_24gram_match_count": len(pending_matches_by_id[pending_id]),
+                "matched_segment_count": len(pending_segments_by_id[pending_id]),
                 "matched_source_group_keys": sorted(pending_group_keys_by_id[pending_id]),
             })
 
         if out.exists() and any(out.iterdir()):
 '''
-    source = replace_once(source, old_start, new_start, "pending quarantine resolution")
+    source = replace_once(source, old_branch, new_branch, "pending quotation quarantine insertion")
 
-    old_check = '''                    if row.get("source_text_sha256") in holdout["sources_by_hash"]:
+    old_leakage = '''                    if row.get("source_text_sha256") in holdout["sources_by_hash"]:
                         raise RuntimeError(f"Protected source exact hash leaked into {name} output.")
                     normalized_hash = sha256(normalized_content_for_split(row["text"]))
 '''
-    new_check = '''                    if row.get("source_text_sha256") in holdout["sources_by_hash"]:
+    new_leakage = '''                    if row.get("source_text_sha256") in holdout["sources_by_hash"]:
                         raise RuntimeError(f"Protected source exact hash leaked into {name} output.")
-                    if row.get("source_text_sha256") in pending_source_hash_to_id:
+                    if row.get("source_text_sha256") in pending_source_hash_to_ids:
                         raise RuntimeError(f"Unchecked pending source exact hash leaked into {name} output.")
                     normalized_text = normalized_content_for_split(row["text"])
                     if len(normalized_text) >= 24:
                         for index in range(len(normalized_text) - 23):
-                            pending_digest = sha256(normalized_text[index:index + 24])
-                            if pending_digest in pending_source_gram_hash_to_ids:
-                                raise RuntimeError(f"Unchecked pending source normalized 24-gram leaked into {name} output.")
+                            if sha256(normalized_text[index:index + 24]) in pending_source_gram_hash_to_ids:
+                                raise RuntimeError(f"Unchecked pending source quotation leaked into {name} output.")
                     normalized_hash = sha256(normalized_text)
 '''
-    source = replace_once(source, old_check, new_check, "pending public-output leakage check")
+    source = replace_once(source, old_leakage, new_leakage, "pending-source output leakage guard")
 
     old_manifest = '''            "forbidden_outputs": {
                 "test_split_written": False,
 '''
     new_manifest = '''            "pending_source_quarantine": {
-                "source_count": len(pending_source_ids),
+                "source_count": len(pending_sources_by_id),
                 "source_references": sorted(item["reference"] for item in pending_sources_by_id.values()),
-                "record_count": pending_component_record_count,
+                "source_group_keys": sorted(pending_groups),
+                "source_group_record_counts": actual_group_record_counts,
+                "source_group_record_count": sum(actual_group_record_counts.values()),
                 "component_count": len(pending_components),
-                "matched_source_group_key_count": len(pending_group_keys),
+                "component_record_count": pending_component_record_count,
                 "public_records_removed_by_split": pending_removed_by_split,
                 "source_match_report": pending_group_report,
                 "metric_eligible": False,
@@ -212,7 +227,7 @@ def apply_builder(source: str) -> str:
             "forbidden_outputs": {
                 "test_split_written": False,
 '''
-    source = replace_once(source, old_manifest, new_manifest, "pending quarantine public manifest field")
+    source = replace_once(source, old_manifest, new_manifest, "pending quarantine manifest field")
 
     old_cli = '''    mode.add_argument("--public-splits-only", action="store_true")
     args = p.parse_args()
@@ -252,7 +267,7 @@ def main() -> int:
     compile(patched, str(args.output), "exec")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(patched, encoding="utf-8")
-    print("STAGEC_PENDING_SOURCE_QUARANTINE_PATCH_APPLIED")
+    print("STAGEC_PENDING_SOURCE_QUOTATION_QUARANTINE_PATCH_APPLIED")
     print(f"builder_lines={len(patched.splitlines())}")
     return 0
 
