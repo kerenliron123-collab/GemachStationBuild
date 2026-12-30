@@ -57,8 +57,21 @@ The audit confirmed the exact three-file output boundary and verified compressed
 
 All of these remained false: Test written, Blind questions created, answer key created/opened, packet created, inference, scoring, training, trainer/optimizer created, adapter/checkpoint created, and model weights changed.
 
-## Current gate and next step
+## Refreshed split-isolation manifest and permission gate
 
-This artifact is an independently verified Train/Validation candidate. It does not itself open the Blind evaluation gate. The committed `blind_evaluation_split_isolation.json` and permission validator still refer to the older snapshot and must be updated against this exact artifact with independently calculated per-source overlap evidence. The validator previously reported 8/20; do not report 20/20 until the refreshed manifest and validator succeed.
+After the independent artifact audit, `blind_evaluation_split_isolation.json` was refreshed against this exact Train/Validation artifact and the current 22-row separate permission registry.
 
-No private Blind answer key was downloaded or opened. No permissions were added or expanded. No Train/Validation artifact was merged to Stage C or main.
+GitHub Actions [run 52849605868](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52849605868) completed **SUCCESS** on commit `7815bb7f3493161701d5c0d32b662e05ed700c62`.
+
+The permission validator reported:
+- Active separately approved permission records: **22**.
+- Split-clean and authorized sources: **20**.
+- Approved but blocked sources: **2** (the two Rambam passages excluded because of public-question overlap).
+- Additional source approvals required to meet the 20-source minimum: **0**.
+- `evaluation_gate_passed=true` for the source-count/split-isolation threshold.
+
+The two public-overlap sources remain blocked; they were not counted among the 20. The 20 clean entries carry an explicit measurement basis: zero normalized 24-gram matches in the independent Train/Validation audit and eligibility under the source-to-public-question overlap audit. The value 23 is a conservative upper bound, not an asserted exact longest-substring measurement. The two blocked entries remain blocked regardless of any Train/Validation overlap measurement.
+
+The CI passed 59 tests across three suites: 40 private blind/security tests, 8 reserved-holdout plan tests, and 11 public Train/Validation-only tests.
+
+**Boundary:** this passes the 20-source split/permission threshold only. It does not establish a model-quality improvement or authorize inference/scoring/training by itself. No Blind packet or questions were created; no answer key was opened or downloaded; no permissions were added or expanded. No Train/Validation artifact was merged to Stage C or main.
