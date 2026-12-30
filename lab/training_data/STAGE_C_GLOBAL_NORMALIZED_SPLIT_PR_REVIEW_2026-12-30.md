@@ -5,7 +5,7 @@ Date: 30 December 2026
 
 This PR proposes a narrow, fail-closed improvement to the Stage C corpus builder so that identical text after normalization is assigned to only one split, even when records belong to different works, references, or top-level domains.
 
-Base branch at PR preparation: `torah-lab-stage-c`, commit `5543b7e9f2c9eeeed194ad135ea2fd536735d243`.
+Base branch at PR preparation: `torah-lab-stage-c`, commit `c342e9101641d10d9a6bf12ee9db2c88f9a1eeb8` (the current Stage C head when clean PR #9 was opened).
 
 ## Changes in this PR
 
@@ -23,7 +23,7 @@ Base branch at PR preparation: `torah-lab-stage-c`, commit `5543b7e9f2c9eeeed194
 - Keep the existing exact-text deduplication within a top-level domain unchanged.
 - Retain the existing raw-text SHA-256 leakage check and add a second normalized-text leakage check across Train, Validation, and Test. Any nonzero overlap stops the build.
 - Record normalization details and normalized leakage counts in the output manifest.
-- Where cross-domain linking produces fewer than three independent components in a mixed-domain stratum, the candidate patch defaults the component to Train. Explicit forced-split rules are applied afterward, and contradictory forced splits still fail closed.
+- Where cross-domain linking produces fewer than three independent components in a mixed-domain stratum, the candidate patch defaults every component in that stratum to Train. This intentionally sacrifices Validation/Test coverage for those sparse mixed-domain components rather than fragmenting linked text across partitions. Explicit forced-split rules are applied afterward to the whole component; contradictory forced splits still fail closed.
 
 The blind excerpt questions are generated from the Test records by the existing builder. Therefore, preventing normalized overlap between Test and Train/Validation before question generation also protects the excerpt text exposed in Blind questions.
 
@@ -34,12 +34,12 @@ The same patch applier and candidate patch were tested in the research branch in
 - Standalone normalized-grouping prototype tests: 10/10 passed.
 - Patched Stage C candidate builder tests: 9/9 passed.
 
-The new PR-only workflow in this PR will repeat the candidate-builder tests against the exact base revision of Stage C. It intentionally does not download the source corpus, create the Train/Validation/Blind artifacts, or access an answer key.
+The PR-only workflow passed on clean PR #9 head `f7d71c0880e81e933b10fa46b6f3220612b0bde8` in GitHub Actions run `52838589045`. The initial candidate suite had 9/9 tests; focused tests are now being added for the sparse mixed-domain fallback, unchanged single-domain fail-closed behavior, and normal three-way splitting. The workflow intentionally does not download the source corpus, create the Train/Validation/Blind artifacts, or access an answer key.
 
 ## Important risks and review points
 
 1. The current source builder is stored as a gzip file. This PR keeps that pinned compressed input unchanged and applies a versioned, exact-anchor patch after decompression. If the compressed source changes and the anchors no longer match exactly, the workflow fails closed; the patcher must then be reviewed and updated.
-2. The Train-only fallback for sparse mixed-domain components is conservative for leakage prevention but can change domain balance and dataset sizes. After approval, the first full corpus build must review per-domain split counts and compare them with the old manifest.
+2. The Train-only fallback for sparse mixed-domain components is conservative for leakage prevention but can reduce Validation/Test representation in the affected domains. It is tested separately from ordinary three-way splits and the existing single-domain fail-closed rule. The real magnitude cannot be known from synthetic tests; before any use, the first full corpus manifest must be reviewed for per-domain split counts and compared with the old manifest. A large skew should block use and require a separately reviewed policy change.
 3. This is normalized full-text equality, not fuzzy or semantic matching. It targets the observed collisions; it does not establish semantic equivalence or source correctness.
 4. A successful PR-only test proves the patch and regression tests run on a synthetic fixture. It does not prove the full licensed source corpus builds successfully or that the resulting distribution is acceptable.
 
