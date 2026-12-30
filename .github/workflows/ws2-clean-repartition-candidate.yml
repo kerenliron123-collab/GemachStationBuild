@@ -1,0 +1,135 @@
+name: WS2 clean Train Validation repartition candidate
+
+on:
+  push:
+    branches:
+      - torah-ws2-clean-repartition-20261230
+    paths:
+      - ".github/workflows/ws2-clean-repartition-candidate.yml"
+      - "lab/sentence_learning/build_clean_repartition_candidate.py"
+      - "lab/sentence_learning/blind_evaluation_source_permissions.json"
+      - "lab/sentence_learning/approved_exact_source_preservation_data.js"
+      - "lab/sentence_learning/blind_public_question_collision_exclusions_2026-12-30.json"
+      - "lab/sentence_learning/validate_blind_evaluation_permissions.py"
+      - "lab/sentence_learning/validate_runtime_memory_permissions.py"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-and-audit-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout isolated WS2 candidate branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-ws2-clean-repartition-20261230
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download historical Train Validation artifact only
+        uses: actions/download-artifact@v4
+        with:
+          name: torah-training-validation-corpus
+          repository: \${{ github.repository }}
+          run-id: 52008908088
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          path: inputs/train-validation-artifact
+
+      - name: Download public blind questions only
+        uses: actions/download-artifact@v4
+        with:
+          name: torah-blind-test-questions
+          repository: \${{ github.repository }}
+          run-id: 52008908088
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          path: inputs/public-questions-artifact
+
+      - name: Unpack the two allowed read-only input artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f inputs/train-validation-artifact/torah-training-validation.zip
+          test -f inputs/public-questions-artifact/torah-blind-test-questions.zip
+          mkdir -p inputs/corpus inputs/questions
+          unzip -q inputs/train-validation-artifact/torah-training-validation.zip -d inputs/corpus
+          unzip -q inputs/public-questions-artifact/torah-blind-test-questions.zip -d inputs/questions
+          test -f "$(find inputs/corpus -name train.jsonl.gz -print -quit)"
+          test -f "$(find inputs/corpus -name validation.jsonl.gz -print -quit)"
+          test -f "$(find inputs/questions -name questions.jsonl -print -quit)"
+          echo "Only Train/Validation and public questions artifacts were downloaded."
+          echo "The blind answer-key artifact was not requested."
+
+      - name: Compile candidate and validation modules
+        run: |
+          python -m py_compile \
+            lab/sentence_learning/build_clean_repartition_candidate.py \
+            lab/sentence_learning/validate_blind_evaluation_permissions.py \
+            lab/sentence_learning/validate_runtime_memory_permissions.py
+
+      - name: Build isolated Train Validation repartition candidate
+        run: |
+          python lab/sentence_learning/build_clean_repartition_candidate.py \
+            --corpus-dir inputs/corpus \
+            --questions-file "$(find inputs/questions -name questions.jsonl -print -quit)" \
+            --output-dir candidate
+
+      - name: Run the fail-closed validator against the candidate split-isolation manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=lab/sentence_learning python lab/sentence_learning/validate_blind_evaluation_permissions.py \
+            --split-isolation candidate/blind_evaluation_split_isolation_candidate.json \
+            | tee candidate/permission_gate_candidate.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("candidate/permission_gate_candidate.json").read_text(encoding="utf-8"))
+          assert result.get("status") == "validated", result
+          assert result.get("approved_blind_evaluation_sources") == 22, result
+          assert result.get("split_clean_permissioned_sources") == 20, result
+          assert result.get("split_blocked_approved_permissions") == 2, result
+          assert result.get("packet_generation_authorized_sources") == 20, result
+          assert result.get("additional_source_approvals_needed") == 0, result
+          assert result.get("evaluation_gate_passed") is True, result
+          audit = json.loads(Path("candidate/repartition_audit.json").read_text(encoding="utf-8"))
+          assert audit.get("status") == "candidate_rebuild_passed", audit
+          assert audit.get("reserved_rows") == 1736, audit
+          assert audit.get("train_rows") == 100029, audit
+          assert audit.get("validation_rows") == 12254, audit
+          assert audit.get("normalized_train_validation_collisions") == 0, audit
+          assert audit.get("residual_authorized_source_overlap_records") == 0, audit
+          assert audit.get("residual_affected_excerpt_overlap_records") == 0, audit
+          assert audit.get("answer_key_downloaded") is False, audit
+          assert audit.get("answer_key_opened") is False, audit
+          assert audit.get("blind_packet_created") is False, audit
+          assert audit.get("inference_run") is False, audit
+          assert audit.get("training_started") is False, audit
+          assert audit.get("model_weights_changed") is False, audit
+          print("CANDIDATE_PERMISSION_GATE_PASS_20_OF_22; TWO_PUBLIC_OVERLAP_SOURCES_REMAIN_BLOCKED")
+          PY
+
+      - name: Verify candidate artifact excludes answer key and blind packet files
+        shell: bash
+        run: |
+          set -euo pipefail
+          find candidate -maxdepth 1 -type f -printf '%f\n' | sort
+          ! find candidate -type f | grep -Ei 'answer.?key|blind.?packet|mapping.?key'
+          test -f candidate/train.jsonl.gz
+          test -f candidate/validation.jsonl.gz
+          test -f candidate/manifest.json
+          test -f candidate/repartition_audit.json
+          test -f candidate/blind_evaluation_split_isolation_candidate.json
+
+      - name: Upload candidate corpus and audit only
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws2-clean-repartition-candidate
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 14
