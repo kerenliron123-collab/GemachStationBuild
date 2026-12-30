@@ -1,0 +1,55 @@
+{
+  "artifact": {
+    "run_id": 51290229063,
+    "artifact_id": 17642664600,
+    "name": "portal-gemara-stage-c-data",
+    "archive_sha256": "b4c119d9414f5d4d4a30da4d4aec2ce1ae5882ee6abdbf3121017b369bf7fb94",
+    "source_dataset": "portal-daf-yomi/daf-yomi-whisper-talmud-reading-1",
+    "declared_license": "CC-BY-4.0"
+  },
+  "integrity": {
+    "status": "passed",
+    "import_rows": 694,
+    "split_counts": {
+      "train": 549,
+      "validation": 72,
+      "test": 73
+    },
+    "split_total": 694,
+    "unique_import_chunk_paths": 694,
+    "unique_split_chunk_paths": 694,
+    "matched_import_split_chunks": 694,
+    "missing_from_splits": 0,
+    "extra_in_splits": 0,
+    "import_identity_coverage": {
+      "dataset": 694,
+      "source": 694,
+      "recording_id": 694,
+      "entry_id": 694,
+      "source_audio_sha256": 694
+    },
+    "unique_recordings": 434,
+    "unique_source_entries": 434,
+    "unique_source_audio_sha256": 434,
+    "recording_disjoint": true,
+    "source_entry_disjoint": true,
+    "source_audio_disjoint": true,
+    "speaker_disjoint": null,
+    "audio_file_hashing_enabled": true,
+    "audio_files_verified": 694,
+    "unique_audio_chunk_sha256": 694,
+    "input_manifest_sha256": {
+      "train": "8eea8b2fcb1ede61d4f403002b22eeeb046fd8ecc5e0898806ee592ddcb41c77",
+      "validation": "dad008409ba31e8073f7e9eb26be97a3c0e5444e223b7f888c6161788ba9ff55",
+      "test": "52281c7dba16cb885fc49a2e756e91dcbf3f741c2789a3f349304617000eaa10",
+      "import": "838f34930090d9c0e6275de892059698ca6602d398995bdb4bbdb43bf133bf8a"
+    },
+    "cross_split_collisions": [],
+    "errors": []
+  },
+  "scope": {
+    "confirms": "one-to-one split-to-import reconciliation, complete listed identities, recording/source-entry/source-audio split separation, and exact SHA-256 uniqueness of all recovered WAV chunks",
+    "does_not_confirm": "speaker independence, transcript accuracy, human review, rights beyond the source's declared license, suitability as a fresh test, or ASR quality",
+    "speaker_note": "No speaker_id values were present in the old full import manifest; speaker_disjoint remains unknown."
+  }
+}
