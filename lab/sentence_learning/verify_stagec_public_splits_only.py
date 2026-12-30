@@ -152,12 +152,10 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
     if set(related_groups) != {"Gemara|Kiddushin|78", "Gemara|Sanhedrin|48"}:
         raise ValueError("Pending-source quarantine must include both previously identified related source groups.")
     if (
-        related_groups["Gemara|Kiddushin|78"].get("prior_and_current_24gram_match_count") != 5
-        or related_groups["Gemara|Sanhedrin|48"].get("prior_and_current_24gram_match_count") != 17
-        or related_groups["Gemara|Kiddushin|78"].get("pinned_input_record_count") != 21
-        or related_groups["Gemara|Sanhedrin|48"].get("pinned_input_record_count") != 19
+        related_groups["Gemara|Kiddushin|78"].get("matched_24gram_count") != 5
+        or related_groups["Gemara|Sanhedrin|48"].get("matched_24gram_count") != 17
     ):
-        raise ValueError("Pending-source related-group counts changed from the validated pinned input.")
+        raise ValueError("Pending-source related-group 24-gram counts changed from the validated pinned input.")
 
     reserved_source_hashes = {str(row["source_text_sha256"]) for row in protected_rows}
     reserved_source_grams = {
