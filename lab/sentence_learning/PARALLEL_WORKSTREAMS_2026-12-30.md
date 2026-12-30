@@ -261,3 +261,17 @@ The earlier local candidate `WS2_CLEAN_TRAIN_VALIDATION_CANDIDATE_2026-12-30.md`
 ### Exact next stage
 
 Build a new Train/Validation-only data artifact from the pinned Stage C corpus with the verified normalized grouping and mandatory reserved-holdout manifest; keep test/Blind generation and answer-key output disabled. Separately keep the chapter-level Rambam reservation applied to any Rambam data snapshot. Then run independent hash, component and normalized overlap audits, update the committed split-isolation manifest to that exact artifact, and run the validator. Only a validated 20/20 split-clean and separately authorized result can reopen the evaluation-gate decision. No Blind packet or inference is authorized by this plan-only pass.
+
+
+## New verified Train/Validation-only artifact — 30 December 2026
+
+- Stage C workflow [run 52845194603](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845194603) completed SUCCESS. The downloaded artifact [18278898258](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845194603/artifacts/18278898258) is `stagec-train-validation-only-20sources-15excerpts`, 29,828,995 bytes, ZIP SHA-256 `da6d0f404315301cf47c8cd25268ff79257fcd9443d3e1feba82799190cf0f79`.
+- Independent post-download verification passed: ZIP CRC OK; exactly four files; Train 100,931 records; Validation 12,254; withheld Test 11,959; reserved holdout 1,201 records / 44 connected components.
+- All 15 public excerpt QIDs and all 20 protected source IDs are accounted for in the hash-only reservation audit. Stage C scope includes 13 private sources; seven additional Rambam sources remain outside this corpus and require their own Train/Validation artifact.
+- Zero normalized Train/Validation overlap; zero private source raw-hash, protected component, or excerpt-hash leakage; every output `text_sha256` recomputed; no duplicate record IDs. Independent validation after artifact download also passed.
+- ZIP includes only `train.jsonl.gz`, `validation.jsonl.gz`, `reserved_component_audit.json`, and `manifest.json`. No Test file, Blind questions, answer key, packet, inference, scoring, training, or weight changes were made.
+- Detailed counts, per-file hashes and scope boundaries: `STAGEC_TRAIN_VALIDATION_ONLY_RESULT_2026-12-30.md`.
+
+**Gate status:** Stage C Train/Validation data now exists and is independently verified. Do not raise the overall clean-source validator from 8/20 yet: the seven Rambam sources are a separate corpus and have not yet been materialized into a corresponding Train/Validation-only artifact. Evaluation gate remains false.
+
+**Next:** build and independently verify Rambam Train/Validation-only output against the pinned 84-file corpus and chapter-level 9-passage holdout, then run combined 20-source split-isolation validation.
