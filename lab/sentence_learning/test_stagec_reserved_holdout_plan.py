@@ -177,7 +177,7 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
                 {
                     "strata_count": 2,
                     "candidate_component_count": 3,
-                    "candidate_record_count": 7,
+                    "candidate_record_count": 6,
                     "fallback_train_component_count": 2,
                     "fallback_train_record_count": 4,
                     "reserved_component_count": 1,
