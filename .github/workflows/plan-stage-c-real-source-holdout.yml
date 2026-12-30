@@ -153,7 +153,10 @@ jobs:
           assert all(r["match_basis"] in {"not_present_in_included_stagec_corpus", "normalized_24gram_only", "exact_sha256", "exact_sha256_and_normalized_24gram"} for r in rambam_matches)
           rambam_overlap_sources = sum(1 for r in rambam_matches if r["matched_source_group_count"] > 0)
           assert plan["out_of_scope_rambam_sources_present_in_stagec_corpus"] == rambam_overlap_sources
-          assert plan["legacy_public_excerpt_reservation_count"] == 8
+          assert plan["legacy_public_excerpt_reservation_count"] == 15
+          expected_excerpt_ids = {"f79f5255c9b8fef8245edd2c", "2c1a7600cd0ea475e33c3421", "36c3a301246d0c725e46c775", "42e42d70775983c45f09a993", "53d52684153d8d098563fa4c", "683ae03fa0a6757800ba452b", "f6c9ec438a097b9fb0df09e0", "d6b67eae267871db58d690df", "22b8ea66286f069c9942b9cd", "835d732945683603e92fea0f", "696a771f81374c1a6be16577", "6e99d33b04ed8b7635a9df39", "b01d753f5be4095dfb753c04", "749aa444cebf6e548251fbd3", "73528099b7cd04176dc50065"}
+          assert set(plan["matched_legacy_public_excerpt_question_ids"]) == expected_excerpt_ids
+
           assert plan["public_blind_questions_created"] is False
           assert plan["answer_key_created"] is False
           assert plan["answer_key_opened"] is False
