@@ -231,3 +231,6 @@ Detailed decision matrix: `lab/asr_stage_c/TORAH_TEXT_CORPUS_CANDIDATES_2026-12-
 ## WS4 rights clarification — Otzar HaTorah — 30 December 2026
 
 Upstream `NHLOCAL/The-Digital-Genizah` README says Apache-2.0 applies only to its code/scripts; each external text item retains its own rights and must be verified. It identifies Gmach Otzar HaTorah as a source. Its Gmach pipeline expects a separate source archive, and the inspected repository subtree has no original files or per-document permission ledger. The dataset card's CC-BY-4.0 tag does not prove rights for every work. Keep `NHLOCAL/otzar-hatorah` and its mirror `blocked_pending_original_rights`; no data use until rights evidence is supplied. Details in `lab/asr_stage_c/TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`.
+## WS4 update — downloadable Daf Yomi archive lead
+
+Dafyomi.org FAQ states the English Rav Dovid Grossman Daf Yomi audio archive (1985–1992) may be downloaded and shared without charge with source acknowledgement; downloads are divided one amud per file. This is not an explicit ML-training grant and no machine-readable human transcripts were found. Keep `pending_training_permission_and_transcripts`; do not download/train yet. English only, so it cannot replace the Hebrew Gemara benchmark.
