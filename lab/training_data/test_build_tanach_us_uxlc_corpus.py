@@ -65,6 +65,23 @@ class TanachCorpusPreparationTests(unittest.TestCase):
         self.assertTrue(train_groups.isdisjoint(validation_groups))
         self.assertEqual(set(assignment), train_groups | validation_groups)
 
+    def test_transitive_duplicate_xml_targets_form_one_split_component(self):
+        records = []
+        for book in (1,2,3,4,5):
+            for chapter in range(1,5):
+                records.append({"book_number":book,"chapter":chapter,
+                                "verse_xml_sha256":f"unique-{book}-{chapter}"})
+        # A shares with B, and B shares with C: all three chapter groups must stay together.
+        records[0]["verse_xml_sha256"] = "shared-ab"
+        records[4]["verse_xml_sha256"] = "shared-ab"
+        records[5]["verse_xml_sha256"] = "shared-bc"
+        records[8]["verse_xml_sha256"] = "shared-bc"
+        assignment, train_groups, validation_groups = assign_group_splits(records, set())
+        self.assertEqual(assignment[(1,1)], assignment[(2,1)])
+        self.assertEqual(assignment[(2,2)], assignment[(3,1)])
+        self.assertEqual(assignment[(1,1)], assignment[(3,1)])
+        self.assertTrue(train_groups.isdisjoint(validation_groups))
+
     def test_group_split_is_deterministic_and_disjoint_without_optional_hashes(self):
         # Missing optional hashes must not be treated as one shared XML target.
         records = []
