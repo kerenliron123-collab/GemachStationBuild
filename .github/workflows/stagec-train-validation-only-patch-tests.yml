@@ -75,3 +75,5 @@ jobs:
           test ! -d build/real-source-plan
           test ! -d build/train-validation-only
           echo "SYNTHETIC_ONLY_VALIDATED; NO_LICENSED_CORPUS; NO_BLIND_ARTIFACTS; NO_TRAINING"
+
+# Re-run synthetic validation after the hash-field contract was clarified.
