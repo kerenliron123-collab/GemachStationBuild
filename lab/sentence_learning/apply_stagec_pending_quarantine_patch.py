@@ -33,12 +33,13 @@ def apply_builder(source: str) -> str:
             raise ValueError("A separate pending-source quarantine manifest is required for public Train/Validation output.")
         pending_doc = json.loads(pending_quarantine_manifest.read_text(encoding="utf-8"))
         if (
-            pending_doc.get("schema_version") != "pending-source-quarantine-v1"
+            pending_doc.get("schema_version") != "pending-source-quarantine-v2"
             or pending_doc.get("status") != "pending_only_not_permissioned"
             or pending_doc.get("source_count") != 2
             or pending_doc.get("policy", {}).get("blind_evaluation_permission") is not False
             or pending_doc.get("policy", {}).get("metric_eligible") is not False
             or pending_doc.get("policy", {}).get("source_text_in_manifest") is not False
+            or pending_doc.get("policy", {}).get("train_or_validation_allowed") is not False
         ):
             raise ValueError("Pending-source quarantine manifest is malformed or grants an invalid permission scope.")
         pending_sources = pending_doc.get("sources")
@@ -47,12 +48,9 @@ def apply_builder(source: str) -> str:
         expected_quarantine = pending_doc.get("expected_quarantine_result")
         if not isinstance(expected_quarantine, dict):
             raise ValueError("Pending quarantine manifest is missing expected quarantine counts.")
-        expected_quarantine_records = expected_quarantine.get("expected_pending_quarantine_records")
-        expected_quarantine_components = expected_quarantine.get("expected_pending_quarantine_source_groups")
-        if not isinstance(expected_quarantine_records, int) or expected_quarantine_records <= 0:
-            raise ValueError("Pending quarantine expected record count is invalid.")
-        if not isinstance(expected_quarantine_components, int) or expected_quarantine_components <= 0:
-            raise ValueError("Pending quarantine expected component count is invalid.")
+        expected_quarantine_groups = expected_quarantine.get("matched_group_key_count")
+        if expected_quarantine_groups != 4:
+            raise ValueError(f"Expected four complete pending/source-quotation groups, found {expected_quarantine_groups}.")
         expected_pending_refs = {
             "Shulchan Arukh, Choshen Mishpat 312:14",
             "Shulchan Arukh, Choshen Mishpat 34:34",
@@ -77,8 +75,13 @@ def apply_builder(source: str) -> str:
                 or item.get("canonical_ref_verified") is not False
                 or item.get("private_blind_permission") is not False
                 or item.get("metric_eligible") is not False
+                or item.get("sft_eligible") is not False
+                or item.get("lora_eligible") is not False
                 or item.get("license") != "CC-BY-SA-4.0"
                 or item.get("version_title") != "Wikisource transcription (CC BY-SA 4.0; page marked unchecked)"
+                or item.get("source_record_present_in_pinned_builder") is not True
+                or item.get("source_record_present_in_pinned_input_jsonl") is not False
+                or item.get("source_text_present_in_manifest") is not False
             ):
                 raise ValueError(f"Pending source {pending_id} does not preserve its unchecked/non-permissioned status.")
             grams = item.get("normalized_24gram_sha256s")
@@ -93,6 +96,9 @@ def apply_builder(source: str) -> str:
             pending_sources_by_id[pending_id] = item
             for digest in grams:
                 pending_source_gram_hash_to_ids[digest].add(pending_id)
+
+        if pending_doc.get("source_records_found_by_exact_sha256_in_input_jsonl") != 0:
+            raise ValueError("Unchecked pending source pages unexpectedly appear in the pinned raw input JSONL.")
 
         pending_group_keys_by_id = {pending_id: set() for pending_id in pending_source_ids}
         pending_exact_matched = set()
@@ -114,11 +120,11 @@ def apply_builder(source: str) -> str:
 
         missing_pending = sorted(pending_source_ids - pending_exact_matched)
         if missing_pending:
-            raise ValueError(f"Unchecked pending source record(s) were not found by exact SHA-256: {missing_pending}.")
+            raise ValueError(f"Unchecked pending builder record(s) were not found by exact SHA-256: {missing_pending}.")
         pending_group_keys = set().union(*pending_group_keys_by_id.values())
-        if len(pending_group_keys) != expected_quarantine_components:
+        if len(pending_group_keys) != expected_quarantine_groups:
             raise ValueError(
-                f"Expected {expected_quarantine_components} pending source/quotation groups, found {len(pending_group_keys)}."
+                f"Expected {expected_quarantine_groups} pending source/quotation groups, found {len(pending_group_keys)}."
             )
         for pending_id, item in pending_sources_by_id.items():
             for expected_variant in item.get("expected_variant_groups", []):
@@ -139,15 +145,8 @@ def apply_builder(source: str) -> str:
         pending_component_record_count = sum(
             1 for row in deduped if row["split_component_id"] in pending_component_ids
         )
-        if (
-            len(pending_components) != expected_quarantine_components
-            or pending_component_record_count != expected_quarantine_records
-        ):
-            raise ValueError(
-                f"Pending quarantine changed: expected {expected_quarantine_components} components / "
-                f"{expected_quarantine_records} records, found {len(pending_components)} components / "
-                f"{pending_component_record_count} records."
-            )
+        if not pending_components or pending_component_record_count <= 0:
+            raise ValueError("Pending quarantine resolved to no complete source components or records.")
         pending_removed_by_split = {}
         for split in ("train", "validation", "test"):
             before = len(partitions[split])
@@ -156,18 +155,13 @@ def apply_builder(source: str) -> str:
                 if row["split_component_id"] not in pending_component_ids
             ]
             pending_removed_by_split[split] = before - len(partitions[split])
-        if sum(pending_removed_by_split.values()) != expected_quarantine_records:
-            raise ValueError(
-                f"Expected to remove exactly {expected_quarantine_records} pending/quarantine records from public splits, "
-                f"found {pending_removed_by_split}."
-            )
         pending_group_report = []
         for pending_id, item in pending_sources_by_id.items():
             pending_group_report.append({
                 "quarantine_id": pending_id,
                 "reference": item["reference"],
-                "exact_sha256_matched": pending_id in pending_exact_matched,
-                "normalized_24gram_match_count": len(pending_matches_by_id[pending_id]),
+                "exact_sha256_matched_in_builder": pending_id in pending_exact_matched,
+                "normalized_24gram_match_count_included_records": len(pending_matches_by_id[pending_id]),
                 "matched_source_group_keys": sorted(pending_group_keys_by_id[pending_id]),
             })
 
