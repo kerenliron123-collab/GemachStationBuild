@@ -57,7 +57,7 @@ python lab/sentence_learning/dictalm_t4x2_load_smoke.py \
 - מוודא ששני הכרטיסים הם T4 ב־CC 7.5.
 - טוען config וטוקנייזר מ־revision נעול, ובודק hash של chat template.
 - בודק שיש לפחות 8GiB פנויים בכל כרטיס ו־8GiB פנויים בדיסק המטמון.
-- טוען את משקולות DictaLM על GPU אחד בכל פעם, בהתאם לנתיב הטעינה של המאמן, מוודא שכל הפרמטרים נמצאים על הכרטיס ושהם קפואים, מודד peak VRAM ומשחרר את המודל לפני בדיקת הכרטיס הבא.
+- טוען את משקולות DictaLM על GPU אחד בכל פעם, בהתאם לנתיב הטעינה של המאמן; בודק שאין missing/unexpected/mismatched keys, שכל הפרמטרים נמצאים על הכרטיס ושהם קפואים, מודד peak VRAM ומשחרר את המודל לפני בדיקת הכרטיס הבא.
 - אינו מקבל נתיב dataset, אינו טוען train/validation/test, אינו טוען blind test, אינו יוצר Trainer/optimizer/adapter ואינו מבצע forward או train.
 
 תוצר:

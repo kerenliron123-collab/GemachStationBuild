@@ -10,7 +10,7 @@
 ## קבצים שנוספו
 
 - `lab/sentence_learning/dictalm_t4x2_runtime_lock.txt` — נעילת חבילות Python לפי freeze של CI מוצלח, למעט PyTorch שמותקן בנפרד מ־cu130.
-- `lab/sentence_learning/dictalm_t4x2_load_smoke.py` — טעינת base checkpoint בלבד; בודק כל T4 בנפרד ומפיק JSON עם VRAM.
+- `lab/sentence_learning/dictalm_t4x2_load_smoke.py` — טעינת base checkpoint בלבד; בודק כל T4 בנפרד, התאמת checkpoint keys, ומפיק JSON עם VRAM.
 - `lab/sentence_learning/DICTALM_KAGGLE_T4X2_RUNTIME_2026-12-30.md` — ממצאים, פקודות שחזור, שערי הצלחה ו־Go/No-Go.
 - `lab/sentence_learning/dictalm_environment_preflight.py` — עדכון דרישת Python ל־3.11 כדי להתאים ל־Transformers 5.27.1 ול־HF stack.
 - `lab/sentence_learning/test_dictalm_environment_preflight.py` — בדיקה שמוודאת ש־Python 3.10 נחסם.
@@ -34,6 +34,7 @@
 - GPU preflight: PASS לפי נתוני המשתמש; לא חזרנו עליו.
 - תוכנת HF API: PASS בהיסטוריית CI על CPU ובמודל קטן/ריק.
 - בדיקת משקולות אמיתיות על T4: PENDING.
+- הרצת syntax/unit tests לאחר שינויי הסביבה: NOT RUN בצ'אט זה; אין לייחס להם PASS עד הרצה.
 - אימון: NOT STARTED.
 - נתוני אימון / blind test: NOT LOADED.
 - Base/adapter weights changed: FALSE.

@@ -176,13 +176,23 @@ def run_load_smoke(
         model = None
         try:
             # Deliberately matches the current trainer's CPU-load then single-GPU move.
-            model = AutoModelForCausalLM.from_pretrained(
+            model, loading_info = AutoModelForCausalLM.from_pretrained(
                 MODEL_ID,
                 revision=MODEL_REVISION,
                 torch_dtype=load_dtype,
                 trust_remote_code=False,
                 low_cpu_mem_usage=True,
+                output_loading_info=True,
             )
+            issue_keys = ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")
+            loading_issue_counts = {
+                key: len(loading_info.get(key) or []) for key in issue_keys
+            }
+            if any(loading_issue_counts.values()):
+                raise RuntimeError(
+                    "Checkpoint load reported incomplete or mismatched weights: "
+                    + json.dumps(loading_issue_counts, sort_keys=True)
+                )
             loaded_revision = getattr(model.config, "_commit_hash", None)
             if loaded_revision and loaded_revision.lower() != MODEL_REVISION:
                 raise RuntimeError("Loaded model weights do not match the pinned revision.")
@@ -228,6 +238,8 @@ def run_load_smoke(
                 "load_dtype": str(load_dtype),
                 "bf16_supported": bf16_supported,
                 "loaded_revision": loaded_revision or MODEL_REVISION,
+                "checkpoint_keys_all_loaded": True,
+                "loading_info_issue_counts": loading_issue_counts,
                 "base_model_frozen": True,
                 "all_parameters_on_target_gpu": True,
                 "load_only": True,
