@@ -55,8 +55,9 @@ jobs:
             --output build/holdout-manifest.json
 
       - name: Run synthetic audit tests
+        working-directory: lab/sentence_learning
         run: |
-          python -m unittest lab.sentence_learning.test_audit_rambam_sources_against_legacy_corpus -v
+          python -m unittest discover -s . -p 'test_audit_rambam_sources_against_legacy_corpus.py' -v
 
       - name: Audit the seven private Rambam sources without exposing source text
         run: |
