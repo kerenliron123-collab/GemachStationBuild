@@ -255,3 +255,26 @@ A new isolated research branch \`torah-stagec-reserved-safe-integration-20261230
 **Boundary remains:** this is a passing integration plan-only result, not an authoritative corpus build. No Train/Validation/Test files were written; no Blind questions, answer key, packet, inference, scoring, training or weight changes occurred. The source branch and \`main\` were not modified. PR #8 and PR #9 remain Draft/unmerged.
 
 **Next engineering step:** implement and test an isolated \`--public-splits-only\` build mode that writes only safe public Train/Validation data, with reserved_holdout applied before split assignment and all Blind/answer-key artifact creation disabled by construction. Then perform a deterministic rebuild and an independent audit before requesting approval for adoption. Do not use the default full-build workflow.
+
+
+## Coordinator update — 30 December 2026, 21:16 UTC
+
+### Safe integration and next public-data build
+
+- Integrated plan-only branch: \`torah-stagec-reserved-safe-integration-20261230\`.
+- Integrated plan-only run [52839533125](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52839533125) passed with both normalized grouping and reserved-holdout patches applied to an isolated copy of the pinned Stage-C builder.
+- The artifact [18278520044](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52839533125/artifacts/18278520044) was independently inspected: exactly one file, \`reserved-holdout-plan.json\`; 20 sources, 1,157 reserved rows / 41 components; zero source/excerpt leakage; zero normalized Train/Validation/Test collisions.
+- Added fail-closed \`public-splits-only\` mode. It is mutually exclusive with plan-only and cannot fall through to the original full-build path. Its output contract allows only \`train.jsonl.gz\`, \`validation.jsonl.gz\`, and \`public-splits-manifest.json\`; it writes no Test, Blind, answer key, packet or reserved text.
+- Four synthetic tests passed for the new mode within run [52840917735](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52840917735); the same run reran 8 reservation tests and 8 public-only tests and completed the real-source plan-only path successfully.
+- Added independent second-audit script \`verify_stagec_public_splits_only.py\`. It checks the actual gzip records against all 20 protected source SHA/24-grams and eight legacy excerpt hashes, train/validation normalized and ID collisions, exact row counts, and the forbidden-output flags.
+- Full public Train/Validation-only build [run 52841478679](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841478679) was in progress at this checkpoint. No artifact is considered approved until the second audit succeeds and the uploaded ZIP is independently inspected.
+
+### Audit note — temporary accidental handoff commit to main
+
+One research handoff file was briefly created on \`main\` because the create-file API call omitted its branch argument. The file was immediately copied to the safe research branch and deleted from \`main\` in a corrective commit. Current \`main\` HEAD is \`3fb4ccf98571e8b33f0138a6648f087b9d31caf1\`; comparing it to the prior reference \`87ade0f988e725881e3b2f0e16c33061d462707e\` reports **zero net changed files**. History contains the add and corrective-delete commits; the file is absent from the current \`main\` tree. No builder code, dataset, artifact, weights or deployment was changed on \`main\`. All future GitHub file writes must specify the target research branch explicitly.
+
+### Current boundaries
+
+- The public Train/Validation-only build is a research artifact. It is not a production change and it is not a Blind evaluation packet.
+- No Test or Blind split files, answer keys, reviewer packets, inference, scoring, training or weight changes are authorized by this checkpoint.
+- PR #8 and #9 remain Draft/unmerged. No PR or research branch has been merged into \`main\`.
