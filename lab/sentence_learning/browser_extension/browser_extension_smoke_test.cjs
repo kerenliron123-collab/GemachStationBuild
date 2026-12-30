@@ -98,10 +98,34 @@ async function main() {
     const pdPanel = page.locator('#approved-source-retrieval-panel');
     const pdInput = pdPanel.locator('input').first();
     const pdButtons = pdPanel.locator('button');
+    const pdSearch = pdButtons.filter({ hasText: 'אתר מקור' });
+    const pdCopy = pdButtons.filter({ hasText: 'העתק נוסח מדויק' });
+    const pdOutput = pdPanel.locator('pre');
+    const pdStatus = pdPanel.locator('[role="status"]');
+    const originalEditorText = await page.locator('#editor').textContent();
+
     await pdInput.fill('אורח חיים קי״ז:ד׳');
-    await pdButtons.filter({ hasText: 'אתר מקור' }).click();
-    assert.equal(await pdPanel.locator('pre').textContent(), expectedPd);
-    assert.equal(await pdPanel.locator('button').filter({ hasText: 'העתק נוסח מדויק' }).isDisabled(), false);
+    await pdSearch.click();
+    assert.equal(await pdOutput.textContent(), expectedPd);
+    assert.equal(await pdCopy.isDisabled(), false);
+    assert.match(await pdPanel.locator('span').nth(1).textContent(), /Public Domain/);
+    await pdCopy.click();
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('#approved-source-retrieval-panel');
+      const currentStatus = panel && panel.querySelector('[role="status"]');
+      return !!currentStatus && /הנוסח המדויק הועתק/.test(currentStatus.textContent);
+    }, null, { timeout: 5000 });
+    await page.waitForFunction(async expectedText =>
+      await navigator.clipboard.readText() === expectedText, expectedPd, { timeout: 5000 });
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expectedPd);
+    assert.equal(await page.locator('#editor').textContent(), originalEditorText);
+
+    await pdInput.fill('אורח חיים קי״ז:ז׳');
+    await pdSearch.click();
+    assert.match(await pdStatus.textContent(), /לא נמצא מקור מאושר/);
+    assert.equal(await pdCopy.isDisabled(), true);
+    assert.equal(await pdOutput.evaluate(el => el.style.display), 'none');
+    assert.equal(await page.locator('#editor').textContent(), originalEditorText);
 
     await pdInput.fill('Yoma 38a:6');
     await pdButtons.filter({ hasText: 'אתר מקור' }).click();
@@ -164,6 +188,7 @@ async function main() {
       tanachBooks: 39, tanachVerses: 23213,
       hebrewAndEnglishExactLookup: true, exactXmlCopy: true,
       ketivQereDistinct: true, qereOnlyPreserved: true,
+      pdExactSourceCopy: true, pdMissingSourceRejected: true,
       invalidReferenceRejected: true, editorUnchanged: true,
       genericEditingPanelAbsent: true, trainingDatasetCreated: false,
       trainingStarted: false, modelWeightsChanged: false
