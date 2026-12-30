@@ -409,3 +409,4 @@ The expanded metadata-only inventory completed successfully on [run 52849733739]
 - Individually checked 13 CC0/PD pages create a candidate queue only: 7 AdoniTzedek Lech Lecha sequential aliyot, 5 Nombody Chukat first-aliyah tradition variants and 1 Orel Zion Bereshit first aliyah. Only Orel has an exact verse span in the source index. Keep the sequential set and first-aliyah variants grouped against split leakage.
 
 No audio payloads were downloaded, no text/audio rows imported, no labels approved and no model weights changed. Full details and item-level links: `WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2026-12-30.md` and `WIKIMEDIA_TORAH_CANTILLATION_PERMISSIVE_CANDIDATES_2026-12-30.md`.
+Machine-readable shortlist: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_CANDIDATE_QUEUE_2026-12-30.jsonl` (13 rows; every row remains pending / not approved).
