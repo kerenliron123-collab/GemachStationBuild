@@ -574,3 +574,53 @@ model_weights_changed = false
 - בענף torah-gpu-readiness תוקן workflow ידני שדרש שתי הסכמות אך הגדיר פעמיים את מפתח inputs; כעת שתי התיבות נבדקות יחד. זהו תיקון סטטי בלבד.
 - ריצת Kaggle האחרונה שהגישה Kernel בפועל (52624749481) הסתיימה בסביבת CPU: torch 2.11.0+cpu, ללא NVIDIA/CUDA/VRAM/compute. ריצת push מאוחרת 52698664222 לא יצרה Jobs ולכן לא הגישה Kernel. טיוטת התמיכה ל-Kaggle לא נשלחה; אין לבצע ניסיונות GPU נוספים לפני בירור.
 - ההתקדמות הכוללת נשארת 43%. שער Blind עדיין false; הרשאות אימון 0; GPU readiness false; training_started=false; model_weights_changed=false. אין שינוי ב-main/production.
+
+
+## עדכון תיאום מאומת — 30 בדצמבר 2026, לאחר סנכרון ענף Blind
+
+### שילוב ובדיקות Stage
+- ענף `torah-blind-evaluation` התקדם fast-forward בלבד אל `torah-lab-stage-c`; אין merge ל-main. ראש Stage כעת `a760c13b5e1f2b19f0fdb1550169361590714f01`.
+- ריצת מעבדת המשפטים [52796360884](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52796360884) — success: מאמת שרשרת הרשאות השליפה, קומפילציה ומבחני Python, בניית תור בקשות הרשאה (ללא הענקת הרשאות) ו-Node source bridge.
+- ריצת אבטחת Blind [52796360885](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52796360885) — success: קומפילציה, מאמת הרשאות Blind נפרדות ומבחני packet/permissions/private-page.
+- בדיקת ענף Blind על commit `4805575c5355fa6ed732e4fce1e7905942e971b4`, run [52796018666](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52796018666), גם היא success.
+
+### Blind — ממצאים חדשים והבחנות מחייבות
+- 17 הרשאות Blind קיימות: 3 מקורות נקיים ומורשים; 14 חסומים בגלל חפיפות בין Train/Validation/Blind. נדרשים לפחות 17 מקורות נוספים כדי להגיע לסף 20.
+- מתוך 18 מועמדי הרמב"ם הנקיים ברמת הפיצול: 18/18 תואמים לאורך ול-SHA-256 לייצוא Sefaria הנעול; 13/18 הושוו גם לעדות סריקת דפוס — 9 התאמות ישירות ו-4 עם וריאנטים/קיצורי כתיב מתועדים; 5 עדיין ממתינים לאימות סריקה.
+- אין לבלבל התאמת hash לייצוא דיגיטלי עם אימות סמכות/מהדורה מלא. כל 18 בקשות ההערכה נותרו `pending_user_decision`; אין הרשאות Blind חדשות, Runtime חדש או הרשאות אימון חדשות.
+- audit החפיפות המנורמלות מצא 18 זוגות (10 Train↔Validation, 7 Train↔Blind, 1 Validation↔Blind), ללא SHA גולמי זהה בין החלוקות. שמונה שאלות excerpt ציבוריות מסומנות ב-sidecar וב-manifest כ-excluded from independent excerpt metrics. הארטיפקטים המקוריים לא שונו; מפתח התשובות לא נפתח ולא הורד.
+- **הסתייגות מדידה חשובה:** ההחרגה מתועדת ונבדקת במניפסט/sidecar; לא בוצעו scoring או inference, ולא חושב מחדש ציון מודל. `learning_scorecard.py` נשאר scorecard לזוגות דירוג אנושי baseline/memory ואינו קורא את sidecar של שאלות הציבור. אין לטעון שנוצרה תוצאת scorecard חדשה או שההרחקה כבר יושמה בפונקציית ניקוד אחרת.
+- בהתאם לכך `independent_public_question_metric_gate_passed=true` מתייחס להכרעת ההחרגה המתועדת בלבד; שער האיכות הכללי נשאר חסום: `evaluation_gate_passed=false`, ‏3/20 מקורות נקיים ומורשים, ואין טענת שיפור איכות.
+
+### הרשאות אימון — תיקון ממצאי השוואת הדפוס
+- ענף נפרד `torah-training-rights` נמצא ב-`685be2d077bd401803ea97a1b659456ab8e481d6`, והוא divergent מול Stage (15 ahead / 8 behind); לא מוזג כולו.
+- בדיקת ארבעת מקטעי הירושלמי מול עמודי De Gruyter תוקנה: סוכה ובבא קמא תואמים ברצף העיקרי (הטענות הקודמות על הבדלי „לוכל/לאכול”, „לילי/בלילי” ו„הזיק/הוזק” בוטלו); בתרומות ובפסחים נותרו הבדלי כתיב/תעתיק אפשריים. עדיין אין snapshot/רוויזיה שמקשר בוודאות את שכבת הייצוא לעדות הדפוס.
+- הפניות הבירור ל-Sefaria נשלחו; התקבל אישור אוטומטי בלבד, אין תשובה אנושית מ-Sefaria או תשובה מהותית מ-De Gruyter נכון לעדכון.
+- 15/15 החלטות זכויות האימון נותרו pending; 0 הרשאות אימון. CI בענף הזכויות [52741118414](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52741118414) עבר על החלטות/מאמת הזכויות; העדכון התיעודי המאוחר אינו מרחיב הרשאה. לא נוצר dataset ולא הופעל SFT/LoRA/אימון.
+
+### GPU — מסקנת מחקר חלופות
+- ענף `torah-gpu-readiness` נמצא ב-`ee89838c8f42ded741f2c0622eb1d1b80edfb4b1`, divergent מול Stage (49 ahead / 8 behind); לא למזג את הענף כולו.
+- Kaggle נשאר NOT READY: הריצה האחרונה שבאמת הגישה Kernel הייתה CPU-only, ללא CUDA/NVIDIA/VRAM/compute. ה-push המאוחר לא יצר Jobs ולא צרך מכסה. workflow נשאר manual-only; אין ניסיונות GPU נוספים לפני בירור ספק.
+- מחקר החלופות מציע תחילה בדיקת הרשמה בלבד ל-Modal Starter; RunPod Secure Cloud עם RTX A5000 יחיד 24GB כחלופה מעשית, ו-Hugging Face Jobs עם L4 כגיבוי מנוהל. אלה ממצאי תיעוד/מחיר, לא בדיקת חשבון או GPU בפועל. לא נפתח חשבון, לא נרכש קרדיט, לא נפרס GPU ולא הועלו נתוני פרויקט. טיוטת התמיכה ל-Kaggle טרם נשלחה.
+
+### שערים ומצב סביבתי
+```
+existing_blind_permissions             = 17
+split_clean_authorized_blind_sources   = 3
+blocked_existing_blind_sources         = 14
+additional_blind_candidates            = 18
+candidate_print_scan_compared           = 13
+candidate_print_scan_pending            = 5
+new_blind_permissions_granted           = 0
+training_rights_decisions_pending       = 15
+training_authorized_sources             = 0
+blind_quality_gate_passed               = false
+project_training_run_authorized         = false
+gpu_training_ready                      = false
+training_started                        = false
+model_weights_changed                   = false
+overall_progress                        = 43%
+```
+
+- `main` נשאר `bfb7827401f5cbdcad1e8818e56100ff68855a87`; PR #1 נשאר פתוח ולא מוזג. אין שינוי בייצור.
+- מסמך זה גובר על פסקאות היסטוריות במסמך זה שסותרות את ספירת 13/18 סריקות הדפוס או את סטטוס החרגת 8 השאלות.
