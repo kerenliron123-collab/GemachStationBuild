@@ -30,6 +30,7 @@ on:
       - lab/sentence_learning/test_private_blind_webcrypto.py
       - lab/sentence_learning/BLIND_REVIEW_SECURITY_2026-12-28.md
       - .github/workflows/torah-dictalm-sentence-smoke.yml
+      - lab/sentence_learning/WS2_HANDOFF_2026-12-30.md
       - .github/workflows/blind-private-eval-tests.yml
   workflow_dispatch:
 
