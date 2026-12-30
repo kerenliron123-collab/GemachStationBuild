@@ -370,3 +370,12 @@ Commit התיקון: `6628d506391225afad8c2361ab4ebda087e37860`.
 - הוספת הקובץ אינה מפעילה את ה-workflow ואינה שולחת Kernel ל-Kaggle. עדיין נדרשת הפעלה ידנית ב-GitHub Actions כאשר בוחרים Branch = `torah-gpu-readiness` ומאשרים את שתי התיבות.
 - לאחר ההרצה והורדת התוצאה, יש להסיר את הקובץ הזמני מ-main ולתעד את commit ההסרה. אין להסירו לפני שהמשתמש השלים את ה-dispatch, אחרת הכפתור/אפשרות ההפעלה עלולים להיעלם.
 - לא בוצע אימון, לא נטענו משקולות או נתוני תורה, ולא בוצע שינוי נוסף ב-main מעבר להוספת קובץ ה-Workflow הזמני שאושר במפורש.
+
+
+### בדיקת תופעת לוואי של commit ההפעלה הזמני — 30 בדצמבר 2026
+
+- לאחר commit הוספת הקובץ הזמני ל-main, GitHub הפעיל גם את ה-workflow הקיים `Package and validate GemachStation` (run `52819639978`, event=`push`).
+- זהו Workflow אחר, עם workflow_id `454220014`, ולא ה-Workflow של בדיקת Kaggle (workflow_id `473578070`).
+- ה-Job היחיד שנצפה הוא `package-python`; בשעת הבדיקה הוא היה בשלב `Install requirements`. צעדים מאוחרים יותר הם בדיקות רכיבי Python/Browser ויצירת/העלאת חבילת בדיקה. אין בו שליחת Kaggle Kernel או בקשת GPU לפי שם ה-Workflow והשלבים שנצפו.
+- חיבור GitHub הזמין אינו מספק פעולת ביטול Workflow, ולכן לא בוצע cancel. יש לעקוב אחר סיום הריצה בנפרד. אין לייחס אותה לבדיקת GPU.
+- Workflow Kaggle עצמו נרשם כ-active באתר (ID `473578070`), והקובץ הזמני ב-main אושר כידני בלבד וללא trigger מסוג push.
