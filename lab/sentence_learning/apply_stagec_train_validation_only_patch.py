@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Enable a strictly Train/Validation-only output mode on the isolated Stage C plan builder."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+
+def replace_once(source: str, old: str, new: str, label: str) -> str:
+    count = source.count(old)
+    if count != 1:
+        raise ValueError(f"{label}: expected exactly one patch anchor, found {count}")
+    return source.replace(old, new, 1)
+
+
+def apply_builder(source: str) -> str:
+    if "import gzip\n" not in source:
+        source = replace_once(source, "import hashlib\n", "import hashlib\nimport gzip\n", "gzip import")
+
+    source = replace_once(
+        source,
+        """    plan_only: bool = False,
+) -> dict[str, Any]:
+    if not plan_only:
+        raise ValueError("This WS2 candidate is plan-only. Full build, blind questions, and answer-key creation are disabled.")
+""",
+        """    plan_only: bool = False,
+    train_validation_only: bool = False,
+) -> dict[str, Any]:
+    if plan_only == train_validation_only:
+        raise ValueError("Select exactly one safe output mode: plan-only or train-validation-only.")
+""",
+        "safe output mode",
+    )
+
+    old_output = '''    if out.exists() and any(out.iterdir()):
+        raise ValueError("Plan-only output directory became non-empty before writing.")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "reserved-holdout-plan.json").write_text(
+        json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return plan
+'''
+    new_output = '''    if out.exists() and any(out.iterdir()):
+        raise ValueError("Output directory must be absent or empty; refusing to overwrite existing artifacts.")
+
+    if train_validation_only:
+        # This mode writes only the two public development splits. Test and
+        # reserved-holdout rows remain in memory for verification, then are dropped.
+        out.mkdir(parents=True, exist_ok=True)
+        data_hashes: dict[str, dict[str, str]] = {}
+        for split in ("train", "validation"):
+            rows_for_split = partitions[split]
+            seen_record_ids: set[str] = set()
+            encoded_lines: list[bytes] = []
+            for row in rows_for_split:
+                text_value = row.get("text")
+                if not isinstance(text_value, str) or not text_value:
+                    raise ValueError(f"{split} contains a missing/empty text field.")
+                actual_text_hash = hashlib.sha256(text_value.encode("utf-8")).hexdigest()
+                if row.get("text_sha256") != actual_text_hash or row.get("source_text_sha256") != actual_text_hash:
+                    raise ValueError(f"{split} contains an exact-text SHA-256 mismatch.")
+                record_id = str(row.get("record_id", ""))
+                if not record_id or record_id in seen_record_ids:
+                    raise ValueError(f"{split} contains a missing or duplicate record_id.")
+                seen_record_ids.add(record_id)
+                if row.get("split") != split:
+                    raise ValueError(f"{split} contains a row assigned to {row.get('split')!r}.")
+                encoded_lines.append((json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n").encode("utf-8"))
+            payload = b"".join(encoded_lines)
+            compressed = gzip.compress(payload, mtime=0)
+            target = out / f"{split}.jsonl.gz"
+            target.write_bytes(compressed)
+            data_hashes[split] = {
+                "sha256": hashlib.sha256(compressed).hexdigest(),
+                "bytes": str(len(compressed)),
+                "records": str(len(rows_for_split)),
+            }
+
+        reserved_component_ids = sorted(sha256(components[root])[:20] for root in reserved_components)
+        reserved_audit = {
+            "schema_version": "stagec-reserved-component-audit-v1",
+            "manifest_id": holdout["manifest_id"],
+            "reserved_source_ids": holdout["source_ids"],
+            "stagec_reserved_source_ids": holdout["stagec_source_ids"],
+            "out_of_scope_rambam_source_ids": holdout["out_of_scope_source_ids"],
+            "reserved_public_excerpt_question_ids": sorted(holdout["excerpt_hashes"].values()),
+            "reserved_component_ids": reserved_component_ids,
+            "reserved_component_count": len(reserved_component_ids),
+            "reserved_record_count": len(partitions["reserved_holdout"]),
+            "reserved_source_component_count": len({components[key] for key in reserved_source_group_keys}),
+            "reserved_excerpt_component_count": len({components[key] for key in reserved_excerpt_group_keys}),
+            "source_text_hashes": sorted(holdout["sources_by_hash"]),
+            "normalized_excerpt_hashes": sorted(holdout["excerpt_hashes"]),
+            "source_texts_in_audit": False,
+            "excerpt_texts_in_audit": False,
+            "answer_key_opened": False,
+            "answer_key_downloaded": False,
+        }
+        audit_bytes = (json.dumps(reserved_audit, ensure_ascii=False, sort_keys=True, indent=2) + "\\n").encode("utf-8")
+        (out / "reserved_component_audit.json").write_bytes(audit_bytes)
+
+        train_validation_manifest = {
+            "schema_version": "stagec-train-validation-only-v1",
+            "manifest_id": holdout["manifest_id"],
+            "source_input_sha256": hashlib.sha256(input_jsonl.read_bytes()).hexdigest(),
+            "source_input_file": input_jsonl.name,
+            "output_scope": "train_validation_only",
+            "split_record_counts": plan["split_record_counts"],
+            "split_source_group_component_counts": plan["split_source_group_component_counts"],
+            "train_records": len(partitions["train"]),
+            "validation_records": len(partitions["validation"]),
+            "test_partition_reserved": True,
+            "test_partition_emitted": False,
+            "test_records_withheld": len(partitions["test"]),
+            "reserved_holdout_records_withheld": len(partitions["reserved_holdout"]),
+            "reserved_holdout_components_withheld": len(reserved_components),
+            "private_source_count": len(holdout["source_ids"]),
+            "stagec_private_source_count": len(holdout["stagec_source_ids"]),
+            "out_of_scope_rambam_private_source_count": len(holdout["out_of_scope_source_ids"]),
+            "reserved_public_excerpt_question_count": len(holdout["excerpt_hashes"]),
+            "matched_legacy_public_excerpt_question_ids": sorted(holdout["excerpt_hashes"].values()),
+            "split_text_leakage_counts": plan["public_split_normalized_content_leakage"],
+            "private_source_hash_leakage_counts": plan["public_split_reserved_source_hash_leakage"],
+            "private_source_component_leakage_counts": plan["public_split_reserved_source_component_leakage"],
+            "reserved_excerpt_hash_leakage_counts": plan["public_split_legacy_excerpt_hash_leakage"],
+            "output_files": {
+                "train.jsonl.gz": data_hashes["train"],
+                "validation.jsonl.gz": data_hashes["validation"],
+                "reserved_component_audit.json": {
+                    "sha256": hashlib.sha256(audit_bytes).hexdigest(),
+                    "bytes": str(len(audit_bytes)),
+                },
+            },
+            "blind_questions_created": False,
+            "answer_key_created": False,
+            "answer_key_opened": False,
+            "answer_key_downloaded": False,
+            "packet_created": False,
+            "inference_run": False,
+            "scoring_run": False,
+            "training_started": False,
+            "model_weights_changed": False,
+            "runtime_retrieval_allowed": False,
+            "model_rewrite_allowed": False,
+            "sft_eligible": False,
+            "lora_eligible": False,
+            "source_texts_in_manifest": False,
+            "reserved_texts_emitted": False,
+        }
+        manifest_bytes = (json.dumps(train_validation_manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\\n").encode("utf-8")
+        (out / "manifest.json").write_bytes(manifest_bytes)
+        expected_files = {"train.jsonl.gz", "validation.jsonl.gz", "reserved_component_audit.json", "manifest.json"}
+        actual_files = {item.name for item in out.iterdir() if item.is_file()}
+        if actual_files != expected_files:
+            raise RuntimeError(f"Train/Validation-only output contract failed: {sorted(actual_files)}")
+        return train_validation_manifest
+
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "reserved-holdout-plan.json").write_text(
+        json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return plan
+'''
+    source = replace_once(source, old_output, new_output, "Train/Validation-only output")
+
+    old_cli = '''    p.add_argument("--reserved-holdout-manifest", type=Path, required=True)
+    p.add_argument("--plan-only", action="store_true")
+    args = p.parse_args()
+    if not args.plan_only:
+        p.error("This research candidate only supports --plan-only; full builds and blind artifact creation are disabled.")
+    manifest = build(
+        args.input,
+        args.output,
+        args.seed,
+        reserved_holdout_manifest=args.reserved_holdout_manifest,
+        plan_only=args.plan_only,
+    )
+'''
+    new_cli = '''    p.add_argument("--reserved-holdout-manifest", type=Path, required=True)
+    modes = p.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--plan-only", action="store_true")
+    modes.add_argument("--train-validation-only", action="store_true")
+    args = p.parse_args()
+    manifest = build(
+        args.input,
+        args.output,
+        args.seed,
+        reserved_holdout_manifest=args.reserved_holdout_manifest,
+        plan_only=args.plan_only,
+        train_validation_only=args.train_validation_only,
+    )
+'''
+    source = replace_once(source, old_cli, new_cli, "safe mode CLI")
+    return source
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--builder", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    patched = apply_builder(args.builder.read_text(encoding="utf-8"))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(patched, encoding="utf-8")
+    print("STAGEC_TRAIN_VALIDATION_ONLY_PATCH_APPLIED")
+    print(f"builder_lines={len(patched.splitlines())}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
