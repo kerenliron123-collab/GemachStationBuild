@@ -17,6 +17,8 @@ The notebook editor shows **GPU T4 x2** selected. The saved notebook metadata an
 
 Before the previous test, a read-only quota check on 29 December 2026 reported 30.00 GPU hours remaining out of 30.00 and 0.00 hours used. The account owner has since confirmed that Kaggle phone/SMS verification was completed on 30 December 2026.
 
+**Account verification:** The account owner has now confirmed that Kaggle phone/SMS verification is complete. Please do not treat missing phone verification as the outstanding cause.
+
 **Reproducible result:** GitHub Actions run 52624749481 submitted Kaggle kernel version 14 successfully. Kaggle accepted the request and the session transitioned from QUEUED to RUNNING, but the runtime then failed the hardware preflight. The runtime reported:
 - `KAGGLE_DOCKER_IMAGE=gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66` (CPU image)
 - PyTorch `2.11.0+cpu`
