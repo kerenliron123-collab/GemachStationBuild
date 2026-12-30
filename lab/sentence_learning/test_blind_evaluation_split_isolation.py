@@ -106,17 +106,21 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         verified = [row for row in rows if row["print_scan_verification_status"] == "verified"]
+        variants = [row for row in rows if row["print_scan_verification_status"] == "verified_with_orthographic_variants"]
         pending = [row for row in rows if row["print_scan_verification_status"] == "pending"]
+        all_verified = verified + variants
         self.assertEqual(len(rows), 18)
         self.assertEqual(len(verified), 9)
-        self.assertEqual(len(pending), 9)
+        self.assertEqual(len(variants), 4)
+        self.assertEqual(len(pending), 5)
         self.assertTrue(all(row["primary_print_scan_authority_status"] == "verified" for row in verified))
+        self.assertTrue(all(row["primary_print_scan_authority_status"] == "verified_with_orthographic_variants" for row in variants))
         self.assertTrue(all(row["primary_print_scan_authority_status"] == "pending" for row in pending))
-        self.assertEqual(sum(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "proofread" for row in verified), 5)
-        self.assertEqual(sum(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "not_proofread" for row in verified), 4)
-        self.assertTrue(all(row["primary_print_scan_evidence"]["scan_image_visually_compared"] is True for row in verified))
-        self.assertTrue(all(row["primary_print_scan_evidence"]["source_file_commons_license"] == "Public Domain" for row in verified))
-        self.assertTrue(all(row["primary_print_scan_evidence"]["transcription_license"] == "CC BY-SA 4.0" for row in verified))
+        self.assertEqual(sum(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "proofread" for row in all_verified), 5)
+        self.assertEqual(sum(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "not_proofread" for row in all_verified), 8)
+        self.assertTrue(all(row["primary_print_scan_evidence"]["scan_image_visually_compared"] is True for row in all_verified))
+        self.assertTrue(all(row["primary_print_scan_evidence"]["source_file_commons_license"] == "Public Domain" for row in all_verified))
+        self.assertTrue(all(row["primary_print_scan_evidence"]["transcription_license"] == "CC BY-SA 4.0" for row in all_verified))
         self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
         self.assertTrue(all(row["evaluation_permission_granted"] is False for row in rows))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
