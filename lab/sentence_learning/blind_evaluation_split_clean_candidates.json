@@ -70,7 +70,22 @@
         "scan_image_visually_compared": true,
         "transcription_license": "CC BY-SA 4.0",
         "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/50&oldid=2819085",
-        "attribution_required": true
+        "attribution_required": true,
+        "image_access_review": {
+          "checked_at": "2026-12-30",
+          "direct_image_reopened": true,
+          "scan_page_index": 50,
+          "scan_page_oldid": "2819085",
+          "source_page_url": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/50",
+          "pinned_text_page_url": "https://he.wikisource.org/w/index.php?title=רמב%22ם_הלכות_תלמוד_תורה_א&oldid=557055",
+          "source_text_section": "דפוס",
+          "visible_heading": "הלכות תלמוד תורה",
+          "visible_chapter_heading": "פרק ראשון",
+          "visible_candidate_location": "תחילת הפרק והלכה א׳",
+          "page_transcription_status": "not_proofread",
+          "source_page_review_status": "unreviewed",
+          "verification_scope": "Direct visual confirmation of scanned page identity, heading and halakhah location only; not formal proofreading and not a new character-level hash verification."
+        }
       },
       "print_scan_verification_status": "verified",
       "primary_print_scan_authority_status": "verified"
@@ -134,7 +149,15 @@
         "scan_image_visually_compared": true,
         "transcription_license": "CC BY-SA 4.0",
         "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-        "attribution_required": true
+        "attribution_required": true,
+        "latest_direct_image_access_attempt": {
+          "checked_at": "2026-12-30",
+          "direct_image_reopened": false,
+          "attempted_source_page_url": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51",
+          "attempt_result": "The next-page target returned a redlink/inaccessible page in the current review.",
+          "existing_prior_visual_comparison_record_preserved": true,
+          "page_transcription_status": "not_proofread"
+        }
       },
       "print_scan_verification_status": "verified",
       "primary_print_scan_authority_status": "verified"
@@ -198,7 +221,15 @@
         "scan_image_visually_compared": true,
         "transcription_license": "CC BY-SA 4.0",
         "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-        "attribution_required": true
+        "attribution_required": true,
+        "latest_direct_image_access_attempt": {
+          "checked_at": "2026-12-30",
+          "direct_image_reopened": false,
+          "attempted_source_page_url": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51",
+          "attempt_result": "The next-page target returned a redlink/inaccessible page in the current review.",
+          "existing_prior_visual_comparison_record_preserved": true,
+          "page_transcription_status": "not_proofread"
+        }
       },
       "print_scan_verification_status": "verified",
       "primary_print_scan_authority_status": "verified"
@@ -262,7 +293,15 @@
         "scan_image_visually_compared": true,
         "transcription_license": "CC BY-SA 4.0",
         "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-        "attribution_required": true
+        "attribution_required": true,
+        "latest_direct_image_access_attempt": {
+          "checked_at": "2026-12-30",
+          "direct_image_reopened": false,
+          "attempted_source_page_url": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51",
+          "attempt_result": "The next-page target returned a redlink/inaccessible page in the current review.",
+          "existing_prior_visual_comparison_record_preserved": true,
+          "page_transcription_status": "not_proofread"
+        }
       },
       "print_scan_verification_status": "verified",
       "primary_print_scan_authority_status": "verified"
@@ -1052,7 +1091,24 @@
         "transcription_license": "CC BY-SA 4.0",
         "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
         "comparison_note": "The printed-page transcription is unproofread. Visual page and halacha position were matched, but the transcription and pinned source vary in conventional abbreviations/orthography; for example, ואח\"כ versus ואחר כך. This is not asserted to be character-for-character identity.",
-        "attribution_required": true
+        "attribution_required": true,
+        "image_access_review": {
+          "checked_at": "2026-12-30",
+          "direct_image_reopened": true,
+          "scan_page_index": 156,
+          "scan_page_oldid": "2820791",
+          "source_page_url": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156",
+          "scan_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf/page156-500px-%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%Aש%D7%ון_1.pdf.jpg",
+          "pinned_text_page_url": "https://he.wikisource.org/w/index.php?title=רמב%22ם_הלכות_תפילה_וברכת_כהנים_א&oldid=2833681",
+          "source_text_section": "דפוס",
+          "visible_heading": "הלכות תפילה וברכת כהנים",
+          "visible_chapter_heading": "פרק ראשון",
+          "visible_candidate_location": "הלכות א׳–ג׳",
+          "page_transcription_status": "not_proofread",
+          "source_page_review_status": "unreviewed",
+          "orthographic_note": "The print-page transcription and pinned source contain conventional abbreviation/orthography variants; no character-for-character identity is asserted.",
+          "verification_scope": "Direct visual confirmation of scanned page identity, heading and location of the first three halakhot only; not formal proofreading and not a new character-level hash verification."
+        }
       },
       "print_scan_verification_status": "verified_with_orthographic_variants",
       "primary_print_scan_authority_status": "verified_with_orthographic_variants"
@@ -1116,7 +1172,24 @@
         "transcription_license": "CC BY-SA 4.0",
         "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
         "comparison_note": "The printed-page transcription is unproofread. Visual page and halacha position were matched, but the transcription and pinned source vary in conventional abbreviations/orthography; for example, ואח\"כ versus ואחר כך. This is not asserted to be character-for-character identity.",
-        "attribution_required": true
+        "attribution_required": true,
+        "image_access_review": {
+          "checked_at": "2026-12-30",
+          "direct_image_reopened": true,
+          "scan_page_index": 156,
+          "scan_page_oldid": "2820791",
+          "source_page_url": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156",
+          "scan_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf/page156-500px-%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%Aש%D7%ון_1.pdf.jpg",
+          "pinned_text_page_url": "https://he.wikisource.org/w/index.php?title=רמב%22ם_הלכות_תפילה_וברכת_כהנים_א&oldid=2833681",
+          "source_text_section": "דפוס",
+          "visible_heading": "הלכות תפילה וברכת כהנים",
+          "visible_chapter_heading": "פרק ראשון",
+          "visible_candidate_location": "הלכות א׳–ג׳",
+          "page_transcription_status": "not_proofread",
+          "source_page_review_status": "unreviewed",
+          "orthographic_note": "The print-page transcription and pinned source contain conventional abbreviation/orthography variants; no character-for-character identity is asserted.",
+          "verification_scope": "Direct visual confirmation of scanned page identity, heading and location of the first three halakhot only; not formal proofreading and not a new character-level hash verification."
+        }
       },
       "print_scan_verification_status": "verified_with_orthographic_variants",
       "primary_print_scan_authority_status": "verified_with_orthographic_variants"
@@ -1180,7 +1253,24 @@
         "transcription_license": "CC BY-SA 4.0",
         "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
         "comparison_note": "The printed-page transcription is unproofread. Visual page and halacha position were matched, but the transcription and pinned source vary in conventional abbreviations/orthography; for example, ואח\"כ versus ואחר כך. This is not asserted to be character-for-character identity.",
-        "attribution_required": true
+        "attribution_required": true,
+        "image_access_review": {
+          "checked_at": "2026-12-30",
+          "direct_image_reopened": true,
+          "scan_page_index": 156,
+          "scan_page_oldid": "2820791",
+          "source_page_url": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156",
+          "scan_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf/page156-500px-%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%Aש%D7%ון_1.pdf.jpg",
+          "pinned_text_page_url": "https://he.wikisource.org/w/index.php?title=רמב%22ם_הלכות_תפילה_וברכת_כהנים_א&oldid=2833681",
+          "source_text_section": "דפוס",
+          "visible_heading": "הלכות תפילה וברכת כהנים",
+          "visible_chapter_heading": "פרק ראשון",
+          "visible_candidate_location": "הלכות א׳–ג׳",
+          "page_transcription_status": "not_proofread",
+          "source_page_review_status": "unreviewed",
+          "orthographic_note": "The print-page transcription and pinned source contain conventional abbreviation/orthography variants; no character-for-character identity is asserted.",
+          "verification_scope": "Direct visual confirmation of scanned page identity, heading and location of the first three halakhot only; not formal proofreading and not a new character-level hash verification."
+        }
       },
       "print_scan_verification_status": "verified_with_orthographic_variants",
       "primary_print_scan_authority_status": "verified_with_orthographic_variants"
@@ -1244,7 +1334,15 @@
         "transcription_license": "CC BY-SA 4.0",
         "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/157&oldid=2820792",
         "comparison_note": "The printed-page transcription is unproofread. Visual page and halacha position were matched, but the transcription and pinned source vary in conventional abbreviations/orthography; for example, ואח\"כ versus ואחר כך. This is not asserted to be character-for-character identity.",
-        "attribution_required": true
+        "attribution_required": true,
+        "latest_direct_image_access_attempt": {
+          "checked_at": "2026-12-30",
+          "direct_image_reopened": false,
+          "attempted_source_page_url": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/157",
+          "attempt_result": "The next-page target returned a redlink/inaccessible page in the current review.",
+          "existing_prior_visual_comparison_record_preserved": true,
+          "page_transcription_status": "not_proofread"
+        }
       },
       "print_scan_verification_status": "verified_with_orthographic_variants",
       "primary_print_scan_authority_status": "verified_with_orthographic_variants"

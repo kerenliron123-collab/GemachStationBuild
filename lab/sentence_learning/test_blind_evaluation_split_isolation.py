@@ -114,6 +114,55 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(volume_iv["mapped_slave_candidate_pages"], 0)
         self.assertFalse(isolation["quality_gate"]["evaluation_gate_passed"])
 
+
+    def test_direct_scan_image_access_review_adds_evidence_without_promoting_source_authority(self):
+        requests_path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
+        requests = [json.loads(line) for line in requests_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        candidates = json.loads((LAB / "blind_evaluation_split_clean_candidates.json").read_text(encoding="utf-8"))["clean_candidates"]
+        isolation = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        split_rows = isolation["candidate_alternatives"]["split_clean_sources"]
+        direct_refs = {
+            "Mishneh Torah, Torah Study 1:1": 50,
+            "Mishneh Torah, Prayer and the Priestly Blessing 1:1": 156,
+            "Mishneh Torah, Prayer and the Priestly Blessing 1:2": 156,
+            "Mishneh Torah, Prayer and the Priestly Blessing 1:3": 156,
+        }
+        request_by_ref = {row["reference"]: row for row in requests}
+        candidate_by_ref = {row["reference"]: row for row in candidates}
+        split_by_ref = {row["reference"]: row for row in split_rows}
+        for reference, page in direct_refs.items():
+            request = request_by_ref[reference]
+            candidate = candidate_by_ref[reference]
+            split = split_by_ref[reference]
+            evidence = request["primary_print_scan_evidence"]["image_access_review"]
+            self.assertEqual(evidence["scan_page_index"], page)
+            self.assertTrue(evidence["direct_image_reopened"])
+            self.assertEqual(evidence["page_transcription_status"], "not_proofread")
+            self.assertEqual(evidence["source_page_review_status"], "unreviewed")
+            self.assertEqual(candidate["primary_print_scan_evidence"]["image_access_review"], evidence)
+            self.assertEqual(split["primary_print_scan_evidence"]["image_access_review"], evidence)
+            self.assertEqual(request["source_page_review_status"], "unreviewed")
+            self.assertEqual(request["source_authority_review_status"], "pending_unreviewed_source_page")
+            self.assertEqual(request["request_status"], "pending_user_decision")
+        for reference in (
+            "Mishneh Torah, Torah Study 1:3",
+            "Mishneh Torah, Torah Study 1:4",
+            "Mishneh Torah, Torah Study 1:6",
+            "Mishneh Torah, Prayer and the Priestly Blessing 1:5",
+        ):
+            evidence = request_by_ref[reference]["primary_print_scan_evidence"]["latest_direct_image_access_attempt"]
+            self.assertFalse(evidence["direct_image_reopened"])
+            self.assertTrue(evidence["existing_prior_visual_comparison_record_preserved"])
+        audit = isolation["candidate_alternatives"]["direct_scan_image_access_review"]
+        self.assertEqual(audit["direct_scan_pages_reopened"], 2)
+        self.assertEqual(audit["direct_image_reopened_candidate_count"], 4)
+        self.assertEqual(audit["source_page_reviewed_count_unchanged"], 0)
+        self.assertEqual(audit["source_authority_review_pending_count_unchanged"], 13)
+        self.assertEqual(audit["new_blind_permissions_created"], 0)
+        self.assertTrue(audit["no_authority_promotion"])
+        self.assertEqual(isolation["quality_gate"]["current_clean_authorized_sources"], 8)
+        self.assertFalse(isolation["quality_gate"]["evaluation_gate_passed"])
+
     def test_candidate_manifest_contains_no_plaintext_or_answer_material(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         serialized = json.dumps(manifest, ensure_ascii=False).casefold()
