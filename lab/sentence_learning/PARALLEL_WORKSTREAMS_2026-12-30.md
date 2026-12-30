@@ -220,3 +220,11 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 ## WS4 source-review correction — 30 December 2026
 
 The `yaacovgg/shiur-clips-flac` lead now has a confirmed path/text manifest (`shiurid,wav_path,text`) and a 50-ID `test_shiurim.txt`; the earlier statement that no mapping existed is superseded. The mapping is not fully audited, the WAV-to-FLAC identity is not verified, and the sampled transcript is English-led with Hebrew insertions. No license/source permission was found. Keep it `pending_rights_and_provenance`; no import, training or evaluation. See WS4 audit report for evidence. No main/production change.
+## WS4 update — adjacent source-memory corpora — 30 December 2026
+
+- Identified gated `thechanster/yeshivish-ai-bavli-source-library` as a possible source-memory/retrieval resource (README: 899,656 reference-addressed Hebrew/Aramaic/English segments and 1,750 editions). The connected account has no access; aggregate license absent. Hold pending legitimate access and per-source license validation.
+- Identified public `NHLOCAL/otzar-hatorah` (9,306 rows; dataset tag CC-BY-4.0) but its card describes a large multi-author community archive, without per-document rights evidence. Keep pending; mirror `TheRabbiGaon/otzar-hatorah` is not an independent source.
+- Torah-reading alignment repo is a code pipeline only, no released audio dataset/root license; its YouTube collection flow does not itself grant rights.
+- English Yeshivish `whisper-torah` model is not Hebrew-script ASR; references are not fully human-checked and training data are not disclosed.
+
+Detailed decision matrix: `lab/asr_stage_c/TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`. No data import, labels, weight changes or production/main writes.
