@@ -57,3 +57,20 @@ References:
 2. Preserve FLEURS he_il as a separately labeled general-Hebrew diagnostic candidate, subject to acquisition, overlap review and human review.
 3. Do not import Campus IL, KAN, Coursera or other unclear-license corpora.
 4. No new audio, labels or weights have been touched in this research pass.
+
+
+## FLEURS layered-license review and latest access check — 30 December 2026
+
+A further rights check refined the FLEURS recommendation:
+
+- The Google FLEURS card declares CC-BY-4.0 for the FLEURS dataset and the FLEURS paper states that recordings were collected as read speech from native speakers, with additional-worker quality checks.
+- The same card states that FLEURS is built on FLoRes dev/devtest sentences. The FLoRes-101 dataset card and upstream FacebookResearch FLORES repository identify the source sentence corpus as CC-BY-SA-4.0.
+- Therefore do **not** record a single undifferentiated `CC-BY-4.0` license for the audio+reference pair. Track at least two rights layers: (1) FLEURS recording/audio under its declared CC-BY-4.0 terms; (2) underlying FLoRes-derived reference text with a CC-BY-SA-4.0 source-license warning pending exact legal interpretation for this derived release.
+- No FLEURS audio or transcript was downloaded. Until the layered-license question and intended product use are reviewed, the complete audio/reference pair remains `pending_rights_review`; it is not eligible for training or benchmark publication. No FLEURS importer should set `rights_confirmed=true` automatically.
+- The FLEURS test partition is still only a general-Hebrew read-speech diagnostic candidate. The paper says the splits have disjoint speakers and that each recording was checked by additional workers, but this project has not independently audited the actual audio/labels or checked overlap with GigaAM-He's HebDB / ivrit.ai adaptation sources.
+
+Latest Portal access retry:
+- Hugging Face identity remains `keren123mor`; the connected OAuth credential reports `read-mcp` and `read-repos` scopes.
+- Direct one-row reads of Parakeet, Evaluation and Evaluation-IL were retried sequentially and each still returned a gated/not-granted result. `rows_read=0`.
+- Do not retry repeatedly without a permission change. The next meaningful check is after the dataset owner confirms that the grant is active for `keren123mor` or after a new credential with legitimate granted access is connected. Never ask for or log the token value.
+
