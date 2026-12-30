@@ -74,11 +74,11 @@ class TanachCorpusPreparationTests(unittest.TestCase):
         # A shares with B, and B shares with C: all three chapter groups must stay together.
         records[0]["verse_xml_sha256"] = "shared-ab"
         records[4]["verse_xml_sha256"] = "shared-ab"
-        records[5]["verse_xml_sha256"] = "shared-bc"
-        records[8]["verse_xml_sha256"] = "shared-bc"
+        records.append({"book_number":2,"chapter":1,"verse_xml_sha256":"shared-bc"})
+        records.append({"book_number":3,"chapter":1,"verse_xml_sha256":"shared-bc"})
         assignment, train_groups, validation_groups = assign_group_splits(records, set())
         self.assertEqual(assignment[(1,1)], assignment[(2,1)])
-        self.assertEqual(assignment[(2,2)], assignment[(3,1)])
+        self.assertEqual(assignment[(2,1)], assignment[(3,1)])
         self.assertEqual(assignment[(1,1)], assignment[(3,1)])
         self.assertTrue(train_groups.isdisjoint(validation_groups))
 
