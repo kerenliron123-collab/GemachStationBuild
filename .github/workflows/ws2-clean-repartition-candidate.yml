@@ -36,18 +36,18 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: torah-training-validation-corpus
-          repository: \${{ github.repository }}
+          repository: kerenliron123-collab/GemachStationBuild
           run-id: 52008908088
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: inputs/train-validation-artifact
 
       - name: Download public blind questions only
         uses: actions/download-artifact@v4
         with:
           name: torah-blind-test-questions
-          repository: \${{ github.repository }}
+          repository: kerenliron123-collab/GemachStationBuild
           run-id: 52008908088
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: inputs/public-questions-artifact
 
       - name: Unpack the two allowed read-only input artifacts
