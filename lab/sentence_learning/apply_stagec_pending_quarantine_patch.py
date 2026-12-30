@@ -48,9 +48,9 @@ def apply_builder(source: str) -> str:
         expected_quarantine = pending_doc.get("expected_quarantine_result")
         if not isinstance(expected_quarantine, dict):
             raise ValueError("Pending quarantine manifest is missing expected quarantine counts.")
-        expected_quarantine_groups = expected_quarantine.get("matched_group_key_count")
-        if expected_quarantine_groups != 4:
-            raise ValueError(f"Expected four complete pending/source-quotation groups, found {expected_quarantine_groups}.")
+        minimum_quarantine_groups = expected_quarantine.get("minimum_matched_group_key_count")
+        if minimum_quarantine_groups != 4:
+            raise ValueError(f"Expected a minimum of four known pending/source-quotation groups, found {minimum_quarantine_groups}.")
         expected_pending_refs = {
             "Shulchan Arukh, Choshen Mishpat 312:14",
             "Shulchan Arukh, Choshen Mishpat 34:34",
@@ -122,9 +122,9 @@ def apply_builder(source: str) -> str:
         if missing_pending:
             raise ValueError(f"Unchecked pending builder record(s) were not found by exact SHA-256: {missing_pending}.")
         pending_group_keys = set().union(*pending_group_keys_by_id.values())
-        if len(pending_group_keys) != expected_quarantine_groups:
+        if len(pending_group_keys) < minimum_quarantine_groups:
             raise ValueError(
-                f"Expected {expected_quarantine_groups} pending source/quotation groups, found {len(pending_group_keys)}."
+                f"Expected at least {minimum_quarantine_groups} pending source/quotation groups, found {len(pending_group_keys)}."
             )
         for pending_id, item in pending_sources_by_id.items():
             for expected_variant in item.get("expected_variant_groups", []):
@@ -199,6 +199,8 @@ def apply_builder(source: str) -> str:
                 "component_count": len(pending_components),
                 "component_ids": sorted(pending_component_ids),
                 "matched_source_group_key_count": len(pending_group_keys),
+                "minimum_matched_source_group_key_count": minimum_quarantine_groups,
+                "matched_source_group_keys": sorted(pending_group_keys),
                 "related_source_groups": pending_doc["related_source_groups"],
                 "prior_24gram_matches_recomputed_in_this_run": pending_doc["policy"]["prior_24gram_matches_recomputed_in_this_run"],
                 "public_records_removed_by_split": pending_removed_by_split,
