@@ -108,6 +108,16 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             source_row("Gemara Bavli", "Yoma", same_after_normalization, 0),
             source_row("Shulchan Aruch", "Shulchan Arukh, Orach Chayim", legacy_excerpt, 0),
         ]
+        # Two unreserved Tanakh/Shulchan Aruch duplicates form a sparse
+        # mixed-domain stratum; both components must stay together in Train.
+        for index, shared_text in (
+            (10, "תוכן חוצה תחומים סינתטי אלף ייחודי"),
+            (11, "תוכן חוצה תחומים סינתטי בית ייחודי"),
+        ):
+            rows.extend([
+                source_row("Tanakh", "Genesis", shared_text, index),
+                source_row("Shulchan Aruch", "Shulchan Arukh, Orach Chayim", shared_text, index),
+            ])
         # Two unreserved Tanakh/Shulchan Aruch components form a sparse
         # mixed-domain stratum and must remain together in Train.
         for index, shared_text in (
