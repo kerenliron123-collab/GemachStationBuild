@@ -1,0 +1,89 @@
+name: Rambam separate full-corpus holdout plan only
+
+on:
+  push:
+    branches:
+      - torah-ws2-rambam-holdout-20261230
+    paths:
+      - ".github/workflows/rambam-separate-holdout-plan.yml"
+      - "lab/sentence_learning/build_rambam_separate_holdout_plan.py"
+      - "lab/sentence_learning/rambam_source_file_manifest.json"
+      - "lab/sentence_learning/approved_exact_source_preservation_data.js"
+      - "lab/sentence_learning/blind_evaluation_source_permissions.json"
+
+permissions:
+  contents: read
+
+jobs:
+  plan-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out isolated Rambam research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-ws2-rambam-holdout-20261230
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run pinned full-corpus Rambam holdout plan
+        run: |
+          set -euo pipefail
+          python -m py_compile lab/sentence_learning/build_rambam_separate_holdout_plan.py
+          python lab/sentence_learning/build_rambam_separate_holdout_plan.py \
+            --file-manifest lab/sentence_learning/rambam_source_file_manifest.json \
+            --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
+            --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --cache-dir build/rambam-source-cache \
+            --output build/rambam-reserved-holdout-plan.json
+
+      - name: Validate fail-closed plan-only contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("build/rambam-reserved-holdout-plan.json")
+          report = json.loads(path.read_text(encoding="utf-8"))
+          assert report["schema_version"] == "rambam-separate-holdout-plan-v1"
+          assert report["status"] == "plan_only_passed"
+          assert report["source"]["repository"] == "Sefaria/database_export"
+          assert report["source"]["revision"] == "bcae86630cee5a81feb9126d7e60142468188465"
+          assert report["source"]["main_text_file_count"] == 84
+          assert report["source"]["main_text_total_bytes"] == 7131808
+          assert report["protected_sources"]["total"] == 9
+          assert report["protected_sources"]["independent_metric_sources"] == 7
+          assert report["protected_sources"]["public_overlap_excluded_sources"] == 2
+          assert report["protected_sources"]["all_nine_found_in_pinned_full_corpus"] is True
+          assert report["split_plan"]["reserved_holdout"]["records"] > 0
+          assert report["split_plan"]["reserved_holdout"]["chapters"] > 0
+          assert report["isolation_checks"]["source_exact_sha256_or_normalized_24gram_coverage"] == "9/9"
+          assert report["isolation_checks"]["whole_connected_chapter_groups_reserved"] is True
+          assert all(v == 0 for v in report["isolation_checks"]["protected_source_chapters_in_train_validation_test"].values())
+          assert all(v == 0 for v in report["isolation_checks"]["normalized_segment_collisions_across_public_splits"].values())
+          policy = report["policy"]
+          assert policy["corpus_files_written"] is False
+          assert policy["blind_questions_created"] is False
+          assert policy["blind_packet_created"] is False
+          assert policy["answer_key_downloaded"] is False
+          assert policy["answer_key_opened"] is False
+          assert policy["inference_run"] is False
+          assert policy["scoring_run"] is False
+          assert policy["training_started"] is False
+          assert policy["model_weights_changed"] is False
+          assert policy["source_texts_in_report"] is False
+          print("RAMBAM_PLAN_ONLY_VALIDATED_9_OF_9; NO_BLIND_ARTIFACTS; NO_TRAINING")
+          PY
+
+      - name: Upload hash-only Rambam reservation plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-separate-holdout-plan-only
+          path: build/rambam-reserved-holdout-plan.json
+          if-no-files-found: error
+          retention-days: 14
