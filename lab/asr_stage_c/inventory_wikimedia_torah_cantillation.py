@@ -69,7 +69,7 @@ def classify_index_details(raw: str) -> tuple[str, list[dict[str, str]]]:
 
     if re.fullmatch(
         r"(?:(?:ספר\s+)?[א-תךםןףץ׳״\"'0-9]+\s+)?"
-        r"פרקים?\s+[א-תךםןףץ׳״\"'0-9]+"
+        r"פרק(?:ים)?\s+[א-תךםןףץ׳״\"'0-9]+"
         r"(?:\s*[-–]\s*[א-תךםןףץ׳״\"'0-9]+)?"
         r"(?:\s+ביחד)?",
         value,
