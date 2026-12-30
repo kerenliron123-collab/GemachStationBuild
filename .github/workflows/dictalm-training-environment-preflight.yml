@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - torah-lab-stage-c
+      - torah-ws3-gpu-runtime-20261230
     paths:
       - lab/sentence_learning/dictalm_environment_preflight.py
       - lab/sentence_learning/dictalm_lora_training_requirements.txt
       - lab/sentence_learning/train_dictalm_lora.py
+      - lab/sentence_learning/WS3_HANDOFF_2026-12-30.md
       - .github/workflows/dictalm-training-environment-preflight.yml
   workflow_dispatch:
 
@@ -25,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: torah-lab-stage-c
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
