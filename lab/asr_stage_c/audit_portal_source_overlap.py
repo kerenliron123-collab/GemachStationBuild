@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Fail-closed overlap audit between old Stage-C splits and a new Portal manifest.
+
+This utility never decides that a source is independent merely because its IDs
+differ. It identifies exact source/recording/entry/audio-hash matches and leaves
+unmatched groups pending an authoritative identity crosswalk.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+
+def norm(value: Any) -> str:
+    if value is None:
+        return ""
+    return " ".join(str(value).strip().casefold().split())
+
+
+def digest20(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()[:20]
+
+
+def read_rows(path: Path) -> list[dict[str, Any]]:
+    if path.suffix.lower() == ".tsv":
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.DictReader(handle, delimiter="\t"))
+    else:
+        rows = []
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"invalid_json:{path}:{line_no}") from exc
+            if not isinstance(row, dict):
+                raise ValueError(f"row_not_object:{path}:{line_no}")
+            rows.append(row)
+    if not rows:
+        raise ValueError(f"manifest_empty:{path}")
+    return rows
+
+
+def audio_sha(row: dict[str, Any]) -> str:
+    declared = row.get("audio_sha256") or row.get("source_audio_sha256")
+    if isinstance(declared, str) and len(declared.strip()) == 64:
+        return declared.strip().lower()
+    audio = row.get("audio") if isinstance(row.get("audio"), dict) else {}
+    raw = audio.get("bytes")
+    if isinstance(raw, bytes) and raw:
+        return hashlib.sha256(raw).hexdigest()
+    path_value = row.get("audio_path") or row.get("path") or audio.get("path")
+    if isinstance(path_value, str) and Path(path_value).is_file():
+        return hashlib.sha256(Path(path_value).read_bytes()).hexdigest()
+    return ""
+
+
+def collect_old(paths: dict[str, Path]) -> dict[str, Any]:
+    if set(paths) != {"train", "validation", "test"}:
+        raise ValueError("old_train_validation_test_manifests_required")
+
+    old_sources: set[str] = set()
+    old_recording_hashes: set[str] = set()
+    old_recording_ids: set[str] = set()
+    old_entry_ids: set[str] = set()
+    old_audio_hashes: set[str] = set()
+    counts: dict[str, int] = {}
+
+    for split, path in paths.items():
+        rows = read_rows(path)
+        counts[split] = len(rows)
+        for row in rows:
+            source = norm(row.get("source"))
+            dataset = norm(row.get("dataset") or row.get("source_dataset"))
+            stored_recording_hash = norm(row.get("recording_hash"))
+            if source:
+                old_sources.add(source)
+            if stored_recording_hash:
+                old_recording_hashes.add(stored_recording_hash)
+            recording_id = norm(row.get("recording_id"))
+            if not recording_id and dataset and source:
+                # Stage-C prepare() constructs recording_id from dataset + source.
+                recording_id = f"{dataset}::{source}"
+            if recording_id:
+                old_recording_ids.add(recording_id)
+                old_recording_hashes.add(digest20("recording:" + recording_id))
+            entry_id = norm(row.get("source_entry_id") or row.get("entry_id"))
+            if entry_id:
+                old_entry_ids.add(entry_id)
+            fingerprint = audio_sha(row)
+            if fingerprint:
+                old_audio_hashes.add(fingerprint)
+
+    return {
+        "counts": counts,
+        "sources": old_sources,
+        "recording_hashes": old_recording_hashes,
+        "recording_ids": old_recording_ids,
+        "entry_ids": old_entry_ids,
+        "audio_hashes": old_audio_hashes,
+    }
+
+
+def inspect_new_row(row: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
+    meta = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
+    source = norm(row.get("source") or meta.get("source"))
+    source_id = norm(row.get("source_id") or meta.get("source_id"))
+    entry_id = norm(row.get("entry_id") or meta.get("entry_id"))
+    lesson_id = norm(meta.get("id") or row.get("lesson_id"))
+    new_id = norm(row.get("id") or meta.get("entry_id") or entry_id)
+    fingerprint = audio_sha(row)
+
+    matches: list[str] = []
+    if source and source in old["sources"]:
+        matches.append("source_exact_match")
+    if source_id and (
+        source_id in old["recording_ids"]
+        or source_id in old["sources"]
+        or source_id in old["entry_ids"]
+    ):
+        matches.append("source_id_exact_match")
+    if entry_id and entry_id in old["entry_ids"]:
+        matches.append("entry_id_exact_match")
+    if fingerprint and fingerprint in old["audio_hashes"]:
+        matches.append("audio_sha256_exact_match")
+
+    # Reconstruct Stage-C recording hashes using each legacy dataset ID and
+    # the new row's stable source key. A hit is decisive; a miss is not proof.
+    if source:
+        old_datasets = {
+            record_id.split("::", 1)[0]
+            for record_id in old["recording_ids"]
+            if "::" in record_id
+        }
+        for old_dataset in old_datasets:
+            candidate = f"{old_dataset}::{source}"
+            if digest20("recording:" + candidate) in old["recording_hashes"]:
+                matches.append("reconstructed_recording_hash_match")
+                break
+
+    group = source_id or lesson_id or source
+    stable_identity = bool(source_id or source or lesson_id)
+    if matches:
+        overlap_status = "overlap_detected"
+    elif not stable_identity:
+        overlap_status = "pending_missing_identity"
+    else:
+        overlap_status = "pending_crosswalk_required"
+
+    return {
+        "id": new_id,
+        "group_key": group,
+        "source": source,
+        "source_id": source_id,
+        "entry_id": entry_id,
+        "lesson_id": lesson_id,
+        "audio_sha256": fingerprint,
+        "overlap_status": overlap_status,
+        "match_reasons": sorted(set(matches)),
+        "eligible_for_review_queue": False,
+    }
+
+
+def audit_overlap(
+    old_train: Path,
+    old_validation: Path,
+    old_test: Path,
+    new_manifest: Path,
+) -> dict[str, Any]:
+    old = collect_old({
+        "train": old_train,
+        "validation": old_validation,
+        "test": old_test,
+    })
+    new_rows = read_rows(new_manifest)
+    examined = [inspect_new_row(row, old) for row in new_rows]
+
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in examined:
+        key = row["group_key"] or f"unidentified:{row['id']}"
+        groups[key].append(row)
+
+    group_reports = []
+    for key, rows in sorted(groups.items()):
+        states = {row["overlap_status"] for row in rows}
+        if "overlap_detected" in states:
+            group_state = "overlap_detected"
+        elif "pending_missing_identity" in states:
+            group_state = "pending_missing_identity"
+        else:
+            group_state = "pending_crosswalk_required"
+        group_reports.append({
+            "group_key": key,
+            "rows": len(rows),
+            "status": group_state,
+            "matched_rows": sum(row["overlap_status"] == "overlap_detected" for row in rows),
+            "reasons": sorted({reason for row in rows for reason in row["match_reasons"]}),
+        })
+
+    counts = Counter(row["overlap_status"] for row in examined)
+    return {
+        "status": "overlap_audit_completed_with_fail_closed_pending",
+        "old_split_counts": old["counts"],
+        "old_unique_sources": len(old["sources"]),
+        "old_unique_recording_ids": len(old["recording_ids"]),
+        "old_unique_recording_hashes": len(old["recording_hashes"]),
+        "old_unique_entry_ids": len(old["entry_ids"]),
+        "old_audio_hashes_available": len(old["audio_hashes"]),
+        "new_rows_examined": len(examined),
+        "new_source_groups": len(groups),
+        "new_row_status_counts": dict(sorted(counts.items())),
+        "source_group_status_counts": dict(sorted(Counter(x["status"] for x in group_reports).items())),
+        "groups": group_reports,
+        "rows": examined,
+        "no_overlap_claimed": False,
+        "ready_for_human_review": False,
+        "note": (
+            "Exact matches are excluded as overlap. Non-matching groups remain pending until "
+            "an authoritative crosswalk proves that Portal source/source_id values map to "
+            "independent recordings. This report alone cannot approve a test set or rights."
+        ),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--old-train", type=Path, required=True)
+    parser.add_argument("--old-validation", type=Path, required=True)
+    parser.add_argument("--old-test", type=Path, required=True)
+    parser.add_argument("--new-manifest", type=Path, required=True,
+                        help="JSONL from the newly authorized Portal dataset; retain source/source_id/entry_id metadata.")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    report = audit_overlap(args.old_train, args.old_validation, args.old_test, args.new_manifest)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in report.items() if k not in {"rows", "groups"}}, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
