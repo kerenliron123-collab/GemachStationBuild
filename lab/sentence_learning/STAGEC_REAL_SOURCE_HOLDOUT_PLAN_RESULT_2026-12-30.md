@@ -61,3 +61,19 @@ GitHub Actions run 52836165039 הסתיים בהצלחה: https://github.com/ker
 - אין שינוי ב-Stage C המקורי, ב-main או ב-production.
 
 **החלטה:** תוכנית Stage C עברה על המקור האמיתי ומוכיחה 13/13 מקורות בתחום זה ו-8/8 excerpts ישנים נשמרים מחוץ לחלוקות. אין לפתוח עדיין את שער ההערכה הכולל: נדרשת תוכנית holdout נפרדת לשבעת מקורות Rambam, ולאחר מכן בניית Train/Validation artifacts חדשים ובדיקת validator עצמאית שמאשרת את כל 20 המקורות לפני יצירת Blind packet או inference.
+
+
+## Superseding result — 20 protected sources, 30 December 2026
+
+The earlier 13-source plan was superseded by the newer [run 52837729727](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52837729727), which completed SUCCESS and uploaded [artifact 18276778556](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52837729727/artifacts/18276778556).
+
+- Protected source count: 20 (13 Stage-C sources + 7 Rambam sources from the separate out-of-scope registry).
+- One out-of-scope Rambam source matched three normalized 24-grams in one included Stage-C component despite no exact raw hash; that component is included in the reserved holdout. This is a partial text match, not an edition/hash change.
+- Reserved total: 1,157 records / 41 components (33 source-related + 8 legacy public excerpt components).
+- Train: 100,931; Validation: 12,254; Test: 12,003; Reserved: 1,157.
+- Zero protected source hash/component leakage into all three public splits, zero legacy excerpt leakage, zero normalized split collisions.
+- Artifact contains only the hash-only plan. No corpus split files, Blind questions, answer key, packet, inference, scoring, training or weight changes.
+
+The seven Rambam sources also received a separate full-corpus chapter-level reservation plan; see \`RAMBAM_SEPARATE_HOLDOUT_RESULT_2026-12-30.md\` on branch \`torah-ws2-rambam-holdout-20261230\`.
+
+**Boundary:** the result proves plan-only isolation; it does not create or replace authoritative Train/Validation/Test artifacts and does not authorize Blind packet generation.
