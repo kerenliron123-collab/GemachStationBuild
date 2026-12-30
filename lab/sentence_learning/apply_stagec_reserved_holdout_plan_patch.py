@@ -43,6 +43,7 @@ def apply_builder(source: str) -> str:
         raise ValueError("Stage C source count does not match the independent-source count.")
     source_ids: set[str] = set()
     source_hashes: dict[str, dict[str, Any]] = {}
+    source_gram_hash_to_ids: dict[str, set[str]] = defaultdict(set)
     for index, row in enumerate(sources, 1):
         if not isinstance(row, dict):
             raise ValueError(f"Reserved source {index} is not an object.")
@@ -61,6 +62,14 @@ def apply_builder(source: str) -> str:
                 raise ValueError(f"Reserved source {source_id} has unsafe or inconsistent {key}.")
         if row.get("domain") not in {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}:
             raise ValueError(f"Reserved source {source_id} is not in the Stage C domain scope.")
+        gram_rows = row.get("normalized_24gram_sha256s")
+        if not isinstance(gram_rows, list) or not gram_rows:
+            raise ValueError(f"Reserved source {source_id} lacks normalized 24-gram reservation hashes.")
+        for gram in gram_rows:
+            gram = str(gram).lower()
+            if len(gram) != 64 or any(ch not in "0123456789abcdef" for ch in gram):
+                raise ValueError(f"Reserved source {source_id} has an invalid 24-gram hash.")
+            source_gram_hash_to_ids[gram].add(source_id)
         source_ids.add(source_id)
         source_hashes[digest] = row
     excerpt_hashes: dict[str, str] = {}
@@ -83,6 +92,7 @@ def apply_builder(source: str) -> str:
     return {
         "manifest_id": doc.get("manifest_id"),
         "sources_by_hash": source_hashes,
+        "source_gram_hash_to_ids": source_gram_hash_to_ids,
         "source_ids": sorted(source_ids),
         "excerpt_hashes": excerpt_hashes,
         "counts": counts,
@@ -115,17 +125,55 @@ def build(
         '''    all_group_keys = sorted({g for row in deduped for g in row["duplicate_source_group_keys"]})
     components = _union_find_components(all_group_keys, duplicate_to_groups)
 
-    # Resolve private source holds by exact source hash and legacy public excerpts
-    # by exact normalized full-text hash. Every linked component is reserved.
-    source_group_keys_by_hash: dict[str, set[str]] = defaultdict(set)
+    # Resolve private source holds by exact raw SHA-256 OR any normalized
+    # 24-character source window. This catches an approved witness that appears
+    # in a source corpus under a variant version or as a quotation in another work.
+    source_group_keys_by_id: dict[str, set[str]] = {source_id: set() for source_id in holdout["source_ids"]}
+    source_exact_hash_matched: set[str] = set()
+    source_matched_grams: dict[str, set[str]] = defaultdict(set)
+    source_hash_to_id = {
+        digest: str(row["source_id"]) for digest, row in holdout["sources_by_hash"].items()
+    }
+    source_gram_hash_to_ids = holdout["source_gram_hash_to_ids"]
     for row in included:
-        source_group_keys_by_hash[row["source_text_sha256"]].add(row["source_group_key"])
-    missing_sources = sorted(set(holdout["sources_by_hash"]) - set(source_group_keys_by_hash))
+        exact_source_id = source_hash_to_id.get(row["source_text_sha256"])
+        if exact_source_id:
+            source_group_keys_by_id[exact_source_id].add(row["source_group_key"])
+            source_exact_hash_matched.add(exact_source_id)
+        normalized_text = normalized_content_for_split(row["text"])
+        if len(normalized_text) >= 24:
+            for index in range(len(normalized_text) - 23):
+                gram_digest = sha256(normalized_text[index:index + 24])
+                matching_source_ids = source_gram_hash_to_ids.get(gram_digest, ())
+                for source_id in matching_source_ids:
+                    source_group_keys_by_id[source_id].add(row["source_group_key"])
+                    source_matched_grams[source_id].add(gram_digest)
+    missing_sources = sorted(
+        source_id for source_id, group_keys in source_group_keys_by_id.items() if not group_keys
+    )
     if missing_sources:
-        raise ValueError(f"Reserved private source hash(es) missing from the included Stage C corpus: {missing_sources}")
+        raise ValueError(
+            "Reserved private source has no exact or normalized 24-gram match in the included Stage C corpus: "
+            + repr(missing_sources)
+        )
     reserved_source_group_keys: set[str] = set()
-    for digest in holdout["sources_by_hash"]:
-        reserved_source_group_keys.update(source_group_keys_by_hash[digest])
+    source_reservation_matches = []
+    for source_id in holdout["source_ids"]:
+        group_keys = source_group_keys_by_id[source_id]
+        reserved_source_group_keys.update(group_keys)
+        source_reservation_matches.append({
+            "source_id": source_id,
+            "exact_sha256_matched": source_id in source_exact_hash_matched,
+            "normalized_24gram_match_count": len(source_matched_grams.get(source_id, set())),
+            "matched_source_group_count": len(group_keys),
+            "match_basis": (
+                "exact_sha256_and_normalized_24gram"
+                if source_id in source_exact_hash_matched and source_matched_grams.get(source_id)
+                else "exact_sha256"
+                if source_id in source_exact_hash_matched
+                else "normalized_24gram_only"
+            ),
+        })
 
     missing_excerpts = sorted(set(holdout["excerpt_hashes"]) - set(normalized_content_to_groups))
     if missing_excerpts:
@@ -198,7 +246,21 @@ def build(
         split: len(set(holdout["sources_by_hash"]) & public_source_hashes[split])
         for split in public_splits
     }
-    if any(public_excerpt_leakage.values()) or any(public_source_leakage.values()):
+    reserved_source_component_ids = {
+        sha256(components[key])[:20] for key in reserved_source_group_keys
+    }
+    public_source_component_leakage = {
+        split: len(
+            {row["split_component_id"] for row in partitions[split]}
+            & reserved_source_component_ids
+        )
+        for split in public_splits
+    }
+    if (
+        any(public_excerpt_leakage.values())
+        or any(public_source_leakage.values())
+        or any(public_source_component_leakage.values())
+    ):
         raise RuntimeError("A reserved holdout source or legacy public excerpt entered a public split.")
     for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
         if public_normalized_hashes[left] & public_normalized_hashes[right]:
@@ -222,6 +284,8 @@ def build(
         "matched_legacy_public_excerpt_question_ids": sorted(holdout["excerpt_hashes"].values()),
         "legacy_public_excerpt_reservation_count": len(holdout["excerpt_hashes"]),
         "reserved_source_component_count": len({components[key] for key in reserved_source_group_keys}),
+        "source_reservation_matches": source_reservation_matches,
+        "public_split_reserved_source_component_leakage": public_source_component_leakage,
         "reserved_excerpt_component_count": len({components[key] for key in reserved_excerpt_group_keys}),
         "reserved_holdout_component_count": len(reserved_components),
         "reserved_holdout_record_count": len(partitions["reserved_holdout"]),
