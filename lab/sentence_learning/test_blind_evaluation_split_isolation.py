@@ -178,7 +178,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(snapshot["combined_train_records"], 112763)
         self.assertEqual(snapshot["combined_validation_records"], 13703)
         self.assertEqual(snapshot["stagec_artifact_id"], 18280447202)
-        self.assertEqual(snapshot["stagec_artifact_zip_sha256"], "2c940244d48918bd31113f30ea6ecbc4e4814e0a850df7b4bfd6b86cb93dfb2")
+        self.assertEqual(snapshot["stagec_artifact_zip_sha256"], "2c940244d48918bd31113f30ea6e6cbc4e4814e0a850df7b4bfd6b86cb93dfb2")
         self.assertEqual(snapshot["stagec_pending_source_quarantine"]["source_count"], 2)
         self.assertEqual(snapshot["stagec_pending_source_quarantine"]["record_count"], 60)
         self.assertEqual(snapshot["stagec_supersedes_artifact"]["reconciliation"]["new_records_added"], 0)
