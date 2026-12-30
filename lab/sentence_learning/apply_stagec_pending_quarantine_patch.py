@@ -201,6 +201,7 @@ def apply_builder(source: str) -> str:
                 "source_references": sorted(item["reference"] for item in pending_sources_by_id.values()),
                 "record_count": pending_component_record_count,
                 "component_count": len(pending_components),
+                "component_ids": sorted(pending_component_ids),
                 "matched_source_group_key_count": len(pending_group_keys),
                 "public_records_removed_by_split": pending_removed_by_split,
                 "source_match_report": pending_group_report,
