@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: rambam-train-validation-only-${{ github.ref }}
@@ -34,6 +35,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Download exact Stage C Train Validation artifact and hash-only split map
+        uses: actions/download-artifact@v4
+        with:
+          name: stagec-train-validation-only-20sources-15excerpts
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52846853264
+          path: stagec-source
+
+      - name: Validate Stage C hash-only split manifest
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import gzip, json
+          from pathlib import Path
+          path = Path("stagec-source/cross_corpus_split_hashes.json.gz")
+          assert path.is_file(), "Missing Stage C cross-corpus split hash map"
+          with gzip.open(path, "rt", encoding="utf-8") as handle:
+              data = json.load(handle)
+          assert data["schema_version"] == "cross-corpus-normalized-split-hashes-v1"
+          assert set(data["split_hashes"]) == {"train", "validation", "test", "reserved_holdout"}
+          assert data["split_hash_counts"] == {k: len(v) for k, v in data["split_hashes"].items()}
+          assert data["source_texts_included"] is False
+          assert data["blind_questions_included"] is False
+          assert data["answer_key_included"] is False
+          print("STAGEC_HASH_ONLY_SPLIT_MAP_VALIDATED", data["split_hash_counts"])
+          PY
 
       - name: Compile pinned Rambam plan and Train Validation builder
         run: |
@@ -56,6 +85,7 @@ jobs:
             --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
             --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
             --public-excerpt-reservations lab/sentence_learning/public_blind_excerpt_reservations_2026-12-30.json \
+            --stagec-split-hashes stagec-source/cross_corpus_split_hashes.json.gz \
             --cache-dir build/rambam-source-cache \
             --output build/rambam-train-validation-only
 
@@ -77,6 +107,9 @@ jobs:
 
           manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
           audit = json.loads((out / "reserved_component_audit.json").read_text(encoding="utf-8"))
+          with gzip.open("stagec-source/cross_corpus_split_hashes.json.gz", "rt", encoding="utf-8") as handle:
+              stagec_hash_manifest = json.load(handle)
+          stagec_hashes = {split: set(values) for split, values in stagec_hash_manifest["split_hashes"].items()}
           assert manifest["schema_version"] == "rambam-train-validation-only-v1"
           assert manifest["output_scope"] == "train_validation_only"
           assert manifest["source"]["repository"] == "Sefaria/database_export"
@@ -89,6 +122,20 @@ jobs:
           assert manifest["public_overlap_excluded_private_source_count"] == 2
           assert manifest["source_coverage"] == "9/9"
           assert manifest["public_excerpt_question_reservations_total"] == 15
+          cross_alignment = manifest["cross_corpus_alignment"]
+          assert cross_alignment["stagec_manifest_sha256"] == __import__("hashlib").sha256(Path("stagec-source/cross_corpus_split_hashes.json.gz").read_bytes()).hexdigest()
+          assert cross_alignment["stagec_split_hash_counts"] == stagec_hash_manifest["split_hash_counts"]
+          assert all(value == 0 for value in manifest["cross_corpus_public_split_leakage_counts"].values())
+          assert manifest["cross_corpus_public_split_leakage_counts"] == {
+              "rambam_train_vs_stagec_validation": 0,
+              "rambam_train_vs_stagec_test": 0,
+              "rambam_train_vs_stagec_reserved_holdout": 0,
+              "rambam_validation_vs_stagec_train": 0,
+              "rambam_validation_vs_stagec_test": 0,
+              "rambam_validation_vs_stagec_reserved_holdout": 0,
+              "rambam_test_vs_stagec_train": 0,
+              "rambam_test_vs_stagec_validation": 0,
+          }
           assert manifest["test_partition_reserved"] is True
           assert manifest["test_partition_emitted"] is False
           assert manifest["test_records_withheld"] > 0
@@ -130,6 +177,7 @@ jobs:
           seen_ids = set()
           normalized_by_split = {}
           row_counts = {}
+          stagec_cross_hashes_by_rambam_split = {"train": set(), "validation": set()}
           for split in ("train", "validation"):
               rows = []
               with gzip.open(out / f"{split}.jsonl.gz", "rt", encoding="utf-8") as handle:
@@ -154,6 +202,12 @@ jobs:
                   norm = normalize(text)
                   normalized_digest = hashlib.sha256(norm.encode("utf-8")).hexdigest()
                   assert normalized_digest not in excerpt_hashes
+                  stagec_labels = [
+                      stagec_split for stagec_split, values in stagec_hashes.items()
+                      if normalized_digest in values
+                  ]
+                  assert not (set(stagec_labels) & ({"validation", "test", "reserved_holdout"} if split == "train" else {"train", "test", "reserved_holdout"}))
+                  stagec_cross_hashes_by_rambam_split[split].add(normalized_digest)
                   assert row["record_id"] not in seen_ids
                   seen_ids.add(row["record_id"])
                   normalized_hashes.add(normalized_digest)
@@ -172,6 +226,12 @@ jobs:
           assert manifest["protected_source_chapters_in_public_splits"] == {
               "train": 0, "validation": 0, "test": 0,
           }
+          assert not (stagec_cross_hashes_by_rambam_split["train"] & stagec_hashes["validation"])
+          assert not (stagec_cross_hashes_by_rambam_split["train"] & stagec_hashes["test"])
+          assert not (stagec_cross_hashes_by_rambam_split["train"] & stagec_hashes["reserved_holdout"])
+          assert not (stagec_cross_hashes_by_rambam_split["validation"] & stagec_hashes["train"])
+          assert not (stagec_cross_hashes_by_rambam_split["validation"] & stagec_hashes["test"])
+          assert not (stagec_cross_hashes_by_rambam_split["validation"] & stagec_hashes["reserved_holdout"])
           assert row_counts["train"] + row_counts["validation"] + manifest["test_records_withheld"] + manifest["reserved_holdout_records_withheld"] == manifest["source"]["main_text_segment_count"]
 
           print(json.dumps({
@@ -186,6 +246,8 @@ jobs:
               "public_overlap_exclusions": manifest["public_overlap_excluded_private_source_count"],
               "public_excerpt_reservations": manifest["public_excerpt_question_reservations_total"],
               "public_excerpt_matches_found": manifest["public_excerpt_question_matches_found"],
+              "cross_corpus_alignment": cross_alignment,
+              "cross_corpus_public_split_leakage_counts": manifest["cross_corpus_public_split_leakage_counts"],
               "normalized_train_validation_collision_count": 0,
               "blind_questions_created": False,
               "answer_key_created": False,
