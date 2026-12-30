@@ -49,3 +49,39 @@ The gate rejects duplicate IDs/audio, missing audio, wrong hashes, missing right
 Freeze the Validation-selected CTC configuration and Gimmel decision before decoding. Run every selected system on the exact IDs in test_audio_only.jsonl. Store predictions by ID. Only after all predictions are frozen, join against the separate scoring references and report WER/CER, error types, per-domain/per-recording metrics and inference wall time. Do not tune thresholds on this test.
 
 Passing the manifest gate proves audit metadata and integrity checks; it does not by itself prove that the reviewer actually listened. The review process must be performed honestly and recorded by the human reviewer.
+
+
+## Reference-free inference and post-inference scoring
+
+The validated inference runner accepts only the gate-generated audio-only manifest; it rejects reference/transcript fields and verifies each audio SHA-256 again before decoding. It compares the original checkpoint (greedy), adapted checkpoint (greedy), and adapted checkpoint with the CTC Beam configuration selected on Validation. Gimmel remains bypassed.
+
+Example inference command:
+
+\`\`\`bash
+python lab/asr_stage_c/infer_human_reviewed_audio_only.py \\
+  --manifest fresh_test_gate/test_audio_only.jsonl \\
+  --base-checkpoint BASE.ckpt \\
+  --adapted-checkpoint ADAPTED.ckpt \\
+  --train-manifest TRAIN.tsv \\
+  --locked-config VALIDATION_SELECTED.json \\
+  --output-predictions fresh_test_gate/predictions.jsonl \\
+  --output-report fresh_test_gate/inference_report.json \\
+  --device cuda
+\`\`\`
+
+Add --extra-text RIGHTS_CLEARED_TEXT.txt only when the exact text corpus hash is included in the Validation-selected CTC configuration. The inference report records the audio-manifest, checkpoint, selected-config and prediction-file hashes, confirms reference_used=false, and records per-system inference times.
+
+Only after predictions have been written and their hash recorded, score them against the separate reference file:
+
+\`\`\`bash
+python lab/asr_stage_c/score_human_reviewed_predictions.py \\
+  --audio-manifest fresh_test_gate/test_audio_only.jsonl \\
+  --references fresh_test_gate/test_references_for_scoring_only.jsonl \\
+  --predictions fresh_test_gate/predictions.jsonl \\
+  --inference-report fresh_test_gate/inference_report.json \\
+  --output fresh_test_gate/score_report.json
+\`\`\`
+
+The scorer refuses changed prediction files, extra/missing IDs, embedded reference text, mismatched audio hashes or incorrect reference hashes. It reports WER/CER and S/D/I globally, by domain and by recording, together with per-system mean/p50/p95 latency.
+
+CI verification on 30 December 2026: [run 52833658059](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52833658059) passed 64 unit tests and compileall. This is tooling/contract verification only; no fresh audio benchmark has been run and no human review has been fabricated.
