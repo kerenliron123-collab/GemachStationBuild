@@ -186,3 +186,22 @@ Additional Portal evaluation candidates:
 Both evaluation sets are also access-gated for the connected Hugging Face account. Their source identities and overlap with the existing Stage-C import have not been checked; they remain secondary candidates, not approved test material.
 
 No audio or references were downloaded from these gated datasets in this investigation. No candidate was marked reviewed or approved. This source discovery does not change the benchmark status: the fresh confirmatory set remains BLOCKED pending authorized access, overlap audit and human review.
+
+
+### Actual access-probe results (corrected dataset IDs)
+
+The initial bounded probes used two obsolete Portal dataset aliases (\`portal-daf-yomi-whisper-training\` and \`portal-daf-yomi-whisper-dataset\`); those returned \`DatasetNotFoundError\` and are not evidence about the current repositories.
+
+The probe scripts were corrected to inspect the three current candidates:
+- \`portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset\`
+- \`portal-daf-yomi/portal-daf-yomi-evaluation\`
+- \`portal-daf-yomi/portal-daf-yomi-evaluation-il\`
+
+Verified runs:
+- Authenticated probe [52834962311](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834962311) and its rerun [52834967997](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834967997): all three repositories were identified as gated; the existing GitHub Actions \`HF_TOKEN\` credential was not authorized. \`rows_checked=0\` for every candidate.
+- Anonymous probe [52834968042](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834968042): all three repositories require authentication; \`rows_checked=0\`.
+- The probe code inspected at most three examples per available split and wrote neither audio bytes nor transcript content. No source data was downloaded.
+
+The probe scripts now use the actual current repository IDs and inspect available split names/metadata without retaining content. The probe workflows have been returned to manual dispatch only after this bounded investigation.
+
+**Current blocker is explicit:** the connected Hugging Face account and the separate GitHub Actions token both lack access. Access must be requested/approved by the dataset owner, and the GitHub Actions token must be authorized too. Until then, the new Portal data remains an identified but inaccessible candidate; no review queue can be built from it.
