@@ -353,3 +353,12 @@ Decision remains fail-closed: `pending_rights_and_provenance`. No audio was down
 - Dataset Viewer exposes only one `default/test` split with 50 rows and one string `text` column. This is distinct from the 50 shiur IDs in `test_shiurim.txt`; correspondence is not established.
 - No public permission response/contact route was found in the checked HF surfaces. Rights and source provenance remain blocked.
 - Decision unchanged: `pending_rights_and_provenance`; no audio download, import, training, scoring, or publication. No weights, production files, or `main` changed.
+## WS4 update — Torah text-corpus and adjacent-model search — 30 December 2026
+
+- Found gated `thechanster/yeshivish-ai-bavli-source-library`: README claims 899,656 reference-addressed text segments (789,603 Hebrew/Aramaic; 110,053 English), 1,750 editions / 1,229 works, with source and license metadata. The connected account is denied access; no rows/files read; no aggregate license declared. Potential source-memory/retrieval lead only, pending access and per-source rights audit.
+- Found `NHLOCAL/otzar-hatorah`: public, dataset tag declares CC-BY-4.0, Dataset Viewer reports 9,306 rows. Its own card says it aggregates approximately 12,000 Word/PDF documents from many authors/institutions; no document-level permission ledger or blanket relicensing evidence was found. Keep rights/provenance pending.
+- `TheRabbiGaon/otzar-hatorah` is a mirror/duplicate of NHLOCAL (commit message explicitly says “Duplicate from NHLOCAL/otzar-hatorah”); do not count it as an independent corpus.
+- `staviv/Torah-reading-data--alignment-and-slicer` describes a Torah-reading/te'amim alignment pipeline and reports 337h in its README, but GitHub tree contains code/text experiments, no audio corpus, and no root LICENSE. Its acquisition script downloads from YouTube; public availability is not permission. Not a Hebrew shiur audio source.
+- `shimonkolodny/whisper-torah` is Apache-2.0 model packaging for English Yeshivish shiurim with Hebrew/Aramaic transliterated into Latin characters; card says references are not fully human-checked and discloses no training dataset. Not compatible with Hebrew-script ASR.
+
+No data or labels imported; no model weights changed. Full audit: `TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`.
