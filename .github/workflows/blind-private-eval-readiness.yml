@@ -1,0 +1,61 @@
+name: Blind evaluation private readiness
+
+on:
+  push:
+    branches:
+      - torah-ws3-gpu-runtime-20261230
+    paths:
+      - .github/workflows/blind-private-eval-readiness.yml
+      - lab/sentence_learning/BLIND_EVALUATION_NEXT_GATE_2026-12-30.md
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blind-evaluation-private-readiness
+  cancel-in-progress: false
+
+jobs:
+  validate-private-review-setup:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Check two separate passphrases without exposing their values
+        shell: bash
+        env:
+          REVIEWER_SECRET: ${{ secrets.TORAH_BLIND_REVIEWER_PASSPHRASE }}
+          MAPPING_SECRET: ${{ secrets.TORAH_BLIND_MAPPING_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import sys
+
+          reviewer = os.environ.get("REVIEWER_SECRET", "")
+          mapping = os.environ.get("MAPPING_SECRET", "")
+          checks = {
+              "reviewer_secret_configured": bool(reviewer),
+              "mapping_secret_configured": bool(mapping),
+              "reviewer_secret_minimum_length": len(reviewer) >= 20,
+              "mapping_secret_minimum_length": len(mapping) >= 20,
+              "secrets_are_distinct": bool(reviewer and mapping and reviewer != mapping),
+          }
+          print(json.dumps(checks, indent=2))
+          if not all(checks.values()):
+              print("Private blind review setup is not ready. Secret values were not displayed.")
+              sys.exit(1)
+          print("Private blind review secrets are configured and distinct.")
+          PY
+
+      - name: Validate source-specific blind permissions
+        run: python lab/sentence_learning/validate_blind_evaluation_permissions.py
+
+      - name: Confirm review tooling tests
+        run: |
+          python -m unittest discover -s lab/sentence_learning -p "test_blind*.py" -v
