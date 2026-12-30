@@ -13,6 +13,10 @@ from typing import Any
 
 
 STAGEC_DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}
+PUBLIC_OVERLAP_EXCLUDED_IDS = {
+    "rambam-cbd2cd997cb2aad9034c",  # Mishneh Torah, Sales 19:1
+    "rambam-01d3a81648ce5276f727",  # Mishneh Torah, Appraisals and Devoted Property 4:28
+}
 LOCKED_FALSE = (
     "runtime_retrieval_allowed",
     "sft_eligible",
@@ -103,6 +107,7 @@ def build_manifest(
 
     stagec_rows = []
     excluded_out_of_scope = []
+    public_overlap_excluded = []
     for source_id, permission in sorted(permission_by_id.items()):
         registry = registry_by_id[source_id]
         if permission.get("source_text_sha256") != registry.get("source_text_sha256"):
@@ -113,7 +118,10 @@ def build_manifest(
         if sha256(text) != permission["source_text_sha256"]:
             raise ValueError(f"Exact source text SHA-256 mismatch for {source_id}.")
         if permission.get("domain") not in STAGEC_DOMAINS:
-            excluded_out_of_scope.append(source_id)
+            if source_id in PUBLIC_OVERLAP_EXCLUDED_IDS:
+                public_overlap_excluded.append(source_id)
+            else:
+                excluded_out_of_scope.append(source_id)
             continue
         if permission.get("public_test_overlap") is not False:
             raise ValueError(f"Stage C source {source_id} has public-question overlap.")
@@ -148,6 +156,7 @@ def build_manifest(
     result = dict(template)
     result["sources"] = stagec_rows
     result["out_of_scope_source_ids"] = excluded_out_of_scope
+    result["public_overlap_excluded_source_ids"] = public_overlap_excluded
     result["normalization"] = {
         "algorithm": "NFKC; HTML entity decode; lowercase; remove Unicode Mark; punctuation/symbols to spaces; collapse whitespace",
         "reservation_match": "SHA-256 of every contiguous 24-character window of normalized approved source text",
@@ -156,6 +165,7 @@ def build_manifest(
     result["counts"] = dict(counts)
     result["counts"]["stagec_approved_source_records"] = len(stagec_rows)
     result["counts"]["out_of_scope_rambam_sources"] = len(excluded_out_of_scope)
+    result["counts"]["public_overlap_excluded_sources"] = len(public_overlap_excluded)
     result["privacy"] = {
         "source_texts_written": False,
         "answer_key_opened": False,
