@@ -121,3 +121,17 @@ This is the most domain-relevant new lead found in this pass, but it is not curr
 
 No audio or transcript rows were imported in this pass. No labels were approved, no model weights changed and no production files were touched.
 
+
+
+## Correction — `shiur-clips-flac` manifest and held-out ID list rechecked — 30 December 2026
+
+The initial note above is superseded where it said no audio/text mapping existed. A read-only recheck at revision `0fe106fc0a9dc776c4def06b72f958a2a160d311` found:
+- `manifest.csv` (119,704,687 bytes), with columns `shiurid,wav_path,text`; the first 24 KB were inspected, not the full file.
+- `test_shiurim.txt` (350 bytes), containing 50 numeric shiur IDs.
+- Numbered FLAC directories. In the sampled `824399` folder, sequential FLAC chunk names match the manifest's WAV basename/index pattern. A listed test ID, `822308`, also has a hosted FLAC folder.
+- The mapping is still only a candidate path/basename join: the manifest uses absolute uploader-side WAV paths while the Hub tree contains FLAC; full coverage, file identity, hashes and conversion provenance were not verified.
+- The sampled transcript is English-led with Hebrew expressions/transliterations. No corpus-wide language statistics were computed, so this is not a verified Hebrew-only corpus.
+
+The 50-ID file may provide recording-level holdout grouping, but it is not yet proven complete or exclusive against the full manifest/tree. The Dataset Viewer still exposes only a 50-row, one-column text table.
+
+The repository metadata still returns no license; no README/LICENSE was found. Recording and transcript rights, original source provenance, speaker/recording identities, full mapping validation, source-overlap review and human transcript review remain unresolved. Status stays **`pending_rights_and_provenance`**. Do not download/import/train/evaluate/publish derived pairs. See `SHIUR_CLIPS_CORPUS_AUDIT_2026-12-30.md` for the evidence and exact gates.
