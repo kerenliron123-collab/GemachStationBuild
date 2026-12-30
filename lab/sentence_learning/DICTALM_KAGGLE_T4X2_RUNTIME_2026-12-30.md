@@ -4,8 +4,8 @@
 
 ## החלטה תמציתית
 
-- **GO מותנה** לבדיקת טעינה לקריאה בלבד של משקולות DictaLM על כל אחד משני כרטיסי T4, בזה אחר זה.
-- **NO-GO** לניסוי אימון LoRA הראשון בשלב זה. בדיקת טעינת המודל בפועל על Kaggle טרם בוצעה, ושערי הנתונים/אישורי האימון וההערכה העיוורת נשארים נפרדים וסגורים.
+- **PASS** לבדיקת טעינה לקריאה בלבד של משקולות DictaLM על שני כרטיסי T4 בזה אחר זה, ב־FP16. דוח מלא נמצא ב־`lab/sentence_learning/evidence/dictalm-t4x2-readonly-load-2026-12-30.json`.
+- **NO-GO** לאימון LoRA. הצלחת טעינת הבסיס אינה פותחת אימון; שערי הנתונים, אישורי האימון וההערכה העיוורת נשארים נפרדים וסגורים.
 - לא בוצע GPU preflight חוזר. העובדה ששני כרטיסי T4x2, CUDA 13.0 וזיכרון/חישוב עברו preflight נלקחה כנתון שסיפק המשתמש.
 
 ## מה אומת במאגר ובמקורות
@@ -22,8 +22,9 @@
 
 - PyTorch 2.14.1 מספק wheel רשמי ל־CUDA 13.0.
 - CUDA 13.x דורש דרייבר NVIDIA בגרסה 580 ומעלה. בדיקת Kaggle שסופקה עברה; סקריפט הטעינה יוודא ש־PyTorch רואה CUDA 13.0, אך לא יריץ מחדש את בדיקת ה־GPU הקודמת.
-- CUDA 13 תומך בארכיטקטורת Turing (T4, CC 7.5). לפי קוד המאמן, אם BF16 אינו נתמך בכרטיס — כמו שצפוי ב־T4 — ישמש FP16.
-- גודל המשקולות BF16 במאגר הוא כ־3.44GB, אך בדיקת הטעינה משתמשת באותו כלל precision של המאמן: BF16 רק אם PyTorch מדווח תמיכה; אחרת FP16. אין להסיק מגודל הקובץ לבדו את שיא צריכת ה־VRAM.
+- T4 הוא Turing, CC 7.5, ללא BF16 טבעי. `torch.cuda.is_bf16_supported()` עשוי לדווח true בגלל emulation; לכן מדיניות הפרויקט משתמשת ב־BF16 רק מ־CC 8.0 ומעלה, וב־FP16 ב־T4.
+- בדיקת הטעינה בפועל בחרה `torch.float16` בשני כרטיסי T4. PyTorch דיווח `bf16_emulation_reported=true`, אך `bf16_native_supported=false`; לא נעשה שימוש ב־BF16.
+- בשני הכרטיסים נמדד peak VRAM של 3,441,689,600 bytes; לאחר הטעינה נשארו 12,074,156,032 bytes פנויים. המדידה היא של טעינת הבסיס בלבד, ואינה מוכיחה זיכרון מספיק לאימון LoRA.
 - סף 8GiB פנויים הוא סף שמרני לבדיקת טעינה, לא הוכחה שמספיק לאימון LoRA ב־batch/sequence המוגדרים. אימון עדיין דורש מדידת peak memory אמיתית וריצה מורשית נפרדת.
 
 ## שחזור ההתקנה ב־Kaggle
@@ -59,6 +60,7 @@ python lab/sentence_learning/dictalm_t4x2_load_smoke.py \
 - בודק שיש לפחות 8GiB פנויים בכל כרטיס ו־8GiB פנויים בדיסק המטמון.
 - טוען את משקולות DictaLM על GPU אחד בכל פעם, בהתאם לנתיב הטעינה של המאמן; בודק שאין missing/unexpected/mismatched keys, שכל הפרמטרים נמצאים על הכרטיס ושהם קפואים, מודד peak VRAM ומשחרר את המודל לפני בדיקת הכרטיס הבא.
 - אינו מקבל נתיב dataset, אינו טוען train/validation/test, אינו טוען blind test, אינו יוצר Trainer/optimizer/adapter ואינו מבצע forward או train.
+- דוח ה־PASS בפועל מאשר בשני הכרטיסים `checkpoint_keys_all_loaded=true`, אפס missing/unexpected/mismatched/error keys, וכל הפרמטרים frozen ועל ה־GPU המתאים.
 
 תוצר:
 `/kaggle/working/dictalm-t4x2-load-smoke/dictalm-t4x2-model-load-smoke.json`
@@ -82,12 +84,19 @@ python lab/sentence_learning/dictalm_t4x2_load_smoke.py \
 | תוכנת HF stack / API | PASS בבדיקת CPU קודמת |
 | Python minimum | תוקן מ־3.10 ל־3.11 |
 | התאמת CUDA wheel ל־CUDA 13.0/T4 | GO לפי wheel רשמי וארכיטקטורת Turing |
-| משקולות DictaLM בפועל על T4 | PENDING — מחייב את סקריפט הטעינה לעיל |
-| זיכרון שיא לכל כרטיס | PENDING — יימדד בסקריפט הטעינה |
+| משקולות DictaLM בפועל על T4 | PASS — שני כרטיסי T4 נטענו ב־FP16; ראו JSON evidence |
+| זיכרון שיא לכל כרטיס | PASS — 3,441,689,600 bytes; 12,074,156,032 bytes פנויים לאחר טעינה |
 | אימון LoRA | NO-GO עד מעבר load smoke, אישורי אימון נפרדים, dataset מורשה ושער blind איכותי |
 | blind test / נתוני אימון | לא נטענו ולא ייטענו בבדיקה זו |
 | שינוי משקולות | לא בוצע |
 
-## מגבלות ביצוע בצ'אט זה
+## תוצאת ביצוע בפועל — 30 בדצמבר 2026
 
-אין כאן חיבור ישיר ל־Kaggle Kernel/Notebook שמאפשר להפעיל את הסקריפט בכרטיסי ה־T4 המאומתים. לכן נכתבה בדיקת טעינה ניתנת לשחזור והותאמה נעילת ההתקנה; לא נטען שהמודל עצמו כבר נטען על ה־T4. יש להריץ את פקודת ה־smoke בתוך ה־Kaggle session כדי לסגור את נקודת ה־PENDING.
+- דוח Kaggle: `status=passed`, נוצר ב־20:21:40 UTC, עבור commit `a95036c63b8c9b3ac5b99589231a515512184c47`.
+- שני devices: `Tesla T4`, CC 7.5; precision: `torch.float16`; 1,720,574,976 פרמטרים בכל model.
+- בכל device: אפס missing/unexpected/mismatched/error keys, כל הפרמטרים frozen ועל ה־GPU.
+- peak allocated: 3,441,689,600 bytes; free VRAM after load: 12,074,156,032 bytes.
+- read-only guards: train/validation/test/blind-test לא נטענו; Trainer/optimizer/adapter לא נוצרו; weights לא השתנו.
+- תוכנת ה־virtualenv: `pip check` החזיר `No broken requirements found`. אזהרת `sitecustomize` על `wrapt` הופיעה אך לא חסמה טעינה או בדיקה.
+- GitHub Actions run `52832050601` עדיין ממתין למעבר Kernel status ל־`COMPLETE` כדי להוריד ולוודא את קובץ הדוח באופן אוטומטי. הדוח המלא כבר אומת ונשמר בענף כמוצג למעלה.
+- לא בוצע GPU preflight נוסף ולא התחיל אימון.
