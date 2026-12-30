@@ -81,12 +81,15 @@ def scan_text_rows(rows: Iterable[tuple[str, str]], split_name: str, index: dict
     return row_count
 
 def nested_zip(path: Path) -> zipfile.ZipFile:
-    with zipfile.ZipFile(path) as outer:
-        names = [name for name in outer.namelist() if name.lower().endswith(".zip")]
-        if len(names) != 1:
-            raise ValueError(f"{path.name}: expected one nested zip, found {len(names)}.")
+    outer = zipfile.ZipFile(path)
+    names = [name for name in outer.namelist() if name.lower().endswith(".zip")]
+    if len(names) == 1 and len(outer.namelist()) == 1:
         payload = outer.read(names[0])
-    return zipfile.ZipFile(io.BytesIO(payload))
+        outer.close()
+        return zipfile.ZipFile(io.BytesIO(payload))
+    # actions/download-artifact extracts the outer artifact archive already;
+    # in that case path is the inner corpus/questions zip itself.
+    return outer
 
 def read_jsonl_gzip_rows(archive: zipfile.ZipFile, name: str) -> Iterable[tuple[str, str]]:
     with archive.open(name) as compressed:
