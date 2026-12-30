@@ -1,5 +1,7 @@
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -185,6 +187,34 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "plan-only"):
                 build(input_path, output, reserved_holdout_manifest=manifest_path, plan_only=False)
             self.assertFalse(output.exists())
+
+    def test_cli_plan_only_writes_a_summary_and_no_blind_artifacts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            input_path, reserved, excerpt = self.make_input(root)
+            manifest_path = root / "holdout.json"
+            manifest_path.write_text(json.dumps(manifest_for(reserved, excerpt)), encoding="utf-8")
+            output = root / "cli-plan"
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(__import__("build_torah_corpora").__file__)),
+                    "--input", str(input_path),
+                    "--output", str(output),
+                    "--reserved-holdout-manifest", str(manifest_path),
+                    "--plan-only",
+                ],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            summary = json.loads(result.stdout)
+            self.assertEqual(summary["status"], "plan_only")
+            self.assertEqual(summary["reserved_holdout_source_count"], 1)
+            self.assertFalse(summary["public_blind_questions_created"])
+            self.assertFalse(summary["answer_key_created"])
+            self.assertEqual(sorted(p.name for p in output.iterdir()), ["reserved-holdout-plan.json"])
 
     def test_manifest_cannot_grant_runtime_or_training_permissions(self):
         with tempfile.TemporaryDirectory() as temp:
