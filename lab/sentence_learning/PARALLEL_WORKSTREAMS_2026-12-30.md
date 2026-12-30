@@ -228,3 +228,6 @@ The `yaacovgg/shiur-clips-flac` lead now has a confirmed path/text manifest (`sh
 - English Yeshivish `whisper-torah` model is not Hebrew-script ASR; references are not fully human-checked and training data are not disclosed.
 
 Detailed decision matrix: `lab/asr_stage_c/TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`. No data import, labels, weight changes or production/main writes.
+## WS4 rights clarification — Otzar HaTorah — 30 December 2026
+
+Upstream `NHLOCAL/The-Digital-Genizah` README says Apache-2.0 applies only to its code/scripts; each external text item retains its own rights and must be verified. It identifies Gmach Otzar HaTorah as a source. Its Gmach pipeline expects a separate source archive, and the inspected repository subtree has no original files or per-document permission ledger. The dataset card's CC-BY-4.0 tag does not prove rights for every work. Keep `NHLOCAL/otzar-hatorah` and its mirror `blocked_pending_original_rights`; no data use until rights evidence is supplied. Details in `lab/asr_stage_c/TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`.
