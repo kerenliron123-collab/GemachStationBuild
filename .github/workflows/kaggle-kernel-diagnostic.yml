@@ -1,5 +1,6 @@
 name: Kaggle private kernel status diagnostic
 # Read-only status/log capture for the already-existing private Kaggle kernel.
+# Second read-only capture window after the second T4 checkpoint transfer.
 
 on:
   push:
