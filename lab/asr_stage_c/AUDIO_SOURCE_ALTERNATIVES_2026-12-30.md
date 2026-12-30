@@ -151,3 +151,15 @@ Full evidence and decisions: `TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`. None 
 ### Rights clarification for `NHLOCAL/otzar-hatorah`
 
 Inspection of the upstream `NHLOCAL/The-Digital-Genizah` `alonim` README found an explicit disclaimer: Apache-2.0 covers only the processing code/scripts; every external text source has its own copyright/license, and users must verify original rights. The README names Gmach Otzar HaTorah as a source. The Gmach-specific code expects a separate local archive directory and the inspected subtree contains no original documents or per-document permission ledger. Therefore the Hugging Face card's aggregate CC-BY-4.0 tag is not enough to establish rights to all underlying works. Keep the corpus `blocked_pending_original_rights`; do not ingest or train until written custodian permission or authoritative per-source license evidence is available. The duplicate mirror has the same blocker. Full details and links: `TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`.
+## Additional audio lead — Dafyomi.org archive (30 December 2026)
+
+- Public resource: https://www.dafyomi.org/faq.php and https://www.dafyomi.org/download.php
+- The FAQ identifies the main archive as Rav Dovid Grossman's Daf Yomi shiurim recorded from 1985–1992. The recordings were originally cassette tapes and later digitized.
+- The FAQ says files may be downloaded and given to others without charging, with acknowledgement of Dafyomi.org. The downloads page confirms one-amud-per-file reslicing, with audio files offered in MP3/WMA/Real formats.
+- This is useful evidence of ordinary download/sharing permission, but the public FAQ does **not** explicitly mention machine-learning training, dataset redistribution, model derivatives or commercial use. Do not infer those permissions. Request written clarification before ASR training or adding the recordings to any dataset.
+- The main archive is English-language shiurim. It is not a Hebrew-language acoustic benchmark and the page does not provide a machine-readable human transcript set. At best it could support a separate English/Yeshivish Gemara terminology diagnostic after rights clarification and transcription review.
+- Current decision: `pending_training_permission_and_transcripts`; no audio was downloaded, no transcript was generated/imported, and no benchmark row was created.
+
+References:
+- FAQ, especially questions 2 and 5: https://www.dafyomi.org/faq.php
+- Download archive and one-amud-per-file description: https://www.dafyomi.org/download.php
