@@ -89,3 +89,16 @@ The 18 new candidates still require final source-authority review and separate e
 - 13 המועמדים עדיין ללא הרשאת blind-evaluation; לא נוצרה הרשאה חדשה. השער עדיין 8/20.
 - אין פתיחת מפתח תשובות, packet, inference, אימון, שינוי משקולות, הרשאות שליפה או שינוי main/production.
 - דוח סקירה מפורט: [BLIND_EVALUATION_CANDIDATE_REVIEW_2026-12-30.md](BLIND_EVALUATION_CANDIDATE_REVIEW_2026-12-30.md).
+
+
+## אימות CI לאחר תיקון הסנכרון
+
+- GitHub Actions run: `52817985511` — הצלחה.
+- Commit הקוד/בדיקות שנבדק: `68a448890effd65ee7cb02967e4ca278b9d7b9f7`.
+- תוצאת בדיקות היחידה: 38/38, `OK` (2.331 שניות).
+- מאמת ההרשאות: `validated`.
+- 22 הרשאות רשומות, 8 נקיות ומורשות, 14 חסומות, 8 מקורות מאושרים ליצירת חבילת הערכה, 13 מועמדים נקיים ממתינים, ו-12 אישורים/בדיקות נוספים נדרשים.
+- שער ההערכה נשאר חסום; `evaluation_gate_passed = false`.
+- נבדק שוב כי 18 רשומות המועמדים בדוח הפיצול תואמות לשדות האימות במרשם המועמדים המפורט.
+- טביעת קובץ מרשם השליפה הכללית `approved_runtime_source_memory_data.js` נשארה `d413e7ddacb3e4e8ae17d3cc0569ac12a8b1c7fc`.
+- בדיקת CI התבצעה על commit הקוד/בדיקות; העדכונים המאוחרים יותר לדוחות הם תיעוד בלבד.
