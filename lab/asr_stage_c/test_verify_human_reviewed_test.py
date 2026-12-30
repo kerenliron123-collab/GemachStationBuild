@@ -112,6 +112,10 @@ class HumanReviewGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "insufficient_human_reviewed_test_clips"):
             verify_manifest(self.write_manifest(self.valid_rows()), min_test_clips=2)
 
+    def test_minimum_distinct_test_recordings_is_enforced(self):
+        with self.assertRaisesRegex(ValueError, "insufficient_human_reviewed_test_recordings:1<2"):
+            verify_manifest(self.write_manifest(self.valid_rows()), min_test_recordings=2)
+
 
 if __name__ == "__main__":
     unittest.main()
