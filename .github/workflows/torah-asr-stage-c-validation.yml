@@ -4,6 +4,7 @@ on:
     branches:
       - torah-lab-stage-c
       - torah-ws4-asr-editor-quality-20261230
+      - torah-ws4-asr-editor-quality-20261230
     paths:
       - lab/asr_stage_c/**
       - lab/sentence_learning/WS4_HANDOFF_2026-12-30.md
