@@ -145,3 +145,13 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - Candidate sets \`portal-daf-yomi/portal-daf-yomi-evaluation\` and \`portal-daf-yomi/portal-daf-yomi-evaluation-il\` are also listed as CC-BY-4.0 but access-gated; their source overlap is unknown.
 - Remaining blocker: obtain authorized access, compare source/lesson IDs and audio hashes against the entire old Stage-C import (train, validation and test), then create a pending human-review queue.
 - No candidate was marked approved; no new ASR quality claim exists. WS4 remains research-only; do not update main or production.
+
+
+## WS4 follow-up — Portal dataset access is gated — 30 December 2026
+
+- The initial probes used obsolete dataset aliases and returned DatasetNotFoundError; those results were discarded.
+- Corrected authenticated probes [52834962311](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834962311) and [52834967997](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834967997) used the current Portal Parakeet, Evaluation and Evaluation-IL IDs. All were gated; the GitHub Actions token had no permission and zero rows were read.
+- Corrected anonymous probe [52834968042](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834968042) confirmed authentication is required; zero rows read.
+- The probe retained no audio or transcript text. Its workflows are now manual-dispatch-only.
+- Next action is external: obtain dataset-owner approval for the Hugging Face account and separately authorize the account/token used by GitHub Actions. Until then, no data import or review queue is possible.
+- No new audio labels were reviewed; no quality claim; no model weight changes; no main/production updates.
