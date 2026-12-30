@@ -42,10 +42,11 @@ def manifest_for(source_text, excerpt_text):
         "scope": "stage_c_builder_plan_only",
         "counts": {
             "global_approved_sources": 22,
-            "global_independent_metric_eligible_sources": 20,
-            "global_public_overlap_exclusions": 2,
+            "global_independent_metric_eligible_sources": 2,
+            "global_public_overlap_exclusions": 0,
             "stagec_independent_metric_eligible_sources": 1,
             "stagec_source_reservations": 1,
+            "out_of_scope_rambam_independent_sources": 1,
             "legacy_excerpt_reservations": 1,
         },
         "sources": [{
@@ -64,6 +65,23 @@ def manifest_for(source_text, excerpt_text):
             "model_rewrite_allowed": False,
             "model_weights_update_allowed": False,
             "normalized_24gram_sha256s": normalized_gram_hashes(source_text),
+        }],
+        "out_of_scope_sources": [{
+            "source_id": "synthetic-rambam-source",
+            "domain": "rambam",
+            "reference": "Mishneh Torah, Synthetic 1:1",
+            "source_text_sha256": sha256("קטע רמבם ייחודי מחוץ לקורפוס Stage C"),
+            "permission_status": "approved",
+            "usage_scope": "private_blind_evaluation_only",
+            "private_blind_holdout_eligible": True,
+            "independent_metric_eligible": True,
+            "public_test_overlap": False,
+            "runtime_retrieval_allowed": False,
+            "sft_eligible": False,
+            "lora_eligible": False,
+            "model_rewrite_allowed": False,
+            "model_weights_update_allowed": False,
+            "normalized_24gram_sha256s": normalized_gram_hashes("קטע רמבם ייחודי מחוץ לקורפוס Stage C"),
         }],
         "legacy_public_excerpt_reservations": [{
             "question_id": "synthetic-legacy-question",
@@ -124,6 +142,10 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             # The reserved mixed-domain duplicate pair would otherwise fall into
             # the sparse mixed-domain Train fallback. Reservation must override it.
             self.assertEqual(plan["reserved_holdout_record_count"], 3)
+            self.assertEqual(plan["reserved_holdout_source_count"], 2)
+            self.assertEqual(plan["stagec_reserved_source_count"], 1)
+            self.assertEqual(plan["out_of_scope_rambam_source_count"], 1)
+            self.assertEqual(plan["out_of_scope_rambam_sources_present_in_stagec_corpus"], 0)
             self.assertEqual(plan["reserved_source_component_count"], 1)
             self.assertEqual(plan["reserved_excerpt_component_count"], 1)
             self.assertEqual(plan["reserved_holdout_component_count"], 2)
@@ -260,7 +282,7 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             summary = json.loads(result.stdout)
             self.assertEqual(summary["status"], "plan_only")
-            self.assertEqual(summary["reserved_holdout_source_count"], 1)
+            self.assertEqual(summary["reserved_holdout_source_count"], 2)
             self.assertFalse(summary["public_blind_questions_created"])
             self.assertFalse(summary["answer_key_created"])
             self.assertEqual(sorted(p.name for p in output.iterdir()), ["reserved-holdout-plan.json"])
