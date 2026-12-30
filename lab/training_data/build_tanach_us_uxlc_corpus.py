@@ -188,38 +188,106 @@ def validate_index(records: list[dict[str, Any]], index_path: Path) -> dict[str,
     }
 
 
-def stable_rank(group: tuple[int, int]) -> str:
-    return sha256_bytes(f"{SPLIT_SEED}|{group[0]}|{group[1]}".encode("utf-8"))
+def component_rank(component: tuple[tuple[int, int], ...]) -> str:
+    key = "|".join(f"{book}:{chapter}" for book, chapter in sorted(component))
+    return sha256_bytes(f"{SPLIT_SEED}|component|{key}".encode("utf-8"))
+
+
+def expand_exclusions_by_holdout_targets(
+    records: list[dict[str, Any]], excluded_groups: set[tuple[int, int]]
+) -> tuple[set[tuple[int, int]], set[str], set[tuple[int, int]]]:
+    """Also reserve any other chapter containing the exact XML of a blind verse."""
+    holdout_targets = {
+        str(row["verse_xml_sha256"])
+        for row in records
+        if (int(row["book_number"]), int(row["chapter"])) in excluded_groups
+    }
+    extra_groups = {
+        (int(row["book_number"]), int(row["chapter"]))
+        for row in records
+        if str(row.get("verse_xml_sha256")) in holdout_targets
+        and (int(row["book_number"]), int(row["chapter"])) not in excluded_groups
+    }
+    return excluded_groups | extra_groups, holdout_targets, extra_groups
 
 
 def assign_group_splits(
     records: list[dict[str, Any]], excluded_groups: set[tuple[int, int]]
 ) -> tuple[dict[tuple[int, int], str], set[tuple[int, int]], set[tuple[int, int]]]:
+    """Assign connected components of chapter groups sharing XML targets together."""
     groups_by_book: dict[int, set[tuple[int, int]]] = collections.defaultdict(set)
+    parent: dict[tuple[int, int], tuple[int, int]] = {}
+
+    def find(group: tuple[int, int]) -> tuple[int, int]:
+        parent.setdefault(group, group)
+        if parent[group] != group:
+            parent[group] = find(parent[group])
+        return parent[group]
+
+    def union(left: tuple[int, int], right: tuple[int, int]) -> None:
+        root_left, root_right = find(left), find(right)
+        if root_left != root_right:
+            # Deterministic root choice independent of iteration order.
+            low, high = sorted((root_left, root_right))
+            parent[high] = low
+
+    target_owner: dict[str, tuple[int, int]] = {}
     for row in records:
         group = (int(row["book_number"]), int(row["chapter"]))
-        if group not in excluded_groups:
-            groups_by_book[group[0]].add(group)
-    all_groups = set().union(*groups_by_book.values()) if groups_by_book else set()
-    if len(all_groups) < 2:
-        raise ValueError("not_enough_groups_for_train_validation")
+        if group in excluded_groups:
+            continue
+        groups_by_book[group[0]].add(group)
+        find(group)
+        target = str(row.get("verse_xml_sha256") or "")
+        if target:
+            previous = target_owner.get(target)
+            if previous is None:
+                target_owner[target] = group
+            else:
+                union(group, previous)
 
-    validation_target = max(1, round(len(all_groups) * 0.15))
-    validation_groups: set[tuple[int, int]] = set()
-    # Ensure each multi-chapter book has validation representation.
-    for book_number, groups in sorted(groups_by_book.items()):
-        if len(groups) > 1:
-            validation_groups.add(min(groups, key=stable_rank))
-    validation_target = max(validation_target, len(validation_groups))
-    remaining = sorted(all_groups - validation_groups, key=stable_rank)
-    validation_groups.update(remaining[:max(0, validation_target-len(validation_groups))])
+    components_map: dict[tuple[int, int], set[tuple[int, int]]] = collections.defaultdict(set)
+    for group in parent:
+        components_map[find(group)].add(group)
+    components = [tuple(sorted(groups)) for groups in components_map.values()]
+    if len(components) < 2:
+        raise ValueError("not_enough_components_for_train_validation")
+
+    components_by_book: dict[int, list[tuple[tuple[int, int], ...]]] = collections.defaultdict(list)
+    for component in components:
+        books_in_component = {book for book, _ in component}
+        for book in books_in_component:
+            components_by_book[book].append(component)
+
+    validation_components: set[tuple[tuple[int, int], ...]] = set()
+    for book_number, book_components in sorted(components_by_book.items()):
+        unique = sorted(set(book_components), key=component_rank)
+        if len(unique) > 1:
+            validation_components.add(unique[0])
+
+    validation_target = max(1, round(len(components) * 0.15), len(validation_components))
+    remaining = sorted(
+        set(components) - validation_components,
+        key=component_rank,
+    )
+    validation_components.update(remaining[:max(0, validation_target-len(validation_components))])
+
+    validation_groups = set().union(*(set(c) for c in validation_components))
+    all_groups = set().union(*(set(c) for c in components))
     train_groups = all_groups - validation_groups
     if not train_groups or not validation_groups:
         raise ValueError("empty_train_or_validation_partition")
     assignment = {group: "train" for group in train_groups}
     assignment.update({group: "validation" for group in validation_groups})
-    if set(train_groups) & set(validation_groups):
-        raise ValueError("chapter_group_split_overlap")
+
+    # Every repeated XML target must remain inside one partition.
+    target_splits: dict[str, set[str]] = collections.defaultdict(set)
+    for row in records:
+        group = (int(row["book_number"]), int(row["chapter"]))
+        if group in assignment:
+            target_splits[str(row.get("verse_xml_sha256"))].add(assignment[group])
+    if any(len(splits) > 1 for splits in target_splits.values()):
+        raise ValueError("identical_xml_targets_would_cross_split")
     return assignment, train_groups, validation_groups
 
 
@@ -278,6 +346,10 @@ def build_corpus(
     excluded_groups, holdout_rows, holdout_fingerprint, eligible_holdout_count = (
         reserve_blind_holdout_chapters(records, blind_permissions)
     )
+    initial_holdout_groups = set(excluded_groups)
+    excluded_groups, holdout_target_hashes, extra_target_groups = (
+        expand_exclusions_by_holdout_targets(records, excluded_groups)
+    )
     assignment, train_groups, validation_groups = assign_group_splits(records, excluded_groups)
 
     train_rows: list[dict[str, Any]] = []
@@ -324,6 +396,10 @@ def build_corpus(
     if included_refs & {str(x["reference"]) for x in holdout_rows}:
         raise ValueError("blind_holdout_reference_overlap")
 
+    included_targets = {row["source"]["verse_xml_sha256"] for row in train_rows + validation_rows}
+    if included_targets & holdout_target_hashes:
+        raise ValueError("blind_holdout_xml_target_overlap")
+
     train_targets = {row["source"]["verse_xml_sha256"] for row in train_rows}
     validation_targets = {row["source"]["verse_xml_sha256"] for row in validation_rows}
     if train_targets & validation_targets:
@@ -361,8 +437,11 @@ def build_corpus(
         "eligible_blind_holdout_permission_count": eligible_holdout_count,
         "tanakh_holdout_source_count": len(holdout_rows),
         "tanakh_holdout_chapter_groups_reserved": len(excluded_groups),
+        "duplicate_target_chapter_groups_also_reserved": len(extra_target_groups),
+        "holdout_xml_target_hash_count_reserved": len(holdout_target_hashes),
         "source_ids_shared_with_train_validation": 0,
         "holdout_references_shared_with_train_validation": 0,
+        "holdout_xml_targets_shared_with_train_validation": 0,
         "reserved_chapters_present_in_train_validation": 0,
         "blind_test_text_opened": False,
         "test_split_emitted": False,
@@ -397,6 +476,8 @@ def build_corpus(
         "excluded_website_and_site_files": True,
         "excluded_historical_sefaria_versions": True,
         "excluded_blind_holdout_chapter_groups": len(excluded_groups),
+        "excluded_blind_holdout_duplicate_target_groups": len(extra_target_groups),
+        "excluded_blind_holdout_xml_targets": len(holdout_target_hashes),
         "excluded_blind_holdout_verses": excluded_verse_count,
         "blind_holdout_fingerprint_sha256": holdout_fingerprint,
         "blind_test_text_opened": False,
@@ -412,6 +493,8 @@ def build_corpus(
         "blind_holdout_overlap_check_passed": True,
         "blind_holdout_source_id_overlap_count": 0,
         "blind_holdout_reference_overlap_count": 0,
+        "blind_holdout_xml_target_overlap_count": 0,
+        "identical_xml_target_components_grouped": True,
         "dataset_file_sha256": {
             "train.jsonl": train_hash,
             "validation.jsonl": validation_hash,
