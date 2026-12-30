@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "manifest_id": "rambam-public-excerpt-reservations-2026-12-30",
+  "source_manifest_id": "stagec-private-blind-reservation-2026-12-30-v1",
+  "policy": "hash-only exact normalized full-excerpt matching; reserve any matching full connected chapter component; never expose question text or answers",
+  "answer_key_opened": false,
+  "answer_key_downloaded": false,
+  "questions": [
+    {
+      "question_id": "22b8ea66286f069c9942b9cd",
+      "normalized_text_sha256": "da369139c647918bd73f252eb327a3f84c0f7d3bb0f8b6e217beb301fb62c788"
+    },
+    {
+      "question_id": "2c1a7600cd0ea475e33c3421",
+      "normalized_text_sha256": "afbff0a1c207c8a4ecd1e9f88eb459303c33e833d5d166bf52023aab18d09eaa"
+    },
+    {
+      "question_id": "36c3a301246d0c725e46c775",
+      "normalized_text_sha256": "2bfda2430972b227fed768ddca9e60f60936f855b169b0625ea3cc83c3b16155"
+    },
+    {
+      "question_id": "42e42d70775983c45f09a993",
+      "normalized_text_sha256": "086eda10c22f2487f789c5315ef0f9a899aefd65040af11c57bcf2b09ebc1f7f"
+    },
+    {
+      "question_id": "53d52684153d8d098563fa4c",
+      "normalized_text_sha256": "2c6da30e775bdf987d986603a6737ed160e06331b2bd52004b52068ce0b4bfdf"
+    },
+    {
+      "question_id": "683ae03fa0a6757800ba452b",
+      "normalized_text_sha256": "d6b75de0f6a317ebef7b094edaf848ca2ec7cf8e79c6762bebd55ca1e3be84ce"
+    },
+    {
+      "question_id": "696a771f81374c1a6be16577",
+      "normalized_text_sha256": "d6db0b40ac5b88af5cfd025b59125cd1052c40f623bc92b27edfe738886d19f8"
+    },
+    {
+      "question_id": "6e99d33b04ed8b7635a9df39",
+      "normalized_text_sha256": "1c42bc93304c85b3df3be50a028809ceccf936b3266ad7a704143561f6a8bdff"
+    },
+    {
+      "question_id": "73528099b7cd04176dc50065",
+      "normalized_text_sha256": "bfb44cf6cbbed64b8927213635a82be6effd12e79223325a173574cefb31f17b"
+    },
+    {
+      "question_id": "749aa444cebf6e548251fbd3",
+      "normalized_text_sha256": "abbec9528816d29e0009a8e9e2c5f951b9ce3561786ebb40785dc3ecd2fc50b7"
+    },
+    {
+      "question_id": "835d732945683603e92fea0f",
+      "normalized_text_sha256": "d78143a5961d6561e9d83ea1a4105680ed22631ff21eb18786afb0a29124a852"
+    },
+    {
+      "question_id": "b01d753f5be4095dfb753c04",
+      "normalized_text_sha256": "1488ea07abe7a8c83dbf5869097a43f0332cd004965ad3a07c9cbf02c3d32090"
+    },
+    {
+      "question_id": "d6b67eae267871db58d690df",
+      "normalized_text_sha256": "4b0e30ed072d827b2d24d607e02a9651b5637ed056f05c5d22e00ef26e42cc90"
+    },
+    {
+      "question_id": "f6c9ec438a097b9fb0df09e0",
+      "normalized_text_sha256": "3209bbe45bc8421769decacef57a0c1d3683d076182c5f5c40bc2cb38c548f54"
+    },
+    {
+      "question_id": "f79f5255c9b8fef8245edd2c",
+      "normalized_text_sha256": "16f4229e1016b03dbb7a02e627087025b33eae65dca4400c5d27040c049553f1"
+    }
+  ]
+}
