@@ -9,13 +9,18 @@ from pathlib import Path
 from prepare_sft_dataset import prepare_dataset
 from test_prepare_sft_dataset import make_rows
 from train_dictalm_lora import (
-    _extract_validation_loss, _write_json_atomic, run_lora_training, validate_dataset_bundle,
+    _extract_validation_loss, _native_bf16_supported, _write_json_atomic, run_lora_training, validate_dataset_bundle,
     validate_project_training_authorization, validate_quality_gate,
     validate_quality_gate_report,
 )
 
 
 class TrainDictalmLoraTests(unittest.TestCase):
+    def test_turing_t4_uses_fp16_instead_of_emulated_bf16(self):
+        self.assertFalse(_native_bf16_supported((7, 5)))
+        self.assertTrue(_native_bf16_supported((8, 0)))
+        self.assertTrue(_native_bf16_supported((9, 0)))
+
     def test_extracts_finite_prefixed_validation_loss(self):
         self.assertEqual(_extract_validation_loss({"baseline_loss": 2.5}, "baseline"), 2.5)
         self.assertEqual(_extract_validation_loss({"trained_loss": 1.9}, "trained"), 1.9)
