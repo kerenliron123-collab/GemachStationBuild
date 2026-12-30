@@ -195,8 +195,9 @@ def discover_index_pages() -> list[str]:
 
 def fetch_index_revisions(page_titles: list[str]) -> dict[str, dict[str, Any]]:
     output: dict[str, dict[str, Any]] = {}
-    for start in range(0, len(page_titles), 50):
-        batch = page_titles[start:start + 50]
+    # Hebrew titles expand substantially when URL encoded; keep GET query batches short.
+    for start in range(0, len(page_titles), 10):
+        batch = page_titles[start:start + 10]
         payload = _request_json(
             WIKISOURCE_API,
             {
