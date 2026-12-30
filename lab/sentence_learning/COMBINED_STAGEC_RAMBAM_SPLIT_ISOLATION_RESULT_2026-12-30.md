@@ -1,0 +1,87 @@
+# Combined Stage C + Rambam Train/Validation cross-corpus isolation — 30 December 2026
+
+## Decision
+
+**PASS — combined Train/Validation assignments are aligned across both pinned corpora.**  
+This confirms split hygiene for the newly built Stage C and Rambam data artifacts. It does **not** open the blind evaluation gate, create evaluation packets, or authorize inference or training.
+
+## Inputs and independently checked artifacts
+
+### Stage C
+
+- Build run: [52845194603](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845194603) — SUCCESS.
+- Artifact: [18278859698 — stagec-train-validation-only-20sources-15excerpts](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845194603/artifacts/18278859698).
+- ZIP size: 34,528,206 bytes.
+- ZIP SHA-256: `4e18ed2c185400bf966b3ad71a55c7d5a42d0a8025e028598614aaba59d00778`.
+- It includes exactly five files: Train, Validation, hash-only reserved-component audit, hash-only cross-corpus split hashes, and manifest.
+- Train: **100,931** records; Validation: **12,254**.
+- Test withheld: **11,959**; reserved holdout withheld: **1,201** records / 44 components.
+- Protected source IDs in the cross-corpus reservation set: 20 (13 Stage C in-scope sources + seven Rambam sources from the separate corpus); the 15 known affected public excerpt question IDs are reserved as hash-only values.
+- Stage C cross-corpus hash list counts (unique complete normalized segment hashes): Train 100,891; Validation 12,250; Test 11,958; reserved holdout 1,193.
+- The compressed hash map contains no text, question prompts or answer material.
+
+### Rambam
+
+- Build run: [52847551297](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52847551297) — SUCCESS.
+- Artifact: [18279644344 — rambam-train-validation-only-9sources-15excerpts](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52847551297/artifacts/18279644344).
+- ZIP size: 4,135,145 bytes.
+- ZIP SHA-256: `7552bbb7d2a7bd64c8b457ca5196621581838ab87d0abbdb54a1be80dd5f15e3`.
+- Pinned source: `Sefaria/database_export`, revision `bcae86630cee5a81feb9126d7e60142468188465`, edition `Wikisource Mishneh Torah`, CC-BY-SA; 84 Hebrew main-text JSON files, 1,004 chapters and 15,055 segments.
+- Train: **11,854** records; Validation: **1,487**.
+- Test withheld: **1,490**; reserved holdout withheld: **224** records / 16 chapter components.
+- Nine protected Rambam passages were reserved: seven metric-eligible and two public-overlap exclusions. The builder also carried all 15 hash-only public excerpt reservations.
+- Every Rambam record keeps an exact file/chapter/nested-array locator explicitly marked as **not a verified formal reference**; source text and provenance remain paired.
+
+## Combined allocation
+
+| Partition | Stage C | Rambam | Combined |
+|---|---:|---:|---:|
+| Train | 100,931 | 11,854 | **112,785** |
+| Validation | 12,254 | 1,487 | **13,741** |
+| Test — withheld; no file emitted | 11,959 | 1,490 | **13,449** |
+| Reserved holdout — withheld | 1,201 | 224 | **1,425** |
+| **Total source records** | **126,345** | **15,055** | **141,400** |
+
+The numbers are record counts, not unique-text counts across the two different corpora.
+
+## Cross-corpus matching and split alignment
+
+The Rambam builder consumed the Stage C hash-only split manifest and applied a whole-connected-chapter assignment rule:
+
+- 5 Rambam chapter components matching Stage C Train were assigned to Train.
+- 1 component matching Stage C Validation was assigned to Validation.
+- 2 components matching Stage C Test or Stage C reserved holdout were withheld in the Rambam reserved holdout.
+- No connected Rambam component matched both Stage C Train and Stage C Validation.
+- 982 unmatched Rambam public components retained the default Rambam allocation.
+
+Independent post-download verification recomputed full normalized segment SHA-256 hashes from both ZIP artifacts and confirmed:
+
+- Stage C Train × Rambam Train: **6** same-split duplicate hashes.
+- Stage C Validation × Rambam Validation: **1** same-split duplicate hash.
+- Stage C Train × Rambam Validation: **0**.
+- Stage C Validation × Rambam Train: **0**.
+- Rambam Train or Validation against Stage C Test and Stage C reserved holdout: **0**.
+- Rambam Test against Stage C Train/Validation: **0**.
+- Within-corpus normalized Train/Validation intersections: **0** for each corpus.
+
+The seven same-split duplicates retain separate source provenance in their respective records. They are not cross-split leakage; a later combined training-packaging step may optionally deduplicate identical normalized content while retaining all source citations.
+
+## Protected passages and public excerpts
+
+- Stage C: 13 in-scope source passages were matched and reserved, plus seven Rambam source passages tracked by their own corpus plan. The additional seven Rambam passages were not assumed to be present in Stage C; only the observed partial overlap was reserved where found.
+- Rambam: all 9/9 protected passages were found in the pinned full corpus; connected chapters containing them were reserved. Two passages marked as public-overlap exclusions remain excluded from independent-source metrics.
+- Public excerpts: all 15 known affected public excerpt IDs are carried as hash-only reservations. No Blind question text or answer key was accessed to build these files.
+- Rambam's exact full-excerpt match count against these 15 hashes was 0; the hash-only checks remain present and were validated. This does not restore the 15 questions to independent metrics in the public-question audit.
+
+## Strict limits and current gate
+
+- These are Train/Validation-only research artifacts. No Test file, Blind packet, question file, answer key, inference result, scoring result, Trainer, optimizer, adapter, checkpoint, SFT/LoRA run, or model-weight change was created.
+- Runtime retrieval, model rewrite, SFT/LoRA and weight-update permissions remain false.
+- No source permission was added or expanded.
+- No merge, production update or main-branch write was performed.
+- The legacy `blind_evaluation_split_isolation.json` and permission validator still describe the previous split snapshot (8/20 split-clean permissions). They have **not** yet been reconciled to these two new artifacts. Therefore this report certifies the new combined split hygiene, but the operational validator's source count has not yet been raised and `evaluation_gate_passed` remains **false**.
+- Human quality comparison and the minimum paired-source evaluation gate have not been run. No positive quality-improvement claim is allowed.
+
+## Exact next step
+
+Reconcile the permission split-isolation manifest and its validator to these exact artifact IDs and hashes, retaining the 20 metric-eligible source records separately from the two public-overlap exclusions. Run the validator and its full CI suite against the combined artifact evidence. Until that reconciliation is complete and separately approved, do not create a Blind packet or run inference.
