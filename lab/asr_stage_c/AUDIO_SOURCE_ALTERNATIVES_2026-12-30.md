@@ -189,3 +189,6 @@ Thirteen individual file pages were checked and surfaced as a narrow CC0/Public 
 
 Full inventory: `WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2026-12-30.md`.
 Narrow candidate register: `WIKIMEDIA_TORAH_CANTILLATION_PERMISSIVE_CANDIDATES_2026-12-30.md`.
+### Correction: index detail text is not always an exact verse range
+
+A corrected parser now separates explicit verse spans from chapter labels, boundary prose and explanatory notes. Across 2,051 mappings: 1,913 have no detail text; 138 have nonempty detail text; 34 rows contain explicit-looking verse spans (43 spans total: 24 standalone rows, 5 embedded single-span rows, 5 multi-span rows); 51 are chapter-unit/labels, 11 descriptive-boundary notes, and 42 free-text notes/other. A nonempty detail must no longer be described as a precise verse reference. The 13-file CC0/PD shortlist still has only one explicitly ranged row (Orel Zion Bereshit, `א,א-ב,ג`). Corrected inventory: [run 52851005819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851005819). See the primary inventory report for full details.
