@@ -54,6 +54,9 @@ jobs:
           print("LEXICON_SOURCE_MANIFEST_OK: 5 layers, 102 pinned input files")
           PY
 
+      - name: Install audit HTTP dependency
+        run: python -m pip install --disable-pip-version-check requests
+
       - name: Prepare approved Rambam 24-gram fingerprints
         run: |
           python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
