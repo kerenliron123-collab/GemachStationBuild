@@ -81,6 +81,39 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(reconciliation["permissions_created_by_reconciliation"], 0)
         self.assertFalse(reconciliation["training_or_runtime_rights_changed"])
 
+
+    def test_slaves_candidates_name_volume_iv_but_do_not_claim_page_verification(self):
+        request_path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
+        requests = [json.loads(line) for line in request_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        slaves = [row for row in requests if row["work"] == "Mishneh Torah, Slaves"]
+        self.assertEqual(len(slaves), 5)
+        expected_refs = {
+            "Mishneh Torah, Slaves 1:1",
+            "Mishneh Torah, Slaves 1:2",
+            "Mishneh Torah, Slaves 1:4",
+            "Mishneh Torah, Slaves 1:5",
+            "Mishneh Torah, Slaves 1:6",
+        }
+        self.assertEqual({row["reference"] for row in slaves}, expected_refs)
+        for row in slaves:
+            evidence = row["primary_print_scan_evidence"]
+            self.assertEqual(row["print_scan_verification_status"], "pending")
+            self.assertEqual(row["primary_print_scan_authority_status"], "pending")
+            self.assertEqual(evidence["status"], "pending")
+            self.assertIn("כרך רביעי", evidence["source_file"])
+            self.assertEqual(evidence["source_file_page_count_pdf"], 904)
+            self.assertEqual(evidence["archive_item_page_count"], 906)
+            self.assertIsNone(evidence["scan_page_index"])
+            self.assertFalse(evidence["image_visually_compared"])
+            self.assertEqual(evidence["page_mapping_status"], "pending")
+            self.assertEqual(row["source_authority_review_status"], "pending_unreviewed_source_page")
+            self.assertEqual(row["separate_blind_permission_status"], "pending_user_decision")
+        isolation = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        volume_iv = isolation["candidate_alternatives"]["print_scan_verification"]["source_files_by_volume"]["volume_iv"]
+        self.assertEqual(volume_iv["candidate_count"], 5)
+        self.assertEqual(volume_iv["mapped_slave_candidate_pages"], 0)
+        self.assertFalse(isolation["quality_gate"]["evaluation_gate_passed"])
+
     def test_candidate_manifest_contains_no_plaintext_or_answer_material(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         serialized = json.dumps(manifest, ensure_ascii=False).casefold()
