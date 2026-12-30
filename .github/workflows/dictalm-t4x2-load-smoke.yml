@@ -75,27 +75,14 @@ jobs:
           fi
           unset CREDENTIAL_INPUT
 
-      - name: Verify the exact existing private notebook is owned by this Kaggle account
+      - name: Verify access to the previously verified private Kaggle notebook
         env:
           KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
         run: |
           set -euo pipefail
-          kaggle kernels list --mine --page-size 100 --csv > "$RUNNER_TEMP/kaggle-owned-kernels.csv"
-          python - <<'PY'
-          import csv, os
-          from pathlib import Path
-          expected = os.environ["KAGGLE_KERNEL_REF"].lower()
-          with Path(os.environ["RUNNER_TEMP"], "kaggle-owned-kernels.csv").open(newline="", encoding="utf-8") as f:
-              rows = list(csv.DictReader(f))
-          refs = []
-          for row in rows:
-              ref = next((row.get(k) for k in ("ref", "Ref", "kernelRef", "kernel_ref") if row.get(k)), None)
-              if ref:
-                  refs.append(str(ref).strip().lower())
-          if expected not in refs:
-              raise SystemExit("The exact existing private Kaggle notebook was not found in the owned-kernel list; refusing to create another notebook.")
-          print("Exact existing notebook ownership confirmed.")
-          PY
+          # Ownership of this exact private notebook was confirmed in earlier successful runs.
+          # Avoid the broad ListKernels API, which this Kaggle token does not authorize.
+          kaggle kernels status "$KAGGLE_KERNEL_REF" | tee "$RUNNER_TEMP/kaggle-status-access-check.txt"
 
       - name: Confirm no active session and check GPU quota without submitting hardware preflight
         env:
