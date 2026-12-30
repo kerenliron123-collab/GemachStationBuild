@@ -162,8 +162,8 @@
 ## סיכום מסונכרן לאחר שילוב Stage C — 30 בדצמבר 2026
 
 ### סנכרון ו־CI
-- ענף העבודה `torah-blind-evaluation` סונכרן עם Stage C המעודכן באמצעות merge commit `682d8f68b001ce7ae12161d247ef00f76c95eb07`. לאחר מכן תוקנו ציפיות בדיקות היחידה בלבד; HEAD הנוכחי: `dbbfafb52f2314e0165e0d1f04dfb3b898cbf4bb`.
-- ריצת GitHub Actions האחרונה על HEAD זה: [Private blind evaluation security tests — run 52744766671](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52744766671) — **success**, קומפילציה והמאמת עברו, וכל 36 בדיקות היחידה עברו.
+- ענף העבודה `torah-blind-evaluation` סונכרן עם Stage C המעודכן באמצעות merge commit `682d8f68b001ce7ae12161d247ef00f76c95eb07`. לאחר מכן תוקנו ציפיות בדיקות היחידה בלבד; HEAD הנוכחי לאחר עדכון הדוח: `4f111a33b8138659f7221942343a12ef919a5696`.
+- ריצת GitHub Actions האחרונה על HEAD זה: [Private blind evaluation security tests — run 52744979855](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52744979855) — **success**, קומפילציה והמאמת עברו, וכל 36 בדיקות היחידה עברו.
 - המאמת החזיר: 17 הרשאות קיימות; 3 מקורות נקיים ומורשים; 14 הרשאות חסומות; 18 מועמדים נקיים לפיצול הממתינים; שער ההערכה נשאר false.
 - ענף `main` לא השתנה; לא בוצע מיזוג לייצור.
 
