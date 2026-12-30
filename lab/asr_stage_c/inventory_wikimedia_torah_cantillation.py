@@ -23,6 +23,9 @@ COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 PARENT_PAGE = "מקרא על פי המסורה/ויבינו במקרא"
 INDEX_PREFIX = PARENT_PAGE + "/"
 CATEGORY = "Category:Torah and Haftarah cantillation by Asael"
+NEVIIM_BOOKS = {"יהושע", "שופטים", "שמואל", "מלכים", "ישעיהו", "ירמיהו", "יחזקאל", "תרי עשר"}
+KETUVIM_BOOKS = {"תהלים", "משלי", "איוב", "שיר השירים", "רות", "איכה", "קהלת", "אסתר", "דניאל", "עזרא", "דברי הימים"}
+TORAH_BOOKS = {"בראשית", "שמות", "ויקרא", "במדבר", "דברים"}
 USER_AGENT = (
     "TorahEditorResearchMetadataInventory/1.1 "
     "(https://github.com/kerenliron123-collab/GemachStationBuild; metadata only)"
@@ -112,11 +115,25 @@ class WikitextMappingParser:
         elif self.page_name in {"ראש חודש", "שבתות מיוחדות", "פסח", "שבועות", "ראש השנה", "יום הכיפורים", "סוכות", "תעניות ציבור", "תשעה באב", "חנוכה", "פורים"}:
             self.collection_type = "calendar_reading"
             self.parasha = ""
-        elif self.page_name in {"יהושע", "שופטים", "שמואל", "מלכים", "ישעיהו", "ירמיהו", "יחזקאל", "תרי עשר"}:
-            self.collection_type = "neviim"
+        elif self.page_name == "פרשות מחוברות":
+            self.collection_type = "weekly_parasha_combined"
             self.parasha = ""
-        elif self.page_name in {"תהלים", "משלי", "איוב", "שיר השירים", "רות", "איכה", "קהלת", "אסתר", "דניאל", "עזרא", "דברי הימים"}:
+        elif self.page_name.startswith("מגילת "):
             self.collection_type = "ketuvim"
+            self.parasha = ""
+        elif self.page_name.startswith("ספר "):
+            book_name = self.page_name.removeprefix("ספר ").strip()
+            if book_name in NEVIIM_BOOKS:
+                self.collection_type = "neviim"
+            elif book_name in KETUVIM_BOOKS:
+                self.collection_type = "ketuvim"
+            elif book_name in TORAH_BOOKS:
+                self.collection_type = "torah_book_index"
+            else:
+                self.collection_type = "other_vayavinu_index"
+            self.parasha = ""
+        elif self.page_name in {"עשרת הדברות", "קריאת שמע"}:
+            self.collection_type = "torah_text_selection"
             self.parasha = ""
         else:
             self.collection_type = "other_vayavinu_index"
