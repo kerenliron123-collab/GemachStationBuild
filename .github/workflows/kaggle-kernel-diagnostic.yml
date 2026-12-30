@@ -70,12 +70,15 @@ jobs:
           echo "=== Kaggle kernel status ==="
           kaggle kernels status "$KAGGLE_KERNEL_REF" 2>&1 | tee "$RUNNER_TEMP/kernel-status.txt"
           echo "=== Existing kernel execution logs (read only) ==="
-          if kaggle kernels logs "$KAGGLE_KERNEL_REF" > "$RUNNER_TEMP/kernel-logs.txt" 2>&1; then
-            tail -n 180 "$RUNNER_TEMP/kernel-logs.txt"
-          else
-            echo "Kaggle did not return logs; diagnostic output:"
-            tail -n 100 "$RUNNER_TEMP/kernel-logs.txt" || true
-          fi
+          echo "Following the existing kernel logs for up to 120 seconds; this does not submit a run."
+          set +e
+          timeout 120s kaggle kernels logs "$KAGGLE_KERNEL_REF" -f > "$RUNNER_TEMP/kernel-logs-follow.txt" 2>&1
+          follow_rc=$?
+          set -e
+          echo "Log follow exit code: $follow_rc (124 means the diagnostic window elapsed)."
+          tail -n 180 "$RUNNER_TEMP/kernel-logs-follow.txt" || true
+          echo "=== Current Kaggle status after log follow ==="
+          kaggle kernels status "$KAGGLE_KERNEL_REF" 2>&1 || true
           echo "=== Existing notebook output file listing ==="
           kaggle kernels files "$KAGGLE_KERNEL_REF" --page-size 100 --csv 2>&1 | head -n 80 || true
 
