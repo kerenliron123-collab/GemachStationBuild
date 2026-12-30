@@ -9,6 +9,9 @@ on:
       - lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json
       - lab/sentence_learning/apply_stagec_normalized_grouping_patch.py
       - lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py
+      - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
+      - lab/sentence_learning/approved_exact_source_preservation_data.js
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
   workflow_dispatch:
 
 permissions:
@@ -107,13 +110,21 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/build/stagec-reserved-plan
         run: python -m unittest -v test_stagec_reserved_holdout_plan
 
+      - name: Prepare hash-only holdout manifest from approved source registries
+        run: |
+          python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
+            --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
+            --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
+            --output build/real-source-input/holdout-manifest.json
+
       - name: Execute read-only plan against the licensed source JSONL
         run: |
           python build/stagec-reserved-plan/build_torah_corpora.py \
             --input build/real-source-input/extra_text.jsonl \
             --output build/real-source-plan \
             --seed 42 \
-            --reserved-holdout-manifest lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
+            --reserved-holdout-manifest build/real-source-input/holdout-manifest.json \
             --plan-only
 
       - name: Validate plan-only output contract
