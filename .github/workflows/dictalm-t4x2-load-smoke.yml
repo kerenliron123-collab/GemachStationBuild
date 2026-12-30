@@ -9,6 +9,7 @@ on:
       - lab/sentence_learning/dictalm_t4x2_load_smoke.py
       - lab/sentence_learning/dictalm_t4x2_runtime_lock.txt
       - lab/sentence_learning/dictalm_precision.py
+      # Re-run when the shared native-precision policy changes.
       - .github/workflows/dictalm-t4x2-load-smoke.yml
 
 permissions:
