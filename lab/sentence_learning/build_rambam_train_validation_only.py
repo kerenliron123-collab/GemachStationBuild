@@ -588,6 +588,9 @@ def build(
     for group in groups_by_root.values():
         for chapter_id in group["chapters"]:
             chapter_to_group[chapter_id] = group
+    cross_corpus_hashes_by_rambam_split = {
+        split: set() for split in ("train", "validation", "test", "reserved_holdout")
+    }
     for chapter_id, stats in chapter_stats.items():
         group = chapter_to_group[chapter_id]
         split = group["split"]
@@ -597,6 +600,8 @@ def build(
             split_chapter_counts[split] += 1
             if stats["matched_source_ids"]:
                 raise ValueError(f"Protected source chapter leaked into public split: {chapter_id}")
+        if split in cross_corpus_hashes_by_rambam_split:
+            cross_corpus_hashes_by_rambam_split[split].update(stats["cross_corpus_normalized_hashes"])
     split_collisions = {
         "train_validation": len(split_hash_sets["train"] & split_hash_sets["validation"]),
         "train_test": len(split_hash_sets["train"] & split_hash_sets["test"]),
@@ -619,6 +624,30 @@ def build(
         raise ValueError(f"Public excerpt hash leakage into Train/Validation: {excerpt_hash_leakage}")
     if any(split_collisions.values()):
         raise ValueError(f"Normalized segments cross Rambam public splits: {split_collisions}")
+
+    cross_corpus_leakage = {
+        "rambam_train_vs_stagec_validation": len(cross_corpus_hashes_by_rambam_split["train"] & stagec_split_hashes["validation"]),
+        "rambam_train_vs_stagec_test": len(cross_corpus_hashes_by_rambam_split["train"] & stagec_split_hashes["test"]),
+        "rambam_train_vs_stagec_reserved_holdout": len(cross_corpus_hashes_by_rambam_split["train"] & stagec_split_hashes["reserved_holdout"]),
+        "rambam_validation_vs_stagec_train": len(cross_corpus_hashes_by_rambam_split["validation"] & stagec_split_hashes["train"]),
+        "rambam_validation_vs_stagec_test": len(cross_corpus_hashes_by_rambam_split["validation"] & stagec_split_hashes["test"]),
+        "rambam_validation_vs_stagec_reserved_holdout": len(cross_corpus_hashes_by_rambam_split["validation"] & stagec_split_hashes["reserved_holdout"]),
+        "rambam_test_vs_stagec_train": len(cross_corpus_hashes_by_rambam_split["test"] & stagec_split_hashes["train"]),
+        "rambam_test_vs_stagec_validation": len(cross_corpus_hashes_by_rambam_split["test"] & stagec_split_hashes["validation"]),
+    }
+    if any(cross_corpus_leakage.values()):
+        raise ValueError(f"Cross-corpus Stage C/Rambam split leakage: {cross_corpus_leakage}")
+    cross_corpus_alignment = {
+        "stagec_manifest_sha256": hashlib.sha256(stagec_split_hashes_path.read_bytes()).hexdigest(),
+        "stagec_split_hash_counts": {split: len(hashes) for split, hashes in stagec_split_hashes.items()},
+        "rambam_segment_match_counts_to_stagec_splits": dict(stagec_segment_match_counts),
+        "rambam_groups_forced_or_reserved_by_stagec": stagec_alignment_counts,
+        "same_split_cross_corpus_duplicate_hash_counts": {
+            "train": len(cross_corpus_hashes_by_rambam_split["train"] & stagec_split_hashes["train"]),
+            "validation": len(cross_corpus_hashes_by_rambam_split["validation"] & stagec_split_hashes["validation"]),
+        },
+        "cross_corpus_public_split_leakage_counts": cross_corpus_leakage,
+    }
 
     rows_by_split: dict[str, list[dict[str, Any]]] = {"train": [], "validation": []}
     segment_index = 0
@@ -699,12 +728,14 @@ def build(
         protected_sources=protected_sources,
         public_excerpt_reservations=public_excerpt_reservations,
         public_excerpt_matches=public_excerpt_matches,
+        cross_corpus_alignment=cross_corpus_alignment,
         leakage={
             "protected_source_chapters_in_public_splits": {
                 "train": 0, "validation": 0, "test": 0
             },
             "normalized_segment_collisions_across_public_splits": split_collisions,
             "public_excerpt_hash_leakage_counts": excerpt_hash_leakage,
+            "cross_corpus_public_split_leakage_counts": cross_corpus_leakage,
         },
     )
 
