@@ -108,6 +108,13 @@
 - אין `test.jsonl` ואין קובץ מבחן אחר.
 - גיבובי Train, Validation, provenance וייחוס תואמים למניפסט.
 
+בדיקת שחזור נוספת בוצעה לאחר עדכון רישום המאגר:
+- Run #10: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52825568839
+- תוצאה: `success`.
+- Artifact ID: `18271618763`.
+- גיבובי `train.jsonl`, `validation.jsonl`, קובץ ה-provenance, `manifest.json`, דוח ההפרדה וקובץ הייחוס היו זהים לחלוטין לאלו של Run #9.
+- גיבוב ה-ZIP החיצוני שונה עקב אריזה במועד אחר; תכולת הקבצים והגיבובים הפנימיים זהים. זה מאמת שחזור דטרמיניסטי של נתוני המאגר.
+
 ## 6. ארטיפקט והגיבובים
 
 שם: `tanach-us-uxlc-sft-corpus-train-validation-20261230`  
