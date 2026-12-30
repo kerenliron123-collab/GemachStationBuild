@@ -121,3 +121,25 @@ The three repositories above were checked using corrected IDs in bounded GitHub 
 The first probe attempts used obsolete repository aliases and are disregarded. The current scripts now use the three real dataset IDs. Both probe workflows have been restored to manual-dispatch-only after the checks.
 
 **Required access action:** request/obtain approval at the Portal Parakeet dataset page, then ensure the account behind the GitHub Actions \`NF_\` secret is also allowed. The connected Hugging Face account and GitHub token are separate credentials; approval of one does not grant the other. Do not attempt import until both required credentials have legitimate access.
+
+
+## Old/new source overlap gate — mandatory before human review
+
+The Portal Parakeet dataset's supplied split labels cannot be trusted for recording independence because adjacent slices of one lesson may appear in different splits. First export the new metadata while retaining \`source\`, \`source_id\`, \`entry_id\`, \`seek\`, \`duration\` and audio hashes. Then run the overlap auditor against the complete old Stage-C Train, Validation and Test manifests:
+
+\`\`\`bash
+python lab/asr_stage_c/audit_portal_source_overlap.py \\
+  --old-train <old-stage-c>/train.tsv \\
+  --old-validation <old-stage-c>/val.tsv \\
+  --old-test <old-stage-c>/test.jsonl \\
+  --new-manifest <new-portal>/parakeet_metadata.jsonl \\
+  --output <new-portal>/overlap_report.json
+\`\`\`
+
+The tool groups new slices by \`source_id\`, checks exact source/recording/entry/audio-hash matches against every old split, and reports exact overlaps. Importantly, a lack of exact matches is **not** proof of independence: remaining groups are marked \`pending_crosswalk_required\` until an authoritative mapping establishes how Portal \`source\`/\`source_id\` values relate to old recording identities. No pending group enters the review queue.
+
+### Access approval verification
+
+The user reports that access approval has been granted. However, the connected Hugging Face identity and the GitHub Actions token both resolve to \`keren123mor\`, while authenticated dataset row access still returned a gated/not-granted response in run [52836993268](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836993268). Zero data rows were read. Re-test access only after the approval is effective for this account; do not start the importer based only on the approval message or public repository metadata.
+
+CI for the new overlap auditor: [run 52837489002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52837489002), 72/72 tests and compileall passed.
