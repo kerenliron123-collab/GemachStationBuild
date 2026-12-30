@@ -1,0 +1,103 @@
+name: Read-only Stage C reserved holdout plan inspection
+
+on:
+  push:
+    branches:
+      - torah-ws2-blind-evaluation-20261230
+    paths:
+      - .github/workflows/inspect-stage-c-reserved-holdout-plan.yml
+      - lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json
+      - lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py
+      - lab/sentence_learning/test_stagec_reserved_holdout_plan.py
+      - lab/sentence_learning/apply_stagec_normalized_grouping_patch.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inspect-stagec-holdout-plan-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan-only-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch pinned Stage C builder and tests read-only
+        run: |
+          git fetch --no-tags origin refs/heads/torah-lab-stage-c:refs/remotes/origin/torah-lab-stage-c
+          mkdir -p build/stagec-source
+          git show origin/torah-lab-stage-c:lab/training_data/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py.gz
+          git show origin/torah-lab-stage-c:lab/training_data/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -t build/stagec-source/build_torah_corpora.py.gz
+          gzip -t build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
+          gzip -dc build/stagec-source/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py
+          sha256sum build/stagec-source/build_torah_corpora.py
+
+      - name: Verify original Stage C unit tests
+        run: |
+          mkdir -p build/stagec-original-tests
+          cp build/stagec-source/build_torah_corpora.py build/stagec-original-tests/
+          cp build/stagec-source/test_build_torah_corpora.py build/stagec-original-tests/
+          cd build/stagec-original-tests
+          python -m unittest -v
+
+      - name: Apply normalized grouping to an isolated copy
+        run: |
+          python lab/sentence_learning/apply_stagec_normalized_grouping_patch.py \
+            --builder build/stagec-source/build_torah_corpora.py \
+            --tests build/stagec-source/test_build_torah_corpora.py \
+            --output-dir build/stagec-normalized
+          python -m py_compile build/stagec-normalized/build_torah_corpora.py
+
+      - name: Apply reserved-holdout plan-only patch to a second isolated copy
+        run: |
+          python lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py \
+            --builder build/stagec-normalized/build_torah_corpora.py \
+            --output build/stagec-reserved-plan/build_torah_corpora.py
+          python -m py_compile build/stagec-reserved-plan/build_torah_corpora.py
+
+      - name: Run synthetic reserved-holdout and plan-only tests
+        working-directory: lab/sentence_learning
+        env:
+          PYTHONPATH: \${{ github.workspace }}/build/stagec-reserved-plan
+        run: python -m unittest -v test_stagec_reserved_holdout_plan
+
+      - name: Validate the real hash-only reservation manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json")
+          manifest = json.loads(p.read_text(encoding="utf-8"))
+          assert manifest["counts"]["global_independent_metric_eligible_sources"] == 20
+          assert manifest["counts"]["stagec_independent_metric_eligible_sources"] == 13
+          assert manifest["counts"]["stagec_source_reservations"] == 13
+          assert len(manifest["sources"]) == 13
+          assert manifest["counts"]["legacy_excerpt_reservations"] == 8
+          assert len(manifest["legacy_public_excerpt_reservations"]) == 8
+          assert all(row["permission_status"] == "approved" for row in manifest["sources"])
+          assert all(row["usage_scope"] == "private_blind_evaluation_only" for row in manifest["sources"])
+          assert all(row["runtime_retrieval_allowed"] is False for row in manifest["sources"])
+          assert all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in manifest["sources"])
+          assert manifest["policy"]["emit_public_blind_questions"] is False
+          assert manifest["policy"]["emit_answer_key"] is False
+          print("REAL_STAGEC_HOLDOUT_MANIFEST_OK: global=20, in_scope=13, legacy_excerpt_reservations=8")
+          PY
+
+      - name: Assert read-only and no blind artifact generation
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          assert not Path("source").exists(), "Licensed source corpus must not be downloaded in this workflow."
+          assert not Path("blind_test_questions").exists()
+          assert not Path("blind_test_answer_key").exists()
+          print("READ_ONLY_PLAN_WORKFLOW_OK: no source corpus, questions, answer key, packet, or model outputs")
+          PY
