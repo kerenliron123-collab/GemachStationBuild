@@ -237,3 +237,43 @@ CI [run 52837489002](https://github.com/kerenliron123-collab/GemachStationBuild/
 - BLOCKED: reading the new Portal dataset rows, old/new identity crosswalk, overlap audit on real data, human-reviewed test queue, confirmatory ASR inference.
 - No model or weight change; no production deployment.
 - \`main\` is currently verified at \`87ade0f988e725881e3b2f0e16c33061d462707e\`.
+
+
+## 9. Recovered original Stage-C identity inventory — 30 December 2026
+
+The exact original Stage-C data artifact was recovered from workflow run \`51290229063\`:
+
+- Artifact: \`portal-gemara-stage-c-data\`, artifact ID \`17642664600\`, original archive size 234,694,090 bytes.
+- Source dataset: \`portal-daf-yomi/daf-yomi-whisper-talmud-reading-1\`, declared CC-BY-4.0.
+- Original import manifest SHA-256: \`838f34930090d9c0e6275de892059698ca6602d398995bdb4bbdb43bf133bf8a\`.
+- Exact old split manifests:
+  - \`train.tsv\`: 549 clips / 348 recordings; SHA-256 \`8eea8b2fcb1ede61d4f403002b22eeeb046fd8ecc5e0898806ee592ddcb41c77\`.
+  - \`val.tsv\`: 72 clips / 43 recordings; SHA-256 \`dad008409ba31e8073f7e9eb26be97a3c0e5444e223b7f888c6161788ba9ff55\`.
+  - \`test.jsonl\`: 73 clips / 43 recordings; SHA-256 \`52281c7dba16cb885fc49a2e756e91dcbf3f741c2789a3f349304617000eaa10\`.
+- Full import manifest: 694 segment rows, 434 distinct recording IDs, 434 source-entry IDs and 434 original-source audio SHA-256 values. Every recording/source entry belongs to exactly one old split; split recording/source overlap is zero.
+- The original import JSONL includes \`recording_id\`, \`source_entry_id\`, \`source_audio_sha256\`, \`source\`, dataset and segment timing. These fields are absent from the reduced Train/Validation TSVs and old Test JSONL, so the full import manifest is necessary for the strongest old/new comparison.
+- The recovered archive includes the original WAV chunks. The generated local metadata-only identity index contained 694 rows and 694 unique chunk WAV SHA-256 values; it contained no transcript or audio bytes and was not committed as raw dataset content.
+
+The auditor now accepts \`--old-import\` and compares:
+- old/new \`source\`, \`source_id\`, \`recording_id\`, \`source_entry_id\`;
+- exact source-audio SHA-256 and exact audio-chunk SHA-256 where supplied;
+- old Stage-C reconstructed recording hashes.
+Non-matches remain pending; they do not prove independent source identity.
+
+Recommended command once the new Parakeet metadata export is available:
+
+\`\`\`bash
+python lab/asr_stage_c/audit_portal_source_overlap.py \\
+  --old-train old-stage-c/splits/train.tsv \\
+  --old-validation old-stage-c/splits/val.tsv \\
+  --old-test old-stage-c/splits/test.jsonl \\
+  --old-import old-stage-c/portal_gemara.jsonl \\
+  --new-manifest new-portal/parakeet_metadata.jsonl \\
+  --output new-portal/overlap_report.json
+\`\`\`
+
+CI [run 52838380677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52838380677) passed **75/75 tests** and compileall after the original-import matching changes.
+
+### Fresh dataset access — still not confirmed
+
+The user reported that approval was granted. The connected Hugging Face account and the GitHub Actions token both identify as \`keren123mor\`, but the most recent authenticated row probe still returned a gated/not-granted error for all three current Portal repositories, with zero rows read. Public metadata visibility is not row-level authorization. No new audio or transcript was imported. Re-run the access probe once the Hub confirms that this exact account can read a row.
