@@ -33,7 +33,7 @@ def tokens(s):
     out = []
     for c in s:
         if unicodedata.category(c).startswith("M"): continue
-        if c in "׳״\\"'": continue
+        if c in "׳״\"'": continue
         out.append(c if c.isalpha() or c.isspace() else " ")
     return " ".join("".join(out).split()).split()
 
@@ -83,12 +83,12 @@ def main():
     labels = scan_labels(sd)
 
     info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
-    m = re.search(r"^Pages:\\s+(\\d+)", info, re.M)
+    m = re.search(r"^Pages:\s+(\d+)", info, re.M)
     page_count = int(m.group(1)) if m else None
     text_file = WORK / "scan.txt"
     subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(pdf), str(text_file)], check=True)
     extracted = text_file.read_text(encoding="utf-8", errors="replace")
-    pages = extracted.split("\\f")
+    pages = extracted.split("\f")
     target = tokens(TARGET_TEXT)
     rows = []
     for i, p in enumerate(pages, 1):
@@ -139,7 +139,7 @@ def main():
     lines += ["", "OCR is only a locator; a candidate requires visual confirmation of the printed folio and excerpt.",
               "Printed page labels are distinct from PDF page indices.",
               "", "No training, SFT, LoRA, dataset creation, weight modification, blind-test access, or answer-key access."]
-    (OUT / "scan_probe_report.md").write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    (OUT / "scan_probe_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({"identifier": IDENTIFIER, "sha256": sha, "pdf_pages": page_count,
         "scandata_records": len(labels), "nonempty_pages": sum(1 for p in pages if p.strip()),
         "top_candidates": [{k:x[k] for k in ["pdf_page_1_based","scan_leaf_num","scandata_page_label","anchor_coverage","ordered_similarity"]} for x in top],
