@@ -112,3 +112,20 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - PENDING: read-only DictaLM base-checkpoint loading on both T4s; WS2 source authority and 12 additional private blind permissions; WS4 fresh audio test and full editor E2E.
 - NO-GO: blind packet/inference/scoring before 20/20; all SFT/LoRA training and weight changes; production deployment; merge to main.
 - Main remained at `87ade0f988e725881e3b2f0e16c33061d462707e`; no merge or production change was made.
+
+
+## עדכון חדש — תוכנית חלוקה נקייה למעבר שער Blind — 30 בדצמבר 2026
+
+נבדקו מחדש הארטיפקטים ההיסטוריים בלבד: Train/Validation artifact 17934748913 ו-public questions artifact 17935556904. מפתח התשובות לא הורד ולא נפתח.
+
+- שחזור החפיפות אישר את 18 ההתנגשויות הקודמות: 10 Train–Validation, 7 Train–Blind ו-1 Validation–Blind.
+- כל 22 מקורות ההרשאה הוצלבו מול מרשם שימור המקור; 22/22 עברו אימות SHA-256. לא נמצאה חפיפת 24-gram בין המקורות המורשים לבין עצמם.
+- בבדיקת המקורות מול שאלות ה-excerpt הציבוריות נמצאו שני מקורות עם חפיפה: Mishneh Torah, Sales 19:1 (שאלה אחת) ו-Appraisals and Devoted Property 4:28 (שש שאלות). שניהם נשארים מחוץ למכסת המקורות העצמאיים. 20 המקורות האחרים נקיים מול השאלות הציבוריות.
+- בוצעה סימולציה read-only של חלוקה מחדש, תוך שמירת יחידות המקור ואיחוד רכיבים בעלי טקסט מנורמל זהה. 22 המקורות ושמונת ה-excerpts שהתנגשו נשמרים מחוץ ל-Train/Validation.
+- התוצאה המתוכננת: Train 100,029 רשומות / 5,970 רכיבים; Validation 12,254 / 745 רכיבים; 1,736 רשומות ב-75 רכיבים שמורים. נותרו 0 חפיפות מנורמלות Train–Validation, 0 התאמות לשמונת ה-excerpts, ו-0 מטקסטי 22 המקורות ב-Train/Validation.
+- 20/22 מקורות מאושרים קיימים יכולים להיספר כמקורות נקיים לאחר בניית הארטיפקט מחדש; אין צורך בהרשאות נוספות. שני המקורות עם החפיפה הציבורית לא ייכללו במדד עצמאי.
+- דוח: `CLEAN_SPLIT_REPARTITION_CANDIDATE_2026-12-30.md`.
+
+**הסתייגות קריטית:** זו עדיין סימולציית תכנון בלבד. לא נכתבו קובצי Train/Validation חדשים, לא נוצר packet, והמאמת טרם רץ מול מניפסט חדש. לכן `evaluation_gate_passed=false` עד להפקת הארטיפקט בפועל, audit בלתי תלוי והרצת validator שמחזירה 20/20.
+
+לא נפתח מפתח תשובות; לא הורץ inference/scoring או אימון; לא שונו הרשאות, משקולות, main או production.
