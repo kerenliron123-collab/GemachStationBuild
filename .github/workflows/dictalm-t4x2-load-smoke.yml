@@ -1,0 +1,259 @@
+name: DictaLM T4x2 read-only checkpoint load smoke
+
+on:
+  push:
+    branches:
+      - torah-ws3-gpu-runtime-20261230
+    paths:
+      - lab/kaggle/dictalm_t4x2_load_smoke.ipynb
+      - lab/sentence_learning/dictalm_t4x2_load_smoke.py
+      - lab/sentence_learning/dictalm_t4x2_runtime_lock.txt
+      - .github/workflows/dictalm-t4x2-load-smoke.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dictalm-t4x2-readonly-load-smoke
+  cancel-in-progress: false
+
+jobs:
+  readonly-load-smoke:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    steps:
+      - name: Check out the WS3 runtime research branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: python -m pip install --disable-pip-version-check "kaggle==2.2.6"
+
+      - name: Configure Kaggle credentials securely
+        shell: bash
+        env:
+          CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export KAGGLE_CONFIG_DIR="${RUNNER_TEMP}/kaggle-config"
+          printf 'KAGGLE_CONFIG_DIR=%s\n' "$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          chmod 700 "$KAGGLE_CONFIG_DIR"
+          first_char="$(printf '%s' "$CREDENTIAL_INPUT" | sed 's/^[[:space:]]*//' | cut -c1)"
+          if [[ "$first_char" == "{" ]]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          raw = os.environ.get("CREDENTIAL_INPUT", "")
+          data = json.loads(raw)
+          if not isinstance(data, dict):
+              raise SystemExit("Kaggle JSON credentials must be an object.")
+          username, key = data.get("username"), data.get("key")
+          if not isinstance(username, str) or not username.strip() or not isinstance(key, str) or not key.strip():
+              raise SystemExit("Kaggle JSON credentials need non-empty username and key fields.")
+          target = Path(os.environ["KAGGLE_CONFIG_DIR"]) / "kaggle.json"
+          target.write_text(json.dumps({"username": username, "key": key}), encoding="utf-8")
+          target.chmod(0o600)
+          print("Kaggle credentials configured (values suppressed).")
+          PY
+          elif [[ "$CREDENTIAL_INPUT" == KGAT_* ]]; then
+            printf 'KAGGLE_API_TOKEN=%s\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
+            export KAGGLE_API_TOKEN="$CREDENTIAL_INPUT"
+            echo "Kaggle API token configured (value suppressed)."
+          else
+            echo "::error::Unrecognized Kaggle credential format."
+            exit 1
+          fi
+          unset CREDENTIAL_INPUT
+
+      - name: Verify the exact existing private notebook is owned by this Kaggle account
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        run: |
+          set -euo pipefail
+          kaggle kernels list --mine --page-size 100 --csv > "$RUNNER_TEMP/kaggle-owned-kernels.csv"
+          python - <<'PY'
+          import csv, os
+          from pathlib import Path
+          expected = os.environ["KAGGLE_KERNEL_REF"].lower()
+          with Path(os.environ["RUNNER_TEMP"], "kaggle-owned-kernels.csv").open(newline="", encoding="utf-8") as f:
+              rows = list(csv.DictReader(f))
+          refs = []
+          for row in rows:
+              ref = next((row.get(k) for k in ("ref", "Ref", "kernelRef", "kernel_ref") if row.get(k)), None)
+              if ref:
+                  refs.append(str(ref).strip().lower())
+          if expected not in refs:
+              raise SystemExit("The exact existing private Kaggle notebook was not found in the owned-kernel list; refusing to create another notebook.")
+          print("Exact existing notebook ownership confirmed.")
+          PY
+
+      - name: Confirm no active session and check GPU quota without submitting hardware preflight
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        shell: bash
+        run: |
+          set -euo pipefail
+          kaggle kernels status "$KAGGLE_KERNEL_REF" > "$RUNNER_TEMP/kaggle-status.txt"
+          status="$(tr '[:upper:]' '[:lower:]' < "$RUNNER_TEMP/kaggle-status.txt")"
+          echo "Existing project kernel status: $(cat "$RUNNER_TEMP/kaggle-status.txt")"
+          if [[ "$status" == *running* || "$status" == *queued* ]]; then
+            echo "::error::The existing Kaggle notebook is active; refusing to submit another session."
+            exit 1
+          fi
+          kaggle quota --format json > "$RUNNER_TEMP/kaggle-quota.json"
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          raw = json.loads(Path(os.environ["RUNNER_TEMP"], "kaggle-quota.json").read_text(encoding="utf-8"))
+          rows=[]
+          def walk(x):
+              if isinstance(x,dict):
+                  if "resource" in x and "remaining" in x: rows.append(x)
+                  else:
+                      for v in x.values(): walk(v)
+              elif isinstance(x,list):
+                  for v in x: walk(v)
+          walk(raw)
+          gpu=[x for x in rows if str(x.get("resource","")).upper()=="GPU"]
+          if not gpu: raise SystemExit("Kaggle quota response has no GPU row; refusing a new session.")
+          value=str(gpu[0]["remaining"]).strip().lower()
+          try: remaining=float(value)
+          except ValueError:
+              m=re.fullmatch(r"(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)",value)
+              if m: remaining=float(m.group(1) or 0)*24+float(m.group(2))+float(m.group(3))/60
+              else:
+                  rx=re.compile(r"(\d+(?:\.\d+)?)\s*(days?|d|hours?|hrs?|h|minutes?|mins?|m)\b")
+                  matches=list(rx.finditer(value)); remainder=rx.sub("",value).strip(" ,")
+                  if not matches or remainder: raise SystemExit("Unrecognized GPU quota duration; refusing to start.")
+                  units={"d":24,"day":24,"days":24,"h":1,"hr":1,"hrs":1,"hour":1,"hours":1,"m":1/60,"min":1/60,"mins":1/60,"minute":1/60,"minutes":1/60}
+                  remaining=sum(float(m.group(1))*units[m.group(2)] for m in matches)
+          print(json.dumps({"gpu_remaining_hours":round(remaining,4)}))
+          if remaining<=0: raise SystemExit("No Kaggle GPU time remains.")
+          PY
+
+      - name: Prepare existing notebook metadata for T4x2 read-only load
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/dictalm-t4x2-load-kernel"
+          mkdir -p "$OUT"
+          cp lab/kaggle/dictalm_t4x2_load_smoke.ipynb "$OUT/dictalm_t4x2_load_smoke.ipynb"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          metadata = {
+              "id": os.environ["KAGGLE_KERNEL_REF"],
+              "title": "Torah Lab GPU Preflight Fresh",
+              "code_file": "dictalm_t4x2_load_smoke.ipynb",
+              "language": "python",
+              "kernel_type": "notebook",
+              "is_private": "true",
+              "enable_gpu": "true",
+              "enable_tpu": "false",
+              "enable_internet": "true",
+              "machine_shape": "NvidiaTeslaT4",
+              "docker_image": "gcr.io/kaggle-gpu-images/python",
+              "docker_image_pinning_type": "latest",
+              "dataset_sources": [],
+              "competition_sources": [],
+              "kernel_sources": [],
+              "model_sources": [],
+          }
+          Path(os.environ["RUNNER_TEMP"], "dictalm-t4x2-load-kernel", "kernel-metadata.json").write_text(
+              json.dumps(metadata, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+          print("Prepared the existing private notebook; GPU T4 and internet are enabled for pinned public model/package downloads only.")
+          PY
+          echo "KAGGLE_KERNEL_DIR=$OUT" >> "$GITHUB_ENV"
+
+      - name: Submit one read-only base-checkpoint load run (no training)
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        run: |
+          set -euo pipefail
+          kaggle kernels push --path "$KAGGLE_KERNEL_DIR" --accelerator NvidiaTeslaT4 --timeout 1800
+          echo "Submitted the read-only DictaLM load smoke to the existing private notebook."
+
+      - name: Wait for the read-only load result
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        shell: bash
+        run: |
+          set -euo pipefail
+          complete=false
+          for attempt in $(seq 1 120); do
+            if ! kaggle kernels status "$KAGGLE_KERNEL_REF" > "$RUNNER_TEMP/kaggle-status.txt" 2>&1; then
+              cat "$RUNNER_TEMP/kaggle-status.txt"
+              exit 1
+            fi
+            raw="$(cat "$RUNNER_TEMP/kaggle-status.txt")"
+            normalized="$(printf '%s' "$raw" | tr '[:upper:]' '[:lower:]')"
+            echo "Kaggle load-smoke status ($attempt/120): $raw"
+            if [[ "$normalized" == *complete* || "$normalized" == *success* ]]; then
+              complete=true
+              break
+            fi
+            if [[ "$normalized" == *error* || "$normalized" == *failed* || "$normalized" == *cancelled* ]]; then
+              echo "::error::Kaggle load-only execution failed; redacted diagnostics follow."
+              kaggle kernels logs "$KAGGLE_KERNEL_REF" > "$RUNNER_TEMP/kaggle-kernel.log" 2>&1 || true
+              tail -c 12000 "$RUNNER_TEMP/kaggle-kernel.log" || true
+              exit 1
+            fi
+            sleep 15
+          done
+          if [[ "$complete" != true ]]; then
+            echo "::error::Kaggle load-only execution did not finish within 30 minutes."
+            exit 1
+          fi
+
+      - name: Download and validate read-only model load report
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dictalm-t4x2-output"
+          kaggle kernels output "$KAGGLE_KERNEL_REF" --path "$RUNNER_TEMP/dictalm-t4x2-output" --force
+          REPORT="$RUNNER_TEMP/dictalm-t4x2-output/dictalm-t4x2-load-smoke/dictalm-t4x2-model-load-smoke.json"
+          test -s "$REPORT"
+          python - "$REPORT" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert report.get("status")=="passed", report.get("error")
+          assert report.get("device_count")==2, report.get("device_count")
+          assert report.get("torch_cuda_build")=="13.0", report.get("torch_cuda_build")
+          assert str(report.get("packages",{}).get("torch","")).startswith("2.14.1")
+          devices=report.get("devices") or []
+          assert len(devices)==2
+          assert all(d.get("checkpoint_keys_all_loaded") is True for d in devices)
+          assert all(d.get("base_model_frozen") is True and d.get("all_parameters_on_target_gpu") is True for d in devices)
+          guards=report.get("read_only_guards") or {}
+          required=("datasets_loaded","training_split_loaded","validation_split_loaded","blind_test_loaded","trainer_instantiated","trainer_train_called","optimizer_created","adapter_created","base_weights_changed","model_weights_changed","training_started")
+          assert all(guards.get(k) is False for k in required), guards
+          print(json.dumps({"status":report["status"],"devices":[{"name":d["name"],"peak_allocated_bytes":d["peak_allocated_bytes"],"free_vram_after_load_bytes":d["free_vram_after_load_bytes"]} for d in devices],"training_started":False,"model_weights_changed":False},indent=2))
+          PY
+
+      - name: Upload non-sensitive model load evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: dictalm-t4x2-readonly-load-smoke-20261230
+          path: |
+            ${{ runner.temp }}/dictalm-t4x2-output/dictalm-t4x2-load-smoke/dictalm-t4x2-model-load-smoke.json
+            ${{ runner.temp }}/dictalm-t4x2-output/dictalm-t4x2-resolved-freeze.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary Kaggle credentials
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "${KAGGLE_CONFIG_DIR:-${RUNNER_TEMP}/kaggle-config}"
+          printf 'KAGGLE_API_TOKEN=\n' >> "$GITHUB_ENV"
