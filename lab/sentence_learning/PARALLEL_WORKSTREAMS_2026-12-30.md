@@ -113,3 +113,71 @@ This is the current coordinator snapshot; each workstream remains on its own res
 - **NO-GO:** blind packet/inference/scoring before 20/20; SFT/LoRA/weight updates before all existing project gates and explicit run approval; proprietary editor installation; merge to `main` or production deployment.
 - No workstream may merge another branch. Do not cherry-pick the WS2 grouping prototype into Stage C before the normalization risk review. Keep all research branches isolated.
 - `main` still points to `87ade0f988e725881e3b2f0e16c33061d462707e`; no merge or production modification was made.
+
+
+## Coordinator checkpoint — 30 December 2026, 20:42 UTC
+
+This is a fresh coordinator verification. The workstream branches are independently pushed and remain isolated. No PR was merged. Production \`main\` is unchanged.
+
+### Verified branch tips
+
+| Branch | Latest verified HEAD |
+|---|---|
+| \`torah-ws1-training-corpus-20261230\` | \`0d323abfef4786c16b67143282b36a3d0f28b752\` |
+| \`torah-ws2-blind-evaluation-20261230\` | \`a09604956616faeefca9623523bab62e3439e492\` |
+| \`torah-ws3-gpu-runtime-20261230\` | \`33232409fca1144d7f5eb5a9327bc7d7fda3c590\` |
+| \`torah-ws4-asr-editor-quality-20261230\` | \`0117b50b9b3ab977a0b53f9aa0ffe73fc508adb8\` |
+| \`torah-ws2-clean-repartition-20261230\` | \`9441a7f73e71767486ed34a0cfb38dbdb41421bd\` |
+| \`torah-lab-stage-c\` | \`5543b7e9f2c9eeeed194ad135ea2fd536735d243\` |
+| \`main\` | \`87ade0f988e725881e3b2f0e16c33061d462707e\` |
+
+Each of WS1–WS4 is ahead of its recorded base with zero commits behind: WS1 +25/0, WS2 +52/0, WS3 +40/0, WS4 +42/0. The clean-repartition candidate is a separate branch and is not merged into active WS2.
+
+### WS1 — authorized Tanach training corpus
+
+- Reproducible preparation remains PASS: 45,074 examples (38,444 Train, 6,630 Validation), sourced from 22,537 verses.
+- Both deterministic corpus builds previously passed and reproduced matching inner data/provenance/manifest files.
+- Exact Tanach.us UXLC 2.6 build 27.7 source scope only. The separate preparation approval does not authorize SFT/LoRA or weight changes.
+- No Trainer/Optimizer/adapter/checkpoint was created; no training or weight changes.
+
+### WS2 — clean repartition candidate and Stage C reservation plan
+
+**Completed candidate-only rebuild:**
+- Run [52834895439](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834895439) — SUCCESS.
+- Artifact [18275512040](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834895439/artifacts/18275512040).
+- The isolated candidate rebuilt Train/Validation from the historical allowed artifact and public questions only; it did not download/open the Blind answer key.
+- 114,019 historical records reviewed; 1,736 rows reserved out (1,550 old Train + 186 old Validation); candidate split sizes 100,029 Train / 12,254 Validation.
+- Zero raw exact or normalized Train/Validation collisions; zero remaining 24-character overlap with the 22 approved private source texts; zero remaining overlap with the eight legacy public excerpts.
+- 20/22 source permissions are split-clean; 2 remain blocked due to public-question overlap. The fail-closed validator on this candidate-only manifest reports \`evaluation_gate_passed=true\`, \`packet_generation_authorized_sources=20\`, and \`additional_source_approvals_needed=0\`.
+- Candidate branch and handoff: [WS2 clean repartition handoff](https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-ws2-clean-repartition-20261230/lab/sentence_learning/WS2_CLEAN_REPARTITION_HANDOFF_2026-12-30.md).
+- **Not yet promoted:** this is a candidate in a separate, divergent research branch. The active WS2 authoritative manifest has not been replaced. Do not create a Blind packet based solely on the candidate result.
+
+**Separate Stage C real-source reserved-holdout plan:**
+- New code builds a hash-only manifest for 13 in-scope Stage C sources, preserving the private-only scope and keeping the seven out-of-scope Rambam sources separate. The workflow has \`plan-only\` safeguards and does not create public questions, answer key, packet, or train/validation data.
+- The first actual plan workflow attempts failed in synthetic tests because the test manifest fixture omitted the required normalized 24-gram hash list. The fixture has been updated; the companion read-only test run [52835929216](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52835929216) passed.
+- The real-source plan workflow [52835982821](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52835982821) was queued at this checkpoint after the workflow path filter was expanded to rerun when the manifest builder or tests change. Its actual source-plan result is still pending; no real-source plan is claimed passed yet.
+- The active WS2 branch still has no newly promoted effective Stage C split manifest. Keep the 20/22 clean candidate and the 13-source Stage C plan as separate artifacts/scopes.
+
+**PR #8:** remains Draft and unmerged. Its global normalized grouping patch does not itself reserve the 20 authorized private sources, and its modified full-build workflow can create public Blind questions and answer-key artifacts. Do not merge it or run the full-build workflow until reserved-holdout integration, plan-only gating, and explicit approval are complete.
+
+### WS3 — DictaLM read-only T4x2 load
+
+- Existing hardware preflight [52821161079](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52821161079) passed on two Tesla T4 GPUs; no repeat needed.
+- Software/API and model metadata preflight runs succeeded.
+- Diagnostic [52832771568](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832771568) captured a report with \`status=passed\` for read-only loading of the pinned DictaLM 1.7B checkpoint on each T4, FP16, no missing/unexpected/mismatched checkpoint keys, with approximately 12.1 GB free VRAM after per-device load.
+- All data/training/weights guards were false: no Train/Validation/Blind data loaded, no Trainer/Optimizer/adapter, no forward/train step and no weight changes.
+- Main load workflow [52832050601](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832050601) was still \`in_progress\` at this checkpoint while waiting to download/validate its final report artifact. The diagnostic report is a confirmed read-only load PASS; the full workflow is not yet marked completed. Do not start another GPU session or training.
+
+### WS4 — ASR/editor quality and corpus access
+
+- ASR Stage C validation [52835184633](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52835184633), sentence-learning validation [52835184320](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52835184320), and browser extension fixture smoke [52835184327](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52835184327) passed.
+- The isolated browser test checks exact Public Domain copy and rejects missing sources. It does not prove installation or integration into the proprietary external editor.
+- Authenticated and public Portal Gemara corpus probes [52834967997](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834967997) and [52834968042](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52834968042) completed without obtaining access: all three relevant datasets are gated; zero rows were inspected; no audio or transcript content was saved. Use the dataset owner's access-request process; do not bypass gating.
+- Fresh recording-disjoint test with genuinely human-approved labels remains pending. The old 73-clip set and pilot WER/CER remain exploratory, not confirmatory.
+
+### Global orchestration decision
+
+- **GO:** retain the reproducible WS1 prepared corpus; keep the WS2 candidate artifact for formal review; complete the Stage C plan-only run when its queued CI finishes; retain WS3's read-only T4x2 diagnostic as hardware/model-loading evidence; continue WS4 human-review protocol and authorized-source work.
+- **PENDING:** active-branch adoption of WS2 candidate; real-source Stage C reserved-holdout plan result; final completion of load workflow 52832050601; fresh human-reviewed recording-disjoint ASR test; access approval to gated Portal datasets.
+- **NO-GO:** merge PR #8; trigger Stage C full-build that emits Blind answer-key artifacts; open/download the Blind answer key; generate/score/infer on Blind packets; SFT/LoRA/weight changes; production/main merge/deployment.
+- No change to \`main\`; no merge performed.
