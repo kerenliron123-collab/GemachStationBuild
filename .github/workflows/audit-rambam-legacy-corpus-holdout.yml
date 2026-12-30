@@ -1,0 +1,107 @@
+name: Audit approved Rambam holdouts against legacy corpus
+
+on:
+  push:
+    branches:
+      - torah-ws2-blind-evaluation-20261230
+    paths:
+      - .github/workflows/audit-rambam-legacy-corpus-holdout.yml
+      - lab/sentence_learning/audit_rambam_sources_against_legacy_corpus.py
+      - lab/sentence_learning/test_audit_rambam_sources_against_legacy_corpus.py
+      - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/approved_exact_source_preservation_data.js
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: rambam-legacy-corpus-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-legacy-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download the old primary-text corpus artifact only
+        uses: actions/download-artifact@v4
+        with:
+          name: primary-torah-text-corpus
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51168395142
+          path: legacy-corpus
+
+      - name: Verify the historical source corpus files
+        run: |
+          test -s legacy-corpus/primary-torah-text-corpus.jsonl
+          test -s legacy-corpus/primary-torah-text-corpus-manifest.json
+          sha256sum legacy-corpus/primary-torah-text-corpus.jsonl
+
+      - name: Prepare the approved Rambam 24-gram fingerprints
+        run: |
+          python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
+            --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
+            --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
+            --output build/holdout-manifest.json
+
+      - name: Run synthetic audit tests
+        run: |
+          python -m unittest lab.sentence_learning.test_audit_rambam_sources_against_legacy_corpus -v
+
+      - name: Audit the seven private Rambam sources without exposing source text
+        run: |
+          python lab/sentence_learning/audit_rambam_sources_against_legacy_corpus.py \
+            --input legacy-corpus/primary-torah-text-corpus.jsonl \
+            --manifest build/holdout-manifest.json \
+            --output build/rambam-legacy-corpus-audit.json
+
+      - name: Validate hash-only audit output
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("build/rambam-legacy-corpus-audit.json")
+          report = json.loads(p.read_text(encoding="utf-8"))
+          assert report["status"] == "completed"
+          assert report["legacy_corpus"]["record_count"] == 96758
+          assert report["legacy_corpus"]["rambam_record_count"] == 21
+          assert report["approved_private_rambam_holdout_sources"] == 7
+          assert len(report["sources"]) == 7
+          assert report["privacy"]["source_texts_in_report"] is False
+          assert report["privacy"]["legacy_corpus_texts_in_report"] is False
+          assert report["privacy"]["answer_key_opened"] is False
+          assert report["privacy"]["answer_key_downloaded"] is False
+          assert report["safety"]["blind_packet_created"] is False
+          assert report["safety"]["model_inference_run"] is False
+          assert report["safety"]["training_started"] is False
+          assert report["safety"]["model_weights_changed"] is False
+          for row in report["sources"]:
+              assert "source_text" not in row
+              assert "text" not in row
+          print(json.dumps({
+              "legacy_records": report["legacy_corpus"]["record_count"],
+              "legacy_rambam_records": report["legacy_corpus"]["rambam_record_count"],
+              "sources_with_exact_match": report["summary"]["sources_with_exact_match"],
+              "sources_with_24gram_match": report["summary"]["sources_with_normalized_24gram_match"],
+              "sources_with_any_match": report["summary"]["sources_with_any_legacy_corpus_match"],
+              "sources_without_match": report["summary"]["sources_with_no_legacy_corpus_match"],
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload only the hash-only source match report
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-legacy-corpus-hash-audit
+          path: build/rambam-legacy-corpus-audit.json
+          if-no-files-found: error
+          retention-days: 14
