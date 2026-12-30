@@ -323,3 +323,14 @@ Next: use this integrity-verified old baseline as the overlap reference once a r
 - Direct row-read retry was run for all three Portal candidates under authenticated account `keren123mor`; Parakeet, Evaluation and Evaluation-IL all remain gated/not-granted. Zero rows read.
 - No model or weights changed; no data imported; main/production unchanged.
 
+
+
+## WS4 update — exact-domain shiur and alternate Hebrew sources — 30 December 2026
+
+- Found exact-domain lead `yaacovgg/shiur-clips-flac`, pinned at `0fe106fc0a9dc776c4def06b72f958a2a160d311`, approximately 99.9 GB with many FLAC folders. It has no license tag, no README/LICENSE and no usable audio/text mapping in Dataset Viewer (only 50 text rows). Status is `pending_rights_and_provenance`; do not import until uploader permission, explicit license, provenance and transcript mapping are supplied.
+- Knesset panel-hq is a secondary general-Hebrew candidate, CC-BY-SA-4.0, 40.8 h / 10,972 clips per card; session-disjoint by date per speaker but not speaker-disjoint. Filter metadata returned 2,463 test rows marked hq and 0.5–20s. Not Torah-domain; labels are aligned/filtered but not human-reviewed; audio overlap against GigaAM-He training sources remains pending.
+- YodaLingua-preview exposes 100 Hebrew samples (63 speaker IDs, 50/50 gender values), but its card says transcripts are ASR-generated. The card's claim that attribution is not required conflicts with its CC-BY-4.0 tag. Keep `pending_rights_review`; audio-only review queue is a possible later use.
+- FLEURS remains pending layered license review (audio CC-BY-4.0; FLoRes-derived text source CC-BY-SA-4.0).
+- Portal Parakeet/Evaluation/Evaluation-IL direct row-read retry still returned gated/not-granted for `keren123mor`; zero rows read.
+- No candidate audio/transcript imported; no human labels approved; weights and main/production unchanged.
+
