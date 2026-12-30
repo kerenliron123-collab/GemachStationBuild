@@ -82,8 +82,8 @@ def manifest_for(source_text, excerpt_text):
 
 class StageCReservedHoldoutPlanTests(unittest.TestCase):
     def make_input(self, root):
-        reserved = "בְּרֵאשִׁ֖ית, בָּרָא"
-        same_after_normalization = "בראשית ברא"
+        reserved = "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃"
+        same_after_normalization = "בראשית ברא אלהים את השמים ואת הארץ"
         legacy_excerpt = "קטע ציטוט ציבורי ישן ייחודי"
         rows = [
             source_row("Tanakh", "Genesis", reserved, 0),
@@ -130,6 +130,10 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             self.assertEqual(plan["split_record_counts"]["reserved_holdout"], 3)
             self.assertEqual(
                 plan["public_split_reserved_source_hash_leakage"],
+                {"train": 0, "validation": 0, "test": 0},
+            )
+            self.assertEqual(
+                plan["public_split_reserved_source_component_leakage"],
                 {"train": 0, "validation": 0, "test": 0},
             )
             self.assertEqual(
@@ -193,6 +197,10 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             self.assertFalse(match["exact_sha256_matched"])
             self.assertGreater(match["normalized_24gram_match_count"], 0)
             self.assertEqual(match["matched_source_group_count"], 1)
+            self.assertEqual(
+                plan["public_split_reserved_source_component_leakage"],
+                {"train": 0, "validation": 0, "test": 0},
+            )
             self.assertEqual(plan["public_split_reserved_source_component_leakage"], {
                 "train": 0, "validation": 0, "test": 0,
             })
