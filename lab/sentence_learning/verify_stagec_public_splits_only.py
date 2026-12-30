@@ -223,7 +223,7 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
     ):
         raise ValueError(f"Pending-source quarantine result mismatch: {pending}")
     actual_related_group_report = {
-        item.get("source_group_key"): item.get("prior_and_current_24gram_match_count")
+        item.get("source_group_key"): item.get("matched_24gram_count")
         for item in pending_doc.get("related_source_groups", [])
     }
     if actual_related_group_report != {
