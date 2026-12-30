@@ -1102,5 +1102,25 @@
     "original_artifacts_modified": false,
     "answer_key_opened": false,
     "answer_key_downloaded": false
+  },
+  "primary_print_scan_review": {
+    "audit_id": "torah-foundations-of-torah-primary-scan-review-2026-12-30",
+    "verified_candidates": 5,
+    "references": [
+      "Mishneh Torah, Foundations of the Torah 1:1",
+      "Mishneh Torah, Foundations of the Torah 1:2",
+      "Mishneh Torah, Foundations of the Torah 1:3",
+      "Mishneh Torah, Foundations of the Torah 1:4",
+      "Mishneh Torah, Foundations of the Torah 1:5"
+    ],
+    "proofread_scan_pages": [
+      16,
+      17
+    ],
+    "digital_source_pages_still_unreviewed": 5,
+    "source_text_hashes_not_recomputed_in_this_review": true,
+    "bibliography_caveat_recorded": true,
+    "new_blind_permissions_granted": 0,
+    "training_authorizations_granted": 0
   }
 }
