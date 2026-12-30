@@ -1,8 +1,5 @@
 name: Probe authenticated access to larger Gemara corpora
 on:
-  push:
-    branches:
-      - torah-ws4-asr-editor-quality-20261230
   workflow_dispatch:
 permissions:
   contents: read
