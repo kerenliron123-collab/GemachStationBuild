@@ -284,8 +284,9 @@ def assign_group_splits(
     target_splits: dict[str, set[str]] = collections.defaultdict(set)
     for row in records:
         group = (int(row["book_number"]), int(row["chapter"]))
-        if group in assignment:
-            target_splits[str(row.get("verse_xml_sha256"))].add(assignment[group])
+        target = str(row.get("verse_xml_sha256") or "")
+        if group in assignment and target:
+            target_splits[target].add(assignment[group])
     if any(len(splits) > 1 for splits in target_splits.values()):
         raise ValueError("identical_xml_targets_would_cross_split")
     return assignment, train_groups, validation_groups
