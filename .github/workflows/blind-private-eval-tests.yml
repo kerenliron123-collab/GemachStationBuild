@@ -12,6 +12,8 @@ on:
       - lab/sentence_learning/blind_evaluation_source_permissions.json
       - lab/sentence_learning/blind_evaluation_split_isolation.json
       - lab/sentence_learning/blind_evaluation_split_clean_candidate_requests.jsonl
+      - lab/sentence_learning/blind_evaluation_torat_emet_candidate_permission_requests.jsonl
+      - lab/sentence_learning/blind_evaluation_torat_emet_split_audit.json
       - lab/sentence_learning/blind_evaluation_split_clean_candidates.json
       - lab/sentence_learning/test_blind_evaluation_split_isolation.py
       - lab/sentence_learning/audit_torat_emet_blind_overlap.py
