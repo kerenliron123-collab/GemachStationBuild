@@ -197,3 +197,11 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - Campus IL / KAN / Coursera remain pending because rights are not explicit. YodaLingua is CC-BY-4.0 but manual-gated. HebDB and ivrit.ai are disclosed GigaAM-He training sources and cannot serve as an independent holdout.
 - Portal Parakeet remains the primary Torah-domain candidate; actual row access is still blocked. Do not bypass.
 
+
+
+## WS4 update — FLEURS rights refinement and Portal retry — 30 December 2026
+
+- FLEURS dataset card declares CC-BY-4.0 for the dataset but says the underlying sentences come from FLoRes dev/devtest. Upstream FLoRes-101 is identified as CC-BY-SA-4.0. Separate audio vs reference-text licensing; keep the paired candidate `pending_rights_review`, not approved for training/publication.
+- FLEURS remains general read speech, not Torah-domain. No data rows or audio have been imported, and GigaAM-He source-overlap checks remain incomplete.
+- Direct row-read retry on Portal Parakeet, Evaluation and Evaluation-IL for `keren123mor`: all gated/not-granted; zero rows. Wait for real grant propagation or credential update before the next probe.
+
