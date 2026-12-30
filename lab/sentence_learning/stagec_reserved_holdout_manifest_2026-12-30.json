@@ -18,7 +18,8 @@
     "out_of_scope_rambam_independent_sources": 7,
     "stagec_source_reservations": 13,
     "legacy_excerpt_reservations": 8,
-    "expected_reserved_components_from_existing_simulation": 75
+    "expected_reserved_components_from_existing_simulation": 75,
+    "public_overlap_excluded_sources": 2
   },
   "sources": [
     {
