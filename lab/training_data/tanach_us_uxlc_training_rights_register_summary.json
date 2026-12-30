@@ -1,6 +1,6 @@
 {
   "schema_version": "tanach-us-uxlc-training-rights-register-v1",
-  "status": "publisher_training_permission_verified_project_execution_still_blocked",
+  "status": "publisher_training_permission_verified_dataset_preparation_authorized_training_execution_blocked",
   "source_provider": "Tanach.us Inc.",
   "source_version": "UXLC 2.6",
   "source_build": "27.7",
@@ -50,9 +50,14 @@
   "historical_sefaria_versions_included": false,
   "project_training_run_authorized": false,
   "blind_quality_gate_passed": false,
-  "eligible_for_dataset_creation": false,
+  "eligible_for_dataset_creation": true,
   "dataset_created": false,
   "training_started": false,
   "model_weights_changed": false,
-  "note_he": "נרשמה הרשאת בעל הזכויות לכל 39 קובצי הספרים הלא מסומנים בקובץ UXLC הרשמי בלבד. זהו רישום הרשאת מקור, לא dataset ולא אישור להרצת אימון בפרויקט. נדרשים עדיין אישור פרויקט ושער איכות עיוור."
+  "note_he": "אישור המשתמש מתיר יצירה ובדיקה של מאגר בלבד ממקור UXLC המאושר. דגל הזכאות הישן להכנת מאגר הוחלף בהתאם; הרשאת הרצת אימון, שער האיכות העיוור ושינוי משקולות נשארים false.",
+  "dataset_preparation_authorized_by_user": true,
+  "dataset_preparation_approval_document": "tanach_us_uxlc_sft_dataset_preparation_approval_2026-12-28.json",
+  "dataset_preparation_approval_date": "2026-12-28",
+  "training_execution_authorized": false,
+  "eligibility_scope": "dataset preparation and validation only; does not authorize SFT/LoRA execution or model-weight updates"
 }
