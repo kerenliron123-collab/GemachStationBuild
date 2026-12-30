@@ -135,3 +135,6 @@ The initial note above is superseded where it said no audio/text mapping existed
 The 50-ID file may provide recording-level holdout grouping, but it is not yet proven complete or exclusive against the full manifest/tree. The Dataset Viewer still exposes only a 50-row, one-column text table.
 
 The repository metadata still returns no license; no README/LICENSE was found. Recording and transcript rights, original source provenance, speaker/recording identities, full mapping validation, source-overlap review and human transcript review remain unresolved. Status stays **`pending_rights_and_provenance`**. Do not download/import/train/evaluate/publish derived pairs. See `SHIUR_CLIPS_CORPUS_AUDIT_2026-12-30.md` for the evidence and exact gates.
+### Follow-up metadata check — `yaacovgg/shiur-clips-flac`
+
+A live metadata/profile/Viewer check reconfirmed the pinned public revision and no declared license. The uploader profile exposes no public bio or social/contact link, and the dataset has no public discussion thread. The Dataset Viewer exposes only one 50-row, one-column `text` split; it does not expose the full `manifest.csv` schema or prove correspondence to the 50 shiur IDs. No permission response was found. Status remains `pending_rights_and_provenance`; no audio was downloaded and no data used. See `SHIUR_CLIPS_CORPUS_AUDIT_2026-12-30.md`.
