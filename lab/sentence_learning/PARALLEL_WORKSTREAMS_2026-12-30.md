@@ -251,3 +251,6 @@ Metadata-only inventory [52849733739](https://github.com/kerenliron123-collab/Ge
 13 individual CC0/PD file pages were inspected; they form a candidate queue only (7 sequential Lech Lecha aliyot by one reader, 5 variants of Chukat first aliyah, 1 Bereshit first aliyah). Only the Bereshit file has an exact verse range in the index; all others remain pending. Keep repeated same-passage variants together in one split; no rights-approved or training-approved rows.
 
 Full evidence: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2026-12-30.md` and `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_PERMISSIVE_CANDIDATES_2026-12-30.md`.
+## WS4 correction — verse-reference classification
+
+The first inventory treated any nonempty fifth template field as an exact verse range. This was too broad. Corrected classification: of 2,051 mapping rows, 1,913 have no detail, 138 have detail; 34 rows contain explicit verse spans (43 spans total: 24 standalone rows, 5 embedded single spans, 5 multi-span rows), 51 are chapter labels, 11 boundary descriptions, 42 other notes. Keep chapter labels and explanatory notes out of exact-reference counts; no inference from aliyah names. Corrected metadata run [52851005819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851005819) passed 9 parser tests.
