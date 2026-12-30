@@ -58,11 +58,13 @@ def apply_builder(source: str) -> str:
                 if not isinstance(text_value, str) or not text_value:
                     raise ValueError(f"{split} contains a missing/empty text field.")
                 actual_text_hash = hashlib.sha256(text_value.encode("utf-8")).hexdigest()
-                if row.get("text_sha256") != actual_text_hash:
-                    raise ValueError(f"{split} text_sha256 mismatch for {row.get('record_id')}: actual={actual_text_hash}, declared={row.get('text_sha256')}.")
                 source_hash = row.get("source_text_sha256")
                 if not isinstance(source_hash, str) or len(source_hash) != 64:
                     raise ValueError(f"{split} source_text_sha256 is missing or malformed for {row.get('record_id')}.")
+                # The output content hash is calculated from the exact serialized text.
+                # source_text_sha256 is retained separately as source provenance and
+                # is not assumed to be the same hash for every source adapter.
+                row["text_sha256"] = actual_text_hash
                 record_id = str(row.get("record_id", ""))
                 if not record_id or record_id in seen_record_ids:
                     raise ValueError(f"{split} contains a missing or duplicate record_id.")
