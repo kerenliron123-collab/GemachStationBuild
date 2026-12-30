@@ -1,0 +1,68 @@
+name: Private blind evaluation security tests
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+      - torah-blind-evaluation
+    paths:
+      - lab/sentence_learning/prepare_blind_review.py
+      - lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - lab/sentence_learning/test_blind_evaluation_permissions.py
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/blind_evaluation_split_isolation.json
+      - lab/sentence_learning/CROSS_SPLIT_NORMALIZED_COLLISION_AUDIT_2026-12-30.md
+      - lab/sentence_learning/blind_public_question_collision_exclusions_2026-12-30.json
+      - lab/sentence_learning/blind_evaluation_split_clean_candidate_requests.jsonl
+      - lab/sentence_learning/test_blind_evaluation_split_isolation.py
+      - lab/sentence_learning/BLIND_EVALUATION_SPLIT_AUDIT_2026-12-29.md
+      - lab/sentence_learning/blind_evaluation_source_exclusions.json
+      - lab/sentence_learning/blind_evaluation_source_permission_requests.jsonl
+      - lab/sentence_learning/BLIND_EVALUATION_PERMISSION_PLAN_2026-12-29.md
+      - lab/sentence_learning/test_blind_review.py
+      - lab/sentence_learning/prepare_private_blind_page.py
+      - lab/sentence_learning/test_prepare_private_blind_page.py
+      - lab/sentence_learning/test_private_blind_webcrypto.py
+      - lab/sentence_learning/BLIND_REVIEW_SECURITY_2026-12-28.md
+      - .github/workflows/torah-dictalm-sentence-smoke.yml
+      - .github/workflows/blind-private-eval-tests.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blind-private-eval-security-tests-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Confirm OpenSSL availability
+        run: openssl version
+      - name: Compile changed Python modules
+        run: |
+          python -m py_compile \
+            lab/sentence_learning/prepare_blind_review.py \
+            lab/sentence_learning/prepare_private_blind_page.py \
+            lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - name: Validate separate blind-evaluation source permissions
+        run: python lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - name: Run blind-packet, permission and private-page unit tests
+        working-directory: lab/sentence_learning
+        run: |
+          python -m unittest -v \
+            test_blind_review \
+            test_blind_evaluation_permissions \
+            test_blind_evaluation_split_isolation \
+            test_prepare_private_blind_page \
+            test_private_blind_webcrypto

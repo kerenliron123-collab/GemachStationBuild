@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>בדיקת זכויות לאימון — העורך התורני</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6fa;color:#172033;max-width:1050px;margin:24px auto;padding:0 16px}
+header,.panel,.item{background:#fff;border:1px solid #d9dfeb;border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:0 0 10px}p{line-height:1.6;margin:8px 0}
+.warn{border-right:4px solid #bd7b21;background:#fff8e9;padding:12px;border-radius:8px}
+.muted{color:#647084;font-size:14px}.small{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+label{display:block;font-size:14px;margin:8px 0}
+select,input[type=text],input[type=file]{box-sizing:border-box;font:inherit;padding:9px;border:1px solid #bcc7d8;border-radius:8px;width:100%;background:#fff}
+input[type=checkbox]{width:auto}
+button{font:inherit;border:0;border-radius:9px;padding:11px 16px;background:#173b68;color:white;cursor:pointer;margin:4px}
+button:disabled{opacity:.5;cursor:not-allowed}.status{font-weight:bold;color:#805300}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fb;padding:10px;border-radius:8px;max-height:180px;overflow:auto;font:14px/1.5 Arial}
+a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<h1>שער בדיקת זכויות אימון — העורך התורני</h1>
+<p>הכלי מרכז אסמכתאות והצהרות לצורך בדיקת זכויות נפרדת. הוא אינו מעניק הרשאת אימון ואינו מפעיל אימון.</p>
+<div class="warn"><strong>חשוב:</strong> הבקשה כאן היא לשימוש בטקסט המדויק כדוגמאות SFT, לכיוונון באמצעות LoRA ולעדכון משקולות המודל, לצורך איתור מקור, שחזור מילולי ובדיקת נאמנות בלבד. אישור לשמירת העתק מדויק אינו הרשאה לכך. מילוי הטופס אינו מעניק זכויות; כל חבילה עוברת ביקורת עצמאית.</div>
+<label>בחר קובץ training_rights_review_queue.jsonl
+<input id="file" type="file" accept=".jsonl,.txt"></label>
+<p id="summary" class="muted">טרם נבחר קובץ.</p>
+</header>
+<main id="records"></main>
+<section class="panel">
+<h2>היקף הבדיקה</h2>
+<label><input id="scope" type="checkbox"> היקף הבקשה ברור: שימוש בקטעי המקור המדויקים כדוגמאות אימון SFT, כיוונון באמצעות LoRA ועדכון משקולות המודל — לצורך איתור מקור, שחזור מילולי ובדיקת נאמנות. לא מתבקשים פרפרזה, פירוש, פסיקה או יצירת תוכן חדש.</label>
+<p class="muted">יש לתעד בנפרד הרשאה לאימון ולהשפעה על משקולות המודל; יש לבחור תוכנית הפצה ולציין במפורש האם שימוש מסחרי נכלל. הרשאה להפצה מסחרית או למשקולות פתוחות תידרש רק אם זו תוכנית ההפצה המבוקשת.</p>
+<button id="export" disabled>ייצוא חבילת בדיקה JSONL</button>
+<button id="clear">ניקוי בחירות</button>
+<p id="result" class="muted"></p>
+</section>
+<script>
+(function(){
+"use strict";
+var file=document.getElementById("file"), records=document.getElementById("records");
+var summary=document.getElementById("summary"), exportButton=document.getElementById("export");
+var result=document.getElementById("result"), choices=new Map(), rows=[];
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function field(label,name,placeholder){return '<label>'+label+'<input type="text" data-field="'+name+'" placeholder="'+esc(placeholder||"")+'"></label>';}
+function select(label,name,options){var h='<label>'+label+'<select data-field="'+name+'">';options.forEach(function(o){h+='<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>';});return h+'</select></label>';}
+function isSa(license){return /cc[-\s]?by[-\s]?sa|by-sa/i.test(String(license||""));}
+function isPd(license){return /public[\s-]?domain|cc0/i.test(String(license||""));}
+function isNc(license){return /nc/i.test(String(license||""));}
+function isHttps(value){try{return new URL(value).protocol==="https:"&&!!new URL(value).hostname;}catch(_){return false;}}
+function validPacket(row,d){
+ if(d.decision!=="approved_for_independent_review")return true;
+ if(row.eligible_for_independent_pd_basis_review!==true)return false;
+ if(!d.rights_basis||!isHttps(d.evidence_reference)||!/^[a-f0-9]{64}$/i.test(d.evidence_sha256||""))return false;
+ if(!d.rights_holder_or_basis)return false;
+ if(isPd(row.license)){
+  if(d.rights_basis!=="public_domain_verified"||!d.jurisdiction)return false;
+  if(d.public_domain_training_scope_assessed!==true||d.public_domain_weight_update_scope_assessed!==true)return false;
+ } else {
+  if(!d.ai_training_permission_confirmed||!d.weight_updates_permission_confirmed)return false;
+  if(/^cc/i.test(String(row.license||""))){
+   if(isNc(row.license)){if(d.rights_basis!=="direct_permission")return false;}
+   else if(d.rights_basis!=="cc_license_terms_checked"||!d.license_version)return false;
+  } else if(d.rights_basis!=="direct_permission")return false;
+ }
+ if(!d.distribution_plan||d.distribution_plan==="not_assessed"||!d.reviewer_name||!d.reviewer_role)return false;
+ if(d.distribution_plan==="internal_only"&&![ "allowed","prohibited","not_in_scope"].includes(d.commercial_use_status))return false;
+ if(["open_weights","commercial_release"].includes(d.distribution_plan)&&d.commercial_use_status!=="allowed")return false;
+ if(d.distribution_plan==="other"&&(!d.distribution_plan_details||![ "allowed","prohibited","not_in_scope"].includes(d.commercial_use_status)))return false;
+ if(!d.attribution_plan_confirmed||!d.authorized_to_submit_for_review||!d.user_scope_acknowledged)return false;
+ if(isSa(row.license)&&!d.share_alike_plan_confirmed)return false;
+ return true;
+}
+function updateStatus(index,card){
+ var d=choices.get(rows[index].approval_id)||{};
+ var message="טרם הושלמה חבילת הבדיקה.";
+ if(d.decision==="excluded")message="המקור סומן להחרגה.";
+ else if(d.decision==="pending")message="המקור ממתין להחלטה.";
+ else if(validPacket(rows[index],d))message="חבילת הבדיקה מלאה — ממתינה לביקורת זכויות עצמאית; אינה הרשאת אימון.";
+ card.querySelector('[data-status="'+index+'"]').textContent=message;
+}
+function render(){
+ records.textContent="";
+ rows.forEach(function(row,index){
+  var card=document.createElement("article");card.className="item";
+  var h='<h2>'+esc(row.work)+' — '+esc(row.reference)+'</h2>';
+  h+='<p class="muted">'+esc(row.domain)+' · '+esc(row.edition)+' · רישיון: <strong>'+esc(row.license)+'</strong></p>';
+  h+='<p>'+esc(row.rights_note_he||row.note_he||row.license_evidence||"נדרשת בדיקה עצמאית של מקור הזכויות.")+'</p>';
+  h+='<p class="small"><a href="'+esc(row.source_url)+'" target="_blank" rel="noreferrer">רשומת המקור/הקטלוג</a> · <a href="'+esc(row.version_source_url||row.source_url)+'" target="_blank" rel="noreferrer">רשומת המהדורה/הגרסה</a></p>';
+  if(row.external_source_audit_status){h+='<p class="small">סטטוס בדיקת מקור: '+esc(row.external_source_audit_status)+'</p>';}
+  if(Array.isArray(row.external_source_audit_blockers)&&row.external_source_audit_blockers.length){h+='<p class="small">חסמים שנותרו: '+esc(row.external_source_audit_blockers.join(" · "))+'</p>';}
+  h+='<details><summary>הצגת נוסח המקור והגיבוב</summary><pre>'+esc(row.source_text)+'</pre><p class="muted small">SHA-256: '+esc(row.source_text_sha256)+'</p></details>';
+  h+='<div class="grid">';
+  var decisionOptions=[["pending","בהמתנה"]];
+  if(row.eligible_for_independent_pd_basis_review===true){decisionOptions.push(["approved_for_independent_review","העברה לביקורת זכויות עצמאית"]);}
+  decisionOptions.push(["excluded","להחריג"]);
+  h+=select("החלטה", "decision", decisionOptions);
+  if(row.training_decision==="blocked_source_rights_conflict"){h+='<p class="status">המקור חסום עקב סתירת זכויות. אין להעבירו לביקורת PD עד ליישוב הסתירה.</p>';}
+  else if(row.eligible_for_independent_pd_basis_review!==true){h+='<p class="muted">המקור טרם עבר ביקורת קטלוג מדויקת; אפשר להשאיר בהמתנה או להחריג, אך לא להעבירו לביקורת עצמאית עדיין.</p>';}
+  h+=select("בסיס הזכות", "rights_basis", [["","לא נבחר"],["public_domain_verified","נחלת הכלל — נבדקה בתחום השיפוט"],["cc_license_terms_checked","תנאי רישיון CC נבדקו"],["direct_permission","הרשאה ישירה מבעל הזכויות"]]);
+  h+=field("גרסת רישיון CC (למשל 4.0)", "license_version", "גרסה מדויקת");
+  h+=field("תחום שיפוט (נדרש לנחלת הכלל)", "jurisdiction", "מדינה / תחום שיפוט");
+  h+=field("בעל הזכויות או מקור הבסיס", "rights_holder_or_basis", "שם גורם או תיאור מקור הזכות");
+  h+=field("קישור HTTPS לראיית הזכויות", "evidence_reference", "https://...");
+  h+=field("SHA-256 של מסמך/ראיית הזכויות", "evidence_sha256", "64 תווים הקסדצימליים");
+  h+=field("פירוט תוכנית הפצה אחרת (אם נבחרה)", "distribution_plan_details", "פרטו את אופן השימוש וההפצה");
+  h+=select("האם שימוש מסחרי נכלל בהרשאה המבוקשת?", "commercial_use_status", [["unresolved","טרם הוכרע"],["allowed","מותר במפורש"],["prohibited","אינו מותר"],["not_in_scope","אינו נכלל בבקשה — שימוש פנימי בלבד"]]);
+  h+=select("תוכנית הפצת המודל", "distribution_plan", [["not_assessed","טרם הוגדרה"],["internal_only","שימוש פנימי בלבד"],["open_weights","הפצת משקולות"],["commercial_release","הפצה מסחרית"],["other","אחר — יש לפרט באסמכתה"]]);
+  h+=field("שם הבודק", "reviewer_name", "שם מלא");
+  h+=field("תפקיד / סמכות הבודק", "reviewer_role", "בעל זכויות / נציג / בודק זכויות");
+  h+='</div>';
+  if(isPd(row.license)){
+   h+='<label><input type="checkbox" data-field="public_domain_training_scope_assessed"> נבדק שבסיס נחלת הכלל והראיות מכסים שימוש בטקסט לאימון SFT ולכיוונון LoRA.</label>';
+   h+='<label><input type="checkbox" data-field="public_domain_weight_update_scope_assessed"> נבדק שבסיס נחלת הכלל והראיות מכסים גם עדכון משקולות המודל.</label>';
+  } else {
+   h+='<label><input type="checkbox" data-field="ai_training_permission_confirmed"> בעל הזכויות אישר במפורש שימוש בקטע כדוגמת אימון SFT ובכיוונון באמצעות LoRA.</label>';
+   h+='<label><input type="checkbox" data-field="weight_updates_permission_confirmed"> בעל הזכויות אישר במפורש שהשימוש כולל עדכון משקולות המודל.</label>';
+  }
+  h+='<label><input type="checkbox" data-field="attribution_plan_confirmed"> תוכנית הייחוס והקרדיט תיושם.</label>';
+  h+='<label><input type="checkbox" data-field="share_alike_plan_confirmed"> נבדק וקיים פתרון לתנאי ShareAlike, ככל שהם חלים.</label>';
+  h+='<label><input type="checkbox" data-field="authorized_to_submit_for_review"> אני מוסמך/ת להגיש חבילת זכויות זו לבדיקה או מחזיק/ה באסמכתה מתאימה.</label>';
+  h+='<p class="status" data-status="'+index+'">טרם הושלמה חבילת הבדיקה.</p>';
+  card.innerHTML=h;records.appendChild(card);
+  var saved=choices.get(row.approval_id)||{};
+  ["decision","rights_basis","license_version","jurisdiction","rights_holder_or_basis","evidence_reference","evidence_sha256","commercial_use_status","distribution_plan","distribution_plan_details","reviewer_name","reviewer_role","ai_training_permission_confirmed","weight_updates_permission_confirmed","public_domain_training_scope_assessed","public_domain_weight_update_scope_assessed","attribution_plan_confirmed","share_alike_plan_confirmed","authorized_to_submit_for_review"].forEach(function(name){
+   var el=card.querySelector('[data-field="'+name+'"]');if(!el)return;
+   if(el.type==="checkbox")el.checked=!!saved[name];else if(saved[name]!==undefined)el.value=saved[name];
+  });
+  updateStatus(index,card);
+ });
+ summary.textContent=rows.length+" מקורות נטענו. הטופס אינו מעניק הרשאת אימון.";
+ exportButton.disabled=!rows.length;
+}
+records.addEventListener("change",function(event){
+ var el=event.target,name=el.getAttribute("data-field"),card=el.closest(".item");
+ if(!name||!card)return;
+ var index=Number(card.querySelector("[data-status]").getAttribute("data-status"));
+ if(!rows[index])return;
+ var saved=choices.get(rows[index].approval_id)||{};
+ saved[name]=el.type==="checkbox"?el.checked:el.value;choices.set(rows[index].approval_id,saved);
+ updateStatus(index,card);
+});
+file.addEventListener("change",function(){
+ var selected=file.files&&file.files[0];if(!selected)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  try{
+   rows=String(reader.result).split(/\r?\n/).filter(function(line){return line.trim();}).map(function(line){return JSON.parse(line);});
+   choices.clear();render();result.textContent="הקובץ נטען. בדקו כל אסמכתה מול המקור המתאים.";
+  }catch(error){rows=[];records.textContent="";exportButton.disabled=true;summary.textContent="שגיאה בטעינת הקובץ.";result.textContent=error.message;}
+ };
+ reader.readAsText(selected,"utf-8");
+});
+exportButton.addEventListener("click",function(){
+ if(!document.getElementById("scope").checked){result.textContent="יש לאשר תחילה את היקף הבדיקה המצומצם.";return;}
+ var invalid=rows.filter(function(row){var d=choices.get(row.approval_id)||{decision:"pending"};return d.decision==="approved_for_independent_review"&&!validPacket(row,d);});
+ if(invalid.length){result.textContent="לא ניתן לייצא: "+invalid.length+" חבילות שסומנו להעברה לביקורת חסרות שדות או אסמכתאות נדרשים.";return;}
+ var output=rows.map(function(row){
+  var d=choices.get(row.approval_id)||{};
+  return {
+   approval_id:row.approval_id,source_text_sha256:row.source_text_sha256,domain:row.domain,
+   reference:row.reference,license:row.license,
+   decision:d.decision||"pending",
+   requested_scope:"sft_lora_model_weight_training_for_exact_source_retrieval_verbatim_reconstruction_and_fidelity_evaluation",
+   rights_basis:d.rights_basis||null,license_version:d.license_version||null,
+   jurisdiction:d.jurisdiction||null,rights_holder_or_basis:d.rights_holder_or_basis||null,
+   evidence_reference:d.evidence_reference||null,evidence_sha256:d.evidence_sha256||null,
+   ai_training_permission_confirmed:!!d.ai_training_permission_confirmed,
+   weight_updates_permission_confirmed:!!d.weight_updates_permission_confirmed,
+   public_domain_training_scope_assessed:!!d.public_domain_training_scope_assessed,
+   public_domain_weight_update_scope_assessed:!!d.public_domain_weight_update_scope_assessed,
+   commercial_use_status:d.commercial_use_status||"unresolved",
+   distribution_plan:d.distribution_plan||"not_assessed",
+   distribution_plan_details:d.distribution_plan_details||null,
+   attribution_plan_confirmed:!!d.attribution_plan_confirmed,
+   share_alike_plan_confirmed:!!d.share_alike_plan_confirmed,
+   reviewer_name:d.reviewer_name||null,reviewer_role:d.reviewer_role||null,
+   authorized_to_submit_for_review:!!d.authorized_to_submit_for_review,
+   user_scope_acknowledged:true,decided_at:new Date().toISOString()
+  };
+ });
+ var blob=new Blob([output.map(function(row){return JSON.stringify(row);}).join("\n")+"\n"],{type:"application/x-ndjson;charset=utf-8"});
+ var url=URL.createObjectURL(blob),anchor=document.createElement("a");anchor.href=url;anchor.download="training_rights_decisions.jsonl";
+ document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+ var submitted=output.filter(function(row){return row.decision==="approved_for_independent_review";}).length;
+ result.textContent="נוצרה חבילת החלטות: "+submitted+" מקורות הועברו לביקורת זכויות עצמאית. אף מקור לא אושר לאימון.";
+});
+document.getElementById("clear").addEventListener("click",function(){choices.clear();document.getElementById("scope").checked=false;render();result.textContent="הבחירות נוקו.";});
+})();
+</script>
+</body>
+</html>

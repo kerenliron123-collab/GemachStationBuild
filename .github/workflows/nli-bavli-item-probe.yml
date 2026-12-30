@@ -1,0 +1,38 @@
+name: Inspect public-domain NLI Bavli item
+
+on:
+  push:
+    branches:
+      - torah-lab-direct-data-probe
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-item:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Install HTTP dependency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check requests
+      - name: Inspect NLI public-domain item metadata
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python lab/nli_bavli_item_probe.py | Tee-Object -FilePath "nli-bavli-item-probe.log"
+          if ($LASTEXITCODE -ne 0) { throw "NLI item probe failed." }
+      - name: Upload item report
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-bavli-item-probe
+          path: |
+            nli-bavli-item-probe.json
+            nli-bavli-item-probe.log
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "compatibility_type": "read_only_upstream_selector_contract",
+  "upstream": {
+    "repository": "netivdosIL/style-editor-models",
+    "branch": "main",
+    "commit": "5f6d0b6959994189b6cb6caf827240ccd3f4e120",
+    "file": "editor/style-editor.html",
+    "file_blob_sha": "4ebe8d793f52c0488b56e22bc1c6f63bf39ff871",
+    "checked_date": "2026-12-27",
+    "access": "read_only_push_false",
+    "license": "proprietary_all_rights_reserved",
+    "note": "Metadata and DOM selector contract only; no proprietary source code is copied."
+  },
+  "integration": {
+    "runtime_module": "editor_runtime_integration.js",
+    "capability_inspection": "inspectEditor",
+    "model_readiness_inspection": "inspectModelReadiness",
+    "source_integrity_modes": [
+      "editable",
+      "locked",
+      "mixed"
+    ],
+    "source_integrity_hash": "SHA-256",
+    "mutation_verification": "exact Unicode text diff with protected-range re-anchoring"
+  },
+  "selectors": {
+    "editor": "editor",
+    "mode": "tb-text-mode",
+    "panelToggle": "panel-toggle",
+    "offlineSettings": "tb-offline-settings",
+    "torahRules": "tr-open-voice",
+    "dictationFixes": "dfix-open",
+    "runReview": "chk-run-all",
+    "spelling": "chk-spell",
+    "terms": "chk-terms",
+    "proof": "chk-proof",
+    "punctuationPanel": "pn-open",
+    "punctuationRun": "pn-punct-run",
+    "punctuationEnabled": "chk-punct-run",
+    "nikudRun": "pn-nikud-run",
+    "nikudEnabled": "chk-nikud-run",
+    "combinedPunctuationNikud": "pn-run-all",
+    "micOnline": "tb-mic",
+    "micOffline": "tb-mic-offline",
+    "tts": "tb-tts",
+    "save": "save-btn",
+    "files": "files-btn",
+    "exportWord": "export-btn",
+    "print": "print-btn",
+    "clear": "clear-page-btn",
+    "undo": "tb-undo",
+    "redo": "tb-redo",
+    "aiSettings": "set-ai"
+  }
+}

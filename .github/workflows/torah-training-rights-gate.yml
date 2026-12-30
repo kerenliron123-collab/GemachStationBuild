@@ -1,0 +1,157 @@
+name: Torah training-rights gate validation
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/build_training_rights_review.py
+      - lab/training_data/test_training_rights_review.py
+      - lab/training_data/sft_source_exclusions.jsonl
+      - lab/training_data/validate_training_rights_decisions.py
+      - lab/training_data/test_validate_training_rights_decisions.py
+      - lab/training_data/training_rights_decisions.jsonl
+      - lab/training_data/sft_source_exclusions.jsonl
+      - lab/training_data/training-rights-review.html
+      - lab/sentence_learning/human_approvals.jsonl
+      - lab/sentence_learning/adapt_training_corpus_to_sft.py
+      - lab/sentence_learning/test_adapt_training_corpus_to_sft.py
+      - lab/sentence_learning/prepare_sft_dataset.py
+      - lab/sentence_learning/test_prepare_sft_dataset.py
+      - .github/workflows/torah-training-rights-gate.yml
+  workflow_dispatch:
+    inputs:
+      corpus_run_id:
+        description: Successful run containing the train-validation corpus artifact
+        required: false
+        default: "51988156675"
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate rights and adapter unit tests
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_training_rights_review.py'
+          python -m unittest discover -s lab/training_data -p 'test_validate_training_rights_decisions.py'
+          python -m unittest discover -s lab/sentence_learning -p 'test_adapt_training_corpus_to_sft.py'
+      - name: Build review queue from current human source approvals
+        run: |
+          python lab/training_data/build_training_rights_review.py \
+            --approvals lab/sentence_learning/human_approvals.jsonl \
+            --exclusions lab/training_data/sft_source_exclusions.jsonl \
+            --output training_rights_review_queue.jsonl
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("training_rights_review_summary.json").read_text(encoding="utf-8"))
+          if summary.get("training_authorized_records") != 0:
+              raise SystemExit("Existing exact-copy consents must not be upgraded to training permission.")
+          if summary.get("training_started") is not False or summary.get("model_weights_changed") is not False:
+              raise SystemExit("Rights preflight must not start training or modify model weights.")
+          if summary.get("review_queue_records") != 15:
+              raise SystemExit(f"Expected 14 active review sources, got {summary.get('review_queue_records')}")
+          if summary.get("user_excluded_sft_candidates") != 2:
+              raise SystemExit("The two user-requested exclusions were not applied to the review queue.")
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          PY
+      - name: Validate submitted rights-review packets (never authorizes training)
+        run: |
+          python lab/training_data/validate_training_rights_decisions.py \
+            --queue training_rights_review_queue.jsonl \
+            --decisions lab/training_data/training_rights_decisions.jsonl \
+            --output-dir build/rights-review
+      - name: Download train-validation artifact only
+        uses: actions/download-artifact@v4
+        with:
+          name: torah-training-validation-corpus
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.corpus_run_id || '51988156675' }}
+          path: build/corpus-artifact
+      - name: Unpack isolated train-validation files
+        run: |
+          unzip -q build/corpus-artifact/torah-training-validation.zip -d build/corpus
+          test -f build/corpus/manifest.json
+          test -f build/corpus/train.jsonl.gz
+          test -f build/corpus/validation.jsonl.gz
+          test ! -f build/corpus/test.jsonl.gz
+      - name: Run SFT adapter preflight against the real corpus
+        run: |
+          python lab/sentence_learning/adapt_training_corpus_to_sft.py \
+            --corpus-dir build/corpus \
+            --rights-queue training_rights_review_queue.jsonl \
+            --exclusions training_rights_review_exclusions.jsonl \
+            --output-dir build/sft-preflight
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/sft-preflight/preflight_report.json").read_text(encoding="utf-8"))
+          if report.get("rights_queue_records") != 15:
+              raise SystemExit("Unexpected active rights-queue size.")
+          if report.get("sft_exclusion_records") != 2 or report.get("active_rights_queue_records") != 15:
+              raise SystemExit("The two user-elected SFT exclusions were not applied exactly.")
+          if report.get("total_reviewed_source_records") != 17:
+              raise SystemExit("The two excluded source records must remain in the audit count.")
+          if report.get("corpus_exact_matches") != 15 or report.get("matched_but_pending_training_rights") != 15:
+              raise SystemExit("Expected the remaining 15 sources to match and remain pending separate training rights.")
+          if report.get("unmatched_or_metadata_mismatch") != 0:
+              raise SystemExit("Active rights queue still contains an unmatched source.")
+          if report.get("eligible_training_examples") != 0:
+              raise SystemExit("No example may qualify without separate training authorization.")
+          if report.get("training_started") is not False or report.get("model_weights_changed") is not False:
+              raise SystemExit("Preflight must not start training or alter weights.")
+          if report.get("corpus_test_partition_read") is not False or report.get("blind_test_answer_key_read") is not False:
+              raise SystemExit("Blind-test material must remain isolated.")
+          if report.get("dataset_prepared") is not False or Path("build/sft-preflight/dataset").exists():
+              raise SystemExit("An SFT dataset must not be created while the rights gate is closed.")
+          print(json.dumps({
+              "status": report["status"],
+              "rights_queue_records": report["rights_queue_records"],
+              "active_rights_queue_records": report["active_rights_queue_records"],
+              "sft_exclusion_records": report["sft_exclusion_records"],
+              "user_excluded_sources": report["user_excluded_sources"],
+              "corpus_exact_matches": report["corpus_exact_matches"],
+              "matched_but_pending_training_rights": report["matched_but_pending_training_rights"],
+              "unmatched_or_metadata_mismatch": report["unmatched_or_metadata_mismatch"],
+              "eligible_training_examples": report["eligible_training_examples"],
+              "training_started": report["training_started"],
+              "model_weights_changed": report["model_weights_changed"]
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Assemble downloadable source-rights review packet
+        run: |
+          mkdir -p build/training-rights-review
+          cp training_rights_review_queue.jsonl build/training-rights-review/
+          cp training_rights_review_summary.json build/training-rights-review/
+          cp training_rights_review_exclusions.jsonl build/training-rights-review/
+          cp lab/training_data/training-rights-review.html build/training-rights-review/
+          cp build/rights-review/rights_review_submission_report.json build/training-rights-review/
+          cp build/rights-review/rights_review_submission_status.jsonl build/training-rights-review/
+          cp build/sft-preflight/preflight_report.json build/training-rights-review/
+          cp lab/training_data/sft_source_exclusions.jsonl build/training-rights-review/
+          if [ -f lab/training_data/training_rights_decisions.jsonl ]; then cp lab/training_data/training_rights_decisions.jsonl build/training-rights-review/; fi
+      - name: Upload review packet and preflight diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-training-rights-review-package
+          path: build/training-rights-review/
+          retention-days: 30
+
+      - name: Keep the standalone SFT preflight artifact name for compatibility
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-sft-adapter-preflight
+          path: build/sft-preflight/preflight_report.json
+          retention-days: 30

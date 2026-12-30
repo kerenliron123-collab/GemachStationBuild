@@ -1,0 +1,61 @@
+name: Download remaining Public Domain Torah scan candidates
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/download-public-domain-torah-scans.yml
+      - lab/training_data/download_commons_pd_scan_candidate.py
+      - lab/training_data/test_download_commons_pd_scan_candidate.py
+      - lab/training_data/audit_commons_leiden_pd_scans.py
+      - lab/training_data/test_audit_commons_leiden_pd_scans.py
+      - lab/training_data/external_public_domain_scan_sources.jsonl
+  workflow_dispatch:
+concurrency:
+  group: download-pd-torah-scans-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  download-verified-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - candidate: yerushalmi-bomberg-venice-1523-hebrewbooks-45298-commons-20261227
+            artifact: yerushalmi-bomberg-venice-1523-scan
+          - candidate: shulchan-aruch-oc-maginei-1893-volume1-commons-pdm-20261227
+            artifact: shulchan-aruch-oc-maginei-1893-volume1-scan
+          - candidate: shulchan-aruch-oc-maginei-1893-volume2-commons-pdm-20261227
+            artifact: shulchan-aruch-oc-maginei-1893-volume2-scan
+    name: Scan ${{ matrix.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PDF page verifier
+        run: python -m pip install --quiet pypdf
+      - name: Run download integrity tests
+        run: python -m unittest discover -s lab/training_data -p 'test_download_commons_pd_scan_candidate.py' -v
+      - name: Download only after file-level Public Domain verification
+        run: |
+          python lab/training_data/download_commons_pd_scan_candidate.py \
+            --manifest lab/training_data/external_public_domain_scan_sources.jsonl \
+            --candidate-id '${{ matrix.candidate }}' \
+            --output-dir build/scans \
+            --summary build/scan-summary.json
+      - name: Upload original scan and integrity summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            build/scans/*.pdf
+            build/scan-summary.json
+          if-no-files-found: error
+          retention-days: 30

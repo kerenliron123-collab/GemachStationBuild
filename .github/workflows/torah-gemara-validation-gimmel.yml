@@ -1,0 +1,65 @@
+name: Select Gimmel correction threshold on Gemara validation split
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validation-gimmel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install audio and ASR runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsndfile1 ffmpeg unzip
+          python -m pip install --upgrade pip wheel setuptools
+          python -m pip install --no-cache-dir torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir "git+https://github.com/salute-developers/GigaAM.git@7447938d791c4f3e643386ee22c33777004293a5"
+          python -m pip install --no-cache-dir huggingface_hub soundfile numpy onnxruntime tokenizers==0.21.4
+      - name: Download source-recording-disjoint Stage-C data
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-gemara-stage-c-data
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51290229063
+          path: data
+      - name: Download the exact selected GigaAM-He checkpoint
+        run: hf download asfberlin/fast-hebrew-asr gigaam-he-twostage.ckpt --revision f374969f14a6c7b9d5a829f8bfb80de041931f8b --local-dir ./models/fast-hebrew-asr
+      - name: Run original GigaAM-He on the validation split only
+        run: |
+          python lab/asr_stage_c/eval_gigaam_baseline.py \
+            --test data/splits/val.tsv \
+            --audio-root data/audio \
+            --base-checkpoint models/fast-hebrew-asr/gigaam-he-twostage.ckpt \
+            --output-predictions validation/gemara_val_predictions.jsonl \
+            --output-report validation/gemara_val_baseline.json \
+            --device cpu
+      - name: Download and verify the already-selected Gimmel model
+        run: |
+          curl --fail --location --retry 3 --output gimmel.zip https://github.com/netivdosIL/style-editor-models/releases/download/models-v1/hebrew-gimmel-model.zip
+          echo "74089682932c8a609a974122aeb03c50c290d72b4c472417ded16f7c17a198a5  gimmel.zip" | sha256sum --check
+          mkdir -p gimmel
+          unzip -q gimmel.zip -d gimmel
+      - name: Evaluate score-sum Gimmel correction on validation only
+        run: |
+          python lab/asr_stage_c/eval_gimmel_postprocess.py \
+            --train-manifest data/splits/train.tsv \
+            --baseline-predictions validation/gemara_val_predictions.jsonl \
+            --gimmel-dir gimmel \
+            --margins 0,0.25,0.5,1,2,4 \
+            --output-dir validation/gimmel
+      - name: Upload validation-only threshold selection report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemara-gimmel-validation-thresholds
+          path: validation/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6

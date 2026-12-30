@@ -1,0 +1,127 @@
+name: Torah sentence learning lab validation
+# Includes the editor feature-coordination policy tests; research branch only.
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/torah-sentence-learning-lab.yml
+      - lab/sentence_learning/**/*.py
+      - lab/sentence_learning/**/*.json
+      - lab/sentence_learning/**/*.jsonl
+      - lab/sentence_learning/**/*.js
+      - lab/sentence_learning/**/*.cjs
+      - lab/sentence_learning/**/*.html
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate committed read-only runtime permission chain
+        run: |
+          python lab/sentence_learning/validate_runtime_memory_permissions.py
+      - name: Compile and run Python tests
+        run: |
+          python -m py_compile lab/sentence_learning/sentence_lab.py lab/sentence_learning/source_preservation_output_gate.py lab/sentence_learning/validate_runtime_memory_permissions.py lab/sentence_learning/build_runtime_retrieval_permission_requests.py
+          cd lab/sentence_learning
+          python -m unittest
+      - name: Build pending per-source runtime retrieval permission requests
+        run: |
+          python lab/sentence_learning/build_runtime_retrieval_permission_requests.py \
+            --output build/runtime-retrieval-permission-requests.jsonl \
+            --summary build/runtime-retrieval-permission-summary.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("build/runtime-retrieval-permission-summary.json").read_text(encoding="utf-8"))
+          requests = [
+              json.loads(line)
+              for line in Path("build/runtime-retrieval-permission-requests.jsonl").read_text(encoding="utf-8").splitlines()
+              if line.strip()
+          ]
+          if summary.get("status") != "pending_review_queue_built":
+              raise SystemExit("Runtime permission request queue was not built.")
+          if summary.get("new_permission_requests") != len(requests):
+              raise SystemExit("Request queue count does not match its summary.")
+          if summary.get("runtime_retrieval_authorized_by_this_queue") != 0:
+              raise SystemExit("A pending request must never authorize runtime retrieval.")
+          if summary.get("training_authorized_by_this_queue") != 0:
+              raise SystemExit("A runtime retrieval request must never authorize training.")
+          if summary.get("already_authorized_not_duplicated") != 20:
+              raise SystemExit("The 20 currently active permissions must not be duplicated.")
+          if summary.get("new_permission_requests") != 0 or summary.get("requests_pending_user_decision") != 0 or len(requests) != 0:
+              raise SystemExit("The newly approved Bava Metzia read-only permission must not remain in the pending request queue.")
+          permission_rows = [
+              json.loads(line)
+              for line in Path("lab/sentence_learning/runtime_memory_permissions.jsonl").read_text(encoding="utf-8").splitlines()
+              if line.strip()
+          ]
+          bava = next((item for item in permission_rows if item.get("source_id") == "gemara_bavli-86c745d083600e77c26b"), None)
+          if (
+              bava is None
+              or bava.get("permission_status") != "approved"
+              or bava.get("runtime_retrieval_allowed") is not True
+              or bava.get("usage_scope") != "read_only_exact_source_retrieval"
+              or bava.get("source_text_sha256") != "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766"
+              or bava.get("private_blind_holdout_eligible") is not False
+              or bava.get("blind_evaluation_allowed") is not False
+              or any(bava.get(key) is not False for key in ("sft_eligible", "lora_eligible", "model_rewrite_allowed", "model_weights_update_allowed"))
+          ):
+              raise SystemExit("Bava Metzia must have exact read-only retrieval permission only; Blind and training stay disabled.")
+          if summary.get("blocked_due_known_rights_conflict") != 1:
+              raise SystemExit("The known Choshen Mishpat rights conflict must stay blocked.")
+          if summary.get("active_runtime_permissions_overlapping_public_test_sources_not_private_holdout") != 1:
+              raise SystemExit("Genesis 1:3 remains excluded from private blind evaluation even after retrieval approval.")
+          if summary.get("incomplete_or_unverifiable_approval_records") != 1:
+              raise SystemExit("The incomplete source approval must remain excluded.")
+          if summary.get("sft_only_excluded_sources_retained_for_separate_retrieval_review") != 1:
+              raise SystemExit("The Genesis SFT-only exclusion must remain marked separately; Choshen Mishpat is blocked by rights.")
+          for item in requests:
+              if item.get("request_status") != "pending_user_decision" or item.get("permission_status") != "not_approved":
+                  raise SystemExit("A request was not left pending.")
+              if item.get("runtime_retrieval_allowed") is not False:
+                  raise SystemExit("A pending request has runtime retrieval enabled.")
+              if any(item.get(key) is not False for key in (
+                  "sft_eligible", "lora_eligible", "model_rewrite_allowed", "model_weights_update_allowed"
+              )):
+                  raise SystemExit("A pending request has an open training or rewrite flag.")
+              if item.get("private_blind_holdout_eligible") is not False:
+                  raise SystemExit("A public or existing source was marked as a private holdout.")
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          print("BAVA_METZIA_RUNTIME_RETRIEVAL_APPROVED_READ_ONLY; NO_BLIND_HOLDOUT_OR_TRAINING")
+          PY
+      - name: Upload source-specific retrieval permission request packet
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-runtime-retrieval-permission-request-packet
+          path: |
+            build/runtime-retrieval-permission-requests.jsonl
+            build/runtime-retrieval-permission-summary.json
+            lab/sentence_learning/runtime_retrieval_permission_exclusions.jsonl
+          retention-days: 30
+  node-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check and run source bridge tests
+        run: |
+          node --check lab/sentence_learning/editor_source_review_bridge.js
+          node --check lab/sentence_learning/editor_feature_integration.js
+          node --check lab/sentence_learning/editor_runtime_integration.js
+          node --check lab/sentence_learning/editor_runtime_integration_bootstrap.js
+          node --check lab/sentence_learning/approved_source_retrieval.js
+          node --test --test-reporter=spec lab/sentence_learning/editor_source_review_bridge.test.cjs lab/sentence_learning/editor_feature_integration.test.cjs lab/sentence_learning/editor_runtime_integration.test.cjs lab/sentence_learning/editor_runtime_integration_bootstrap.test.cjs lab/sentence_learning/approved_source_retrieval.test.cjs

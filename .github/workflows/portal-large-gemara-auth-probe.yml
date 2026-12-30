@@ -1,0 +1,29 @@
+name: Probe authenticated access to larger Gemara corpora
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    environment: HF_SC
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HF_TOKEN: ${{ secrets.NF_ }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dataset access and audio metadata dependencies
+        run: python -m pip install --disable-pip-version-check "datasets==3.3.2" pyarrow
+      - name: Probe three authenticated rows from each large corpus
+        run: python lab/asr_stage_c/probe_portal_large_gemara.py
+      - name: Upload bounded access report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-large-gemara-access-probe
+          path: portal-large-gemara-probe.json
+          if-no-files-found: warn
+          retention-days: 30

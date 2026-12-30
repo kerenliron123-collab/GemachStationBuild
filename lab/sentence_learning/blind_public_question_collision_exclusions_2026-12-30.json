@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "audit_id": "torah-public-blind-normalized-collision-audit-2026-12-30",
+  "source_snapshot": {
+    "corpus_run_id": 52008908088,
+    "corpus_commit": "e89ed83c75f5d23682b9a283e6e70e410837a14",
+    "train_validation_artifact_id": 17934748913,
+    "train_validation_sha256": "3a8abe7131adf766678430579fc9cb2ad96094e08d4966ddcf1a61bea1dd4fa6",
+    "public_questions_artifact_id": 17935556904,
+    "public_questions_sha256": "48a34c8e38d9e9291c764a91097725e389393b2841be2f75e4029520b43c4f05",
+    "train_records": 101539,
+    "validation_records": 12480,
+    "public_questions": 24652,
+    "excerpt_questions": 12326
+  },
+  "normalization": {
+    "unicode": "NFKC",
+    "html_entities_decoded": true,
+    "lowercase": true,
+    "remove_unicode_marks": true,
+    "punctuation_symbols_to_spaces": true,
+    "collapse_whitespace": true
+  },
+  "collisions": {
+    "train_validation_pairs": 10,
+    "train_blind_pairs": 7,
+    "validation_blind_pairs": 1,
+    "total_pairs": 18,
+    "raw_exact_text_sha256_cross_split_matches": 0,
+    "affected_blind_excerpt_questions": 8
+  },
+  "affected_question_ids": [
+    "d6b67eae267871db58d690df",
+    "22b8ea66286f069c9942b9cd",
+    "835d732945683603e92fea0f",
+    "696a771f81374c1a6be16577",
+    "6e99d33b04ed8b7635a9df39",
+    "b01d753f5be4095dfb753c04",
+    "749aa444cebf6e548251fbd3",
+    "73528099b7cd04176dc50065"
+  ],
+  "disposition": {
+    "status": "excluded_from_independent_excerpt_metrics",
+    "do_not_count_as_independent_heldout_excerpt_evidence": true,
+    "original_artifacts_modified": false,
+    "rebuild_required_for_clean_future_split": true,
+    "excluded_from_independent_excerpt_metrics": true,
+    "exclusion_reason": "Normalized text collisions with Train or Validation; preserve original question artifacts unchanged and exclude only the eight affected excerpt questions from independent held-out excerpt metrics.",
+    "metric_scope": "reference-only questions and unaffected excerpt questions remain separately reportable; no answer-key access or model scoring is implied."
+  },
+  "privacy": {
+    "answer_key_opened": false,
+    "answer_key_downloaded": false
+  },
+  "safety": {
+    "source_permissions_changed": false,
+    "training_authorizations_changed": false,
+    "packet_created": false,
+    "model_inference_run": false,
+    "training_started": false,
+    "model_weights_changed": false
+  }
+}

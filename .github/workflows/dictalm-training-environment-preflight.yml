@@ -1,0 +1,260 @@
+name: DictaLM training software and model metadata preflight
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/sentence_learning/dictalm_environment_preflight.py
+      - lab/sentence_learning/dictalm_lora_training_requirements.txt
+      - lab/sentence_learning/train_dictalm_lora.py
+      - .github/workflows/dictalm-training-environment-preflight.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dictalm-training-environment-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu-software-and-metadata-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: lab/sentence_learning/dictalm_lora_training_requirements.txt
+      - name: Install pinned CPU PyTorch for non-training software checks
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Install the pinned Hugging Face SFT/LoRA stack
+        run: |
+          python -m pip install -r lab/sentence_learning/dictalm_lora_training_requirements.txt
+          python -m pip check
+          python -m pip freeze > build-dictalm-requirements-freeze.txt
+      - name: Check the pinned SFTConfig and LoRA API contracts, then inspect DictaLM metadata only
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          TOKENIZERS_PARALLELISM: "false"
+        run: |
+          mkdir -p build-dictalm-environment
+          PYTHONPATH=lab/sentence_learning python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          import torch
+          from accelerate import init_empty_weights
+          from datasets import Dataset
+          from peft import LoraConfig, TaskType
+          from tokenizers import Tokenizer, models, pre_tokenizers
+          from transformers import (
+              AutoConfig, AutoModelForCausalLM, GPT2Config, GPT2LMHeadModel,
+              PreTrainedTokenizerFast,
+          )
+          from trl import SFTConfig, SFTTrainer
+
+          from dictalm_environment_preflight import MODEL_ID, run_environment_preflight
+
+          output = Path("build-dictalm-environment")
+          report = run_environment_preflight(
+              output,
+              min_free_vram_gb=8.0,
+              require_cuda=False,
+              resolve_latest_model=True,
+              require_model_revision=True,
+              inspect_model=True,
+          )
+
+          if report.get("errors"):
+              raise SystemExit("Environment preflight errors: " + json.dumps(report["errors"]))
+          if report["libraries"]["missing_or_incompatible"]:
+              raise SystemExit("Missing/incompatible libraries were reported.")
+          api = report["libraries"]["api_contract"]
+          if api.get("checked") is not True or api.get("issues"):
+              raise SystemExit("TRL/Transformers/PEFT/Datasets API contract is not clean.")
+          revision = report.get("model_revision")
+          if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+              raise SystemExit("DictaLM model revision was not resolved to a fixed commit SHA.")
+          model_metadata = report.get("model_metadata") or {}
+          if model_metadata.get("revision") != revision:
+              raise SystemExit("DictaLM tokenizer/config metadata revision differs from the pinned revision.")
+          if model_metadata.get("chat_template_present") is not True:
+              raise SystemExit("DictaLM tokenizer has no chat template.")
+          if model_metadata.get("weight_tensors_downloaded") is not False:
+              raise SystemExit("Model-weight download is forbidden in this metadata-only check.")
+
+          # Build a model skeleton on the meta device from the pinned config only.
+          # This verifies real Qwen3 LoRA target names without downloading/loading weights.
+          model_config = AutoConfig.from_pretrained(
+              MODEL_ID, revision=revision, trust_remote_code=False
+          )
+          with init_empty_weights():
+              architecture_probe = AutoModelForCausalLM.from_config(
+                  model_config, trust_remote_code=False
+              )
+          target_modules = [
+              "q_proj", "k_proj", "v_proj", "o_proj",
+              "gate_proj", "up_proj", "down_proj",
+          ]
+          module_suffixes = [
+              name.rsplit(".", 1)[-1] for name, _ in architecture_probe.named_modules()
+          ]
+          target_counts = {name: module_suffixes.count(name) for name in target_modules}
+          missing_targets = [name for name, count in target_counts.items() if count < 1]
+          non_meta_parameters = [
+              name for name, parameter in architecture_probe.named_parameters()
+              if parameter.device.type != "meta"
+          ]
+          if missing_targets:
+              raise SystemExit("Pinned model architecture is missing LoRA targets: " + ", ".join(missing_targets))
+          if non_meta_parameters:
+              raise SystemExit("Architecture-only probe allocated real model parameters: " + ", ".join(non_meta_parameters[:10]))
+          del architecture_probe
+
+          # Instantiate the same training configuration as the production adapter,
+          # but against a tiny random in-memory model. No dataset or real model weights
+          # are loaded and trainer.train() is deliberately never called.
+          lora = LoraConfig(
+              task_type=TaskType.CAUSAL_LM,
+              r=8,
+              lora_alpha=16,
+              lora_dropout=0.05,
+              target_modules=["c_attn"],
+              bias="none",
+          )
+          sft_args = SFTConfig(
+              output_dir=str(output / "tiny-api-smoke"),
+              num_train_epochs=2,
+              per_device_train_batch_size=1,
+              per_device_eval_batch_size=1,
+              gradient_accumulation_steps=8,
+              learning_rate=1e-5,
+              weight_decay=0.01,
+              warmup_steps=0.05,
+              logging_steps=5,
+              eval_strategy="epoch",
+              save_strategy="epoch",
+              load_best_model_at_end=True,
+              metric_for_best_model="eval_loss",
+              greater_is_better=False,
+              bf16=False,
+              fp16=False,
+              gradient_checkpointing=True,
+              max_length=64,
+              packing=False,
+              completion_only_loss=True,
+              report_to="none",
+              save_total_limit=2,
+          )
+          if sft_args.warmup_steps != 0.05:
+              raise SystemExit("TRL fractional warmup_steps no longer represents the configured 5% ratio.")
+          tokenizer_backend = Tokenizer(
+              models.WordLevel(
+                  {"[UNK]": 0, "[PAD]": 1, "[EOS]": 2, "hello": 3, "world": 4},
+                  unk_token="[UNK]",
+              )
+          )
+          tokenizer_backend.pre_tokenizer = pre_tokenizers.Whitespace()
+          tiny_tokenizer = PreTrainedTokenizerFast(
+              tokenizer_object=tokenizer_backend,
+              unk_token="[UNK]",
+              pad_token="[PAD]",
+              eos_token="[EOS]",
+          )
+          tiny_tokenizer.chat_template = (
+              "{% for message in messages %}{{ message['content'] }}{% if not loop.last %} {% endif %}{% endfor %}"
+          )
+          tiny_model = GPT2LMHeadModel(
+              GPT2Config(
+                  vocab_size=5,
+                  n_positions=64,
+                  n_ctx=64,
+                  n_embd=16,
+                  n_layer=1,
+                  n_head=2,
+              )
+          )
+          tiny_rows = [
+              {
+                  "prompt": [{"role": "user", "content": "hello"}],
+                  "completion": [{"role": "assistant", "content": "world"}],
+              }
+          ]
+          tiny_dataset = Dataset.from_list(tiny_rows)
+          trainer = SFTTrainer(
+              model=tiny_model,
+              args=sft_args,
+              train_dataset=tiny_dataset,
+              eval_dataset=tiny_dataset,
+              processing_class=tiny_tokenizer,
+              peft_config=lora,
+          )
+          trainable = [
+              name for name, parameter in trainer.model.named_parameters()
+              if parameter.requires_grad
+          ]
+          if not trainable or any("lora_" not in name for name in trainable):
+              raise SystemExit("LoRA smoke test did not freeze the tiny base model.")
+          if torch.cuda.is_available():
+              raise SystemExit("This CPU software-preflight workflow must not be treated as a GPU training run.")
+
+          report["architecture_lora_target_probe"] = {
+              "config_revision": revision,
+              "model_type": model_metadata.get("model_type"),
+              "weights_loaded": False,
+              "meta_parameters_only": True,
+              "target_module_counts": target_counts,
+          }
+          report["api_smoke_test"] = {
+              "sft_config_instantiated": True,
+              "warmup_setting": "warmup_steps=0.05 (5% of total training steps)",
+              "lora_config_instantiated": True,
+              "sft_trainer_instantiated": True,
+              "tiny_base_model_frozen": True,
+              "trainer_train_called": False,
+              "real_dictalm_weights_loaded": False,
+              "model_weights_changed": False,
+              "training_started": False,
+          }
+          report["software_environment_ready"] = True
+          report["gpu_training_ready"] = False
+          report["training_started"] = False
+          report["model_weights_changed"] = False
+          report["model_revision_locked_for_followup"] = revision
+          (output / "environment-preflight.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps({
+              "software_environment_ready": True,
+              "gpu_training_ready": False,
+              "model_revision": revision,
+              "model_type": model_metadata.get("model_type"),
+              "tokenizer_class": model_metadata.get("tokenizer_class"),
+              "chat_template_sha256": model_metadata.get("chat_template_sha256"),
+              "libraries": report["libraries"]["versions"],
+              "architecture_lora_target_probe": report["architecture_lora_target_probe"],
+              "api_smoke_test": report["api_smoke_test"],
+              "gpu": report["gpu"],
+              "training_started": False,
+              "model_weights_changed": False,
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload software preflight evidence and exact dependency lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: dictalm-training-environment-preflight
+          path: |
+            build-dictalm-environment/environment-preflight.json
+            build-dictalm-requirements-freeze.txt
+          if-no-files-found: error
+          retention-days: 90

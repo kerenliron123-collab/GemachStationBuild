@@ -1,0 +1,362 @@
+# Retry only after a read-only Kaggle status check confirms the previous probe is complete.
+name: Kaggle free GPU preflight
+run-name: Kaggle GPU preflight — ${{ github.ref_name }}
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - ".github/workflows/kaggle-free-gpu-preflight.yml"
+      - "lab/kaggle/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaggle-free-gpu-preflight
+  cancel-in-progress: false
+
+jobs:
+  gpu-preflight:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --disable-pip-version-check "kaggle==2.2.6"
+
+      - name: Configure Kaggle CLI credentials securely
+        shell: bash
+        env:
+          CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export KAGGLE_CONFIG_DIR="${RUNNER_TEMP}/kaggle-config"
+          printf 'KAGGLE_CONFIG_DIR=%s\n' "$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          chmod 700 "$KAGGLE_CONFIG_DIR"
+
+          first_char="$(printf '%s' "$CREDENTIAL_INPUT" | sed 's/^[[:space:]]*//' | cut -c1)"
+          if [[ "$first_char" == "{" ]]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          raw = os.environ.get("CREDENTIAL_INPUT", "")
+          try:
+              data = json.loads(raw)
+          except json.JSONDecodeError:
+              raise SystemExit("Kaggle credential input is malformed JSON.")
+          if not isinstance(data, dict):
+              raise SystemExit("Kaggle JSON credentials must be an object.")
+          username = data.get("username")
+          key = data.get("key")
+          if not isinstance(username, str) or not username.strip() or not isinstance(key, str) or not key.strip():
+              raise SystemExit("Kaggle JSON credentials must contain non-empty username and key fields.")
+          target = Path(os.environ["KAGGLE_CONFIG_DIR"]) / "kaggle.json"
+          target.write_text(json.dumps({"username": username, "key": key}), encoding="utf-8")
+          target.chmod(0o600)
+          print("Configured Kaggle CLI from JSON credentials; values suppressed.")
+          PY
+          elif [[ "$CREDENTIAL_INPUT" == KGAT_* ]]; then
+            printf 'KAGGLE_API_TOKEN=%s\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
+            export KAGGLE_API_TOKEN="$CREDENTIAL_INPUT"
+            echo "Configured Kaggle CLI using the personal access token; value suppressed."
+          else
+            echo "::error::Unrecognized Kaggle credential format. Expected kaggle.json JSON or a KGAT_ token."
+            exit 1
+          fi
+
+          if kaggle kernels list --mine --page-size 1 --csv > "$RUNNER_TEMP/kaggle-owned-kernels.csv" 2> "$RUNNER_TEMP/kaggle-auth.stderr"; then
+            echo "Kaggle API authentication succeeded (read-only kernel listing)."
+          else
+            auth_status=$?
+            echo "::error::Kaggle read-only authentication check failed (exit code ${auth_status}). Redacted CLI diagnostic:"
+            python - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          log = Path(os.environ["RUNNER_TEMP"], "kaggle-auth.stderr").read_text(encoding="utf-8", errors="replace")
+          for secret_name in ("KAGGLE_API_TOKEN", "CREDENTIAL_INPUT"):
+              secret = os.environ.get(secret_name, "")
+              if secret:
+                  log = log.replace(secret, "[REDACTED]")
+          log = re.sub(r"(?i)(authorization\\s*[:=]\\s*(?:bearer\\s+)?)[^\\s,;]+", r"\\1[REDACTED]", log)
+          log = re.sub(r"(?i)(api[_ -]?key|token|password|secret)(\\s*[:=]\\s*)[^\\s,;]+", r"\\1\\2[REDACTED]", log)
+          log = re.sub(r"\\bKGAT_[A-Za-z0-9._~-]+\\b", "[REDACTED]", log)
+          print(log[:4000] if log.strip() else "Kaggle CLI returned no diagnostic text.")
+          PY
+            exit "$auth_status"
+          fi
+          unset CREDENTIAL_INPUT
+
+      - name: Prepare private GPU probe kernel
+        id: prepare
+        run: |
+          python lab/kaggle/prepare_kaggle_probe.py \
+            --output-dir "${RUNNER_TEMP}/kaggle-gpu-probe" \
+            --kernel-list "${RUNNER_TEMP}/kaggle-owned-kernels.csv" \
+            --github-output "${GITHUB_OUTPUT}" \
+            --notebook lab/kaggle/gpu_preflight.ipynb
+
+      - name: Verify first-run kernel metadata locally (no Docker image pin)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          import os
+          root = Path(os.environ["RUNNER_TEMP"]) / "kaggle-gpu-probe"
+          metadata = json.loads((root / "kernel-metadata.json").read_text(encoding="utf-8"))
+          notebook = json.loads((root / "gpu_preflight.ipynb").read_text(encoding="utf-8"))
+          kaggle_metadata = (notebook.get("metadata") or {}).get("kaggle") or {}
+          checks = {
+              "enable_gpu": metadata.get("enable_gpu") == "true",
+              "machine_shape": metadata.get("machine_shape") == "NvidiaTeslaT4",
+              "official_gpu_image": metadata.get("docker_image") == "gcr.io/kaggle-gpu-images/python",
+              "docker_image_pinning_type": metadata.get("docker_image_pinning_type") == "latest",
+              "notebook_image_pin_absent": not kaggle_metadata.get("dockerImageVersionId"),
+          }
+          print(json.dumps(checks, ensure_ascii=False))
+          if not all(checks.values()):
+              raise SystemExit("First-run GPU metadata failed local validation.")
+          PY
+
+      - name: Verify Kaggle GPU quota (read-only)
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          kaggle quota --format json > "${RUNNER_TEMP}/kaggle-quota.json"
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          value = json.loads(Path(__import__("os").environ["RUNNER_TEMP"], "kaggle-quota.json").read_text(encoding="utf-8"))
+          rows = []
+          def walk(item):
+              if isinstance(item, dict):
+                  if "resource" in item and "remaining" in item:
+                      rows.append(item)
+                  else:
+                      for child in item.values():
+                          walk(child)
+              elif isinstance(item, list):
+                  for child in item:
+                      walk(child)
+          walk(value)
+          gpu_rows = [row for row in rows if str(row.get("resource", "")).upper() == "GPU"]
+          if not gpu_rows:
+              raise SystemExit("Kaggle quota API returned no GPU quota row; refusing another accelerator run.")
+          row = gpu_rows[0]
+          safe_rows = [{
+              key: row.get(key)
+              for key in ("resource", "used", "remaining", "total", "refreshAt")
+              if key in row
+          } for row in gpu_rows]
+          print("Kaggle GPU quota (non-sensitive): " + json.dumps(safe_rows, ensure_ascii=False))
+
+          def parse_hours(raw):
+              if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+                  return float(raw)
+              value = str(raw).strip().lower()
+              try:
+                  return float(value)
+              except ValueError:
+                  pass
+              clock = re.fullmatch(r"(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)", value)
+              if clock:
+                  days = float(clock.group(1) or 0)
+                  hours = float(clock.group(2))
+                  minutes = float(clock.group(3))
+                  return days * 24 + hours + minutes / 60
+              pattern = re.compile(
+                  r"(?P<number>\d+(?:\.\d+)?)\s*(?P<unit>days?|d|hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b",
+                  flags=re.IGNORECASE,
+              )
+              matches = list(pattern.finditer(value))
+              remainder = pattern.sub("", value).strip(" ,")
+              if not matches or remainder:
+                  raise ValueError("unrecognized duration format")
+              multipliers = {
+                  "d": 24, "day": 24, "days": 24,
+                  "h": 1, "hr": 1, "hrs": 1, "hour": 1, "hours": 1,
+                  "m": 1 / 60, "min": 1 / 60, "mins": 1 / 60,
+                  "minute": 1 / 60, "minutes": 1 / 60,
+                  "s": 1 / 3600, "sec": 1 / 3600, "secs": 1 / 3600,
+                  "second": 1 / 3600, "seconds": 1 / 3600,
+              }
+              return sum(float(match.group("number")) * multipliers[match.group("unit").lower()]
+                         for match in matches)
+
+          try:
+              remaining = parse_hours(row.get("remaining"))
+          except (TypeError, ValueError) as exc:
+              raise SystemExit(
+                  "Kaggle GPU quota remaining value has an unsupported duration format; "
+                  "raw non-sensitive quota row was printed above. Refusing another GPU run."
+              ) from exc
+          print(json.dumps({
+              "resource": "GPU",
+              "remaining_hours": round(remaining, 4),
+          }, ensure_ascii=False))
+          if remaining <= 0:
+              raise SystemExit("No Kaggle GPU quota remains; no new GPU kernel will be submitted.")
+          PY
+
+
+
+      - name: Inspect recent owned Kaggle sessions (read-only)
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          kaggle kernels list --mine --page-size 20 --csv > "${RUNNER_TEMP}/kaggle-owned-kernels.csv"
+          python - <<'PY'
+          import csv
+          import os
+          import re
+          import subprocess
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          from pathlib import Path
+
+          csv_path = Path(os.environ["RUNNER_TEMP"], "kaggle-owned-kernels.csv")
+          refs = []
+          with csv_path.open(newline="", encoding="utf-8") as handle:
+              for row in csv.DictReader(handle):
+                  ref = next((row.get(key) for key in ("ref", "Ref", "kernelRef", "kernel_ref")
+                              if row.get(key)), None)
+                  if isinstance(ref, str) and "/" in ref and ref not in refs:
+                      refs.append(ref)
+          previous_ref = os.environ["KAGGLE_KERNEL_REF"].removesuffix("-gpu-image") + "-first-run"
+          if previous_ref not in refs:
+              refs.append(previous_ref)
+
+          active = []
+          errors = []
+          known = {previous_ref}
+
+          def inspect(ref):
+              result = subprocess.run(
+                  ["kaggle", "kernels", "status", ref],
+                  capture_output=True, text=True, timeout=25, check=False,
+              )
+              output = (result.stdout or "") + "\n" + (result.stderr or "")
+              return ref, result.returncode, output.strip()
+
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              futures = [pool.submit(inspect, ref) for ref in refs]
+              for future in as_completed(futures):
+                  ref, code, output = future.result()
+                  if code != 0:
+                      errors.append(ref)
+                      continue
+                  normalized = output.lower()
+                  if "kernelworkerstatus.running" in normalized or "kernelworkerstatus.queued" in normalized:
+                      active.append(ref)
+
+          known_active = [
+              {"kernel": "fresh" if ref.endswith("-fresh") else "previous", "active": True}
+              for ref in active if ref in known
+          ]
+          print({
+              "owned_kernels_checked": len(refs),
+              "active_batch_sessions_found": len(active),
+              "known_probe_sessions": known_active,
+              "unresolved_status_checks": len(errors),
+          })
+          if errors:
+              raise SystemExit("Could not establish status for every recent owned kernel; refusing another run.")
+          if active:
+              raise SystemExit("An owned Kaggle batch kernel is already queued/running; refusing another session.")
+          PY
+
+      - name: Submit first private kernel version directly with GPU accelerator
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        run: |
+          set -euo pipefail
+          kaggle kernels push \
+            --path "${RUNNER_TEMP}/kaggle-gpu-probe" \
+            --accelerator NvidiaTeslaT4 \
+            --timeout 600
+          echo "Kaggle GPU preflight kernel submitted: ${KAGGLE_KERNEL_REF}"
+
+      - name: Wait for Kaggle preflight
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          complete=false
+          for attempt in $(seq 1 40); do
+            if ! kaggle kernels status "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-status.txt" 2>&1; then
+              cat "${RUNNER_TEMP}/kaggle-status.txt"
+              exit 1
+            fi
+            status="$(cat "${RUNNER_TEMP}/kaggle-status.txt")"
+            echo "Kaggle run status (poll ${attempt}/40): ${status}"
+            normalized="$(printf '%s' "${status}" | tr '[:upper:]' '[:lower:]')"
+            if [[ "${normalized}" == *complete* || "${normalized}" == *success* ]]; then
+              complete=true
+              break
+            fi
+            if [[ "${normalized}" == *error* || "${normalized}" == *failed* || "${normalized}" == *cancelled* ]]; then
+              echo "::error::Kaggle reported a failed kernel execution. Fetching its saved notebook logs."
+              if kaggle kernels logs "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-kernel.log" 2>&1; then
+                tail -c 12000 "${RUNNER_TEMP}/kaggle-kernel.log"
+              else
+                echo "Kaggle logs command did not return a log file; diagnostic follows:"
+                tail -c 4000 "${RUNNER_TEMP}/kaggle-kernel.log" || true
+              fi
+              exit 1
+            fi
+            sleep 15
+          done
+          if [[ "${complete}" != true ]]; then
+            echo "::error::Kaggle preflight did not complete within the 10-minute polling window."
+            exit 1
+          fi
+
+      - name: Download the hardware report
+        env:
+          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/kaggle-gpu-output"
+          kaggle kernels output "${KAGGLE_KERNEL_REF}" \
+            --path "${RUNNER_TEMP}/kaggle-gpu-output" \
+            --force
+          test -s "${RUNNER_TEMP}/kaggle-gpu-output/gpu-preflight.json"
+          python -m json.tool "${RUNNER_TEMP}/kaggle-gpu-output/gpu-preflight.json"
+
+      - name: Upload non-sensitive GPU report
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-gpu-preflight-report
+          path: ${{ runner.temp }}/kaggle-gpu-output/gpu-preflight.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove temporary Kaggle credentials
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "${KAGGLE_CONFIG_DIR:-${RUNNER_TEMP}/kaggle-config}"
+          printf 'KAGGLE_API_TOKEN=\n' >> "$GITHUB_ENV"

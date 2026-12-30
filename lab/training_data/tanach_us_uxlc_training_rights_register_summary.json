@@ -1,0 +1,58 @@
+{
+  "schema_version": "tanach-us-uxlc-training-rights-register-v1",
+  "status": "publisher_training_permission_verified_project_execution_still_blocked",
+  "source_provider": "Tanach.us Inc.",
+  "source_version": "UXLC 2.6",
+  "source_build": "27.7",
+  "source_archive_url": "https://www.tanach.us/Books/Tanach.xml.zip",
+  "source_license_url": "https://www.tanach.us/License.html",
+  "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+  "source_archive_bytes": 2395050,
+  "source_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+  "permission_grant_id": "tanach-us-uxlc-2.6-27.7-publisher-email-2026-12-28",
+  "permission_evidence_document": "tanach_us_uxlc_authorization_2026-12-28.json",
+  "permission_evidence": {
+    "type": "email_written_confirmation",
+    "received_at_utc": "2026-12-28T01:11:28Z",
+    "sender": "mail@cvkimball.com",
+    "subject": "Re: Clarification of Tanach.us Hebrew text reuse for model training",
+    "exact_reply": "No problem with points 1 through 4. The source attribution is the same for all."
+  },
+  "publisher_permission_scope": {
+    "sft": true,
+    "lora": true,
+    "model_weight_updates": true,
+    "commercial_model_use": true,
+    "model_weight_distribution": true,
+    "attribution_required": true
+  },
+  "attribution_text": "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
+  "scope_exclusions": [
+    "historical Sefaria text versions not matched to this exact snapshot",
+    "third-party fonts",
+    "website design and other website files",
+    "DH-marked files excluded from the 39-book corpus"
+  ],
+  "source_book_xml_files": 39,
+  "source_chapters": 929,
+  "source_verses": 23213,
+  "publisher_written_permission_verified": true,
+  "publisher_rights_allow_training": true,
+  "scope": [
+    "SFT",
+    "LoRA",
+    "model-weight updates",
+    "commercial model use/distribution",
+    "model-weight distribution"
+  ],
+  "attribution_required": true,
+  "dh_files_excluded": 5,
+  "historical_sefaria_versions_included": false,
+  "project_training_run_authorized": false,
+  "blind_quality_gate_passed": false,
+  "eligible_for_dataset_creation": false,
+  "dataset_created": false,
+  "training_started": false,
+  "model_weights_changed": false,
+  "note_he": "נרשמה הרשאת בעל הזכויות לכל 39 קובצי הספרים הלא מסומנים בקובץ UXLC הרשמי בלבד. זהו רישום הרשאת מקור, לא dataset ולא אישור להרצת אימון בפרויקט. נדרשים עדיין אישור פרויקט ושער איכות עיוור."
+}

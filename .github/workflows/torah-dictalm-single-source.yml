@@ -1,0 +1,259 @@
+name: DictaLM single approved-source memory comparison
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/sentence_learning/single_source_experiment_target.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dicta-single-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  single-source-pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify the exact approved source selected for this run
+        id: target
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          target = json.loads(Path("lab/sentence_learning/single_source_experiment_target.json").read_text(encoding="utf-8"))
+          approval_id = str(target.get("approval_id", "")).strip()
+          if not approval_id:
+              raise SystemExit("Target approval_id is missing.")
+          approvals = [
+              json.loads(line)
+              for line in Path("lab/sentence_learning/human_approvals.jsonl").read_text(encoding="utf-8").splitlines()
+              if line.strip()
+          ]
+          rows = [row for row in approvals if row.get("approval_id") == approval_id]
+          if len(rows) != 1:
+              raise SystemExit(f"Expected exactly one approved source row for {approval_id}; found {len(rows)}")
+          row = rows[0]
+          source_text = str(row.get("source_text", ""))
+          digest = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+          if not source_text or row.get("approved_text") != source_text:
+              raise SystemExit("The approved record is not a verbatim source copy.")
+          if row.get("source_text_sha256") != digest:
+              raise SystemExit("The source SHA-256 does not match.")
+          if row.get("status") != "approved" or row.get("approval_type") != "exact_source_preservation":
+              raise SystemExit("Only an approved exact-source record is accepted.")
+          if row.get("approval_scope") != "exact_source_preservation_only":
+              raise SystemExit("Approval scope must remain exact-source preservation only.")
+          if row.get("model_rewrite_approval") is not False:
+              raise SystemExit("Model rewrite approval must remain false.")
+          if row.get("user_consent", {}).get("received") is not True:
+              raise SystemExit("Explicit user consent is missing.")
+          if row.get("user_consent", {}).get("scope") != "exact_source_preservation_only":
+              raise SystemExit("User consent scope is not exact-copy only.")
+          if row.get("user_consent", {}).get("source_text_sha256") != digest:
+              raise SystemExit("User consent is not bound to this exact source hash.")
+          provenance = row.get("source_verification_provenance") or {}
+          if provenance.get("reviewer_type") != "assistant_independent_source_audit":
+              raise SystemExit("Independent source-audit provenance is missing.")
+          checks = row.get("source_checks") or {}
+          required = ("reference_checked", "edition_checked", "source_text_checked", "license_checked", "attribution_checked")
+          if any(checks.get(name) is not True for name in required):
+              raise SystemExit("One or more independent source checks are missing.")
+          if row.get("reference") != "Genesis 1:1":
+              raise SystemExit(f"Unexpected source reference: {row.get('reference')}")
+          if row.get("version_title") != "Miqra according to the Masorah":
+              raise SystemExit("Unexpected source edition.")
+          if row.get("license") != "CC-BY-SA":
+              raise SystemExit("Unexpected source license.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"approval_id={approval_id}\n")
+          print("EXACT_SOURCE_APPROVAL_AND_PROVENANCE_VERIFIED")
+          print("REFERENCE:", row["reference"])
+          print("EDITION:", row["version_title"])
+          print("SCOPE:", row["approval_scope"])
+          print("SOURCE_SHA256:", digest)
+          PY
+
+      - name: Checkout the previously verified llama.cpp revision
+        id: llama
+        run: |
+          git init llama.cpp
+          git -C llama.cpp remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C llama.cpp fetch --depth 1 origin 70138320ccbce7c21f6a59cb34c2d01f786dbbbe
+          git -C llama.cpp checkout --detach FETCH_HEAD
+          revision=$(git -C llama.cpp rev-parse HEAD)
+          test "$revision" = "70138320ccbce7c21f6a59cb34c2d01f786dbbbe"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Restore llama.cpp build cache
+        uses: actions/cache@v4
+        with:
+          path: llama.cpp/build
+          key: llama-cpp-${{ runner.os }}-${{ steps.llama.outputs.revision }}-openblas-cpu
+
+      - name: Reuse cached llama-server or build it
+        run: |
+          missing=()
+          for package in cmake build-essential libopenblas-dev; do
+            if ! dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed'; then
+              missing+=("$package")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          fi
+          if [ -x llama.cpp/build/bin/llama-server ]; then
+            echo "LLAMA_SERVER_CACHE_HIT=true"
+          else
+            echo "LLAMA_SERVER_CACHE_HIT=false"
+            cmake -S llama.cpp -B llama.cpp/build \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=OFF \
+              -DGGML_OPENMP=ON \
+              -DGGML_BLAS=ON \
+              -DGGML_BLAS_VENDOR=OpenBLAS
+            cmake --build llama.cpp/build --config Release --target llama-server -j 2
+          fi
+          test -x llama.cpp/build/bin/llama-server
+
+      - name: Download the already selected DictaLM model
+        run: |
+          python -m pip install --disable-pip-version-check huggingface_hub
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          path = hf_hub_download(
+              repo_id="Aminadaven/DictaLM-3.0-1.7B-Instruct-GGUF",
+              filename="dictalm-1.7b-q4km.gguf",
+              local_dir="models/dictalm",
+          )
+          print("LOCAL_MODEL_FILE:", path)
+          PY
+
+      - name: Start local DictaLM server
+        run: |
+          MODEL=$(find models/dictalm -name 'dictalm-1.7b-q4km.gguf' -type f | head -n 1)
+          test -n "$MODEL"
+          nohup ./llama.cpp/build/bin/llama-server \
+            --model "$MODEL" \
+            --host 127.0.0.1 \
+            --port 8080 \
+            --alias dicta-il/DictaLM-3.0-1.7B-Instruct \
+            --ctx-size 4096 \
+            --n-predict 1400 \
+            --threads 4 \
+            > dictalm-server.log 2>&1 &
+          python - <<'PY'
+          import time
+          import urllib.request
+          url = "http://127.0.0.1:8080/health"
+          for attempt in range(120):
+              try:
+                  with urllib.request.urlopen(url, timeout=2) as response:
+                      if response.status == 200:
+                          print("DICTALM_LOCAL_SERVER_READY")
+                          break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise SystemExit("DictaLM server did not become ready.")
+          PY
+
+      - name: Run only the newly approved Genesis 1:1 pair
+        run: |
+          python lab/sentence_learning/run_multi_source_memory_experiment.py \
+            --approvals lab/sentence_learning/human_approvals.jsonl \
+            --approval-id "${{ steps.target.outputs.approval_id }}" \
+            --db-root smoke/single-source-memory \
+            --output genesis-1-1-memory-experiment.json \
+            --progress-output genesis-1-1-memory-experiment.progress.json \
+            --max-json-retries 1 \
+            --endpoint http://127.0.0.1:8080/v1/chat/completions \
+            --model dicta-il/DictaLM-3.0-1.7B-Instruct
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("genesis-1-1-memory-experiment.json").read_text(encoding="utf-8"))
+          expected_id = "${{ steps.target.outputs.approval_id }}"
+          if report.get("status") != "multi_source_memory_comparison_completed":
+              raise SystemExit(f"Single-source pair did not complete: {report.get('status')}")
+          for key, expected in (
+              ("selected_source_count", 1),
+              ("attempted_source_count", 1),
+              ("completed_source_count", 1),
+              ("failed_source_count", 0),
+          ):
+              if report.get(key) != expected:
+                  raise SystemExit(f"{key}: expected {expected}, got {report.get(key)}")
+          if report.get("model_weights_changed") is not False:
+              raise SystemExit("This workflow must not change model weights.")
+          if report.get("human_blind_ratings_collected") is not False:
+              raise SystemExit("This run must not claim human ratings.")
+          if report.get("all_new_candidates_pending") is not True:
+              raise SystemExit("All generated candidates must remain pending.")
+          if "Not evaluated" not in str(report.get("quality_claim", "")):
+              raise SystemExit("No quality improvement claim may be made.")
+          pairs = report.get("reports", [])
+          if len(pairs) != 1 or pairs[0].get("approval_id") != expected_id:
+              raise SystemExit("The run did not contain exactly the requested new source.")
+          pair = pairs[0]
+          controls = pair.get("controls", {})
+          required_controls = (
+              "same_source_fingerprint",
+              "same_generator_model",
+              "same_prompt_version",
+              "same_generation_temperature",
+              "strict_source_fidelity_enabled_in_both_arms",
+              "memory_injection_verified",
+          )
+          if any(controls.get(key) is not True for key in required_controls):
+              raise SystemExit("A paired control or strict-source-fidelity gate failed.")
+          if pair.get("baseline", {}).get("approved_memory_examples_in_prompt") != 0:
+              raise SystemExit("The baseline arm must receive no approved memory.")
+          if pair.get("memory", {}).get("approved_memory_examples_in_prompt") != 1:
+              raise SystemExit("The memory arm must receive exactly one approved source example.")
+          if pair.get("baseline", {}).get("all_generated_candidates_pending") is not True:
+              raise SystemExit("Baseline proposals must remain pending.")
+          if pair.get("memory", {}).get("all_generated_candidates_pending") is not True:
+              raise SystemExit("Memory proposals must remain pending.")
+          print("SINGLE_NEW_SOURCE_PAIR_COMPLETED")
+          print("APPROVAL_ID:", expected_id)
+          print("MODEL:", report.get("generator_model"))
+          print("PROMPT:", report.get("prompt_version"))
+          print("BASELINE_CANDIDATES:", pair["baseline"].get("candidate_count"))
+          print("MEMORY_CANDIDATES:", pair["memory"].get("candidate_count"))
+          print("STRICT_SOURCE_FIDELITY: true in both arms")
+          print("QUALITY_CLAIM: none; blind human evaluation is still required")
+          print("MODEL_WEIGHTS_CHANGED: false")
+          PY
+
+      - name: Upload the single-source experiment and isolated databases
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dicta-genesis-1-1-single-source-pair
+          path: |
+            genesis-1-1-memory-experiment.json
+            genesis-1-1-memory-experiment.progress.json
+            smoke/single-source-memory/
+            dictalm-server.log
+          if-no-files-found: warn
+          retention-days: 30

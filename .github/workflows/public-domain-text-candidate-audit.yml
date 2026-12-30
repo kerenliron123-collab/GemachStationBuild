@@ -1,0 +1,41 @@
+name: Validate Public Domain text candidates (pending only)
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/public_domain_text_candidates.jsonl
+      - lab/training_data/validate_public_domain_text_candidates.py
+      - lab/training_data/test_validate_public_domain_text_candidates.py
+      - .github/workflows/public-domain-text-candidate-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-pending-pd-text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run integrity unit tests
+        run: python -m unittest discover -s lab/training_data -p 'test_validate_public_domain_text_candidates.py' -v
+      - name: Validate exact source text hashes and pending-only status
+        run: |
+          python lab/training_data/validate_public_domain_text_candidates.py \
+            --input lab/training_data/public_domain_text_candidates.jsonl \
+            --output public-domain-text-candidate-audit.json
+      - name: Upload integrity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-domain-text-candidate-audit
+          path: |
+            public-domain-text-candidate-audit.json
+            lab/training_data/public_domain_text_candidates.jsonl
+          if-no-files-found: warn
+          retention-days: 30

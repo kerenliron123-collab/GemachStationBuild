@@ -1,0 +1,244 @@
+name: Rebuild and inspect GigaAM-He model
+
+on:
+  push:
+    branches:
+      - torah-lab-rebuild
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild-model:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download and verify source archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "default.rar"
+          $url = "https://github.com/kerenliron123-collab/GemachStationBuild/releases/download/r/default.rar"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $expected = "bf6e2076b2aa19ff6f50781bd2f4f89a6922c5ce3c3ac3510995e9126010d604"
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "The uploaded RAR failed SHA256 verification." }
+          Write-Host "RAR verified. Bytes: $((Get-Item $archive).Length); SHA256: $actual"
+
+      - name: Ensure 7-Zip is available
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) { choco install 7zip -y --no-progress }
+          if (-not (Test-Path $sevenZip)) { $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source }
+          "7-Zip: $sevenZip" | Out-File "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+
+      - name: Reassemble split ZIP and inspect model payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) { $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source }
+
+          $archive = Join-Path $env:RUNNER_TEMP "default.rar"
+          $partsDir = Join-Path $env:RUNNER_TEMP "rar_contents"
+          $modelDir = Join-Path $env:RUNNER_TEMP "gigaam_model"
+          $mergedZip = Join-Path $env:RUNNER_TEMP "hebrew-gigaam-int8.zip"
+          New-Item -ItemType Directory -Force -Path $partsDir | Out-Null
+          New-Item -ItemType Directory -Force -Path $modelDir | Out-Null
+
+          & $sevenZip x "-o$partsDir" -y $archive
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract the split model parts from RAR." }
+
+          $parts = @(Get-ChildItem -LiteralPath $partsDir -Filter "hebrew-gigaam-int8.zip.part*" -File | Sort-Object Name)
+          if ($parts.Count -ne 5) { throw "Expected 5 ZIP parts; found $($parts.Count)." }
+          $partNames = @($parts | ForEach-Object { $_.Name })
+          $expectedNames = @(
+            "hebrew-gigaam-int8.zip.part01",
+            "hebrew-gigaam-int8.zip.part02",
+            "hebrew-gigaam-int8.zip.part03",
+            "hebrew-gigaam-int8.zip.part04",
+            "hebrew-gigaam-int8.zip.part05"
+          )
+          if (($partNames -join "|") -ne ($expectedNames -join "|")) { throw "Model part names or ordering are unexpected." }
+
+          $totalBytes = ($parts | Measure-Object -Property Length -Sum).Sum
+          if ($totalBytes -ne 235651836) { throw "Unexpected combined byte count: $totalBytes" }
+
+          $output = [System.IO.File]::Open($mergedZip, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write)
+          try {
+            $buffer = New-Object byte[] (4MB)
+            foreach ($part in $parts) {
+              $input = [System.IO.File]::OpenRead($part.FullName)
+              try {
+                while (($read = $input.Read($buffer, 0, $buffer.Length)) -gt 0) {
+                  $output.Write($buffer, 0, $read)
+                }
+              } finally { $input.Dispose() }
+            }
+          } finally { $output.Dispose() }
+
+          $mergedBytes = (Get-Item $mergedZip).Length
+          if ($mergedBytes -ne 235651836) { throw "Reassembled ZIP size mismatch: $mergedBytes" }
+          $zipSha = (Get-FileHash -LiteralPath $mergedZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Reassembled ZIP bytes: $mergedBytes"
+          Write-Host "Reassembled ZIP SHA256: $zipSha"
+
+          & $sevenZip t $mergedZip
+          if ($LASTEXITCODE -ne 0) { throw "The reassembled ZIP failed its integrity test." }
+
+          $listing = & $sevenZip l -slt $mergedZip
+          if ($LASTEXITCODE -ne 0) { throw "Could not list the reassembled ZIP." }
+          & $sevenZip x "-o$modelDir" -y $mergedZip
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract model payload." }
+
+          $files = @(Get-ChildItem -LiteralPath $modelDir -Recurse -File | Sort-Object FullName)
+          $report = Join-Path $env:GITHUB_WORKSPACE "gigaam-model-inspection.txt"
+          $lines = [System.Collections.Generic.List[string]]::new()
+          $lines.Add("GIGAAM-HE INT8 REASSEMBLY REPORT")
+          $lines.Add("Source RAR SHA256: $((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant())")
+          $lines.Add("Merged ZIP bytes: $mergedBytes")
+          $lines.Add("Merged ZIP SHA256: $zipSha")
+          $lines.Add("7-Zip integrity test: PASSED")
+          $lines.Add("Extracted files: $($files.Count)")
+          $lines.Add("")
+          $lines.Add("=== MODEL FILE INVENTORY ===")
+          foreach ($file in $files) {
+            $relative = $file.FullName.Substring($modelDir.Length).TrimStart('\')
+            $lines.Add($relative + [char]9 + "$($file.Length) bytes")
+          }
+          $lines.Add("")
+          $lines.Add("=== IMPORTANT MODEL/CONFIG FILES ===")
+          foreach ($file in $files | Where-Object {
+            $_.Extension -in @(".onnx", ".json", ".yaml", ".yml", ".txt", ".ini", ".cfg", ".model", ".vocab") -or
+            $_.Name -match 'config|token|vocab|model'
+          } | Select-Object -First 25) {
+            $relative = $file.FullName.Substring($modelDir.Length).TrimStart('\')
+            $lines.Add("$relative ($($file.Length) bytes)")
+            if ($file.Length -le 60000 -and $file.Extension -in @(".json", ".yaml", ".yml", ".txt", ".ini", ".cfg")) {
+              $preview = @(Get-Content -LiteralPath $file.FullName -TotalCount 60)
+              foreach ($line in $preview) { $lines.Add("  $line") }
+            }
+          }
+
+          $lines | Out-File -LiteralPath $report -Encoding utf8
+          Write-Host "=== MODEL REPORT ==="
+          Get-Content -LiteralPath $report -TotalCount 250 | ForEach-Object { Write-Host $_ }
+          "Model files inspected: $($files.Count); ZIP SHA256: $zipSha" | Out-File "$env:GITHUB_STEP_SUMMARY" -Encoding utf8 -Append
+
+      - name: Inspect model metadata and execute ONNX CPU smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check --quiet onnxruntime numpy
+          $modelDir = Join-Path $env:RUNNER_TEMP "gigaam_model"
+          @'
+          import json, os, sys
+          import numpy as np
+          import onnxruntime as ort
+          sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+          root = os.path.join(os.environ["RUNNER_TEMP"], "gigaam_model")
+          info_path = os.path.join(root, "model_info.json")
+          vectors_path = os.path.join(root, "test_vectors.json")
+          onnx_path = os.path.join(root, "model.int8.onnx")
+
+          with open(info_path, encoding="utf-8") as f:
+              info = json.load(f)
+          print("MODEL_INFO_KEYS:", sorted(info.keys()))
+          for key, value in info.items():
+              if key == "vocab":
+                  print("vocab_length:", len(value), "blank_or_tail:", value[-5:])
+              else:
+                  print(f"INFO_{key}:", value)
+
+          with open(vectors_path, encoding="utf-8") as f:
+              vectors = json.load(f)
+          def describe(obj, path="root", depth=0):
+              if depth > 4:
+                  print(path, "…")
+                  return
+              if isinstance(obj, dict):
+                  print(path, "dict_keys=", list(obj.keys())[:30])
+                  for k, v in list(obj.items())[:12]:
+                      describe(v, path + "." + str(k), depth + 1)
+              elif isinstance(obj, list):
+                  print(path, "list_len=", len(obj))
+                  if obj:
+                      describe(obj[0], path + "[0]", depth + 1)
+              elif isinstance(obj, str):
+                  print(path, "str=", obj[:160])
+              else:
+                  print(path, "type=", type(obj).__name__, "value=", obj if not isinstance(obj, (int, float)) else obj)
+          describe(vectors, "test_vectors")
+
+          sess = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
+          print("ORT_PROVIDERS:", sess.get_providers())
+          for x in sess.get_inputs():
+              print("INPUT:", x.name, x.shape, x.type)
+          for x in sess.get_outputs():
+              print("OUTPUT:", x.name, x.shape, x.type)
+
+          inputs = sess.get_inputs()
+          if len(inputs) != 2:
+              raise RuntimeError(f"Expected 2 ONNX inputs, got {len(inputs)}")
+          feature_input = next((x for x in inputs if "feature" in x.name.lower()), inputs[0])
+          length_input = next((x for x in inputs if "length" in x.name.lower()), inputs[1])
+          shape = feature_input.shape
+          n_mels = int(shape[1]) if isinstance(shape[1], int) else int(info.get("n_mels", 64))
+          frames = 160
+          dummy = np.zeros((1, n_mels, frames), dtype=np.float32)
+          lengths = np.array([frames], dtype=np.int64)
+          output = sess.run(None, {feature_input.name: dummy, length_input.name: lengths})
+          print("CPU_SMOKE_OUTPUTS:", [(o.shape, str(o.dtype)) for o in output])
+          print("ONNX_CPU_SMOKE_TEST: PASS (zero-feature shape/runtime test only; not audio recognition)")
+
+          # Verify ONNX output against the model package's numeric reference vector.
+          # The bundled audio example is marked Russian; this is NOT a Hebrew accuracy test.
+          import base64
+          ref_shape = vectors["features_shape"]
+          ref_frames = int(ref_shape[1])
+          ref_bytes = base64.b64decode(vectors["features_b64"])
+          ref_values = np.frombuffer(ref_bytes, dtype=np.float32)
+          if ref_values.size != int(ref_shape[0]) * ref_frames:
+              raise RuntimeError("Reference feature tensor size does not match features_shape")
+          ref_features = ref_values.reshape(1, int(ref_shape[0]), ref_frames)
+          ref_lengths = np.array([ref_frames], dtype=np.int64)
+          ref_output = sess.run(None, {feature_input.name: ref_features, length_input.name: ref_lengths})
+          actual_logits = ref_output[0][0]
+          expected_argmax = np.asarray(vectors["expected_argmax"], dtype=np.int64)
+          actual_argmax = actual_logits.argmax(axis=-1)
+          compare_len = min(len(expected_argmax), len(actual_argmax))
+          if compare_len == 0:
+              raise RuntimeError("Reference argmax vector is empty")
+          agreement = float(np.mean(actual_argmax[:compare_len] == expected_argmax[:compare_len]))
+          print("REFERENCE_FEATURE_SHAPE:", ref_features.shape)
+          print("REFERENCE_OUTPUT_SHAPE:", actual_logits.shape)
+          print("REFERENCE_ARGMAX_AGREEMENT:", round(agreement, 6))
+          print("REFERENCE_VECTOR_AUDIO_NOTE:", vectors.get("audio_note", "not specified"))
+          print("ONNX_REFERENCE_VECTOR_TEST:", "PASS" if agreement >= 0.90 else "FAIL")
+          if agreement < 0.90:
+              raise RuntimeError(f"ONNX output agreement {agreement:.4f} is below 0.90")
+          
+          # Compare saved first-frame logits if their encoding matches float32.
+          raw_expected_logits = base64.b64decode(vectors["expected_logp_b64"])
+          expected_logp = np.frombuffer(raw_expected_logits, dtype=np.float32)
+          n_expected = int(vectors["expected_logp_first_frames"]) * actual_logits.shape[-1]
+          if expected_logp.size == n_expected and actual_logits.shape[0] >= int(vectors["expected_logp_first_frames"]):
+              ref_logp = expected_logp.reshape(int(vectors["expected_logp_first_frames"]), actual_logits.shape[-1])
+              max_abs = float(np.max(np.abs(actual_logits[:len(ref_logp)] - ref_logp)))
+              print("REFERENCE_LOGP_MAX_ABS_DIFF:", max_abs)
+          else:
+              print("REFERENCE_LOGP_CHECK: skipped; encoded byte length not float32 [frames,vocab]")
+          '@ | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP "probe_model.py") -Encoding utf8
+          python (Join-Path $env:RUNNER_TEMP "probe_model.py") | Tee-Object -FilePath "onnx-cpu-probe.txt"
+          if ($LASTEXITCODE -ne 0) { throw "ONNX CPU probe failed." }
+
+      - name: Upload model inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gigaam-model-inspection
+          path: gigaam-model-inspection.txt
+          if-no-files-found: error
+          retention-days: 7

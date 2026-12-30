@@ -1,0 +1,106 @@
+name: Tanach.us UXLC authorized source snapshot
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/fetch_tanach_us_uxlc_snapshot.py
+      - lab/training_data/test_fetch_tanach_us_uxlc_snapshot.py
+      - lab/training_data/build_tanach_us_uxlc_exact_verse_index.py
+      - lab/training_data/test_build_tanach_us_uxlc_exact_verse_index.py
+      - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
+      - .github/workflows/tanach-us-uxlc-source-snapshot.yml
+  workflow_dispatch:
+    inputs:
+      refresh_official_snapshot:
+        description: "Download the latest official Tanach.us snapshot instead of reusing the verified pinned snapshot"
+        required: false
+        default: false
+        type: boolean
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: tanach-us-uxlc-source-snapshot
+  cancel-in-progress: true
+jobs:
+  verify-and-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test source snapshot and index validators
+        run: |
+          python -m unittest lab.training_data.test_fetch_tanach_us_uxlc_snapshot -v
+          python -m unittest lab.training_data.test_build_tanach_us_uxlc_exact_verse_index -v
+      - name: Restore latest verified official snapshot and index bundle
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.refresh_official_snapshot != true }}
+        uses: actions/download-artifact@v4
+        with:
+          name: tanach-us-uxlc-2.6-build-27.7-exact-verse-index
+          path: build/tanach-us-uxlc-27.7
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52290431537
+      - name: Fetch latest official snapshot when explicitly requested
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_official_snapshot == true }}
+        run: |
+          python lab/training_data/fetch_tanach_us_uxlc_snapshot.py \
+            --output-dir build/tanach-us-uxlc-27.7
+      - name: Re-verify exact archive integrity and XML source structure
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from lab.training_data.fetch_tanach_us_uxlc_snapshot import inspect_archive
+          base = Path("build/tanach-us-uxlc-27.7")
+          archive = base / "Tanach.xml.zip"
+          report = inspect_archive(archive.read_bytes())
+          (base / "tanach_us_uxlc_snapshot_manifest.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          if report["archive_sha256"] != "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3":
+              raise SystemExit("Official source snapshot SHA-256 mismatch")
+          print(json.dumps({
+              "archive_sha256": report["archive_sha256"],
+              "unmarked_book_count": report["unmarked_book_count"],
+              "dh_book_count_excluded_from_text_corpus": report["dh_book_count_excluded_from_text_corpus"],
+              "xml_member_count": report["xml_member_count"]
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Build the exact chapter-and-verse retrieval index
+        run: |
+          python lab/training_data/build_tanach_us_uxlc_exact_verse_index.py \
+            --archive build/tanach-us-uxlc-27.7/Tanach.xml.zip \
+            --output-dir build/tanach-us-uxlc-27.7/exact-verse-index
+      - name: Verify the resulting snapshot and exact index scope
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          base = Path("build/tanach-us-uxlc-27.7")
+          source = json.loads((base / "tanach_us_uxlc_snapshot_manifest.json").read_text(encoding="utf-8"))
+          index = json.loads((base / "exact-verse-index/tanach_us_uxlc_exact_verse_index_summary.json").read_text(encoding="utf-8"))
+          if source["unmarked_book_count"] != 39 or source["dh_book_count_excluded_from_text_corpus"] != 5:
+              raise SystemExit("Unexpected source file classification")
+          if index["unmarked_book_count"] != 39 or index["verse_count"] != 23213 or index["chapter_count"] != 929:
+              raise SystemExit("Unexpected exact index totals")
+          if index["text_normalized"] or index["text_flattened"] or index["training_dataset_created"]:
+              raise SystemExit("The verse index must preserve source structure and remain retrieval-only")
+          if not index["ketiv_qere_preserved_as_distinct_elements"] or not index["paragraph_and_special_markers_preserved"]:
+              raise SystemExit("Source variants and markers must remain preserved")
+          if source["training_started"] or source["dataset_created"] or source["model_weights_changed"]:
+              raise SystemExit("Snapshot workflow must never train or alter model weights")
+          print(json.dumps({"source": source, "exact_verse_index": index}, ensure_ascii=False, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tanach-us-uxlc-2.6-build-27.7-exact-verse-index
+          path: build/tanach-us-uxlc-27.7/
+          if-no-files-found: error
+          retention-days: 90

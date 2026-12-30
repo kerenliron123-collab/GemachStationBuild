@@ -1,0 +1,38 @@
+name: Probe alternative Hebrew speech datasets
+
+on:
+  push:
+    branches:
+      - torah-lab-direct-data-probe
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  alternative-access:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Install dataset probe dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m pip install --disable-pip-version-check requests datasets==5.0.1 pyarrow
+      - name: Probe alternative sources without credentials
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python lab/alternative_speech_data_probe.py | Tee-Object -FilePath "alternative-speech-data.log"
+          if ($LASTEXITCODE -ne 0) { throw "Alternative data probe failed." }
+      - name: Upload alternative source report
+        uses: actions/upload-artifact@v4
+        with:
+          name: alternative-speech-data-report
+          path: |
+            alternative-speech-data-report.json
+            alternative-speech-data.log
+          if-no-files-found: error
+          retention-days: 30

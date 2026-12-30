@@ -1,0 +1,211 @@
+# Torah ASR — Stage C experiment tools
+
+This is an isolated research module. It does not modify the production editor or replace the selected models: **GigaAM-He CTC** remains the acoustic recognizer and **hebrew-gimmel-model** remains the text candidate-ranking layer. Existing Torah lexical layers/TalmudFix remain post-processing.
+
+## Data preparation
+
+The command below validates a local, authorized JSONL audio/transcript manifest and creates GigaAM-compatible train/validation TSV files, a held-out test JSONL and a manifest summary.
+
+    python lab/asr_stage_c/stage_c.py prepare --input authorized.jsonl --audio-root ./audio --output ./stage_c --split-mode speaker_recording
+
+Each record must contain:
+- audio_path, transcript, duration_seconds
+- domain: gemara_shiur, gemara_reading, or torah_reading
+- dataset, license, rights_confirmed=true
+- a stable original recording_id (mandatory), plus speaker_id when using the strict speaker_recording split
+
+The tool rejects missing audio, missing/empty transcripts, clips outside 0.5–20 seconds, unknown domain, missing license/rights confirmation, known GigaAM-He pretraining sources (HebDB and ivrit.ai/crowd-transcribe-v5), flagged bad segments, and rows without a stable speaker or original-recording key. It does not infer permission from public visibility.
+
+The default split_mode speaker_recording keeps both every speaker and each original recording inside one partition. For a single lecturer with several independent shiur recordings, split_mode recording is available: recording-level leakage is still prevented, but the same lecturer may appear in multiple partitions. The summary clearly reports whether speaker-disjoint evaluation is supported.
+
+## Authorized Portal Gemara audio import
+
+The first targeted source is the smaller **Citing of the Gemara** corpus:
+
+[portal-daf-yomi/daf-yomi-whisper-talmud-reading-1](https://huggingface.co/datasets/portal-daf-yomi/daf-yomi-whisper-talmud-reading-1)
+
+Its dataset card declares CC-BY-4.0 and describes 8,286 train rows plus 437 eval rows, MP3 audio at 16 kHz, Hebrew transcripts, source entry IDs, quality_score, bad_segments and golden_segments fields. The card lists Shai Engel as the dataset creator. An authenticated probe on 2026-12-23 confirmed that the existing HF_TOKEN can access this exact gated dataset. Three sample MP3 records were downloaded in memory and decoded successfully: all three had paired transcripts, decoded at 16 kHz, and were 30 seconds long; two were marked golden and one carried bad_segments>0. The quality scores of these three records were 0.478, 0.4375 and 0.2925. The probe saved only its aggregate JSON report; it did not commit or retain audio files in the repository.
+
+After accepting the dataset conditions using the Hugging Face account whose read token is already configured as the repository secret, scan the complete published training split (8,286 source rows) with the same conservative quality and label filters:
+
+    python lab/asr_stage_c/import_hf_audio.py --output ./portal_gemara_citations --limit 8286 --rights-confirmed --min-quality 0.40
+
+The importer defaults to this citation corpus and tags it as gemara_reading. It decodes MP3 to mono 16 kHz WAV, extracts each non-empty text span between consecutive timestamp tokens, and verifies the extracted span count against metadata number_of_segments. Adjacent spans separated by at most 1.25 seconds are merged while the resulting chunk remains <=20 seconds. The same timestamp boundaries crop the audio, so the emitted Hebrew text remains aligned to its audio. Invalid, non-monotonic, out-of-range or count-mismatched timestamp rows are rejected rather than guessed. A >20-second clip without usable timestamps is also rejected. The original source field is used as recording_id (conservatively grouping all rows from the same source), while entry_id is preserved as source_entry_id; this prevents source-level leakage between train/validation/test. The creator field is kept as source_creator and is never mistaken for a lecturer/speaker. Speaker-disjoint evaluation is not claimed unless an explicit speaker ID exists. The importer preserves quality_score, golden_segments, bad_segments, source seek position and previous-context metadata. By default it requires quality_score >=0.40, golden_segments=true and bad_segments=0. For manually verified non-golden rows, pass --labels-verified after checking every transcript against the audio. Review the dataset's stated CC-BY-4.0 license and the underlying source terms before using --rights-confirmed.
+
+Prepare recording-disjoint splits:
+
+    python lab/asr_stage_c/stage_c.py prepare --input ./portal_gemara_citations/portal_gemara.jsonl --output ./stage_c --split-mode recording --min-quality 0.40
+
+On 2026-12-23, the authenticated Stage-C run scanned 300 source rows, accepted 32, and wrote 55 timestamp-aligned chunks from 32 source recordings (0.1839 hours of audio). The remaining rows were rejected by the quality threshold, source bad-segment flags, non-golden labels, or duplicate-entry protection. The recording-disjoint split contained 44 train chunks from 26 recordings, 6 validation chunks from 3 recordings, and 5 held-out test chunks from 3 recordings. Explicit lecturer IDs were unavailable, so speaker-disjoint evaluation is not claimed. This confirms the import/split pipeline, but the small sample is not sufficient for robust fine-tuning or a meaningful accuracy estimate. The next run scans all 8,286 declared training rows while retaining the >=0.40 quality threshold, golden labels and bad_segments=0 filter. The larger 101k-row shiur corpus remains a separate source and still requires its own access and label-quality review.
+
+## Fine-tuning the selected acoustic model
+
+The INT8 ONNX package already used by the editor is for inference, not fine-tuning. The selected GigaAM-He publisher provides a full checkpoint at [asfberlin/fast-hebrew-asr](https://huggingface.co/asfberlin/fast-hebrew-asr), pinned to revision `f374969f14a6c7b9d5a829f8bfb80de041931f8b`, under an MIT model license. The model card documents the earlier Hebrew adaptation. The upstream [GigaAM project](https://github.com/salute-developers/GigaAM) provides `train_utils/train.py` and supports loading a local GigaAM CTC checkpoint.
+
+Install the upstream training dependencies and fetch the exact checkpoint revision:
+
+    pip install -e ".[train,torch]"
+    hf download asfberlin/fast-hebrew-asr gigaam-he-twostage.ckpt --revision f374969f14a6c7b9d5a829f8bfb80de041931f8b --local-dir /models/fast-hebrew-asr
+
+Proposed conservative first experiment, after authorized Torah audio and a CUDA GPU are available:
+
+    python train_utils/train.py --model_name /models/fast-hebrew-asr/gigaam-he-twostage.ckpt --train_manifest ./stage_c/train.tsv --val_manifest ./stage_c/val.tsv --raw_text --max_epochs 4 --freeze_encoder_epochs 1 --lr 1e-5 --batch_size 8 --eval_batch_size 8 --accumulate_grad_batches 4 --precision 16-mixed --accelerator gpu --devices 1 --activation_checkpointing --output_dir ./runs/torah --exp_name gigaam_he_torah_stage_c
+
+This is a reproducible proposed recipe, not a completed training run. The held-out test set is never passed to train.py. Do not replace the chosen model or fine-tune on the test partition.
+
+After training, evaluate the original and adapted acoustic weights on exactly the same test recordings:
+
+    python lab/asr_stage_c/infer_gigaam_pair.py --test ./stage_c/test.jsonl --base-checkpoint /models/fast-hebrew-asr/gigaam-he-twostage.ckpt --adapted-checkpoint ./runs/torah/models/gigaam_he_torah_stage_c/PUT_BEST_CHECKPOINT_HERE.ckpt --output-predictions ./stage_c/acoustic_predictions.jsonl --output-report ./stage_c/acoustic_report.json --device cuda
+
+The paired runner writes base_raw and adapted_raw predictions and micro WER/CER overall and by domain. It deliberately does not apply Gimmel or TorahLex, so it measures acoustic-weight change alone. The exact best-checkpoint filename should be taken from the Best: path printed by the GigaAM training run.
+
+## Eight-way paired evaluation
+
+For every ID in test.jsonl, create one predictions row with the exact reference and the eight prediction keys:
+base_raw, base_lexicon, base_gimmel, base_combined, adapted_raw, adapted_lexicon, adapted_gimmel, adapted_combined.
+
+Then run:
+
+    python lab/asr_stage_c/stage_c.py score --test stage_c/test.jsonl --predictions paired_predictions.jsonl --output paired_report.json
+
+All eight variants are scored against identical held-out IDs. The report includes micro WER/CER, substitutions/deletions/insertions, results by domain and deltas versus base_raw. The adapted_* variants measure the effect of changed acoustic weights; Gimmel and lexicon variants are post-processing only.
+
+The scorer removes Hebrew combining marks without deleting Hebrew letters, checks reference equality, and rejects missing/extra IDs.
+
+## Findings and current limits
+
+The previously successful Actions run named “Torah audio benchmark” actually evaluated one 7.44-second generic Hebrew FLEURS clip, not Torah/Gemara: WER 36.36%, CER 16.67%. It is a smoke test only.
+
+The Portal sample-decode and timestamp audit completed successfully. All three inspected records were 30-second, 16 kHz MP3 clips with monotonic timestamp tokens; their 8, 6 and 7 non-empty text intervals exactly matched metadata number_of_segments. The bounded importer then decoded these MP3 files and wrote four <=20-second timestamp-aligned WAV chunks from the two golden, quality-qualified rows. The low-quality third row was correctly rejected. The audio was created only on the ephemeral Actions runner and was not committed to the repository.
+
+The successful 300-row run is a pipeline smoke test only: it contains 0.1839 hours of audio and only 32 source recordings. The next data step is a full scan of the 8,286-row training split, preserving source-level recording-disjoint partitions and the attribution notice. The importer does not manually verify the dataset's golden transcripts; the report records labels_verified_by_operator=false. A bounded 80-step CPU fine-tuning pilot subsequently completed and produced a measured paired improvement on the same 73 held-out clips; this remains a pilot, not a final independent confirmation. The selected GigaAM-He + hebrew-gimmel-model stack remains unchanged. Fine-tuning will start only after the larger corpus is checked for size, label quality, independent recordings, and CUDA-runner availability.
+
+
+## Unadapted acoustic baseline evaluation
+
+The complete Stage-C import is stored as a GitHub Actions artifact. Before any fine-tuning, run the original selected acoustic checkpoint on every sealed test clip:
+
+    python lab/asr_stage_c/eval_gigaam_baseline.py --test ./portal-gemara-stage-c/splits/test.jsonl --audio-root ./portal-gemara-stage-c/audio --base-checkpoint ./models/fast-hebrew-asr/gigaam-he-twostage.ckpt --output-predictions ./baseline/gemara_test_predictions.jsonl --output-report ./baseline/gemara_baseline_report.json --device cpu
+
+This tool remaps the temporary runner paths by hashed audio filename, checks all held-out audio is present, evaluates base_raw only, and reports WER/CER overall, by domain and by recording group. It does not apply Gimmel/TorahLex/TalmudFix and does not use held-out references for training. The pinned Actions workflow downloads the previously prepared data artifact and the exact selected base checkpoint to perform this evaluation.
+
+Current full-scan result (2026-12-23): 8,286 source rows scanned; 434 accepted source rows; 694 timestamp-aligned chunks; 2.2526 audio hours. Recording-disjoint split: 549 train chunks (1.7852 h), 72 validation chunks (0.2341 h), 73 held-out test chunks (0.2333 h). There are 434 unique source recordings and 43 recording groups in each split. Rejections: 4,061 below quality threshold, 633 source-flagged bad segments, 99 not marked golden, 3,045 duplicate entry IDs, and 14 invalid timestamp alignments. Labels are still marked labels_verified_by_operator=false; this is not a human re-audit of every utterance.
+
+The 80-step CPU acoustic pilot has now completed, with the paired results documented above. The next decision depends on a manual audit of sample labels, a larger amount of independent Torah audio, and a new locked test set. The 2.25-hour corpus is a useful pilot, not a sufficient basis for claiming reliable improvement.
+
+
+## Selected Gimmel model: held-out post-processing test
+
+The text-correction layer is evaluated separately from the acoustic model. The workflow loads the already-selected `hebrew-gimmel-model` ONNX package and applies editor-compatible masked pseudo-log-likelihood candidate scoring to the raw GigaAM predictions for the same 73 held-out clips. Candidate words come only from the recording-disjoint Stage-C `train.tsv` transcript vocabulary (minimum frequency 2), using Hebrew bigram retrieval and bounded edit distance. The held-out reference text is not exposed to candidate generation or Gimmel scoring; it is used only by the final WER/CER scorer. Multiple score margins are reported as diagnostics, not selected as a production threshold. This is a post-processing test and does not retrain or alter GigaAM-He or Gimmel weights.
+
+The initial acoustic baseline on 73 held-out Gemara clips completed on 2026-12-23 with GigaAM-He base_raw WER 79.67% and CER 32.72%. This is the untouched acoustic starting point. The Gimmel workflow tests whether the selected text model can reduce errors on top of that same baseline; any reported reduction must be evaluated on identical IDs and without using the test references as candidates.
+
+Reproduce the correction comparison after downloading the Stage-C and baseline artifacts:
+
+    python lab/asr_stage_c/eval_gimmel_postprocess.py --train-manifest data/splits/train.tsv --baseline-predictions baseline/gemara_test_predictions.jsonl --gimmel-dir gimmel --output-dir gimmel-report
+
+
+## Gimmel scoring correction: match the editor exactly
+
+The first held-out text-correction run used the mean masked-token log probability per word. That did not match the existing editor implementation: `lab/torah_model_integration.py` sums each subword's `cand_logp` in `score_candidates()`. The evaluator has therefore been corrected to rank candidates by the same sum. The previous mean-scored result (WER 84.20% at margin 0.00; 83.80% at margin 0.25 versus 79.67% raw) is retained as a diagnostic and must not be treated as the editor's actual Gimmel behaviour. The corrected score-sum implementation is checked by a regression test that distinguishes sum from mean ranking.
+
+Threshold selection will be performed on the recording-disjoint validation split only. The test split is not used to select the score margin. The earlier test has already been inspected during implementation, so it remains a pilot set rather than a pristine final confirmatory benchmark.
+
+
+## Experimental acoustic fine-tuning pilot (CPU)
+
+The Stage-C training manifests were created on an ephemeral runner, so their absolute audio paths must be relocated to the downloaded artifact before training. Use `lab/asr_stage_c/relocate_stage_c_tsv.py` to verify and rewrite every `train.tsv`/`val.tsv` path against the local `audio/` folder. The paired acoustic evaluator similarly accepts `--audio-root` to remap test audio paths by their stable hashed filenames.
+
+The first corrected CPU fine-tuning pilot used the selected GigaAM-He checkpoint, 549 training chunks (1.7852 hours), and the separate 72-row validation manifest. It completed exactly 80 optimizer steps with the full encoder trainable from the start, at learning rate 1e-5. The pinned GigaAM rotary-position cache was patched at runner setup to clone inference-mode tensors before autograd use; a targeted gradient regression test passed. Run 51302813354 completed successfully. On the same 73 held-out clips, base_raw WER/CER changed from 79.6721% / 32.7237% to adapted_raw 58.2295% / 21.5056%: 327 fewer word errors (1,215 to 888) and 687 fewer character errors (2,004 to 1,317). Validation WER at step 80 was 59.94%. The checkpoint and paired report are retained in the Actions artifact. This is a promising pilot only: this test set had already been inspected in earlier Gimmel diagnostics, the transcript labels were not fully re-audited by a human, and an independent manually checked test is still required. No editor/production file is changed.
+
+
+## Validation-locked Gimmel test
+
+The editor-compatible score-sum Gimmel method is first scored on the 72-row validation split. `select_gimmel_margin.py` selects the lowest validation WER (ties prefer the larger margin) and writes a locked margin record. The selected margin is then applied unchanged to the independent 73-row test prediction set. The test references are used only for final scoring, never to choose the margin. Because the test set was previously inspected during the initial mean-scoring diagnostic, this result is reported as a pilot, not a pristine confirmatory benchmark.
+
+Validation score-sum results (2026-12-23): raw GigaAM WER 80.44%, CER 32.81%; selected margin 4.0 gave validation WER 77.06%, CER 32.98%. The validation-selected threshold is not approved for production unless the independent test confirms the improvement and the character metric is acceptable.
+
+
+## Validation-locked Gimmel pilot result (2026-12-23)
+
+Using the exact editor-compatible sum of subword masked-token log probabilities and a margin of 4.0 selected on the 72-row validation split only, the sealed 73-clip Gemara test pilot scored GigaAM base_raw WER 79.6721% / CER-no-spaces 32.7237%, versus GigaAM + Gimmel WER 75.8033% / CER-no-spaces 33.0666%. This is 59 fewer word errors (1,215 to 1,156) but 21 more character errors (2,004 to 2,025). The text layer improves word-level score in this pilot, but character error rises slightly; it is not approved for automatic production use. The same test set was previously inspected in an earlier diagnostic run with a non-editor-equivalent mean scoring method, so this is not a pristine independent confirmatory benchmark. Do not use this result to choose or tune the margin.
+
+The first bounded CPU fine-tuning attempt reached GigaAM validation but failed because Torchaudio 2.10 required TorchCodec for WAV decoding. A retry now includes `torchcodec==0.10`; no acoustic weight update has yet completed.
+
+
+## GigaAM TSV field compatibility
+
+The Stage-C audit manifest retains `transcription_raw`. Upstream GigaAM `AudioDataset` reads the label only from a TSV column literally named `transcription`. The relocation helper now writes both: `transcription` is an exact copy of `transcription_raw`, while all original audit fields remain intact. A regression test verifies the alias. This prevents `AudioDatasetSample.tokens` from being left `None` during CTC fine-tuning.
+
+
+## Experimental CTC prefix beam + domain text LM
+
+The selected GigaAM-He CTC head emits frame-level class log probabilities. The pinned upstream greedy decoder chooses one highest-scoring class per frame; it does not search multiple candidate output prefixes. The isolated ctc_beam.py module implements standard CTC prefix beam search and an add-alpha-smoothed character n-gram language model. The companion decode_gigaam_ctc.py script reads acoustic probabilities directly from the already selected checkpoint and leaves its weights unchanged.
+
+The experiment has two explicit modes:
+
+1. Validation mode evaluates a fixed beam/token-pruning configuration over an LM-weight grid and writes one selected configuration based on validation WER (then CER, then the smaller LM weight).
+2. Locked-test mode requires that configuration. It refuses to run if the train manifest or optional extra text corpus differs from the exact sources used during validation.
+
+Example validation command:
+
+    python lab/asr_stage_c/decode_gigaam_ctc.py --purpose validation \
+      --checkpoint ./models/fast-hebrew-asr/gigaam-he-twostage.ckpt \
+      --train-manifest ./training_manifests/train.tsv \
+      --manifest ./training_manifests/val.tsv --audio-root ./data/audio \
+      --output-predictions ./ctc_validation_predictions.jsonl \
+      --output-report ./ctc_validation_report.json \
+      --selected-config ./ctc_selected_config.json --beam-width 16 --token-topk 24 \
+      --lm-order 4 --lm-weights 0,0.05,0.1,0.2,0.3,0.4
+
+After reviewing validation, use only the resulting locked config for a test run:
+
+    python lab/asr_stage_c/decode_gigaam_ctc.py --purpose locked-test \
+      --checkpoint ./models/fast-hebrew-asr/gigaam-he-twostage.ckpt \
+      --train-manifest ./training_manifests/train.tsv \
+      --manifest ./data/splits/test.jsonl --audio-root ./data/audio \
+      --locked-config ./ctc_selected_config.json \
+      --output-predictions ./ctc_test_predictions.jsonl \
+      --output-report ./ctc_test_report.json
+
+The initial character LM is intentionally trained only from the Stage-C training transcripts, optionally augmented with a separately supplied, rights-cleared text corpus using --extra-text. It is not yet the full Torah/Gemara/Shulchan-Aruch language model. Any additional corpus needs documented provenance and permission. The test split is never used to build the LM or select its weight. The beam module has synthetic tests for blank handling, repeated labels, LM re-scoring, SentencePiece word boundaries and Hebrew niqqud normalization.
+
+This implementation is a research prototype, not a production decoder. Its output must be compared with the existing greedy decode, acoustic-only beam and the validation-locked LM beam on identical IDs. Do not enable it in the editor unless both WER and CER improve acceptably on a new independent test set and decoding latency is acceptable.
+
+
+## Sefaria Hebrew canonical text corpus
+
+\`build_sefaria_domain_corpus.py\` downloads the current Sefaria-Export index and selects only exact canonical primary-text category paths: Tanakh, Bavli/Yerushalmi tractates under Seder categories, Shulchan Arukh sections and Mishneh Torah. Commentaries and translations are excluded.
+
+Each individual Hebrew version JSON is checked for its own \`license\` value before its text is accepted. Public Domain, CC0 and CC-BY are enabled by default. CC-BY-NC and unknown/missing licenses are rejected. CC-BY-SA is included only with the explicit \`--allow-cc-by-sa\` option; its attribution and share-alike notice is written to \`ATTRIBUTION.txt\`.
+
+Example:
+
+    python lab/asr_stage_c/build_sefaria_domain_corpus.py --output-dir ./licensed_torah_corpus --allow-cc-by-sa
+
+Outputs are \`extra_text.txt\`, \`import_report.json\` and \`ATTRIBUTION.txt\`. The corpus is written to a separate folder, not to Git. The importer prefers identified base editions (Masorah Tanakh, Wikisource Gemara, Lemberg Shulchan Arukh, Torat Emet Mishneh Torah) but only after checking each version's individual license.
+
+Sources:
+- Sefaria-Export index and data: https://github.com/Sefaria/Sefaria-Export
+- Copyright and data-use guidance: https://developers.sefaria.org/docs/usage-of-our-name-and-logo
+- License details for each version: https://help.sefaria.org/hc/en-us/articles/18490043237148-How-to-Find-and-Understand-Licensing-or-Copyright-Information
+
+Do not treat the corpus as human-verified speech labels. It is additional text-only data for the CTC language model; its value must be measured on the same validation and locked-test protocol.
+
+
+## GigaAM + Gimmel cooperative pilot
+
+The selected models have complementary roles:
+- GigaAM-He CTC converts the audio into candidate Hebrew text.
+- The CTC prefix beam + transcript-derived character LM searches for a better sequence than greedy decoding.
+- The already-selected \`hebrew-gimmel-model\` is then used as a masked-language-model text reranker. For each uncertain word, it compares the ASR token with nearby words drawn only from the Stage-C training-transcript vocabulary and scores them in the sentence context using the exact editor-compatible sum of subword log probabilities.
+
+\`combine_ctc_gimmel_predictions.py\` selects only the CTC beam weight stored in the validation-selected decoder configuration. It verifies the train-manifest SHA-256 before converting the predictions, so a changed vocabulary source or a test-selected CTC configuration is rejected.
+
+Run \`.github/workflows/torah-gigaam-gimmel-cooperation.yml\` to:
+1. Evaluate Gimmel after the validation-selected GigaAM CTC beam on validation.
+2. Select the Gimmel edit margin on validation only.
+3. Apply the unchanged CTC configuration and Gimmel margin once to the same held-out test clips.
+4. Compare CTC beam alone with CTC beam + Gimmel using WER and CER.
+
+This is an evaluation of sequential cooperation, not joint neural training. Gimmel never receives audio, and GigaAM weights are not changed. The test clips were already used in earlier pilot diagnostics, so this remains an engineering pilot. Enable neither model for production based on this set alone; require a new, human-verified test set and acceptable improvement in both WER and CER.

@@ -1,0 +1,51 @@
+{
+  "audit_id": "legacy-berakhot-2a-source-audit-2026-12-24",
+  "checked_at": "2026-12-24",
+  "approval_id": "user-approval-berakhot-2a-preserve-source-2026-12-23",
+  "approval_scope": "exact_source_preservation_only",
+  "model_rewrite_approval": false,
+  "model_training_approval": false,
+  "reference": {
+    "supplied": "ברכות ב ע״א, משנה",
+    "canonical": "Berakhot 2a:1, Mishnah on the Babylonian Talmud page",
+    "status": "verified",
+    "evidence_url": "https://he.wikisource.org/wiki/ברכות_ב_א"
+  },
+  "text_comparison": {
+    "approval_text": "מאימתי קורין את שמע בערבין. משעה שהכהנים נכנסים לאכול בתרומתן עד סוף האשמורה הראשונה דברי רבי אליעזר.",
+    "wikisource_reading": "מאימתי קורין את שמע בערבין. משעה שהכהנים נכנסים לאכול בתרומתן עד סוף האשמורה הראשונה דברי ר' אליעזר.",
+    "exact_match": false,
+    "difference": "The approval expands the abbreviation ר׳ to רבי.",
+    "classification": "abbreviation_expansion; meaning-preserving but not verbatim",
+    "note": "Do not label this an exact character-for-character match to the linked Wikisource transcription."
+  },
+  "rights_and_edition": {
+    "linked_wikisource_page_license": "CC BY-SA 4.0",
+    "license_status": "verified_on_page",
+    "edition_metadata": "The linked page identifies the Babylonian Talmud text but does not identify one printed edition for the main text.",
+    "sefaria_alternative": {
+      "version": "William Davidson Edition - Vocalized Aramaic",
+      "license": "CC-BY-NC",
+      "note": "Distinct version; do not substitute its license for Wikisource."
+    },
+    "separate_mishnah_edition": {
+      "reference": "Mishnah Berakhot 1:1",
+      "version": "Torat Emet 357",
+      "license": "Public Domain",
+      "note": "Uses בערבית rather than the Bavli variant בערבין; not an exact substitute."
+    },
+    "exact_edition_for_approval_text": "not fully established"
+  },
+  "disposition": {
+    "status": "reference_and_wikisource_license_verified; verbatim_match_and_exact_edition_unresolved",
+    "can_remain_in_exploratory_memory_comparison": true,
+    "qualifies_as_fully_verified_verbatim_source_record": false,
+    "exclude_from_training_dataset": true,
+    "next_step": "Keep approval unchanged and preserve the visible variant note until an exact matching edition and license are established."
+  },
+  "evidence_urls": [
+    "https://he.wikisource.org/wiki/ברכות_ב_א",
+    "https://www.sefaria.org/Berakhot.2a?lang=he",
+    "https://www.sefaria.org/Mishnah_Berakhot.1.1?with=Jerusalem+Talmud+Berakhot"
+  ]
+}

@@ -1,0 +1,222 @@
+name: Public Domain candidate preflight and training-rights review
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/public_domain_text_candidates.jsonl
+      - lab/training_data/public_domain_exact_source_audit_2026-12-27.jsonl
+      - lab/training_data/validate_public_domain_training_candidates.py
+      - lab/training_data/build_pending_source_segment_index.py
+      - lab/training_data/build_public_domain_training_rights_queue.py
+      - lab/training_data/test_build_public_domain_training_rights_queue.py
+      - lab/training_data/test_validate_public_domain_training_candidates.py
+      - lab/training_data/validate_training_rights_decisions.py
+      - lab/training_data/test_validate_training_rights_decisions.py
+      - lab/training_data/test_public_domain_training_rights_form.cjs
+      - lab/training_data/training-rights-review.html
+      - lab/training_data/public_domain_training_rights_decisions.jsonl
+      - .github/workflows/public-domain-rights-review-queue.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-domain-rights-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate-preflight:
+    name: Validate pending Public Domain candidates and build exact-locator index
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test the independent Public Domain gate
+        run: python -m unittest discover -s lab/training_data -p 'test_validate_public_domain_training_candidates.py' -v
+      - name: Rebuild the exact-locator pending text index
+        run: |
+          mkdir -p build/public-domain
+          python lab/training_data/build_pending_source_segment_index.py \
+            --input lab/training_data/public_domain_text_candidates.jsonl \
+            --output build/public-domain/pending_source_segment_index.jsonl \
+            --summary build/public-domain/pending_source_segment_index_summary.json
+      - name: Validate Public Domain assertions and candidate state separately
+        run: |
+          python lab/training_data/validate_public_domain_training_candidates.py \
+            --input lab/training_data/public_domain_text_candidates.jsonl \
+            --output-dir build/public-domain
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/public-domain/public_domain_candidate_preflight_report.json").read_text(encoding="utf-8"))
+          expected_domains = {"tanakh": 41, "shulchan_aruch": 3}
+          if report["candidate_count"] != 44 or report["metadata_precheck_passed_count"] != 44:
+              raise SystemExit("Expected all 44 current exact-version Public Domain candidates to pass the metadata preflight.")
+          if report["counts_by_domain"] != expected_domains:
+              raise SystemExit(f"Unexpected Public Domain source distribution: {report['counts_by_domain']}")
+          if report["segment_count"] != 34772 or report["segment_character_count"] != 4634694:
+              raise SystemExit("Pending segment-index totals differ from the verified source manifest.")
+          if report["training_authorized_count"] != 0 or report["dataset_created"] is not False:
+              raise SystemExit("The candidate preflight must not authorize training or create a dataset.")
+          if report["model_weights_changed"] is not False:
+              raise SystemExit("This workflow must never modify model weights.")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload isolated Public Domain candidate review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-domain-text-candidate-preflight
+          path: build/public-domain/
+          if-no-files-found: error
+
+  build-and-validate-pd-review-queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run candidate and rights-decision tests
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_build_public_domain_training_rights_queue.py' -v
+          python -m unittest discover -s lab/training_data -p 'test_validate_training_rights_decisions.py' -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check the embedded rights-review form JavaScript
+        run: |
+          mkdir -p build/form-check
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("lab/training_data/training-rights-review.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.IGNORECASE | re.DOTALL)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected exactly one inline script, found {len(scripts)}")
+          Path("build/form-check/training-rights-review.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check build/form-check/training-rights-review.js
+          node lab/training_data/test_public_domain_training_rights_form.cjs
+      - name: Build the separate Public Domain rights queue
+        run: |
+          mkdir -p build/public-domain-rights
+          python lab/training_data/build_public_domain_training_rights_queue.py \
+            --input lab/training_data/public_domain_text_candidates.jsonl \
+            --source-audit lab/training_data/public_domain_exact_source_audit_2026-12-27.jsonl \
+            --output build/public-domain-rights/public_domain_training_rights_review_queue.jsonl \
+            --summary build/public-domain-rights/public_domain_training_rights_review_summary.json
+      - name: Validate submitted PD basis packets without authorizing training
+        run: |
+          python lab/training_data/validate_training_rights_decisions.py \
+            --queue build/public-domain-rights/public_domain_training_rights_review_queue.jsonl \
+            --decisions lab/training_data/public_domain_training_rights_decisions.jsonl \
+            --output-dir build/public-domain-rights/decision-validation
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          base = Path("build/public-domain-rights")
+          summary = json.loads((base / "public_domain_training_rights_review_summary.json").read_text(encoding="utf-8"))
+          report = json.loads((base / "decision-validation/rights_review_submission_report.json").read_text(encoding="utf-8"))
+          if summary["candidate_count"] != 44 or summary["queue_count"] != 44:
+              raise SystemExit("Expected 44 candidate-specific Public Domain rights-review records.")
+          if summary["source_audit_record_count"] != 3:
+              raise SystemExit("Expected the three reviewed Shulchan Aruch exact-source audit records.")
+          if summary["source_rights_conflict_count"] != 1:
+              raise SystemExit("The Choshen Mishpat exact-source rights conflict must remain blocked.")
+          if summary["pending_exact_edition_and_layer_review_count"] != 2:
+              raise SystemExit("Orach Chayim and Yoreh Deah must remain pending exact edition/layer review.")
+          if summary["not_yet_audited_exact_catalogue_record_count"] != 41:
+              raise SystemExit("The remaining 41 candidates must stay explicitly unaudited at exact-catalogue level.")
+          if summary["eligible_for_independent_pd_basis_review_count"] != 2:
+              raise SystemExit("Only the two exact-source audited-but-pending Shulchan Aruch candidates may enter preliminary independent review.")
+          queue_rows = [json.loads(line) for line in (base / "public_domain_training_rights_review_queue.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+          by_id = {row["candidate_id"]: row for row in queue_rows}
+          cm = by_id["shulchan-aruch-cm-full-lemberg-1898"]
+          if cm["training_decision"] != "blocked_source_rights_conflict" or cm["eligible_for_independent_pd_basis_review"] is not False:
+              raise SystemExit("Choshen Mishpat must be blocked until its NLI/Sefaria rights conflict is resolved.")
+          for candidate_id in ("shulchan-aruch-oc-full-maginei-1893", "shulchan-aruch-yd-full-ashlei-1888"):
+              if by_id[candidate_id]["external_source_audit_status"] != "pending_exact_edition_and_base_layer_review":
+                  raise SystemExit(f"{candidate_id} must remain pending exact-edition and base-layer review.")
+          oc = by_id["shulchan-aruch-oc-full-maginei-1893"]
+          oc_coverage = oc["source_text_coverage_audit"]
+          if oc_coverage.get("first_siman") != 1 or oc_coverage.get("last_siman") != 697 or oc_coverage.get("missing_simanim") != []:
+              raise SystemExit("Orach Chayim text coverage must be simanim 1–697 without gaps.")
+          oc_parts = {(item.get("part"), item.get("siman_start"), item.get("siman_end")) for item in oc["external_bibliographic_evidence"]}
+          if oc_parts != {(1, 1, 416), (2, 417, 697)}:
+              raise SystemExit(f"Expected two independent Lemberg 1893 catalogue parts covering 1–416 and 417–697, got {oc_parts}")
+          title_previews = oc["external_scan_title_page_evidence"]
+          if len(title_previews) != 3 or {item.get("part") for item in title_previews} != {1, 2, 3} or any(item.get("printed_edition_year") != 1893 or item.get("title_page_visual_inspection") is not True for item in title_previews):
+              raise SystemExit("All three related Orach Chayim scan title-page previews must show Lemberg 1893.")
+          if any(item.get("pdf_downloaded_and_rehashed") is not False or item.get("text_to_scan_match_verified") is not False for item in title_previews):
+              raise SystemExit("Related scan title pages must not be conflated with PDF integrity or text-to-scan verification.")
+          yd = by_id["shulchan-aruch-yd-full-ashlei-1888"]
+          yd_coverage = yd["source_text_coverage_audit"]
+          if yd_coverage.get("missing_simanim") != [169]:
+              raise SystemExit("Yoreh Deah's missing siman 169 must be recorded, not hidden.")
+          yd_locator = yd["digital_locator_findings"]
+          if yd_locator.get("interpretation") != "probable_combined_168_169_digital_locator_not_verified_against_physical_scan" or yd_locator.get("physical_scan_match_verified") is not False:
+              raise SystemExit("Yoreh Deah's combined digital locator must remain unverified against the physical scan.")
+          if yd_locator.get("independent_digital_witness", {}).get("combined_siman_168_section_count") != 27:
+              raise SystemExit("Expected the digital 168-169 combined locator with 27 sections.")
+          yd_parts = {item.get("record_id") for item in yd["external_bibliographic_evidence"]}
+          if not {"NNL_ALEPH990020976550205171", "NNL_ALEPH990020977650205171"}.issubset(yd_parts):
+              raise SystemExit(f"Yoreh Deah catalogue evidence for both parts is missing: {yd_parts}")
+          cm_alternatives = {item.get("nli_record_id") for item in cm["alternative_pd_scan_candidates"]}
+          required_cm_alternatives = {
+              "NNL_ALEPH990020846100205171",
+              "NNL_ALEPH990020845910205171",
+              "NNL_ALEPH990020698480205171",
+              "NNL_ALEPH990013055810205171",
+          }
+          if not required_cm_alternatives.issubset(cm_alternatives):
+              raise SystemExit(f"All four Public Domain alternatives for Choshen Mishpat must be preserved as candidates, got {cm_alternatives}.")
+          for alternative in cm["alternative_pd_scan_candidates"]:
+              if alternative.get("edition_year_verified_from_scan") is True or alternative.get("text_match_verified") is True:
+                  raise SystemExit("A Choshen Mishpat alternative cannot be treated as a verified replacement based on catalogue metadata alone.")
+          cm_exclusions = {item.get("nli_record_id"): item.get("rights_status") for item in cm["excluded_alternative_records"]}
+          if cm_exclusions.get("NNL_ALEPH990020845870205171") != "public_domain_noncommercial_only":
+              raise SystemExit("The non-commercial-only Choshen Mishpat alternate must remain explicitly excluded.")
+          if cm_exclusions.get("NNL_ALEPH990021078850205171") != "public_domain_noncommercial_only":
+              raise SystemExit("The additional non-commercial-only Choshen Mishpat record must remain explicitly excluded.")
+          if cm["alternative_scan_review"].get("evidence_level") != "interior_page_thumbnails_only" or cm["alternative_scan_review"].get("exact_match_to_lemberg_1898_verified") is not False:
+              raise SystemExit("Interior-page thumbnails must not be mistaken for exact edition or text verification.")
+          if summary["scan_review_records_with_evidence_count"] != 3:
+              raise SystemExit("Expected scan-access evidence for the three audited Shulchan Aruch candidates.")
+          if summary["scan_pages_inspected_count"] != 0 or summary["scan_title_pages_verified_count"] != 0:
+              raise SystemExit("Catalogue/viewer access evidence must not be counted as inspected scan pages or verified title pages.")
+          if summary["external_scan_title_page_previews_visually_inspected_count"] != 3 or summary["external_scan_title_page_imprints_1893_count"] != 3:
+              raise SystemExit("Expected three visually inspected related scan title pages identifying Lemberg 1893.")
+          if summary["external_scan_pdf_bytes_verified_count"] != 0 or summary["external_candidate_text_to_scan_matches_verified_count"] != 0:
+              raise SystemExit("Title-page evidence must not be counted as downloaded PDF integrity or text-to-scan fidelity.")
+          if summary["combined_digital_locator_findings_count"] != 1 or summary["alternative_scan_interior_thumbnail_only_reviews_count"] != 1:
+              raise SystemExit("Expected the Yoreh Deah combined locator and Choshen alternative thumbnail-only review.")
+          if summary["training_authorized_count"] != 0 or summary["dataset_created"] is not False or summary["training_started"] is not False or summary["model_weights_changed"] is not False:
+              raise SystemExit("Scan-access evidence must never authorize training, create a dataset, or change model weights.")
+          if summary["queue_counts_by_domain"] != {"shulchan_aruch": 3, "tanakh": 41}:
+              raise SystemExit(f"Unexpected domain split: {summary['queue_counts_by_domain']}")
+          if summary["external_rights_evidence_verified_count"] != 0 or summary["jurisdiction_reviews_complete_count"] != 0:
+              raise SystemExit("The queue builder must not claim external rights/jurisdiction review is complete.")
+          if report["training_authorized_records"] != 0 or report["training_started"] is not False:
+              raise SystemExit("Rights review must never authorize training or start training.")
+          if report["model_weights_changed"] is not False:
+              raise SystemExit("No model weights may change in this workflow.")
+          if report["decision_records"] != 0:
+              raise SystemExit("Unexpected PD decisions found; inspect before accepting this run.")
+          print(json.dumps({"queue_summary": summary, "decision_report": report}, ensure_ascii=False, indent=2))
+          PY
+      - name: Preserve the exact-source audit manifest in the review artifact
+        run: |
+          cp lab/training_data/public_domain_exact_source_audit_2026-12-27.jsonl build/public-domain-rights/
+      - name: Upload Public Domain rights review queue
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-domain-training-rights-review
+          path: build/public-domain-rights/
+          if-no-files-found: error

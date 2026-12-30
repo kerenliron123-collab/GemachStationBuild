@@ -1,0 +1,94 @@
+name: Sync verified pending Public Domain text corpus to research branch
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Actions run containing public-domain-text-candidate-corpus
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: research-branch-writes-${{ github.ref }}
+  queue: max
+
+jobs:
+  sync-pending-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download the successful source-probe artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: public-domain-text-candidate-corpus
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: build/corpus
+      - name: Validate corpus size, source coverage and pending-only gates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("build/corpus/public_domain_text_collection_summary.json").read_text(encoding="utf-8"))
+          integrity = json.loads(Path("build/corpus/public_domain_text_candidate_integrity.json").read_text(encoding="utf-8"))
+          expected = {
+              "unique_pd_text_candidates": 44,
+              "tanakh_full_book_count": 39,
+              "shulchan_aruch_full_section_count": 3,
+              "full_text_root_count": 42,
+              "training_authorized_count": 0,
+              "dataset_created": False,
+              "model_weights_changed": False,
+          }
+          for key, value in expected.items():
+              if summary.get(key) != value:
+                  raise SystemExit(f"Unexpected corpus summary {key}: {summary.get(key)!r} != {value!r}")
+          if integrity.get("candidate_count") != 44 or integrity.get("all_source_hashes_verified") is not True:
+              raise SystemExit("Final corpus integrity report does not match 44 verified-hash candidates.")
+          if integrity.get("all_candidates_pending") is not True or integrity.get("training_authorized_count") != 0:
+              raise SystemExit("Candidates must remain pending and not training-authorized.")
+          print(json.dumps({"candidate_count": integrity["candidate_count"], "full_tanakh_books": summary["tanakh_full_book_count"], "full_shulchan_sections": summary["shulchan_aruch_full_section_count"], "full_text_segments": summary["full_text_root_segment_count"], "full_text_characters": summary["full_text_root_character_count"], "training_authorized_count": 0}, ensure_ascii=False, indent=2))
+          PY
+      - name: Validate and copy the exact pending-only corpus and evidence
+        shell: bash
+        run: |
+          python lab/training_data/validate_public_domain_text_candidates.py \
+            --input build/corpus/public_domain_text_candidates.jsonl \
+            --output build/corpus/revalidated-integrity.json
+          mkdir -p lab/training_data/sefaria_probe_reports_2026-12-27
+          cp build/corpus/public_domain_text_candidates.jsonl \
+            lab/training_data/public_domain_text_candidates.jsonl
+          cp build/corpus/public_domain_text_collection_summary.json \
+            lab/training_data/public_domain_text_collection_summary_2026-12-27.json
+          cp build/corpus/public_domain_text_candidate_integrity.json \
+            lab/training_data/public_domain_text_candidate_integrity_2026-12-27.json
+          cp build/corpus/revalidated-integrity.json \
+            lab/training_data/public_domain_text_candidate_revalidation_2026-12-27.json
+          cp build/corpus/reports/*.json \
+            lab/training_data/sefaria_probe_reports_2026-12-27/
+      - name: Commit the pending corpus to the research branch only
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/training_data/public_domain_text_candidates.jsonl \
+            lab/training_data/public_domain_text_collection_summary_2026-12-27.json \
+            lab/training_data/public_domain_text_candidate_integrity_2026-12-27.json \
+            lab/training_data/public_domain_text_candidate_revalidation_2026-12-27.json \
+            lab/training_data/sefaria_probe_reports_2026-12-27/
+          if git diff --cached --quiet; then
+            echo "No changes to the pending candidate corpus."
+          else
+            git commit -m "Sync 44 deduplicated full-text Hebrew Public Domain candidates"
+            git push origin HEAD:torah-lab-stage-c
+          fi

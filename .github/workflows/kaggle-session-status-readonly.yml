@@ -1,0 +1,137 @@
+name: Kaggle session status (read-only)
+run-name: Kaggle session status — ${{ github.ref_name }}
+
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - ".github/workflows/kaggle-session-status-readonly.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaggle-session-status-readonly
+  cancel-in-progress: false
+
+jobs:
+  inspect-sessions:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: python -m pip install --disable-pip-version-check "kaggle==2.2.6"
+
+      - name: Configure Kaggle credentials securely
+        shell: bash
+        env:
+          CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_CONFIG_DIR: ${{ runner.temp }}/kaggle-config
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          chmod 700 "$KAGGLE_CONFIG_DIR"
+          first_char="$(printf '%s' "$CREDENTIAL_INPUT" | sed 's/^[[:space:]]*//' | cut -c1)"
+          if [[ "$first_char" == "{" ]]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          raw = os.environ.get("CREDENTIAL_INPUT", "")
+          try:
+              data = json.loads(raw)
+          except json.JSONDecodeError:
+              raise SystemExit("Kaggle credential input is malformed JSON.")
+          if not isinstance(data, dict):
+              raise SystemExit("Kaggle JSON credentials must be an object.")
+          username, key = data.get("username"), data.get("key")
+          if not isinstance(username, str) or not username.strip() or not isinstance(key, str) or not key.strip():
+              raise SystemExit("Kaggle JSON credentials require non-empty username and key fields.")
+          target = Path(os.environ["KAGGLE_CONFIG_DIR"]) / "kaggle.json"
+          target.write_text(json.dumps({"username": username, "key": key}), encoding="utf-8")
+          target.chmod(0o600)
+          print("Configured temporary Kaggle JSON credentials; values suppressed.")
+          PY
+          elif [[ "$CREDENTIAL_INPUT" == KGAT_* ]]; then
+            printf 'KAGGLE_API_TOKEN=%s\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
+            echo "Configured temporary Kaggle token credentials; value suppressed."
+          else
+            echo "::error::Unrecognized Kaggle credential format."
+            exit 1
+          fi
+          unset CREDENTIAL_INPUT
+
+      - name: Verify Kaggle authentication and inspect known Kernels (read-only)
+        shell: bash
+        env:
+          KAGGLE_CONFIG_DIR: ${{ runner.temp }}/kaggle-config
+        run: |
+          set -euo pipefail
+          kaggle kernels list --mine --page-size 20 --csv > "${RUNNER_TEMP}/owned-kernels.csv"
+          echo "Kaggle read-only authentication: success."
+          echo "Owned-kernel list captured; only the two explicitly configured probe refs will be queried."
+          for ref in \
+            "kerenavigdor/torah-lab-gpu-preflight-gpu-image" \
+            "kerenavigdor/torah-lab-gpu-preflight"; do
+            echo "----- Kernel status: ${ref} -----"
+            set +e
+            output="$(kaggle kernels status "${ref}" 2>&1)"
+            status_code=$?
+            set -e
+            printf '%s\n' "${output}"
+            echo "STATUS_EXIT_CODE=${status_code}"
+          done
+          echo "Read-only session inspection completed. No kernel was pushed, run, stopped, or modified."
+
+          mkdir -p "${RUNNER_TEMP}/kaggle-readback"
+          kaggle kernels pull "kerenavigdor/torah-lab-gpu-preflight-gpu-image" \
+            --path "${RUNNER_TEMP}/kaggle-readback" \
+            --metadata
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"], "kaggle-readback")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          metadata_files = [p for p in files if p.name == "kernel-metadata.json"]
+          notebooks = [p for p in files if p.suffix.lower() == ".ipynb"]
+          if len(metadata_files) != 1 or len(notebooks) != 1:
+              raise SystemExit("Could not identify one saved kernel metadata file and notebook.")
+          metadata = json.loads(metadata_files[0].read_text(encoding="utf-8"))
+          notebook = json.loads(notebooks[0].read_text(encoding="utf-8"))
+          kaggle = (notebook.get("metadata") or {}).get("kaggle") or {}
+          print(json.dumps({
+              "kernel_metadata": {
+                  key: metadata.get(key)
+                  for key in (
+                      "id", "title", "code_file", "kernel_type", "is_private",
+                      "enable_gpu", "machine_shape", "docker_image",
+                      "docker_image_pinning_type",
+                  )
+              },
+              "notebook_kaggle_metadata": {
+                  key: kaggle.get(key)
+                  for key in (
+                      "accelerator", "isGpuEnabled", "dockerImageVersionId",
+                      "gpuType", "machineShape",
+                  )
+              },
+              "remote_notebook_filename": notebooks[0].name,
+          }, ensure_ascii=False))
+          PY
+
+      - name: Remove temporary Kaggle credentials
+        if: always()
+        shell: bash
+        env:
+          KAGGLE_CONFIG_DIR: ${{ runner.temp }}/kaggle-config
+        run: |
+          rm -rf "$KAGGLE_CONFIG_DIR"
+          printf 'KAGGLE_API_TOKEN=\n' >> "$GITHUB_ENV"

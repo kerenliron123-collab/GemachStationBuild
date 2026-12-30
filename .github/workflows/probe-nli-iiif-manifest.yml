@@ -1,0 +1,44 @@
+name: Probe NLI IIIF scan manifest linkage
+on:
+  push:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - lab/training_data/probe_nli_iiif_manifest.py
+      - lab/training_data/test_probe_nli_iiif_manifest.py
+      - .github/workflows/probe-nli-iiif-manifest.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        docid:
+          - NNL_ALEPH001157672
+          - NNL_ALEPH990020840800205171
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-lab-stage-c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run probe tests
+        run: python -m unittest discover -s lab/training_data -p 'test_probe_nli_iiif_manifest.py' -v
+      - name: Fetch exact NLI IIIF manifest
+        run: |
+          python lab/training_data/probe_nli_iiif_manifest.py \
+            --docid '${{ matrix.docid }}' \
+            --output 'build/nli-manifest-${{ matrix.docid }}.json'
+      - name: Upload manifest metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-iiif-manifest-${{ matrix.docid }}
+          path: build/nli-manifest-${{ matrix.docid }}.json
+          if-no-files-found: error
+          retention-days: 30

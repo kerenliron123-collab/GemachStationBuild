@@ -1,0 +1,490 @@
+{
+  "schema_version": "torah-tanakh-public-domain-source-group-audit-v1",
+  "audit_date": "2026-12-27",
+  "status": "source_text_copying_terms_documented_pending_exact_snapshot_and_training_scope_review",
+  "repository_branch": "torah-lab-stage-c",
+  "source_url": "https://www.tanach.us",
+  "publisher": "Tanach.us Inc.",
+  "publisher_location": "West Redding, CT, USA",
+  "source_identity": {
+    "work": "Unicode/XML Leningrad Codex (UXLC)",
+    "latest_site_version": "UXLC 2.6",
+    "latest_site_build": "27.7",
+    "latest_site_build_datetime": "2026-10-18T06:43:00",
+    "release_note_date": "2026-10-19",
+    "source_basis": "A transcription of the Leningrad Codex, derived from Westminster Leningrad Codex 4.20 and subsequently revised against the Leningrad Codex.",
+    "not_to_be_misrepresented_as": "Westminster Leningrad Codex (WLC)"
+  },
+  "source_text_license": {
+    "source_license_url": "https://www.tanach.us/License.html",
+    "license_statement": "All biblical Hebrew text, in any format, may be viewed or copied without restriction.",
+    "attribution_statement": "Citation of the Tanach.us site as the source of the text is appreciated.",
+    "attribution_text": "Unicode/XML Leningrad Codex (UXLC 2.6, build 27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
+    "covered_subject": "Biblical Hebrew text only.",
+    "excluded_material": [
+      "Files in the Fonts directory are the property of other organizations and have separate license terms.",
+      "All other files and the look-and-feel of the Tanach.us website are copyrighted by Tanach.us Inc. and require written permission."
+    ],
+    "source_text_copying_terms_assessment": "The publisher's own license page explicitly permits viewing and copying biblical Hebrew text without restriction and requests citation. This is strong primary-source evidence for reuse of the text itself."
+  },
+  "matching_and_fidelity": {
+    "sefaria_source_version_metadata": "The candidate records identify Tanach.us as the exact Sefaria version source and report Public Domain, Hebrew language, exact-version match, and text-returned-from-exact-version API checks.",
+    "candidate_hashes": "Each candidate has its own source_text_sha256 in the parent manifest. The validator recomputes each hash and checks the API flags.",
+    "current_site_snapshot_match": "pending",
+    "reason_pending": "The current Tanach.us release is UXLC 2.6/build 27.7 (Oct 2026), while the candidate manifest records the Sefaria version title and Tanach.us source URL but does not pin a Tanach.us build number or archive hash for each retrieved book. No byte-for-byte comparison with the current Tanach.xml.zip was completed in this environment.",
+    "source_version_is_mutable": "Tanach.us publishes version-controlled text updates twice yearly and documents changes by build; therefore the current public version must not automatically be assumed identical to the earlier Sefaria export."
+  },
+  "training_scope_review": {
+    "exact_sft_lora_training_scope_explicitly_named": false,
+    "permission_to_update_model_weights_explicitly_named": false,
+    "independent_training_scope_and_jurisdiction_review": "pending",
+    "training_authorized": false,
+    "dataset_created": false,
+    "training_started": false,
+    "model_weights_changed": false
+  },
+  "source_groups": [
+    {
+      "source_group_id": "tanach-full-book",
+      "edition": "Tanach with Text Only",
+      "candidate_count": 39,
+      "expected_references": [
+        "Amos",
+        "Daniel",
+        "Deuteronomy",
+        "Ecclesiastes",
+        "Esther",
+        "Exodus",
+        "Ezekiel",
+        "Ezra",
+        "Genesis",
+        "Habakkuk",
+        "Haggai",
+        "Hosea",
+        "I Chronicles",
+        "I Kings",
+        "I Samuel",
+        "II Chronicles",
+        "II Kings",
+        "II Samuel",
+        "Isaiah",
+        "Jeremiah",
+        "Job",
+        "Joel",
+        "Jonah",
+        "Joshua",
+        "Judges",
+        "Lamentations",
+        "Leviticus",
+        "Malachi",
+        "Micah",
+        "Nahum",
+        "Nehemiah",
+        "Numbers",
+        "Obadiah",
+        "Proverbs",
+        "Psalms",
+        "Ruth",
+        "Song of Songs",
+        "Zechariah",
+        "Zephaniah"
+      ],
+      "canonical_sefarim_count": 24,
+      "canonical_sefarim_hebrew": [
+        "איוב",
+        "איכה",
+        "אסתר",
+        "במדבר",
+        "בראשית",
+        "דברי הימים",
+        "דברים",
+        "דניאל",
+        "ויקרא",
+        "יהושע",
+        "יחזקאל",
+        "ירמיהו",
+        "ישעיהו",
+        "מלכים",
+        "משלי",
+        "עזרא–נחמיה",
+        "קהלת",
+        "רות",
+        "שופטים",
+        "שיר השירים",
+        "שמואל",
+        "שמות",
+        "תהלים",
+        "תרי עשר"
+      ],
+      "sefaria_version_page": "https://www.sefaria.org/Genesis.18.1?lang=bi&vhe=hebrew%7CTanach_with_Text_Only&with=About",
+      "source_file_pointer": "http://www.tanach.us/Tanach.xml",
+      "group_status": "source_text_copying_terms_documented_pending_exact_snapshot_match",
+      "training_authorized": false
+    },
+    {
+      "source_group_id": "tanach-with-nikkud",
+      "edition": "Tanach with Nikkud",
+      "candidate_count": 2,
+      "expected_references": [
+        "Isaiah 1:1",
+        "Psalms 119:1"
+      ],
+      "canonical_sefarim_count": 0,
+      "note": "Two excerpt candidates only; not full-book sources and not counted as additional sefarim.",
+      "sefaria_version_examples": [
+        "https://www.sefaria.org/Isaiah?tab=versions",
+        "https://www.sefaria.org/Lamentations?tab=versions"
+      ],
+      "source_file_pointer": "http://www.tanach.us/Tanach.xml",
+      "group_status": "source_text_copying_terms_documented_pending_exact_snapshot_match",
+      "training_authorized": false
+    }
+  ],
+  "evidence_urls": [
+    "https://www.tanach.us/License.html",
+    "https://www.tanach.us/Pages/About.html",
+    "https://www.tanach.us/Pages/Technical.html",
+    "https://www.tanach.us/Pages/Changes.html",
+    "https://www.tanach.us/Pages/Instructions.html",
+    "https://www.tanach.us/Pages/TextFiles.html",
+    "https://www.sefaria.org/Genesis.18.1?lang=bi&vhe=hebrew%7CTanach_with_Text_Only&with=About",
+    "https://www.sefaria.org/Isaiah?tab=versions"
+  ],
+  "limitations": [
+    "This is a source-group copying-terms audit, not a legal opinion or a training permission.",
+    "Current UXLC 2.6 is documented as a transcription of the Leningrad Codex and must not be labeled WLC.",
+    "A current public licence statement does not prove that the earlier Sefaria-exported candidate bytes are identical to the current Tanach.us archive.",
+    "No source text is promoted, no dataset is created, and no weights are changed."
+  ],
+  "snapshot_comparison": {
+    "workflow_run_id": 52160103488,
+    "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52160103488",
+    "artifact_id": 17995942711,
+    "artifact_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52160103488/artifacts/17995942711",
+    "pinned_snapshot": {
+      "text_version": "UXLC 2.6",
+      "build": "27.7",
+      "archive_size_bytes": 2395050,
+      "archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3"
+    },
+    "comparison_scope": "39 full-book Tanach with Text Only candidate records; two Nikkud excerpt candidates excluded",
+    "verse_level": {
+      "candidate_verse_count": 23213,
+      "matched_verses_after_mark_normalization": 23155,
+      "mismatched_verses": 58,
+      "chapter_structure_mismatch_count": 3,
+      "exact_match_rate": 0.997501,
+      "notes": "Verse-level comparison preserves word and verse boundaries. It reports differences in word spacing, verse numbering, and text sequence."
+    },
+    "full_book_consonantal_sequence": {
+      "exact_books": 28,
+      "books_with_differences": 11,
+      "total_books": 39,
+      "exact_match_rate": 0.717949,
+      "mismatch_books": [
+        "Amos",
+        "Daniel",
+        "Ecclesiastes",
+        "Ezekiel",
+        "Ezra",
+        "I Samuel",
+        "II Chronicles",
+        "II Samuel",
+        "Job",
+        "Joshua",
+        "Lamentations"
+      ],
+      "notes": "Compare ordered Hebrew consonant letters across each entire book after including w/k/q tokens, omitting x control markers, and ignoring vowel, cantillation, punctuation, word spacing, verse and chapter boundaries."
+    },
+    "chapter_structure_differences": [
+      {
+        "book": "Deuteronomy",
+        "chapter": 5,
+        "candidate_verse_count": 30,
+        "uxlc_verse_count": 33,
+        "book_consonantal_sequence_matches": true
+      },
+      {
+        "book": "Exodus",
+        "chapter": 20,
+        "candidate_verse_count": 23,
+        "uxlc_verse_count": 26,
+        "book_consonantal_sequence_matches": true
+      },
+      {
+        "book": "Numbers",
+        "chapter": 25,
+        "candidate_verse_count": 18,
+        "uxlc_verse_count": 19,
+        "book_consonantal_sequence_matches": true
+      }
+    ],
+    "interpretation": "Consonantal exactness is established for 28 books. Eleven books still have at least one consonantal sequence difference and remain pending. Verse-level mismatches include orthographic/space/verse-boundary differences. No source text was altered, no dataset created, and no training authorized.",
+    "training_authorized_count": 0,
+    "dataset_created": false,
+    "training_started": false,
+    "model_weights_changed": false,
+    "blind_test_accessed": false,
+    "variant_mode_review": {
+      "workflow_run_id": 52160926642,
+      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52160926642",
+      "artifact_id": 17996501973,
+      "artifact_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52160926642/artifacts/17996501973",
+      "publisher_xml_semantics": {
+        "source_documentation_url": "https://www.tanach.us/Pages/Coding.html",
+        "xml_text_tags": [
+          "w",
+          "k",
+          "q"
+        ],
+        "tags_meaning": {
+          "w": "ordinary orthographic words",
+          "k": "ketiv",
+          "q": "qere"
+        },
+        "x_tag": "transcription/display notes, not part of the consonantal text",
+        "comparison_modes": "The publisher's documentation permits comparing with k, q or both. Separate diagnostic passes were added rather than treating their concatenation as the single authoritative reading."
+      },
+      "diagnostic_modes": {
+        "raw_candidate_vs_xml_both": {
+          "exact_books": 28,
+          "matched_verses": 23155,
+          "mismatched_verses": 58
+        },
+        "raw_candidate_vs_xml_ketiv": {
+          "exact_books": 2,
+          "matched_verses": 22065,
+          "mismatched_verses": 1148
+        },
+        "raw_candidate_vs_xml_qere": {
+          "exact_books": 2,
+          "matched_verses": 22063,
+          "mismatched_verses": 1150
+        },
+        "bracket_stripped_candidate_vs_xml_both": {
+          "exact_books": 2,
+          "matched_verses": 22066,
+          "mismatched_verses": 1147
+        },
+        "bracket_stripped_candidate_vs_xml_ketiv": {
+          "exact_books": 35,
+          "matched_verses": 23166,
+          "mismatched_verses": 47
+        },
+        "bracket_stripped_candidate_vs_xml_qere": {
+          "exact_books": 2,
+          "matched_verses": 22058,
+          "mismatched_verses": 1155
+        }
+      },
+      "bracket_removal_rule": "Diagnostic only: remove substrings matching square-bracketed alternatives from the candidate text. The source manifest and candidate hashes are not modified. This is not a blanket license to delete bracketed text from the corpus.",
+      "resolved_by_bracket_and_variant_mode": [
+        "Daniel",
+        "Ecclesiastes",
+        "Ezra",
+        "I Samuel",
+        "Job",
+        "Joshua",
+        "Lamentations"
+      ],
+      "residual_consonantal_sequence_books": [
+        "Amos",
+        "Ezekiel",
+        "II Chronicles",
+        "II Samuel"
+      ],
+      "residual_letter_differences": [
+        {
+          "reference": "Amos 7:2",
+          "candidate": "לאכול",
+          "uxlc_ketiv": "לאכל",
+          "classification": "orthographic full/defective spelling difference; requires source-version review"
+        },
+        {
+          "reference": "Ezekiel 4:6",
+          "candidate": "הימוני",
+          "uxlc_ketiv": "הימיני",
+          "classification": "one consonant differs; requires source-version review"
+        },
+        {
+          "reference": "Ezekiel 16:36",
+          "candidate": "בתזנותיך",
+          "uxlc_ketiv": "כתזנותיך",
+          "classification": "candidate missing initial כ relative to UXLC; requires source-version review"
+        },
+        {
+          "reference": "II Chronicles 27:4",
+          "candidate": "בירניות",
+          "uxlc_ketiv": "ביריניות",
+          "classification": "one yod differs; requires source-version review"
+        },
+        {
+          "reference": "II Samuel 13:37",
+          "candidate": "עמיחור",
+          "uxlc_ketiv": "עמיחוד",
+          "classification": "ר/ד difference; requires source-version review"
+        },
+        {
+          "reference": "II Samuel 14:7",
+          "candidate": "ונמתהו",
+          "uxlc_ketiv": "ונמיתהו",
+          "classification": "one yod differs; requires source-version review"
+        }
+      ],
+      "verse_level_discrepancy_breakdown": {
+        "total_mismatched_verse_positions_in_diagnostic_mode": 47,
+        "consonantal_letter_differences": 6,
+        "verse_boundary_or_alignment_differences": 33,
+        "word_spacing_or_word_segmentation_differences": 8,
+        "chapter_mapping_details": [
+          {
+            "reference": "Deuteronomy 5",
+            "mismatched_verse_positions": 17,
+            "candidate_verse_count": 30,
+            "uxlc_verse_count": 33,
+            "full_book_consonantal_sequence_exact": true
+          },
+          {
+            "reference": "Exodus 20",
+            "mismatched_verse_positions": 14,
+            "candidate_verse_count": 23,
+            "uxlc_verse_count": 26,
+            "full_book_consonantal_sequence_exact": true
+          },
+          {
+            "reference": "Numbers 25-26 boundary",
+            "mismatched_verse_positions": 2,
+            "candidate_verse_count_chapter_25": 18,
+            "uxlc_verse_count_chapter_25": 19,
+            "full_book_consonantal_sequence_exact": true
+          }
+        ],
+        "word_segmentation_examples": [
+          "Genesis 14:17",
+          "Numbers 12:9",
+          "II Samuel 3:30",
+          "II Samuel 6:7",
+          "II Samuel 8:1",
+          "Psalms 67:2",
+          "Psalms 149:1",
+          "Psalms 150:1"
+        ]
+      },
+      "interpretation": "The bracket-stripped candidate compared against XML ketiv is the best-fitting diagnostic mode and produces exact full-book consonantal streams for 35/39 books. Seven of the eleven initial raw-both mismatches become exact under this diagnostic. Four books retain six actual letter differences. The other 41 verse-position mismatches are verse-boundary/alignment or word-spacing differences. These diagnostics do not determine which edition is authoritative and do not authorize training.",
+      "training_authorized_count": 0,
+      "dataset_created": false,
+      "training_started": false,
+      "model_weights_changed": false,
+      "blind_test_accessed": false
+    },
+    "historical_change_log_crosscheck": {
+      "verified_five_of_six": true,
+      "records": [
+        {
+          "reference": "Amos 7:2",
+          "official_change_date": "2022-12-12",
+          "change_summary": "Remove vav, placing holam on kaf.",
+          "source_url": "https://www.tanach.us/Changes/2022.12.07%20-%20Changes/2022.12.07%20-%20Changes.html",
+          "source_line_range": "2107-2120",
+          "pre_change_text": "לֶאֱכוֹל",
+          "current_uxlc_text": "לֶאֱכֹל",
+          "candidate_text": "לאכול",
+          "interpretation": "Candidate includes vav, matching the pre-change form."
+        },
+        {
+          "reference": "Ezekiel 16:36",
+          "official_change_date": "2022-12-11",
+          "change_summary": "Change first consonant from bet to kaf; add transcription note t.",
+          "source_url": "https://www.tanach.us/Changes/2023.04.01%20-%20Changes/2023.04.01%20-%20Changes.html",
+          "source_line_range": "1641-1656",
+          "pre_change_text": "בְּתַזְנוּתַיִךְ",
+          "current_uxlc_text": "כְּתַזְנוּתַיִךְ",
+          "candidate_text": "בתזנותיך",
+          "interpretation": "Candidate retains bet; the current UXLC transcription uses kaf."
+        },
+        {
+          "reference": "II Chronicles 27:4",
+          "official_change_date": "2023-08-10",
+          "change_summary": "Add yod after resh.",
+          "source_url": "https://www.tanach.us/Changes/2023.10.19%20-%20Changes/2023.10.19%20-%20Changes.html",
+          "source_line_range": "1860-1872",
+          "pre_change_text": "בִּירָנִיּוֹת",
+          "current_uxlc_text": "בִּירָינִיּוֹת",
+          "candidate_text": "בירניות",
+          "interpretation": "Candidate lacks the yod added to UXLC."
+        },
+        {
+          "reference": "II Samuel 13:37",
+          "official_change_date": "2022-08-30",
+          "change_summary": "Change resh to dalet; add transcription note t.",
+          "source_url": "https://www.tanach.us/Changes/2022.12.07%20-%20Changes/2022.12.07%20-%20Changes.html",
+          "source_line_range": "1303-1319",
+          "pre_change_text": "עמיחור",
+          "current_uxlc_text": "עמיחוד",
+          "candidate_text": "עמיחור [עמיהוד]",
+          "interpretation": "Candidate primary reading has resh; current UXLC ketiv has dalet. Candidate bracketed alternative aligns with the qere form."
+        },
+        {
+          "reference": "II Samuel 14:7",
+          "official_change_date": "2022-08-30",
+          "change_summary": "Add yod between mem and tav.",
+          "source_url": "https://www.tanach.us/Changes/2022.12.07%20-%20Changes/2022.12.07%20-%20Changes.html",
+          "source_line_range": "1323-1336",
+          "pre_change_text": "וּנְמִתֵהוּ",
+          "current_uxlc_text": "וּנְמִיתֵהוּ",
+          "candidate_text": "ונמתהו",
+          "interpretation": "Candidate lacks the yod added to the UXLC consonantal text."
+        }
+      ],
+      "sixth_difference": {
+        "reference": "Ezekiel 4:6",
+        "status": "qere_ketiv_variant_pending_candidate_base_reading_review",
+        "candidate_text": "הימוני [הימני]",
+        "uxcl_xml_ketiv": "הימיני",
+        "uxcl_xml_qere": "הַיְמָנִי",
+        "variant_catalogue_url": "https://www.tanach.us/Supplements/Variants.html",
+        "explanation": "The current UXLC explicitly records this verse as a qere/ketiv variant. The candidate bracketed alternative corresponds to qere; its main word differs from the current ketiv. No historical consonant-change record was found in the change files searched for 2020–2026. Do not classify this as a straightforward edition update until its exact Sefaria version provenance and source image are checked."
+      },
+      "conclusion": "Five of six letter differences match explicit historical text updates recorded by Tanach.us in 2022–2023, indicating the stored Sefaria export reflects earlier readings at those locations. The sixth is a current qere/ketiv variant. This explains the consonant differences as version lineage or variant-layer differences, not random transcription corruption, but the precise Sefaria export date remains unknown.",
+      "current_sefaria_api_check": "verified: saved candidate data matches current exact-named Sefaria version across 39/39 full-book streams; original export timestamp remains unknown.",
+      "training_authorized_count": 0,
+      "dataset_created": false,
+      "training_started": false,
+      "model_weights_changed": false
+    },
+    "current_sefaria_live_version": {
+      "workflow_run_id": 52162084014,
+      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52162084014",
+      "artifact_id": 17996387756,
+      "artifact_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52162084014/artifacts/17996387756",
+      "retrieved_at_utc": "2026-12-27T19:48:05.968950+00:00",
+      "api_endpoint": "https://www.sefaria.org/api/texts/{tref}?pad=0&context=0&commentary=0&vhe=Tanach%20with%20Text%20Only&stripItags=1&alts=0&sheets=0",
+      "request_scope": "Full-book title-level references; exact Hebrew version title selected by vhe=Tanach with Text Only; 39 full-book candidates only.",
+      "returned_version_metadata": {
+        "version_title": "Tanach with Text Only",
+        "version_source": "http://www.tanach.us/Tanach.xml",
+        "license": "Public Domain",
+        "version_status": "locked",
+        "digitized_by_sefaria": false
+      },
+      "candidate_book_count": 39,
+      "successfully_fetched_book_count": 39,
+      "fetch_failure_count": 0,
+      "candidate_verse_count": 23206,
+      "live_sefaria_verse_count": 23206,
+      "consonant_matched_verse_count": 23206,
+      "consonant_mismatched_verse_count": 0,
+      "full_book_consonantal_stream_match_count": 39,
+      "full_book_consonantal_stream_mismatch_count": 0,
+      "current_live_named_version_matches_saved_candidate_manifest": true,
+      "source_revision_timestamp_returned": false,
+      "original_manifest_export_date": "unknown_not_in_api_metadata",
+      "interpretation": "The saved 39-book candidate manifest matches Sefaria's currently served exact-named `Tanach with Text Only` version on 2026-12-27 at the consonantal word/letter level. Sefaria metadata identifies Tanach.us as version source, Public Domain license, locked status, and not digitized by Sefaria. This validates the manifest against today's Sefaria response, but does not establish the date the manifest was originally exported or make it identical to the newer UXLC 2.6/build 27.7 archive.",
+      "training_authorized_count": 0,
+      "dataset_created": false,
+      "training_started": false,
+      "model_weights_changed": false,
+      "blind_test_accessed": false
+    }
+  }
+}

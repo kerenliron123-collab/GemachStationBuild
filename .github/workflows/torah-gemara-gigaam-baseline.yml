@@ -1,0 +1,54 @@
+name: Torah Gemara GigaAM baseline evaluation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system audio dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsndfile1 ffmpeg
+      - name: Install CPU PyTorch and pinned GigaAM implementation
+        run: |
+          python -m pip install --upgrade pip wheel setuptools
+          python -m pip install --no-cache-dir torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir "git+https://github.com/salute-developers/GigaAM.git@7447938d791c4f3e643386ee22c33777004293a5"
+          python -m pip install --no-cache-dir "huggingface_hub" soundfile
+      - name: Download the sealed Stage-C data artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-gemara-stage-c-data
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: kerenliron123-collab/GemachStationBuild
+          run-id: 51290229063
+          path: portal-gemara-stage-c
+      - name: Download the exact selected GigaAM-He checkpoint
+        run: |
+          hf download asfberlin/fast-hebrew-asr gigaam-he-twostage.ckpt --revision f374969f14a6c7b9d5a829f8bfb80de041931f8b --local-dir ./models/fast-hebrew-asr
+      - name: Run baseline inference on all held-out recordings
+        run: |
+          python lab/asr_stage_c/eval_gigaam_baseline.py \
+            --test ./portal-gemara-stage-c/splits/test.jsonl \
+            --audio-root ./portal-gemara-stage-c/audio \
+            --base-checkpoint ./models/fast-hebrew-asr/gigaam-he-twostage.ckpt \
+            --output-predictions ./baseline/gemara_test_predictions.jsonl \
+            --output-report ./baseline/gemara_baseline_report.json \
+            --device cpu
+      - name: Upload baseline predictions and WER/CER report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemara-gigaam-baseline-report
+          path: baseline/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6

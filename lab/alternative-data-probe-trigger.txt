@@ -1,0 +1,1 @@
+Build the licensed, primary Hebrew Torah text corpus with preserved source attribution.
