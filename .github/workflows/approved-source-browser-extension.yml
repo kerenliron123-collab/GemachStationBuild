@@ -1,7 +1,7 @@
 name: Approved source browser extension smoke test
 on:
   push:
-    branches: [torah-lab-stage-c]
+    branches: [torah-lab-stage-c, torah-ws4-asr-editor-quality-20261230]
     paths:
       - lab/sentence_learning/approved_source_retrieval.js
       - lab/sentence_learning/approved_pd_source_memory_data.js
@@ -11,6 +11,7 @@ on:
       - lab/training_data/build_tanach_uxlc_browser_data.py
       - lab/training_data/test_build_tanach_uxlc_browser_data.py
       - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
+      - lab/sentence_learning/WS4_HANDOFF_2026-12-30.md
       - .github/workflows/approved-source-browser-extension.yml
   workflow_dispatch:
 permissions:
