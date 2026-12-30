@@ -1,0 +1,141 @@
+# WS4 — ASR/editor quality status
+Date: 30 December 2026
+Repository: kerenliron123-collab/GemachStationBuild
+Branch: torah-ws4-asr-editor-quality-20261230
+Scope: research branch only. No production activation, main update, model selection change, or weight update.
+
+## Executive status
+
+- Existing CTC and Gimmel experiments have been inspected from GitHub Actions logs and retained research reports.
+- CTC Beam has a validation-selected configuration and a measured improvement on the old, previously inspected 73-clip test.
+- Gimmel is correctly fail-closed: the latest canonical-text validation run found no score margin that is non-regressing on both WER and CER, so Gimmel was bypassed and CTC output preserved.
+- The old audio test is not confirmatory: the 73 clips were previously inspected and their labels were not fully re-audited by a human.
+- A new fail-closed human-review manifest validator and tests have been added. It separates an audio-only inference manifest from a reference file reserved for post-inference scoring. It does not create human approvals or invent reviewed labels.
+- The Chromium smoke test has been strengthened to verify exact copy and missing-source behavior for the approved Public Domain source as well as the Tanach XML path. The new browser run is pending.
+- External proprietary editor installation remains unverified and unauthorized. CI uses a controlled editor fixture.
+
+## 1. Existing experiment results
+
+All figures below are from the existing Stage-C pilot and its Actions logs, primarily runs 51314317007, 51326550071 and 51331513253. They are not results from a new test.
+
+| System | Test WER | Test CER (no spaces) | Notes |
+|---|---:|---:|---|
+| Original GigaAM-He acoustic checkpoint | 79.6721% | 32.7237% | Baseline on the existing 73 clips |
+| Adapted GigaAM-He, greedy | 58.2295% | 21.5056% | 80-step acoustic pilot; no new weight change in WS4 |
+| Adapted GigaAM-He + transcript-only CTC Beam | 49.1148% | 19.6604% | Decoder-only; same 73 clips |
+| Adapted GigaAM-He + expanded canonical-text CTC Beam | 47.4754% | 18.7622% | Decoder-only; same 73 clips; selected LM weight 0.4 |
+
+The expanded canonical text corpus contained 145,588 Hebrew text segments from 207 selected works. Its exact text-file SHA-256 was 66cb2cba10cc3363aba6d3c6257f24b20c3593a10a84f3ad5392a8c49a555d11; attribution and license-filter reports are retained in the experiment artifact. This remains a decoder/language-model result, not a new acoustic-weight result.
+
+### CTC configuration
+
+The selected canonical-text decoder used:
+- beam_width=16
+- token_topk=24
+- lm_order=4
+- lm_alpha=0.1
+- validation-selected lm_weight=0.4
+- word_boundary_bonus=0.0
+
+decode_gigaam_ctc.py locks the configuration from Validation and checks that the exact train manifest and optional canonical-text corpus hashes match before test decoding. The 0.4 weight is not selected from test results.
+
+### Gimmel result and decision
+
+In the latest canonical CTC + Gimmel workflow (run 51331513253):
+- Validation CTC baseline: WER 49.75%, CER 19.0425%.
+- At Gimmel score margin 4.0: WER 48.875%, CER 20.3842%.
+- All other tested margins regressed both metrics.
+- No margin passed the dual-metric rule, so gimmel_enabled=false, no correction was applied on test, and the original CTC Beam text was preserved.
+
+This is the intended safe behavior. The earlier Gimmel experiment on transcript-only CTC also selected margin 4.0 by WER but increased CER; on its old test it worsened both WER and CER. Gimmel is not approved for automatic correction.
+
+### Runtime and domain reporting
+
+Approximate GitHub Actions wall time from logged step timestamps:
+- Earlier CTC validation search: about 151 seconds; locked test decode: about 58 seconds.
+- Expanded-corpus CTC validation: about 232 seconds; locked test decode: about 107 seconds.
+- Latest Gimmel validation scoring and margin decision: about 63 seconds.
+
+These are runner wall-clock step intervals, not isolated decoder latency or client-side editor latency. The current CTC decode reports provide aggregate WER/CER but do not provide a paired per-domain breakdown for these runs. The Stage-C paired scorer supports per-domain results, but no fresh human-reviewed test has yet been scored through it. No per-clip p50/p95 latency measurement is available; this must be recorded in the fresh paired run.
+
+The existing CTC comparisons use the same old 73 audio IDs. The latest Gimmel run did not apply Gimmel to the test set because the Validation gate failed.
+
+## 2. Fresh human-reviewed test — current blocker
+
+The existing import examined 8,286 Portal source rows, accepted 434 recordings and produced 694 timestamp-aligned chunks totaling 2.2526 hours. The resulting split had 549 train chunks, 72 validation clips and 73 test clips. The importer report explicitly recorded labels_verified_by_operator=false. In addition, the 73-clip test was already inspected during earlier experiments.
+
+Therefore, the existing set cannot satisfy the new-test requirement.
+
+### New fail-closed gate added
+
+Files:
+- lab/asr_stage_c/verify_human_reviewed_test.py
+- lab/asr_stage_c/test_verify_human_reviewed_test.py
+
+The validator requires:
+- Explicit train, validation and test partitions.
+- Unique audio IDs and audio contents.
+- Recording-disjoint partitions; optional speaker-disjoint enforcement.
+- Explicit dataset/source/license and rights_confirmed=true.
+- Real audio files whose SHA-256 matches the manifest.
+- For every test label: non-empty reference, matching reference SHA-256, human_review.status=approved, reviewer ID, timezone-aware review timestamp and an allowed human-review method.
+- Explicit confirmation that the reviewer listened to the complete clip, checked the transcript against the audio, and did not see the ASR suggestion.
+- The review record must bind to the exact audio and reference hashes.
+
+On success, the tool writes:
+1. test_audio_only.jsonl — contains IDs, paths, durations, domains and hashes, but no reference text; use this for inference.
+2. test_references_for_scoring_only.jsonl — contains the human-approved reference and audit evidence; use only after predictions are frozen.
+3. human_review_gate_report.json — records split counts, domain counts, recording-disjoint status and hash-verification status.
+
+The validator is a gate, not a human reviewer. No fresh audio has yet been submitted through this gate, and no label is being claimed as human-reviewed until the required evidence exists. The actual confirmatory test is therefore BLOCKED pending audio selection and a human audit.
+
+## 3. Editor source retrieval and preservation
+
+Existing source retrieval code and tests provide:
+- Exact-reference lookup with no guessing of near matches.
+- Rejection of ambiguous reference aliases.
+- SHA-256 validation and immutable verified source records.
+- Read-only display of exact source text, edition and license.
+- Exact-copy action.
+- A missing-source message, with the copy button disabled and source output hidden.
+- No mutation of the document during source lookup/copy.
+- A source-integrity policy that blocks text-changing operations on a verified exact source.
+
+The existing browser-extension Chromium run 52824843590 passed on a controlled fixture. Its prior browser test checked real clipboard copy for the Tanach XML path and verified that the editor fixture remained unchanged, but it did not yet exercise Public Domain panel clipboard copy and missing-source behavior in Chromium.
+
+The smoke test has now been extended to:
+- Copy the exact approved Public Domain source and compare the real clipboard bytes with the source text.
+- Search an unavailable Public Domain reference and verify that the output is hidden and copy is disabled.
+- Verify the editor text remains unchanged through both operations.
+
+The new Chromium run has not yet been confirmed at the time of this report. Even after it passes, that demonstrates the isolated extension on its fixture, not installation inside the proprietary external editor. No external editor file is modified.
+
+## 4. Changes made in this WS4 branch
+
+- Strengthened browser_extension/browser_extension_smoke_test.cjs for exact PD source copy and missing-source behavior.
+- Added verify_human_reviewed_test.py and focused unit tests.
+- Added the WS4 branch to torah-asr-stage-c-validation.yml so the new validator is covered by the existing ASR CI on this research branch.
+- No model selection changes.
+- No training, LoRA, optimizer, acoustic checkpoint, Gimmel weight, or model-weight changes.
+- No production editor or main change.
+
+## 5. Required next steps
+
+1. Complete the Actions runs triggered by these branch changes. Resolve any validator or Chromium test failure before claiming the new CI checks passed.
+2. Prepare a new candidate audio set from recordings not used in the old 73-clip test. Keep source rights, dataset split, recording identity and audio hashes.
+3. Have a human reviewer listen to each full test clip with ASR suggestions hidden, correct/confirm the reference, and create the per-clip audit evidence required by the new validator.
+4. Run verify_human_reviewed_test.py; do not proceed unless the gate passes and the test audio/reference files are separated.
+5. Freeze all CTC and Gimmel parameters from Validation. Decode each test audio ID with the same systems; do not pass references to inference.
+6. Score only after predictions are frozen. Report WER, CER, substitutions/deletions/insertions, per-domain and per-recording results, and per-stage/p50/p95 latency.
+7. Retain Gimmel bypass unless a margin passes both Validation WER and CER. No test-set threshold selection.
+8. Keep the external editor unmodified and uninstalled until its owner has granted permission for that specific integration.
+
+## Final status
+
+- CTC research: measured pilot improvement on old test; not confirmatory.
+- Gimmel: safely bypassed by current dual-metric Validation gate.
+- Fresh human-reviewed audio benchmark: blocked; validator and tests prepared, actual human audit not yet performed.
+- Read-only source retrieval: automated checks exist; PD exact-copy/missing-source Chromium extension test added, run pending.
+- Proprietary editor E2E: not verified and not authorized.
+- Production/main: untouched.
+- Model weights: unchanged by this WS4 work.
