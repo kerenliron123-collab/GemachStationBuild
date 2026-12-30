@@ -205,7 +205,6 @@ def fetch_index_revisions(page_titles: list[str]) -> dict[str, dict[str, Any]]:
                 "prop": "revisions",
                 "titles": "|".join(batch),
                 "rvprop": "ids|timestamp",
-                "rvlimit": "1",
                 "format": "json",
                 "formatversion": "2",
             },
