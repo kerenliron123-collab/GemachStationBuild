@@ -156,9 +156,9 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             strata = plan["domain_set_strata"]
             sparse = next(
                 row for row in strata
-                if set(row["domains"]) == {"Shulchan Aruch", "Tanakh"}
+                if set(row["domains"]) == {"Shulchan Aruch", "Torah"}
             )
-            self.assertEqual(sparse["stratum_key"], "Shulchan Aruch+Tanakh")
+            self.assertEqual(sparse["stratum_key"], "Shulchan Aruch+Torah")
             self.assertEqual(sparse["component_count"], 2)
             self.assertEqual(sparse["deduplicated_record_count"], 4)
             self.assertTrue(sparse["sparse_mixed_domain_fallback_applies"])
