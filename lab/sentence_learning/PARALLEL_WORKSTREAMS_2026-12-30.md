@@ -155,3 +155,13 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - The probe retained no audio or transcript text. Its workflows are now manual-dispatch-only.
 - Next action is external: obtain dataset-owner approval for the Hugging Face account and separately authorize the account/token used by GitHub Actions. Until then, no data import or review queue is possible.
 - No new audio labels were reviewed; no quality claim; no model weight changes; no main/production updates.
+
+
+## WS4 follow-up — approval re-check and overlap audit ready — 30 December 2026
+
+- User confirmed that access approval exists. Rechecked the actual credentials: the connected HF account and GitHub Actions \`HF_TOKEN\` both identify as \`keren123mor\`.
+- The Hub still denies actual row access to the three Portal candidates as gated/not granted. [Authenticated probe 52836993268](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836993268) read zero rows and saved no audio or transcript. Re-test only when the approval is active for this exact account.
+- Added the fail-closed source overlap auditor \`lab/asr_stage_c/audit_portal_source_overlap.py\` and eight tests. It requires every old split and a new Portal metadata export, checks source/recording/entry/audio hashes, groups candidate slices by \`source_id\`, and keeps every unmatched candidate pending until an authoritative crosswalk proves independence.
+- [ASR CI 52837489002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52837489002) passed 72/72 tests and compileall.
+- Fresh benchmark remains blocked on actual Portal row access, complete old split manifests, a verified crosswalk and human review.
+- Main is currently at \`87ade0f988e725881e3b2f0e16c33061d462707e\`; no production/model changes.
