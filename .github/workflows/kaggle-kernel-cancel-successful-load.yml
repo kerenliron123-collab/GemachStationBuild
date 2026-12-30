@@ -91,14 +91,6 @@ jobs:
           PY
           echo "Verified session id from the successful push: $KAGGLE_SESSION_ID"
 
-      - name: Download any available result files before stopping the session
-        env:
-          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
-        run: |
-          mkdir -p "$RUNNER_TEMP/kaggle-output-before-stop"
-          kaggle kernels output "$KAGGLE_KERNEL_REF" --path "$RUNNER_TEMP/kaggle-output-before-stop" --force || true
-          find "$RUNNER_TEMP/kaggle-output-before-stop" -maxdepth 4 -type f -printf '%P %s bytes\n' || true
-
       - name: Stop only the completed Kaggle session (preserve notebook and history)
         env:
           CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -127,9 +119,9 @@ jobs:
         env:
           KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
         run: |
-          kaggle kernels status "$KAGGLE_KERNEL_REF" || true
+          timeout 15s kaggle kernels status "$KAGGLE_KERNEL_REF" || true
           mkdir -p "$RUNNER_TEMP/kaggle-output-after-stop"
-          kaggle kernels output "$KAGGLE_KERNEL_REF" --path "$RUNNER_TEMP/kaggle-output-after-stop" --force || true
+          timeout 30s kaggle kernels output "$KAGGLE_KERNEL_REF" --path "$RUNNER_TEMP/kaggle-output-after-stop" --force || true
           find "$RUNNER_TEMP/kaggle-output-after-stop" -maxdepth 4 -type f -printf '%P %s bytes\n' || true
 
       - name: Upload any saved load-smoke evidence
