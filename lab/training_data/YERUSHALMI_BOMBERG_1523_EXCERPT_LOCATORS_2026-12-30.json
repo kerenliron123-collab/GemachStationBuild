@@ -14,7 +14,7 @@
     "encrypted": false,
     "commons_binary_match": false
   },
-  "locator_method": "OCR/text layer assisted page localization; visual review of page images; no OCR accepted as text",
+  "locator_method": "PDF text layer assisted target localization only; high-resolution scan images manually inspected for each target passage; no OCR accepted as transcription",
   "passage_locators": [
     {
       "reference": "Jerusalem Talmud Terumot 11:4:3",
@@ -109,7 +109,7 @@
       "modern_locator_alignment": "pending; scan chapter heading differs from current Sefaria 5:2:2 locator and must be resolved, not assumed"
     }
   ],
-  "overall_status": "four_candidate_passage_locators_found_pending_manual_transcription_and_reference_alignment",
+  "overall_status": "four_passage_anchors_visually_confirmed; exact_character_collation_and_edition_locator_mapping_pending",
   "guardrails": {
     "source_text_preservation_consent_for_guggenheimer_does_not_cover_bomberg": true,
     "bomberg_source_approval_received": false,
@@ -118,5 +118,109 @@
     "training_authorized": false,
     "model_weights_changed": false,
     "blind_test_accessed": false
+  },
+  "visual_collation_review": {
+    "reviewed_at": "2026-12-30",
+    "scan_sha256": "a301825dc3dc0426ea15223d75709b71403525a07795dd3dd1c4125f6cabd8d7",
+    "method": "High-resolution page renders were visually inspected. PDF text/OCR was used only to identify target regions; it was not accepted as the transcription or as proof of a match.",
+    "passages": [
+      {
+        "reference": "Jerusalem Talmud Terumot 11:4:3",
+        "pdf_page": 93,
+        "visual_review": true,
+        "visual_match_status": "complete_passage_word_sequence_visually_confirmed_with_orthographic_variant",
+        "verified_anchor_phrases": [
+          "ואלו הן החדשות",
+          "כל זמן שהבריות רגילין לחבוט",
+          "רבי אחא אמר עד שלשים יום"
+        ],
+        "comparison_notes": [
+          "בדפוס נראית צורת הכתיב רגילין; ברשומת Sefaria שנשמרה בפרויקט מופיעה רגילים.",
+          "בדפוס שלשים; בייצוא מופיע שלשים (הבדל של ניקוד/כתיב מודרני לא זוהה כאן, יש להשוות את התווים המלאים).",
+          "לא נמצאה אי-התאמה מהותית ברצף המילים שנבדק."
+        ],
+        "reference_alignment": "הפרק האחד עשר מזוהה בצילום; שיוך הלכה ד׳:ג׳ למבנה המדויק של ארבעת הטורים דורש עדיין מיפוי עמוד/טור.",
+        "transcription_created": false,
+        "ocr_used_as_final_text": false,
+        "confidence": "high_for_passage_identity; not_final_for_exact_character_fidelity"
+      },
+      {
+        "reference": "Jerusalem Talmud Pesachim 6:1:16",
+        "pdf_page": 194,
+        "visual_review": true,
+        "visual_match_status": "distinctive_passage_sequence_visually_confirmed; exact_full_character_collation_pending",
+        "verified_anchor_phrases": [
+          "הרכבתו והבאתו",
+          "מחוץ לתחום",
+          "לא אמר אלא חוץ לירושלים",
+          "הא חוץ לעזרה מותר משום שבות שהתירו במקדש"
+        ],
+        "comparison_notes": [
+          "העוגן הייחודי והמשך המשפט נמצאו בצילום בעמוד 194.",
+          "הצילום אינו מנוקד באופן התואם לייצוא; סימני פיסוק ומבנה השורה שונים.",
+          "לא נקבע בשלב זה הבדל מהותי בנוסח; נדרשת העתקה שיטתית מהצילום לבדיקת תווים."
+        ],
+        "reference_alignment": "כותרת פסחים, פרק שישי, מזוהה; מיפוי 6:1:16 לעמוד/טור עדיין טעון תיעוד מפורש.",
+        "transcription_created": false,
+        "ocr_used_as_final_text": false,
+        "confidence": "high_for_passage_identity; medium_for_exact_text"
+      },
+      {
+        "reference": "Jerusalem Talmud Sukkah 2:7:1",
+        "pdf_page": 233,
+        "visual_review": true,
+        "visual_match_status": "mishnah_passage_visually_confirmed; sequence_consistent_with_saved_text",
+        "verified_anchor_phrases": [
+          "רבי אליעזר אומר ארבע עשרה סעודות חייב אדם",
+          "לאכול בסוכה אחת ביום ואחת בלילה",
+          "וחכמים אומרים אין לדבר קצבה",
+          "מי שלא אכל לילי יום טוב הראשון משלים בלילי יום טוב האחרון"
+        ],
+        "comparison_notes": [
+          "המשנה מזוהה בצילום בפרק הישן, פרק שני.",
+          "רצף התוכן שנבדק תואם לרשומת המקור; הבדלי ניקוד/פיסוק ועיצוב הדפוס אינם הבדל תוכן.",
+          "לא אושר כאן תעתיק תו-לתו של כל רכיבי הניקוד והכתיב."
+        ],
+        "reference_alignment": "הפרק השני והמשנה מזוהים; שיוך ההפניה המדויקת 2:7:1 לחלוקת הדפוס/טור נשאר טעון תיעוד.",
+        "transcription_created": false,
+        "ocr_used_as_final_text": false,
+        "confidence": "high_for_passage_identity; medium_for_exact_text"
+      },
+      {
+        "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
+        "pdf_page": 435,
+        "visual_review": true,
+        "visual_match_status": "distinctive_passage_visually_confirmed; print_locator_alignment_pending",
+        "verified_anchor_phrases": [
+          "הקדר שהניח קדירותיו",
+          "הכניס קדירותיו לחצר בעל הבית שלא ברשות",
+          "ובא שור ממקום אחר",
+          "ושברן פטור",
+          "הוזק בהן פטור"
+        ],
+        "comparison_notes": [
+          "גוף הקטע והמשפט הייחודי הוזק בהן פטור נמצאו בצילום בעמוד 435.",
+          "בצילום מופיעה כותרת שור שנגח את הפרה ומספור פרק/הלכה של הדפוס הישן; התאמתו למראה המקום המודרני 5:2:2 לא הוכחה עדיין.",
+          "אין להסיק שהמספור תואם רק מכך שרצף המילים נמצא."
+        ],
+        "reference_alignment": "pending_print_folio_column_and_old_chapter_halakha_mapping",
+        "transcription_created": false,
+        "ocr_used_as_final_text": false,
+        "confidence": "high_for_phrase_identity; low_for_modern_locator_alignment"
+      }
+    ],
+    "result_summary": {
+      "visually_confirmed_passage_identity": 4,
+      "exact_full_character_fidelity_approved": 0,
+      "modern_locator_mapping_complete": 0,
+      "manual_transcription_created": 0
+    },
+    "guardrails": {
+      "bomberg_source_user_approval": false,
+      "training_authorized": false,
+      "dataset_created": false,
+      "model_weights_changed": false,
+      "blind_test_accessed": false
+    }
   }
 }
