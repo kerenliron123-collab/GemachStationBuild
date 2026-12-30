@@ -92,12 +92,17 @@ jobs:
         run: |
           set -euo pipefail
           STAGEC_SHA="2031efebd13de43ba42c72a74df547eb841dc42"
-          git fetch --no-tags origin refs/heads/torah-lab-stage-c:refs/remotes/origin/torah-lab-stage-c
-          ACTUAL_STAGEC_SHA="$(git rev-parse refs/remotes/origin/torah-lab-stage-c)"
-          test "$ACTUAL_STAGEC_SHA" = "$STAGEC_SHA"
+          git fetch --no-tags origin +refs/heads/torah-lab-stage-c:refs/remotes/origin/torah-lab-stage-c
+          ACTUAL_STAGEC_SHA="$(git rev-parse --verify origin/torah-lab-stage-c^{commit})"
+          echo "expected_stagec_commit=$STAGEC_SHA"
+          echo "actual_stagec_commit=$ACTUAL_STAGEC_SHA"
+          if [ "$ACTUAL_STAGEC_SHA" != "$STAGEC_SHA" ]; then
+            echo "Stage C moved from the reviewed pinned commit; stop before reading builder files." >&2
+            exit 1
+          fi
           mkdir -p build/stagec-source
-          git show "$STAGEC_SHA:lab/training_data/build_torah_corpora.py.gz" > build/stagec-source/build_torah_corpora.py.gz
-          git show "$STAGEC_SHA:lab/training_data/test_build_torah_corpora.py.gz" > build/stagec-source/test_build_torah_corpora.py.gz
+          git show "origin/torah-lab-stage-c:lab/training_data/build_torah_corpora.py.gz" > build/stagec-source/build_torah_corpora.py.gz
+          git show "origin/torah-lab-stage-c:lab/training_data/test_build_torah_corpora.py.gz" > build/stagec-source/test_build_torah_corpora.py.gz
           gzip -t build/stagec-source/build_torah_corpora.py.gz
           gzip -t build/stagec-source/test_build_torah_corpora.py.gz
           gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
