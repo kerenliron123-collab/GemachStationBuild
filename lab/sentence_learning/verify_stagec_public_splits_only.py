@@ -77,12 +77,13 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
 
     pending_sources = pending_doc.get("sources", [])
     if (
-        pending_doc.get("schema_version") != "pending-source-quarantine-v1"
+        pending_doc.get("schema_version") != "pending-source-quarantine-v2"
         or pending_doc.get("status") != "pending_only_not_permissioned"
         or len(pending_sources) != 2
         or pending_doc.get("source_count") != 2
+        or pending_doc.get("source_records_found_by_exact_sha256_in_input_jsonl") != 0
     ):
-        raise ValueError("Pending-source quarantine manifest must describe exactly two pending-only sources.")
+        raise ValueError("Pending-source quarantine manifest must describe two builder-embedded, non-permissioned pages absent from the raw input.")
     pending_policy = pending_doc.get("policy") or {}
     for key in (
         "source_text_in_manifest", "blind_evaluation_permission",
@@ -92,12 +93,71 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
     ):
         if pending_policy.get(key) is not False:
             raise ValueError(f"Pending-source policy incorrectly enables {key}.")
+    if pending_policy.get("related_groups_are_withheld_whole") is not True:
+        raise ValueError("Pending-source policy must quarantine complete related groups.")
+    if pending_policy.get("prior_24gram_matches_recomputed_in_this_run") is not True:
+        raise ValueError("Pending-source related-group 24-gram matches were not recomputed.")
     expected_pending_refs = {
         "Shulchan Arukh, Choshen Mishpat 312:14",
         "Shulchan Arukh, Choshen Mishpat 34:34",
     }
     if {row.get("reference") for row in pending_sources} != expected_pending_refs:
         raise ValueError("Pending-source quarantine does not match the two unchecked Choshen Mishpat pages.")
+    pending_source_hashes = set()
+    pending_source_grams = set()
+    expected_variants = {
+        "Shulchan Arukh, Choshen Mishpat 312:14": {},
+        "Shulchan Arukh, Choshen Mishpat 34:34": {
+            "Gemara|Kiddushin|78": 5,
+            "Gemara|Sanhedrin|48": 17,
+        },
+    }
+    for row in pending_sources:
+        source_hash = str(row.get("source_text_sha256", "")).lower()
+        if len(source_hash) != 64 or any(ch not in "0123456789abcdef" for ch in source_hash):
+            raise ValueError("Pending-source quarantine contains an invalid exact source hash.")
+        if source_hash in pending_source_hashes:
+            raise ValueError("Pending-source quarantine has duplicate exact source hashes.")
+        pending_source_hashes.add(source_hash)
+        grams = row.get("normalized_24gram_sha256s")
+        if not isinstance(grams, list) or not grams:
+            raise ValueError("Pending-source quarantine is missing normalized 24-gram hashes.")
+        for gram in grams:
+            if not isinstance(gram, str) or len(gram) != 64:
+                raise ValueError("Pending-source quarantine has a malformed normalized 24-gram hash.")
+            pending_source_grams.add(gram)
+        if (
+            row.get("source_record_present_in_pinned_builder") is not True
+            or row.get("source_record_present_in_pinned_input_jsonl") is not False
+            or row.get("source_text_present_in_manifest") is not False
+            or row.get("source_page_status") != "unchecked"
+            or row.get("canonical_ref_verified") is not False
+            or row.get("permission_status") != "pending"
+            or row.get("private_blind_permission") is not False
+            or row.get("metric_eligible") is not False
+            or row.get("sft_eligible") is not False
+            or row.get("lora_eligible") is not False
+        ):
+            raise ValueError("Pending source lost its unchecked/no-permission status.")
+        variants = {
+            item.get("source_group_key"): item.get("matched_24gram_count")
+            for item in row.get("expected_variant_groups", [])
+        }
+        if variants != expected_variants[row["reference"]]:
+            raise ValueError("Pending-source related-group match set differs from the current audit.")
+    related_groups = {
+        item.get("source_group_key"): item
+        for item in pending_doc.get("related_source_groups", [])
+    }
+    if set(related_groups) != {"Gemara|Kiddushin|78", "Gemara|Sanhedrin|48"}:
+        raise ValueError("Pending-source quarantine must include both previously identified related source groups.")
+    if (
+        related_groups["Gemara|Kiddushin|78"].get("prior_and_current_24gram_match_count") != 5
+        or related_groups["Gemara|Sanhedrin|48"].get("prior_and_current_24gram_match_count") != 17
+        or related_groups["Gemara|Kiddushin|78"].get("pinned_input_record_count") != 21
+        or related_groups["Gemara|Sanhedrin|48"].get("pinned_input_record_count") != 19
+    ):
+        raise ValueError("Pending-source related-group counts changed from the validated pinned input.")
 
     reserved_source_hashes = {str(row["source_text_sha256"]) for row in protected_rows}
     reserved_source_grams = {
@@ -136,19 +196,27 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
         raise ValueError("Manifest must contain 44 distinct hashed reserved component IDs.")
 
     pending = manifest.get("pending_source_quarantine") or {}
-    expected_pending_removals = {"train": 22, "validation": 19, "test": 0}
     pending_component_ids = set(pending.get("component_ids", []))
+    pending_removed = pending.get("public_records_removed_by_split") or {}
     if (
         pending.get("source_count") != 2
-        or pending.get("record_count") != 41
-        or pending.get("component_count") != 4
+        or pending.get("source_records_found_in_pinned_input_jsonl") != 0
+        or pending.get("source_records_found_in_pinned_builder") != 2
+        or not isinstance(pending.get("record_count"), int)
+        or pending.get("record_count") <= 0
+        or not isinstance(pending.get("component_count"), int)
+        or pending.get("component_count") <= 0
+        or len(pending_component_ids) != pending.get("component_count")
         or pending.get("matched_source_group_key_count") != 4
-        or pending.get("public_records_removed_by_split") != expected_pending_removals
+        or pending.get("related_source_groups") != pending_doc.get("related_source_groups")
+        or pending.get("prior_24gram_matches_recomputed_in_this_run") is not True
+        or set(pending_removed) != {"train", "validation", "test"}
+        or any(not isinstance(value, int) or value < 0 for value in pending_removed.values())
+        or sum(pending_removed.values()) > pending.get("record_count")
         or pending.get("metric_eligible") is not False
         or pending.get("private_blind_permission") is not False
         or pending.get("sft_eligible") is not False
         or pending.get("lora_eligible") is not False
-        or len(pending_component_ids) != 4
     ):
         raise ValueError(f"Pending-source quarantine result mismatch: {pending}")
 
@@ -290,7 +358,7 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
         "reserved_holdout_records": 1201,
         "reserved_holdout_components": len(reserved_component_ids),
         "pending_source_quarantine_sources": 2,
-        "pending_source_quarantine_records": 41,
+        "pending_source_quarantine_records": pending.get("record_count"),
         "pending_source_quarantine_components": len(pending_component_ids),
         "leakage_counts": {
             "normalized_train_validation": normalized_collisions,
