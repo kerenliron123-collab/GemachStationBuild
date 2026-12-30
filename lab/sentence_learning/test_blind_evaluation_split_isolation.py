@@ -96,7 +96,8 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(audit["split_overlapping_candidates"], 1)
         self.assertFalse(audit["answer_key_included_or_read"])
         self.assertEqual(audit["excluded_candidates"][0]["reference"], "Mishneh Torah, Slaves 1:1")
-        self.assertFalse(audit["permissions"]["private_blind_permissions_granted"] > 0)
+        self.assertEqual(audit["rights"]["evaluation_permissions_granted"], 0)
+        self.assertEqual(audit["rights"]["rights_clearance_pending"], 17)
 
     def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
