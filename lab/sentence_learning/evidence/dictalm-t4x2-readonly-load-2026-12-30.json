@@ -1,0 +1,117 @@
+{
+  "schema_version": "dictalm-t4x2-readonly-load-smoke-v1",
+  "status": "passed",
+  "checked_at_utc": "2026-12-30T20:21:40.126809+00:00",
+  "model_id": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+  "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+  "model_type": "qwen3",
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "config_max_position_embeddings": 62080,
+  "tokenizer_class": "Qwen2Tokenizer",
+  "tokenizer_vocab_size": 151669,
+  "chat_template_sha256": "00d3026f698ff7f844f9b489b1491b5423ed872b2e5bd7e68b0596c53f7ed784",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.1",
+    "datasets": "5.2.0",
+    "peft": "0.22.0",
+    "trl": "1.20.0",
+    "accelerate": "1.16.0",
+    "safetensors": "0.8.0",
+    "huggingface-hub": "2.8.0",
+    "sentencepiece": "0.2.1",
+    "protobuf": "6.33.6",
+    "tokenizers": "0.23.3"
+  },
+  "torch_cuda_build": "13.0",
+  "precision_policy": "native_bf16_on_compute_capability_8_or_newer_else_fp16",
+  "repository_commit": "a95036c63b8c9b3ac5b99589231a515512184c47",
+  "device_count": 2,
+  "devices": [
+    {
+      "index": 0,
+      "name": "Tesla T4",
+      "compute_capability": [
+        7,
+        5
+      ],
+      "total_vram_bytes": 15636037632,
+      "free_vram_before_load_bytes": 15526068224,
+      "free_vram_after_load_bytes": 12074156032,
+      "model_allocated_bytes": 3441689600,
+      "peak_allocated_bytes": 3441689600,
+      "parameter_count": 1720574976,
+      "parameter_dtypes": {
+        "torch.float16": 1720574976
+      },
+      "load_dtype": "torch.float16",
+      "bf16_supported": false,
+      "bf16_native_supported": false,
+      "bf16_emulation_reported": true,
+      "loaded_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "checkpoint_keys_all_loaded": true,
+      "loading_info_issue_counts": {
+        "missing_keys": 0,
+        "unexpected_keys": 0,
+        "mismatched_keys": 0,
+        "error_msgs": 0
+      },
+      "base_model_frozen": true,
+      "all_parameters_on_target_gpu": true,
+      "load_only": true
+    },
+    {
+      "index": 1,
+      "name": "Tesla T4",
+      "compute_capability": [
+        7,
+        5
+      ],
+      "total_vram_bytes": 15636037632,
+      "free_vram_before_load_bytes": 15526068224,
+      "free_vram_after_load_bytes": 12074156032,
+      "model_allocated_bytes": 3441689600,
+      "peak_allocated_bytes": 3441689600,
+      "parameter_count": 1720574976,
+      "parameter_dtypes": {
+        "torch.float16": 1720574976
+      },
+      "load_dtype": "torch.float16",
+      "bf16_supported": false,
+      "bf16_native_supported": false,
+      "bf16_emulation_reported": true,
+      "loaded_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "checkpoint_keys_all_loaded": true,
+      "loading_info_issue_counts": {
+        "missing_keys": 0,
+        "unexpected_keys": 0,
+        "mismatched_keys": 0,
+        "error_msgs": 0
+      },
+      "base_model_frozen": true,
+      "all_parameters_on_target_gpu": true,
+      "load_only": true
+    }
+  ],
+  "hf_cache_path": "/root/.cache/huggingface/hub",
+  "free_disk_bytes_before_model_download": 2683751518208,
+  "required_free_vram_gb_per_gpu": 8,
+  "required_free_disk_gb": 8,
+  "read_only_guards": {
+    "datasets_loaded": false,
+    "training_split_loaded": false,
+    "validation_split_loaded": false,
+    "blind_test_loaded": false,
+    "trainer_instantiated": false,
+    "trainer_train_called": false,
+    "optimizer_created": false,
+    "adapter_created": false,
+    "base_weights_changed": false,
+    "model_weights_changed": false,
+    "training_started": false
+  },
+  "note": "The base checkpoint was loaded read-only and freed after each GPU check; no forward pass or training was run."
+}
