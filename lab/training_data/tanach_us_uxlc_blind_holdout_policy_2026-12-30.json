@@ -1,0 +1,13 @@
+{
+  "schema_version": "tanach-us-uxlc-blind-holdout-separation-policy-v1",
+  "date": "2026-12-30",
+  "permissions_source": "lab/sentence_learning/blind_evaluation_source_permissions.json",
+  "rule": "All approved private blind-holdout Tanakh references reserve their entire book/chapter group from both train and validation.",
+  "preserve_test_confidentiality": true,
+  "expose_holdout_references_in_dataset": false,
+  "read_blind_test_text": false,
+  "emit_test_split": false,
+  "require_zero_source_id_overlap": true,
+  "require_zero_reference_overlap": true,
+  "require_zero_chapter_group_overlap": true
+}
