@@ -1,0 +1,436 @@
+{
+  "schema_version": "rambam-main-text-source-manifest-v1",
+  "repository": "Sefaria/database_export",
+  "revision": "bcae86630cee5a81feb9126d7e60142468188465",
+  "version_title": "Wikisource Mishneh Torah",
+  "license": "CC-BY-SA",
+  "language": "he",
+  "excluded_paths": [
+    "/Commentary/",
+    "/Introduction/"
+  ],
+  "file_count": 84,
+  "total_bytes": 7131808,
+  "files": [
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Blessings/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 86251,
+      "oid": "815888ccc9fcc04511321eb25dec0e50b389e2d7"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Circumcision/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 18569,
+      "oid": "7b1494af0766ff09c2438df4a7c873112dd079d4"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Fringes/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 19119,
+      "oid": "b6c3f051e8881b06f7f1c4f040193aad01f95dae"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Prayer and the Priestly Blessing/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 121355,
+      "oid": "2492492e17b05e4aa5048bd266a99151ee7efebd"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Reading the Shema/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 26804,
+      "oid": "d055a8a4fe5e046e24f66e662642ea6e35017a60"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Tefillin, Mezuzah and the Torah Scroll/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 97748,
+      "oid": "53227d1ae3d07b1fde952f06fe4efffc1ac726c7"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, The Order of Prayer/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 62650,
+      "oid": "974df93377904ec9307c48f897cc84dd8c910645"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Admission into the Sanctuary/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 60220,
+      "oid": "271838b4828cc60761737641dd5ee4ec6f341205"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Daily Offerings and Additional Offerings/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 70677,
+      "oid": "5e027466f680ff050aea54f681c61ad54a193e03"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Sacrifices Rendered Unfit/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 126476,
+      "oid": "9e9f83b22cc1c0881e738b17eb5d956be01b7143"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Sacrificial Procedure/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 128689,
+      "oid": "1bb437a41804f1b205745ffd5d65507981c33a21"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Service on the Day of Atonement/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 37888,
+      "oid": "df30e449d1175af126586f0ca4ffe5d55b4db16d"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, The Chosen Temple/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 57359,
+      "oid": "a6c3f3ca07b412ffd42b91b6e5d6e5fe2645dc51"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Things Forbidden on the Altar/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 43830,
+      "oid": "9ff9052f3af59142775e3eeba33cf28133df6caf"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Trespass/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 49389,
+      "oid": "7beae76750b9534598ab9dfcbd4fa9d5a4315366"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Vessels of the Sanctuary and Those Who Serve Therein/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 64918,
+      "oid": "69fecf805be131389a8c01264957bebbc095d413"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Haflaah/Mishneh Torah, Appraisals and Devoted Property/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 69027,
+      "oid": "a0c3eef6335fbe82efbda80196262699329bd7c2"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Haflaah/Mishneh Torah, Nazariteship/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 79649,
+      "oid": "382d121f1a830064e820e04ab9b43499e9bea1a4"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Haflaah/Mishneh Torah, Oaths/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 86209,
+      "oid": "45a9e2e1de5e5eb990fe691ffe1c125308ef7cef"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Haflaah/Mishneh Torah, Vows/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 90048,
+      "oid": "ad175f58141a08a86f6c9ecd2aeddcc61097e21e"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Kedushah/Mishneh Torah, Forbidden Foods/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 174778,
+      "oid": "bdd5ab981a122c08815e3bc24f62a9c14a661f26"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Kedushah/Mishneh Torah, Forbidden Intercourse/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 218446,
+      "oid": "87350a40588df90c0db8d478f82c382e38908815"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Kedushah/Mishneh Torah, Ritual Slaughter/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 103894,
+      "oid": "38d3c08380187802c9812834926b040371bee6c9"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Agents and Partners/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 62081,
+      "oid": "2c840bc83651e6c38461806c6b5d7dd4be9fa8f5"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Neighbors/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 82116,
+      "oid": "d8aa9755c5b05fb3b0e246e3f1711f417e957a1e"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Ownerless Property and Gifts/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 79307,
+      "oid": "573346816b21edb862a63791c5e7e06911ae11cc"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Sales/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 170282,
+      "oid": "60551313edb317c25cd3d2f8e6886ba83a632a0a"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Slaves/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 57595,
+      "oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Festival Offering/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 17845,
+      "oid": "981e6561e5c3cd4ac320d516afaa2522d0c3c1ab"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Firstlings/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 51617,
+      "oid": "dc6710b5f1196e121369d43a45ef9336232d7622"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Offerings for Those with Incomplete Atonement/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 27816,
+      "oid": "a900c3414a2ad25abb3901330d4f40cf335d2a55"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Offerings for Unintentional Transgressions/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 91461,
+      "oid": "27cfb7958e6a726acd3bf618f792f2964324d408"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Paschal Offering/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 61814,
+      "oid": "5491a16838dfd25a5612dc3de679adb8a68e0fbe"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Substitution/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 22005,
+      "oid": "e214ce54026850181892b2622d36c4eb751f7fd2"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Foreign Worship and Customs of the Nations/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 94228,
+      "oid": "5508ef167c313ab6f8e36f5fc377005bc2a224a8"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Foundations of the Torah/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 69222,
+      "oid": "97c6f8836be50a495a5be9e398a93aaaa5910369"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Human Dispositions/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 57116,
+      "oid": "79d67e70e11eb1543f4cad8ecaed5a641c9f9cf1"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Repentance/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 66956,
+      "oid": "a57ffc11b0624cfee7c25e9d2b007071f93abb61"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Torah Study/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 46478,
+      "oid": "d7c8be8ba70d6dd4a419cb2a919c9e176601d70f"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Borrowing and Deposit/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 44212,
+      "oid": "b03ec9ee7057c8b5d468eef98485fccff6dd95c3"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Creditor and Debtor/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 166141,
+      "oid": "93fe02f03eb06d3b9341c1438a492e2f739d7557"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Hiring/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 79668,
+      "oid": "7025f2279e96929afb4439654a97405bcbd05ffe"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Inheritances/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 59059,
+      "oid": "5b0b251214e725a75826fb2a5449008abd764046"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Plaintiff and Defendant/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 111686,
+      "oid": "52624713b654fb9dfa36495b1dfac02b6e55fbd4"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Divorce/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 152271,
+      "oid": "e825de38761c5f086c46d749fb10a7d5fc3938b1"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Levirate Marriage and Release/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 84112,
+      "oid": "a88ae4c2b9421e085597e712dc637b9c5cb58a07"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Marriage/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 259758,
+      "oid": "42f8a79e7176edfe9c09994798cbba13a5f9afd8"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Virgin Maiden/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 13655,
+      "oid": "f035ac9ffa62e1ed79b28e228c411b1625a62591"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Woman Suspected of Infidelity/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 33221,
+      "oid": "201caa10326a07c5c2ef451a614899f716a87790"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, Damages to Property/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 86061,
+      "oid": "2ae0572f1451241c73b09aed3bfbce948b3c4ec7"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, Murderer and the Preservation of Life/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 73182,
+      "oid": "0999bc85becf51b4c098b034f4236720ff6ffd55"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, One Who Injures a Person or Property/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 55762,
+      "oid": "406ce8004ece0634d1f227f4eac10a2501f3606c"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, Robbery and Lost Property/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 117973,
+      "oid": "9cf3f7e7b315f0dab89229ea87c4940464f1201c"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, Theft/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 51805,
+      "oid": "57aa624c6b8137a6f44525c5e2521f2e00d3362a"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, Kings and Wars/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 67582,
+      "oid": "ab5752089f03dc8115b77b5af121497b7b54600f"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, Mourning/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 72110,
+      "oid": "356269207a0f0a06a1b738a032815a9eb8bf911e"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, Rebels/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 40942,
+      "oid": "796186aa2ad15be4e541c65735b503395c673f4e"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, Testimony/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 96287,
+      "oid": "554e943c5b973a7a96f6a9b016fb85a88b1f62f9"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, The Sanhedrin and the Penalties within Their Jurisdiction/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 136392,
+      "oid": "1473c083ed1218f50dcf7dae9dd7f27b7a6816ad"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Defilement by Leprosy/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 95528,
+      "oid": "d6b848502127d5945b2d59a884b42c424e32134e"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Defilement by a Corpse/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 151836,
+      "oid": "7b177c8528c65a35cf5ef65df6c154f774d1bbd2"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Defilement of Foods/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 103939,
+      "oid": "b46a4639f74da798efb6d1641a14a6755c88632d"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Immersion Pools/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 69307,
+      "oid": "7afea054e8cbae9124b5f6ab8615ae0cc2c9f6da"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Other Sources of Defilement/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 120942,
+      "oid": "fcbf1821b3c5f8a4cbbc2b8d883f43cde4849fcb"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Red Heifer/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 86614,
+      "oid": "2c86c48ffd98e0282d5c89d6c0e117b5e70b5882"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Those Who Defile Bed or Seat/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 75943,
+      "oid": "cfb66605621f2035a4cd589c433f32d12223da41"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Vessels/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 165046,
+      "oid": "ba820c0f70a68e4d1af8619403392783cfc5234c"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Eruvin/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 88363,
+      "oid": "154489401be9edd1787d150909b350c50ec72d9f"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Fasts/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 39283,
+      "oid": "19a2d9cfe7e97e5ef84c74894086d427f354d8f5"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Leavened and Unleavened Bread/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 71057,
+      "oid": "0d400990e91b7290aa52009913a1f103db9a53a4"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Rest on a Holiday/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 86812,
+      "oid": "5386368f18d2bf1cbe6d0674f80de927874fd08e"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Rest on the Tenth of Tishrei/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 14523,
+      "oid": "37fc24b9b40848c9de8ef59c151c4926ade353d7"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Sabbath/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 327585,
+      "oid": "27027bfc6a5bf6de1c99cf2190709a651dde43bc"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Sanctification of the New Month/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 146842,
+      "oid": "ddf46f2d4b2822d77a36752d12ddc0656160cacc"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Scroll of Esther and Hanukkah/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 29787,
+      "oid": "63ad986111339667a7b08f9388c24c2b45a20d83"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Sheqel Dues/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 25274,
+      "oid": "2aad68b442bb636cea70407916ea03bf58285624"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Shofar, Sukkah and Lulav/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 64007,
+      "oid": "f117d285697e5cbf40e12c8dfd0dadb763deab0b"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Diverse Species/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 72758,
+      "oid": "920107df1d9929b63ee093e54d405d8e49a9852e"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, First Fruits and other Gifts to Priests Outside the Sanctuary/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 82677,
+      "oid": "d0aa90660005b4078512bb46883a6cf7f51e7fd5"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Gifts to the Poor/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 77980,
+      "oid": "f9e8c3b9eb2a41724b243b727854dcb41bfe2d27"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Heave Offerings/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 132266,
+      "oid": "9c6961a258be68c1540b32f3d6bef91ceb53daa0"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Sabbatical Year and the Jubilee/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 91025,
+      "oid": "c06f8bdbe556d90e8a5417114b0461dbf2c07180"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Second Tithes and Fourth Year's Fruit/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 69976,
+      "oid": "7c1845545c19230ef5c8cf4ed17a978eb6157fe2"
+    },
+    {
+      "path": "json/Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Tithes/Hebrew/Wikisource Mishneh Torah.json",
+      "size": 88627,
+      "oid": "ba40228e98e3587e696ccc4b0ed5f623da3be9e1"
+    }
+  ]
+}
