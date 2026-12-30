@@ -112,3 +112,37 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - PENDING: read-only DictaLM base-checkpoint loading on both T4s; WS2 source authority and 12 additional private blind permissions; WS4 fresh audio test and full editor E2E.
 - NO-GO: blind packet/inference/scoring before 20/20; all SFT/LoRA training and weight changes; production deployment; merge to main.
 - Main remained at `87ade0f988e725881e3b2f0e16c33061d462707e`; no merge or production change was made.
+
+
+## Live orchestration checkpoint — 30 December 2026, 20:25 UTC
+
+This checkpoint supersedes the WS3 “base-checkpoint load still pending” line in the 19:45 snapshot above. All work remains on isolated research branches; `main` remains unchanged.
+
+### Current branch heads
+
+- WS3 GPU/runtime: `torah-ws3-gpu-runtime-20261230` — `fa407e0f6fdbb5b82fbe264f35b90aa783df1345`.
+- `main` read-only reference remains `87ade0f988e725881e3b2f0e16c33061d462707e`.
+
+### WS3 — read-only DictaLM load: PASS
+
+- Kaggle diagnostic [run 52832771568](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832771568) captured the complete report emitted by the exact existing private kernel. The report says `status=passed`, checked at `2026-12-30T20:21:40Z`.
+- Evidence file committed on WS3: `lab/sentence_learning/evidence/dictalm-t4x2-readonly-load-2026-12-30.json`.
+- Exact model: `dicta-il/DictaLM-3.0-1.7B-Instruct`, revision `5add44d6941d6ffb9eb6cc6b516f9fb4fd472494`, Qwen3 / Qwen3ForCausalLM; chat-template SHA-256 matches the locked value.
+- Two `Tesla T4` devices, CC 7.5. Each loaded 1,720,574,976 parameters in `torch.float16`; native BF16 is false (PyTorch's emulation probe was true, but was explicitly ignored by the fixed policy).
+- Per GPU: peak allocated VRAM 3,441,689,600 bytes; free VRAM after load 12,074,156,032 bytes; zero missing, unexpected, mismatched keys or loader errors; all parameters on the target GPU and frozen.
+- Three native-BF16 policy unit tests passed in software preflight [run 52830921536](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52830921536). Kaggle virtualenv `pip check` reported no broken requirements. A non-fatal Kaggle `sitecustomize/wrapt` warning was observed.
+- No project Train/Validation/Test or Blind dataset was loaded; no Trainer, optimizer, adapter, forward pass or training step was created; no weights changed.
+- Main orchestration run [52832050601](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832050601) had submitted successfully and was still waiting for Kaggle to transition from `RUNNING` to `COMPLETE`, so its final output-download/artifact-validation step had not yet completed. The diagnostic report itself is already verified PASS; do not launch another GPU session while this run/kernel remains active.
+
+### Current cross-workstream blockers — do not infer permission
+
+- Blind evaluation remains `8/20` split-clean and separately permitted sources; 12 more are required. `evaluation_gate_passed=false`. Do not open answer keys, create a new blind packet, run inference or score until the 20-source gate and separate permissions pass.
+- Training-rights branch snapshot: 15 active source decisions, 15 pending, **0 training-authorized**. Exact-source preservation, runtime retrieval, blind permission, and training permission are separate scopes.
+- WS1's reproducible Tanach.us dataset preparation is authorized only for the exact UXLC 2.6 build 27.7 snapshot and its recorded hash. Dataset preparation permission is not training-execution permission; no SFT/LoRA run or weight update is authorized by that workstream status.
+- The GPU/runtime gate is no longer the bottleneck. The next project-critical work is source-specific training-rights closure and blind split/permission closure, while preserving WS1's exact-source constraints. No training until all required gates pass and the separately required training execution authorization is present.
+
+### Global status
+
+- PASS: Kaggle hardware preflight (previous run; not repeated), DictaLM software/API preflight, native precision-policy tests, read-only FP16 base-checkpoint load on both T4s.
+- PENDING: final terminal status/artifact completion of run 52832050601; 12 additional split-clean blind sources; source-specific training approvals.
+- NO-GO: SFT/LoRA training, model-weight changes, blind packet/inference/scoring before the 20/20 gate, production deployment, and merge to `main`.
