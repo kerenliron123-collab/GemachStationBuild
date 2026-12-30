@@ -135,14 +135,18 @@ def read_builder_pending_sources(path: Path) -> dict[str, dict[str, Any]]:
     return found
 
 
-def group_key(row: dict[str, Any]) -> str:
+def related_group_key(row: dict[str, Any]) -> str | None:
     domain = DOMAIN_MAP.get(str(row.get("domain", "")), str(row.get("domain", "")))
     work = str(row.get("work", ""))
     path = row.get("segment_path") or []
+    first_address = path[0] if path else "unknown"
+    key = f"{domain}|{work}|{first_address}"
+    if key not in {"Gemara|Kiddushin|78", "Gemara|Sanhedrin|48"}:
+        return None
     structure = row.get("source_structure") or {}
     if structure.get("schema_status") != "single_jagged_array_node":
-        raise ValueError("Related pending quotation row no longer has the reviewed single-node source shape.")
-    return f"{domain}|{work}|{path[0] if path else 'unknown'}"
+        raise ValueError(f"Related pending quotation group changed source shape: {key}.")
+    return key
 
 
 def main() -> int:
@@ -175,12 +179,10 @@ def main() -> int:
                 if digest == source["source_text_sha256"]:
                     exact_source_matches[reference] += 1
 
-            key = group_key(row)
-            if key in {
-                "Gemara|Kiddushin|78",
-                "Gemara|Sanhedrin|48",
-            }:
-                source_group_input_counts[key] = source_group_input_counts.get(key, 0) + 1
+            key = related_group_key(row)
+            if key is None:
+                continue
+            source_group_input_counts[key] = source_group_input_counts.get(key, 0) + 1
             normalized = normalize(text)
             if len(normalized) < 24:
                 continue
@@ -188,9 +190,9 @@ def main() -> int:
                 sha256(normalized[index:index + 24])
                 for index in range(len(normalized) - 23)
             }
-            for digest in row_grams & set(grams_to_sources):
-                for reference in grams_to_sources[digest]:
-                    matched_grams_by_source_group.setdefault((reference, key), set()).add(digest)
+            for gram_digest in row_grams & set(grams_to_sources):
+                for reference in grams_to_sources[gram_digest]:
+                    matched_grams_by_source_group.setdefault((reference, key), set()).add(gram_digest)
 
     if any(count != 0 for count in exact_source_matches.values()):
         raise ValueError("Unchecked exact source text is also present in the pinned input JSONL; review the new source match.")
