@@ -10,6 +10,8 @@ on:
       - lab/sentence_learning/apply_stagec_normalized_grouping_patch.py
       - lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py
       - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
+      - lab/sentence_learning/test_stagec_reserved_holdout_plan.py
+      - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
       - lab/sentence_learning/approved_exact_source_preservation_data.js
       - lab/sentence_learning/blind_evaluation_source_permissions.json
   workflow_dispatch:
