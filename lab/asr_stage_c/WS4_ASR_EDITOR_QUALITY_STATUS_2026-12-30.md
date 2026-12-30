@@ -346,3 +346,10 @@ A bounded read-only recheck corrected the earlier assumption that the candidate 
 - No license metadata, README or LICENSE was found. Original recording/source permissions and transcript rights are still unknown.
 
 Decision remains fail-closed: `pending_rights_and_provenance`. No audio was downloaded; no data imported; no transcript approved; no source-overlap audit or human audio review performed. No model weights or `main` changed. Full evidence and mandatory gates: `lab/asr_stage_c/SHIUR_CLIPS_CORPUS_AUDIT_2026-12-30.md`.
+## WS4 update — shiur-clips owner/contact and Viewer check — 30 December 2026
+
+- Rechecked live HF repository metadata at pinned revision `0fe106fc0a9dc776c4def06b72f958a2a160d311`: public/ungated, still no declared license.
+- Uploader profile exposes no public bio or social/contact links; the dataset has no public discussion threads.
+- Dataset Viewer exposes only one `default/test` split with 50 rows and one string `text` column. This is distinct from the 50 shiur IDs in `test_shiurim.txt`; correspondence is not established.
+- No public permission response/contact route was found in the checked HF surfaces. Rights and source provenance remain blocked.
+- Decision unchanged: `pending_rights_and_provenance`; no audio download, import, training, scoring, or publication. No weights, production files, or `main` changed.
