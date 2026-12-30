@@ -44,6 +44,15 @@ def apply_builder(source: str) -> str:
         pending_sources = pending_doc.get("sources")
         if not isinstance(pending_sources, list) or len(pending_sources) != 2:
             raise ValueError("Expected exactly two pending Choshen Mishpat source rows.")
+        expected_quarantine = pending_doc.get("expected_quarantine_result")
+        if not isinstance(expected_quarantine, dict):
+            raise ValueError("Pending quarantine manifest is missing expected quarantine counts.")
+        expected_quarantine_records = expected_quarantine.get("expected_pending_quarantine_records")
+        expected_quarantine_components = expected_quarantine.get("expected_pending_quarantine_source_groups")
+        if not isinstance(expected_quarantine_records, int) or expected_quarantine_records <= 0:
+            raise ValueError("Pending quarantine expected record count is invalid.")
+        if not isinstance(expected_quarantine_components, int) or expected_quarantine_components <= 0:
+            raise ValueError("Pending quarantine expected component count is invalid.")
         expected_pending_refs = {
             "Shulchan Arukh, Choshen Mishpat 312:14",
             "Shulchan Arukh, Choshen Mishpat 34:34",
@@ -107,8 +116,10 @@ def apply_builder(source: str) -> str:
         if missing_pending:
             raise ValueError(f"Unchecked pending source record(s) were not found by exact SHA-256: {missing_pending}.")
         pending_group_keys = set().union(*pending_group_keys_by_id.values())
-        if len(pending_group_keys) != 4:
-            raise ValueError(f"Expected four pending source/quotation groups, found {len(pending_group_keys)}.")
+        if len(pending_group_keys) != expected_quarantine_components:
+            raise ValueError(
+                f"Expected {expected_quarantine_components} pending source/quotation groups, found {len(pending_group_keys)}."
+            )
         for pending_id, item in pending_sources_by_id.items():
             for expected_variant in item.get("expected_variant_groups", []):
                 group_key = expected_variant.get("source_group_key")
@@ -128,10 +139,14 @@ def apply_builder(source: str) -> str:
         pending_component_record_count = sum(
             1 for row in deduped if row["split_component_id"] in pending_component_ids
         )
-        if len(pending_components) != 4 or pending_component_record_count != 41:
+        if (
+            len(pending_components) != expected_quarantine_components
+            or pending_component_record_count != expected_quarantine_records
+        ):
             raise ValueError(
-                f"Pending quarantine changed: expected 4 components / 41 records, "
-                f"found {len(pending_components)} components / {pending_component_record_count} records."
+                f"Pending quarantine changed: expected {expected_quarantine_components} components / "
+                f"{expected_quarantine_records} records, found {len(pending_components)} components / "
+                f"{pending_component_record_count} records."
             )
         pending_removed_by_split = {}
         for split in ("train", "validation", "test"):
@@ -141,9 +156,9 @@ def apply_builder(source: str) -> str:
                 if row["split_component_id"] not in pending_component_ids
             ]
             pending_removed_by_split[split] = before - len(partitions[split])
-        if sum(pending_removed_by_split.values()) != 41:
+        if sum(pending_removed_by_split.values()) != expected_quarantine_records:
             raise ValueError(
-                f"Expected to remove exactly 41 pending/quarantine records from public splits, "
+                f"Expected to remove exactly {expected_quarantine_records} pending/quarantine records from public splits, "
                 f"found {pending_removed_by_split}."
             )
         pending_group_report = []
