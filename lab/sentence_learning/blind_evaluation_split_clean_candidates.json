@@ -294,9 +294,9 @@
       "max_public_question_shared_chars": 0,
       "source_text_verification_status": "exact_text_match_to_pinned_wikisource_print_section; source_page_unreviewed",
       "source_text_checked": true,
-      "separate_blind_permission_status": "pending_user_decision",
+      "separate_blind_permission_status": "approved",
       "requested_scope": "private_blind_evaluation_only",
-      "requires_separate_explicit_user_approval": true,
+      "requires_separate_explicit_user_approval": false,
       "runtime_retrieval_allowed": false,
       "sft_eligible": false,
       "lora_eligible": false,
@@ -309,7 +309,7 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page",
+      "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
       "primary_print_scan_evidence": {
         "status": "verified",
         "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
@@ -329,7 +329,18 @@
         "attribution_required": true
       },
       "print_scan_verification_status": "verified",
-      "primary_print_scan_authority_status": "verified"
+      "primary_print_scan_authority_status": "verified",
+      "source_approval_id": "human-source-preservation-source-preservation-rambam-a0d544e383d1e2b6",
+      "evaluation_permission_id": "blind-eval-permission-rambam-a0d544e383d1e2b6",
+      "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-a0d544e383d1e2b6",
+      "source_authority_review_evidence": {
+        "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/16&oldid=2863152",
+        "scan_page_oldid": "2863152",
+        "scan_page_proofread": true,
+        "scan_image_visually_compared": true,
+        "source_page_status_remains_unreviewed": true,
+        "bibliographic_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression."
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-2-43e36d5e",
@@ -358,9 +369,9 @@
       "max_public_question_shared_chars": 0,
       "source_text_verification_status": "exact_text_match_to_pinned_wikisource_print_section; source_page_unreviewed",
       "source_text_checked": true,
-      "separate_blind_permission_status": "pending_user_decision",
+      "separate_blind_permission_status": "approved",
       "requested_scope": "private_blind_evaluation_only",
-      "requires_separate_explicit_user_approval": true,
+      "requires_separate_explicit_user_approval": false,
       "runtime_retrieval_allowed": false,
       "sft_eligible": false,
       "lora_eligible": false,
@@ -373,7 +384,7 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page",
+      "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
       "primary_print_scan_evidence": {
         "status": "verified",
         "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
@@ -393,7 +404,18 @@
         "attribution_required": true
       },
       "print_scan_verification_status": "verified",
-      "primary_print_scan_authority_status": "verified"
+      "primary_print_scan_authority_status": "verified",
+      "source_approval_id": "human-source-preservation-source-preservation-rambam-43e36d5e6f303e1f",
+      "evaluation_permission_id": "blind-eval-permission-rambam-43e36d5e6f303e1f",
+      "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-43e36d5e6f303e1f",
+      "source_authority_review_evidence": {
+        "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
+        "scan_page_oldid": "2867374",
+        "scan_page_proofread": true,
+        "scan_image_visually_compared": true,
+        "source_page_status_remains_unreviewed": true,
+        "bibliographic_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression."
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-3-083293f8",
@@ -422,9 +444,9 @@
       "max_public_question_shared_chars": 0,
       "source_text_verification_status": "exact_text_match_to_pinned_wikisource_print_section; source_page_unreviewed",
       "source_text_checked": true,
-      "separate_blind_permission_status": "pending_user_decision",
+      "separate_blind_permission_status": "approved",
       "requested_scope": "private_blind_evaluation_only",
-      "requires_separate_explicit_user_approval": true,
+      "requires_separate_explicit_user_approval": false,
       "runtime_retrieval_allowed": false,
       "sft_eligible": false,
       "lora_eligible": false,
@@ -437,7 +459,7 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page",
+      "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
       "primary_print_scan_evidence": {
         "status": "verified",
         "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
@@ -457,7 +479,18 @@
         "attribution_required": true
       },
       "print_scan_verification_status": "verified",
-      "primary_print_scan_authority_status": "verified"
+      "primary_print_scan_authority_status": "verified",
+      "source_approval_id": "human-source-preservation-source-preservation-rambam-083293f8be904467",
+      "evaluation_permission_id": "blind-eval-permission-rambam-083293f8be904467",
+      "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-083293f8be904467",
+      "source_authority_review_evidence": {
+        "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
+        "scan_page_oldid": "2867374",
+        "scan_page_proofread": true,
+        "scan_image_visually_compared": true,
+        "source_page_status_remains_unreviewed": true,
+        "bibliographic_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression."
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-4-6fb399c8",
@@ -486,9 +519,9 @@
       "max_public_question_shared_chars": 0,
       "source_text_verification_status": "exact_text_match_to_pinned_wikisource_print_section; source_page_unreviewed",
       "source_text_checked": true,
-      "separate_blind_permission_status": "pending_user_decision",
+      "separate_blind_permission_status": "approved",
       "requested_scope": "private_blind_evaluation_only",
-      "requires_separate_explicit_user_approval": true,
+      "requires_separate_explicit_user_approval": false,
       "runtime_retrieval_allowed": false,
       "sft_eligible": false,
       "lora_eligible": false,
@@ -501,7 +534,7 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page",
+      "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
       "primary_print_scan_evidence": {
         "status": "verified",
         "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
@@ -521,7 +554,18 @@
         "attribution_required": true
       },
       "print_scan_verification_status": "verified",
-      "primary_print_scan_authority_status": "verified"
+      "primary_print_scan_authority_status": "verified",
+      "source_approval_id": "human-source-preservation-source-preservation-rambam-6fb399c862a6ae40",
+      "evaluation_permission_id": "blind-eval-permission-rambam-6fb399c862a6ae40",
+      "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-6fb399c862a6ae40",
+      "source_authority_review_evidence": {
+        "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
+        "scan_page_oldid": "2867374",
+        "scan_page_proofread": true,
+        "scan_image_visually_compared": true,
+        "source_page_status_remains_unreviewed": true,
+        "bibliographic_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression."
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-5-fa9192b3",
@@ -550,9 +594,9 @@
       "max_public_question_shared_chars": 0,
       "source_text_verification_status": "exact_text_match_to_pinned_wikisource_print_section; source_page_unreviewed",
       "source_text_checked": true,
-      "separate_blind_permission_status": "pending_user_decision",
+      "separate_blind_permission_status": "approved",
       "requested_scope": "private_blind_evaluation_only",
-      "requires_separate_explicit_user_approval": true,
+      "requires_separate_explicit_user_approval": false,
       "runtime_retrieval_allowed": false,
       "sft_eligible": false,
       "lora_eligible": false,
@@ -565,7 +609,7 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page",
+      "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
       "primary_print_scan_evidence": {
         "status": "verified",
         "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
@@ -585,7 +629,18 @@
         "attribution_required": true
       },
       "print_scan_verification_status": "verified",
-      "primary_print_scan_authority_status": "verified"
+      "primary_print_scan_authority_status": "verified",
+      "source_approval_id": "human-source-preservation-source-preservation-rambam-fa9192b3ab190f5f",
+      "evaluation_permission_id": "blind-eval-permission-rambam-fa9192b3ab190f5f",
+      "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-fa9192b3ab190f5f",
+      "source_authority_review_evidence": {
+        "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
+        "scan_page_oldid": "2867374",
+        "scan_page_proofread": true,
+        "scan_image_visually_compared": true,
+        "source_page_status_remains_unreviewed": true,
+        "bibliographic_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression."
+      }
     },
     {
       "candidate_id": "blind-rambam-slaves-1-1-e9ef9e9a",
