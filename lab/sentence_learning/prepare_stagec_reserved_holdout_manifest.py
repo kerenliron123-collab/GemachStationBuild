@@ -84,8 +84,8 @@ def build_manifest(
         raise ValueError("Expected exactly 22 separately approved source permissions.")
     registry_rows = read_source_registry(source_registry_path)
     registry_by_id = {str(row["source_id"]): row for row in registry_rows}
-    if len(registry_by_id) != 22:
-        raise ValueError("Expected exactly 22 exact-source preservation records.")
+    # The preservation registry may also contain pending or out-of-scope records.
+    # Only source IDs with explicit permissions below are eligible for this manifest.
 
     permission_by_id: dict[str, dict[str, Any]] = {}
     for row in permissions:
@@ -102,8 +102,12 @@ def build_manifest(
             raise ValueError(f"Permission {source_id} has an expanded retrieval/training capability.")
         permission_by_id[source_id] = row
 
-    if set(permission_by_id) != set(registry_by_id):
-        raise ValueError("Permission registry and source-preservation registry source IDs differ.")
+    missing_registry_ids = set(permission_by_id) - set(registry_by_id)
+    if missing_registry_ids:
+        raise ValueError(
+            "Approved permission source IDs are missing exact-source preservation records: "
+            + ", ".join(sorted(missing_registry_ids))
+        )
 
     stagec_rows = []
     excluded_out_of_scope = []
