@@ -277,7 +277,7 @@ def build(
 ''',
         "plan-only CLI",
     )
-    old_cli_summary = \'\'\'    print(json.dumps({
+    old_cli_summary = '''    print(json.dumps({
         "status": "prepared",
         "records": manifest["included_deduplicated_records"],
         "split_record_counts": manifest["split_record_counts"],
@@ -286,8 +286,8 @@ def build(
         "leakage": manifest["split_text_leakage_counts"],
         "training_started": False,
     }, ensure_ascii=False, indent=2))
-\'\'\'
-    new_cli_summary = \'\'\'    print(json.dumps({
+'''
+    new_cli_summary = '''    print(json.dumps({
         "status": "plan_only",
         "plan_path": str(args.output / "reserved-holdout-plan.json"),
         "split_record_counts": manifest["split_record_counts"],
@@ -297,7 +297,7 @@ def build(
         "answer_key_created": False,
         "training_started": False,
     }, ensure_ascii=False, indent=2))
-\'\'\'
+'''
     summary_count = source.count(old_cli_summary)
     if summary_count != 2:
         raise ValueError(f"plan-only CLI summary: expected two known source anchors, found {summary_count}")
