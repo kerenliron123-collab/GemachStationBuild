@@ -1,0 +1,192 @@
+name: Stage C real-source reserved holdout plan only
+
+on:
+  push:
+    branches:
+      - torah-stagec-reserved-safe-integration-20261230
+    paths:
+      - .github/workflows/stagec-reserved-safe-plan-only.yml
+      - lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json
+      - lab/sentence_learning/apply_stagec_normalized_grouping_patch.py
+      - lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py
+      - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
+      - lab/sentence_learning/test_stagec_reserved_holdout_plan.py
+      - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
+      - lab/sentence_learning/approved_exact_source_preservation_data.js
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: stagec-real-source-holdout-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download only the pinned licensed source corpus
+        uses: actions/download-artifact@v4
+        with:
+          name: licensed-canonical-torah-text-corpus
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51358867399
+          path: source
+
+      - name: Extract only the expected source JSONL from the artifact
+        run: |
+          python - <<'PY'
+          import hashlib
+          import shutil
+          import zipfile
+          from pathlib import Path
+          root = Path("source")
+          target_dir = Path("build/real-source-input")
+          target_dir.mkdir(parents=True, exist_ok=True)
+          target = target_dir / "extra_text.jsonl"
+
+          direct = list(root.rglob("extra_text.jsonl"))
+          if len(direct) == 1:
+              shutil.copyfile(direct[0], target)
+          elif len(direct) > 1:
+              raise SystemExit(f"Expected one direct extra_text.jsonl, found {len(direct)}")
+
+          else:
+              matches = []
+              for archive in root.rglob("*.zip"):
+                  with zipfile.ZipFile(archive) as zf:
+                      members = [name for name in zf.namelist() if Path(name).name == "extra_text.jsonl"]
+                      for member in members:
+                          matches.append((archive, member))
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one nested extra_text.jsonl, found {len(matches)}")
+              archive, member = matches[0]
+              with zipfile.ZipFile(archive) as zf, zf.open(member) as src, target.open("wb") as dst:
+                  shutil.copyfileobj(src, dst, length=1024 * 1024)
+
+          digest = hashlib.sha256(target.read_bytes()).hexdigest()
+          print(f"source_jsonl_path={target}")
+          print(f"source_jsonl_bytes={target.stat().st_size}")
+          print(f"source_jsonl_sha256={digest}")
+          PY
+
+      - name: Fetch pinned Stage C builder and tests read-only
+        run: |
+          git fetch --no-tags origin c342e9101641d10d9a6bf12ee9db2c88f9a1eeb8:refs/remotes/origin/stagec-pinned
+          mkdir -p build/stagec-source
+          git show origin/stagec-pinned:lab/training_data/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py.gz
+          git show origin/stagec-pinned:lab/training_data/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -t build/stagec-source/build_torah_corpora.py.gz
+          gzip -t build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
+          gzip -dc build/stagec-source/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py
+
+      - name: Verify original Stage C tests and apply isolated patches
+        run: |
+          mkdir -p build/stagec-original-tests
+          cp build/stagec-source/build_torah_corpora.py build/stagec-original-tests/
+          cp build/stagec-source/test_build_torah_corpora.py build/stagec-original-tests/
+          (cd build/stagec-original-tests && python -m unittest -v)
+          python lab/sentence_learning/apply_stagec_normalized_grouping_patch.py \
+            --builder build/stagec-source/build_torah_corpora.py \
+            --tests build/stagec-source/test_build_torah_corpora.py \
+            --output-dir build/stagec-normalized
+          python lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py \
+            --builder build/stagec-normalized/build_torah_corpora.py \
+            --output build/stagec-reserved-plan/build_torah_corpora.py
+          python -m py_compile build/stagec-reserved-plan/build_torah_corpora.py
+
+      - name: Run reserved-holdout plan-only synthetic tests
+        working-directory: lab/sentence_learning
+        env:
+          PYTHONPATH: ${{ github.workspace }}/build/stagec-reserved-plan
+        run: python -m unittest -v test_stagec_reserved_holdout_plan
+
+      - name: Prepare hash-only holdout manifest from approved source registries
+        run: |
+          python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
+            --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
+            --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
+            --output build/real-source-input/holdout-manifest.json
+
+      - name: Execute read-only plan against the licensed source JSONL
+        run: |
+          python build/stagec-reserved-plan/build_torah_corpora.py \
+            --input build/real-source-input/extra_text.jsonl \
+            --output build/real-source-plan \
+            --seed 42 \
+            --reserved-holdout-manifest build/real-source-input/holdout-manifest.json \
+            --plan-only
+
+      - name: Validate plan-only output contract
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          out = Path("build/real-source-plan")
+          files = sorted(p.name for p in out.iterdir())
+          assert files == ["reserved-holdout-plan.json"], files
+          assert not (out / "blind_test_questions").exists()
+          assert not (out / "blind_test_answer_key").exists()
+          plan = json.loads((out / "reserved-holdout-plan.json").read_text(encoding="utf-8"))
+          assert plan["plan_only"] is True
+          assert plan["reserved_holdout_source_count"] == 20
+          assert plan["stagec_reserved_source_count"] == 13
+          assert plan["out_of_scope_rambam_source_count"] == 7
+          assert len(plan["source_reservation_matches"]) == 20
+          stagec_matches = [r for r in plan["source_reservation_matches"] if r["in_stagec_corpus_scope"]]
+          rambam_matches = [r for r in plan["source_reservation_matches"] if not r["in_stagec_corpus_scope"]]
+          assert len(stagec_matches) == 13
+          assert all(r["matched_source_group_count"] > 0 for r in stagec_matches)
+          assert len(rambam_matches) == 7
+          assert all(r["match_basis"] in {"not_present_in_included_stagec_corpus", "normalized_24gram_only", "exact_sha256", "exact_sha256_and_normalized_24gram"} for r in rambam_matches)
+          rambam_overlap_sources = sum(1 for r in rambam_matches if r["matched_source_group_count"] > 0)
+          assert plan["out_of_scope_rambam_sources_present_in_stagec_corpus"] == rambam_overlap_sources
+          assert plan["legacy_public_excerpt_reservation_count"] == 8
+          assert plan["public_blind_questions_created"] is False
+          assert plan["answer_key_created"] is False
+          assert plan["answer_key_opened"] is False
+          assert plan["packet_created"] is False
+          assert plan["training_started"] is False
+          assert plan["model_weights_changed"] is False
+          assert all(v == 0 for v in plan["public_split_reserved_source_hash_leakage"].values())
+          assert all(v == 0 for v in plan["public_split_reserved_source_component_leakage"].values())
+          assert all(v == 0 for v in plan["public_split_legacy_excerpt_hash_leakage"].values())
+          assert all(v == 0 for v in plan["public_split_normalized_content_leakage"].values())
+          assert plan["source_texts_in_plan"] is False
+          print(json.dumps({
+              "split_record_counts": plan["split_record_counts"],
+              "reserved_holdout_record_count": plan["reserved_holdout_record_count"],
+              "reserved_holdout_component_count": plan["reserved_holdout_component_count"],
+              "stagec_source_matches": [
+                  {k: r[k] for k in ("source_id", "exact_sha256_matched", "normalized_24gram_match_count", "matched_source_group_count", "match_basis")}
+                  for r in stagec_matches
+              ],
+              "rambam_source_matches": [
+                  {k: r[k] for k in ("source_id", "exact_sha256_matched", "normalized_24gram_match_count", "matched_source_group_count", "match_basis")}
+                  for r in rambam_matches
+              ],
+              "public_split_normalized_content_leakage": plan["public_split_normalized_content_leakage"],
+              "questions_created": plan["public_blind_questions_created"],
+              "answer_key_created": plan["answer_key_created"],
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload only the hash-only plan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagec-reserved-holdout-plan-only
+          path: build/real-source-plan/reserved-holdout-plan.json
+          if-no-files-found: error
+          retention-days: 7
