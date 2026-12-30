@@ -229,3 +229,6 @@ No request has been submitted to Kaggle by this assistant. The account owner mus
 - לא להסיק הצלחה מהפעלת ה-Job. יש לסמן GPU READY רק אם דו"ח הריצה החוזרת מאשר תמונת GPU, CUDA זמין, התקן NVIDIA מזוהה, זיכרון מוקצה בפועל וחישוב GPU הצליח.
 - אם הריצה החוזרת שוב מקבלת סביבת CPU בלבד, אימות ה-SMS כבר לא יהיה הסבר סביר לחסם; נדרש בירור של הקצאת ה-accelerator / התנהגות ה-backend מול Kaggle.
 - אימות SMS הוא אישור זכאות חשבון בלבד. הוא אינו מאשר אימון, מקורות, משקולות או פתיחת Blind.
+### מעבר מ-queued ל-in_progress
+
+נכון לבדיקה האחרונה אחרי 18:37Z, GitHub Actions run 52624749481 / attempt 2 נמצא ב-in_progress. כל שלבי ההכנה הסתיימו בהצלחה, כולל הגשת kernel ל-Kaggle; שלב ההמתנה לסיום בדיקת החומרה עדיין פעיל. אין עדיין דו"ח חומרה סופי לניסיון החוזר, ולכן GPU readiness נשאר NOT READY עד קבלת דו"ח מאומת.
