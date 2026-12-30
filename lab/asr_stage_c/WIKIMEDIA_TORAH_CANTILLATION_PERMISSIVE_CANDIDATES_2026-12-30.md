@@ -52,3 +52,6 @@ The Vayavinu index gives the aliyah but no exact verse range on these five rows.
 - The project status remains `rights_approved=false` and `training_approval=not_approved`. A CC0/PD file-page notice is not a project training authorization by itself.
 
 These candidates belong exclusively to the Tanakh cantillation lane, not to Gemara shiur ASR.
+## Machine-readable queue
+
+The 13 entries above are also represented in `WIKIMEDIA_TORAH_CANTILLATION_CANDIDATE_QUEUE_2026-12-30.jsonl`. Each row includes its exact Commons file-page URL, declared licence, Commons SHA-1, index labels/range, and leakage-group key. All rows explicitly remain `rights_approved=false` and `training_approval=not_approved`; no local audio hash or human listening review is recorded.
