@@ -138,3 +138,17 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - לכן אין למזג את PR 8 ואין להריץ את ה-full-build workflow במצב הנוכחי. נדרשים reserved_holdout ל-20 המקורות הכשירים, plan-only ללא packet/answer key, והגנה שמונעת יצירת Blind artifacts עד שהשער 20/20 עבר ואושר.
 - דוח פערי שילוב: WS2_STAGEC_HOLDOUT_RESERVATION_INTEGRATION_GAP_2026-12-30.md. תוכנית החלוקה הנקייה: CLEAN_SPLIT_REPARTITION_CANDIDATE_2026-12-30.md.
 - שער בפועל נשאר חסום: המאמת האחרון עדיין 8/20; תוכנית ה-20/20 היא סימולציה בלבד. לא נפתח מפתח תשובות, לא נוצר packet, לא הופעל inference/scoring או אימון; main/Stage C/production ומשקולות לא שונו.
+
+
+## תוצאת plan-only על קורפוס Stage C האמיתי — 30 בדצמבר 2026
+
+- GitHub Actions run 52836165039 הצליח: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836165039.
+- Artifact 18276635689 מכיל קובץ יחיד בלבד: reserved-holdout-plan.json. SHA-256: 772eb541f1b9744206388a9f2e29df17519ca050cda2dc406e5aeaa48304c247 (6,038 bytes).
+- הורד וחולץ רק קובץ המקור extra_text.jsonl מתוך ארטיפקט הקורפוס המורשה. לא נקראו קובצי Blind, לא נפתח ולא הורד answer key.
+- התכנון על 126,345 רשומות: Train 100,944 / 5,997 רכיבים; Validation 12,254 / 751; Test (תכנון בלבד) 12,003 / 752; reserved_holdout 1,144 / 40 רכיבים.
+- 13/13 מקורות Stage C נשמרו. 12 נמצאו ב-SHA-256 מלא; Genesis 1:1 לא נמצא ב-hash המלא משום שהקורפוס כולל נוסח/מהדורה אחרת, אך נמצאו 11 רצפי 24-gram ב-4 קבוצות מקור — כולן נשמרו. אין שינוי במהדורה או ב-hash המאושר.
+- כל 8 קטעי ה-excerpt הציבוריים הישנים נשמרו גם הם. רכיבי reserved: 32 הקשורים למקורות ועוד 8 הקשורים ל-excerpts, סה״כ 40.
+- אפס חפיפות תוכן מנורמל בין Train/Validation/Test; אפס leakage של מקורות שמורים (raw SHA או component ID) לכל חלוקה ציבורית; אפס חפיפות של 8 ה-excerpts עם החלוקות הציבוריות.
+- הדוח המפורט: STAGEC_REAL_SOURCE_HOLDOUT_PLAN_RESULT_2026-12-30.md.
+
+**גבול חשוב:** זהו plan-only בלבד. לא נוצרו קובצי Train/Validation/Test בפועל, שאלות Blind, packet או מפתח תשובות; לא הורץ inference/scoring או אימון; המשקולות לא השתנו. שבעת מקורות Rambam מתוך 20 המקורות העצמאיים הם מחוץ לתחום בונה Stage C זה, ולכן נדרשת עבורם בדיקת split/holdout נפרדת. שער ההערכה הכולל לא נפתח: עדיין נדרשת הוכחת 20/20 על snapshot חדש ובדיקת validator לפני יצירת Blind packet.
