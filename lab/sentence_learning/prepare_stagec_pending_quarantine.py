@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build a hash-only quarantine manifest from two unchecked rows in a prior public artifact.
+"""Create a hash-only quarantine manifest from two unchecked prior-output rows.
 
-The pending rows are not present as exact records in the pinned canonical input.
-Their exact text is extracted only from the previously inspected public Train/
-Validation artifact, validated by record ID and metadata, and never written to
-the manifest. The current canonical input is scanned for normalized 24-gram
-matches; every source group containing a quotation is added to quarantine.
+The two unchecked pages are not exact records in the pinned canonical input.
+We therefore validate them in the earlier public Train/Validation artifact,
+then scan the current canonical input for every normalized 24-gram quotation.
+Only hashes, IDs, group keys and counts are serialized; source passage text
+never enters the manifest or a newly built public dataset.
 """
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def source_group_key(row: dict[str, Any]) -> str:
     work = str(row.get("work", "")).strip()
     path = row.get("segment_path")
     if not isinstance(path, list) or not path:
-        raise ValueError("A pending-source quotation match lacks a segment_path.")
+        raise ValueError("A pending-source quotation match lacks segment_path.")
     try:
         index = int(path[0])
     except (TypeError, ValueError) as exc:
@@ -108,7 +108,7 @@ def source_group_key(row: dict[str, Any]) -> str:
     return f"{family}|{work}|{section}"
 
 
-def load_prior_pending_rows(prior_dir: Path) -> dict[str, dict[str, Any]]:
+def load_prior_rows(prior_dir: Path) -> dict[str, dict[str, Any]]:
     found: dict[str, dict[str, Any]] = {}
     for split in ("train", "validation"):
         path = prior_dir / f"{split}.jsonl.gz"
@@ -153,10 +153,6 @@ def load_prior_pending_rows(prior_dir: Path) -> dict[str, dict[str, Any]]:
                     "prior_split": split,
                     "license": expected["license"],
                     "version_title": expected["version_title"],
-                    "canonical_ref_verified": False,
-                    "permission_status": "pending",
-                    "private_blind_permission": False,
-                    "metric_eligible": False,
                 }
     missing = sorted(set(EXPECTED_ROWS) - set(found))
     if missing:
@@ -164,27 +160,19 @@ def load_prior_pending_rows(prior_dir: Path) -> dict[str, dict[str, Any]]:
     return found
 
 
-def scan_current_corpus(input_jsonl: Path, pending_rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    grams_to_ids: dict[str, set[str]] = defaultdict(set)
-    for record_id, row in pending_rows.items():
-        for gram_hash in row["normalized_24gram_sha256s"]:
-            grams_to_ids[gram_hash].add(record_id)
-    pattern = re.compile("|".join(
-        re.escape(gram)
-        for record_id, row in pending_rows.items()
-        for gram in [normalize(row["source_text"])[index:index + 24]
-                     for index in range(len(normalize(row["source_text"])) - 23)]
-    ))
-    # Hash->source map is used after a string-level regex match; only source texts
-    # are used in-memory and never serialized.
+def scan_canonical_input(input_jsonl: Path, pending_rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    gram_to_ids: dict[str, set[str]] = defaultdict(set)
     string_gram_to_ids: dict[str, set[str]] = defaultdict(set)
-    normalized_sources = {
-        record_id: normalize(row["source_text"])
-        for record_id, row in pending_rows.items()
-    }
-    for record_id, normalized in normalized_sources.items():
+    regex_alternatives = set()
+    for record_id, row in pending_rows.items():
+        normalized = normalize(row["source_text"])
         for index in range(len(normalized) - 23):
-            string_gram_to_ids[normalized[index:index + 24]].add(record_id)
+            gram = normalized[index:index + 24]
+            digest = sha256(gram)
+            gram_to_ids[digest].add(record_id)
+            string_gram_to_ids[gram].add(record_id)
+            regex_alternatives.add(re.escape(gram))
+    candidate_pattern = re.compile("|".join(sorted(regex_alternatives)))
 
     matched_gram_hashes = {record_id: set() for record_id in pending_rows}
     matched_segments = {record_id: set() for record_id in pending_rows}
@@ -193,7 +181,7 @@ def scan_current_corpus(input_jsonl: Path, pending_rows: dict[str, dict[str, Any
     exact_current = {record_id: False for record_id in pending_rows}
 
     with input_jsonl.open("r", encoding="utf-8") as handle:
-        for line_number, line in enumerate(handle, 1):
+        for line in handle:
             if not line.strip():
                 continue
             row = json.loads(line)
@@ -205,37 +193,33 @@ def scan_current_corpus(input_jsonl: Path, pending_rows: dict[str, dict[str, Any
                 if digest == pending["source_text_sha256"]:
                     exact_current[record_id] = True
             normalized = normalize(text)
-            if len(normalized) < 24:
+            if len(normalized) < 24 or not candidate_pattern.search(normalized):
                 continue
-            if not pattern.search(normalized):
-                continue
-            source_group = source_group_key(row)
+            group_key = source_group_key(row)
             row_matches: dict[str, set[str]] = defaultdict(set)
-            for match in pattern.finditer(normalized):
-                for record_id in string_gram_to_ids.get(match.group(0), ()):
-                    row_matches[record_id].add(sha256(match.group(0)))
+            for index in range(len(normalized) - 23):
+                gram = normalized[index:index + 24]
+                gram_hash = sha256(gram)
+                for record_id in gram_to_ids.get(gram_hash, ()):
+                    row_matches[record_id].add(gram_hash)
             for record_id, row_grams in row_matches.items():
                 matched_gram_hashes[record_id].update(row_grams)
-                segment_id = str(row.get("segment_id") or digest)
-                matched_segments[record_id].add(segment_id)
-                matched_groups[record_id].add(source_group)
+                matched_segments[record_id].add(str(row.get("segment_id") or digest))
+                matched_groups[record_id].add(group_key)
             if row_matches:
-                group_records[source_group].add((str(row.get("domain", "")), digest))
+                group_records[group_key].add((str(row.get("domain", "")), digest))
 
     all_groups = set().union(*matched_groups.values())
     group_counts = {key: len(group_records.get(key, set())) for key in sorted(all_groups)}
-    summary = {}
+    per_source = {}
     for record_id in pending_rows:
-        summary[record_id] = {
+        per_source[record_id] = {
             "normalized_24gram_match_count": len(matched_gram_hashes[record_id]),
             "matched_segment_count": len(matched_segments[record_id]),
             "matched_source_group_keys": sorted(matched_groups[record_id]),
             "exact_source_record_present_in_current_corpus": exact_current[record_id],
         }
-    return {
-        "per_source": summary,
-        "group_record_counts": group_counts,
-    }
+    return {"per_source": per_source, "group_record_counts": group_counts}
 
 
 def main() -> int:
@@ -245,8 +229,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    rows = load_prior_pending_rows(args.prior_public_splits_dir)
-    scan = scan_current_corpus(args.input_jsonl, rows)
+    rows = load_prior_rows(args.prior_public_splits_dir)
+    scan = scan_canonical_input(args.input_jsonl, rows)
 
     combined_groups = set()
     for record_id, expected in EXPECTED_ROWS.items():
@@ -280,7 +264,6 @@ def main() -> int:
 
     source_manifest = []
     for record_id, row in rows.items():
-        expected = EXPECTED_ROWS[record_id]
         source_manifest.append({
             "quarantine_id": "pending-chm-" + ("312-14" if "312:14" in row["reference"] else "34-34"),
             "reference": row["reference"],
