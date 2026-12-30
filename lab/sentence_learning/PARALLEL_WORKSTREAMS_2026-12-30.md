@@ -176,3 +176,15 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - [CI 52838380677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52838380677) passed 75/75 tests and compileall.
 - Actual Portal Parakeet row access remains denied for account \`keren123mor\` despite user-reported approval; no fresh audio or transcript imported.
 - Next: once access actually returns rows, run overlap against all original split manifests plus complete import before human review. Unmatched identity remains pending pending authoritative crosswalk.
+
+
+## WS4 update — baseline integrity preflight complete — 30 December 2026
+
+- Added a dedicated integrity preflight for the recovered Stage-C baseline and seven regression tests.
+- Reconciled every old import row with exactly one Train / Validation / Test manifest row: 694/694; split counts 549 / 72 / 73.
+- Verified exact SHA-256 for all 694 recovered WAVs; all are unique. Source-level identities are complete for 434 recordings and are disjoint across the three splits.
+- No cross-split collisions, missing/extra chunks or identity mismatches.
+- Speaker independence remains unknown because the full old import has no speaker IDs.
+- Evidence: `lab/asr_stage_c/recovered_stagec_integrity_report_2026-12-30.json`.
+- New Portal data remains blocked: no row-level access was observed, so no new import, overlap report or review queue was generated.
+
