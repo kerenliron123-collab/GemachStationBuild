@@ -155,3 +155,34 @@ A fresh audio set and genuine human review are still required. The new tools and
 - Proprietary editor E2E: not verified and not authorized.
 - Production/main: untouched; main was checked at 87ade0f988e725881e3b2f0e16c33061d462707e.
 - Model weights: unchanged by this WS4 work. No model inference on the fresh benchmark has been run.
+
+
+## 7. Fresh audio source investigation — 30 December 2026
+
+A new Portal dataset candidate was found in the Hugging Face dataset catalog:
+
+- Dataset: \`portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset\`
+- Dataset revision observed: \`e3cfb824f4fee0640a87465d1b88955449553e28\`
+- Created: 21 December 2026; last modified: 29 December 2026.
+- Declared license: CC-BY-4.0.
+- Data: Hebrew Talmud lesson audio slices (maximum 30 seconds), plain text and metadata fields including \`source\`, \`source_id\`, \`entry_id\`, \`seek\`, \`duration\`, and quality alignment information.
+- Access: manual gating. The connected Hugging Face account used for this investigation was denied Dataset Viewer access and was instructed to request access from the dataset page.
+
+Important split warning from the dataset card: slices are independent samples, so neighboring slices from the same lesson may land in different splits. Its supplied split names therefore do NOT establish recording-disjoint separation. Any candidate test must regroup all rows by \`source_id\` (and preserve \`source\`/entry identifiers) across all available splits before selecting new recordings.
+
+Before this source can become a confirmatory test:
+1. Obtain owner-approved access to the exact dataset revision above.
+2. Inspect all available split metadata and enumerate every \`source_id\` before selecting candidate rows.
+3. Cross-check all candidate \`source_id\`, \`source\`, \`entry_id\` and audio hashes against the complete old Stage-C import, including train, validation and old test—not only the old 73 test clips.
+4. Exclude any lesson/source with ambiguous identity or any overlap. Do not rely on the provided test split alone.
+5. Retain only decodable 0.5–20 second chunks for the selected GigaAM recipe, or implement and validate a separate silence-aware chunker.
+6. Create a pending human-review queue. Keep the original transcript as an unapproved draft; do not put it in the inference manifest. No row may receive \`approved\` until a reviewer listens to the entire clip with ASR suggestions hidden and confirms/corrects every word.
+7. Pin the exact dataset revision, preserve CC-BY attribution and source provenance, and verify the underlying source rights before setting \`rights_confirmed=true\`.
+
+Additional Portal evaluation candidates:
+- \`portal-daf-yomi/portal-daf-yomi-evaluation\`: created 16 May 2026; CC-BY-4.0; auto-gated; complete lesson audio with transcript and VTT timestamps, metadata includes lesson ID, teacher/speaker identifier and daf.
+- \`portal-daf-yomi/portal-daf-yomi-evaluation-il\`: created 3 June 2026; CC-BY-4.0; auto-gated; complete lesson audio with transcript and Israeli accent.
+
+Both evaluation sets are also access-gated for the connected Hugging Face account. Their source identities and overlap with the existing Stage-C import have not been checked; they remain secondary candidates, not approved test material.
+
+No audio or references were downloaded from these gated datasets in this investigation. No candidate was marked reviewed or approved. This source discovery does not change the benchmark status: the fresh confirmatory set remains BLOCKED pending authorized access, overlap audit and human review.
