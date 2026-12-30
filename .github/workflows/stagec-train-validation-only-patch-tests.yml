@@ -1,0 +1,77 @@
+name: Stage C Train Validation only isolated regression tests
+
+on:
+  push:
+    branches:
+      - torah-ws2-blind-evaluation-20261230
+    paths:
+      - ".github/workflows/stagec-train-validation-only-patch-tests.yml"
+      - "lab/sentence_learning/apply_stagec_normalized_grouping_patch.py"
+      - "lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py"
+      - "lab/sentence_learning/apply_stagec_train_validation_only_patch.py"
+      - "lab/sentence_learning/test_stagec_train_validation_only.py"
+      - "lab/sentence_learning/test_stagec_reserved_holdout_plan.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ws2-stagec-train-validation-only-tests
+  cancel-in-progress: true
+
+jobs:
+  synthetic-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws2-blind-evaluation-20261230
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch and unpack the pinned Stage C builder and tests
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/torah-lab-stage-c:refs/remotes/origin/torah-lab-stage-c
+          mkdir -p build/stagec-source
+          git show origin/torah-lab-stage-c:lab/training_data/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py.gz
+          git show origin/torah-lab-stage-c:lab/training_data/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -t build/stagec-source/build_torah_corpora.py.gz
+          gzip -t build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
+          gzip -dc build/stagec-source/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py
+      - name: Run original Stage C tests
+        run: |
+          set -euo pipefail
+          mkdir -p build/stagec-original-tests
+          cp build/stagec-source/build_torah_corpora.py build/stagec-original-tests/
+          cp build/stagec-source/test_build_torah_corpora.py build/stagec-original-tests/
+          (cd build/stagec-original-tests && python -m unittest -v)
+      - name: Apply global normalized grouping and reserved-holdout patches
+        run: |
+          set -euo pipefail
+          python lab/sentence_learning/apply_stagec_normalized_grouping_patch.py \
+            --builder build/stagec-source/build_torah_corpora.py \
+            --tests build/stagec-source/test_build_torah_corpora.py \
+            --output-dir build/stagec-normalized
+          python lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py \
+            --builder build/stagec-normalized/build_torah_corpora.py \
+            --output build/stagec-reserved-plan/build_torah_corpora.py
+          python lab/sentence_learning/apply_stagec_train_validation_only_patch.py \
+            --builder build/stagec-reserved-plan/build_torah_corpora.py \
+            --output build/stagec-train-validation/build_torah_corpora.py
+          python -m py_compile build/stagec-train-validation/build_torah_corpora.py
+      - name: Run synthetic Train Validation only and holdout regressions
+        working-directory: lab/sentence_learning
+        env:
+          PYTHONPATH: ${{ github.workspace }}/build/stagec-train-validation
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_stagec_reserved_holdout_plan test_stagec_train_validation_only
+      - name: Assert synthetic tests did not access licensed sources or make blind/training outputs
+        run: |
+          set -euo pipefail
+          test ! -d build/real-source-plan
+          test ! -d build/train-validation-only
+          echo "SYNTHETIC_ONLY_VALIDATED; NO_LICENSED_CORPUS; NO_BLIND_ARTIFACTS; NO_TRAINING"
