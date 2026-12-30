@@ -1,4 +1,5 @@
 name: Stage C real-source reserved holdout plan only
+# Emits hash/count-only diagnostics for exact domain-set split strata.
 
 on:
   push:
