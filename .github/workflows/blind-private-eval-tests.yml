@@ -9,6 +9,10 @@ on:
       - lab/sentence_learning/prepare_blind_review.py
       - lab/sentence_learning/validate_blind_evaluation_permissions.py
       - lab/sentence_learning/test_blind_evaluation_permissions.py
+      - lab/sentence_learning/approved_exact_source_preservation_data.js
+      - lab/sentence_learning/human_approvals.jsonl
+      - lab/sentence_learning/blind_evaluation_split_clean_candidates.json
+      - lab/sentence_learning/blind_evaluation_primary_print_scan_review.json
       - lab/sentence_learning/blind_evaluation_source_permissions.json
       - lab/sentence_learning/blind_evaluation_split_isolation.json
       - lab/sentence_learning/CROSS_SPLIT_NORMALIZED_COLLISION_AUDIT_2026-12-30.md
