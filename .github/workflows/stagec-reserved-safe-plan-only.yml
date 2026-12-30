@@ -9,6 +9,8 @@ on:
       - lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json
       - lab/sentence_learning/apply_stagec_normalized_grouping_patch.py
       - lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py
+      - lab/sentence_learning/apply_stagec_public_splits_only_patch.py
+      - lab/sentence_learning/test_stagec_public_splits_only.py
       - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
       - lab/sentence_learning/test_stagec_reserved_holdout_plan.py
       - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
@@ -105,6 +107,8 @@ jobs:
             --builder build/stagec-normalized/build_torah_corpora.py \
             --output build/stagec-reserved-plan/build_torah_corpora.py
           python -m py_compile build/stagec-reserved-plan/build_torah_corpora.py
+          python lab/sentence_learning/apply_stagec_public_splits_only_patch.py --builder build/stagec-reserved-plan/build_torah_corpora.py --output build/stagec-public-only/build_torah_corpora.py
+          python -m py_compile build/stagec-public-only/build_torah_corpora.py
 
       - name: Run reserved-holdout plan-only synthetic tests
         working-directory: lab/sentence_learning
@@ -113,6 +117,12 @@ jobs:
         run: python -m unittest -v test_stagec_reserved_holdout_plan
 
       - name: Prepare hash-only holdout manifest from approved source registries
+      - name: Run public-splits-only synthetic tests
+        working-directory: lab/sentence_learning
+        env:
+          PYTHONPATH: ${{ github.workspace }}/build/stagec-public-only
+        run: python -m unittest -v test_stagec_public_splits_only
+
         run: |
           python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
             --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
@@ -122,7 +132,7 @@ jobs:
 
       - name: Execute read-only plan against the licensed source JSONL
         run: |
-          python build/stagec-reserved-plan/build_torah_corpora.py \
+          python build/stagec-public-only/build_torah_corpora.py \
             --input build/real-source-input/extra_text.jsonl \
             --output build/real-source-plan \
             --seed 42 \
