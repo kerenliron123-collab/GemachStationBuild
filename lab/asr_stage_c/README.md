@@ -257,3 +257,6 @@ Dafyomi.org makes an English Daf Yomi audio archive available for free download 
 
 The operational human-review gate now defaults to `--min-test-recordings 20`, in addition to `--min-test-clips 20`. The recording minimum counts unique `recording_hash` groups in Test; splitting one long shiur into many clips does not increase the independent source count. See `HUMAN_REVIEW_TEST_PROTOCOL_2026-12-30.md`.
 CI status for the minimum independent-recording gate: [Stage-C run 52845865609](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845865609) succeeded on the updated WS4 branch (full Stage-C tests and compileall).
+### Source-indexed Torah cantillation candidate
+
+See `WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`. The Commons category `Torah and Haftarah cantillation by Asael` reports 1,124 file entries; Vayavinu Bamikra index pages map linked recordings to reader, melody, pronunciation and exact verse ranges. Sample file licenses vary, and the index page has its own CC BY-SA 4.0 license. Keep pending per-file licensing and model-derivative review; do not ingest yet. This is a separate Tanakh-cantillation domain, not Gemara shiur speech.
