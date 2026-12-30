@@ -423,6 +423,18 @@ def build(
         "included_counts_by_domain_and_split": {
             split: dict(sorted(counts.items())) for split, counts in split_counts.items()
         },
+        "record_fields_by_public_split": {
+            split: sorted(partitions[split][0].keys()) if partitions[split] else []
+            for split in public_splits
+        },
+        "record_field_types_by_public_split": {
+            split: {
+                key: type(partitions[split][0][key]).__name__
+                for key in sorted(partitions[split][0].keys())
+                if key not in {"text", "source_text", "content", "answer", "target_text"}
+            } if partitions[split] else {}
+            for split in public_splits
+        },
         "domain_set_strata": domain_set_strata,
         "sparse_mixed_domain_fallback_summary": sparse_mixed_fallback_summary,
         "reserved_holdout_source_ids": holdout["source_ids"],
