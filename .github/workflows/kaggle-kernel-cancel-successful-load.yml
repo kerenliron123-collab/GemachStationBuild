@@ -102,8 +102,10 @@ jobs:
           username, key = credentials["username"], credentials["key"]
           session_id = int(os.environ["KAGGLE_SESSION_ID"])
           response = requests.post(
-              f"https://www.kaggle.com/api/v1/kernels/cancel-session/{session_id}",
+              f"https://api.kaggle.com/v1/kernels/cancel-session/{session_id}",
               auth=(username, key),
+              json={},
+              headers={"Content-Type": "application/json", "User-Agent": "kaggle-api-python-client"},
               timeout=30,
           )
           print(f"Kaggle cancel-session response: HTTP {response.status_code}")
