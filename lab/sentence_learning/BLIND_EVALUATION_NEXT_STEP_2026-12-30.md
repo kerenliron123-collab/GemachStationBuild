@@ -125,3 +125,16 @@ The 18 new candidates still require final source-authority review and separate e
 - לא בוצע SHA-256 חדש של ה-JSON; קריאה ישירה מ-Hugging Face הוגבלה זמנית (429).
 - שער ההערכה נשאר 8/20. מפתח התשובות לא נפתח, packet לא נוצר, inference ואימון לא הורצו; לא שונו הרשאות שליפה, SFT/LoRA או משקולות.
 - דוח סקירה מפורט: [BLIND_EVALUATION_CANDIDATE_REVIEW_2026-12-30.md](BLIND_EVALUATION_CANDIDATE_REVIEW_2026-12-30.md).
+
+
+## CI לאחר תיעוד בדיקת תמונות הסריקה הישירות
+
+- GitHub Actions run `52821758359` — הצלחה.
+- Commit שנבדק: `b671daf8ae4e19056ea0471de57d3fe86c5cfb35`.
+- תוצאת בדיקות: 40/40, `OK` (2.276 שניות).
+- מאמת ההרשאות: `validated`.
+- 22 הרשאות פעילות ברישום, 8 נקיות ומורשות, 14 חסומות, 8 מקורות מורשים לחבילת הערכה, 13 מועמדים ממתינים ו-12 מקורות נוספים נדרשים.
+- שער ההערכה עדיין חסום; `evaluation_gate_passed = false`.
+- ארבעת קישורי הראיות החדשים לתמונות סריקה נבדקו מול שלושת מרשמי המועמדים; אין שינוי בהרשאות או בסטטוס סמכות המקור.
+- `approved_runtime_source_memory_data.js` נשאר ללא שינוי (blob SHA `d413e7ddacb3e4e8ae17d3cc0569ac12a8b1c7fc`); `runtime_memory_permissions.jsonl` נשאר ללא שינוי (blob SHA `94f04aa446e21e55ab2c5c75fe14785751864da6`).
+- מפתח התשובות לא נפתח, לא נוצר packet ולא הופעל inference או אימון.
