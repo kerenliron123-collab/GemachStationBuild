@@ -8,7 +8,7 @@ Scope: text-only corpora adjacent to the ASR/editor project; discovery only.
 Two new Bavli/Torah text leads were identified. Neither is approved for ingestion or model training yet.
 
 - `thechanster/yeshivish-ai-bavli-source-library` is potentially the strongest structured retrieval/source-memory lead: its card describes 899,656 reference-addressed segments with edition, source, language and license metadata. The repository is automatically gated and the connected account is not granted access. Its public card calls the corpus private and does not declare a single dataset license. Do not bypass access or infer rights.
-- `NHLOCAL/otzar-hatorah` is public and declares CC-BY-4.0, but its own card says it aggregates thousands of documents created by many rabbis, students and institutions from a communal archive. No source-by-source permission evidence was found, and its blanket license claim does not itself establish that the uploader may relicense every underlying work. Keep pending rights/provenance review.
+- `NHLOCAL/otzar-hatorah` is public and declares CC-BY-4.0, but its own card says it aggregates thousands of documents created by many rabbis, students and institutions from a communal archive. The upstream project's legal disclaimer confirms each external text retains its own rights and the code license does not cover it. Status: `blocked_pending_original_rights`.
 - `TheRabbiGaon/otzar-hatorah` is a mirror/duplicate of the NHLOCAL corpus, not a separate independent source. Its commit message says “Duplicate from NHLOCAL/otzar-hatorah”; its card and row count are the same, and the Parquet object size is within 717 bytes of the NHLOCAL object. Do not count it as a second corpus or combine it as new data.
 
 These are text resources, not audio. They cannot fill the fresh-shiur audio / human-reviewed blind-test blocker.
@@ -62,7 +62,7 @@ Duplicate mirror:
 - It reports the same 9,306-row schema and reproduces the same README. Its commit message explicitly says “Duplicate from NHLOCAL/otzar-hatorah”.
 - Parquet file is 726,424,693 bytes with a different object hash; this does not establish independent content or rights. Treat as a mirror, not a second corpus.
 
-Status: `pending_document_level_rights_and_provenance`. Do not import or train yet. If the source custodian provides an authoritative license/permission record, perform source-file-level deduplication against the existing canonical text collection, verify citations/editions and conversion quality, preserve attribution, and only then decide whether retrieval use is appropriate.
+Status: `blocked_pending_original_rights`. Do not import or train yet. If the source custodian provides an authoritative license/permission record, perform source-file-level deduplication against the existing canonical text collection, verify citations/editions and conversion quality, preserve attribution, and only then decide whether retrieval use is appropriate.
 
 ## 3. Adjacent Torah-reading tools and models (not shiur datasets)
 
