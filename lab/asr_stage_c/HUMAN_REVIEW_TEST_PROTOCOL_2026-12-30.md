@@ -197,3 +197,4 @@ python lab/asr_stage_c/verify_human_reviewed_test.py \
 ```
 
 The Python function accepts an explicit lower threshold for small unit fixtures; operational CLI runs default to 20 distinct recording groups. A regression test ensures that one recording split into multiple clips cannot satisfy a 20-recording minimum.
+CI verification for the independent-recording gate: [Stage-C run 52845865609](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845865609) completed successfully on the documentation-updated WS4 head; the workflow ran the full ASR Stage-C unit-test suite and `compileall`.
