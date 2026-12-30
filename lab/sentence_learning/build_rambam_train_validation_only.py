@@ -453,14 +453,24 @@ def build(
             segment_hashes: set[str] = set()
             matched_ids: set[str] = set()
             matched_question_ids: set[str] = set()
+            stagec_split_labels: set[str] = set()
+            cross_corpus_normalized_hashes: set[str] = set()
             exact_ids: set[str] = set()
             for segment in segments:
                 total_records += 1
                 raw_hash = plan.sha256(segment)
                 normalized = plan.normalize(segment)
+                cross_normalized = normalize_public_excerpt(segment)
+                if cross_normalized:
+                    cross_digest = plan.sha256(cross_normalized)
+                    cross_corpus_normalized_hashes.add(cross_digest)
+                    matched_labels = stagec_hash_to_splits.get(cross_digest, set())
+                    stagec_split_labels.update(matched_labels)
+                    for label in matched_labels:
+                        stagec_segment_match_counts[label] += 1
+                    matched_question_ids.update(excerpt_hash_to_ids.get(cross_digest, ()))
                 if normalized:
                     normalized_hash = plan.sha256(normalized)
-                    matched_question_ids.update(excerpt_hash_to_ids.get(plan.sha256(normalize_public_excerpt(segment)), ()))
                     if len(normalized) >= plan.MIN_GRAM:
                         segment_hashes.add(normalized_hash)
                         total_normalized_hashes += 1
@@ -492,6 +502,8 @@ def build(
                 "normalized_segment_hashes": segment_hashes,
                 "matched_source_ids": matched_ids,
                 "matched_public_excerpt_question_ids": matched_question_ids,
+                "stagec_split_labels": stagec_split_labels,
+                "cross_corpus_normalized_hashes": cross_corpus_normalized_hashes,
                 "exact_source_ids": exact_ids,
             }
 
