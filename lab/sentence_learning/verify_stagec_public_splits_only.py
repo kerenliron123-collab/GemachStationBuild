@@ -80,6 +80,7 @@ def main() -> int:
         raise ValueError("Expected exactly eight legacy public excerpt reservations.")
 
     split_hashes: dict[str, set[str]] = {}
+    split_raw_hashes: dict[str, set[str]] = {}
     split_ids: dict[str, set[str]] = {}
     counts: dict[str, int] = {}
     output_details: dict[str, dict[str, str | int]] = {}
@@ -123,6 +124,7 @@ def main() -> int:
                 count += 1
 
         split_hashes[split] = normalized_hashes
+        split_raw_hashes[split] = raw_hashes
         split_ids[split] = ids
         counts[split] = count
         output_details[split] = {
@@ -134,9 +136,7 @@ def main() -> int:
 
     normalized_collisions = len(split_hashes["train"] & split_hashes["validation"])
     id_collisions = len(split_ids["train"] & split_ids["validation"])
-    raw_collisions = len(
-        {row for row in split_hashes["train"]} & {row for row in split_hashes["validation"]}
-    )
+    raw_collisions = len(split_raw_hashes["train"] & split_raw_hashes["validation"])
     if normalized_collisions or id_collisions or raw_collisions:
         raise ValueError(
             f"Train/Validation collisions: normalized={normalized_collisions}, ids={id_collisions}, raw={raw_collisions}"
