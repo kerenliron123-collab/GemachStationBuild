@@ -47,17 +47,20 @@ class EditorLexiconRambamAuditTests(unittest.TestCase):
         }, texts
 
     def make_lexicon_manifest(self, source_count=102):
-        return {
-            "layers": [{
-                "layer": "synthetic-layer",
+        layer_names = ["tanakhExpanded", "bavliExpanded", "yerushalmi", "shulchanArukhExpanded", "mishnehTorah"]
+        layers = []
+        for layer_index, layer_name in enumerate(layer_names):
+            indices = [i for i in range(source_count) if i % len(layer_names) == layer_index]
+            layers.append({
+                "layer": layer_name,
                 "sourceList": [{
                     "title": f"synthetic-source-{i}",
                     "url": f"https://example.invalid/{i}.json",
                     "sha256": "0" * 64,
                     "segments": 0,
-                } for i in range(source_count)]
-            }]
-        }
+                } for i in indices],
+            })
+        return {"layers": layers}
 
     def run_audit_with_payload(self, payload_texts, source_count=102):
         temp = tempfile.TemporaryDirectory()
