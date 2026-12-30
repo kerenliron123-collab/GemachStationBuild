@@ -256,3 +256,4 @@ Dafyomi.org makes an English Daf Yomi audio archive available for free download 
 ### Minimum independent recording count for the new blind test
 
 The operational human-review gate now defaults to `--min-test-recordings 20`, in addition to `--min-test-clips 20`. The recording minimum counts unique `recording_hash` groups in Test; splitting one long shiur into many clips does not increase the independent source count. See `HUMAN_REVIEW_TEST_PROTOCOL_2026-12-30.md`.
+CI status for the minimum independent-recording gate: [Stage-C run 52845865609](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845865609) succeeded on the updated WS4 branch (full Stage-C tests and compileall).
