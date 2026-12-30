@@ -364,8 +364,8 @@ def run_environment_preflight(
 
     errors: list[str] = []
     warnings: list[str] = []
-    if sys.version_info < (3, 10):
-        errors.append("python_3_10_or_newer_required")
+    if sys.version_info < (3, 11):
+        errors.append("python_3_11_or_newer_required")
 
     revision = None if hardware_only else model_revision
     if not hardware_only:

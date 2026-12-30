@@ -49,6 +49,22 @@ def complete_libraries():
 
 
 class DictaLMEnvironmentPreflightTests(unittest.TestCase):
+    def test_python_310_is_rejected_by_runtime_preflight(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(environment_preflight.sys, "version_info", (3, 10, 18)), \
+                 patch("dictalm_environment_preflight._library_contract", return_value=complete_libraries()), \
+                 patch("dictalm_environment_preflight.importlib.import_module", return_value=fake_torch()):
+                report = run_environment_preflight(
+                    temp,
+                    require_cuda=True,
+                    model_revision="a" * 40,
+                    require_model_revision=True,
+                )
+        self.assertIn("python_3_11_or_newer_required", report["errors"])
+        self.assertFalse(report["ready_for_training"])
+        self.assertFalse(report["training_started"])
+        self.assertFalse(report["model_weights_changed"])
+
     def test_nvidia_smi_probe_parses_realistic_csv_output(self):
         output = "0, NVIDIA RTX Test, 560.94, 16384, 12288, 8.9\n"
         completed = SimpleNamespace(returncode=0, stdout=output, stderr="")
