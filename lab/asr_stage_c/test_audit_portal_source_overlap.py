@@ -86,6 +86,7 @@ class PortalOverlapAuditTests(unittest.TestCase):
         self.assertEqual(group["matched_rows"],1)
 
     def test_old_split_counts_are_all_present(self):
+        self.write_jsonl(self.new,[{"id":"new-1","metadata":{"source":"new-source","source_id":"new-lesson"}}])
         report=audit_overlap(self.train,self.val,self.test,self.new)
         self.assertEqual(report["old_split_counts"],{"train":1,"validation":1,"test":1})
 
