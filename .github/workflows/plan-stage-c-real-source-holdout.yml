@@ -141,7 +141,17 @@ jobs:
           assert not (out / "blind_test_answer_key").exists()
           plan = json.loads((out / "reserved-holdout-plan.json").read_text(encoding="utf-8"))
           assert plan["plan_only"] is True
-          assert plan["reserved_holdout_source_count"] == 13
+          assert plan["reserved_holdout_source_count"] == 20
+          assert plan["stagec_reserved_source_count"] == 13
+          assert plan["out_of_scope_rambam_source_count"] == 7
+          assert plan["out_of_scope_rambam_sources_present_in_stagec_corpus"] == 0
+          assert len(plan["source_reservation_matches"]) == 20
+          stagec_matches = [r for r in plan["source_reservation_matches"] if r["in_stagec_corpus_scope"]]
+          rambam_matches = [r for r in plan["source_reservation_matches"] if not r["in_stagec_corpus_scope"]]
+          assert len(stagec_matches) == 13
+          assert all(r["matched_source_group_count"] > 0 for r in stagec_matches)
+          assert len(rambam_matches) == 7
+          assert all(r["match_basis"] == "not_present_in_included_stagec_corpus" for r in rambam_matches)
           assert plan["legacy_public_excerpt_reservation_count"] == 8
           assert plan["public_blind_questions_created"] is False
           assert plan["answer_key_created"] is False
@@ -150,8 +160,10 @@ jobs:
           assert plan["training_started"] is False
           assert plan["model_weights_changed"] is False
           assert all(v == 0 for v in plan["public_split_reserved_source_hash_leakage"].values())
+          assert all(v == 0 for v in plan["public_split_reserved_source_component_leakage"].values())
           assert all(v == 0 for v in plan["public_split_legacy_excerpt_hash_leakage"].values())
           assert all(v == 0 for v in plan["public_split_normalized_content_leakage"].values())
+          assert plan["source_texts_in_plan"] is False
           print(json.dumps({
               "split_record_counts": plan["split_record_counts"],
               "reserved_holdout_record_count": plan["reserved_holdout_record_count"],
