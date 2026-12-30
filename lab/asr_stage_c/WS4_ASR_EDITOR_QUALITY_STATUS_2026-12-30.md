@@ -11,7 +11,7 @@ Scope: research branch only. No production activation, main update, model select
 - Gimmel is correctly fail-closed: the latest canonical-text validation run found no score margin that is non-regressing on both WER and CER, so Gimmel was bypassed and CTC output preserved.
 - The old audio test is not confirmatory: the 73 clips were previously inspected and their labels were not fully re-audited by a human.
 - A new fail-closed human-review manifest validator and tests have been added. It separates an audio-only inference manifest from a reference file reserved for post-inference scoring. It does not create human approvals or invent reviewed labels.
-- The Chromium smoke test has been strengthened to verify exact copy and missing-source behavior for the approved Public Domain source as well as the Tanach XML path. The new browser run is pending.
+- The Chromium smoke test has been strengthened to verify exact copy and missing-source behavior for the approved Public Domain source as well as the Tanach XML path. Runs 52831769611 and 52832374445 both succeeded.
 - External proprietary editor installation remains unverified and unauthorized. CI uses a controlled editor fixture.
 
 ## 1. Existing experiment results
@@ -56,7 +56,7 @@ Approximate GitHub Actions wall time from logged step timestamps:
 - Expanded-corpus CTC validation: about 232 seconds; locked test decode: about 107 seconds.
 - Latest Gimmel validation scoring and margin decision: about 63 seconds.
 
-These are runner wall-clock step intervals, not isolated decoder latency or client-side editor latency. The current CTC decode reports provide aggregate WER/CER but do not provide a paired per-domain breakdown for these runs. The Stage-C paired scorer supports per-domain results, but no fresh human-reviewed test has yet been scored through it. No per-clip p50/p95 latency measurement is available; this must be recorded in the fresh paired run.
+These are runner wall-clock step intervals, not isolated decoder latency or client-side editor latency. The historical CTC reports provide aggregate WER/CER but not per-clip p50/p95 latency. A new reference-free inference runner and post-inference scorer now record WER/CER globally, by domain and recording, plus per-system p50/p95 inference latency. No fresh human-reviewed test has yet been scored through them.
 
 The existing CTC comparisons use the same old 73 audio IDs. The latest Gimmel run did not apply Gimmel to the test set because the Validation gate failed.
 
@@ -113,31 +113,45 @@ The strengthened Chromium run 52831769611 passed. Its output explicitly recorded
 ## 4. Changes made in this WS4 branch
 
 - Strengthened browser_extension/browser_extension_smoke_test.cjs for exact PD source copy and missing-source behavior.
-- Added verify_human_reviewed_test.py and eight focused unit tests.
-- Added the WS4 branch to torah-asr-stage-c-validation.yml. ASR validation run 52831914345 passed: 55 tests total (up from 47 in the prior run) and compileall succeeded.
+- Added verify_human_reviewed_test.py and its eight focused unit tests.
+- Added infer_human_reviewed_audio_only.py: accepts only the gate's audio-only manifest, verifies each audio SHA-256, runs base GigaAM, adapted greedy and validation-locked adapted CTC Beam, and writes per-clip latency plus a hash-bound inference report. It never reads test references.
+- Added score_human_reviewed_predictions.py: verifies the frozen prediction hash and exact audio IDs before opening the separate references file; reports WER/CER globally, by domain and recording, plus p50/p95 latency.
+- Added test_human_reviewed_inference_scoring.py with nine focused tests for reference separation, audio integrity, prediction hashing, paired scoring and latency.
+- ASR validation run 52833658059 passed: 64 tests total (up from 55) and compileall succeeded.
 - Browser extension run 52831769611 passed, including exact Public Domain copy, missing-source rejection and editor-unchanged assertions.
 - Torah sentence-learning / read-only permission CI run 52831769447 also passed.
 - No model selection changes.
 - No training, LoRA, optimizer, acoustic checkpoint, Gimmel weight, or model-weight changes.
 - No production editor or main change.
 
-## 5. Required next steps
+## 5. Reference-free inference and post-inference scoring
 
-1. Complete the Actions runs triggered by these branch changes. Resolve any validator or Chromium test failure before claiming the new CI checks passed.
-2. Prepare a new candidate audio set from recordings not used in the old 73-clip test. Keep source rights, dataset split, recording identity and audio hashes.
-3. Have a human reviewer listen to each full test clip with ASR suggestions hidden, correct/confirm the reference, and create the per-clip audit evidence required by the new validator.
-4. Run verify_human_reviewed_test.py; do not proceed unless the gate passes and the test audio/reference files are separated.
-5. Freeze all CTC and Gimmel parameters from Validation. Decode each test audio ID with the same systems; do not pass references to inference.
-6. Score only after predictions are frozen. Report WER, CER, substitutions/deletions/insertions, per-domain and per-recording results, and per-stage/p50/p95 latency.
-7. Retain Gimmel bypass unless a margin passes both Validation WER and CER. No test-set threshold selection.
-8. Keep the external editor unmodified and uninstalled until its owner has granted permission for that specific integration.
+The technical path from the reviewed manifest to paired scoring is now implemented and CI-verified:
+
+1. Run verify_human_reviewed_test.py on a new recording-disjoint test with at least 20 human-reviewed clips. Do not proceed unless the gate passes.
+2. Run reference-free inference using only test_audio_only.jsonl:
+
+   python lab/asr_stage_c/infer_human_reviewed_audio_only.py --manifest fresh_test_gate/test_audio_only.jsonl --base-checkpoint BASE.ckpt --adapted-checkpoint ADAPTED.ckpt --train-manifest TRAIN.tsv --locked-config VALIDATION_SELECTED.json --output-predictions fresh_test_gate/predictions.jsonl --output-report fresh_test_gate/inference_report.json --device cuda
+
+   Add --extra-text RIGHTS_CLEARED_TEXT.txt only when that exact corpus was part of Validation selection. The script compares base greedy, adapted greedy and adapted CTC Beam using Validation-locked settings. Gimmel remains bypassed.
+3. After the inference file is written, retain it unchanged. Then score against the separate reference file:
+
+   python lab/asr_stage_c/score_human_reviewed_predictions.py --audio-manifest fresh_test_gate/test_audio_only.jsonl --references fresh_test_gate/test_references_for_scoring_only.jsonl --predictions fresh_test_gate/predictions.jsonl --inference-report fresh_test_gate/inference_report.json --output fresh_test_gate/score_report.json
+
+   The scorer checks the audio-manifest hash, prediction-file hash, exact IDs, audio hashes and reference hashes before producing WER/CER, S/D/I, domain, recording and p50/p95 latency reports.
+4. Do not tune any parameter on this test. Gimmel remains disabled unless it passes both WER and CER on Validation.
+5. Keep the external editor unmodified and uninstalled until its owner grants permission for that specific integration.
+
+## 6. Remaining blocker
+
+A fresh audio set and genuine human review are still required. The new tools and CI tests do not create human review or prove model quality. The old 73-clip results remain non-confirmatory.
 
 ## Final status
 
 - CTC research: measured pilot improvement on old test; not confirmatory.
 - Gimmel: safely bypassed by current dual-metric Validation gate.
-- Fresh human-reviewed audio benchmark: blocked; validator and tests prepared, actual human audit not yet performed.
+- Fresh human-reviewed audio benchmark: blocked; validator, reference-free inference, post-inference scorer and CI tests are ready, but no new audio set has passed human review.
 - Read-only source retrieval: automated Node/Chromium fixture checks passed, including PD exact-copy and missing-source behavior; actual proprietary-editor E2E remains unverified.
 - Proprietary editor E2E: not verified and not authorized.
-- Production/main: untouched.
-- Model weights: unchanged by this WS4 work.
+- Production/main: untouched; main was checked at 87ade0f988e725881e3b2f0e16c33061d462707e.
+- Model weights: unchanged by this WS4 work. No model inference on the fresh benchmark has been run.
