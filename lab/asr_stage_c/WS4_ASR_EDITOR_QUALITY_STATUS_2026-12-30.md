@@ -205,3 +205,35 @@ Verified runs:
 The probe scripts now use the actual current repository IDs and inspect available split names/metadata without retaining content. The probe workflows have been returned to manual dispatch only after this bounded investigation.
 
 **Current blocker is explicit:** the connected Hugging Face account and the separate GitHub Actions token both lack access. Access must be requested/approved by the dataset owner, and the GitHub Actions token must be authorized too. Until then, the new Portal data remains an identified but inaccessible candidate; no review queue can be built from it.
+
+
+## 8. User-reported Portal approval — access verification and overlap audit preparation — 30 December 2026
+
+The user confirmed that approval has been granted. The runtime was checked immediately rather than assuming that the approval had propagated:
+
+- Connected Hugging Face account: \`keren123mor\`.
+- GitHub Actions \`HF_TOKEN\` identity was checked through Hugging Face \`whoami-v2\` without logging the token; it also resolves to \`keren123mor\`.
+- Authenticated verification run [52836993268](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836993268) completed successfully as a probe, but the actual dataset reads were denied for all three repositories as still gated. \`rows_checked=0\` for each candidate.
+- The connected Hugging Face integration can read public repository metadata and the root file listing, but \`hf_dataset_structure\` / row access still returns “this account has not been granted access.”
+- No audio, transcript rows or training data were downloaded.
+
+Thus the user's reported approval and the current Hub authorization response do not yet agree. The next access check must confirm that the owner approval is active for \`keren123mor\` specifically and that the grant has propagated to the token. The importer must not run until a real dataset row can be read. Do not use an alternate account, credential or download route to evade the gate.
+
+### Old-to-new recording overlap auditor added
+
+Files:
+- \`lab/asr_stage_c/audit_portal_source_overlap.py\`
+- \`lab/asr_stage_c/test_audit_portal_source_overlap.py\`
+
+The auditor requires all three old split manifests (Train, Validation and Test) and a metadata export from the new Portal dataset. It checks exact source strings, source/recording IDs, entry IDs, stored/reconstructed recording hashes and exact audio SHA-256 where available. It groups all new slices by \`source_id\` so slices from the same lesson cannot be split apart.
+
+The auditor is deliberately fail-closed: any exact match becomes \`overlap_detected\`; missing identity becomes \`pending_missing_identity\`; and a non-match remains \`pending_crosswalk_required\`. It never treats differing IDs alone as proof of independence and never marks a clip eligible for human review. The report records \`no_overlap_claimed=false\` and \`ready_for_human_review=false\` until an authoritative source crosswalk is provided.
+
+CI [run 52837489002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52837489002) passed **72/72 tests** and \`compileall\`. A first test attempt found a missing test fixture; that fixture was corrected, and the subsequent run passed.
+
+### Current stop/go
+
+- GO: source-overlap audit code and tests; reference-free inference/scoring tooling; source retrieval fixture tests.
+- BLOCKED: reading the new Portal dataset rows, old/new identity crosswalk, overlap audit on real data, human-reviewed test queue, confirmatory ASR inference.
+- No model or weight change; no production deployment.
+- \`main\` is currently verified at \`87ade0f988e725881e3b2f0e16c33061d462707e\`.
