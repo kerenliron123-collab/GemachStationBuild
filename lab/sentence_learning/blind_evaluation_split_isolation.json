@@ -1887,7 +1887,7 @@
     "positive_quality_claim_allowed": false,
     "evaluation_gate_passed": false,
     "independent_public_question_metric_gate_passed": true,
-    "public_question_excerpt_collisions_excluded_from_independent_metrics": 8
+    "public_question_excerpt_collisions_excluded_from_independent_metrics": 15
   },
   "privacy": {
     "answer_key_opened": false,
@@ -1923,10 +1923,38 @@
   "public_question_collision_audit": {
     "sidecar": "lab/sentence_learning/blind_public_question_collision_exclusions_2026-12-30.json",
     "audit_id": "torah-public-blind-normalized-collision-audit-2026-12-30",
-    "excluded_excerpt_question_count": 8,
+    "excluded_excerpt_question_count": 15,
     "original_artifacts_modified": false,
     "answer_key_opened": false,
-    "answer_key_downloaded": false
+    "answer_key_downloaded": false,
+    "cross_split_collision_question_count": 8,
+    "additional_source_overlap_question_count": 7,
+    "additional_source_overlap_question_ids": [
+      "f79f5255c9b8fef8245edd2c",
+      "2c1a7600cd0ea475e33c3421",
+      "36c3a301246d0c725e46c775",
+      "42e42d70775983c45f09a993",
+      "53d52684153d8d098563fa4c",
+      "683ae03fa0a6757800ba452b",
+      "f6c9ec438a097b9fb0df09e0"
+    ],
+    "all_excluded_question_ids": [
+      "22b8ea66286f069c9942b9cd",
+      "2c1a7600cd0ea475e33c3421",
+      "36c3a301246d0c725e46c775",
+      "42e42d70775983c45f09a993",
+      "53d52684153d8d098563fa4c",
+      "683ae03fa0a6757800ba452b",
+      "696a771f81374c1a6be16577",
+      "6e99d33b04ed8b7635a9df39",
+      "73528099b7cd04176dc50065",
+      "749aa444cebf6e548251fbd3",
+      "835d732945683603e92fea0f",
+      "b01d753f5be4095dfb753c04",
+      "d6b67eae267871db58d690df",
+      "f6c9ec438a097b9fb0df09e0",
+      "f79f5255c9b8fef8245edd2c"
+    ]
   },
   "primary_print_scan_review": {
     "audit_id": "torah-foundations-of-torah-primary-scan-review-2026-12-30",
