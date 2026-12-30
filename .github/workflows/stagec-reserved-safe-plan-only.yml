@@ -117,18 +117,18 @@ jobs:
         run: python -m unittest -v test_stagec_reserved_holdout_plan
 
       - name: Prepare hash-only holdout manifest from approved source registries
-      - name: Run public-splits-only synthetic tests
-        working-directory: lab/sentence_learning
-        env:
-          PYTHONPATH: ${{ github.workspace }}/build/stagec-public-only
-        run: python -m unittest -v test_stagec_public_splits_only
-
         run: |
           python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
             --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
             --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
             --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
             --output build/real-source-input/holdout-manifest.json
+
+      - name: Run public-splits-only synthetic tests
+        working-directory: lab/sentence_learning
+        env:
+          PYTHONPATH: ${{ github.workspace }}/build/stagec-public-only
+        run: python -m unittest -v test_stagec_public_splits_only
 
       - name: Execute read-only plan against the licensed source JSONL
         run: |
