@@ -26,7 +26,7 @@ EXPECTED = {
     },
     "Shulchan Arukh, Choshen Mishpat 34:34": {
         "quarantine_id": "pending-chm-34-34",
-        "record_id": "e8c44134c204d6393908a4a0b4d88a4406e02df",
+        "record_id": "e8c44134c204d6393908a4a0b4d88a4406e02db3f8b06b9be8985f7f9374375f",
         "source_text_sha256": "4b1e7107b6b3791697b1bdc057a9ecb66c1861f69fbb75141fea38a3f05db8e3",
         "source_group_key": "Shulchan Arukh|Shulchan Arukh, Choshen Mishpat|34",
         "source_url": "https://he.wikisource.org/wiki/%D7%A9%D7%95%D7%9C%D7%97%D7%9F_%D7%A2%D7%A8%D7%95%D7%9A_%D7%97%D7%95%D7%A9%D7%9F_%D7%9E%D7%A9%D7%A4%D7%98_%D7%9C%D7%93_%D7%9C%D7%93",
