@@ -54,3 +54,15 @@ The 18 new candidates still require final source-authority review and separate e
 - מצב המקורות הנקיים והמורשים: 8/20. נותרו 12.
 - שמונה שאלות ה-excerpt החופפות נשארות מחוץ למדד ה-held-out העצמאי; מפתח התשובות לא נפתח.
 - לא הופק packet חדש ולא הורץ inference או אימון. שער ההערכה עדיין חסום.
+
+
+## אימות סופי לאחר רישום ההרשאות — 30 בדצמבר 2026
+
+- חמשת המקורות נרשמו בהצלחה עם אישור שימור מדויק והרשאת `private_blind_evaluation_only` נפרדים.
+- אימות ה-SHA-256, התאמת המהדורה והמקור, התאמת מרשם המקור, והפרדת ההרשאות עברו ב-CI.
+- GitHub Actions run `52815746588` הסתיים בהצלחה: 37/37 בדיקות. המאמת דיווח: 22 הרשאות הערכה פעילות, 8 מקורות נקיים ומורשים, 14 הרשאות חסומות, 13 חלופות ממתינות, ו-12 מקורות נקיים נוספים נדרשים.
+- הוגדר מרשם `approved_exact_source_preservation_data.js` נפרד. `approved_runtime_source_memory_data.js` נשאר ללא שינוי; הרשאות השליפה הכללית לא הורחבו.
+- כל חמש ההרשאות החדשות משאירות `runtime_retrieval_allowed`, `sft_eligible`, `lora_eligible`, `model_rewrite_allowed` ו-`model_weights_update_allowed` על false.
+- שמונה שאלות excerpt החופפות עדיין מוחרגות ממדד held-out עצמאי; קובצי השאלות המקוריים לא שונו.
+- מפתח התשובות לא נפתח ולא הורד. לא נוצר packet חדש, לא הופעל inference או אימון, לא הופעל GPU ולא השתנו משקולות.
+- שער ההערכה המלאה עדיין **חסום**: 8/20.
