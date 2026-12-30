@@ -143,3 +143,37 @@ The tool groups new slices by \`source_id\`, checks exact source/recording/entry
 The user reports that access approval has been granted. However, the connected Hugging Face identity and the GitHub Actions token both resolve to \`keren123mor\`, while authenticated dataset row access still returned a gated/not-granted response in run [52836993268](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836993268). Zero data rows were read. Re-test access only after the approval is effective for this account; do not start the importer based only on the approval message or public repository metadata.
 
 CI for the new overlap auditor: [run 52837489002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52837489002), 72/72 tests and compileall passed.
+
+
+## Original Stage-C artifact and complete overlap inputs
+
+The original split bundle is retained as a GitHub Actions artifact:
+- Workflow run: \`51290229063\`
+- Artifact ID: \`17642664600\`
+- Artifact name: \`portal-gemara-stage-c-data\`
+- Source dataset: \`portal-daf-yomi/daf-yomi-whisper-talmud-reading-1\`, declared CC-BY-4.0.
+
+Verified original composition:
+- Train: 549 segments, 348 recordings.
+- Validation: 72 segments, 43 recordings.
+- Test: 73 segments, 43 recordings.
+- Complete import manifest: 694 segments, 434 distinct recordings, 434 distinct source-entry IDs, 434 distinct source-audio SHA-256 values.
+- Recording/source identity is disjoint between all old splits.
+
+The reduced split manifests omit \`source_entry_id\` and \`source_audio_sha256\`. Therefore, the **complete** \`portal_gemara.jsonl\` must be passed to the overlap auditor with all three exact old split manifests:
+
+\`\`\`bash
+python lab/asr_stage_c/audit_portal_source_overlap.py \\
+  --old-train old-stage-c/splits/train.tsv \\
+  --old-validation old-stage-c/splits/val.tsv \\
+  --old-test old-stage-c/splits/test.jsonl \\
+  --old-import old-stage-c/portal_gemara.jsonl \\
+  --new-manifest new-portal/parakeet_metadata.jsonl \\
+  --output new-portal/overlap_report.json
+\`\`\`
+
+The complete import adds comparisons against original source-entry IDs, original source-audio SHA-256, recording IDs and source strings, in addition to the split-level recording hashes and audio chunk hashes. Even with no exact match, every new group stays \`pending_crosswalk_required\` until source lineage is authoritatively mapped.
+
+The auditor/identity matching tests passed in [run 52838380677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52838380677), 75/75 plus compileall.
+
+Access reminder: the user reported approval, but actual row reading for \`keren123mor\` still returns a gated/not-granted error in the last authenticated probe. Do not import or assert access until a real row is readable.
