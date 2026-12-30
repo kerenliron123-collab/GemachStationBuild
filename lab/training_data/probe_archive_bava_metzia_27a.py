@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Read-only locator; extracted OCR/text is for candidate location only, not transcription."""
+"""Read-only locator; extracted OCR/text is for candidate location only, not transcription.
+Runs on the rights-review branch only; never creates training data or touches blind-test files."""
 import difflib, hashlib, json, re, subprocess, sys, urllib.parse, urllib.request
 import unicodedata
 import xml.etree.ElementTree as ET
