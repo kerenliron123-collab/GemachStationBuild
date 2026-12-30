@@ -15,7 +15,7 @@ The notebook editor shows **GPU T4 x2** selected. The saved notebook metadata an
 - `machine_shape=NvidiaTeslaT4` (the Kaggle CLI accelerator identifier used for T4 x2)
 - The request was also tested with the official GPU image `gcr.io/kaggle-gpu-images/python` and `docker_image_pinning_type=latest`.
 
-Before the latest test, a read-only quota check on 29 December 2026 reported 30.00 GPU hours remaining out of 30.00 and 0.00 hours used.
+Before the previous test, a read-only quota check on 29 December 2026 reported 30.00 GPU hours remaining out of 30.00 and 0.00 hours used. The account owner has since confirmed that Kaggle phone/SMS verification was completed on 30 December 2026.
 
 **Reproducible result:** GitHub Actions run 52624749481 submitted Kaggle kernel version 14 successfully. Kaggle accepted the request and the session transitioned from QUEUED to RUNNING, but the runtime then failed the hardware preflight. The runtime reported:
 - `KAGGLE_DOCKER_IMAGE=gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66` (CPU image)
@@ -29,8 +29,7 @@ A read-only pull after the run again showed the CPU image in the persisted metad
 **Could you please investigate:**
 1. Is this account currently eligible and enabled for GPU accelerators, including T4 x2?
 2. Why does a request for `NvidiaTeslaT4` transition to RUNNING but provision the CPU image and no NVIDIA devices?
-3. Is there an account-side restriction, verification status, or backend issue that would explain this CPU fallback?
-4. If phone verification is required and SMS cannot be received on the phone currently available to the account owner, is there an approved alternative or a manual verification review?
+3. Given that the account owner has completed Kaggle phone/SMS verification, is there any remaining account-side accelerator restriction or backend provisioning issue that would explain this CPU fallback?
 
 I am not asking to bypass Kaggle's eligibility requirements. I would appreciate confirmation of the account's actual GPU eligibility and the supported steps to resolve the mismatch.
 
