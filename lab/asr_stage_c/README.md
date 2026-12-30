@@ -227,3 +227,9 @@ Recovered artifact integrity was independently verified on 30 December 2026: all
 
 The source review and current rights/access decisions are tracked in `AUDIO_SOURCE_ALTERNATIVES_2026-12-30.md`. Google FLEURS `he_il` is a public CC-BY-4.0 read-speech candidate (3,242 train / 328 validation / 792 test), but it is not Torah-domain audio and remains pending row acquisition, model-training overlap checks and the human-review gate. Campus IL, KAN and Coursera are not imported because their dataset cards do not establish clear usage rights. YodaLingua is manually gated. The Portal Daf Yomi candidate remains preferred for a domain-specific test.
 
+
+
+### FLEURS license caution
+
+Although the FLEURS dataset card declares CC-BY-4.0, FLEURS is built on FLoRes dev/devtest sentence material; the upstream FLoRes-101 source identifies its text corpus as CC-BY-SA-4.0. Treat audio and reference text as separate rights layers. The complete audio/reference pair remains `pending_rights_review`; do not set `rights_confirmed=true`, train on it or publish a derived paired corpus until the applicable terms for the intended use are resolved. No FLEURS rows or audio have been imported. See `AUDIO_SOURCE_ALTERNATIVES_2026-12-30.md`.
+
