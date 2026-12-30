@@ -1,0 +1,72 @@
+# WS2 clean Train/Validation candidate — 30 December 2026
+
+## Result
+
+A new candidate Train/Validation snapshot was built from the immutable artifacts of source run `52008908088`, using only:
+- the original Train/Validation artifact (`17934748913`);
+- the public Blind questions artifact (`17935556904`), reading only `questions.jsonl`;
+- the 22 source texts associated with the separately approved private-blind permission records.
+
+The answer-key artifact (`17935272475`) was not downloaded, opened, or inspected.
+
+## Repartition method
+
+1. Revalidated all 22 approved private source text hashes against their permission records.
+2. Normalized text with Unicode NFKC, HTML entity decoding, lowercasing, removal of Unicode marks, punctuation/symbol-to-space conversion, and whitespace collapse.
+3. Preserved each original whole `split_component_id` / `source_group_key` as an indivisible assignment unit.
+4. Joined components carrying identical complete normalized text so a duplicate could not straddle Train and Validation.
+5. Reserved every component touched by a contiguous 24-character match to any of the 22 approved private source excerpts.
+6. Also reserved components touched by any contiguous 24-character match to the eight public excerpt questions already identified as exact normalized collisions. The public question file itself was not modified.
+7. Reassigned remaining duplicate-connected components deterministically by original split majority, with a stable hash tie-break.
+
+Reserved text was not emitted. The audit file contains only component IDs, record IDs and text hashes.
+
+## Counts and checks
+
+| Measure | Result |
+|---|---:|
+| Original Train | 101,539 |
+| Original Validation | 12,480 |
+| New Train | 100,029 |
+| New Validation | 12,254 |
+| Rows withheld from both splits | 1,736 |
+| Whole components withheld | 75 |
+| Components touched by private-source matches | 39 |
+| Components touched by the eight public excerpt collisions | 36 |
+| Train → Validation reassignment | 40 |
+| Validation → Train reassignment | 80 |
+
+Verified:
+- 0 complete normalized-text collisions between the new Train and Validation splits.
+- 0 remaining contiguous 24-gram matches against the 22 approved private source excerpts.
+- 0 remaining exact normalized matches to the eight previously collided public excerpt questions.
+- Every source component remains in one split or is wholly reserved.
+- 0 duplicate record IDs across the new Train and Validation files.
+- All 22 approved private-source text hashes matched their permission records.
+- An independent second-pass validator confirmed the output counts, group boundaries and overlap checks.
+- A second full build produced byte-identical member files and the same ZIP digest.
+
+## Artifact
+
+Candidate ZIP: `ws2-clean-train-validation-candidate-20261230.zip`
+
+- SHA-256: `6b583d7868f52ba82139c2a8227b9a6ee6d2619cf8091c2002d4f9ab857f6dab`
+- Size: 43,406,210 bytes
+- `train.jsonl.gz`: SHA-256 `bdbc92e263bcf455e376c9e923bfb93b12db7915ec69dc0e8ab184bdc3534c85`
+- `validation.jsonl.gz`: SHA-256 `2dba96def24be49954d123871d6ae5288219405100521c934dc67bd70dca460b`
+- `reserved_component_audit.json`: SHA-256 `07ee3de89ff6541b103f0a05d3e949db03f5a110c6bc3472a3ab23d038dd298f`
+- `manifest.json`: SHA-256 `7359d909efb5b6b0bd4ef996a5e4e3ae08f0ee622ec53da9a293b94724218945`
+
+The ZIP contains exactly four files: the two split files, the manifest and the non-text reserved-component audit. It contains no questions, answers, test partition, Blind prompt text or reserved source text.
+
+## Gate and limitations
+
+This is a **candidate split snapshot**, not an evaluation packet and not a training authorization. The existing WS2 permission validator still reports 8/20 split-clean separately authorized sources because its committed split-isolation manifest still points to the older corpus snapshot. That manifest has not yet been promoted to this candidate, and no packet/inference/scoring has been run.
+
+The split repair verifies exact normalized Train/Validation separation and 24-character exclusion against the approved private-source texts and the eight previously collided public excerpts. It is not a full semantic-equivalence audit and does not prove that every other public question is semantically independent.
+
+No source permission, runtime-retrieval permission or training permission was changed. No SFT/LoRA, model inference, optimizer step or weight change occurred. The historical Train/Validation and public-question artifacts, `main` and production were not changed.
+
+## Next step
+
+Run this deterministic build in the repository's GitHub Actions workstream using the pinned artifact IDs and the live source/permission registries; then independently verify the uploaded artifact and calculate the new source-level split-isolation manifest. Only after the validator confirms at least 20 clean, separately authorized sources may packet generation be considered.
