@@ -107,8 +107,10 @@ def read_candidate_request_summary(split_isolation_path: Path = DEFAULT_SPLIT_IS
     rows = read_jsonl(path, "Split-clean blind-evaluation candidate requests")
     if any(row.get("request_status") != "pending_user_decision" for row in rows):
         raise ValueError("Split-clean candidate requests must remain pending until separate user approval.")
-    if any(row.get("source_checks", {}).get("source_text_checked") is not False for row in rows):
-        raise ValueError("Unverified candidate text must not be marked source_text_checked.")
+    if any(row.get("source_checks", {}).get("source_text_checked") is not True for row in rows):
+        raise ValueError("Split-clean candidate request lacks a verified exact-source text match.")
+    if any(row.get("source_page_review_status") != "unreviewed" or row.get("source_authority_review_status") != "pending_unreviewed_source_page" for row in rows):
+        raise ValueError("Candidate authority review must remain pending while the Wikisource page is unreviewed.")
     return {"split_clean_candidate_count": len(rows)}
 
 def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSIONS,approvals_path:Path=DEFAULT_APPROVALS,source_registry_path:Path=DEFAULT_SOURCE_REGISTRY,split_isolation_path:Path=DEFAULT_SPLIT_ISOLATION,exclusions_path:Path=DEFAULT_EXCLUSIONS)->dict[str,Any]:

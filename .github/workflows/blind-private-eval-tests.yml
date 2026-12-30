@@ -12,6 +12,7 @@ on:
       - lab/sentence_learning/blind_evaluation_source_permissions.json
       - lab/sentence_learning/blind_evaluation_split_isolation.json
       - lab/sentence_learning/blind_evaluation_split_clean_candidate_requests.jsonl
+      - lab/sentence_learning/blind_evaluation_split_clean_candidates.json
       - lab/sentence_learning/test_blind_evaluation_split_isolation.py
       - lab/sentence_learning/BLIND_EVALUATION_SPLIT_AUDIT_2026-12-29.md
       - lab/sentence_learning/blind_evaluation_source_exclusions.json

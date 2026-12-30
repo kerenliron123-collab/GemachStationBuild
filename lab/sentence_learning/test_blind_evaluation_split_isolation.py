@@ -31,7 +31,10 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(len(rows), 18)
         self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
         self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in rows))
-        self.assertTrue(all(row["source_checks"]["source_text_checked"] is False for row in rows))
+        self.assertTrue(all(row["source_checks"]["source_text_checked"] is True for row in rows))
+        self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in rows))
+        self.assertTrue(all(row["source_authority_review_status"] == "pending_unreviewed_source_page" for row in rows))
+        self.assertTrue(all(row["source_text_section"] == "דפוס" for row in rows))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
         self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
 
@@ -53,6 +56,15 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertFalse(kiddushin["separate_private_blind_evaluation_permission"])
         self.assertFalse(kiddushin["private_blind_holdout_eligible"])
         self.assertEqual(kiddushin["public_question_overlap_count"], 4)
+
+    def test_slaves_1_6_source_hash_metadata_was_corrected(self):
+        candidates = json.loads((LAB / "blind_evaluation_split_clean_candidates.json").read_text(encoding="utf-8"))["clean_candidates"]
+        row = next(item for item in candidates if item["reference"] == "Mishneh Torah, Slaves 1:6")
+        self.assertEqual(row["source_text_sha256"], "b2054f29d22df405d26209f31d2a52c061467168870989a0cb045e614893e01f")
+        self.assertEqual(row["source_text_length"], 645)
+        self.assertEqual(row["source_page_oldid"], "2722808")
+        self.assertEqual(row["source_text_section"], "דפוס")
+        self.assertEqual(row["source_page_review_status"], "unreviewed")
 
     def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
