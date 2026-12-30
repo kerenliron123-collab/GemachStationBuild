@@ -517,12 +517,16 @@ def build(
             "sefarim": set(),
             "source_ids": set(),
             "public_excerpt_question_ids": set(),
+            "stagec_split_labels": set(),
+            "cross_corpus_normalized_hashes": set(),
         })
         group["chapters"].append(chapter_id)
         group["records"] += stats["records"]
         group["sefarim"].add(stats["sefer"])
         group["source_ids"].update(stats["matched_source_ids"])
         group["public_excerpt_question_ids"].update(stats["matched_public_excerpt_question_ids"])
+        group["stagec_split_labels"].update(stats["stagec_split_labels"])
+        group["cross_corpus_normalized_hashes"].update(stats["cross_corpus_normalized_hashes"])
 
     public_groups: list[dict[str, Any]] = []
     reserved_groups: list[dict[str, Any]] = []
@@ -531,6 +535,7 @@ def build(
         group["sefarim"] = sorted(group["sefarim"])
         group["source_ids"] = sorted(group["source_ids"])
         group["public_excerpt_question_ids"] = sorted(group["public_excerpt_question_ids"])
+        group["stagec_split_labels"] = set(group["stagec_split_labels"])
         group["metric_eligible_source_ids"] = [sid for sid in group["source_ids"] if sid in plan.INDEPENDENT_IDS]
         group["public_overlap_excluded_source_ids"] = [sid for sid in group["source_ids"] if sid in plan.PUBLIC_OVERLAP_IDS]
         if group["source_ids"] or group["public_excerpt_question_ids"]:
@@ -539,7 +544,11 @@ def build(
         else:
             public_groups.append(group)
 
-    public_totals, per_sefer = plan.allocate_splits(public_groups)
+    # First allocate unmatched components using the Rambam-specific stratified plan.
+    plan.allocate_splits(public_groups)
+    public_groups, stagec_alignment_reserved_groups, stagec_alignment_counts = align_public_groups_to_stagec(public_groups)
+    reserved_groups.extend(stagec_alignment_reserved_groups)
+    public_totals = summarize_public_groups(public_groups)
     reserved_source_ids_found = set().union(*(set(g["source_ids"]) for g in reserved_groups)) if reserved_groups else set()
     missing = sorted(plan.EXPECTED_IDS - reserved_source_ids_found)
     if missing:
