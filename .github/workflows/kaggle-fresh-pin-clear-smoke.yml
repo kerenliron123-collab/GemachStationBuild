@@ -6,11 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       confirm_fresh_gpu_test:
-        description: "Confirm one hardware-only Smoke Test on the existing Fresh notebook."
+        description: "Confirm one hardware-only smoke test on the existing Fresh notebook."
         required: true
         type: boolean
         default: false
-    inputs:
       confirm_gpu_eligible:
         description: "Confirm the existing Fresh notebook shows GPU T4 x2 selected in Settings → Accelerator, and authorize one hardware-only smoke test."
         required: true
@@ -26,7 +25,7 @@ concurrency:
 
 jobs:
   gpu-preflight:
-    if: github.event_name == 'workflow_dispatch' && inputs.confirm_fresh_gpu_test == true
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_fresh_gpu_test == true && inputs.confirm_gpu_eligible == true
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
