@@ -1061,8 +1061,8 @@
     "minimum_additional_approvals_and_source_checks_required": 17,
     "positive_quality_claim_allowed": false,
     "evaluation_gate_passed": false,
-    "independent_public_question_metric_gate_passed": false,
-    "public_question_excerpt_collisions_pending_metric_exclusion_review": 8
+    "independent_public_question_metric_gate_passed": true,
+    "public_question_excerpt_collisions_excluded_from_independent_metrics": 8
   },
   "privacy": {
     "answer_key_opened": false,
@@ -1096,32 +1096,10 @@
     }
   ],
   "public_question_collision_audit": {
+    "sidecar": "lab/sentence_learning/blind_public_question_collision_exclusions_2026-12-30.json",
     "audit_id": "torah-public-blind-normalized-collision-audit-2026-12-30",
-    "sidecar_path": "lab/sentence_learning/blind_public_question_collision_exclusions_2026-12-30.json",
-    "collisions": {
-      "train_validation_pairs": 10,
-      "train_blind_pairs": 7,
-      "validation_blind_pairs": 1,
-      "total_pairs": 18,
-      "raw_exact_text_sha256_cross_split_matches": 0,
-      "affected_blind_excerpt_questions": 8
-    },
-    "disposition": {
-      "status": "pending_metric_exclusion_review",
-      "do_not_count_as_independent_heldout_excerpt_evidence": true,
-      "original_artifacts_modified": false,
-      "rebuild_required_for_clean_future_split": true
-    },
-    "affected_question_ids": [
-      "d6b67eae267871db58d690df",
-      "22b8ea66286f069c9942b9cd",
-      "835d732945683603e92fea0f",
-      "696a771f81374c1a6be16577",
-      "6e99d33b04ed8b7635a9df39",
-      "b01d753f5be4095dfb753c04",
-      "749aa444cebf6e548251fbd3",
-      "73528099b7cd04176dc50065"
-    ],
+    "excluded_excerpt_question_count": 8,
+    "original_artifacts_modified": false,
     "answer_key_opened": false,
     "answer_key_downloaded": false
   }
