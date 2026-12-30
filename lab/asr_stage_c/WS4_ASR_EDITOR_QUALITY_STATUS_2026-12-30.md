@@ -386,3 +386,15 @@ Corrected in the research branch:
 
 This change strengthens the independent-source sample-size gate; it does not create any new audio or labels. CI is expected from the Stage-C validation workflow triggered by the code push. No model weights, production files or `main` changed.
 The independent-recording gate change is CI-verified: [Stage-C run 52845865609](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845865609) completed successfully on the WS4 branch after the code and protocol changes. The workflow executed the full Stage-C unit-test suite and `compileall`. No benchmark data or weights changed.
+## WS4 update — source-indexed Torah cantillation corpus found — 30 December 2026
+
+A new source was found for a distinct Tanakh-reading/cantillation lane:
+- Commons category `Torah and Haftarah cantillation by Asael`: 1,124 files (the category listing is partial); parent source description says the same reader recorded the Torah and Haftarot in full.
+- The `Vayavinu Bamikra` Wikisource index maps each listed recording to reader, melody, pronunciation and exact verse range. The Bereshit page sample includes multiple readers for the same aliyah (Asael, Nahum, Orel Zion, Itamar Malka), with verse references.
+- Sample Commons file licenses vary: several CC BY-SA 3.0, Nahum's sample also offers CC BY 2.5, and Orel Zion's sample is public-domain-dedicated. Every selected file must be checked individually. The text index page has its own CC BY-SA 4.0 notice.
+- Use status: `pending_per_file_rights_and_model_derivative_review`. Need a complete metadata/license ledger, verse-to-text edition reconciliation, file-hash dedupe and legal review of model weights/share-alike before import/training.
+- This is **not** Gemara shiur speech; keep separate. No files or audio payloads were downloaded.
+
+Also checked HUJI Corpus of Spoken Hebrew: 30 conversations / ~12 hours total audio / ~230 minutes transcribed / 60 participants. Primary site permits academic research, while a third-party index labels it CC BY 4.0. Rights scope conflict remains; `pending_scope_clarification`. General conversation only, no data imported.
+
+Detailed evidence: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`.
