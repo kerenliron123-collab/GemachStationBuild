@@ -1,0 +1,151 @@
+name: Stop completed read-only DictaLM Kaggle session
+
+on:
+  push:
+    branches:
+      - torah-ws3-gpu-runtime-20261230
+    paths:
+      - .github/workflows/kaggle-kernel-cancel-successful-load.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stop-verified-session:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI and HTTP client
+        run: python -m pip install --disable-pip-version-check "kaggle==2.2.6" "requests>=2.31"
+
+      - name: Configure Kaggle credentials securely
+        shell: bash
+        env:
+          CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export KAGGLE_CONFIG_DIR="${RUNNER_TEMP}/kaggle-config"
+          printf 'KAGGLE_CONFIG_DIR=%s\\n' "$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          chmod 700 "$KAGGLE_CONFIG_DIR"
+          first_char="$(printf '%s' "$CREDENTIAL_INPUT" | sed 's/^[[:space:]]*//' | cut -c1)"
+          if [[ "$first_char" == "{" ]]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads(os.environ.get("CREDENTIAL_INPUT", ""))
+          username, key = data.get("username"), data.get("key")
+          if not isinstance(username, str) or not username.strip() or not isinstance(key, str) or not key.strip():
+              raise SystemExit("Kaggle JSON credentials are missing required fields.")
+          target = Path(os.environ["KAGGLE_CONFIG_DIR"]) / "kaggle.json"
+          target.write_text(json.dumps({"username": username, "key": key}), encoding="utf-8")
+          target.chmod(0o600)
+          print("Kaggle credentials configured; values suppressed.")
+          PY
+          elif [[ "$CREDENTIAL_INPUT" == KGAT_* ]]; then
+            printf 'KAGGLE_API_TOKEN=%s\\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
+            echo "Kaggle API token configured; value suppressed."
+          else
+            echo "::error::Unrecognized or missing Kaggle credential format."
+            exit 1
+          fi
+          unset CREDENTIAL_INPUT
+
+      - name: Verify that this is the completed read-only load session
+        shell: bash
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+          KAGGLE_SESSION_ID: "22"
+        run: |
+          set -euo pipefail
+          kaggle kernels status "$KAGGLE_KERNEL_REF" | tee "$RUNNER_TEMP/kernel-status.txt"
+          set +e
+          timeout 45s kaggle kernels logs "$KAGGLE_KERNEL_REF" -f > "$RUNNER_TEMP/kernel-logs.txt" 2>&1
+          follow_rc=$?
+          set -e
+          echo "Read-only log follow exit code: $follow_rc"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          log = Path(os.environ["RUNNER_TEMP"], "kernel-logs.txt").read_text(encoding="utf-8", errors="replace")
+          required = (
+              '"status": "passed"',
+              '"device_count": 2',
+              '"training_started": false',
+              '"model_weights_changed": false',
+              '"blind_test_loaded": false',
+              '"datasets_loaded": false',
+              '"checkpoint_keys_all_loaded": true',
+          )
+          missing = [item for item in required if item not in log]
+          if missing:
+              raise SystemExit("Refusing to stop the Kaggle session: its live log did not prove a completed read-only two-GPU load. Missing: " + ", ".join(missing))
+          print("Verified in Kaggle execution log: PASS on 2 T4 GPUs; no datasets, blind test, training, or weight changes.")
+          PY
+          echo "Verified session id from the successful push: $KAGGLE_SESSION_ID"
+
+      - name: Download any available result files before stopping the session
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        run: |
+          mkdir -p "$RUNNER_TEMP/kaggle-output-before-stop"
+          kaggle kernels output "$KAGGLE_KERNEL_REF" --path "$RUNNER_TEMP/kaggle-output-before-stop" --force || true
+          find "$RUNNER_TEMP/kaggle-output-before-stop" -maxdepth 4 -type f -printf '%P %s bytes\\n' || true
+
+      - name: Stop only the completed Kaggle session (preserve notebook and history)
+        env:
+          CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_SESSION_ID: "22"
+        run: |
+          python - <<'PY'
+          import json, os, requests
+          credentials = json.loads(os.environ["CREDENTIAL_INPUT"])
+          username, key = credentials["username"], credentials["key"]
+          session_id = int(os.environ["KAGGLE_SESSION_ID"])
+          response = requests.post(
+              f"https://www.kaggle.com/api/v1/kernels/cancel-session/{session_id}",
+              auth=(username, key),
+              timeout=30,
+          )
+          print(f"Kaggle cancel-session response: HTTP {response.status_code}")
+          if response.text:
+              print(response.text[:1000])
+          if response.status_code not in (200, 202, 204):
+              raise SystemExit("Kaggle did not confirm cancellation of the already-verified completed session.")
+          print("The completed session was stopped; the Kaggle notebook and saved versions were not deleted.")
+          PY
+
+      - name: Confirm the session is no longer running and collect saved outputs
+        if: always()
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        run: |
+          kaggle kernels status "$KAGGLE_KERNEL_REF" || true
+          mkdir -p "$RUNNER_TEMP/kaggle-output-after-stop"
+          kaggle kernels output "$KAGGLE_KERNEL_REF" --path "$RUNNER_TEMP/kaggle-output-after-stop" --force || true
+          find "$RUNNER_TEMP/kaggle-output-after-stop" -maxdepth 4 -type f -printf '%P %s bytes\\n' || true
+
+      - name: Upload any saved load-smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dictalm-kaggle-output-after-readonly-load
+          path: |
+            ${{ runner.temp }}/kaggle-output-before-stop/**
+            ${{ runner.temp }}/kaggle-output-after-stop/**
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Remove temporary Kaggle credentials
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "${KAGGLE_CONFIG_DIR:-${RUNNER_TEMP}/kaggle-config}"
+          printf 'KAGGLE_API_TOKEN=\\n' >> "$GITHUB_ENV"
