@@ -145,9 +145,42 @@ def apply_tests(tests: str) -> str:
     tests = replace_once(tests, "import json\n", "import gzip\nimport json\n", "gzip import")
     tests = replace_once(
         tests,
+        "from build_torah_corpora import build, derive_reference, WIKISOURCE_CHOSHEN, _group_key\\n",
+        "from build_torah_corpora import build, derive_reference, WIKISOURCE_CHOSHEN, _group_key, _assign_splits\\n",
+        "split helper import",
+    )
+    tests = replace_once(
+        tests,
         '''    def test_wikisource_replacements_use_cc_by_sa_and_distinct_references(self):
 ''',
-        '''    def test_global_normalized_duplicates_share_one_split_without_losing_references(self):
+        '''    def test_sparse_mixed_domain_strata_fall_back_to_train(self):
+        groups = {
+            "component-a": {"Torah", "Gemara"},
+            "component-b": {"Torah", "Gemara"},
+        }
+        self.assertEqual(_assign_splits(groups, seed=17), {
+            "component-a": "train",
+            "component-b": "train",
+        })
+
+    def test_sparse_single_domain_strata_still_fail_closed(self):
+        groups = {
+            "component-a": {"Torah"},
+            "component-b": {"Torah"},
+        }
+        with self.assertRaisesRegex(ValueError, "Not enough independent source groups"):
+            _assign_splits(groups, seed=17)
+
+    def test_three_mixed_domain_components_can_populate_all_splits(self):
+        groups = {
+            "component-a": {"Torah", "Gemara"},
+            "component-b": {"Torah", "Gemara"},
+            "component-c": {"Torah", "Gemara"},
+        }
+        assigned = _assign_splits(groups, seed=17)
+        self.assertEqual(set(assigned.values()), {"train", "validation", "test"})
+
+    def test_global_normalized_duplicates_share_one_split_without_losing_references(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             inp = self.make_fixture(root)
