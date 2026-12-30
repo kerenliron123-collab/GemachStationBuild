@@ -15,6 +15,7 @@ class PortalOverlapAuditTests(unittest.TestCase):
         self.val = self.root / "val.tsv"
         self.test = self.root / "test.jsonl"
         self.new = self.root / "new.jsonl"
+        self.old_import = self.root / "portal_gemara.jsonl"
 
         for path, rows in (
             (self.train, [{"dataset":"old-dataset","source":"recording-A","recording_hash":"a"*20}]),
@@ -36,8 +37,8 @@ class PortalOverlapAuditTests(unittest.TestCase):
     def write_jsonl(path, rows):
         path.write_text("".join(json.dumps(row)+"\n" for row in rows),encoding="utf-8")
 
-    def old(self):
-        return collect_old({"train":self.train,"validation":self.val,"test":self.test})
+    def old(self, import_path=None):
+        return collect_old({"train":self.train,"validation":self.val,"test":self.test}, import_path=import_path)
 
     def test_requires_all_three_old_splits(self):
         with self.assertRaisesRegex(ValueError,"old_train_validation_test_manifests_required"):
@@ -51,7 +52,7 @@ class PortalOverlapAuditTests(unittest.TestCase):
     def test_matches_legacy_entry_id(self):
         result=inspect_new_row({"id":"new-2","metadata":{"source":"new-source","entry_id":"entry-legacy","source_id":"lesson-23"}},self.old())
         self.assertEqual(result["overlap_status"],"overlap_detected")
-        self.assertIn("entry_id_exact_match",result["match_reasons"])
+        self.assertIn("source_entry_id_exact_match",result["match_reasons"])
 
     def test_nonmatching_stable_identity_stays_pending(self):
         result=inspect_new_row({"id":"new-3","metadata":{"source":"new-source","source_id":"new-lesson"}},self.old())
@@ -90,6 +91,53 @@ class PortalOverlapAuditTests(unittest.TestCase):
         report=audit_overlap(self.train,self.val,self.test,self.new)
         self.assertEqual(report["old_split_counts"],{"train":1,"validation":1,"test":1})
 
+
+    def test_old_import_adds_source_entry_ids_and_source_audio_hashes(self):
+        self.write_jsonl(self.old_import, [{
+            "id":"old-row",
+            "dataset":"old-dataset",
+            "source":"old-recording.srt",
+            "recording_id":"old-dataset::old-recording.srt",
+            "source_entry_id":"original-entry-uuid",
+            "source_audio_sha256":"f"*64
+        }])
+        old=self.old(import_path=self.old_import)
+        self.assertIn("original-entry-uuid",old["entry_ids"])
+        self.assertIn("old-dataset::old-recording.srt",old["recording_ids"])
+        self.assertIn("f"*64,old["source_audio_hashes"])
+
+    def test_matches_original_source_audio_sha256_from_import(self):
+        self.write_jsonl(self.old_import, [{
+            "id":"old-row",
+            "dataset":"old-dataset",
+            "source":"old-recording.srt",
+            "recording_id":"old-dataset::old-recording.srt",
+            "source_entry_id":"original-entry-uuid",
+            "source_audio_sha256":"f"*64
+        }])
+        result=inspect_new_row({
+            "id":"new-slice",
+            "source_audio_sha256":"f"*64,
+            "metadata":{"source":"different-label","source_id":"new-lesson-id"}
+        },self.old(import_path=self.old_import))
+        self.assertEqual(result["overlap_status"],"overlap_detected")
+        self.assertIn("source_audio_sha256_exact_match",result["match_reasons"])
+
+    def test_matches_new_source_entry_id_from_full_import(self):
+        self.write_jsonl(self.old_import, [{
+            "id":"old-row",
+            "dataset":"old-dataset",
+            "source":"old-recording.srt",
+            "recording_id":"old-dataset::old-recording.srt",
+            "source_entry_id":"original-entry-uuid",
+            "source_audio_sha256":"f"*64
+        }])
+        result=inspect_new_row({
+            "id":"new-slice",
+            "metadata":{"source":"different-label","source_id":"new-lesson-id","entry_id":"original-entry-uuid"}
+        },self.old(import_path=self.old_import))
+        self.assertEqual(result["overlap_status"],"overlap_detected")
+        self.assertIn("source_entry_id_exact_match",result["match_reasons"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
