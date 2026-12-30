@@ -1,0 +1,37 @@
+name: Torah cantillation metadata inventory
+on:
+  push:
+    branches:
+      - torah-ws4-asr-editor-quality-20261230
+    paths:
+      - lab/asr_stage_c/inventory_wikimedia_torah_cantillation.py
+      - lab/asr_stage_c/test_inventory_wikimedia_torah_cantillation.py
+      - .github/workflows/torah-cantillation-metadata-inventory.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: torah-cantillation-metadata-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test metadata parser
+        run: |
+          python -m unittest discover -s lab/asr_stage_c -p 'test_inventory_wikimedia_torah_cantillation.py'
+      - name: Fetch public metadata only (never audio bytes)
+        run: |
+          python lab/asr_stage_c/inventory_wikimedia_torah_cantillation.py --output-dir artifacts/torah-cantillation
+      - name: Upload metadata inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-cantillation-metadata-${{ github.run_id }}
+          path: artifacts/torah-cantillation/
+          if-no-files-found: error
+          retention-days: 30
