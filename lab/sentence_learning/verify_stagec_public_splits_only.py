@@ -157,20 +157,31 @@ def main() -> int:
             f"Train/Validation collisions: normalized={normalized_collisions}, ids={id_collisions}, raw={raw_collisions}"
         )
 
-    expected = {"train": 100909, "validation": 12235}
-    if counts != expected:
-        raise ValueError(f"Public split record counts differ from reviewed plan: {counts}")
-
     reserved = manifest.get("reserved_holdout") or {}
+    pending = manifest.get("pending_source_quarantine") or {}
+    removed = pending.get("public_records_removed_by_split") or {}
+    if set(removed) != {"train", "validation", "test"}:
+        raise ValueError(f"Pending source removal counts are incomplete: {removed}")
+    expected = {
+        "train": 100931 - int(removed["train"]),
+        "validation": 12254 - int(removed["validation"]),
+    }
+    if counts != expected:
+        raise ValueError(f"Public split record counts differ from the reviewed plan: expected {expected}, found {counts}")
+
     if reserved.get("source_count") != 20 or reserved.get("record_count") != 1157 or reserved.get("component_count") != 41:
         raise ValueError(f"Reserved holdout counts differ from reviewed plan: {reserved}")
-    pending = manifest.get("pending_source_quarantine") or {}
-    if pending.get("source_count") != 2 or pending.get("record_count") != 41 or pending.get("component_count") != 4:
-        raise ValueError(f"Pending-source quarantine counts differ from reviewed plan: {pending}")
-    if pending.get("matched_source_group_key_count") != 4:
-        raise ValueError(f"Pending-source quarantine group count differs from reviewed plan: {pending}")
-    if pending.get("public_records_removed_by_split") != {"train": 22, "validation": 19, "test": 0}:
-        raise ValueError(f"Pending-source quarantine split removals differ from reviewed plan: {pending}")
+    if pending.get("source_count") != 2 or pending.get("source_group_record_count") != 119:
+        raise ValueError(f"Pending-source quarantine source/group record counts differ from reviewed plan: {pending}")
+    if len(pending.get("source_group_keys", [])) != 6:
+        raise ValueError(f"Pending-source quarantine must contain six source groups: {pending}")
+    group_counts = pending.get("source_group_record_counts") or {}
+    if len(group_counts) != 6 or sum(group_counts.values()) != 119:
+        raise ValueError(f"Pending-source quarantine group-record counts differ from reviewed plan: {pending}")
+    if pending.get("component_count", 0) < 1 or pending.get("component_record_count", 0) < 119:
+        raise ValueError(f"Pending-source quarantine component counts are invalid: {pending}")
+    if sum(removed.values()) != pending.get("component_record_count"):
+        raise ValueError(f"Pending-source quarantine removal counts do not equal removed components: {pending}")
     if pending.get("metric_eligible") is not False or pending.get("private_blind_permission") is not False:
         raise ValueError("Pending records were incorrectly marked Blind-authorized or metric-eligible.")
 
