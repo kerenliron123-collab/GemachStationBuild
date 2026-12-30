@@ -379,3 +379,15 @@ Commit התיקון: `6628d506391225afad8c2361ab4ebda087e37860`.
 - ה-Job היחיד שנצפה הוא `package-python`; בשעת הבדיקה הוא היה בשלב `Install requirements`. צעדים מאוחרים יותר הם בדיקות רכיבי Python/Browser ויצירת/העלאת חבילת בדיקה. אין בו שליחת Kaggle Kernel או בקשת GPU לפי שם ה-Workflow והשלבים שנצפו.
 - חיבור GitHub הזמין אינו מספק פעולת ביטול Workflow, ולכן לא בוצע cancel. יש לעקוב אחר סיום הריצה בנפרד. אין לייחס אותה לבדיקת GPU.
 - Workflow Kaggle עצמו נרשם כ-active באתר (ID `473578070`), והקובץ הזמני ב-main אושר כידני בלבד וללא trigger מסוג push.
+
+
+## תוצאת הפעלה ראשונה דרך ממשק GitHub — נבחר main במקום ענף המחקר — 30 בדצמבר 2026
+
+- המשתמש הפעיל את ה-Workflow דרך ממשק האתר וסימן את שני אישורי הבדיקה.
+- נוצרה הרצה: [52820404833](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52820404833), event=`workflow_dispatch`, branch=`main`, head SHA=`87ade0f988e725881e3b2f0e16c33061d462707e`.
+- אימות Kaggle API עבר בהצלחה.
+- ההרצה נכשלה בשלב 6 `Prepare the exact existing Fresh GPU notebook`, כי הקבצים `lab/kaggle/prepare_kaggle_probe.py` ו-`lab/kaggle/gpu_preflight.ipynb` אינם קיימים בענף main: הלוג מציג `python: can't open file .../lab/kaggle/prepare_kaggle_probe.py: No such file or directory`.
+- כל שלבי Quick Save, בדיקת metadata, בדיקת מכסה והגשת ה-GPU סומנו skipped. לא נשלחה בקשת Kernel ל-Kaggle ולא נצרכה מכסת GPU. Artifact אבחון לא נוצר כי הכשל התרחש לפני שלב ההמתנה.
+- הסיבה היא בחירת branch ברירת המחדל `main` בטופס Run workflow. יש להפעיל שוב דרך אותו מסך, אך לבחור בתפריט Branch את `torah-gpu-readiness` לפני לחיצה על כפתור Run workflow הירוק. שתי תיבות האישור נותרות מסומנות.
+- ההפעלה הבאה בענף המחקר תהיה ניסיון ה-GPU היחיד שאושר; אין לבצע יותר מניסיון תקין אחד. אין צורך בשינוי קוד נוסף.
+- הקובץ הזמני ב-main נשאר בתוקף עד סיום ההרצה התקינה, ואז יוסר לפי האישור המקורי.
