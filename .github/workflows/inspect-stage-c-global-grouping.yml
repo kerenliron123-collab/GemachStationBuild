@@ -45,8 +45,8 @@ jobs:
           cd build/stagec-tests
           python -m unittest -v
       - name: Run WS2 normalized grouping prototype tests
-        run: |
-          python -m unittest -v lab.sentence_learning.test_content_split_grouping_prototype
+        working-directory: lab/sentence_learning
+        run: python -m unittest -v test_content_split_grouping_prototype
       - name: Produce read-only builder integration inspection
         run: |
           python - <<'PY'
