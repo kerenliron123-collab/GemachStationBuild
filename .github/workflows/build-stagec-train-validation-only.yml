@@ -163,6 +163,7 @@ jobs:
         run: |
           set -euo pipefail
           python lab/sentence_learning/prepare_stagec_pending_quarantine.py \
+            --builder build/stagec-reserved-plan/build_torah_corpora.py \
             --input-jsonl build/real-source-input/extra_text.jsonl \
             --output build/real-source-input/pending-quarantine.json
 
