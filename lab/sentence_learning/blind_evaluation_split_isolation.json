@@ -274,26 +274,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 50,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/50&oldid=2819085",
-          "scan_page_oldid": "2819085",
-          "wikisource_scan_page_status": "not_proofread",
-          "comparison_method": "Exact segment visually compared with the scan image; Wikisource scan-page transcription remains unproofread, so no formal proofreading claim is made.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/50&oldid=2819085",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-torah-study-1-3-b0963318",
@@ -329,26 +310,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 51,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-          "scan_page_oldid": "2819089",
-          "wikisource_scan_page_status": "not_proofread",
-          "comparison_method": "Exact segment visually compared with the scan image; Wikisource scan-page transcription remains unproofread, so no formal proofreading claim is made.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-torah-study-1-4-15261442",
@@ -384,26 +346,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 51,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-          "scan_page_oldid": "2819089",
-          "wikisource_scan_page_status": "not_proofread",
-          "comparison_method": "Exact segment visually compared with the scan image; Wikisource scan-page transcription remains unproofread, so no formal proofreading claim is made.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-torah-study-1-6-cc5f6e74",
@@ -439,26 +382,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 51,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-          "scan_page_oldid": "2819089",
-          "wikisource_scan_page_status": "not_proofread",
-          "comparison_method": "Exact segment visually compared with the scan image; Wikisource scan-page transcription remains unproofread, so no formal proofreading claim is made.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51&oldid=2819089",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-1-a0d544e3",
@@ -494,26 +418,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 16,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/16&oldid=2863152",
-          "scan_page_oldid": "2863152",
-          "wikisource_scan_page_status": "proofread",
-          "comparison_method": "Exact segment checked against the print-page transcription and the corresponding scan image; Wikisource scan-page status is proofread.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/16&oldid=2863152",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-2-43e36d5e",
@@ -549,26 +454,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 17,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
-          "scan_page_oldid": "2867374",
-          "wikisource_scan_page_status": "proofread",
-          "comparison_method": "Exact segment checked against the print-page transcription and the corresponding scan image; Wikisource scan-page status is proofread.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-3-083293f8",
@@ -604,26 +490,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 17,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
-          "scan_page_oldid": "2867374",
-          "wikisource_scan_page_status": "proofread",
-          "comparison_method": "Exact segment checked against the print-page transcription and the corresponding scan image; Wikisource scan-page status is proofread.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-4-6fb399c8",
@@ -659,26 +526,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 17,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
-          "scan_page_oldid": "2867374",
-          "wikisource_scan_page_status": "proofread",
-          "comparison_method": "Exact segment checked against the print-page transcription and the corresponding scan image; Wikisource scan-page status is proofread.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-5-fa9192b3",
@@ -714,26 +562,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "source_file_rights_evidence_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "bibliography_caveat": "Commons states that the missing first-volume content in this file is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not represented as a direct scan of the original 1900 impression.",
-          "scan_page_index": 17,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
-          "scan_page_oldid": "2867374",
-          "wikisource_scan_page_status": "proofread",
-          "comparison_method": "Exact segment checked against the print-page transcription and the corresponding scan image; Wikisource scan-page status is proofread.",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-slaves-1-1-e9ef9e9a",
@@ -769,12 +598,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "pending",
-          "reason": "No independent scanned print page has yet been matched and recorded."
-        },
-        "print_scan_verification_status": "pending"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-slaves-1-2-b5528947",
@@ -810,12 +634,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "pending",
-          "reason": "No independent scanned print page has yet been matched and recorded."
-        },
-        "print_scan_verification_status": "pending"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-slaves-1-4-46bf6722",
@@ -851,12 +670,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "pending",
-          "reason": "No independent scanned print page has yet been matched and recorded."
-        },
-        "print_scan_verification_status": "pending"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-slaves-1-5-3ebc4674",
@@ -892,12 +706,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "pending",
-          "reason": "No independent scanned print page has yet been matched and recorded."
-        },
-        "print_scan_verification_status": "pending"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-slaves-1-6-b2054f29",
@@ -937,12 +746,7 @@
         "source_page_oldid": "2722808",
         "source_page_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%A2%D7%91%D7%93%D7%99%D7%9D_%D7%90&oldid=2722808",
         "source_text_section": "דפוס",
-        "source_page_review_status": "unreviewed",
-        "primary_print_scan_evidence": {
-          "status": "pending",
-          "reason": "No independent scanned print page has yet been matched and recorded."
-        },
-        "print_scan_verification_status": "pending"
+        "source_page_review_status": "unreviewed"
       },
       {
         "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-1-e15feb18",
@@ -978,27 +782,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified_with_orthographic_variants",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "bibliography_caveat": "Commons notes the missing first-volume part is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not described as a direct scan of the original 1900 impression.",
-          "scan_page_index": 156,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
-          "scan_page_oldid": "2820791",
-          "wikisource_scan_page_status": "not_proofread",
-          "scan_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf/page156-500px-%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf.jpg",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
-          "comparison_note": "The printed-page transcription is unproofread. Visual page and halacha position were matched, but the transcription and pinned source vary in conventional abbreviations/orthography; for example, ואח\"כ versus ואחר כך. This is not asserted to be character-for-character identity.",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified_with_orthographic_variants",
-        "primary_print_scan_authority_status": "verified_with_orthographic_variants"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-2-57fc533d",
@@ -1034,27 +818,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified_with_orthographic_variants",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "bibliography_caveat": "Commons notes the missing first-volume part is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not described as a direct scan of the original 1900 impression.",
-          "scan_page_index": 156,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
-          "scan_page_oldid": "2820791",
-          "wikisource_scan_page_status": "not_proofread",
-          "scan_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf/page156-500px-%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf.jpg",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
-          "comparison_note": "The printed-page transcription is unproofread. Visual page and halacha position were matched, but the transcription and pinned source vary in conventional abbreviations/orthography; for example, ואח\"כ versus ואחר כך. This is not asserted to be character-for-character identity.",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified_with_orthographic_variants",
-        "primary_print_scan_authority_status": "verified_with_orthographic_variants"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-3-4c9218e9",
@@ -1090,27 +854,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified_with_orthographic_variants",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "bibliography_caveat": "Commons notes the missing first-volume part is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not described as a direct scan of the original 1900 impression.",
-          "scan_page_index": 156,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
-          "scan_page_oldid": "2820791",
-          "wikisource_scan_page_status": "not_proofread",
-          "scan_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf/page156-500px-%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf.jpg",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156&oldid=2820791",
-          "comparison_note": "The printed-page transcription is unproofread. Visual page and halacha position were matched, but the transcription and pinned source vary in conventional abbreviations/orthography; for example, ואח\"כ versus ואחר כך. This is not asserted to be character-for-character identity.",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified_with_orthographic_variants",
-        "primary_print_scan_authority_status": "verified_with_orthographic_variants"
+        "model_weights_update_allowed": false
       },
       {
         "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-5-cc08f329",
@@ -1146,27 +890,7 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false,
-        "primary_print_scan_evidence": {
-          "status": "verified_with_orthographic_variants",
-          "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
-          "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
-          "source_file_catalog_date": 1900,
-          "source_file_commons_license": "Public Domain",
-          "bibliography_caveat": "Commons notes the missing first-volume part is supplied from a later mechanical reprint scan of the Warsaw-Vilna edition; this is not described as a direct scan of the original 1900 impression.",
-          "scan_page_index": 157,
-          "scan_page_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/157&oldid=2820792",
-          "scan_page_oldid": "2820792",
-          "wikisource_scan_page_status": "not_proofread",
-          "scan_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf/page157-500px-%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf.jpg",
-          "scan_image_visually_compared": true,
-          "transcription_license": "CC BY-SA 4.0",
-          "transcription_license_evidence_url": "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/157&oldid=2820792",
-          "comparison_note": "The printed-page transcription is unproofread. Visual page and halacha position were matched, but the transcription and pinned source vary in conventional abbreviations/orthography; for example, ואח\"כ versus ואחר כך. This is not asserted to be character-for-character identity.",
-          "attribution_required": true
-        },
-        "print_scan_verification_status": "verified_with_orthographic_variants",
-        "primary_print_scan_authority_status": "verified_with_orthographic_variants"
+        "model_weights_update_allowed": false
       }
     ],
     "source_text_checked_count": 18,
@@ -1226,86 +950,6 @@
       }
     },
     "comparator_note": "Mechon-Mamre was inspected as a separate text witness. Its chapter/halacha segmentation and, in places, wording differ from the locked Wikisource print text. It was not substituted or mixed into these candidate records.",
-    "secondary_witness_review": {
-      "source_repository": "Sefaria/database_export",
-      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
-      "witness_versions": {
-        "Torat Emet 363": {
-          "license": "Public Domain",
-          "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
-          "records": 14
-        },
-        "Torat Emet 370": {
-          "license": "Public Domain",
-          "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
-          "records": 4
-        }
-      },
-      "candidate_count": 18,
-      "same_chapter_halacha_index": 18,
-      "normalized_similarity_min_pct": 95,
-      "normalized_similarity_max_pct": 100,
-      "normalized_exact_matches": 6,
-      "normalized_variant_matches": 12,
-      "normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
-      "status": "corroborating_witness_recorded_not_primary_source_approval",
-      "note": "The Torat Emet versions are separate primary-source records with Public Domain metadata. Their segment text is highly similar but not always identical to the pinned Wikisource print section. They are recorded as a secondary witness only; do not substitute them into the blind set without a fresh split-leakage scan and separate permissions."
-    },
-    "secondary_witness_match_count": 18,
-    "authority_approved_count": 0,
-    "torat_emet_full_overlap_audit": {
-      "audit_run_id": 52700623760,
-      "audit_commit": "7731a12a15f1ef776db134ea326f3adbeae34758",
-      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
-      "candidate_records_scanned": 18,
-      "split_clean_candidates": 17,
-      "split_blocked_candidates": 1,
-      "train_records_scanned": 101539,
-      "validation_records_scanned": 12480,
-      "public_questions_scanned": 24652,
-      "minimum_shared_characters": 24,
-      "split_clean_candidate_source_ids": [
-        "rambam-torat-emet-6ef2fccfa150a6bd",
-        "rambam-torat-emet-e98e02e4d6947b5c",
-        "rambam-torat-emet-84f4f828c02bc758",
-        "rambam-torat-emet-8ffb3e1b2666c7bd",
-        "rambam-torat-emet-b4bc7653076a595e",
-        "rambam-torat-emet-0c776d229a83c3a2",
-        "rambam-torat-emet-62c887b59b10b1b7",
-        "rambam-torat-emet-df1992290c0ab20c",
-        "rambam-torat-emet-bb6e368b644da786",
-        "rambam-torat-emet-c502a2287cce9fd4",
-        "rambam-torat-emet-eb3826a3a17a4bed",
-        "rambam-torat-emet-96e3d5ef2c90b45c",
-        "rambam-torat-emet-0c0da9e7f2e91a31",
-        "rambam-torat-emet-938fa9f785be8dab",
-        "rambam-torat-emet-e0bd89c861a82a77",
-        "rambam-torat-emet-3a980384d6c624f3",
-        "rambam-torat-emet-bdeabdc35f1177cc"
-      ],
-      "blocked_candidate": {
-        "reference": "Mishneh Torah, Slaves 1:1",
-        "max_train_shared_chars": 42,
-        "max_validation_shared_chars": 26,
-        "max_public_question_shared_chars": 0
-      },
-      "public_questions_artifact_answer_key_included": false,
-      "result": "17 split-clean alternatives; 1 excluded for train/validation overlap.",
-      "rights": {
-        "sefaria_export_license_label": "Public Domain",
-        "official_torat_emet_terms": "CC 2.5; noncommercial use only; copyright retained by rights holders identified by Torat Emet.",
-        "conservative_text_license": "CC-BY-NC-SA-2.5",
-        "conflict": true,
-        "status": "pending_item_specific_rights_clearance_and_user_confirmation",
-        "evidence_urls": [
-          "https://www.toratemetfreeware.com/contents/copyrights.html",
-          "https://creativecommons.org/licenses/by-nc-sa/2.5/"
-        ]
-      },
-      "evaluation_permissions_added": 0,
-      "gate_if_cleared_and_approved": 20,
-      "evaluation_gate_passed": false
-    },
     "print_scan_verification": {
       "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf",
       "source_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
@@ -1413,11 +1057,12 @@
   "quality_gate": {
     "minimum_paired_sources": 20,
     "current_clean_authorized_sources": 3,
-    "clean_alternatives_after_split_audit": 17,
-    "additional_rights_and_permission_approvals_required": 17,
-    "potential_total_if_all_17_cleared_and_approved": 20,
+    "additional_split_clean_candidates": 18,
+    "minimum_additional_approvals_and_source_checks_required": 17,
+    "positive_quality_claim_allowed": false,
     "evaluation_gate_passed": false,
-    "positive_quality_claim_allowed": false
+    "independent_public_question_metric_gate_passed": false,
+    "public_question_excerpt_collisions_pending_metric_exclusion_review": 8
   },
   "privacy": {
     "answer_key_opened": false,
@@ -1449,5 +1094,35 @@
       "private_blind_holdout_eligible": false,
       "reason_code": "four_public_blind_question_overlaps_and_transcription_unverified"
     }
-  ]
+  ],
+  "public_question_collision_audit": {
+    "audit_id": "torah-public-blind-normalized-collision-audit-2026-12-30",
+    "sidecar_path": "lab/sentence_learning/blind_public_question_collision_exclusions_2026-12-30.json",
+    "collisions": {
+      "train_validation_pairs": 10,
+      "train_blind_pairs": 7,
+      "validation_blind_pairs": 1,
+      "total_pairs": 18,
+      "raw_exact_text_sha256_cross_split_matches": 0,
+      "affected_blind_excerpt_questions": 8
+    },
+    "disposition": {
+      "status": "pending_metric_exclusion_review",
+      "do_not_count_as_independent_heldout_excerpt_evidence": true,
+      "original_artifacts_modified": false,
+      "rebuild_required_for_clean_future_split": true
+    },
+    "affected_question_ids": [
+      "d6b67eae267871db58d690df",
+      "22b8ea66286f069c9942b9cd",
+      "835d732945683603e92fea0f",
+      "696a771f81374c1a6be16577",
+      "6e99d33b04ed8b7635a9df39",
+      "b01d753f5be4095dfb753c04",
+      "749aa444cebf6e548251fbd3",
+      "73528099b7cd04176dc50065"
+    ],
+    "answer_key_opened": false,
+    "answer_key_downloaded": false
+  }
 }

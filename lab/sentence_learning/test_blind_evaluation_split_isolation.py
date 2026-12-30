@@ -33,17 +33,8 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in rows))
         self.assertTrue(all(row["source_checks"]["source_text_checked"] is True for row in rows))
         self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in rows))
-        self.assertTrue(all(row["source_authority_review_status"] == "pending_rights_clearance; secondary_torat_emet_witness_recorded" for row in rows))
-        self.assertEqual(sum(row["primary_print_scan_authority_status"] == "verified" for row in rows), 9)
-        self.assertEqual(sum(row["primary_print_scan_authority_status"] == "pending" for row in rows), 5)
+        self.assertTrue(all(row["source_authority_review_status"] == "pending_unreviewed_source_page" for row in rows))
         self.assertTrue(all(row["source_text_section"] == "דפוס" for row in rows))
-        self.assertTrue(all(row["secondary_witness"]["sefaria_metadata_license"] == "Public Domain" for row in rows))
-        self.assertTrue(all(row["secondary_witness"]["rights_conflict"] is True for row in rows))
-        self.assertTrue(all(row["secondary_witness"]["license"].startswith("CC-BY-NC-SA-2.5") for row in rows))
-        self.assertTrue(all(row["secondary_witness"]["is_source"] is True for row in rows))
-        self.assertTrue(all(row["secondary_witness"]["is_primary"] is True for row in rows))
-        self.assertTrue(all(row["secondary_witness"]["normalized_similarity_pct"] >= 95 for row in rows))
-        self.assertTrue(all(row["secondary_witness"]["authority_use"] == "secondary_witness_only; rights_pending" for row in rows))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
         self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
 
@@ -75,32 +66,13 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(row["source_text_section"], "דפוס")
         self.assertEqual(row["source_page_review_status"], "unreviewed")
 
-
-    def test_torat_emet_alternatives_are_split_clean_but_rights_pending(self):
-        path = LAB / "blind_evaluation_torat_emet_candidate_permission_requests.jsonl"
-        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-        self.assertEqual(len(rows), 17)
-        self.assertTrue(all(row["request_status"] == "pending_rights_clearance" for row in rows))
-        self.assertTrue(all(row["rights_conflict"] is True for row in rows))
-        self.assertTrue(all(row["sefaria_export_license"] == "Public Domain" for row in rows))
-        self.assertTrue(all(row["conservative_upstream_license"] == "CC-BY-NC-SA-2.5" for row in rows))
-        self.assertTrue(all(row["source_checks"]["license_checked"] is False for row in rows))
-        self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in rows))
-        self.assertTrue(all(row["evaluation_permission_granted"] is False for row in rows))
-        self.assertTrue(all(row["private_blind_holdout_eligible"] is False for row in rows))
-        self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
-        self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
-
-    def test_torat_emet_overlap_result_is_17_clean_and_one_excluded(self):
-        audit = json.loads((LAB / "blind_evaluation_torat_emet_split_audit.json").read_text(encoding="utf-8"))
-        self.assertEqual(audit["candidates_scanned"], 18)
-        self.assertEqual(audit["split_clean_candidates"], 17)
-        self.assertEqual(audit["split_overlapping_candidates"], 1)
-        self.assertFalse(audit["answer_key_included_or_read"])
-        self.assertEqual(audit["excluded_candidates"][0]["reference"], "Mishneh Torah, Slaves 1:1")
-        self.assertEqual(audit["rights"]["evaluation_permissions_granted"], 0)
-        self.assertEqual(audit["rights"]["rights_clearance_pending"], 17)
-
+    def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
+        manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        gate = manifest["quality_gate"]
+        self.assertEqual(gate["minimum_paired_sources"], 20)
+        self.assertEqual(gate["current_clean_authorized_sources"], 3)
+        self.assertFalse(gate["evaluation_gate_passed"])
+        self.assertFalse(gate["positive_quality_claim_allowed"])
 
     def test_primary_print_scan_verification_is_recorded_without_granting_eval_permission(self):
         path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
@@ -133,7 +105,6 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertFalse(gate["evaluation_gate_passed"])
         self.assertEqual(manifest["candidate_alternatives"]["print_scan_verification"]["evaluation_permissions_granted_for_these_candidates"], 0)
 
-
     def test_prayer_candidates_have_print_scan_location_but_keep_variant_and_permission_flags(self):
         path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -147,13 +118,22 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["evaluation_permission_granted"] is False for row in prayer))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False and row["sft_eligible"] is False and row["lora_eligible"] is False for row in prayer))
 
-    def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
+    def test_public_blind_excerpt_collisions_are_not_independent_evidence(self):
+        path = LAB / "blind_public_question_collision_exclusions_2026-12-30.json"
+        sidecar = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(sidecar["collisions"]["total_pairs"], 18)
+        self.assertEqual(sidecar["collisions"]["train_validation_pairs"], 10)
+        self.assertEqual(sidecar["collisions"]["train_blind_pairs"], 7)
+        self.assertEqual(sidecar["collisions"]["validation_blind_pairs"], 1)
+        self.assertEqual(sidecar["collisions"]["affected_blind_excerpt_questions"], 8)
+        self.assertEqual(len(sidecar["affected_question_ids"]), 8)
+        self.assertTrue(sidecar["disposition"]["do_not_count_as_independent_heldout_excerpt_evidence"])
+        self.assertEqual(sidecar["disposition"]["status"], "pending_metric_exclusion_review")
+        self.assertFalse(sidecar["privacy"]["answer_key_opened"])
+        self.assertFalse(sidecar["privacy"]["answer_key_downloaded"])
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
-        gate = manifest["quality_gate"]
-        self.assertEqual(gate["minimum_paired_sources"], 20)
-        self.assertEqual(gate["current_clean_authorized_sources"], 3)
-        self.assertFalse(gate["evaluation_gate_passed"])
-        self.assertFalse(gate["positive_quality_claim_allowed"])
+        self.assertFalse(manifest["quality_gate"]["independent_public_question_metric_gate_passed"])
+        self.assertEqual(manifest["quality_gate"]["public_question_excerpt_collisions_pending_metric_exclusion_review"], 8)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

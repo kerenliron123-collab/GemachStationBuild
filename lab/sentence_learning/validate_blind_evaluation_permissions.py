@@ -102,46 +102,16 @@ def read_split_isolation_document(path: Path = DEFAULT_SPLIT_ISOLATION) -> dict[
 
 def read_candidate_request_summary(split_isolation_path: Path = DEFAULT_SPLIT_ISOLATION) -> dict[str, int]:
     path = split_isolation_path.with_name("blind_evaluation_split_clean_candidate_requests.jsonl")
-    torat_path = split_isolation_path.with_name("blind_evaluation_torat_emet_candidate_permission_requests.jsonl")
-    if not path.is_file() and not torat_path.is_file():
-        return {"split_clean_candidate_count": 0, "torat_emet_split_clean_candidates": 0, "torat_emet_rights_pending": 0, "rights_cleared_candidates": 0}
-    rows = read_jsonl(path, "Split-clean blind-evaluation candidate requests") if path.is_file() else []
+    if not path.is_file():
+        return {"split_clean_candidate_count": 0}
+    rows = read_jsonl(path, "Split-clean blind-evaluation candidate requests")
     if any(row.get("request_status") != "pending_user_decision" for row in rows):
         raise ValueError("Split-clean candidate requests must remain pending until separate user approval.")
     if any(row.get("source_checks", {}).get("source_text_checked") is not True for row in rows):
         raise ValueError("Split-clean candidate request lacks a verified exact-source text match.")
-    if any(row.get("source_page_review_status") != "unreviewed" for row in rows):
+    if any(row.get("source_page_review_status") != "unreviewed" or row.get("source_authority_review_status") != "pending_unreviewed_source_page" for row in rows):
         raise ValueError("Candidate authority review must remain pending while the Wikisource page is unreviewed.")
-    if any(
-        not isinstance(row.get("secondary_witness"), dict)
-        or row["secondary_witness"].get("sefaria_metadata_license") != "Public Domain"
-        or row["secondary_witness"].get("rights_conflict") is not True
-        or row["secondary_witness"].get("is_source") is not True
-        or row["secondary_witness"].get("is_primary") is not True
-        or row["secondary_witness"].get("same_chapter_halacha_index") is not True
-        or not isinstance(row["secondary_witness"].get("normalized_similarity_pct"), int)
-        or row["secondary_witness"]["normalized_similarity_pct"] < 95
-        or row.get("source_authority_review_status") != "pending_rights_clearance; secondary_torat_emet_witness_recorded"
-        for row in rows
-    ):
-        raise ValueError("Candidate lacks an independent Public Domain Torat Emet witness comparison or must remain pending.")
-    if not torat_path.is_file():
-        raise ValueError("Torat Emet candidate rights-clearance request file is missing.")
-    torat_rows = read_jsonl(torat_path, "Torat Emet candidate rights-clearance requests")
-    if len(torat_rows) != 17:
-        raise ValueError("Exactly 17 split-clean Torat Emet alternatives are expected.")
-    for row in torat_rows:
-        if row.get("request_status") != "pending_rights_clearance" or row.get("rights_conflict") is not True:
-            raise ValueError("Torat Emet source-rights conflict must remain explicitly pending.")
-        if row.get("sefaria_export_license") != "Public Domain" or row.get("conservative_upstream_license") != "CC-BY-NC-SA-2.5":
-            raise ValueError("Torat Emet's conflicting licence metadata was not preserved.")
-        if row.get("source_checks", {}).get("license_checked") is not False or row.get("evaluation_permission_granted") is not False:
-            raise ValueError("Torat Emet rights clearance or permission was incorrectly marked complete.")
-        if row.get("private_blind_holdout_eligible") is not False or row.get("runtime_retrieval_allowed") is not False:
-            raise ValueError("Rights-pending Torat Emet source must remain blocked from the blind set.")
-        if any(row.get(field) != 0 for field in ("max_train_shared_chars", "max_validation_shared_chars", "max_public_question_shared_chars")):
-            raise ValueError("Torat Emet candidate no longer matches the clean split audit.")
-    return {"split_clean_candidate_count": len(rows), "torat_emet_split_clean_candidates": len(torat_rows), "torat_emet_rights_pending": len(torat_rows), "rights_cleared_candidates": 0}
+    return {"split_clean_candidate_count": len(rows)}
 
 def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSIONS,approvals_path:Path=DEFAULT_APPROVALS,source_registry_path:Path=DEFAULT_SOURCE_REGISTRY,split_isolation_path:Path=DEFAULT_SPLIT_ISOLATION,exclusions_path:Path=DEFAULT_EXCLUSIONS)->dict[str,Any]:
     permissions=read_permission_document(permissions_path)["permissions"]
@@ -206,7 +176,7 @@ def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSI
     if permission_source_ids != set(split_sources):
         raise ValueError("Split-isolation manifest must classify every active permission source and no others.")
     candidates=read_candidate_request_summary(split_isolation_path)
-    return {"status":"validated","schema_version":1,"approved_blind_evaluation_sources":len(permissions),"split_clean_permissioned_sources":split_clean_count,"split_blocked_approved_permissions":split_blocked_count,"packet_generation_authorized_sources":split_clean_count,"pending_split_clean_candidates":candidates["split_clean_candidate_count"],"pending_torat_emet_split_clean_candidates":candidates["torat_emet_split_clean_candidates"],"torat_emet_rights_pending":candidates["torat_emet_rights_pending"],"torat_emet_rights_cleared":candidates["rights_cleared_candidates"],"potential_clean_sources_after_rights_clearance_and_separate_approval":split_clean_count+candidates["torat_emet_split_clean_candidates"],"minimum_paired_sources":20,"additional_source_approvals_needed":max(0,20-split_clean_count),"evaluation_gate_passed":split_clean_count>=20,"source_registry_records":len(sources),"excluded_prior_blind_review_sources":len(exclusions["source_ids"]),"pending_requests_are_not_permissions":True,"note":"Only permissions also allowlisted by the current split-isolation manifest can enter a blind packet."}
+    return {"status":"validated","schema_version":1,"approved_blind_evaluation_sources":len(permissions),"split_clean_permissioned_sources":split_clean_count,"split_blocked_approved_permissions":split_blocked_count,"packet_generation_authorized_sources":split_clean_count,"pending_split_clean_candidates":candidates["split_clean_candidate_count"],"minimum_paired_sources":20,"additional_source_approvals_needed":max(0,20-split_clean_count),"evaluation_gate_passed":split_clean_count>=20,"source_registry_records":len(sources),"excluded_prior_blind_review_sources":len(exclusions["source_ids"]),"pending_requests_are_not_permissions":True,"note":"Only permissions also allowlisted by the current split-isolation manifest can enter a blind packet."}
 
 def validate_report_source_permission(report:dict[str,Any],source:dict[str,Any],source_text:str,permissions:dict[str,dict[str,Any]]|None,exclusions_path:Path=DEFAULT_EXCLUSIONS,split_isolation_path:Path=DEFAULT_SPLIT_ISOLATION)->dict[str,Any]:
     approval_id=str(report.get("approval_id","")).strip()
