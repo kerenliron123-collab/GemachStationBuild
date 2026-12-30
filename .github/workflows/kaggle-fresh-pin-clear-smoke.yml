@@ -32,7 +32,7 @@ jobs:
       - name: Check out research branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -375,13 +375,16 @@ jobs:
         run: |
           set -euo pipefail
           complete=false
+          history="${RUNNER_TEMP}/kaggle-status-history.txt"
+          : > "${history}"
           for attempt in $(seq 1 40); do
             if ! kaggle kernels status "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-status.txt" 2>&1; then
               cat "${RUNNER_TEMP}/kaggle-status.txt"
+              cat "${RUNNER_TEMP}/kaggle-status.txt" >> "${history}"
               exit 1
             fi
             status="$(cat "${RUNNER_TEMP}/kaggle-status.txt")"
-            echo "Kaggle run status (poll ${attempt}/40): ${status}"
+            printf 'poll=%s status=%s\\n' "${attempt}" "${status}" | tee -a "${history}"
             normalized="$(printf '%s' "${status}" | tr '[:upper:]' '[:lower:]')"
             if [[ "${normalized}" == *complete* || "${normalized}" == *success* ]]; then
               complete=true
@@ -389,20 +392,32 @@ jobs:
             fi
             if [[ "${normalized}" == *error* || "${normalized}" == *failed* || "${normalized}" == *cancelled* ]]; then
               echo "::error::Kaggle reported a failed kernel execution. Fetching its saved notebook logs."
-              if kaggle kernels logs "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-kernel.log" 2>&1; then
-                tail -c 12000 "${RUNNER_TEMP}/kaggle-kernel.log"
-              else
-                echo "Kaggle logs command did not return a log file; diagnostic follows:"
-                tail -c 4000 "${RUNNER_TEMP}/kaggle-kernel.log" || true
-              fi
+              kaggle kernels logs "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-kernel.log" 2>&1 || true
+              tail -c 12000 "${RUNNER_TEMP}/kaggle-kernel.log" || true
               exit 1
             fi
             sleep 15
           done
           if [[ "${complete}" != true ]]; then
-            echo "::error::Kaggle preflight did not complete within the 10-minute polling window."
+            echo "::error::Kaggle remained non-terminal after the 10-minute polling window. Capturing final status and best-effort logs; this timeout is not proof of GPU allocation failure."
+            kaggle kernels status "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-status-final.txt" 2>&1 || true
+            cat "${RUNNER_TEMP}/kaggle-status-final.txt" 2>/dev/null | tee -a "${history}" || true
+            kaggle kernels logs "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/kaggle-kernel.log" 2>&1 || true
+            tail -c 12000 "${RUNNER_TEMP}/kaggle-kernel.log" || true
             exit 1
           fi
+
+      - name: Preserve Kaggle execution diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-execution-diagnostics
+          path: |
+            ${{ runner.temp }}/kaggle-status-history.txt
+            ${{ runner.temp }}/kaggle-status-final.txt
+            ${{ runner.temp }}/kaggle-kernel.log
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Download the hardware report
         env:
