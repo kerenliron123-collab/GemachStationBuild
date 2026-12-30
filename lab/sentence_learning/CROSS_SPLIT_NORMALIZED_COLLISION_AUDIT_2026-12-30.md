@@ -75,3 +75,21 @@ The eight question IDs should therefore be marked pending/excluded from metrics 
 - No dataset/artifact changed; no source permission or training permission changed.
 - No packet, inference, SFT/LoRA, GPU run, or model-weight update.
 - This audit alone does not authorize source usage, Blind evaluation, or training.
+
+
+## Additional seven public excerpt/source overlaps — 30 December 2026
+
+A separate read-only audit of the same public Blind questions artifact (17935556904) against the exact approved source registry identified seven additional public excerpt question IDs overlapping two Rambam source passages that are excluded from independent-source metrics: Sales 19:1 and Appraisals and Devoted Property 4:28. These seven question IDs are distinct from the eight IDs listed in the original cross-split collision audit.
+
+Each complete normalized excerpt also matched exactly one record and one source component in the pinned Stage C input corpus (artifact from run 51358867399; 145,965 records). They must therefore be reserved outside public splits and excluded from independent excerpt metrics, even though they were not among the original 18 Train/Validation/Blind collision pairs.
+
+Seven additional IDs (question hashes are recorded in the versioned sidecar):
+- `f79f5255c9b8fef8245edd2c`
+- `2c1a7600cd0ea475e33c3421`
+- `36c3a301246d0c725e46c775`
+- `42e42d70775983c45f09a993`
+- `53d52684153d8d098563fa4c`
+- `683ae03fa0a6757800ba452b`
+- `f6c9ec438a097b9fb0df09e0`
+
+The combined metric-exclusion set is now 15 public excerpt questions: the original eight cross-split-collision IDs plus these seven additional source-overlap IDs. Original public question and answer-key artifacts remain unchanged; the answer key was not opened or downloaded. A follow-up plan-only run will verify that all 15 IDs are matched and reserved by the Stage C builder. No evaluation packet, inference, scoring or training is authorized by this audit.
