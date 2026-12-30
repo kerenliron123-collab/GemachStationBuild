@@ -82,7 +82,7 @@ def read_builder_pending_sources(path: Path) -> dict[str, dict[str, Any]]:
         if (
             row.get("note") is None
             or "לא בדוק" not in row.get("note", "")
-            or row.get("license") != LICENSE
+            or "CC BY-SA 4.0" not in row.get("note", "")
             or row.get("forced_split") not in {"train", "validation"}
         ):
             raise ValueError(f"Pending builder record status changed for {reference}.")
