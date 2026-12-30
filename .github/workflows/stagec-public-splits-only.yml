@@ -30,7 +30,7 @@ concurrency:
 jobs:
   build-public-splits-only:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - name: Check out safe integration research branch
         uses: actions/checkout@v4
@@ -97,7 +97,7 @@ jobs:
           gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
           gzip -dc build/stagec-source/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py
 
-      - name: Apply normalized grouping, reserved holdout and public-only writer
+      - name: Apply normalized grouping, reserved holdout, public-only writer and pending quarantine
         run: |
           set -euo pipefail
           mkdir -p build/stagec-original-tests
@@ -118,16 +118,15 @@ jobs:
             --builder build/stagec-reserved-plan/build_torah_corpora.py \
             --output build/stagec-public-only/build_torah_corpora.py
 
-          python -m py_compile build/stagec-public-only/build_torah_corpora.py
           python lab/sentence_learning/apply_stagec_pending_quarantine_patch.py \
             --builder build/stagec-public-only/build_torah_corpora.py \
             --output build/stagec-public-only-pending/build_torah_corpora.py
+
           python -m py_compile build/stagec-public-only-pending/build_torah_corpora.py
 
-      - name: Run reserved-holdout and public-only synthetic tests
+      - name: Run reservation and pending-quarantine synthetic tests
         working-directory: lab/sentence_learning
         env:
-          PYTHONPATH: ${{ github.workspace }}/build/stagec-public-only
           PYTHONPATH: ${{ github.workspace }}/build/stagec-public-only-pending
         run: |
           set -euo pipefail
@@ -142,22 +141,22 @@ jobs:
             --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
             --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
             --output build/real-source-input/holdout-manifest.json
-            --output build/real-source-input/holdout-manifest.json
 
+      - name: Prepare hash-only pending source quarantine
+        run: |
+          set -euo pipefail
           python lab/sentence_learning/prepare_stagec_pending_quarantine.py \
             --input-jsonl build/real-source-input/extra_text.jsonl \
             --output build/real-source-input/pending-quarantine.json
 
-      - name: Build public Train and Validation only
+      - name: Build public Train and Validation only, excluding pending sources and quotations
         run: |
           set -euo pipefail
-          python build/stagec-public-only/build_torah_corpora.py \
           python build/stagec-public-only-pending/build_torah_corpora.py \
             --input build/real-source-input/extra_text.jsonl \
             --output build/real-public-splits \
             --seed 42 \
             --reserved-holdout-manifest build/real-source-input/holdout-manifest.json \
-            --public-splits-only
             --public-splits-only \
             --pending-quarantine-manifest build/real-source-input/pending-quarantine.json
 
@@ -167,7 +166,6 @@ jobs:
           python -m py_compile lab/sentence_learning/verify_stagec_public_splits_only.py
           python lab/sentence_learning/verify_stagec_public_splits_only.py \
             --output-dir build/real-public-splits \
-            --holdout-manifest build/real-source-input/holdout-manifest.json
             --holdout-manifest build/real-source-input/holdout-manifest.json \
             --pending-quarantine-manifest build/real-source-input/pending-quarantine.json
 
