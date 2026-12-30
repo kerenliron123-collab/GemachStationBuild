@@ -1,15 +1,15 @@
 import unittest
 
 from inventory_wikimedia_torah_cantillation import (
-    IndexRowsParser,
     ParashaLinkParser,
+    WikitextMappingParser,
     _clean,
 )
 
 
 class WikimediaMetadataParserTests(unittest.TestCase):
-    def test_clean_collapses_whitespace(self):
-        self.assertEqual(_clean("  א,א - ב,ג \n "), "א,א - ב,ג")
+    def test_clean_collapses_whitespace_and_direction_marks(self):
+        self.assertEqual(_clean("  א,א - ב,ג‎ \n "), "א,א - ב,ג")
 
     def test_parasha_link_discovery_filters_other_sites_and_pages(self):
         parser = ParashaLinkParser()
@@ -29,66 +29,64 @@ class WikimediaMetadataParserTests(unittest.TestCase):
             ],
         )
 
-    def test_index_rows_capture_audio_reader_melody_pronunciation_and_range(self):
-        parser = IndexRowsParser(
+    def test_wikitext_template_maps_file_and_reference_fields(self):
+        wikitext = """
+{{תבנית:ויבינו במקרא/פרשת השבוע|בראשית}}
+==ראשון==
+הערה על חלוקת העלייה.
+{{קובץ טעמים|Aa Genesis Bereshit-1 Asael Ashkenaz.oga|עשהאל|אשכנזית|אשכנזית|א,א-ב,ג}}
+{{קובץ טעמים|Aa Genesis Bereshit-1 Asael.oga|עשהאל|אשכנזית|ישראלית|א,א-ב,ג}}
+==שני==
+{{קובץ טעמים|Aa Genesis Bereshit-2 Nahum.oga|Nahum|אשכנזית|אשכנזית|ב,ד-יט}}
+"""
+        rows = WikitextMappingParser(
             "מקרא על פי המסורה/ויבינו במקרא/פרשת בראשית"
-        )
-        parser.feed("""
-          <h2>ראשון</h2>
-          <table>
-            <tr>
-              <th>קובץ</th><th>הקורא</th><th>מנגינה</th><th>הברה</th><th>פרטים</th>
-            </tr>
-            <tr>
-              <td>
-                <a href="https://upload.wikimedia.org/wikipedia/commons/a/a1/test.oga">שמיעה והורדה</a>
-                <a href="https://commons.wikimedia.org/wiki/File:Test.oga">(מידע)</a>
-              </td>
-              <td><a href="/wiki/User:Asael">עשהאל</a></td>
-              <td>אשכנזית</td>
-              <td>ישראלית</td>
-              <td>א,א-ב,ג</td>
-            </tr>
-          </table>
-        """)
-        self.assertEqual(len(parser.rows), 1)
-        row = parser.rows[0]
-        self.assertEqual(row["section"], "ראשון")
-        self.assertEqual(row["file_title"], "File:Test.oga")
-        self.assertEqual(row["reader_as_indexed"], "עשהאל")
-        self.assertEqual(row["melody_as_indexed"], "אשכנזית")
-        self.assertEqual(row["pronunciation_as_indexed"], "ישראלית")
-        self.assertEqual(row["verse_range_as_indexed"], "א,א-ב,ג")
-        self.assertEqual(row["index_reference_status"], "range_declared_by_index")
+        ).parse(wikitext)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["section"], "ראשון")
+        self.assertEqual(rows[0]["file_title"], "File:Aa Genesis Bereshit-1 Asael Ashkenaz.oga")
+        self.assertEqual(rows[0]["reader_as_indexed"], "עשהאל")
+        self.assertEqual(rows[0]["melody_as_indexed"], "אשכנזית")
+        self.assertEqual(rows[0]["pronunciation_as_indexed"], "אשכנזית")
+        self.assertEqual(rows[0]["verse_range_as_indexed"], "א,א-ב,ג")
+        self.assertEqual(rows[1]["section"], "ראשון")
+        self.assertEqual(rows[2]["section"], "שני")
 
-    def test_missing_verse_range_is_pending_not_inferred(self):
-        parser = IndexRowsParser(
+    def test_h3_section_is_preserved_under_h2(self):
+        wikitext = """
+==מנחה לשבת, שני וחמישי==
+===כהן===
+{{קובץ טעמים|Aa Genesis Bereshit-0a-Kohen Asael.oga|עשהאל|אשכנזית|ישראלית|}}
+"""
+        rows = WikitextMappingParser(
             "מקרא על פי המסורה/ויבינו במקרא/פרשת בראשית"
-        )
-        parser.feed("""
-          <h2>מפטיר</h2>
-          <table><tr>
-            <td><a href="https://upload.wikimedia.org/wikipedia/commons/a/a1/test.oga">audio</a>
-                <a href="https://commons.wikimedia.org/wiki/File:Test.oga">info</a></td>
-            <td>עשהאל</td><td>אשכנזית</td><td>ישראלית</td><td></td>
-          </tr></table>
-        """)
-        self.assertEqual(len(parser.rows), 1)
-        self.assertEqual(parser.rows[0]["verse_range_as_indexed"], "")
-        self.assertEqual(parser.rows[0]["index_reference_status"], "pending_exact_range")
+        ).parse(wikitext)
+        self.assertEqual(rows[0]["section"], "מנחה לשבת, שני וחמישי > כהן")
+        self.assertEqual(rows[0]["verse_range_as_indexed"], "")
+        self.assertEqual(rows[0]["index_reference_status"], "pending_exact_range")
 
-    def test_non_audio_rows_are_ignored(self):
-        parser = IndexRowsParser(
-            "מקרא על פי המסורה/ויבינו במקרא/פרשת בראשית"
+    def test_template_with_direction_mark_in_filename_is_normalized(self):
+        wikitext = (
+            "==ראשון== {{קובץ טעמים|Aa Genesis Bereshit-1 Itamar Malka.oga‎"
+            "|איתמר מלכא|נוסח מרוקו|ישראלית|א,א-יג}}"
         )
-        parser.feed("""
-          <h2>ראשון</h2>
-          <table><tr>
-            <td><a href="https://commons.wikimedia.org/wiki/File:Picture.jpg">מידע</a></td>
-            <td>עשהאל</td><td>אשכנזית</td><td>ישראלית</td><td>א,א-ב,ג</td>
-          </tr></table>
-        """)
-        self.assertEqual(parser.rows, [])
+        rows = WikitextMappingParser(
+            "מקרא על פי המסורה/ויבינו במקרא/פרשת בראשית"
+        ).parse(wikitext)
+        self.assertEqual(
+            rows[0]["file_title"],
+            "File:Aa Genesis Bereshit-1 Itamar Malka.oga",
+        )
+
+    def test_non_mapping_templates_are_ignored(self):
+        wikitext = """
+{{קובץ טעמים2}}
+{{תבנית:ויבינו במקרא/פרשת השבוע|בראשית}}
+"""
+        rows = WikitextMappingParser(
+            "מקרא על פי המסורה/ויבינו במקרא/פרשת בראשית"
+        ).parse(wikitext)
+        self.assertEqual(rows, [])
 
 
 if __name__ == "__main__":
