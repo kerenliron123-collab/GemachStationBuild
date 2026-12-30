@@ -45,6 +45,42 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
         self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
 
+
+    def test_split_audit_candidate_text_status_matches_detailed_candidate_manifest(self):
+        split_manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        detailed_manifest = json.loads((LAB / "blind_evaluation_split_clean_candidates.json").read_text(encoding="utf-8"))
+        split_rows = split_manifest["candidate_alternatives"]["split_clean_sources"]
+        detailed_rows = detailed_manifest["clean_candidates"]
+        detailed_by_id = {row["candidate_id"]: row for row in detailed_rows}
+        self.assertEqual(len(split_rows), 18)
+        self.assertEqual(len(detailed_rows), 18)
+        self.assertEqual(set(row["candidate_id"] for row in split_rows), set(detailed_by_id))
+        for row in split_rows:
+            detailed = detailed_by_id[row["candidate_id"]]
+            for field in (
+                "source_text_sha256",
+                "source_text_checked",
+                "source_text_verification_status",
+                "source_page_review_status",
+                "source_authority_review_status",
+                "print_scan_verification_status",
+                "primary_print_scan_authority_status",
+            ):
+                self.assertEqual(row.get(field), detailed.get(field), f"{row['candidate_id']}: {field}")
+        pending = [row for row in split_rows if row["separate_blind_permission_status"] == "pending_user_decision"]
+        approved = [row for row in split_rows if row["separate_blind_permission_status"] == "approved"]
+        self.assertEqual(len(pending), 13)
+        self.assertEqual(len(approved), 5)
+        self.assertTrue(all(row["source_text_checked"] is True for row in pending + approved))
+        self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in pending + approved))
+        self.assertTrue(all(row["source_authority_review_status"] == "pending_unreviewed_source_page" for row in pending))
+        self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in pending))
+        self.assertEqual(split_manifest["candidate_alternatives"]["source_page_reviewed_count"], 0)
+        self.assertEqual(split_manifest["candidate_alternatives"]["source_authority_review_pending_count"], 13)
+        reconciliation = split_manifest["candidate_alternatives"]["candidate_text_status_reconciliation"]
+        self.assertEqual(reconciliation["permissions_created_by_reconciliation"], 0)
+        self.assertFalse(reconciliation["training_or_runtime_rights_changed"])
+
     def test_candidate_manifest_contains_no_plaintext_or_answer_material(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         serialized = json.dumps(manifest, ensure_ascii=False).casefold()
