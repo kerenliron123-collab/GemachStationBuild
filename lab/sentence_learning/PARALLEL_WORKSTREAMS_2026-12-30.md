@@ -330,3 +330,11 @@ This checkpoint supersedes all earlier status statements in this document that s
 - Including Genesis, that yields a 15-source diagnostic set, still below the 20-source minimum for any positive general quality claim.
 - Five additional clean private-blind sources (Mishneh Torah, Foundations of the Torah 1:1–1:5) have blind permission but not read-only runtime retrieval permission. Separate exact-source retrieval requests are documented in `RUNTIME_RETRIEVAL_PERMISSION_REQUESTS_2026-12-31.md`; no new retrieval rights were created and no such source has been loaded.
 - Full paired blind quality gate remains BLOCKED; no human ratings, independent semantic review or positive confidence interval exists. No model training or weight changes, and `main` remains unchanged.
+
+
+### 14-source diagnostic run — latest status, 31 December 2026
+
+- [Run 52851396279](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851396279) passed the exact 14/14 dual-permission + split-clean preflight.
+- The pinned llama.cpp checkout/build, DictaLM model download, and local inference-server startup are complete. The workflow is now performing the 14 paired baseline/memory source experiments. No final report artifact is available yet.
+- This diagnostic will add at most 14 sources to the completed Genesis pair: 15/20 total, not sufficient for a positive overall quality claim.
+- The five additional clean Rambam sources in Foundations of the Torah 1:1–1:5 remain pending separate read-only runtime retrieval approval; no retrieval permission has been added.
