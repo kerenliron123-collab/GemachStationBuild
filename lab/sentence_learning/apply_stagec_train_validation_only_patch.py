@@ -48,11 +48,13 @@ def apply_builder(source: str) -> str:
         # This mode writes only the two public development splits. Test and
         # reserved-holdout rows remain in memory for verification, then are dropped.
         out.mkdir(parents=True, exist_ok=True)
-        data_hashes: dict[str, dict[str, str]] = {}
+        data_hashes: dict[str, dict[str, Any]] = {}
+        source_text_hash_mismatch_counts: dict[str, int] = {}
         for split in ("train", "validation"):
             rows_for_split = partitions[split]
             seen_record_ids: set[str] = set()
             encoded_lines: list[bytes] = []
+            source_hash_mismatches = 0
             for row in rows_for_split:
                 text_value = row.get("text")
                 if not isinstance(text_value, str) or not text_value:
@@ -61,6 +63,8 @@ def apply_builder(source: str) -> str:
                 source_hash = row.get("source_text_sha256")
                 if not isinstance(source_hash, str) or len(source_hash) != 64:
                     raise ValueError(f"{split} source_text_sha256 is missing or malformed for {row.get('record_id')}.")
+                if source_hash != actual_text_hash:
+                    source_hash_mismatches += 1
                 # The output content hash is calculated from the exact serialized text.
                 # source_text_sha256 is retained separately as source provenance and
                 # is not assumed to be the same hash for every source adapter.
@@ -78,9 +82,10 @@ def apply_builder(source: str) -> str:
             target.write_bytes(compressed)
             data_hashes[split] = {
                 "sha256": hashlib.sha256(compressed).hexdigest(),
-                "bytes": str(len(compressed)),
-                "records": str(len(rows_for_split)),
+                "bytes": len(compressed),
+                "records": len(rows_for_split),
             }
+            source_text_hash_mismatch_counts[split] = source_hash_mismatches
 
         reserved_component_ids = sorted(sha256(components[root])[:20] for root in reserved_components)
         reserved_audit = {
@@ -126,6 +131,7 @@ def apply_builder(source: str) -> str:
             "reserved_public_excerpt_question_count": len(holdout["excerpt_hashes"]),
             "matched_legacy_public_excerpt_question_ids": sorted(holdout["excerpt_hashes"].values()),
             "split_text_leakage_counts": plan["public_split_normalized_content_leakage"],
+            "source_text_hash_mismatch_counts": source_text_hash_mismatch_counts,
             "private_source_hash_leakage_counts": plan["public_split_reserved_source_hash_leakage"],
             "private_source_component_leakage_counts": plan["public_split_reserved_source_component_leakage"],
             "reserved_excerpt_hash_leakage_counts": plan["public_split_legacy_excerpt_hash_leakage"],
@@ -134,7 +140,7 @@ def apply_builder(source: str) -> str:
                 "validation.jsonl.gz": data_hashes["validation"],
                 "reserved_component_audit.json": {
                     "sha256": hashlib.sha256(audit_bytes).hexdigest(),
-                    "bytes": str(len(audit_bytes)),
+                    "bytes": len(audit_bytes),
                 },
             },
             "blind_questions_created": False,
@@ -197,6 +203,31 @@ def apply_builder(source: str) -> str:
     )
 '''
     source = replace_once(source, old_cli, new_cli, "safe mode CLI")
+
+    old_summary = '''    print(json.dumps({
+        "status": "plan_only",
+        "plan_path": str(args.output / "reserved-holdout-plan.json"),
+        "split_record_counts": manifest["split_record_counts"],
+        "reserved_holdout_source_count": manifest["reserved_holdout_source_count"],
+        "reserved_holdout_record_count": manifest["reserved_holdout_record_count"],
+        "public_blind_questions_created": False,
+        "answer_key_created": False,
+        "training_started": False,
+    }, ensure_ascii=False, indent=2))
+'''
+    new_summary = '''    print(json.dumps({
+        "status": "train_validation_only" if args.train_validation_only else "plan_only",
+        "output_files": sorted(item.name for item in args.output.iterdir()),
+        "split_record_counts": manifest["split_record_counts"],
+        "reserved_holdout_source_count": manifest.get("reserved_holdout_source_count", manifest.get("private_source_count")),
+        "reserved_holdout_record_count": manifest.get("reserved_holdout_record_count", manifest.get("reserved_holdout_records_withheld")),
+        "test_partition_emitted": manifest.get("test_partition_emitted", False),
+        "blind_questions_created": manifest.get("blind_questions_created", manifest.get("public_blind_questions_created", False)),
+        "answer_key_created": manifest.get("answer_key_created", False),
+        "training_started": manifest.get("training_started", False),
+    }, ensure_ascii=False, indent=2))
+'''
+    source = replace_once(source, old_summary, new_summary, "safe output summary")
     return source
 
 
