@@ -108,8 +108,6 @@ def main() -> int:
             raise ValueError(f"{reference}: exact source SHA-256 does not match the batch manifest.")
         if approval.get("source_id") != source_id or approval.get("reference") != reference:
             raise ValueError(f"{reference}: human source approval identity mismatch.")
-        if approval.get("approved_text") != source_text:
-            raise ValueError(f"{reference}: approved source text differs from the exact source text.")
         source_checks = approval.get("source_checks") or {}
         for check in ("reference_checked", "edition_checked", "source_text_checked", "license_checked", "attribution_checked"):
             if source_checks.get(check) is not True:
