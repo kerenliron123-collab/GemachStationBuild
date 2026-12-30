@@ -19,6 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from dictalm_precision import supports_native_bf16
+
 MODEL_ID = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 MODEL_REVISION = "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494"
 EXPECTED_CHAT_TEMPLATE_SHA256 = "00d3026f698ff7f844f9b489b1491b5423ed872b2e5bd7e68b0596c53f7ed784"
@@ -170,8 +172,10 @@ def run_load_smoke(
                 f"need {min_free_vram_gb:.2f} GiB."
             )
 
-        bf16_supported = bool(torch.cuda.is_bf16_supported())
-        load_dtype = torch.bfloat16 if bf16_supported else torch.float16
+        # PyTorch's default BF16 probe includes emulation; select only native BF16.
+        bf16_emulation_reported = bool(torch.cuda.is_bf16_supported())
+        bf16_native_supported = supports_native_bf16(capability)
+        load_dtype = torch.bfloat16 if bf16_native_supported else torch.float16
         torch.cuda.reset_peak_memory_stats(device)
         model = None
         try:
@@ -236,7 +240,9 @@ def run_load_smoke(
                 "parameter_count": int(parameter_count),
                 "parameter_dtypes": dtype_counts,
                 "load_dtype": str(load_dtype),
-                "bf16_supported": bf16_supported,
+                "bf16_supported": bf16_native_supported,
+                "bf16_native_supported": bf16_native_supported,
+                "bf16_emulation_reported": bf16_emulation_reported,
                 "loaded_revision": loaded_revision or MODEL_REVISION,
                 "checkpoint_keys_all_loaded": True,
                 "loading_info_issue_counts": loading_issue_counts,
@@ -266,6 +272,8 @@ def run_load_smoke(
         "python": sys.version,
         "packages": versions,
         "torch_cuda_build": torch.version.cuda,
+        "precision_policy": "native_bf16_on_compute_capability_8_or_newer_else_fp16",
+        "repository_commit": os.environ.get("TORAH_REPO_COMMIT"),
         "device_count": len(devices),
         "devices": devices,
         "hf_cache_path": str(cache.resolve()),

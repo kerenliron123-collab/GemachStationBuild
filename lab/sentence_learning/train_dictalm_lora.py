@@ -13,16 +13,11 @@ from collections import Counter
 import math
 
 from dictalm_environment_preflight import run_environment_preflight, resolve_model_revision
+from dictalm_precision import supports_native_bf16
 
 MODEL_ID = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}
 SPLITS = ("train", "validation", "test")
-
-
-def _native_bf16_supported(compute_capability: tuple[int, int]) -> bool:
-    """T4/Turing (7.5) has no native BF16 Tensor Cores; native BF16 starts at sm_80."""
-    major, _minor = compute_capability
-    return int(major) >= 8
 
 
 def _extract_validation_loss(metrics: dict[str, Any], prefix: str) -> float:
@@ -426,7 +421,7 @@ def run_lora_training(
             f"is below {min_vram_gb:.2f} GiB."
         )
 
-    use_bf16 = _native_bf16_supported((int(device.major), int(device.minor)))
+    use_bf16 = supports_native_bf16((int(device.major), int(device.minor)))
     dtype = torch.bfloat16 if use_bf16 else torch.float16
 
     tokenizer = AutoTokenizer.from_pretrained(

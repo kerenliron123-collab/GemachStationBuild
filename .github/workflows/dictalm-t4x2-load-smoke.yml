@@ -8,6 +8,7 @@ on:
       - lab/kaggle/dictalm_t4x2_load_smoke.ipynb
       - lab/sentence_learning/dictalm_t4x2_load_smoke.py
       - lab/sentence_learning/dictalm_t4x2_runtime_lock.txt
+      - lab/sentence_learning/dictalm_precision.py
       - .github/workflows/dictalm-t4x2-load-smoke.yml
 
 permissions:

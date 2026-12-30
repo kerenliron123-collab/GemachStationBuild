@@ -9,6 +9,8 @@ on:
       - lab/sentence_learning/dictalm_environment_preflight.py
       - lab/sentence_learning/dictalm_lora_training_requirements.txt
       - lab/sentence_learning/train_dictalm_lora.py
+      - lab/sentence_learning/dictalm_precision.py
+      - lab/sentence_learning/test_dictalm_precision.py
       - lab/sentence_learning/WS3_HANDOFF_2026-12-30.md
       - .github/workflows/dictalm-training-environment-preflight.yml
   workflow_dispatch:
@@ -42,6 +44,10 @@ jobs:
           python -m pip install -r lab/sentence_learning/dictalm_lora_training_requirements.txt
           python -m pip check
           python -m pip freeze > build-dictalm-requirements-freeze.txt
+      - name: Test the native BF16 hardware capability policy
+        env:
+          PYTHONPATH: lab/sentence_learning
+        run: python -m unittest test_dictalm_precision -v
       - name: Check the pinned SFTConfig and LoRA API contracts, then inspect DictaLM metadata only
         env:
           HF_HUB_DISABLE_TELEMETRY: "1"
