@@ -31,6 +31,11 @@ on:
       - lab/sentence_learning/BLIND_REVIEW_SECURITY_2026-12-28.md
       - .github/workflows/torah-dictalm-sentence-smoke.yml
       - lab/sentence_learning/WS2_HANDOFF_2026-12-30.md
+      - lab/sentence_learning/apply_stagec_normalized_grouping_patch.py
+      - lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py
+      - lab/sentence_learning/apply_stagec_train_validation_only_patch.py
+      - lab/sentence_learning/test_stagec_train_validation_only.py
+      - lab/sentence_learning/test_stagec_reserved_holdout_plan.py
       - .github/workflows/blind-private-eval-tests.yml
   workflow_dispatch:
 
@@ -72,3 +77,35 @@ jobs:
             test_blind_evaluation_split_isolation \
             test_prepare_private_blind_page \
             test_private_blind_webcrypto
+
+      - name: Run isolated Stage C Train Validation only synthetic regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/torah-lab-stage-c:refs/remotes/origin/torah-lab-stage-c
+          mkdir -p build/stagec-source
+          git show origin/torah-lab-stage-c:lab/training_data/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py.gz
+          git show origin/torah-lab-stage-c:lab/training_data/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -t build/stagec-source/build_torah_corpora.py.gz
+          gzip -t build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
+          gzip -dc build/stagec-source/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py
+          mkdir -p build/stagec-original-tests
+          cp build/stagec-source/build_torah_corpora.py build/stagec-original-tests/
+          cp build/stagec-source/test_build_torah_corpora.py build/stagec-original-tests/
+          (cd build/stagec-original-tests && python -m unittest -v)
+          python lab/sentence_learning/apply_stagec_normalized_grouping_patch.py \
+            --builder build/stagec-source/build_torah_corpora.py \
+            --tests build/stagec-source/test_build_torah_corpora.py \
+            --output-dir build/stagec-normalized
+          python lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py \
+            --builder build/stagec-normalized/build_torah_corpora.py \
+            --output build/stagec-reserved-plan/build_torah_corpora.py
+          python lab/sentence_learning/apply_stagec_train_validation_only_patch.py \
+            --builder build/stagec-reserved-plan/build_torah_corpora.py \
+            --output build/stagec-train-validation/build_torah_corpora.py
+          python -m py_compile build/stagec-train-validation/build_torah_corpora.py
+          cd lab/sentence_learning
+          PYTHONPATH=${{ github.workspace }}/build/stagec-train-validation python -m unittest -v \
+            test_stagec_reserved_holdout_plan \
+            test_stagec_train_validation_only
