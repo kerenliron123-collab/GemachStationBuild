@@ -129,6 +129,20 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertFalse(gate["evaluation_gate_passed"])
         self.assertEqual(manifest["candidate_alternatives"]["print_scan_verification"]["evaluation_permissions_granted_for_these_candidates"], 0)
 
+
+    def test_prayer_candidates_have_print_scan_location_but_keep_variant_and_permission_flags(self):
+        path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        prayer = [row for row in rows if row["reference"].startswith("Mishneh Torah, Prayer and the Priestly Blessing 1:")]
+        self.assertEqual(len(prayer), 4)
+        self.assertTrue(all(row["print_scan_verification_status"] == "verified_with_orthographic_variants" for row in prayer))
+        self.assertTrue(all(row["primary_print_scan_authority_status"] == "verified_with_orthographic_variants" for row in prayer))
+        self.assertTrue(all(row["primary_print_scan_evidence"]["scan_page_index"] in (156, 157) for row in prayer))
+        self.assertTrue(all(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "not_proofread" for row in prayer))
+        self.assertTrue(all("not character-for-character" in row["primary_print_scan_evidence"]["comparison_note"] for row in prayer))
+        self.assertTrue(all(row["evaluation_permission_granted"] is False for row in prayer))
+        self.assertTrue(all(row["runtime_retrieval_allowed"] is False and row["sft_eligible"] is False and row["lora_eligible"] is False for row in prayer))
+
     def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         gate = manifest["quality_gate"]
