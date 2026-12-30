@@ -278,3 +278,24 @@ One research handoff file was briefly created on \`main\` because the create-fil
 - The public Train/Validation-only build is a research artifact. It is not a production change and it is not a Blind evaluation packet.
 - No Test or Blind split files, answer keys, reviewer packets, inference, scoring, training or weight changes are authorized by this checkpoint.
 - PR #8 and #9 remain Draft/unmerged. No PR or research branch has been merged into \`main\`.
+
+
+## Public Train/Validation-only artifact — verified success, 30 December 2026, 21:17 UTC
+
+- Safe isolated workflow [52841478679](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841478679) completed SUCCESS on \`torah-stagec-reserved-safe-integration-20261230\`.
+- Artifact [18278715782](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841478679/artifacts/18278715782) contains exactly: \`train.jsonl.gz\`, \`validation.jsonl.gz\`, \`public-splits-manifest.json\`. ZIP SHA-256: \`9957f9429346d4ebdcbef20a5acc0206a6d98d84cc18209e392a0c3d42620866\`.
+- Train: 100,931 records; Validation: 12,254 records. Independent archive check confirmed all rows parse, all IDs are unique, split labels match, no empty text, and no IDs overlap between splits.
+- Independent validator in CI checked every public record against all 20 protected source hashes and normalized 24-gram hashes and all eight legacy excerpt hashes. It also checked zero normalized-content and record-ID collisions between Train and Validation. Both CI validation and the post-download archive inspection passed.
+- Manifest records 20 protected sources and 1,157 reserved records / 41 components. No Test split, Blind questions, answer key, packet, reviewer bundle, reserved text, inference, scoring, training, Trainer/Optimizer, adapter, checkpoint or model-weight changes were created.
+- This is an actual public Train/Validation artifact, not a plan. It remains on a separate research branch and is not yet an authoritative production corpus.
+
+### Current integration and approval boundary
+
+- The safe branch's complete change history is still separate from \`torah-lab-stage-c\` and \`main\`.
+- The earlier Stage-C plan-only integration run 52839533125 and the four public-only synthetic tests plus 12-test reservation suite in run 52840917735 passed.
+- The public-only builder mode is a new explicit opt-in and default/full-build path remains disabled in this research fork.
+- Next safe review: repeat the deterministic build and independent post-download audit, inspect attribution/version metadata in the actual Train/Validation rows, then prepare a Draft review PR if needed. Do not merge or train without explicit authorization.
+
+### Main-tree correction audit
+
+One handoff note briefly landed on \`main\` because the branch argument was omitted from a file-create call. It was copied to the safe research branch and removed from \`main\` by a corrective commit. The current \`main\` tip is \`3fb4ccf98571e8b33f0138a6648f087b9d31caf1\`; comparison to the immediately prior reference \`87ade0f988e725881e3b2f0e16c33061d462707e\` reports zero net changed files. The add/delete commits remain visible in history; no production code or data changed.
