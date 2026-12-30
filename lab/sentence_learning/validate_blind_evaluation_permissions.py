@@ -9,7 +9,7 @@ from validate_runtime_memory_permissions import parse_runtime_js, read_jsonl
 ROOT=Path(__file__).resolve().parents[2]
 DEFAULT_PERMISSIONS=ROOT/"lab/sentence_learning/blind_evaluation_source_permissions.json"
 DEFAULT_APPROVALS=ROOT/"lab/sentence_learning/human_approvals.jsonl"
-DEFAULT_SOURCE_REGISTRY=ROOT/"lab/sentence_learning/approved_runtime_source_memory_data.js"
+DEFAULT_SOURCE_REGISTRY=ROOT/"lab/sentence_learning/approved_exact_source_preservation_data.js"
 DEFAULT_EXCLUSIONS=ROOT/"lab/sentence_learning/blind_evaluation_source_exclusions.json"
 DEFAULT_SPLIT_ISOLATION=ROOT/"lab/sentence_learning/blind_evaluation_split_isolation.json"
 SCOPE="private_blind_evaluation_only"
@@ -100,18 +100,49 @@ def read_split_isolation_document(path: Path = DEFAULT_SPLIT_ISOLATION) -> dict[
         raise ValueError("Split-isolation summary counts do not match the classified records.")
     return by_source
 
-def read_candidate_request_summary(split_isolation_path: Path = DEFAULT_SPLIT_ISOLATION) -> dict[str, int]:
+def read_candidate_request_summary(
+    split_isolation_path: Path = DEFAULT_SPLIT_ISOLATION,
+    permissions: list[dict[str, Any]] | None = None,
+) -> dict[str, int]:
     path = split_isolation_path.with_name("blind_evaluation_split_clean_candidate_requests.jsonl")
     if not path.is_file():
         return {"split_clean_candidate_count": 0}
     rows = read_jsonl(path, "Split-clean blind-evaluation candidate requests")
-    if any(row.get("request_status") != "pending_user_decision" for row in rows):
-        raise ValueError("Split-clean candidate requests must remain pending until separate user approval.")
-    if any(row.get("source_checks", {}).get("source_text_checked") is not True for row in rows):
-        raise ValueError("Split-clean candidate request lacks a verified exact-source text match.")
-    if any(row.get("source_page_review_status") != "unreviewed" or row.get("source_authority_review_status") != "pending_unreviewed_source_page" for row in rows):
-        raise ValueError("Candidate authority review must remain pending while the Wikisource page is unreviewed.")
-    return {"split_clean_candidate_count": len(rows)}
+    active_source_ids = {str(row.get("source_id", "")) for row in (permissions or [])}
+    pending_count = 0
+    for row in rows:
+        source_id = str(row.get("source_id", ""))
+        status = row.get("request_status")
+        if row.get("source_checks", {}).get("source_text_checked") is not True:
+            raise ValueError("Split-clean candidate request lacks a verified exact-source text match.")
+        if row.get("source_page_review_status") != "unreviewed":
+            raise ValueError("The electronic Wikisource source page status must remain accurately recorded as unreviewed.")
+        if status == "pending_user_decision":
+            pending_count += 1
+            if source_id in active_source_ids:
+                raise ValueError("A pending candidate already appears in the active blind permission registry.")
+            if row.get("source_authority_review_status") != "pending_unreviewed_source_page":
+                raise ValueError("Pending candidate authority status is inconsistent.")
+            if row.get("separate_blind_permission_status") != "pending_user_decision":
+                raise ValueError("Pending candidate must not claim an active blind permission.")
+            if row.get("requires_separate_explicit_user_approval") is not True:
+                raise ValueError("Pending candidate must still require separate explicit approval.")
+        elif status == "approved_by_user":
+            if source_id not in active_source_ids:
+                raise ValueError("Approved candidate is absent from the separate blind permission registry.")
+            if row.get("source_authority_review_status") != "verified_against_proofread_print_scan_with_reprint_caveat":
+                raise ValueError("Approved candidate lacks completed print-scan source-authority review.")
+            if row.get("separate_blind_permission_status") != "approved":
+                raise ValueError("Approved candidate lacks a separate evaluation permission status.")
+            if row.get("requires_separate_explicit_user_approval") is not False:
+                raise ValueError("Approved candidate still claims that explicit approval is pending.")
+        else:
+            raise ValueError("Candidate request has an unknown decision status.")
+        if row.get("runtime_retrieval_allowed") is not False or row.get("sft_eligible") is not False or row.get("lora_eligible") is not False:
+            raise ValueError("Candidate approval must not grant runtime retrieval or training.")
+        if row.get("model_rewrite_allowed") is not False or row.get("model_weights_update_allowed") is not False:
+            raise ValueError("Candidate approval must not allow rewriting or model-weight updates.")
+    return {"split_clean_candidate_count": pending_count}
 
 def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSIONS,approvals_path:Path=DEFAULT_APPROVALS,source_registry_path:Path=DEFAULT_SOURCE_REGISTRY,split_isolation_path:Path=DEFAULT_SPLIT_ISOLATION,exclusions_path:Path=DEFAULT_EXCLUSIONS)->dict[str,Any]:
     permissions=read_permission_document(permissions_path)["permissions"]
@@ -175,7 +206,7 @@ def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSI
             split_blocked_count+=1
     if permission_source_ids != set(split_sources):
         raise ValueError("Split-isolation manifest must classify every active permission source and no others.")
-    candidates=read_candidate_request_summary(split_isolation_path)
+    candidates=read_candidate_request_summary(split_isolation_path,permissions)
     return {"status":"validated","schema_version":1,"approved_blind_evaluation_sources":len(permissions),"split_clean_permissioned_sources":split_clean_count,"split_blocked_approved_permissions":split_blocked_count,"packet_generation_authorized_sources":split_clean_count,"pending_split_clean_candidates":candidates["split_clean_candidate_count"],"minimum_paired_sources":20,"additional_source_approvals_needed":max(0,20-split_clean_count),"evaluation_gate_passed":split_clean_count>=20,"source_registry_records":len(sources),"excluded_prior_blind_review_sources":len(exclusions["source_ids"]),"pending_requests_are_not_permissions":True,"note":"Only permissions also allowlisted by the current split-isolation manifest can enter a blind packet."}
 
 def validate_report_source_permission(report:dict[str,Any],source:dict[str,Any],source_text:str,permissions:dict[str,dict[str,Any]]|None,exclusions_path:Path=DEFAULT_EXCLUSIONS,split_isolation_path:Path=DEFAULT_SPLIT_ISOLATION)->dict[str,Any]:
