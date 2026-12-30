@@ -377,3 +377,36 @@ https://www.degruyterbrill.com/document/doi/10.1515/9783110217995/pdf#page=154
 נכון לשעת העדכון, מ-Sefaria התקבל רק מענה אוטומטי על קבלת ההודעה מ-30.12; טרם התקבלה תשובה אנושית לשאלת גרסת הייצוא. מ-De Gruyter טרם התקבלה תשובה מהותית.
 
 **מצב הרשאות:** כל ארבע רשומות הירושלמי נותרו `pending`; כלל 15 הרשומות נשארות `pending`, עם `training_authorized=false`. תיקון ממצאי הנוסח אינו מרחיב את ההסכמה הקיימת לשימור מדויק בלבד ואינו מאשר SFT/LoRA או שינוי משקולות.
+
+
+## מצב אימות מתוקן, CI ותיאום ענפים — 30 בדצמבר 2026
+
+### תוצאת CI אחרי תיקון ממצאי ההשוואה
+
+- GitHub Actions run [52741118414](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52741118414) — **success**.
+- ה-run בדק את עדכון יומן ההחלטות ב-commit `88bfa9759f699fa507981344064336c5a5bb8d81`.
+- 15 רשומות; 15 החלטות pending; אפס invalid; אפס הרשאות אימון; אין מזהי אישור כפולים.
+- ארבע רשומות הירושלמי מכילות כעת את סטטוס ההשוואה המתוקן:
+  - תרומות: `orthographic_variants_pending_export_provenance`.
+  - סוכה: `page_content_match_with_orthographic_review`.
+  - פסחים: `possible_orthographic_transcription_variant_pending`.
+  - בבא קמא: `page_content_match`.
+- שינוי הדוח שאחרי ריצת ה-CI הוא תיעודי בלבד; workflow הזכויות אינו מופעל על שינויי Markdown בלבד.
+
+### תשובות וגרסת Sefaria
+
+- חיפוש ותצוגת Sefaria הנוכחיים מאשרים את שם הגרסה "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999–2015" ואת הנוסחים הדיגיטליים שנשמרו.
+- לא אותר עדיין מזהה snapshot, היסטוריית עריכה או תאריך גרסה ברמת כל קטע המאפשרים לקשור את מחרוזת הייצוא המסוימת לעותק דיגיטלי נעול של המהדורה.
+- ב-30.12 נשלח ל-Sefaria תיקון להשוואה הראשונה (הודעה `1a2c6b845c29efe9`), ובו הובהר שהטענות הקודמות לגבי סוכה ובבא קמא היו שגויות. התקבלה רק הודעת אישור אוטומטית; תשובה אנושית עדיין ממתינה.
+- ל-De Gruyter לא התקבלה תשובה מהותית נכון לבדיקה זו.
+
+### סנכרון ענפים
+
+- ענף `torah-lab-stage-c` מתקדם במקביל; בהשוואה העדכנית ענף `torah-training-rights` ahead ב-14 commits ו-behind ב-8 ביחס לנקודת הפיצול המשותפת `1fabcfad056058cccf3d2219d74f1be2ad487608`.
+- שני קובצי הבסיס החשובים להרשאות אומתו כזהים בין הענפים:
+  - `human_approvals.jsonl`: `7592e7ee52cb70ee4745c34ca20cc37acc0dd701`.
+  - `sft_source_exclusions.jsonl`: `2eaa7b13ea5a4978aa2e4c702e977c1ac73670bb`.
+- לא נעשה merge/rebase/cherry-pick; ענפי ההערכה העיוורת והרשאות האימון נשארו נפרדים.
+- `main` נשאר ב-SHA שנבדק קודם `bfb7827401f5cbdcad1e8818e56100ff68855a87`; כל העדכונים בתהליך זה נכתבו לענף `torah-training-rights` בלבד.
+
+**סיכום:** 15/15 מקורות נשארים pending; 0 הרשאות אימון. תיקון השוואת העמודים אינו מרחיב את הסכמת המשתמש לשימור מדויק בלבד ואינו פותח SFT/LoRA, יצירת dataset או שינוי משקולות.
