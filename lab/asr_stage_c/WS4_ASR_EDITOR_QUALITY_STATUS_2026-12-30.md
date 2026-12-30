@@ -300,3 +300,16 @@ Local verification: seven new unit tests passed, and the integrity verifier pass
 
 Next: use this integrity-verified old baseline as the overlap reference once a real row can be read from the new Portal dataset. Current access remains blocked until Hub row-level permission is observed.
 
+
+
+## WS4 update — Hebrew audio-source alternatives reviewed — 30 December 2026
+
+- Added `lab/asr_stage_c/AUDIO_SOURCE_ALTERNATIVES_2026-12-30.md` with a source-by-source review, pinned metadata and licensing gates.
+- Best currently available open fallback: Google FLEURS Hebrew `he_il`, pinned to revision `70bb2e84b976b7e960aa89f1c648e09c59f894dd`, CC-BY-4.0, 3,242 train / 328 validation / 792 test examples; official card/paper describe split speaker disjointness and prompted read speech.
+- The FLEURS Dataset Viewer rejected row retrieval in this pass. Parquet file listings and sizes were verified, but no audio or transcript rows were downloaded. It is only a general-Hebrew read-speech diagnostic candidate, not a replacement for a Torah-domain test; source overlap with GigaAM-He's disclosed HebDB/ivrit.ai training sources is not yet conclusively audited.
+- Campus IL (75,924 rows / 152h), KAN (10,000 rows) and Coursera lack clear explicit licenses/provenance in their cards; all remain excluded/pending.
+- YodaLingua Hebrew has a disclosed CC-BY-4.0 card (45,877 clips / 120.3h / 2,226 speakers) but is manual-gated and unavailable to the connected account. It remains a possible auxiliary source only if access is granted.
+- Existing HebDB and ivrit.ai/crowd-transcribe-v5 are already disclosed GigaAM-He adaptation sources and are not independent holdout candidates.
+- No candidate audio was imported, no review queue was created, no weights changed and no production/main files were modified.
+- Next: retain Portal as preferred Torah-domain source; when row access becomes real, run overlap audit first. FLEURS may be prepared separately as an external read-speech diagnostic only after its Parquet data can be retrieved, overlap checks are complete and human-review gate is met.
+
