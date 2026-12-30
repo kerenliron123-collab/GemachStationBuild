@@ -40,10 +40,13 @@
     "73528099b7cd04176dc50065"
   ],
   "disposition": {
-    "status": "pending_metric_exclusion_review",
+    "status": "excluded_from_independent_excerpt_metrics",
     "do_not_count_as_independent_heldout_excerpt_evidence": true,
     "original_artifacts_modified": false,
-    "rebuild_required_for_clean_future_split": true
+    "rebuild_required_for_clean_future_split": true,
+    "excluded_from_independent_excerpt_metrics": true,
+    "exclusion_reason": "Normalized text collisions with Train or Validation; preserve original question artifacts unchanged and exclude only the eight affected excerpt questions from independent held-out excerpt metrics.",
+    "metric_scope": "reference-only questions and unaffected excerpt questions remain separately reportable; no answer-key access or model scoring is implied."
   },
   "privacy": {
     "answer_key_opened": false,
