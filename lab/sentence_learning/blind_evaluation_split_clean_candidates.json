@@ -53,7 +53,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Torah%20Study/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 95,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-torah-study-1-3-b0963318",
@@ -97,7 +112,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Torah%20Study/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 96,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-torah-study-1-4-15261442",
@@ -141,7 +171,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Torah%20Study/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 97,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-torah-study-1-6-cc5f6e74",
@@ -185,7 +230,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Torah%20Study/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 97,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-1-a0d544e3",
@@ -229,7 +289,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 100,
+        "normalized_exact_match": true,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-2-43e36d5e",
@@ -273,7 +348,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 100,
+        "normalized_exact_match": true,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-3-083293f8",
@@ -317,7 +407,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 100,
+        "normalized_exact_match": true,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-4-6fb399c8",
@@ -361,7 +466,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 100,
+        "normalized_exact_match": true,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-foundations-of-the-torah-1-5-fa9192b3",
@@ -405,7 +525,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 99,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-slaves-1-1-e9ef9e9a",
@@ -449,7 +584,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Kinyan/Mishneh%20Torah%2C%20Slaves/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 95,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-slaves-1-2-b5528947",
@@ -493,7 +643,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Kinyan/Mishneh%20Torah%2C%20Slaves/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 98,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-slaves-1-4-46bf6722",
@@ -537,7 +702,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Kinyan/Mishneh%20Torah%2C%20Slaves/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 96,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-slaves-1-5-3ebc4674",
@@ -581,7 +761,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Kinyan/Mishneh%20Torah%2C%20Slaves/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 96,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-slaves-1-6-b2054f29",
@@ -626,7 +821,22 @@
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
       "source_authority_review_status": "pending_unreviewed_source_page",
-      "sha256_correction_note": "Correct SHA-256 recomputed from exact source text using standard SHA-256 (validated against the published abc test vector); prior stored digest was incorrect."
+      "sha256_correction_note": "Correct SHA-256 recomputed from exact source text using standard SHA-256 (validated against the published abc test vector); prior stored digest was incorrect.",
+      "secondary_witness": {
+        "version_title": "Torat Emet 363",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Kinyan/Mishneh%20Torah%2C%20Slaves/Hebrew/Torat%20Emet%20363.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 98,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-1-e15feb18",
@@ -670,7 +880,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 370",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Ahavah/Mishneh%20Torah%2C%20Prayer%20and%20the%20Priestly%20Blessing/Hebrew/Torat%20Emet%20370.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 100,
+        "normalized_exact_match": true,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-2-57fc533d",
@@ -714,7 +939,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 370",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Ahavah/Mishneh%20Torah%2C%20Prayer%20and%20the%20Priestly%20Blessing/Hebrew/Torat%20Emet%20370.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 99,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-3-4c9218e9",
@@ -758,7 +998,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 370",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Ahavah/Mishneh%20Torah%2C%20Prayer%20and%20the%20Priestly%20Blessing/Hebrew/Torat%20Emet%20370.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 97,
+        "normalized_exact_match": false,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     },
     {
       "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-5-cc08f329",
@@ -802,7 +1057,22 @@
       "source_text_section": "דפוס",
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
-      "source_authority_review_status": "pending_unreviewed_source_page"
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "secondary_witness": {
+        "version_title": "Torat Emet 370",
+        "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+        "license": "Public Domain",
+        "is_source": true,
+        "is_primary": true,
+        "export_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+        "source_file_url": "https://huggingface.co/Sefaria/database_export/blob/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Ahavah/Mishneh%20Torah%2C%20Prayer%20and%20the%20Priestly%20Blessing/Hebrew/Torat%20Emet%20370.json",
+        "same_chapter_halacha_index": true,
+        "comparison_normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+        "normalized_similarity_pct": 100,
+        "normalized_exact_match": true,
+        "raw_exact_match": false,
+        "authority_use": "secondary_witness_only"
+      }
     }
   ],
   "blocked_candidates": [

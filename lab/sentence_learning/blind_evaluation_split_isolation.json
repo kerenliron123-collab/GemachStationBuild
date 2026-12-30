@@ -949,7 +949,34 @@
         "text_section": "דפוס"
       }
     },
-    "comparator_note": "Mechon-Mamre was inspected as a separate text witness. Its chapter/halacha segmentation and, in places, wording differ from the locked Wikisource print text. It was not substituted or mixed into these candidate records."
+    "comparator_note": "Mechon-Mamre was inspected as a separate text witness. Its chapter/halacha segmentation and, in places, wording differ from the locked Wikisource print text. It was not substituted or mixed into these candidate records.",
+    "secondary_witness_review": {
+      "source_repository": "Sefaria/database_export",
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "witness_versions": {
+        "Torat Emet 363": {
+          "license": "Public Domain",
+          "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+          "records": 14
+        },
+        "Torat Emet 370": {
+          "license": "Public Domain",
+          "version_source": "http://www.toratemetfreeware.com/index.html?downloads",
+          "records": 4
+        }
+      },
+      "candidate_count": 18,
+      "same_chapter_halacha_index": 18,
+      "normalized_similarity_min_pct": 95,
+      "normalized_similarity_max_pct": 100,
+      "normalized_exact_matches": 6,
+      "normalized_variant_matches": 12,
+      "normalization": "Unicode NFD; remove Hebrew diacritics, source-reference parentheticals, HTML tags, punctuation and whitespace.",
+      "status": "corroborating_witness_recorded_not_primary_source_approval",
+      "note": "The Torat Emet versions are separate primary-source records with Public Domain metadata. Their segment text is highly similar but not always identical to the pinned Wikisource print section. They are recorded as a secondary witness only; do not substitute them into the blind set without a fresh split-leakage scan and separate permissions."
+    },
+    "secondary_witness_match_count": 18,
+    "authority_approved_count": 0
   },
   "quality_gate": {
     "minimum_paired_sources": 20,

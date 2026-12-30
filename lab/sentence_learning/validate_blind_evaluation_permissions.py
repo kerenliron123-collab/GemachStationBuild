@@ -109,8 +109,20 @@ def read_candidate_request_summary(split_isolation_path: Path = DEFAULT_SPLIT_IS
         raise ValueError("Split-clean candidate requests must remain pending until separate user approval.")
     if any(row.get("source_checks", {}).get("source_text_checked") is not True for row in rows):
         raise ValueError("Split-clean candidate request lacks a verified exact-source text match.")
-    if any(row.get("source_page_review_status") != "unreviewed" or row.get("source_authority_review_status") != "pending_unreviewed_source_page" for row in rows):
+    if any(row.get("source_page_review_status") != "unreviewed" for row in rows):
         raise ValueError("Candidate authority review must remain pending while the Wikisource page is unreviewed.")
+    if any(
+        not isinstance(row.get("secondary_witness"), dict)
+        or row["secondary_witness"].get("license") != "Public Domain"
+        or row["secondary_witness"].get("is_source") is not True
+        or row["secondary_witness"].get("is_primary") is not True
+        or row["secondary_witness"].get("same_chapter_halacha_index") is not True
+        or not isinstance(row["secondary_witness"].get("normalized_similarity_pct"), int)
+        or row["secondary_witness"]["normalized_similarity_pct"] < 95
+        or row.get("source_authority_review_status") != "pending_source_edition_review; secondary_torat_emet_witness_recorded"
+        for row in rows
+    ):
+        raise ValueError("Candidate lacks an independent Public Domain Torat Emet witness comparison or must remain pending.")
     return {"split_clean_candidate_count": len(rows)}
 
 def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSIONS,approvals_path:Path=DEFAULT_APPROVALS,source_registry_path:Path=DEFAULT_SOURCE_REGISTRY,split_isolation_path:Path=DEFAULT_SPLIT_ISOLATION,exclusions_path:Path=DEFAULT_EXCLUSIONS)->dict[str,Any]:
