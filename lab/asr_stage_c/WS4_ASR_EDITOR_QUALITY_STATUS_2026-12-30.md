@@ -334,3 +334,15 @@ Next: use this integrity-verified old baseline as the overlap reference once a r
 - Portal Parakeet/Evaluation/Evaluation-IL direct row-read retry still returned gated/not-granted for `keren123mor`; zero rows read.
 - No candidate audio/transcript imported; no human labels approved; weights and main/production unchanged.
 
+
+
+## WS4 update — shiur-clips manifest recheck — 30 December 2026
+
+A bounded read-only recheck corrected the earlier assumption that the candidate had no transcript/audio mapping:
+- The pinned public dataset `yaacovgg/shiur-clips-flac` contains a 119,704,687-byte `manifest.csv` with `shiurid,wav_path,text`, plus `test_shiurim.txt` with 50 shiur IDs.
+- In a sampled folder, the FLAC chunk names correspond by ID/index pattern to manifest WAV paths; the WAV-to-FLAC mapping has not been proven by content hashes or a full-tree audit.
+- One test-list ID (`822308`) has a FLAC directory. The full 50-ID split coverage/exclusivity against manifest and audio tree remains unverified.
+- The inspected text sample is English-led with Hebrew phrases/transliterations; this does not establish corpus-wide language proportions and is not a primary Hebrew ASR benchmark.
+- No license metadata, README or LICENSE was found. Original recording/source permissions and transcript rights are still unknown.
+
+Decision remains fail-closed: `pending_rights_and_provenance`. No audio was downloaded; no data imported; no transcript approved; no source-overlap audit or human audio review performed. No model weights or `main` changed. Full evidence and mandatory gates: `lab/asr_stage_c/SHIUR_CLIPS_CORPUS_AUDIT_2026-12-30.md`.
