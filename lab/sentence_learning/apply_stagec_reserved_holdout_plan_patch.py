@@ -30,17 +30,31 @@ def apply_builder(source: str) -> str:
         raise ValueError("Reserved-holdout manifest scope is invalid.")
     counts = doc.get("counts")
     sources = doc.get("sources")
+    out_of_scope_sources = doc.get("out_of_scope_sources")
     excerpts = doc.get("legacy_public_excerpt_reservations")
-    if not isinstance(counts, dict) or not isinstance(sources, list) or not isinstance(excerpts, list):
-        raise ValueError("Reserved-holdout manifest is missing counts, sources, or excerpt reservations.")
+    if (
+        not isinstance(counts, dict)
+        or not isinstance(sources, list)
+        or not isinstance(out_of_scope_sources, list)
+        or not isinstance(excerpts, list)
+    ):
+        raise ValueError("Reserved-holdout manifest is missing counts, source lists, or excerpt reservations.")
     expected_sources = counts.get("stagec_source_reservations")
+    expected_out_of_scope = counts.get("out_of_scope_rambam_independent_sources")
     expected_excerpts = counts.get("legacy_excerpt_reservations")
-    if expected_sources != len(sources) or expected_excerpts != len(excerpts):
+    if (
+        expected_sources != len(sources)
+        or expected_out_of_scope != len(out_of_scope_sources)
+        or expected_excerpts != len(excerpts)
+    ):
         raise ValueError("Reserved-holdout counts do not match the explicit reservation rows.")
-    if counts.get("global_independent_metric_eligible_sources") != 20:
-        raise ValueError("The global independent blind-source target must remain 20.")
+    global_count = counts.get("global_independent_metric_eligible_sources")
+    if global_count != len(sources) + len(out_of_scope_sources):
+        raise ValueError("The 20-source global count must equal Stage C and out-of-scope independent source rows.")
     if counts.get("stagec_independent_metric_eligible_sources") != len(sources):
         raise ValueError("Stage C source count does not match the independent-source count.")
+    stagec_source_ids: set[str] = set()
+    out_of_scope_source_ids: set[str] = set()
     source_ids: set[str] = set()
     source_hashes: dict[str, dict[str, Any]] = {}
     source_gram_hash_to_ids: dict[str, set[str]] = defaultdict(set)
@@ -71,7 +85,39 @@ def apply_builder(source: str) -> str:
                 raise ValueError(f"Reserved source {source_id} has an invalid 24-gram hash.")
             source_gram_hash_to_ids[gram].add(source_id)
         source_ids.add(source_id)
+        stagec_source_ids.add(source_id)
         source_hashes[digest] = row
+
+    for index, row in enumerate(out_of_scope_sources, 1):
+        if not isinstance(row, dict):
+            raise ValueError(f"Out-of-scope reserved source {index} is not an object.")
+        source_id = str(row.get("source_id", "")).strip()
+        digest = str(row.get("source_text_sha256", "")).lower()
+        if not source_id or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+            raise ValueError(f"Out-of-scope source {index} has an invalid ID or SHA-256.")
+        if source_id in source_ids or digest in source_hashes:
+            raise ValueError("Global reserved source IDs and source hashes must be unique.")
+        if row.get("domain") != "rambam":
+            raise ValueError(f"Out-of-scope source {source_id} must be a Rambam source.")
+        if row.get("permission_status") != "approved" or row.get("usage_scope") != "private_blind_evaluation_only":
+            raise ValueError(f"Out-of-scope source {source_id} lacks separate private blind permission.")
+        if row.get("private_blind_holdout_eligible") is not True or row.get("independent_metric_eligible") is not True:
+            raise ValueError(f"Out-of-scope source {source_id} is not eligible for independent holdout.")
+        for key in ("public_test_overlap", "runtime_retrieval_allowed", "sft_eligible", "lora_eligible", "model_rewrite_allowed", "model_weights_update_allowed"):
+            if row.get(key) is not False:
+                raise ValueError(f"Out-of-scope source {source_id} has unsafe or inconsistent {key}.")
+        gram_rows = row.get("normalized_24gram_sha256s")
+        if not isinstance(gram_rows, list) or not gram_rows:
+            raise ValueError(f"Out-of-scope source {source_id} lacks normalized 24-gram hashes.")
+        for gram in gram_rows:
+            gram = str(gram).lower()
+            if len(gram) != 64 or any(ch not in "0123456789abcdef" for ch in gram):
+                raise ValueError(f"Out-of-scope source {source_id} has an invalid 24-gram hash.")
+            source_gram_hash_to_ids[gram].add(source_id)
+        source_ids.add(source_id)
+        out_of_scope_source_ids.add(source_id)
+        source_hashes[digest] = row
+
     excerpt_hashes: dict[str, str] = {}
     for index, row in enumerate(excerpts, 1):
         if not isinstance(row, dict):
@@ -94,6 +140,8 @@ def apply_builder(source: str) -> str:
         "sources_by_hash": source_hashes,
         "source_gram_hash_to_ids": source_gram_hash_to_ids,
         "source_ids": sorted(source_ids),
+        "stagec_source_ids": sorted(stagec_source_ids),
+        "out_of_scope_source_ids": sorted(out_of_scope_source_ids),
         "excerpt_hashes": excerpt_hashes,
         "counts": counts,
     }
@@ -149,7 +197,9 @@ def build(
                     source_group_keys_by_id[source_id].add(row["source_group_key"])
                     source_matched_grams[source_id].add(gram_digest)
     missing_sources = sorted(
-        source_id for source_id, group_keys in source_group_keys_by_id.items() if not group_keys
+        source_id
+        for source_id in holdout["stagec_source_ids"]
+        if not source_group_keys_by_id[source_id]
     )
     if missing_sources:
         raise ValueError(
@@ -161,8 +211,10 @@ def build(
     for source_id in holdout["source_ids"]:
         group_keys = source_group_keys_by_id[source_id]
         reserved_source_group_keys.update(group_keys)
+        is_stagec_source = source_id in holdout["stagec_source_ids"]
         source_reservation_matches.append({
             "source_id": source_id,
+            "in_stagec_corpus_scope": is_stagec_source,
             "exact_sha256_matched": source_id in source_exact_hash_matched,
             "normalized_24gram_match_count": len(source_matched_grams.get(source_id, set())),
             "matched_source_group_count": len(group_keys),
@@ -172,6 +224,8 @@ def build(
                 else "exact_sha256"
                 if source_id in source_exact_hash_matched
                 else "normalized_24gram_only"
+                if source_matched_grams.get(source_id)
+                else "not_present_in_included_stagec_corpus"
             ),
         })
 
@@ -281,6 +335,12 @@ def build(
         },
         "reserved_holdout_source_ids": holdout["source_ids"],
         "reserved_holdout_source_count": len(holdout["source_ids"]),
+        "stagec_reserved_source_count": len(holdout["stagec_source_ids"]),
+        "out_of_scope_rambam_source_count": len(holdout["out_of_scope_source_ids"]),
+        "out_of_scope_rambam_sources_present_in_stagec_corpus": sum(
+            1 for source_id in holdout["out_of_scope_source_ids"]
+            if source_group_keys_by_id[source_id]
+        ),
         "matched_legacy_public_excerpt_question_ids": sorted(holdout["excerpt_hashes"].values()),
         "legacy_public_excerpt_reservation_count": len(holdout["excerpt_hashes"]),
         "reserved_source_component_count": len({components[key] for key in reserved_source_group_keys}),
