@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "audit_id": "rambam-legacy-primary-corpus-overlap-2026-12-30",
+  "status": "reserved_for_future_split_exclusion",
+  "source_artifact": {
+    "run_id": 51168395142,
+    "artifact_id": 17593469248,
+    "name": "primary-torah-text-corpus",
+    "total_records": 96758,
+    "rambam_records": 21
+  },
+  "affected_holdout_source": {
+    "source_id": "rambam-e26d206d4963e10b2a84",
+    "reference": "Mishneh Torah, One Who Injures a Person or Property 3:11",
+    "permission_scope": "private_blind_evaluation_only",
+    "exact_sha256_match": false,
+    "normalized_24gram_match_count": 43
+  },
+  "matched_legacy_records": {
+    "count": 3,
+    "work": "Shulchan Arukh, Choshen Mishpat",
+    "version": "Shulhan Arukh, Hoshen ha-Mishpat, Lemberg, 1898",
+    "record_fingerprint_sha256s": [
+      "4c51f55e2fcd0b2536450f1aea00f7830b14ab2ee53f5b37442e5595072d4c1e",
+      "518e2de5955cffe0640c884f4aaaae49bace2008ce4c581a67546298a95b8628",
+      "8c73f985aea863252bc32f4f07541603e68ca2b39a7931102f5d12647b9524c4"
+    ]
+  },
+  "policy": {
+    "future_split_action": "Reserve the three record fingerprints and any normalized 24-gram-matched source components outside Train, Validation, Test and independent Blind metrics.",
+    "source_texts_included": false,
+    "answer_key_accessed": false,
+    "inference_run": false,
+    "training_started": false,
+    "weights_changed": false
+  }
+}
