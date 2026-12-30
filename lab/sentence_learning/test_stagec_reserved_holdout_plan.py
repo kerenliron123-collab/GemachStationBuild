@@ -30,6 +30,11 @@ def source_row(domain, work, text, index):
     }
 
 
+def normalized_gram_hashes(source_text):
+    normalized = normalized_content_for_split(source_text)
+    return sorted({sha256(normalized[index:index + 24]) for index in range(len(normalized) - 23)})
+
+
 def manifest_for(source_text, excerpt_text):
     return {
         "schema_version": 1,
@@ -58,6 +63,7 @@ def manifest_for(source_text, excerpt_text):
             "lora_eligible": False,
             "model_rewrite_allowed": False,
             "model_weights_update_allowed": False,
+            "normalized_24gram_sha256s": normalized_gram_hashes(source_text),
         }],
         "legacy_public_excerpt_reservations": [{
             "question_id": "synthetic-legacy-question",
@@ -151,15 +157,46 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             input_path, reserved, excerpt = self.make_input(root)
             manifest = manifest_for(reserved, excerpt)
             manifest["sources"][0]["source_text_sha256"] = "0" * 64
+            manifest["sources"][0]["normalized_24gram_sha256s"] = ["0" * 64]
             manifest_path = root / "holdout.json"
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "source hash.*missing"):
+            with self.assertRaisesRegex(ValueError, "no exact or normalized 24-gram match"):
                 build(
                     input_path,
                     root / "out",
                     reserved_holdout_manifest=manifest_path,
                     plan_only=True,
                 )
+
+    def test_source_variant_is_reserved_by_24grams_even_without_exact_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            input_path, reserved, excerpt = self.make_input(root)
+            rows = [json.loads(line) for line in input_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+            variant = next(row for row in rows if row["text"] == "בראשית ברא")
+            rows = [row for row in rows if row["text"] != reserved]
+            input_path.write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+                encoding="utf-8",
+            )
+            manifest = manifest_for(reserved, excerpt)
+            manifest["sources"][0]["source_text_sha256"] = "0" * 64
+            manifest_path = root / "holdout.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            plan = build(
+                input_path,
+                root / "out",
+                reserved_holdout_manifest=manifest_path,
+                plan_only=True,
+            )
+            match = plan["source_reservation_matches"][0]
+            self.assertFalse(match["exact_sha256_matched"])
+            self.assertGreater(match["normalized_24gram_match_count"], 0)
+            self.assertEqual(match["matched_source_group_count"], 1)
+            self.assertEqual(plan["public_split_reserved_source_component_leakage"], {
+                "train": 0, "validation": 0, "test": 0,
+            })
+            self.assertTrue((root / "out" / "reserved-holdout-plan.json").is_file())
 
     def test_missing_legacy_excerpt_hash_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
