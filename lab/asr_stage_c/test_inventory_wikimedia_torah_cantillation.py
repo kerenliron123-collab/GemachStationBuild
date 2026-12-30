@@ -70,6 +70,28 @@ class WikimediaMetadataParserTests(unittest.TestCase):
         self.assertEqual(rows[0]["verse_range_as_indexed"], "")
         self.assertEqual(rows[0]["index_reference_status"], "pending_exact_range")
 
+    def test_index_collection_types_distinguish_tanakh_sections(self):
+        self.assertEqual(
+            WikitextMappingParser("מקרא על פי המסורה/ויבינו במקרא/ספר שמואל").collection_type,
+            "neviim",
+        )
+        self.assertEqual(
+            WikitextMappingParser("מקרא על פי המסורה/ויבינו במקרא/מגילת רות").collection_type,
+            "ketuvim",
+        )
+        self.assertEqual(
+            WikitextMappingParser("מקרא על פי המסורה/ויבינו במקרא/ספר בראשית").collection_type,
+            "torah_book_index",
+        )
+        self.assertEqual(
+            WikitextMappingParser("מקרא על פי המסורה/ויבינו במקרא/פרשות מחוברות").collection_type,
+            "weekly_parasha_combined",
+        )
+        self.assertEqual(
+            WikitextMappingParser("מקרא על פי המסורה/ויבינו במקרא/ראש חודש").collection_type,
+            "calendar_reading",
+        )
+
     def test_template_with_direction_mark_in_filename_is_normalized(self):
         wikitext = (
             "==ראשון== {{קובץ טעמים|Aa Genesis Bereshit-1 Itamar Malka.oga‎"
