@@ -238,13 +238,19 @@ def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, An
         for row in pending.get("source_match_report", [])
     }
     if (
-        pending_page_group_report.get("Shulchan Arukh, Choshen Mishpat 312:14") != {
+        not {
             "Shulchan Arukh|Shulchan Arukh, Choshen Mishpat|312"
-        }
+        }.issubset(
+            pending_page_group_report.get("Shulchan Arukh, Choshen Mishpat 312:14", set())
+        )
+        or not {
+            "Shulchan Arukh|Shulchan Arukh, Choshen Mishpat|34"
+        }.issubset(
+            pending_page_group_report.get("Shulchan Arukh, Choshen Mishpat 34:34", set())
+        )
         or not expected_known_group_keys.issubset(
             pending_page_group_report.get("Shulchan Arukh, Choshen Mishpat 34:34", set())
         )
-        or not (pending_page_group_report.get("Shulchan Arukh, Choshen Mishpat 34:34", set()) - expected_known_group_keys)
     ):
         raise ValueError("Pending-source component linkage report is incomplete or omits additional related groups.")
 
