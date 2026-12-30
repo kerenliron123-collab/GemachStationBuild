@@ -1,0 +1,93 @@
+name: Read-only Stage C builder compatibility inspection
+
+on:
+  push:
+    branches:
+      - torah-ws2-blind-evaluation-20261230
+    paths:
+      - .github/workflows/inspect-stage-c-global-grouping.yml
+      - lab/sentence_learning/content_split_grouping_prototype.py
+      - lab/sentence_learning/test_content_split_grouping_prototype.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inspect-stage-c-builder-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch Stage C source branch read-only
+        run: |
+          git fetch --no-tags origin refs/heads/torah-lab-stage-c:refs/remotes/origin/torah-lab-stage-c
+          git show origin/torah-lab-stage-c:lab/training_data/build_torah_corpora.py.gz > build_torah_corpora.py.gz
+          git show origin/torah-lab-stage-c:lab/training_data/test_build_torah_corpora.py.gz > test_build_torah_corpora.py.gz
+          gzip -t build_torah_corpora.py.gz
+          gzip -t test_build_torah_corpora.py.gz
+          gzip -dc build_torah_corpora.py.gz > build_torah_corpora.py
+          gzip -dc test_build_torah_corpora.py.gz > test_build_torah_corpora.py
+          sha256sum build_torah_corpora.py.gz build_torah_corpora.py
+      - name: Run Stage C builder unit tests from fetched source
+        run: |
+          mkdir -p build/stagec-tests
+          cp build_torah_corpora.py test_build_torah_corpora.py build/stagec-tests/
+          cd build/stagec-tests
+          python -m unittest -v
+      - name: Run WS2 normalized grouping prototype tests
+        run: |
+          python -m unittest -v lab.sentence_learning.test_content_split_grouping_prototype
+      - name: Produce read-only builder integration inspection
+        run: |
+          python - <<'PY'
+          import ast, hashlib, json, re
+          from pathlib import Path
+          source = Path("build_torah_corpora.py").read_text(encoding="utf-8")
+          tree = ast.parse(source)
+          functions = []
+          for node in ast.walk(tree):
+              if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                  functions.append({"name": node.name, "line": node.lineno, "end_line": getattr(node, "end_lineno", node.lineno)})
+          terms = ("split", "train", "validation", "blind", "dedup", "duplicate", "fingerprint", "hash", "partition", "seed", "shuffle")
+          hits = []
+          for i, line in enumerate(source.splitlines(), 1):
+              if any(term in line.casefold() for term in terms):
+                  hits.append({"line": i, "text": line[:260]})
+          report = {
+              "source_branch": "torah-lab-stage-c",
+              "source_blob": "lab/training_data/build_torah_corpora.py.gz",
+              "decompressed_source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+              "source_lines": len(source.splitlines()),
+              "functions": functions,
+              "split_related_lines": hits,
+              "read_only": True,
+              "corpus_or_answer_key_downloaded": False,
+              "stage_c_modified": False
+          }
+          Path("build").mkdir(exist_ok=True)
+          Path("build/stagec-builder-inspection.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps({k:v for k,v in report.items() if k != "split_related_lines"}, ensure_ascii=False, indent=2))
+          print("SPLIT_RELATED_LINES")
+          for row in hits:
+              print(f'{row["line"]}: {row["text"]}')
+          PY
+      - name: Upload builder source and inspection report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagec-builder-readonly-inspection
+          path: |
+            build_torah_corpora.py
+            test_build_torah_corpora.py
+            build/stagec-builder-inspection.json
+          if-no-files-found: error
+          retention-days: 7
