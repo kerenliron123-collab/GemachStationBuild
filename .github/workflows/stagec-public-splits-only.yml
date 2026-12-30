@@ -1,0 +1,166 @@
+name: Stage C public Train Validation only
+
+on:
+  push:
+    branches:
+      - torah-stagec-reserved-safe-integration-20261230
+    paths:
+      - ".github/workflows/stagec-public-splits-only.yml"
+      - "lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json"
+      - "lab/sentence_learning/apply_stagec_normalized_grouping_patch.py"
+      - "lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py"
+      - "lab/sentence_learning/apply_stagec_public_splits_only_patch.py"
+      - "lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py"
+      - "lab/sentence_learning/test_stagec_reserved_holdout_plan.py"
+      - "lab/sentence_learning/test_stagec_public_splits_only.py"
+      - "lab/sentence_learning/verify_stagec_public_splits_only.py"
+      - "lab/sentence_learning/approved_exact_source_preservation_data.js"
+      - "lab/sentence_learning/blind_evaluation_source_permissions.json"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: stagec-public-splits-only-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-public-splits-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out safe integration research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-stagec-reserved-safe-integration-20261230
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download only the pinned licensed source corpus
+        uses: actions/download-artifact@v4
+        with:
+          name: licensed-canonical-torah-text-corpus
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51358867399
+          path: source
+
+      - name: Extract only the expected source JSONL from the artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import shutil
+          import zipfile
+          from pathlib import Path
+          root = Path("source")
+          target_dir = Path("build/real-source-input")
+          target_dir.mkdir(parents=True, exist_ok=True)
+          target = target_dir / "extra_text.jsonl"
+          direct = list(root.rglob("extra_text.jsonl"))
+          if len(direct) == 1:
+              shutil.copyfile(direct[0], target)
+          elif len(direct) > 1:
+              raise SystemExit(f"Expected one direct extra_text.jsonl, found {len(direct)}")
+          else:
+              matches = []
+              for archive in root.rglob("*.zip"):
+                  with zipfile.ZipFile(archive) as zf:
+                      for member in zf.namelist():
+                          if Path(member).name == "extra_text.jsonl":
+                              matches.append((archive, member))
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one nested extra_text.jsonl, found {len(matches)}")
+              archive, member = matches[0]
+              with zipfile.ZipFile(archive) as zf, zf.open(member) as src, target.open("wb") as dst:
+                  shutil.copyfileobj(src, dst, length=1024 * 1024)
+          print(f"source_bytes={target.stat().st_size}")
+          print(f"source_sha256={hashlib.sha256(target.read_bytes()).hexdigest()}")
+          PY
+
+      - name: Fetch pinned Stage C builder and tests read-only
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin c342e9101641d10d9a6bf12ee9db2c88f9a1eeb8:refs/remotes/origin/stagec-pinned
+          mkdir -p build/stagec-source
+          git show origin/stagec-pinned:lab/training_data/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py.gz
+          git show origin/stagec-pinned:lab/training_data/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -t build/stagec-source/build_torah_corpora.py.gz
+          gzip -t build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
+          gzip -dc build/stagec-source/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py
+
+      - name: Apply normalized grouping, reserved holdout and public-only writer
+        run: |
+          set -euo pipefail
+          mkdir -p build/stagec-original-tests
+          cp build/stagec-source/build_torah_corpora.py build/stagec-original-tests/
+          cp build/stagec-source/test_build_torah_corpora.py build/stagec-original-tests/
+          (cd build/stagec-original-tests && python -m unittest -v)
+
+          python lab/sentence_learning/apply_stagec_normalized_grouping_patch.py \
+            --builder build/stagec-source/build_torah_corpora.py \
+            --tests build/stagec-source/test_build_torah_corpora.py \
+            --output-dir build/stagec-normalized
+
+          python lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py \
+            --builder build/stagec-normalized/build_torah_corpora.py \
+            --output build/stagec-reserved-plan/build_torah_corpora.py
+
+          python lab/sentence_learning/apply_stagec_public_splits_only_patch.py \
+            --builder build/stagec-reserved-plan/build_torah_corpora.py \
+            --output build/stagec-public-only/build_torah_corpora.py
+
+          python -m py_compile build/stagec-public-only/build_torah_corpora.py
+
+      - name: Run reserved-holdout and public-only synthetic tests
+        working-directory: lab/sentence_learning
+        env:
+          PYTHONPATH: ${{ github.workspace }}/build/stagec-public-only
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_stagec_reserved_holdout_plan
+          python -m unittest -v test_stagec_public_splits_only
+
+      - name: Prepare hash-only 20-source holdout manifest
+        run: |
+          set -euo pipefail
+          python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
+            --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
+            --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
+            --output build/real-source-input/holdout-manifest.json
+
+      - name: Build public Train and Validation only
+        run: |
+          set -euo pipefail
+          python build/stagec-public-only/build_torah_corpora.py \
+            --input build/real-source-input/extra_text.jsonl \
+            --output build/real-public-splits \
+            --seed 42 \
+            --reserved-holdout-manifest build/real-source-input/holdout-manifest.json \
+            --public-splits-only
+
+      - name: Independent second audit of public data files
+        run: |
+          set -euo pipefail
+          python -m py_compile lab/sentence_learning/verify_stagec_public_splits_only.py
+          python lab/sentence_learning/verify_stagec_public_splits_only.py \
+            --output-dir build/real-public-splits \
+            --holdout-manifest build/real-source-input/holdout-manifest.json
+
+      - name: Upload Train and Validation data only
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagec-public-train-validation-only
+          path: |
+            build/real-public-splits/train.jsonl.gz
+            build/real-public-splits/validation.jsonl.gz
+            build/real-public-splits/public-splits-manifest.json
+          if-no-files-found: error
+          retention-days: 7
