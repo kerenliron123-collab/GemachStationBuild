@@ -240,3 +240,28 @@ No request has been submitted to Kaggle by this assistant. The account owner mus
 - ניסיון חוזר של בדיקת Fresh נשלח; כל שלבי ההכנה, בדיקת המכסה והגשת Kernel עברו. בשעה 18:36Z דווח in_progress בשלב ההמתנה לתוצאת ה-Kaggle. אין עדיין תוצאת חומרה סופית.
 - אם הניסיון יצליח, אפשר להעדיף להישאר ב-Kaggle ולחסוך מעבר ספק. אם ייכשל שוב עם סביבת CPU, החלופות המתועדות הן RunPod Secure Cloud עם A5000 24GB ו-Modal Starter.
 - אין אימון, אין טעינת משקולות, אין נתוני תורה ואין Blind בתהליך זה.
+
+
+## עדכון מאומת לאחר ניסיון חוזר מספר 2 — 30 בדצמבר 2026, 18:47Z
+
+בדיקה ישירה של GitHub Actions API לאחר השלמת ההרצה:
+
+- Run: [52624749481](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52624749481)
+- Attempt: 2
+- Branch: `torah-gpu-readiness`
+- Commit שנבדק: `de46e2e3867d6f46b8bbc48963272db012d04535`
+- תוצאה: `completed / failure`.
+- שלבים 1–14 הושלמו בהצלחה, לרבות אימות פרטי Kaggle, הכנת המחברת המדויקת, בדיקת המטא-נתונים, בדיקת מכסה, בדיקת התנגשויות והגשת בקשת ההרצה.
+- שלב 15, `Wait for Kaggle preflight`, הסתיים בכישלון.
+- שלבים 16–17 (הורדת דו"ח החומרה והעלאתו כ-artifact) דולגו. לא קיים artifact בשם `kaggle-gpu-preflight-report` עבור ניסיון זה.
+- artifact המטא-נתונים שנוצר לפני ההרצה קיים, אך הוא אינו דו"ח הקצאת חומרה ואינו מוכיח CUDA או GPU.
+
+מגבלת אבחון: ניסיון לקבלת לוגי ה-Job דרך ממשק GitHub API הזמין החזיר BlobNotFound/404. לכן אין כרגע ראיה מספקת אם Kaggle החזיר ERROR, אם הסטטוס נשאר פעיל עד timeout, או מה הייתה הודעת השגיאה המדויקת. אין לייחס את הכישלון לחוסר מכסה, להרשאות חשבון או להקצאת CPU בלי לוג/דו"ח המאמת זאת.
+
+החלטה תפעולית:
+1. לא לשלוח ניסיון GPU נוסף ולא לבצע retry נוסף במקביל.
+2. להשאיר את GPU readiness במצב NOT READY.
+3. אין לשנות את בקשת החומרה או את הגדרות ה-Runner על סמך השערה: כל 14 שלבי ההכנה וההגשה עברו, והכשל נמצא בשלב המתנה לתוצאת Kaggle.
+4. הצעד הבא הוא להשיג את פלט ה-Kaggle של kernel `kerenavigdor/torah-lab-gpu-preflight-fresh` (status ו-kernel logs) או תשובת התמיכה של Kaggle. רק לאחר מכן ניתן לקבוע אם מדובר בתור, backend, זכאות/הקצאה או כשל הרצה.
+
+הגבלות נשמרו: לא נטענו משקולות או נתוני אימון, לא הופעלו SFT/LoRA, לא שונו משקולות, ולא בוצע שינוי ב-`main` או ב-`torah-lab-stage-c`.
