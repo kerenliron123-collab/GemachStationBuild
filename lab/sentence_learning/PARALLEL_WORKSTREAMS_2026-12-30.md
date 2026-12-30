@@ -129,3 +129,12 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 **הסתייגות קריטית:** זו עדיין סימולציית תכנון בלבד. לא נכתבו קובצי Train/Validation חדשים, לא נוצר packet, והמאמת טרם רץ מול מניפסט חדש. לכן `evaluation_gate_passed=false` עד להפקת הארטיפקט בפועל, audit בלתי תלוי והרצת validator שמחזירה 20/20.
 
 לא נפתח מפתח תשובות; לא הורץ inference/scoring או אימון; לא שונו הרשאות, משקולות, main או production.
+
+
+## עדכון נוסף — PR Stage C ושמירת holdout — 30 בדצמבר 2026
+
+- PR 8 נשאר Draft/open ולא מוזג: https://github.com/kerenliron123-collab/GemachStationBuild/pull/8. ה-PR check עבר 9/9 בדיקות (run 52833263591); אין review ואין אישור merge.
+- עיון ב-PR מצא שה-patch הגלובלי מונע פיצול של תוכן מנורמל זהה, אך עדיין אינו מיישם reserved_holdout למקורות ההערכה הפרטית. בנוסף, workflow ההכנה שמוחלף ב-PR מפיק גם Blind questions ו-answer-key artifact אוטומטית עם build מלא.
+- לכן אין למזג את PR 8 ואין להריץ את ה-full-build workflow במצב הנוכחי. נדרשים reserved_holdout ל-20 המקורות הכשירים, plan-only ללא packet/answer key, והגנה שמונעת יצירת Blind artifacts עד שהשער 20/20 עבר ואושר.
+- דוח פערי שילוב: WS2_STAGEC_HOLDOUT_RESERVATION_INTEGRATION_GAP_2026-12-30.md. תוכנית החלוקה הנקייה: CLEAN_SPLIT_REPARTITION_CANDIDATE_2026-12-30.md.
+- שער בפועל נשאר חסום: המאמת האחרון עדיין 8/20; תוכנית ה-20/20 היא סימולציה בלבד. לא נפתח מפתח תשובות, לא נוצר packet, לא הופעל inference/scoring או אימון; main/Stage C/production ומשקולות לא שונו.
