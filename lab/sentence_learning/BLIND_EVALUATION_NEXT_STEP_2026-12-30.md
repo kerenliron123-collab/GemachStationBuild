@@ -316,3 +316,59 @@ The 18 new candidates still require final source-authority review and separate e
 - אפס חפיפות מנורמלות Train–Validation, Train–Test, Validation–Test; אפס leakage של מקור שמור או excerpt שמור לכל חלוקה ציבורית.
 
 **שער:** כל 20 המקורות קיבלו בדיקת holdout בתכנון read-only מול קלט Stage C; 7/7 מקורות Rambam גם נבדקו מול קלטי שכבות השפה בפועל. עם זאת, טרם נכתבו Train/Validation artifacts חדשים ולא רץ validator סופי עליהם. לכן `evaluation_gate_passed=false` עד בניית Train/Validation בלבד, בדיקת hash/leakage חיצונית והרצת validator מחודשת. אין ליצור Blind packet/answer key או להריץ inference/scoring לפני כן.
+
+
+## Superseding integrated plan-only result — 20 protected sources and 15 public excerpt exclusions — 30 December 2026
+
+### Successful workflow and independent artifact verification
+
+- Stage C workflow run [52841322738](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841322738) completed **SUCCESS** on the WS2 research branch. The original builder tests, normalized-grouping patch tests, reserved-holdout synthetic tests, manifest preparation, real-source plan-only build, output contract and artifact upload all passed.
+- Read-only manifest inspection run [52841322753](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841322753) completed **SUCCESS**.
+- Artifact [18278421396](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841322738/artifacts/18278421396), `stagec-reserved-holdout-plan-only`, contains exactly one file: `reserved-holdout-plan.json`. ZIP SHA-256: `2f9aec04838ec8c14c7bf73cd5998040c5ebe8bc35809c15426eb981ea84b4b5`; size 2,523 bytes. The inner JSON SHA-256 is `b885077b5a18eac35c3e22c2d35e7e2fd1acd7095bfa5230012b128ea20cbc7c`.
+- The downloaded artifact was opened independently. It contains no source text, questions, answer key, packet, or corpus split files.
+
+### New plan counts
+
+| Partition | Planned records |
+|---|---:|
+| Train | 100,931 |
+| Validation | 12,254 |
+| Test (counts only; no test questions created) | 11,959 |
+| Reserved holdout | 1,201 |
+| **Total** | **126,345** |
+
+The reserved holdout now contains **44 whole connected components**. Its count increased from the previous 1,157 records / 41 components because the seven additional public excerpt questions were added to the reservation list.
+
+### Protected source coverage and public excerpts
+
+- 20 independent-metric-eligible private source passages are protected in the Stage C plan: 13 in-scope passages plus seven out-of-scope Rambam passages.
+- All 13 in-scope sources matched. Twelve matched their approved raw SHA-256 and normalized 24-grams. Genesis 1:1 had a different raw hash in the Stage C edition but matched 11 normalized 24-grams across four source components; all four components were reserved. No source text or edition hash was altered.
+- Of the seven out-of-scope Rambam sources, six were not present in the included Stage C corpus. One (Mishneh Torah, One Who Injures a Person or Property 3:11) matched three normalized 24-grams in one Stage C component; that component was also reserved. The separate Rambam full-corpus plan [run 52838730733](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52838730733) independently reserves whole connected chapters for all nine Rambam protected passages (seven independent-metric eligible plus two public-overlap exclusions): 14 chapters / 182 segments; zero protected chapters in its planned public splits.
+- **15 public excerpt question IDs** are now reserved outside the Stage C public partitions and excluded from independent excerpt metrics: the original eight cross-split collision questions plus seven newly identified public excerpt/source overlaps. The exact fifteen IDs and normalized hashes are in `blind_public_question_collision_exclusions_2026-12-30.json`; the Stage C planner confirmed all fifteen IDs matched.
+
+### Zero-leakage checks
+
+- Protected-source raw hash leakage in Train/Validation/Test: 0.
+- Protected-source connected-component leakage in Train/Validation/Test: 0.
+- All 15 reserved public excerpt hashes leaking into Train/Validation/Test: 0.
+- Normalized-content collisions: Train–Validation 0; Train–Test 0; Validation–Test 0.
+- Workflow assertions validated the exact set of all fifteen QIDs, not merely the total count.
+
+### Tests and safeguards
+
+- Private blind security / permission CI [run 52841474633](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841474633) completed **SUCCESS**: Python/Node compilation, separate permission validator and all 40 tests passed. The validator output still records the historical committed split count; see the gate note below.
+- All actions were performed on isolated research branches. The Stage C source branch and `main` were not modified or merged.
+- `answer_key_opened=false`, `answer_key_downloaded=false`, `public_blind_questions_created=false`, `answer_key_created=false`, `packet_created=false`, `inference_run=false`, `scoring_run=false`, `training_started=false`, `model_weights_changed=false`.
+- Runtime retrieval, rewrite, SFT/LoRA and weight-update permissions remain false.
+
+### What this does — and does not — certify
+
+This is now a successful **real-source hash-only plan** with 20 protected private source passages and 15 public excerpt exclusions. It is not a generated Train/Validation/Test dataset. The Stage C workflow intentionally emitted only a plan JSON; no data partitions or Blind questions were written.
+
+The committed `blind_evaluation_split_isolation.json` still points to the historical Train/Validation snapshot, so the existing permission validator's operational source count remains **8/20** until a new authoritative split artifact is generated and independently checked against the new manifest. Do not report the overall evaluation gate as passed. The correct distinction is: **20 sources reserved in the plan; 8/20 on the older committed split snapshot; no final 20/20 validator result yet**.
+
+The earlier local candidate `WS2_CLEAN_TRAIN_VALIDATION_CANDIDATE_2026-12-30.md` is superseded for canonical planning purposes. It is not the artifact to use for evaluation because it predates the final integrated 15-excerpt Stage C holdout plan.
+
+### Exact next stage
+
+Build a new Train/Validation-only data artifact from the pinned Stage C corpus with the verified normalized grouping and mandatory reserved-holdout manifest; keep test/Blind generation and answer-key output disabled. Separately keep the chapter-level Rambam reservation applied to any Rambam data snapshot. Then run independent hash, component and normalized overlap audits, update the committed split-isolation manifest to that exact artifact, and run the validator. Only a validated 20/20 split-clean and separately authorized result can reopen the evaluation-gate decision. No Blind packet or inference is authorized by this plan-only pass.
