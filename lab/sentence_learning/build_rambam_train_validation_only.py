@@ -224,7 +224,7 @@ def write_train_validation_artifact(
             row["question_id"] for row in public_excerpt_reservations
         ),
         "matched_public_excerpt_question_ids": sorted(
-            qid for qids in public_excerpt_matches.values() for qid in qids
+            qid for qid, chapters in public_excerpt_matches.items() if chapters
         ),
         "reserved_chapter_ids": reserved_chapters,
         "reserved_component_ids": reserved_component_ids,
@@ -256,11 +256,9 @@ def write_train_validation_artifact(
         "public_overlap_excluded_private_source_count": 2,
         "source_coverage": "9/9",
         "public_excerpt_question_reservations_total": len(public_excerpt_reservations),
-        "public_excerpt_question_matches_found": len({
-            qid for qids in public_excerpt_matches.values() for qid in qids
-        }),
+        "public_excerpt_question_matches_found": sum(bool(chapters) for chapters in public_excerpt_matches.values()),
         "matched_public_excerpt_question_ids": sorted(
-            qid for qids in public_excerpt_matches.values() for qid in qids
+            qid for qid, chapters in public_excerpt_matches.items() if chapters
         ),
         "protected_source_chapters_in_public_splits": leakage["protected_source_chapters_in_public_splits"],
         "normalized_segment_collisions_across_public_splits": leakage["normalized_segment_collisions_across_public_splits"],
