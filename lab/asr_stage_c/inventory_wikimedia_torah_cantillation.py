@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Metadata-only inventory for Wikisource Vayavinu Bamikra and Commons audio files.
 
-This script fetches only public HTML/API metadata. It never downloads audio bytes.
+This script fetches public page/API metadata only. It never downloads audio bytes.
 All audio and text-training permissions remain pending until reviewed individually.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, unquote, urljoin, urlparse
+from urllib.parse import urlencode, unquote, urljoin, urlparse, quote
 from urllib.request import Request, urlopen
 
 WIKISOURCE_API = "https://he.wikisource.org/w/api.php"
@@ -23,14 +23,17 @@ COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 PARENT_PAGE = "מקרא על פי המסורה/ויבינו במקרא"
 PARASHA_PREFIX = PARENT_PAGE + "/פרשת"
 CATEGORY = "Category:Torah and Haftarah cantillation by Asael"
-# This workflow inventories metadata only; it must never fetch media bytes.
 USER_AGENT = (
-    "TorahEditorResearchMetadataInventory/1.0 "
+    "TorahEditorResearchMetadataInventory/1.1 "
     "(https://github.com/kerenliron123-collab/GemachStationBuild; metadata only)"
 )
+TEMPLATE_RE = re.compile(r"\{\{\s*קובץ טעמים\s*\|([^{}]+?)\}\}")
+HEADING_RE = re.compile(r"(?P<level>={2,3})(?P<title>[^=\n]+?)(?P=level)")
 
 
 def _clean(value: str) -> str:
+    for marker in ("\u200e", "\u200f", "\u202a", "\u202b", "\u202c", "\u202d", "\u202e", "\u2066", "\u2067", "\u2068", "\u2069"):
+        value = value.replace(marker, "")
     return re.sub(r"\s+", " ", value).strip()
 
 
@@ -47,21 +50,31 @@ def _request_json(url: str, params: dict[str, str]) -> dict[str, Any]:
     return payload
 
 
-def fetch_wikisource_parse(page_title: str) -> dict[str, Any]:
+def fetch_wikisource_parse(page_title: str, prop: str = "text") -> dict[str, Any]:
     payload = _request_json(
         WIKISOURCE_API,
         {
             "action": "parse",
             "page": page_title,
-            "prop": "text",
+            "prop": prop,
             "format": "json",
             "formatversion": "2",
         },
     )
     parsed = payload.get("parse")
-    if not isinstance(parsed, dict) or not isinstance(parsed.get("text"), str):
+    if not isinstance(parsed, dict):
         raise RuntimeError(f"wikisource_parse_missing:{page_title}")
     return parsed
+
+
+def fetch_wikisource_wikitext(page_title: str) -> tuple[dict[str, Any], str]:
+    parsed = fetch_wikisource_parse(page_title, prop="wikitext")
+    value = parsed.get("wikitext")
+    if isinstance(value, dict):
+        value = value.get("*")
+    if not isinstance(value, str):
+        raise RuntimeError(f"wikisource_wikitext_missing:{page_title}")
+    return parsed, value
 
 
 class ParashaLinkParser(HTMLParser):
@@ -86,115 +99,76 @@ class ParashaLinkParser(HTMLParser):
             self.links.append(title)
 
 
-class IndexRowsParser(HTMLParser):
-    """Extract source-index rows without treating the audio link as a download."""
+class WikitextMappingParser:
+    """Read the source templates that declare each file, reader, style and verse span."""
 
     def __init__(self, page_title: str) -> None:
-        super().__init__(convert_charrefs=True)
         self.page_title = page_title
         self.parasha = page_title.rsplit("/פרשת", 1)[-1].strip(" /")
-        self.section_h2 = ""
-        self.section_h3 = ""
-        self.header_tag: str | None = None
-        self.header_text: list[str] = []
-        self.in_table = False
-        self.row: list[dict[str, Any]] | None = None
-        self.cell: dict[str, Any] | None = None
-        self.rows: list[dict[str, Any]] = []
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in {"h2", "h3"}:
-            self.header_tag = tag
-            self.header_text = []
-        elif tag == "table":
-            self.in_table = True
-        elif tag == "tr" and self.in_table:
-            self.row = []
-        elif tag in {"td", "th"} and self.row is not None:
-            self.cell = {"text": [], "links": []}
-        elif tag == "a" and self.cell is not None:
-            href = dict(attrs).get("href")
-            if href:
-                self.cell["links"].append(urljoin("https://he.wikisource.org", href))
+    def parse(self, wikitext: str) -> list[dict[str, Any]]:
+        headings = list(HEADING_RE.finditer(wikitext))
+        heading_index = 0
+        section_h2 = ""
+        section_h3 = ""
+        rows: list[dict[str, Any]] = []
 
-    def handle_data(self, data: str) -> None:
-        if self.header_tag:
-            self.header_text.append(data)
-        if self.cell is not None:
-            self.cell["text"].append(data)
+        for match in TEMPLATE_RE.finditer(wikitext):
+            while heading_index < len(headings) and headings[heading_index].start() < match.start():
+                heading = headings[heading_index]
+                level = len(heading.group("level"))
+                title = _clean(heading.group("title"))
+                if level == 2:
+                    section_h2, section_h3 = title, ""
+                else:
+                    section_h3 = title
+                heading_index += 1
 
-    def handle_endtag(self, tag: str) -> None:
-        if self.header_tag == tag and tag in {"h2", "h3"}:
-            heading = _clean(" ".join(self.header_text))
-            if tag == "h2":
-                self.section_h2, self.section_h3 = heading, ""
-            else:
-                self.section_h3 = heading
-            self.header_tag, self.header_text = None, []
-        elif tag in {"td", "th"} and self.cell is not None and self.row is not None:
-            self.cell["text_value"] = _clean(" ".join(self.cell["text"]))
-            self.row.append(self.cell)
-            self.cell = None
-        elif tag == "tr" and self.row is not None:
-            self._finish_row(self.row)
-            self.row = None
-        elif tag == "table":
-            self.in_table = False
-
-    def _finish_row(self, cells: list[dict[str, Any]]) -> None:
-        if len(cells) < 5:
-            return
-        links = cells[0].get("links", [])
-        audio_url = next(
-            (
-                link for link in links
-                if "upload.wikimedia.org/" in link
-                and urlparse(link).path.lower().endswith((".oga", ".ogg", ".mp3", ".wav"))
-            ),
-            None,
-        )
-        file_page_url = next(
-            (
-                link for link in links
-                if "commons.wikimedia.org/" in link and "/wiki/File:" in unquote(link)
-            ),
-            None,
-        )
-        if not audio_url or not file_page_url:
-            return
-
-        file_path = unquote(urlparse(file_page_url).path)
-        file_title = file_path.split("/wiki/File:", 1)[-1].replace("_", " ")
-        section = " > ".join(x for x in (self.section_h2, self.section_h3) if x)
-        self.rows.append(
-            {
-                "index_page_title": self.page_title,
-                "index_page_url": "https://he.wikisource.org/wiki/" + self.page_title.replace(" ", "_"),
-                "parasha": self.parasha,
-                "section": section,
-                "file_title": "File:" + file_title,
-                "index_audio_url": audio_url,
-                "commons_file_page_url": file_page_url,
-                "reader_as_indexed": cells[1].get("text_value", ""),
-                "melody_as_indexed": cells[2].get("text_value", ""),
-                "pronunciation_as_indexed": cells[3].get("text_value", ""),
-                "verse_range_as_indexed": cells[4].get("text_value", ""),
-                "index_reference_status": (
-                    "range_declared_by_index"
-                    if cells[4].get("text_value", "")
-                    else "pending_exact_range"
-                ),
-                "index_text_license_notice": "CC BY-SA 4.0 (page footer; verify per page)",
-                "audio_payload_downloaded": False,
-                "training_approval": "not_approved",
-            }
-        )
+            fields = [_clean(value) for value in match.group(1).split("|")]
+            if len(fields) < 5:
+                continue
+            filename, reader, melody, pronunciation, verse_range = fields[:5]
+            if not filename:
+                continue
+            file_title = "File:" + filename
+            section = " > ".join(x for x in (section_h2, section_h3) if x)
+            rows.append(
+                {
+                    "index_page_title": self.page_title,
+                    "index_page_url": (
+                        "https://he.wikisource.org/wiki/"
+                        + quote(self.page_title.replace(" ", "_"), safe="/")
+                    ),
+                    "parasha": self.parasha,
+                    "section": section,
+                    "file_title": file_title,
+                    "commons_file_page_url": (
+                        "https://commons.wikimedia.org/wiki/"
+                        + quote(file_title.replace(" ", "_"), safe=":")
+                    ),
+                    "reader_as_indexed": reader,
+                    "melody_as_indexed": melody,
+                    "pronunciation_as_indexed": pronunciation,
+                    "verse_range_as_indexed": verse_range,
+                    "index_reference_status": (
+                        "range_declared_by_index" if verse_range else "pending_exact_range"
+                    ),
+                    "source_template": "קובץ טעמים",
+                    "index_text_license_notice": "CC BY-SA 4.0 (page footer; verify per page)",
+                    "audio_payload_downloaded": False,
+                    "training_approval": "not_approved",
+                }
+            )
+        return rows
 
 
 def discover_parasha_pages() -> list[str]:
-    parsed = fetch_wikisource_parse(PARENT_PAGE)
+    parsed = fetch_wikisource_parse(PARENT_PAGE, prop="text")
+    html = parsed.get("text")
+    if not isinstance(html, str):
+        raise RuntimeError("wikisource_parent_html_missing")
     parser = ParashaLinkParser()
-    parser.feed(parsed["text"])
+    parser.feed(html)
     pages = sorted(set(parser.links))
     if len(pages) < 40:
         raise RuntimeError(f"unexpectedly_few_parasha_pages:{len(pages)}")
@@ -202,12 +176,11 @@ def discover_parasha_pages() -> list[str]:
 
 
 def parse_parasha_page(page_title: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    parsed = fetch_wikisource_parse(page_title)
-    parser = IndexRowsParser(page_title)
-    parser.feed(parsed["text"])
-    for row in parser.rows:
+    parsed, wikitext = fetch_wikisource_wikitext(page_title)
+    rows = WikitextMappingParser(page_title).parse(wikitext)
+    for row in rows:
         row["index_revision_id"] = parsed.get("revid")
-    return parsed, parser.rows
+    return parsed, rows
 
 
 def fetch_category_files() -> list[str]:
@@ -354,10 +327,7 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
                 "commons_category_member": title in category_set,
                 "vayavinu_index_mapping_count": len(index_rows),
                 "mapped_parasha_sections": sorted(
-                    {
-                        row["parasha"] + " | " + row["section"]
-                        for row in index_rows
-                    }
+                    {row["parasha"] + " | " + row["section"] for row in index_rows}
                 ),
                 "mapped_passage_groups": sorted(
                     {
@@ -382,10 +352,8 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
         if len(names) > 1
     ]
 
-    license_counts = Counter(
-        row.get("license_short_name_raw") or "missing"
-        for row in asset_rows
-    )
+    license_counts = Counter(row.get("license_short_name_raw") or "missing" for row in asset_rows)
+    reader_counts = Counter(row["reader_as_indexed"] or "missing" for row in mapping_rows)
     report = {
         "status": "metadata_inventory_created_no_audio_downloaded",
         "category": CATEGORY,
@@ -394,9 +362,11 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
         "index_mapping_row_count": len(mapping_rows),
         "unique_mapped_file_count": len(mapped_titles),
         "unique_asset_file_count": len(asset_rows),
-        "category_assets_without_vayavinu_mapping": len(
-            category_set - set(mapped_titles)
+        "unique_indexed_readers": dict(sorted(reader_counts.items())),
+        "unique_passage_group_count": len(
+            {row["passage_group_key"] for row in mapping_rows if row["passage_group_key"]}
         ),
+        "category_assets_without_vayavinu_mapping": len(category_set - set(mapped_titles)),
         "mapped_files_missing_commons_metadata": sum(
             1 for title in mapped_titles
             if commons.get(title, {}).get("commons_metadata_status") != "metadata_found"
