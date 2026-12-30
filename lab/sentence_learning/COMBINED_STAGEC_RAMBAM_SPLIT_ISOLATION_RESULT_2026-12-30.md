@@ -87,3 +87,18 @@ The seven same-split duplicates retain separate source provenance in their respe
 ## Exact next step
 
 The split/permission threshold is now closed at 20/20. The next authorized evaluation stage is to assemble the paired blind-review materials from completed baseline-versus-candidate outputs, keeping reviewer view and private mapping key separate. Do not run SFT/LoRA or alter weights; do not claim improvement before blind ratings and the predeclared quality/confidence criteria pass.
+
+
+## Newly authorized single-source paired run — Genesis 1:1 — 30 December 2026
+
+A research-only workflow [run 52849503119](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52849503119) was started for the one exact-source pair named by `single_source_experiment_target.json`: Genesis 1:1, Miqra according to the Masorah. No earlier source pair is selected or rerun.
+
+Pre-run gates completed successfully:
+- exact approved source row and SHA-256 verified;
+- separate read-only runtime-retrieval permission verified for the same approval ID and exact hash;
+- runtime scope remains `read_only_exact_source_retrieval`;
+- SFT, LoRA, model rewrite and weight-update flags are all false.
+
+At the latest status check, the workflow is still building its local llama.cpp inference server. The model has not yet been downloaded/started and the paired baseline/memory calls have not yet run. Therefore there is **no experiment result yet**.
+
+The workflow is designed to run exactly one paired baseline/memory experiment with strict source fidelity in both arms. All proposed outputs must remain `pending`; it explicitly fails if model weights change, human ratings are claimed, or an output-quality improvement claim is made. This one-source experiment does not satisfy the 20-source blind quality gate by itself.
