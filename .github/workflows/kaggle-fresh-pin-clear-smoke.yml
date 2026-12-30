@@ -175,32 +175,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Wait for the Fresh metadata quick-save session to settle
-        env:
-          KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          settled=false
-          for attempt in $(seq 1 24); do
-            if ! kaggle kernels status "${KAGGLE_KERNEL_REF}" > "${RUNNER_TEMP}/fresh-save-status.txt" 2>&1; then
-              cat "${RUNNER_TEMP}/fresh-save-status.txt"
-              exit 1
-            fi
-            status="$(cat "${RUNNER_TEMP}/fresh-save-status.txt")"
-            echo "Fresh save status (poll ${attempt}/24): ${status}"
-            normalized="$(printf '%s' "${status}" | tr '[:upper:]' '[:lower:]')"
-            if [[ "${normalized}" == *complete* || "${normalized}" == *error* || "${normalized}" == *success* ]]; then
-              settled=true
-              break
-            fi
-            sleep 5
-          done
-          if [[ "${settled}" != true ]]; then
-            echo "::error::Fresh notebook status did not settle after metadata-only Quick Save. No GPU run was submitted."
-            exit 1
-          fi
-
       - name: Verify Kaggle GPU quota (read-only)
         env:
           KAGGLE_KERNEL_REF: ${{ steps.prepare.outputs.kernel_ref }}
