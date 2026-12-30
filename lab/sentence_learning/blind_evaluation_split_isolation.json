@@ -2042,11 +2042,15 @@
     "additional_split_clean_candidates": 0,
     "minimum_additional_approvals_and_source_checks_required": 0,
     "positive_quality_claim_allowed": false,
-    "evaluation_gate_passed": true,
+    "evaluation_gate_passed": false,
     "independent_public_question_metric_gate_passed": true,
     "public_question_excerpt_collisions_excluded_from_independent_metrics": 15,
     "split_source_threshold_met": true,
-    "note": "The 20-source split/permission threshold is met on this independently audited Train/Validation artifact. This does not constitute an inference/scoring result or a positive model-quality claim."
+    "note": "The source-split permission threshold is satisfied (20/20); this is not the overall blind-evaluation quality gate and does not permit a positive model-quality claim.",
+    "source_split_permission_gate_passed": true,
+    "paired_blind_review_completed": false,
+    "positive_confidence_interval_verified": false,
+    "evaluation_gate_block_reason": "The 20-source split/permission threshold is met on the independently audited combined Train/Validation artifacts, but the 20-source paired blind review and positive quality-confidence interval have not been completed."
   },
   "privacy": {
     "answer_key_opened": false,
