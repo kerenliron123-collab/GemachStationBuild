@@ -140,6 +140,8 @@ def audit(input_path: Path, manifest_path: Path, output_path: Path) -> dict[str,
             "exact_sha256_match_record_count": len(row["exact_match_records"]),
             "normalized_24gram_hash_match_count": len(row["matched_24gram_hashes"]),
             "matched_legacy_record_count": len(row["matched_records"]),
+            "matched_legacy_record_fingerprints": sorted(row["matched_records"]),
+            "matched_24gram_sha256s": sorted(row["matched_24gram_hashes"]),
             "matched_work_versions": [
                 {"work": work, "version": version, "record_count": len(fingerprints)}
                 for (work, version), fingerprints in matched
