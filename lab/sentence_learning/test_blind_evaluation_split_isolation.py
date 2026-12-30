@@ -118,6 +118,26 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in prayer))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False and row["sft_eligible"] is False and row["lora_eligible"] is False for row in prayer))
 
+
+    def test_foundations_candidates_have_reviewed_proofread_scan_witness_but_no_eval_permission(self):
+        audit = json.loads((LAB / "blind_evaluation_primary_print_scan_review.json").read_text(encoding="utf-8"))
+        self.assertEqual(audit["audit_id"], "torah-foundations-of-torah-primary-scan-review-2026-12-30")
+        self.assertEqual(len(audit["candidates"]), 5)
+        self.assertEqual({row["reference"].rsplit(" ", 1)[-1] for row in audit["candidates"]}, {"1:1", "1:2", "1:3", "1:4", "1:5"})
+        self.assertTrue(audit["print_witness"]["proofread_status_confirmed_for_both_pages"])
+        self.assertTrue(audit["print_witness"]["images_visually_inspected"])
+        self.assertIn("later mechanical reprint", audit["print_witness"]["bibliographic_caveat"])
+        self.assertTrue(all(row["scan_page_proofread"] for row in audit["candidates"]))
+        self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in audit["candidates"]))
+        self.assertTrue(all(row["blind_evaluation_permission_granted"] is False for row in audit["candidates"]))
+        self.assertTrue(all(row["training_authorized"] is False for row in audit["candidates"]))
+        self.assertEqual(audit["gate"]["new_sources_added_to_permission_registry"], 0)
+        self.assertFalse(audit["gate"]["evaluation_gate_passed"])
+        manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["primary_print_scan_review"]["verified_candidates"], 5)
+        self.assertEqual(manifest["quality_gate"]["current_clean_authorized_sources"], 3)
+        self.assertFalse(manifest["quality_gate"]["evaluation_gate_passed"])
+
     def test_public_blind_excerpt_collisions_are_not_independent_evidence(self):
         path = LAB / "blind_public_question_collision_exclusions_2026-12-30.json"
         sidecar = json.loads(path.read_text(encoding="utf-8"))
