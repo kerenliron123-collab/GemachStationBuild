@@ -41,7 +41,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["secondary_witness"]["is_source"] is True for row in rows))
         self.assertTrue(all(row["secondary_witness"]["is_primary"] is True for row in rows))
         self.assertTrue(all(row["secondary_witness"]["normalized_similarity_pct"] >= 95 for row in rows))
-        self.assertTrue(all(row["secondary_witness"]["authority_use"] == "secondary_witness_only" for row in rows))
+        self.assertTrue(all(row["secondary_witness"]["authority_use"] == "secondary_witness_only; rights_pending" for row in rows))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
         self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
 
@@ -93,7 +93,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         audit = json.loads((LAB / "blind_evaluation_torat_emet_split_audit.json").read_text(encoding="utf-8"))
         self.assertEqual(audit["candidates_scanned"], 18)
         self.assertEqual(audit["split_clean_candidates"], 17)
-        self.assertEqual(audit["split_overlapping_candidate_count"], 1)
+        self.assertEqual(audit["split_overlapping_candidates"], 1)
         self.assertFalse(audit["public_question_artifact_answer_key_included"])
         self.assertEqual(audit["excluded_candidates"][0]["reference"], "Mishneh Torah, Slaves 1:1")
         self.assertFalse(audit["permissions"]["private_blind_permissions_granted"] > 0)
