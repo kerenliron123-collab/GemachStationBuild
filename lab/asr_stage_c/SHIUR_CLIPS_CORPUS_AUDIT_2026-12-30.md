@@ -46,3 +46,13 @@ The sampled reference text is predominantly English with embedded Hebrew and tra
 - Research fit: potential supplementary English-led Torah shiur / code-switch diagnostic only; not the primary Hebrew ASR blind test.
 - No training data, blind-test material, model weights, production files or `main` were changed by this recheck.
 - Only repository metadata, a bounded 24 KB manifest prefix, the 50-ID text file and file-tree metadata were inspected; no audio payload was read.
+## Follow-up metadata verification — 30 December 2026
+
+A further read-only check against the live Hugging Face metadata and Dataset Viewer confirmed:
+
+- Repository remains public and ungated, with observed revision `0fe106fc0a9dc776c4def06b72f958a2a160d311`; the repository metadata still returns no declared license.
+- The uploader profile `yaacovgg` has no public bio or social/contact links exposed by the profile endpoint. The account currently lists this dataset as its only repository and has no public discussions on this dataset.
+- The Dataset Viewer structure currently exposes exactly one `default/test` split, 50 rows, one string column named `text`; the viewer's Parquet representation is only 1,150 bytes. This is not the full `manifest.csv` schema and does not establish that the 50-row viewer table corresponds to the 50 shiur-level IDs in `test_shiurim.txt`.
+- The metadata does not provide a public contact route or an explicit grant. No owner response or permission evidence was found in the repository metadata/profile/community surface checked.
+
+Operational decision is unchanged: keep `pending_rights_and_provenance`; do not download or use the audio/transcript corpus. Next useful action is to obtain written rights/provenance and the complete manifest/tree mapping from the uploader through a verified contact route. Do not treat the lack of a visible contact link as permission or as proof that permission cannot be obtained.
