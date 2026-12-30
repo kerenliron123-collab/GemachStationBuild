@@ -177,3 +177,23 @@ The complete import adds comparisons against original source-entry IDs, original
 The auditor/identity matching tests passed in [run 52838380677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52838380677), 75/75 plus compileall.
 
 Access reminder: the user reported approval, but actual row reading for \`keren123mor\` still returns a gated/not-granted error in the last authenticated probe. Do not import or assert access until a real row is readable.
+## Additional blind-test independence minimum — 30 December 2026
+
+The blind-test gate now distinguishes **number of clips** from **number of independent recordings**:
+- Keep `--min-test-clips 20` to require at least 20 reviewed test clips.
+- Also require `--min-test-recordings 20` to require at least 20 distinct `recording_hash` groups in Test.
+- The CLI defaults to 20 distinct test recordings. The test manifest still has to be recording-disjoint from Train and Validation.
+- Multiple chunks cut from the same lesson count as one recording group, not as multiple independent sources.
+
+Updated command:
+
+```bash
+python lab/asr_stage_c/verify_human_reviewed_test.py \
+  --manifest fresh_reviewed_manifest.jsonl \
+  --audio-root fresh_audio \
+  --output-dir fresh_test_gate \
+  --min-test-clips 20 \
+  --min-test-recordings 20
+```
+
+The Python function accepts an explicit lower threshold for small unit fixtures; operational CLI runs default to 20 distinct recording groups. A regression test ensures that one recording split into multiple clips cannot satisfy a 20-recording minimum.
