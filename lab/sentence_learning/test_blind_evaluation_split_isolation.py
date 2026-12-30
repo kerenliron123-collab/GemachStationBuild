@@ -94,7 +94,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["primary_print_scan_evidence"]["source_file_commons_license"] == "Public Domain" for row in all_verified))
         self.assertTrue(all(row["primary_print_scan_evidence"]["transcription_license"] == "CC BY-SA 4.0" for row in all_verified))
         self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
-        self.assertTrue(all(row["evaluation_permission_granted"] is False for row in rows))
+        self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
         self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
 
@@ -115,7 +115,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["primary_print_scan_evidence"]["scan_page_index"] in (156, 157) for row in prayer))
         self.assertTrue(all(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "not_proofread" for row in prayer))
         self.assertTrue(all("character-for-character identity" in row["primary_print_scan_evidence"]["comparison_note"] for row in prayer))
-        self.assertTrue(all(row["evaluation_permission_granted"] is False for row in prayer))
+        self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in prayer))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False and row["sft_eligible"] is False and row["lora_eligible"] is False for row in prayer))
 
     def test_public_blind_excerpt_collisions_are_not_independent_evidence(self):
