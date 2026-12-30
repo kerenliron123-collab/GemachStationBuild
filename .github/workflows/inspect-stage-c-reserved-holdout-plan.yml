@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: inspect-stagec-holdout-plan-\${{ github.ref }}
+  group: inspect-stagec-holdout-plan-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -67,7 +67,7 @@ jobs:
       - name: Run synthetic reserved-holdout and plan-only tests
         working-directory: lab/sentence_learning
         env:
-          PYTHONPATH: \${{ github.workspace }}/build/stagec-reserved-plan
+          PYTHONPATH: ${{ github.workspace }}/build/stagec-reserved-plan
         run: python -m unittest -v test_stagec_reserved_holdout_plan
 
       - name: Validate the real hash-only reservation manifest
