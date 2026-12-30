@@ -392,6 +392,7 @@ def build(
     source_registry_path: Path,
     permissions_path: Path,
     public_excerpt_reservations_path: Path,
+    stagec_split_hashes_path: Path,
     cache_dir: Path,
     output_dir: Path,
 ) -> dict[str, Any]:
@@ -406,6 +407,12 @@ def build(
 
     protected_sources = plan.load_sources(source_registry_path, permissions_path)
     public_excerpt_reservations = load_public_excerpt_reservations(public_excerpt_reservations_path)
+    stagec_split_hashes = load_stagec_split_hashes(stagec_split_hashes_path)
+    stagec_hash_to_splits: dict[str, set[str]] = defaultdict(set)
+    for stagec_split, digests in stagec_split_hashes.items():
+        for digest in digests:
+            stagec_hash_to_splits[digest].add(stagec_split)
+    stagec_segment_match_counts: Counter[str] = Counter()
     excerpt_hash_to_ids: dict[str, set[str]] = defaultdict(set)
     for row in public_excerpt_reservations:
         excerpt_hash_to_ids[row["normalized_text_sha256"]].add(row["question_id"])
