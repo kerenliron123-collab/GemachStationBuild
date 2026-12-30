@@ -167,7 +167,7 @@ jobs:
           assert not (root / "test.jsonl").exists()
           print(json.dumps({
               "archive_sha256": source["archive_sha256"],
-              "index_sha256": index["index_sha256"],
+              "index_sha256": manifest["source_index_sha256"],
               "book_xml_files": source["unmarked_book_count"],
               "dh_files_excluded": source["dh_book_count_excluded_from_text_corpus"],
               "train_examples": len(all_rows["train"]),
