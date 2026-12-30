@@ -102,6 +102,29 @@ def make_record(
     }
 
 
+def load_public_excerpt_reservations(path: Path) -> list[dict[str, str]]:
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict) or doc.get("schema_version") != 1:
+        raise ValueError("Public excerpt reservation file must use schema_version=1.")
+    if doc.get("answer_key_opened") is not False or doc.get("answer_key_downloaded") is not False:
+        raise ValueError("Public excerpt reservation metadata indicates answer-key access.")
+    rows = doc.get("questions")
+    if not isinstance(rows, list) or len(rows) != 15:
+        raise ValueError("Expected exactly the 15 approved hash-only public excerpt reservations.")
+    seen_ids: set[str] = set()
+    seen_hashes: set[str] = set()
+    for row in rows:
+        qid = str(row.get("question_id", "")).strip()
+        digest = str(row.get("normalized_text_sha256", "")).lower()
+        if not qid or qid in seen_ids or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("Public excerpt reservations contain a missing/duplicate ID or invalid SHA-256.")
+        if digest in seen_hashes:
+            raise ValueError("Public excerpt reservations contain duplicate normalized hashes.")
+        seen_ids.add(qid)
+        seen_hashes.add(digest)
+    return sorted(rows, key=lambda row: row["question_id"])
+
+
 def write_train_validation_artifact(
     *,
     output_dir: Path,
@@ -111,6 +134,8 @@ def write_train_validation_artifact(
     reserved_groups: list[dict[str, Any]],
     source_report: list[dict[str, Any]],
     protected_sources: list[dict[str, Any]],
+    public_excerpt_reservations: list[dict[str, str]],
+    public_excerpt_matches: dict[str, list[str]],
     leakage: dict[str, Any],
 ) -> dict[str, Any]:
     expected = {"train", "validation"}
@@ -169,6 +194,21 @@ def write_train_validation_artifact(
             for row in source_report
         ],
         "reserved_source_text_hashes": sorted(row["source_text_sha256"] for row in protected_sources),
+        "public_excerpt_question_reservations": [
+            {
+                "question_id": row["question_id"],
+                "normalized_text_sha256": row["normalized_text_sha256"],
+                "matched_chapters": public_excerpt_matches.get(row["question_id"], []),
+                "matched_chapter_count": len(public_excerpt_matches.get(row["question_id"], [])),
+            }
+            for row in public_excerpt_reservations
+        ],
+        "reserved_public_excerpt_question_ids": sorted(
+            row["question_id"] for row in public_excerpt_reservations
+        ),
+        "matched_public_excerpt_question_ids": sorted(
+            qid for qids in public_excerpt_matches.values() for qid in qids
+        ),
         "reserved_chapter_ids": reserved_chapters,
         "reserved_component_ids": reserved_component_ids,
         "reserved_component_count": len(reserved_groups),
@@ -198,8 +238,16 @@ def write_train_validation_artifact(
         "metric_eligible_private_source_count": 7,
         "public_overlap_excluded_private_source_count": 2,
         "source_coverage": "9/9",
+        "public_excerpt_question_reservations_total": len(public_excerpt_reservations),
+        "public_excerpt_question_matches_found": len({
+            qid for qids in public_excerpt_matches.values() for qid in qids
+        }),
+        "matched_public_excerpt_question_ids": sorted(
+            qid for qids in public_excerpt_matches.values() for qid in qids
+        ),
         "protected_source_chapters_in_public_splits": leakage["protected_source_chapters_in_public_splits"],
         "normalized_segment_collisions_across_public_splits": leakage["normalized_segment_collisions_across_public_splits"],
+        "public_excerpt_hash_leakage_counts": leakage["public_excerpt_hash_leakage_counts"],
         "output_hashes": output_hashes,
         "reserved_component_audit_sha256": hashlib.sha256(audit_bytes).hexdigest(),
         "blind_questions_created": False,
@@ -232,6 +280,7 @@ def build(
     file_manifest_path: Path,
     source_registry_path: Path,
     permissions_path: Path,
+    public_excerpt_reservations_path: Path,
     cache_dir: Path,
     output_dir: Path,
 ) -> dict[str, Any]:
@@ -245,6 +294,10 @@ def build(
         raise ValueError("Pinned Rambam file count/bytes changed; refusing to proceed.")
 
     protected_sources = plan.load_sources(source_registry_path, permissions_path)
+    public_excerpt_reservations = load_public_excerpt_reservations(public_excerpt_reservations_path)
+    excerpt_hash_to_ids: dict[str, set[str]] = defaultdict(set)
+    for row in public_excerpt_reservations:
+        excerpt_hash_to_ids[row["normalized_text_sha256"]].add(row["question_id"])
     gram_to_sources: dict[str, set[str]] = defaultdict(set)
     for source in protected_sources:
         for gram_hash in source["normalized_24gram_sha256s"]:
@@ -281,6 +334,7 @@ def build(
             segments = plan.flatten_strings(chapter_node)
             segment_hashes: set[str] = set()
             matched_ids: set[str] = set()
+            matched_question_ids: set[str] = set()
             exact_ids: set[str] = set()
             for segment in segments:
                 total_records += 1
@@ -288,6 +342,7 @@ def build(
                 normalized = plan.normalize(segment)
                 if normalized:
                     normalized_hash = plan.sha256(normalized)
+                    matched_question_ids.update(excerpt_hash_to_ids.get(normalized_hash, ()))
                     if len(normalized) >= plan.MIN_GRAM:
                         segment_hashes.add(normalized_hash)
                         total_normalized_hashes += 1
@@ -318,6 +373,7 @@ def build(
                 "records": len(segments),
                 "normalized_segment_hashes": segment_hashes,
                 "matched_source_ids": matched_ids,
+                "matched_public_excerpt_question_ids": matched_question_ids,
                 "exact_source_ids": exact_ids,
             }
 
@@ -330,11 +386,13 @@ def build(
             "records": 0,
             "sefarim": set(),
             "source_ids": set(),
+            "public_excerpt_question_ids": set(),
         })
         group["chapters"].append(chapter_id)
         group["records"] += stats["records"]
         group["sefarim"].add(stats["sefer"])
         group["source_ids"].update(stats["matched_source_ids"])
+        group["public_excerpt_question_ids"].update(stats["matched_public_excerpt_question_ids"])
 
     public_groups: list[dict[str, Any]] = []
     reserved_groups: list[dict[str, Any]] = []
@@ -342,9 +400,10 @@ def build(
         group["chapters"].sort()
         group["sefarim"] = sorted(group["sefarim"])
         group["source_ids"] = sorted(group["source_ids"])
+        group["public_excerpt_question_ids"] = sorted(group["public_excerpt_question_ids"])
         group["metric_eligible_source_ids"] = [sid for sid in group["source_ids"] if sid in plan.INDEPENDENT_IDS]
         group["public_overlap_excluded_source_ids"] = [sid for sid in group["source_ids"] if sid in plan.PUBLIC_OVERLAP_IDS]
-        if group["source_ids"]:
+        if group["source_ids"] or group["public_excerpt_question_ids"]:
             group["split"] = "reserved_holdout"
             reserved_groups.append(group)
         else:
@@ -373,6 +432,15 @@ def build(
             "matched_chapters": chapter_ids,
         })
 
+    public_excerpt_matches: dict[str, list[str]] = {
+        row["question_id"]: [] for row in public_excerpt_reservations
+    }
+    for chapter_id, stats in chapter_stats.items():
+        for qid in stats["matched_public_excerpt_question_ids"]:
+            public_excerpt_matches[qid].append(chapter_id)
+    for qid in public_excerpt_matches:
+        public_excerpt_matches[qid] = sorted(set(public_excerpt_matches[qid]))
+
     # Check split-level normalized uniqueness and protected-source isolation.
     split_hash_sets = {"train": set(), "validation": set(), "test": set()}
     split_record_counts = {"train": 0, "validation": 0, "test": 0}
@@ -395,6 +463,21 @@ def build(
         "train_test": len(split_hash_sets["train"] & split_hash_sets["test"]),
         "validation_test": len(split_hash_sets["validation"] & split_hash_sets["test"]),
     }
+    excerpt_hashes = {row["normalized_text_sha256"] for row in public_excerpt_reservations}
+    excerpt_hash_leakage = {"train": 0, "validation": 0, "test": 0}
+    for file_entry, document in downloaded:
+        source_path = str(file_entry["path"])
+        for chapter_index, chapter_node in enumerate(document["text"], 1):
+            chapter_id = f"{source_path}#chapter={chapter_index}"
+            split = chapter_to_group[chapter_id]["split"]
+            if split not in excerpt_hash_leakage:
+                continue
+            for segment in plan.flatten_strings(chapter_node):
+                normalized = plan.normalize(segment)
+                if normalized and plan.sha256(normalized) in excerpt_hashes:
+                    excerpt_hash_leakage[split] += 1
+    if excerpt_hash_leakage["train"] or excerpt_hash_leakage["validation"]:
+        raise ValueError(f"Public excerpt hash leakage into Train/Validation: {excerpt_hash_leakage}")
     if any(split_collisions.values()):
         raise ValueError(f"Normalized segments cross Rambam public splits: {split_collisions}")
 
@@ -475,11 +558,14 @@ def build(
         reserved_groups=reserved_groups,
         source_report=source_report,
         protected_sources=protected_sources,
+        public_excerpt_reservations=public_excerpt_reservations,
+        public_excerpt_matches=public_excerpt_matches,
         leakage={
             "protected_source_chapters_in_public_splits": {
                 "train": 0, "validation": 0, "test": 0
             },
             "normalized_segment_collisions_across_public_splits": split_collisions,
+            "public_excerpt_hash_leakage_counts": excerpt_hash_leakage,
         },
     )
 
@@ -489,6 +575,7 @@ def main() -> int:
     parser.add_argument("--file-manifest", type=Path, required=True)
     parser.add_argument("--source-registry", type=Path, required=True)
     parser.add_argument("--permissions", type=Path, required=True)
+    parser.add_argument("--public-excerpt-reservations", type=Path, required=True)
     parser.add_argument("--cache-dir", type=Path, default=Path("build/rambam-source-cache"))
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -496,6 +583,7 @@ def main() -> int:
         file_manifest_path=args.file_manifest,
         source_registry_path=args.source_registry,
         permissions_path=args.permissions,
+        public_excerpt_reservations_path=args.public_excerpt_reservations,
         cache_dir=args.cache_dir,
         output_dir=args.output,
     )
@@ -510,6 +598,8 @@ def main() -> int:
         "protected_sources": manifest["private_source_count"],
         "metric_eligible_private_sources": manifest["metric_eligible_private_source_count"],
         "public_overlap_exclusions": manifest["public_overlap_excluded_private_source_count"],
+        "public_excerpt_reservations": manifest["public_excerpt_question_reservations_total"],
+        "public_excerpt_matches_found": manifest["public_excerpt_question_matches_found"],
         "blind_questions_created": False,
         "answer_key_created": False,
         "training_started": False,
