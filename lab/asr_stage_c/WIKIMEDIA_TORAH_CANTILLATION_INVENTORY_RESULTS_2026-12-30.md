@@ -113,3 +113,6 @@ The Wikitext index gives the aliyah name but no exact verse range for these five
 ## Decision
 
 The 13 CC0/Public Domain files form a practical first *candidate review queue* for the Tanakh cantillation lane, not an approved training corpus. The major constraints are the missing verse ranges for 12/13 files, shared passage/session groupings, no local audio hashes/listening verification yet, and the model-derivative review for the much larger CC BY-SA portion of the corpus. Keep this entire lane separate from Gemara shiur ASR.
+## Machine-readable candidate review queue
+
+Created `WIKIMEDIA_TORAH_CANTILLATION_CANDIDATE_QUEUE_2026-12-30.jsonl` with 13 rows, one for each individually checked CC0/Public Domain file page. Each row includes the Commons file page, asserted file-level licence, Commons SHA-1, index passage/aliyah fields, reader label, melody/pronunciation, grouping key, and fail-closed defaults: `rights_approved=false`, `training_approval=not_approved`, `audio_payload_downloaded=false`, and no local SHA-256 yet. This is a review queue only; it is not an SFT/ASR manifest and must not be passed to a trainer.
