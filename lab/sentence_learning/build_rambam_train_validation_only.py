@@ -12,7 +12,9 @@ import argparse
 import concurrent.futures
 import gzip
 import hashlib
+import html
 import json
+import unicodedata
 import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -29,6 +31,21 @@ def flatten_with_paths(node: Any, path: tuple[int, ...] = ()):
     elif isinstance(node, list):
         for index, value in enumerate(node):
             yield from flatten_with_paths(value, path + (index,))
+
+
+def normalize_public_excerpt(value: str) -> str:
+    """Match the Stage C public-excerpt normalization exactly."""
+    value = html.unescape(unicodedata.normalize("NFKC", value)).lower()
+    chars: list[str] = []
+    for char in value:
+        category = unicodedata.category(char)
+        if category.startswith("M"):
+            continue
+        if category.startswith("P") or category.startswith("S"):
+            chars.append(" ")
+        else:
+            chars.append(char)
+    return " ".join("".join(chars).split())
 
 
 def source_url(path: str) -> str:
@@ -342,7 +359,7 @@ def build(
                 normalized = plan.normalize(segment)
                 if normalized:
                     normalized_hash = plan.sha256(normalized)
-                    matched_question_ids.update(excerpt_hash_to_ids.get(normalized_hash, ()))
+                    matched_question_ids.update(excerpt_hash_to_ids.get(plan.sha256(normalize_public_excerpt(segment)), ()))
                     if len(normalized) >= plan.MIN_GRAM:
                         segment_hashes.add(normalized_hash)
                         total_normalized_hashes += 1
@@ -473,10 +490,10 @@ def build(
             if split not in excerpt_hash_leakage:
                 continue
             for segment in plan.flatten_strings(chapter_node):
-                normalized = plan.normalize(segment)
+                normalized = normalize_public_excerpt(segment)
                 if normalized and plan.sha256(normalized) in excerpt_hashes:
                     excerpt_hash_leakage[split] += 1
-    if excerpt_hash_leakage["train"] or excerpt_hash_leakage["validation"]:
+    if any(excerpt_hash_leakage.values()):
         raise ValueError(f"Public excerpt hash leakage into Train/Validation: {excerpt_hash_leakage}")
     if any(split_collisions.values()):
         raise ValueError(f"Normalized segments cross Rambam public splits: {split_collisions}")
