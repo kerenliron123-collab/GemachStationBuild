@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently audit a public Train/Validation-only Stage C artifact."""
+"""Independent hash/count-only audit of the public Stage C Train/Validation artifact."""
 from __future__ import annotations
 
 import argparse
@@ -9,6 +9,11 @@ import html
 import json
 import unicodedata
 from pathlib import Path
+from typing import Any
+
+
+EXPECTED_SOURCE_SHA256 = "2dbb392e25fe39fc50c4afd64106f318eabbaf83fe0325529c0d184b964f1a45"
+EXPECTED_FILES = {"train.jsonl.gz", "validation.jsonl.gz", "public-splits-manifest.json"}
 
 
 def sha256(value: str) -> str:
@@ -26,40 +31,31 @@ def normalize(value: str) -> str:
             chars.append(" ")
         else:
             chars.append(char)
-    return " ".join("".join(chars).split())
+    result = " ".join("".join(chars).split())
+    if not result:
+        raise ValueError("A public split row normalized to empty text.")
+    return result
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--holdout-manifest", type=Path, required=True)
-    parser.add_argument("--pending-quarantine-manifest", type=Path, required=True)
-    args = parser.parse_args()
-
-    output = args.output_dir
-    expected_files = {
-        "train.jsonl.gz",
-        "validation.jsonl.gz",
-        "public-splits-manifest.json",
-    }
-    actual_files = {path.name for path in output.iterdir()}
-    if actual_files != expected_files:
+def verify(output: Path, holdout_path: Path, pending_path: Path) -> dict[str, Any]:
+    actual_files = {p.name for p in output.iterdir() if p.is_file()}
+    if actual_files != EXPECTED_FILES:
         raise ValueError(f"Unexpected public-only output files: {sorted(actual_files)}")
+    if any(p.is_dir() for p in output.iterdir()):
+        raise ValueError("Unexpected directory exists inside the public split artifact.")
 
     manifest = json.loads((output / "public-splits-manifest.json").read_text(encoding="utf-8"))
-    holdout = json.loads(args.holdout_manifest.read_text(encoding="utf-8"))
-    pending_doc = json.loads(args.pending_quarantine_manifest.read_text(encoding="utf-8"))
-    if pending_doc.get("schema_version") != "pending-source-quarantine-v1" or pending_doc.get("status") != "pending_only_not_permissioned":
-        raise ValueError("Pending quarantine manifest is not a pending-only quarantine record.")
-    if pending_doc.get("policy", {}).get("blind_evaluation_permission") is not False or pending_doc.get("policy", {}).get("metric_eligible") is not False:
-        raise ValueError("Pending quarantine source has an invalid permission scope.")
-    pending_sources = pending_doc.get("sources", [])
-    if len(pending_sources) != 2:
-        raise ValueError("Expected two pending source records.")
-    if manifest.get("schema_version") != "stagec-public-train-validation-only-v1":
-        raise ValueError("Unexpected public split manifest schema.")
-    if manifest.get("mode") != "public_splits_only":
-        raise ValueError("Output manifest is not public_splits_only.")
+    holdout = json.loads(holdout_path.read_text(encoding="utf-8"))
+    pending_doc = json.loads(pending_path.read_text(encoding="utf-8"))
+
+    if manifest.get("schema_version") != "stagec-public-train-validation-only-v1" or manifest.get("mode") != "public_splits_only":
+        raise ValueError("Public split manifest schema/mode is incorrect.")
+    if manifest.get("source_input_sha256") != EXPECTED_SOURCE_SHA256:
+        raise ValueError("Public split manifest is not linked to the pinned licensed source input.")
+    if manifest.get("source_texts_in_manifest") is not False:
+        raise ValueError("Public split manifest must not contain source text.")
+    if manifest.get("only_data_files") != ["train.jsonl.gz", "validation.jsonl.gz"]:
+        raise ValueError("Manifest does not declare exactly the two public data files.")
 
     forbidden = manifest.get("forbidden_outputs") or {}
     required_false = (
@@ -70,141 +66,268 @@ def main() -> int:
         "checkpoint_written", "model_weights_changed",
     )
     if any(forbidden.get(key) is not False for key in required_false):
-        raise ValueError(f"Forbidden output or action flag is not false: {forbidden}")
+        raise ValueError(f"Forbidden output/action flag is not false: {forbidden}")
 
     protected_rows = holdout.get("sources", []) + holdout.get("out_of_scope_sources", [])
-    if len(protected_rows) != 20:
-        raise ValueError(f"Expected exactly 20 independently metric-eligible protected sources, found {len(protected_rows)}.")
-    source_hashes = {row["source_text_sha256"] for row in protected_rows}
-    pending_hashes = {row["source_text_sha256"] for row in pending_sources}
-    pending_grams = {gram for row in pending_sources for gram in row["normalized_24gram_sha256s"]}
-    source_grams = {
-        gram
+    if len(protected_rows) != 20 or len(holdout.get("sources", [])) != 13 or len(holdout.get("out_of_scope_sources", [])) != 7:
+        raise ValueError("The current holdout manifest must contain 13 Stage C + 7 out-of-scope protected sources.")
+    excerpts = holdout.get("legacy_public_excerpt_reservations", [])
+    if len(excerpts) != 15:
+        raise ValueError(f"Expected 15 public excerpt reservations, found {len(excerpts)}.")
+
+    pending_sources = pending_doc.get("sources", [])
+    if (
+        pending_doc.get("schema_version") != "pending-source-quarantine-v1"
+        or pending_doc.get("status") != "pending_only_not_permissioned"
+        or len(pending_sources) != 2
+        or pending_doc.get("source_count") != 2
+    ):
+        raise ValueError("Pending-source quarantine manifest must describe exactly two pending-only sources.")
+    pending_policy = pending_doc.get("policy") or {}
+    for key in (
+        "source_text_in_manifest", "blind_evaluation_permission",
+        "metric_eligible", "train_or_validation_allowed",
+        "runtime_retrieval_allowed", "sft_allowed", "lora_allowed",
+        "model_weights_update_allowed",
+    ):
+        if pending_policy.get(key) is not False:
+            raise ValueError(f"Pending-source policy incorrectly enables {key}.")
+    expected_pending_refs = {
+        "Shulchan Arukh, Choshen Mishpat 312:14",
+        "Shulchan Arukh, Choshen Mishpat 34:34",
+    }
+    if {row.get("reference") for row in pending_sources} != expected_pending_refs:
+        raise ValueError("Pending-source quarantine does not match the two unchecked Choshen Mishpat pages.")
+
+    reserved_source_hashes = {str(row["source_text_sha256"]) for row in protected_rows}
+    reserved_source_grams = {
+        str(gram)
         for row in protected_rows
-        for gram in row["normalized_24gram_sha256s"]
+        for gram in row.get("normalized_24gram_sha256s", [])
     }
-    excerpt_hashes = {
-        row["normalized_text_sha256"]
-        for row in holdout.get("legacy_public_excerpt_reservations", [])
+    pending_source_hashes = {str(row["source_text_sha256"]) for row in pending_sources}
+    pending_source_grams = {
+        str(gram)
+        for row in pending_sources
+        for gram in row.get("normalized_24gram_sha256s", [])
     }
-    if len(excerpt_hashes) != 8:
-        raise ValueError("Expected exactly eight legacy public excerpt reservations.")
+    excerpt_hashes = {str(row["normalized_text_sha256"]) for row in excerpts}
+    excerpt_ids = {str(row["question_id"]) for row in excerpts}
+    if len(reserved_source_hashes) != 20 or len(excerpt_hashes) != 15 or len(excerpt_ids) != 15:
+        raise ValueError("The protected source and public-excerpt hash/ID sets are incomplete.")
+
+    reserved = manifest.get("reserved_holdout") or {}
+    if (
+        reserved.get("source_count") != 20
+        or reserved.get("stagec_source_count") != 13
+        or reserved.get("out_of_scope_rambam_source_count") != 7
+        or reserved.get("record_count") != 1201
+        or reserved.get("component_count") != 44
+    ):
+        raise ValueError(f"Reserved-holdout count mismatch: {reserved}")
+    if set(reserved.get("reserved_source_hashes", [])) != reserved_source_hashes:
+        raise ValueError("Manifest reserved-source hashes do not match the current 20-source reservation manifest.")
+    if set(reserved.get("reserved_public_excerpt_hashes", [])) != excerpt_hashes:
+        raise ValueError("Manifest public-excerpt hashes do not match all 15 exclusions.")
+    if set(reserved.get("reserved_public_excerpt_question_ids", [])) != excerpt_ids:
+        raise ValueError("Manifest public-excerpt question IDs do not match all 15 exclusions.")
+    reserved_component_ids = set(reserved.get("reserved_component_ids", []))
+    if len(reserved_component_ids) != 44:
+        raise ValueError("Manifest must contain 44 distinct hashed reserved component IDs.")
+
+    pending = manifest.get("pending_source_quarantine") or {}
+    expected_pending_removals = {"train": 22, "validation": 19, "test": 0}
+    pending_component_ids = set(pending.get("component_ids", []))
+    if (
+        pending.get("source_count") != 2
+        or pending.get("record_count") != 41
+        or pending.get("component_count") != 4
+        or pending.get("matched_source_group_key_count") != 4
+        or pending.get("public_records_removed_by_split") != expected_pending_removals
+        or pending.get("metric_eligible") is not False
+        or pending.get("private_blind_permission") is not False
+        or pending.get("sft_eligible") is not False
+        or pending.get("lora_eligible") is not False
+        or len(pending_component_ids) != 4
+    ):
+        raise ValueError(f"Pending-source quarantine result mismatch: {pending}")
+
+    if manifest.get("train_validation_normalized_content_collisions") != 0:
+        raise ValueError("Manifest normalized Train/Validation collision count is not zero.")
+    if manifest.get("train_validation_record_id_collisions") != 0:
+        raise ValueError("Manifest Train/Validation record-ID collision count is not zero.")
 
     split_hashes: dict[str, set[str]] = {}
     split_raw_hashes: dict[str, set[str]] = {}
     split_ids: dict[str, set[str]] = {}
+    split_components: dict[str, set[str]] = {}
     counts: dict[str, int] = {}
-    output_details: dict[str, dict[str, str | int]] = {}
+    details: dict[str, dict[str, str | int]] = {}
+    exact_source_leakage = 0
+    source_24gram_leakage = 0
+    pending_exact_leakage = 0
+    pending_24gram_leakage = 0
+    excerpt_leakage = 0
+    reserved_component_leakage = 0
+    pending_component_leakage = 0
 
     for split in ("train", "validation"):
-        path = output / f"{split}.jsonl.gz"
+        file_path = output / f"{split}.jsonl.gz"
+        compressed_digest = hashlib.sha256(file_path.read_bytes()).hexdigest()
         normalized_hashes: set[str] = set()
-        ids: set[str] = set()
         raw_hashes: set[str] = set()
+        ids: set[str] = set()
+        components: set[str] = set()
         count = 0
         uncompressed = hashlib.sha256()
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
+        with gzip.open(file_path, "rt", encoding="utf-8") as handle:
             for line_number, line in enumerate(handle, 1):
                 if not line.strip():
                     continue
                 uncompressed.update(line.encode("utf-8"))
                 row = json.loads(line)
+                if not isinstance(row, dict):
+                    raise ValueError(f"Non-object row in {split}:{line_number}.")
                 if row.get("split") != split:
                     raise ValueError(f"Incorrect split label in {split}:{line_number}.")
                 record_id = str(row.get("record_id", "")).strip()
-                if not record_id or record_id in ids:
-                    raise ValueError(f"Missing or duplicate record_id in {split}:{line_number}.")
-                ids.add(record_id)
+                component_id = str(row.get("split_component_id", "")).strip()
+                source_hash = str(row.get("source_text_sha256", "")).lower()
                 text = row.get("text")
+                if not record_id or record_id in ids:
+                    raise ValueError(f"Missing/duplicate record_id in {split}:{line_number}.")
+                if not component_id:
+                    raise ValueError(f"Missing split_component_id in {split}:{line_number}.")
+                if len(source_hash) != 64:
+                    raise ValueError(f"Missing/malformed source_text_sha256 in {split}:{line_number}.")
                 if not isinstance(text, str) or not text.strip():
                     raise ValueError(f"Empty text in {split}:{line_number}.")
-                source_sha = row.get("source_text_sha256")
-                if source_sha in source_hashes:
-                    raise ValueError(f"Exact protected-source SHA leakage in {split}:{record_id}.")
-                if source_sha in pending_hashes:
-                    raise ValueError(f"Unchecked pending-source exact SHA leakage in {split}:{record_id}.")
+                if not row.get("reference") or not row.get("license") or not row.get("version_title"):
+                    raise ValueError(f"Missing reference/license/edition provenance in {split}:{line_number}.")
+
                 normalized = normalize(text)
                 digest = sha256(normalized)
+                if source_hash in reserved_source_hashes:
+                    exact_source_leakage += 1
+                if source_hash in pending_source_hashes:
+                    pending_exact_leakage += 1
                 if digest in excerpt_hashes:
-                    raise ValueError(f"Legacy excerpt leakage in {split}:{record_id}.")
+                    excerpt_leakage += 1
+                if component_id in reserved_component_ids:
+                    reserved_component_leakage += 1
+                if component_id in pending_component_ids:
+                    pending_component_leakage += 1
+
                 if len(normalized) >= 24:
                     for index in range(len(normalized) - 23):
                         gram = sha256(normalized[index:index + 24])
-                        if gram in source_grams:
-                            raise ValueError(f"Protected-source normalized 24-gram leakage in {split}:{record_id}.")
-                        if gram in pending_grams:
-                            raise ValueError(f"Unchecked pending-source normalized 24-gram leakage in {split}:{record_id}.")
+                        if gram in reserved_source_grams:
+                            source_24gram_leakage += 1
+                        if gram in pending_source_grams:
+                            pending_24gram_leakage += 1
+
+                ids.add(record_id)
+                components.add(component_id)
                 normalized_hashes.add(digest)
                 raw_hashes.add(sha256(text))
                 count += 1
 
+        counts[split] = count
         split_hashes[split] = normalized_hashes
         split_raw_hashes[split] = raw_hashes
         split_ids[split] = ids
-        counts[split] = count
-        output_details[split] = {
+        split_components[split] = components
+        file_meta = manifest.get(split) or {}
+        if (
+            file_meta.get("records") != count
+            or file_meta.get("compressed_gzip_sha256") != compressed_digest
+            or file_meta.get("uncompressed_jsonl_sha256") != uncompressed.hexdigest()
+        ):
+            raise ValueError(f"{split} file digest/record count does not match the public split manifest.")
+        details[split] = {
             "records": count,
+            "bytes": file_path.stat().st_size,
+            "compressed_gzip_sha256": compressed_digest,
             "uncompressed_jsonl_sha256": uncompressed.hexdigest(),
             "unique_normalized_text_hashes": len(normalized_hashes),
             "unique_record_ids": len(ids),
+            "unique_split_components": len(components),
         }
 
     normalized_collisions = len(split_hashes["train"] & split_hashes["validation"])
-    id_collisions = len(split_ids["train"] & split_ids["validation"])
     raw_collisions = len(split_raw_hashes["train"] & split_raw_hashes["validation"])
-    if normalized_collisions or id_collisions or raw_collisions:
+    id_collisions = len(split_ids["train"] & split_ids["validation"])
+    component_collisions = len(split_components["train"] & split_components["validation"])
+    if any((normalized_collisions, raw_collisions, id_collisions, component_collisions)):
         raise ValueError(
-            f"Train/Validation collisions: normalized={normalized_collisions}, ids={id_collisions}, raw={raw_collisions}"
+            "Train/Validation collision counts are non-zero: "
+            f"normalized={normalized_collisions}, raw={raw_collisions}, "
+            f"record_ids={id_collisions}, components={component_collisions}"
+        )
+    if any((exact_source_leakage, source_24gram_leakage, pending_exact_leakage, pending_24gram_leakage, excerpt_leakage, reserved_component_leakage, pending_component_leakage)):
+        raise ValueError(
+            "Protected content/component leakage detected: "
+            f"source_exact={exact_source_leakage}, source_24gram={source_24gram_leakage}, "
+            f"pending_exact={pending_exact_leakage}, pending_24gram={pending_24gram_leakage}, "
+            f"excerpt={excerpt_leakage}, reserved_components={reserved_component_leakage}, "
+            f"pending_components={pending_component_leakage}"
         )
 
-    expected = {"train": 100909, "validation": 12235}
-    if counts != expected:
-        raise ValueError(f"Public split record counts differ from reviewed plan: {counts}")
-
-    reserved = manifest.get("reserved_holdout") or {}
-    if reserved.get("source_count") != 20 or reserved.get("record_count") != 1157 or reserved.get("component_count") != 41:
-        raise ValueError(f"Reserved holdout counts differ from reviewed plan: {reserved}")
-    pending = manifest.get("pending_source_quarantine") or {}
-    if pending.get("source_count") != 2 or pending.get("record_count") != 41 or pending.get("component_count") != 4:
-        raise ValueError(f"Pending-source quarantine counts differ from reviewed plan: {pending}")
-    if pending.get("matched_source_group_key_count") != 4:
-        raise ValueError(f"Pending-source quarantine group count differs from reviewed plan: {pending}")
-    if pending.get("public_records_removed_by_split") != {"train": 22, "validation": 19, "test": 0}:
-        raise ValueError(f"Pending-source quarantine split removals differ from reviewed plan: {pending}")
-    if pending.get("metric_eligible") is not False or pending.get("private_blind_permission") is not False:
-        raise ValueError("Pending records were incorrectly marked Blind-authorized or metric-eligible.")
-
-    if manifest.get("train_validation_normalized_content_collisions") != 0:
-        raise ValueError("Manifest normalized leakage count is not zero.")
-    if manifest.get("train_validation_record_id_collisions") != 0:
-        raise ValueError("Manifest record-ID leakage count is not zero.")
-    if manifest.get("source_texts_in_manifest") is not False:
-        raise ValueError("Output manifest must not contain protected source text.")
+    expected_counts = {"train": 100909, "validation": 12235}
+    if counts != expected_counts:
+        raise ValueError(f"Train/Validation counts differ from the reviewed source snapshot: {counts}")
 
     result = {
-        "status": "public_splits_only_passed",
+        "status": "public_splits_only_independently_verified",
+        "source_input_sha256": manifest.get("source_input_sha256"),
         "files": sorted(actual_files),
-        "train": output_details["train"],
-        "validation": output_details["validation"],
-        "reserved_sources": reserved["source_count"],
-        "reserved_records": reserved["record_count"],
-        "reserved_components": reserved["component_count"],
-        "legacy_excerpts_reserved": len(excerpt_hashes),
-        "pending_quarantine_sources": pending["source_count"],
-        "pending_quarantine_records": pending["record_count"],
-        "pending_quarantine_components": pending["component_count"],
-        "pending_quarantine_source_text_or_quote_leakage": 0,
-        "train_validation_normalized_collisions": normalized_collisions,
-        "train_validation_record_id_collisions": id_collisions,
-        "protected_source_exact_or_24gram_leakage": 0,
-        "legacy_excerpt_leakage": 0,
+        "train": details["train"],
+        "validation": details["validation"],
+        "protected_sources_reserved": 20,
+        "stagec_sources_reserved": 13,
+        "out_of_scope_rambam_sources_reserved": 7,
+        "public_excerpt_ids_reserved": 15,
+        "reserved_holdout_records": 1201,
+        "reserved_holdout_components": len(reserved_component_ids),
+        "pending_source_quarantine_sources": 2,
+        "pending_source_quarantine_records": 41,
+        "pending_source_quarantine_components": len(pending_component_ids),
+        "leakage_counts": {
+            "normalized_train_validation": normalized_collisions,
+            "raw_train_validation": raw_collisions,
+            "record_id_train_validation": id_collisions,
+            "component_train_validation": component_collisions,
+            "reserved_source_exact_sha": exact_source_leakage,
+            "reserved_source_normalized_24gram": source_24gram_leakage,
+            "pending_source_exact_sha": pending_exact_leakage,
+            "pending_source_normalized_24gram": pending_24gram_leakage,
+            "public_excerpt_full_normalized_hash": excerpt_leakage,
+            "reserved_component_ids": reserved_component_leakage,
+            "pending_component_ids": pending_component_leakage,
+        },
         "test_written": False,
         "blind_questions_created": False,
         "answer_key_created": False,
-        "blind_packet_created": False,
+        "answer_key_opened": False,
+        "packet_created": False,
+        "inference_run": False,
+        "scoring_run": False,
         "training_started": False,
         "model_weights_changed": False,
     }
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--holdout-manifest", type=Path, required=True)
+    parser.add_argument("--pending-quarantine-manifest", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    args = parser.parse_args()
+    result = verify(args.output_dir, args.holdout_manifest, args.pending_quarantine_manifest)
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
