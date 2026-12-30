@@ -34,7 +34,7 @@ The same patch applier and candidate patch were tested in the research branch in
 - Standalone normalized-grouping prototype tests: 10/10 passed.
 - Patched Stage C candidate builder tests: 9/9 passed.
 
-The PR-only workflow passed on clean PR #9 head `f7d71c0880e81e933b10fa46b6f3220612b0bde8` in GitHub Actions run `52838589045`. The initial candidate suite had 9/9 tests; focused tests are now being added for the sparse mixed-domain fallback, unchanged single-domain fail-closed behavior, and normal three-way splitting. The workflow intentionally does not download the source corpus, create the Train/Validation/Blind artifacts, or access an answer key.
+The PR-only workflow passed on clean PR #9 head `b2f48b1071bb3ccae8c13222cc5eb30d11142b78` in GitHub Actions run `52839451492`: **12/12 tests passed**. This includes three focused cases for (a) assigning fewer than three mixed-domain components to Train, (b) retaining the fail-closed error for fewer than three single-domain components, and (c) allowing all three partitions when there are three mixed-domain components. The global normalized-duplicate integration test also passes. The static normalized-leakage and manifest safeguards passed. The workflow intentionally does not download the source corpus, create the Train/Validation/Blind artifacts, or access an answer key.
 
 ## Important risks and review points
 
