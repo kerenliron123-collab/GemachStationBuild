@@ -1,0 +1,62 @@
+name: Stage C normalized split patch tests
+
+on:
+  pull_request:
+    branches:
+      - torah-lab-stage-c
+    paths:
+      - .github/workflows/stagec-normalized-split-patch-tests.yml
+      - .github/workflows/prepare-torah-training-test-corpora.yml
+      - lab/training_data/build_torah_corpora.py.gz
+      - lab/training_data/test_build_torah_corpora.py.gz
+      - lab/training_data/apply_normalized_content_split_patch.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stagec-normalized-split-patch-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate and unpack pinned builder and tests
+        run: |
+          gzip -t lab/training_data/build_torah_corpora.py.gz
+          gzip -t lab/training_data/test_build_torah_corpora.py.gz
+          gzip -dc lab/training_data/build_torah_corpora.py.gz > build_torah_corpora.py
+          gzip -dc lab/training_data/test_build_torah_corpora.py.gz > test_build_torah_corpora.py
+      - name: Apply patch to isolated candidate copy
+        run: |
+          python lab/training_data/apply_normalized_content_split_patch.py \
+            --builder build_torah_corpora.py \
+            --tests test_build_torah_corpora.py \
+            --output-dir build/patched-builder
+      - name: Compile patch applier
+        run: python -m py_compile lab/training_data/apply_normalized_content_split_patch.py
+      - name: Run patched builder regression and reference tests
+        working-directory: build/patched-builder
+        run: python -m unittest -v
+      - name: Confirm normalized leakage gate and manifest metadata exist
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("build/patched-builder/build_torah_corpora.py").read_text(encoding="utf-8")
+          required = (
+              "normalized_content_for_split",
+              "split_normalized_content_leakage_counts",
+              "Normalized-content leakage across partitions",
+              "normalized-content:",
+          )
+          missing = [item for item in required if item not in source]
+          if missing:
+              raise SystemExit(f"Patch output is missing required safeguards: {missing}")
+          print("NORMALIZED_SPLIT_PATCH_STATIC_GATES_OK")
+          PY
