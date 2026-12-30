@@ -1,6 +1,6 @@
 {
   "schema_version": "tanach-us-uxlc-training-rights-register-v1",
-  "status": "publisher_training_permission_verified_dataset_preparation_authorized_training_execution_blocked",
+  "status": "publisher_permission_verified_dataset_prepared_and_validated_training_execution_locked",
   "source_provider": "Tanach.us Inc.",
   "source_version": "UXLC 2.6",
   "source_build": "27.7",
@@ -51,13 +51,62 @@
   "project_training_run_authorized": false,
   "blind_quality_gate_passed": false,
   "eligible_for_dataset_creation": true,
-  "dataset_created": false,
+  "dataset_created": true,
   "training_started": false,
   "model_weights_changed": false,
-  "note_he": "אישור המשתמש מתיר יצירה ובדיקה של מאגר בלבד ממקור UXLC המאושר. דגל הזכאות הישן להכנת מאגר הוחלף בהתאם; הרשאת הרצת אימון, שער האיכות העיוור ושינוי משקולות נשארים false.",
+  "note_he": "מאגר Train/Validation ראשון נוצר ונבדק מהמקור הרשמי המאושר בלבד. הרשאת הכנת המאגר נפרדת מהרשאת הרצת אימון: project_training_run_authorized=false, blind_quality_gate_passed=false, training_started=false, model_weights_changed=false. לא הופעל SFT/LoRA ולא שונו משקולות.",
   "dataset_preparation_authorized_by_user": true,
   "dataset_preparation_approval_document": "tanach_us_uxlc_sft_dataset_preparation_approval_2026-12-28.json",
   "dataset_preparation_approval_date": "2026-12-28",
   "training_execution_authorized": false,
-  "eligibility_scope": "dataset preparation and validation only; does not authorize SFT/LoRA execution or model-weight updates"
+  "eligibility_scope": "dataset preparation and validation only; does not authorize SFT/LoRA execution or model-weight updates",
+  "dataset_created_at_utc": "2026-12-30T19:38:26Z",
+  "dataset_artifact": {
+    "workflow_run_id": 52825229528,
+    "workflow_run_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52825229528",
+    "artifact_id": 18271418983,
+    "artifact_name": "tanach-us-uxlc-sft-corpus-train-validation-20261230",
+    "artifact_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52825229528/artifacts/18271418983",
+    "artifact_size_bytes": 9229789,
+    "artifact_zip_sha256": "bd6598177a0cf3686fc57d82af6b470535a588a6ed36ce70430ff92d1c125c9f",
+    "expires_at_utc": "2027-03-30T19:38:00Z"
+  },
+  "dataset_counts": {
+    "source_book_xml_files": 39,
+    "excluded_dh_files": 5,
+    "source_chapters": 929,
+    "source_verses": 23213,
+    "included_unique_verses": 22537,
+    "total_examples": 45074,
+    "train_examples": 38444,
+    "validation_examples": 6630,
+    "train_chapter_groups": 770,
+    "validation_chapter_groups": 135,
+    "excluded_blind_holdout_chapter_groups": 24,
+    "additional_duplicate_target_chapter_groups_excluded": 20,
+    "blind_holdout_xml_target_hashes_excluded": 111,
+    "blind_holdout_verses_excluded": 676
+  },
+  "dataset_integrity": {
+    "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+    "exact_verse_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+    "train_jsonl_sha256": "2d048c69df98fe538d2593434cc8beb3a762df6d3482fcc509273b89a74cec43",
+    "validation_jsonl_sha256": "ffc4730f09327a2baa90b644afa40900c308285958ef1b1dff61344d64491ec8",
+    "train_validation_provenance_sha256": "b550ed42d3a98afd4fb38c9b98a7f605ffb681d4f21b73c34e1e63ee2320a8cc",
+    "attribution_file_sha256": "f68c7d18faab15494537e2dceb31c18605a6adbfadbd1d2c6b0992e55ed8801e"
+  },
+  "blind_separation": {
+    "approved_private_blind_sources_in_register": 17,
+    "approved_tanakh_holdout_sources_reserved": 4,
+    "chapter_groups_reserved_including_duplicate_target_groups": 24,
+    "duplicate_target_chapter_groups_additionally_reserved": 20,
+    "xml_target_hashes_reserved": 111,
+    "source_id_overlap_count": 0,
+    "reference_overlap_count": 0,
+    "xml_target_overlap_count": 0,
+    "blind_test_text_opened": false,
+    "test_split_emitted": false,
+    "audit_result": "passed_no_overlap",
+    "holdout_fingerprint_sha256": "d39c6b83894a928b8f773bf1772d5f5ad73904c73f488394d0650ac66fb6d737"
+  }
 }
