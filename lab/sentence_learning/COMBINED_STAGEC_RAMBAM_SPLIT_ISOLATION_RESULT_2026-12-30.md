@@ -76,12 +76,14 @@ The seven same-split duplicates retain separate source provenance in their respe
 ## Strict limits and current gate
 
 - These are Train/Validation-only research artifacts. No Test file, Blind packet, question file, answer key, inference result, scoring result, Trainer, optimizer, adapter, checkpoint, SFT/LoRA run, or model-weight change was created.
-- Runtime retrieval, model rewrite, SFT/LoRA and weight-update permissions remain false.
-- No source permission was added or expanded.
+- Runtime retrieval, model rewrite, SFT/LoRA and weight-update permissions remain false. No source permission was added or expanded.
 - No merge, production update or main-branch write was performed.
-- The legacy `blind_evaluation_split_isolation.json` and permission validator still describe the previous split snapshot (8/20 split-clean permissions). They have **not** yet been reconciled to these two new artifacts. Therefore this report certifies the new combined split hygiene, but the operational validator's source count has not yet been raised and `evaluation_gate_passed` remains **false**.
-- Human quality comparison and the minimum paired-source evaluation gate have not been run. No positive quality-improvement claim is allowed.
+- The operational split-isolation manifest is now reconciled to the exact new combined artifacts: **20 split-clean permissioned sources** and **2 blocked public-overlap exclusions**. The older 8/14 classification is preserved under `historical_permissions_review_2026_12_29`.
+- Permission validation CI [run 52848480148](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52848480148) completed SUCCESS: **20** split-clean permissioned sources, **2** blocked permissions, **0** additional source approvals required, and **41/41 tests** passed.
+- The fields in `quality_gate` deliberately distinguish source hygiene from model quality: `source_split_permission_gate_passed=true`, but `evaluation_gate_passed=false`, `paired_blind_review_completed=false`, and `positive_confidence_interval_verified=false`.
+- The permission validator's `evaluation_gate_passed=true` output denotes only that the 20-source permission/split threshold is met. It is not evidence of model improvement or a positive confidence interval.
+- Human paired quality comparison, scoring and the positive-confidence-bound gate have not been run. No positive quality-improvement claim is allowed.
 
 ## Exact next step
 
-Reconcile the permission split-isolation manifest and its validator to these exact artifact IDs and hashes, retaining the 20 metric-eligible source records separately from the two public-overlap exclusions. Run the validator and its full CI suite against the combined artifact evidence. Until that reconciliation is complete and separately approved, do not create a Blind packet or run inference.
+The split/permission threshold is now closed at 20/20. The next authorized evaluation stage is to assemble the paired blind-review materials from completed baseline-versus-candidate outputs, keeping reviewer view and private mapping key separate. Do not run SFT/LoRA or alter weights; do not claim improvement before blind ratings and the predeclared quality/confidence criteria pass.
