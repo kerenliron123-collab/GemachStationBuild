@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - torah-lab-stage-c
-      - torah-ws1-training-corpus-20261230
     paths:
       - lab/training_data/build_tanach_us_uxlc_sft_dataset.py.gz
       - lab/training_data/test_build_tanach_us_uxlc_sft_dataset.py.gz
@@ -31,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: torah-lab-stage-c
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
