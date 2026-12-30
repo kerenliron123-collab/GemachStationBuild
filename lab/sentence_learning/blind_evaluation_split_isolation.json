@@ -709,14 +709,14 @@
         "model_weights_update_allowed": false
       },
       {
-        "candidate_id": "blind-rambam-slaves-1-6-89873292",
-        "source_id": "rambam-blind-candidate-898732928ef72dc0",
+        "candidate_id": "blind-rambam-slaves-1-6-b2054f29",
+        "source_id": "rambam-blind-candidate-b2054f29d22df405",
         "domain": "rambam",
         "work": "Mishneh Torah, Slaves",
         "reference": "Mishneh Torah, Slaves 1:6",
         "version_title": "Wikisource Mishneh Torah",
         "license": "CC-BY-SA",
-        "source_text_sha256": "898732928ef72dc0f130e6dfad2ca9a08081cea2677406c8811e13f1c963a8ab6",
+        "source_text_sha256": "b2054f29d22df405d26209f31d2a52c061467168870989a0cb045e614893e01f",
         "source_text_length": 645,
         "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
         "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
@@ -742,7 +742,11 @@
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false
+        "model_weights_update_allowed": false,
+        "source_page_oldid": "2722808",
+        "source_page_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%A2%D7%91%D7%93%D7%99%D7%9D_%D7%90&oldid=2722808",
+        "source_text_section": "דפוס",
+        "source_page_review_status": "unreviewed"
       },
       {
         "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-1-e15feb18",
