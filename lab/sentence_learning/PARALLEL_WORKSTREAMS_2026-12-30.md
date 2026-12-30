@@ -188,3 +188,12 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - Evidence: `lab/asr_stage_c/recovered_stagec_integrity_report_2026-12-30.json`.
 - New Portal data remains blocked: no row-level access was observed, so no new import, overlap report or review queue was generated.
 
+
+
+## WS4 source discovery — 30 December 2026
+
+- Added `lab/asr_stage_c/AUDIO_SOURCE_ALTERNATIVES_2026-12-30.md`.
+- Open fallback candidate: Google FLEURS Hebrew `he_il`, pinned to `70bb2e84b976b7e960aa89f1c648e09c59f894dd`, declared CC-BY-4.0; 3,242 train / 328 validation / 792 test. Published split is speaker-disjoint, but it is prompted read speech, not Gemara/shiur. Viewer row access was rejected; no audio/text was imported. Use only as a separate diagnostic after overlap and human-review gates.
+- Campus IL / KAN / Coursera remain pending because rights are not explicit. YodaLingua is CC-BY-4.0 but manual-gated. HebDB and ivrit.ai are disclosed GigaAM-He training sources and cannot serve as an independent holdout.
+- Portal Parakeet remains the primary Torah-domain candidate; actual row access is still blocked. Do not bypass.
+
