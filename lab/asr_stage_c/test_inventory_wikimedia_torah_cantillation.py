@@ -1,7 +1,7 @@
 import unittest
 
 from inventory_wikimedia_torah_cantillation import (
-    ParashaLinkParser,
+    IndexPageLinkParser,
     WikitextMappingParser,
     _clean,
 )
@@ -11,12 +11,15 @@ class WikimediaMetadataParserTests(unittest.TestCase):
     def test_clean_collapses_whitespace_and_direction_marks(self):
         self.assertEqual(_clean("  א,א - ב,ג‎ \n "), "א,א - ב,ג")
 
-    def test_parasha_link_discovery_filters_other_sites_and_pages(self):
-        parser = ParashaLinkParser()
+    def test_index_page_discovery_includes_parasha_calendar_and_books(self):
+        parser = IndexPageLinkParser()
         parser.feed("""
           <div>
             <a href="/wiki/מקרא_על_פי_המסורה/ויבינו_במקרא/פרשת_בראשית">בראשית</a>
-            <a href="/wiki/מקרא_על_פי_המסורה/ויבינו_במקרא/פרשת_נח">נח</a>
+            <a href="/wiki/מקרא_על_פי_המסורה/ויבינו_במקרא/ראש_חודש">ראש חודש</a>
+            <a href="/wiki/מקרא_על_פי_המסורה/ויבינו_במקרא/יהושע">יהושע</a>
+            <a href="/wiki/מקרא_על_פי_המסורה/ויבינו_במקרא/תהלים">תהלים</a>
+            <a href="/wiki/ויבינו_במקרא">דף אב</a>
             <a href="/wiki/עמוד_ראשי">ראשי</a>
             <a href="https://commons.wikimedia.org/wiki/File:audio.oga">file</a>
           </div>
@@ -25,7 +28,9 @@ class WikimediaMetadataParserTests(unittest.TestCase):
             parser.links,
             [
                 "מקרא על פי המסורה/ויבינו במקרא/פרשת בראשית",
-                "מקרא על פי המסורה/ויבינו במקרא/פרשת נח",
+                "מקרא על פי המסורה/ויבינו במקרא/ראש חודש",
+                "מקרא על פי המסורה/ויבינו במקרא/יהושע",
+                "מקרא על פי המסורה/ויבינו במקרא/תהלים",
             ],
         )
 
