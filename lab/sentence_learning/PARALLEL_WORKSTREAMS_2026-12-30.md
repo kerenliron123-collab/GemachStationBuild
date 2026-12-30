@@ -254,3 +254,9 @@ Full evidence: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2
 ## WS4 correction — verse-reference classification
 
 The first inventory treated any nonempty fifth template field as an exact verse range. This was too broad. Corrected classification: of 2,051 mapping rows, 1,913 have no detail, 138 have detail; 34 rows contain explicit verse spans (43 spans total: 24 standalone rows, 5 embedded single spans, 5 multi-span rows), 51 are chapter labels, 11 boundary descriptions, 42 other notes. Keep chapter labels and explanatory notes out of exact-reference counts; no inference from aliyah names. Corrected metadata run [52851005819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851005819) passed 9 parser tests.
+## Further audio candidates — CC BY 2.5 and Dovi Samuel
+
+- 67 CC BY 2.5 Commons assets (67 unique SHA-1s; 69 index mappings; 13 pages). Most uploaded by Nevuchadnezzar (65), with 2 Berlowitz; do not equate uploader with reader. Seven mappings include explicit ranges and are all Bereshit sequential aliyot under the Nahum label. Keep pending file-level rights and author review.
+- Dovi Samuel daily readings: 10 mapped recordings, CC BY-SA 4.0 metadata, explicit one-/multi-span index detail; same reader/book sequence, not 20 independent blind sources. Keep share-alike/model-derivative review pending.
+
+No import or training approval.
