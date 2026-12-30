@@ -1,0 +1,122 @@
+{
+  "schema_version": "yerushalmi-bomberg-passage-locator-v1",
+  "reviewed_at": "2026-12-30",
+  "candidate_id": "yerushalmi-bomberg-venice-1523-hebrewbooks-45298-commons-20261227",
+  "source_edition": "Venice, Daniel Bomberg, 1523 (cataloged as editio princeps)",
+  "commons_url": "https://commons.wikimedia.org/wiki/File:Yerushalmi-Venice-1523-HB45298.pdf",
+  "nli_record_url": "https://www.nli.org.il/he/books/NNL_ALEPH990019360380205171/NLI",
+  "hebrewbooks_item_url": "https://hebrewbooks.org/45298",
+  "scan_pdf_sha256": "a301825dc3dc0426ea15223d75709b71403525a07795dd3dd1c4125f6cabd8d7",
+  "scan_integrity": {
+    "pages": 528,
+    "bytes": 68608467,
+    "valid_pdf": true,
+    "encrypted": false,
+    "commons_binary_match": false
+  },
+  "locator_method": "OCR/text layer assisted page localization; visual review of page images; no OCR accepted as text",
+  "passage_locators": [
+    {
+      "reference": "Jerusalem Talmud Terumot 11:4:3",
+      "pdf_page": 93,
+      "scan_chapter_heading": "פרק אחד עשר",
+      "anchor_search_terms": [
+        "החדשות",
+        "רגיל",
+        "לחבוט",
+        "עד שלשים יום"
+      ],
+      "anchor_pdf_coordinates_pt": {
+        "x0": 148.8,
+        "y0": 740.3,
+        "x1": 183.1,
+        "y1": 748.8
+      },
+      "locator_status": "OCR_anchor_located; page visually inspected; exact line and modern halakha alignment pending",
+      "visual_page_inspected": true,
+      "full_passage_transcribed": false,
+      "modern_locator_alignment": "chapter 11 identified; halakha 4 mapping not yet verified"
+    },
+    {
+      "reference": "Jerusalem Talmud Pesachim 6:1:16",
+      "pdf_page": 194,
+      "scan_chapter_heading": "אלו דברים בפסח, פרק שישי",
+      "anchor_search_terms": [
+        "מחוץ לתחום",
+        "חוץ לירושלים",
+        "חוץ לעזרה",
+        "שבות"
+      ],
+      "anchor_pdf_coordinates_pt": {
+        "x0": 133.9,
+        "y0": 327,
+        "x1": 226.3,
+        "y1": 336
+      },
+      "locator_status": "OCR_anchor_located; page visually inspected; exact line and modern halakha alignment pending",
+      "visual_page_inspected": true,
+      "full_passage_transcribed": false,
+      "modern_locator_alignment": "chapter 6 identified; halakha 1:16 mapping not yet verified"
+    },
+    {
+      "reference": "Jerusalem Talmud Sukkah 2:7:1",
+      "pdf_page": 233,
+      "scan_chapter_heading": "הישן, פרק שני",
+      "anchor_search_terms": [
+        "רבי אליעזר",
+        "ארבע עשרה",
+        "סעודות",
+        "בסוכה",
+        "אחת ביום",
+        "אחת בלילה",
+        "אין לדבר קיצבה"
+      ],
+      "anchor_pdf_coordinates_pt": {
+        "x0": 110.1,
+        "y0": 167,
+        "x1": 167.8,
+        "y1": 192.6
+      },
+      "locator_status": "OCR_anchor_located; passage anchor visually inspected in scan image; full transcription and modern halakha alignment pending",
+      "visual_page_inspected": true,
+      "passage_anchor_visually_confirmed": true,
+      "full_passage_transcribed": false,
+      "modern_locator_alignment": "chapter 2 and Mishnah opening identified; halakha 7:1 mapping not yet verified"
+    },
+    {
+      "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
+      "pdf_page": 435,
+      "scan_chapter_heading": "שור שנגח את הפרה, פרק שלישי (as printed in scan text layer)",
+      "anchor_search_terms": [
+        "הקדר",
+        "שהניח קדירותיו",
+        "הכניס קדירותיו",
+        "ובא שור",
+        "ממקום אחר",
+        "פטור",
+        "הוזק בהן פטור"
+      ],
+      "anchor_pdf_coordinates_pt": {
+        "x0": 83.1,
+        "y0": 594,
+        "x1": 195.2,
+        "y1": 612
+      },
+      "locator_status": "OCR_anchor_located; phrase beginning visually inspected; print chapter/modern halakha mapping requires reconciliation",
+      "visual_page_inspected": true,
+      "passage_anchor_visually_confirmed": true,
+      "full_passage_transcribed": false,
+      "modern_locator_alignment": "pending; scan chapter heading differs from current Sefaria 5:2:2 locator and must be resolved, not assumed"
+    }
+  ],
+  "overall_status": "four_candidate_passage_locators_found_pending_manual_transcription_and_reference_alignment",
+  "guardrails": {
+    "source_text_preservation_consent_for_guggenheimer_does_not_cover_bomberg": true,
+    "bomberg_source_approval_received": false,
+    "transcription_created": false,
+    "dataset_created": false,
+    "training_authorized": false,
+    "model_weights_changed": false,
+    "blind_test_accessed": false
+  }
+}
