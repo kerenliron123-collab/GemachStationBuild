@@ -152,3 +152,18 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - הדוח המפורט: STAGEC_REAL_SOURCE_HOLDOUT_PLAN_RESULT_2026-12-30.md.
 
 **גבול חשוב:** זהו plan-only בלבד. לא נוצרו קובצי Train/Validation/Test בפועל, שאלות Blind, packet או מפתח תשובות; לא הורץ inference/scoring או אימון; המשקולות לא השתנו. שבעת מקורות Rambam מתוך 20 המקורות העצמאיים הם מחוץ לתחום בונה Stage C זה, ולכן נדרשת עבורם בדיקת split/holdout נפרדת. שער ההערכה הכולל לא נפתח: עדיין נדרשת הוכחת 20/20 על snapshot חדש ובדיקת validator לפני יצירת Blind packet.
+
+
+## עדכון WS2 — בניית מועמד חלוקה נקייה על הארטיפקט ההיסטורי — 30 בדצמבר 2026
+
+- נבנה snapshot מועמד בפועל מתוך Train/Validation artifact `17934748913` ו-public questions artifact `17935556904`, ללא הורדת/פתיחת מפתח התשובות.
+- תוצאה: Train 100,029; Validation 12,254; 1,736 רשומות ב-75 רכיבים נשמרו מחוץ לשני הסטים. 40 קבוצות רכיב הועברו בין Train/Validation (40 שורות Train→Validation, 80 Validation→Train) לשמירת רכיבים עם טקסט מנורמל זהה.
+- אימות: אפס התאמות טקסט מנורמל מלאות בין Train/Validation; אפס 24-gram matches ב-Train/Validation מול 22 המקורות הפרטיים המאושרים; אפס התאמות מלאות לשמונה שאלות ה-excerpt הישנות; כל יחידות המקור נשמרו שלמות. הרצה חוזרת הפיקה ZIP זהה byte-for-byte.
+- Artifact מקומי מועמד: SHA-256 `6b583d7868f52ba82139c2a8227b9a6ee6d2619cf8091c2002d4f9ab857f6dab`; 43,406,210 bytes. ZIP מכיל רק Train, Validation, manifest ו-audit מזהים/hash ללא טקסט. הדוח: `WS2_CLEAN_TRAIN_VALIDATION_CANDIDATE_2026-12-30.md`.
+- בדיקה נפרדת מול public excerpt prompts מצאה שני מקורות Rambam עם חפיפה של 24 תווים לפחות ל-7 שאלות ציבוריות (Sales 19:1 — שאלה אחת; Appraisals and Devoted Property 4:28 — שש). שבעת ה-ID האלה שונים משמונת ה-ID הישנים. הם טרם נוספו ל-sidecar; לכן רק 20/22 המקורות נקיים מול השאלות הציבוריות לאחר החרגות, ושני המקורות נשארים מחוץ למניין העצמאי.
+- זו חלוקה מועמדת מקומית על ה-Train/Validation ההיסטורי בלבד; היא לא הועלתה כ-GitHub Actions artifact ולא הוזנה למאמת ההרשאות. מצב המאמת המחויב נשאר 8/20 ו-`evaluation_gate_passed=false` עד להטמעת snapshot/manifest קנוני והרצת validator.
+- ההבחנה מול Stage C: התכנון האמיתי של Stage C ב-run `52836165039` הוא plan-only על קורפוס מלא, שמר 13 מקורות ו-8 excerpts ב-40 רכיבים/1,144 רשומות; הוא עדיין לא יצר Train/Validation/Test חדשים. שבעת מקורות Rambam נשארו מחוץ לתחום Stage C. PR #9 לנרמול גלובלי נשאר Draft/open ולא מוזג.
+- לא שונו הרשאות, artifacts היסטוריים, `main` או production; לא נוצר packet, לא נפתח answer key, לא הורץ inference או אימון, ומשקולות לא השתנו.
+
+### החלטת המשך
+אין לקדם אף אחד משני ה-snapshots לבדו. יש לבחור pipeline קנוני אחד שמחבר: grouping גלובלי של טקסט מנורמל, reserved-holdout ל-13 מקורות Stage C ולמקורות Rambam הכשירים, והחרגה מפורשת של 7 public question IDs הנוספים. אחר כך נדרש build חדש, audit בלתי תלוי ו-validator של 20/20 לפני שניתן לשקול packet.
