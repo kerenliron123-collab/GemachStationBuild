@@ -34,7 +34,7 @@ The same patch applier and candidate patch were tested in the research branch in
 - Standalone normalized-grouping prototype tests: 10/10 passed.
 - Patched Stage C candidate builder tests: 9/9 passed.
 
-The PR-only workflow passed on clean PR #9 head `b2f48b1071bb3ccae8c13222cc5eb30d11142b78` in GitHub Actions run `52839451492`: **12/12 tests passed**. This includes three focused cases for (a) assigning fewer than three mixed-domain components to Train, (b) retaining the fail-closed error for fewer than three single-domain components, and (c) allowing all three partitions when there are three mixed-domain components. The global normalized-duplicate integration test also passes. The static normalized-leakage and manifest safeguards passed. The workflow intentionally does not download the source corpus, create the Train/Validation/Blind artifacts, or access an answer key.
+The PR-only workflow passed on clean PR #9 head `7cef1825cd41c49404a88d7cfae66263ee890107` in GitHub Actions run `52839591465`: **12/12 tests passed**. This includes three focused cases for (a) assigning fewer than three mixed-domain components to Train, (b) retaining the fail-closed error for fewer than three single-domain components, and (c) allowing all three partitions when there are three mixed-domain components. The global normalized-duplicate integration test also passes. The static normalized-leakage and manifest safeguards passed. The workflow intentionally does not download the source corpus, create the Train/Validation/Blind artifacts, or access an answer key.
 
 ## Important risks and review points
 
@@ -47,7 +47,7 @@ The PR-only workflow passed on clean PR #9 head `b2f48b1071bb3ccae8c13222cc5eb30
 
 - No source corpus was downloaded or processed during PR preparation.
 - No Train/Validation/Blind artifacts were generated or replaced.
-- No Blind answer key was downloaded, opened, or read.
+- No existing/private Blind artifact or reserved answer key was downloaded or opened. The pre-existing synthetic builder unit test `test_build_separates_test_and_answer_key_and_excludes_rights_conflict` creates a disposable answer-key file from fixture rows in a temporary directory and reads that synthetic file only to verify question/key separation; it is not the private answer key and is not uploaded.
 - No inference, scoring, SFT, LoRA, training, model-weight update, or permission expansion occurred.
 - The proposed change does not grant source-preservation, runtime retrieval, Blind evaluation, or training rights.
 - No change was made to `main` or production.
