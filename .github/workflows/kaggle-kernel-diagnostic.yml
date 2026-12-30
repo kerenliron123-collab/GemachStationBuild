@@ -1,0 +1,87 @@
+name: Kaggle private kernel status diagnostic
+
+on:
+  push:
+    branches:
+      - torah-ws3-gpu-runtime-20261230
+    paths:
+      - .github/workflows/kaggle-kernel-diagnostic.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-existing-kernel:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: python -m pip install --disable-pip-version-check "kaggle==2.2.6"
+
+      - name: Configure Kaggle credentials securely
+        shell: bash
+        env:
+          CREDENTIAL_INPUT: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export KAGGLE_CONFIG_DIR="${RUNNER_TEMP}/kaggle-config"
+          printf 'KAGGLE_CONFIG_DIR=%s\\n' "$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          chmod 700 "$KAGGLE_CONFIG_DIR"
+          first_char="$(printf '%s' "$CREDENTIAL_INPUT" | sed 's/^[[:space:]]*//' | cut -c1)"
+          if [[ "$first_char" == "{" ]]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads(os.environ.get("CREDENTIAL_INPUT", ""))
+          username, key = data.get("username"), data.get("key")
+          if not isinstance(username, str) or not username.strip() or not isinstance(key, str) or not key.strip():
+              raise SystemExit("Kaggle JSON credentials are missing required fields.")
+          target = Path(os.environ["KAGGLE_CONFIG_DIR"]) / "kaggle.json"
+          target.write_text(json.dumps({"username": username, "key": key}), encoding="utf-8")
+          target.chmod(0o600)
+          print("Kaggle credentials configured; values suppressed.")
+          PY
+          elif [[ "$CREDENTIAL_INPUT" == KGAT_* ]]; then
+            printf 'KAGGLE_API_TOKEN=%s\\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
+            echo "Kaggle API token configured; value suppressed."
+          else
+            echo "::error::Unrecognized or missing Kaggle credential format."
+            exit 1
+          fi
+          unset CREDENTIAL_INPUT
+
+      - name: Read status and logs of the existing private kernel (no submission)
+        shell: bash
+        env:
+          KAGGLE_KERNEL_REF: kerenavigdor/torah-lab-gpu-preflight-fresh
+        run: |
+          set -euo pipefail
+          echo "=== Kaggle kernel status ==="
+          kaggle kernels status "$KAGGLE_KERNEL_REF" 2>&1 | tee "$RUNNER_TEMP/kernel-status.txt"
+          echo "=== Existing kernel execution logs (read only) ==="
+          if kaggle kernels logs "$KAGGLE_KERNEL_REF" > "$RUNNER_TEMP/kernel-logs.txt" 2>&1; then
+            tail -n 180 "$RUNNER_TEMP/kernel-logs.txt"
+          else
+            echo "Kaggle did not return logs; diagnostic output:"
+            tail -n 100 "$RUNNER_TEMP/kernel-logs.txt" || true
+          fi
+          echo "=== Existing notebook output file listing ==="
+          kaggle kernels files "$KAGGLE_KERNEL_REF" --page-size 100 --csv 2>&1 | head -n 80 || true
+
+      - name: Remove temporary Kaggle credentials
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "${KAGGLE_CONFIG_DIR:-${RUNNER_TEMP}/kaggle-config}"
+          printf 'KAGGLE_API_TOKEN=\\n' >> "$GITHUB_ENV"
