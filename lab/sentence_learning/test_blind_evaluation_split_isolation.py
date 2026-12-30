@@ -33,7 +33,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in rows))
         self.assertTrue(all(row["source_checks"]["source_text_checked"] is True for row in rows))
         self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in rows))
-        self.assertTrue(all(row["source_authority_review_status"] == "pending_source_edition_review; secondary_torat_emet_witness_recorded" for row in rows))
+        self.assertTrue(all(row["source_authority_review_status"] == "pending_rights_clearance; secondary_torat_emet_witness_recorded" for row in rows))
         self.assertTrue(all(row["source_text_section"] == "דפוס" for row in rows))
         self.assertTrue(all(row["secondary_witness"]["sefaria_metadata_license"] == "Public Domain" for row in rows))
         self.assertTrue(all(row["secondary_witness"]["rights_conflict"] is True for row in rows))
@@ -92,7 +92,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
     def test_torat_emet_overlap_result_is_17_clean_and_one_excluded(self):
         audit = json.loads((LAB / "blind_evaluation_torat_emet_split_audit.json").read_text(encoding="utf-8"))
         self.assertEqual(audit["candidates_scanned"], 18)
-        self.assertEqual(audit["split_clean_candidate_count"], 17)
+        self.assertEqual(audit["split_clean_candidates"], 17)
         self.assertEqual(audit["split_overlapping_candidate_count"], 1)
         self.assertFalse(audit["public_question_artifact_answer_key_included"])
         self.assertEqual(audit["excluded_candidates"][0]["reference"], "Mishneh Torah, Slaves 1:1")

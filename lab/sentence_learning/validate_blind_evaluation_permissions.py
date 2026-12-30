@@ -102,9 +102,10 @@ def read_split_isolation_document(path: Path = DEFAULT_SPLIT_ISOLATION) -> dict[
 
 def read_candidate_request_summary(split_isolation_path: Path = DEFAULT_SPLIT_ISOLATION) -> dict[str, int]:
     path = split_isolation_path.with_name("blind_evaluation_split_clean_candidate_requests.jsonl")
-    if not path.is_file():
-        return {"split_clean_candidate_count": 0}
-    rows = read_jsonl(path, "Split-clean blind-evaluation candidate requests")
+    torat_path = split_isolation_path.with_name("blind_evaluation_torat_emet_candidate_permission_requests.jsonl")
+    if not path.is_file() and not torat_path.is_file():
+        return {"split_clean_candidate_count": 0, "torat_emet_split_clean_candidates": 0, "torat_emet_rights_pending": 0, "rights_cleared_candidates": 0}
+    rows = read_jsonl(path, "Split-clean blind-evaluation candidate requests") if path.is_file() else []
     if any(row.get("request_status") != "pending_user_decision" for row in rows):
         raise ValueError("Split-clean candidate requests must remain pending until separate user approval.")
     if any(row.get("source_checks", {}).get("source_text_checked") is not True for row in rows):
@@ -124,7 +125,6 @@ def read_candidate_request_summary(split_isolation_path: Path = DEFAULT_SPLIT_IS
         for row in rows
     ):
         raise ValueError("Candidate lacks an independent Public Domain Torat Emet witness comparison or must remain pending.")
-    torat_path = split_isolation_path.with_name("blind_evaluation_torat_emet_candidate_permission_requests.jsonl")
     if not torat_path.is_file():
         raise ValueError("Torat Emet candidate rights-clearance request file is missing.")
     torat_rows = read_jsonl(torat_path, "Torat Emet candidate rights-clearance requests")
