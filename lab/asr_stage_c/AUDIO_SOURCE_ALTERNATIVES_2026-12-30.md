@@ -138,3 +138,13 @@ The repository metadata still returns no license; no README/LICENSE was found. R
 ### Follow-up metadata check — `yaacovgg/shiur-clips-flac`
 
 A live metadata/profile/Viewer check reconfirmed the pinned public revision and no declared license. The uploader profile exposes no public bio or social/contact link, and the dataset has no public discussion thread. The Dataset Viewer exposes only one 50-row, one-column `text` split; it does not expose the full `manifest.csv` schema or prove correspondence to the 50 shiur IDs. No permission response was found. Status remains `pending_rights_and_provenance`; no audio was downloaded and no data used. See `SHIUR_CLIPS_CORPUS_AUDIT_2026-12-30.md`.
+## Adjacent Torah-specific research leads — not new audio sources
+
+A further Hugging Face/GitHub search found:
+- `thechanster/yeshivish-ai-bavli-source-library`: a gated text-only corpus (README claims 899,656 source-addressed Hebrew/Aramaic and English segments, 1,750 editions across 1,229 works). The connected account is not granted access; no content rows were read and no aggregate license tag is declared. It may be a future source-memory/retrieval lead after access and per-source license validation, but it does not provide audio.
+- `NHLOCAL/otzar-hatorah`: a public text corpus declaring CC-BY-4.0, 9,306 rows, but the README describes thousands of files from many independent authors/institutions in a communal archive. No document-level rights ledger or evidence of blanket relicensing authority was found. Keep `pending_document_level_rights_and_provenance`.
+- `TheRabbiGaon/otzar-hatorah` is a mirror/duplicate of the NHLOCAL dataset (its commit message says “Duplicate from NHLOCAL/otzar-hatorah”), not an independent second source.
+- `staviv/Torah-reading-data--alignment-and-slicer` is a Torah-reading/te'amim preparation pipeline, not a hosted audio corpus; its repository tree has code and SRT tests, no 337-hour audio dataset, and no root LICENSE. YouTube availability is not training permission.
+- `shimonkolodny/whisper-torah` is an Apache-2.0 model package for English Yeshivish shiurim that writes Hebrew/Aramaic terms in Latin transliteration. Its own card says references were not fully human checked, and it does not link the training corpus. Not suitable as a Hebrew-script target model.
+
+Full evidence and decisions: `TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`. None of these candidates supplies an approved fresh Hebrew-shiur audio benchmark.
