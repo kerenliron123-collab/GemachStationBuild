@@ -233,3 +233,9 @@ The source review and current rights/access decisions are tracked in `AUDIO_SOUR
 
 Although the FLEURS dataset card declares CC-BY-4.0, FLEURS is built on FLoRes dev/devtest sentence material; the upstream FLoRes-101 source identifies its text corpus as CC-BY-SA-4.0. Treat audio and reference text as separate rights layers. The complete audio/reference pair remains `pending_rights_review`; do not set `rights_confirmed=true`, train on it or publish a derived paired corpus until the applicable terms for the intended use are resolved. No FLEURS rows or audio have been imported. See `AUDIO_SOURCE_ALTERNATIVES_2026-12-30.md`.
 
+
+
+### New source leads — rights and provenance are gates
+
+See `AUDIO_SOURCE_ALTERNATIVES_2026-12-30.md` for full evidence. `yaacovgg/shiur-clips-flac` is directly relevant but has no visible license, README/LICENSE or transcript/audio mapping; do not use until the uploader supplies rights and provenance. Knesset panel-hq is general Hebrew (CC-BY-SA-4.0), not Torah-domain, and still requires overlap and human-review checks. YodaLingua-preview has 100 Hebrew clips with 63 speaker IDs, but its labels are ASR-generated and the card's attribution wording conflicts with CC-BY-4.0; it is not gold data. These sources do not unblock the gated Portal Torah corpus.
+
