@@ -48,6 +48,7 @@ def main() -> int:
     parser.add_argument("--blind-permissions", type=Path, required=True)
     parser.add_argument("--split-isolation", type=Path, required=True)
     parser.add_argument("--source-exclusions", type=Path, required=True)
+    parser.add_argument("--prior-results", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
 
@@ -67,6 +68,7 @@ def main() -> int:
     excluded_document = read_json(args.source_exclusions)
     excluded_rows = excluded_document.get("exclusions", [])
     excluded_approval_ids = {str(x.get("source_approval_id", "")) for x in excluded_rows}
+    prior_results_text = args.prior_results.read_text(encoding="utf-8")
 
     if len({x.get("approval_id") for x in approvals}) != len(approvals):
         raise ValueError("Human source approvals contain duplicate approval IDs.")
@@ -150,6 +152,8 @@ def main() -> int:
             raise ValueError(f"{reference}: source is not allowlisted by the current 20-source split-isolation manifest.")
         if approval_id in excluded_approval_ids:
             raise ValueError(f"{reference}: source was used in a previous Blind review and is excluded.")
+        if reference in prior_results_text or approval_id in prior_results_text:
+            raise ValueError(f"{reference}: a prior paired-memory result already references this source; refusing to duplicate the pair.")
 
         validated.append({
             "approval_id": approval_id,
