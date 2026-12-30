@@ -238,3 +238,20 @@ This closes the real-source **plan-only proof** for Stage C. It does not rebuild
 - The remaining work is to plan/check the seven Rambam sources in their own corpus/split scope, then build fresh Train/Validation/Test artifacts under the integrated reserved-holdout guard and independently validate the full 20/20 gate. Only after those steps should private Blind packet generation even be considered.
 - WS3 read-only load diagnostic remains PASS, while the final report-download step in run [52832050601](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832050601) is still in progress. No second GPU session was submitted.
 - All previously recorded no-merge/no-production boundaries remain in force. \`main\` remains \`87ade0f988e725881e3b2f0e16c33061d462707e\`.
+
+
+## Safe Stage-C integration checkpoint — 30 December 2026, 21:05 UTC
+
+A new isolated research branch \`torah-stagec-reserved-safe-integration-20261230\` was created from the pinned Stage-C source commit \`c342e9101641d10d9a6bf12ee9db2c88f9a1eeb8\`. It combines the normalized-content split grouping patch and reserved-holdout plan patch without changing the source branch.
+
+- Integration workflow [52839533125](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52839533125) completed **SUCCESS**.
+- Artifact [18278520044](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52839533125/artifacts/18278520044) was downloaded and independently inspected. It contains only \`reserved-holdout-plan.json\` (8,990 bytes; SHA-256 \`eb9cfca890f2083e0a4440dc5665df42376c13da192377ec3e970c8fe6135085\`).
+- Plan: 126,345 deduplicated records; Train 100,931; Validation 12,254; Test 12,003; reserved_holdout 1,157 / 41 components.
+- All 20 protected source IDs are present in the Stage-C reservation plan (13 in-scope sources + 7 Rambam sources), alongside all eight legacy public excerpt reservations.
+- One Rambam passage also has 3 normalized 24-gram hits in an included Stage-C component despite no exact raw SHA match; that component was reserved.
+- Leakage counts: zero protected-source SHA/component leakage into all three public splits; zero legacy excerpt leakage; zero normalized-content collisions across Train/Validation, Train/Test and Validation/Test.
+- The workflow used the pinned Stage-C builder/tests from commit \`c342e9101641d10d9a6bf12ee9db2c88f9a1eeb8\`, applied both patches in isolated copies, ran original tests and reservation tests, then ran only \`--plan-only\`. It uploaded a single hash-only plan.
+
+**Boundary remains:** this is a passing integration plan-only result, not an authoritative corpus build. No Train/Validation/Test files were written; no Blind questions, answer key, packet, inference, scoring, training or weight changes occurred. The source branch and \`main\` were not modified. PR #8 and PR #9 remain Draft/unmerged.
+
+**Next engineering step:** implement and test an isolated \`--public-splits-only\` build mode that writes only safe public Train/Validation data, with reserved_holdout applied before split assignment and all Blind/answer-key artifact creation disabled by construction. Then perform a deterministic rebuild and an independent audit before requesting approval for adoption. Do not use the default full-build workflow.
