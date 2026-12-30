@@ -33,7 +33,12 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in rows))
         self.assertTrue(all(row["source_checks"]["source_text_checked"] is True for row in rows))
         self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in rows))
-        self.assertTrue(all(row["source_authority_review_status"] == "pending_rights_clearance; secondary_torat_emet_witness_recorded" for row in rows))
+        verified = [row for row in rows if row["print_scan_verification_status"] == "verified"]
+        pending = [row for row in rows if row["print_scan_verification_status"] == "pending"]
+        self.assertEqual(len(verified), 9)
+        self.assertEqual(len(pending), 9)
+        self.assertTrue(all(row["source_authority_review_status"].startswith("primary_print_scan_verified") for row in verified))
+        self.assertTrue(all(row["source_authority_review_status"].startswith("primary_print_scan_pending") for row in pending))
         self.assertTrue(all(row["source_text_section"] == "דפוס" for row in rows))
         self.assertTrue(all(row["secondary_witness"]["sefaria_metadata_license"] == "Public Domain" for row in rows))
         self.assertTrue(all(row["secondary_witness"]["rights_conflict"] is True for row in rows))
@@ -98,6 +103,32 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(audit["excluded_candidates"][0]["reference"], "Mishneh Torah, Slaves 1:1")
         self.assertEqual(audit["rights"]["evaluation_permissions_granted"], 0)
         self.assertEqual(audit["rights"]["rights_clearance_pending"], 17)
+
+
+    def test_primary_print_scan_verification_is_recorded_without_granting_eval_permission(self):
+        path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        verified = [row for row in rows if row["print_scan_verification_status"] == "verified"]
+        pending = [row for row in rows if row["print_scan_verification_status"] == "pending"]
+        self.assertEqual(len(rows), 18)
+        self.assertEqual(len(verified), 9)
+        self.assertEqual(len(pending), 9)
+        self.assertEqual(sum(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "proofread" for row in verified), 5)
+        self.assertEqual(sum(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "not_proofread" for row in verified), 4)
+        self.assertTrue(all(row["primary_print_scan_evidence"]["scan_image_visually_compared"] is True for row in verified))
+        self.assertTrue(all(row["primary_print_scan_evidence"]["source_file_commons_license"] == "Public Domain" for row in verified))
+        self.assertTrue(all(row["primary_print_scan_evidence"]["transcription_license"] == "CC BY-SA 4.0" for row in verified))
+        self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
+        self.assertTrue(all(row["evaluation_permission_granted"] is False for row in rows))
+        self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
+        self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
+
+    def test_print_scan_verification_does_not_change_holdout_authorization_count(self):
+        manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
+        gate = manifest["quality_gate"]
+        self.assertEqual(gate["current_clean_authorized_sources"], 3)
+        self.assertFalse(gate["evaluation_gate_passed"])
+        self.assertEqual(manifest["candidate_alternatives"]["print_scan_verification"]["evaluation_permissions_granted_for_these_candidates"], 0)
 
     def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
