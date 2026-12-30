@@ -1,0 +1,204 @@
+name: Build authorized Tanach.us SFT corpus (no training)
+
+on:
+  push:
+    branches:
+      - torah-ws1-training-corpus-20261230
+    paths:
+      - lab/training_data/build_tanach_us_uxlc_corpus.py
+      - lab/training_data/test_build_tanach_us_uxlc_corpus.py
+      - lab/training_data/tanach_us_uxlc_training_rights_register_summary.json
+      - lab/training_data/tanach_us_uxlc_sft_dataset_preparation_approval_2026-12-28.json
+      - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/training_data/tanach_us_uxlc_blind_holdout_policy_2026-12-30.json
+      - .github/workflows/tanach-us-uxlc-corpus-workstream.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tanach-us-uxlc-corpus-workstream
+  cancel-in-progress: true
+
+jobs:
+  build-validate-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Confirm isolated research branch
+        run: |
+          test "${GITHUB_REF_NAME}" = "torah-ws1-training-corpus-20261230"
+          test "${GITHUB_REF_NAME}" != "main"
+
+      - name: Run source, index, permission and corpus unit tests
+        run: |
+          python -m unittest lab.training_data.test_fetch_tanach_us_uxlc_snapshot -v
+          python -m unittest lab.training_data.test_build_tanach_us_uxlc_exact_verse_index -v
+          python -m unittest discover -s lab/training_data -p 'test_validate_tanach_training_permission.py' -v
+          python -m unittest discover -s lab/training_data -p 'test_build_tanach_us_uxlc_corpus.py' -v
+
+      - name: Fetch and verify the exact official publisher archive
+        run: |
+          python lab/training_data/fetch_tanach_us_uxlc_snapshot.py \
+            --output-dir build/tanach-us-uxlc-27.7
+
+      - name: Build the exact 39-book XML verse index (DH files excluded)
+        run: |
+          python lab/training_data/build_tanach_us_uxlc_exact_verse_index.py \
+            --archive build/tanach-us-uxlc-27.7/Tanach.xml.zip \
+            --output-dir build/tanach-us-uxlc-27.7/exact-verse-index
+
+      - name: Validate publisher authorization and source identity
+        run: |
+          python lab/training_data/validate_tanach_training_permission.py \
+            --authorization lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json \
+            --output build/tanach-us-uxlc-27.7/rights-preflight.json
+
+      - name: Build train and validation only; reserve blind-holdout chapters
+        run: |
+          python lab/training_data/build_tanach_us_uxlc_corpus.py \
+            --index build/tanach-us-uxlc-27.7/exact-verse-index/tanach_us_uxlc_exact_verse_index.jsonl \
+            --blind-permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --publisher-authorization lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json \
+            --project-preparation-authorization lab/training_data/tanach_us_uxlc_sft_dataset_preparation_approval_2026-12-28.json \
+            --output-dir build/tanach-us-uxlc-corpus
+
+      - name: Independently verify corpus integrity and all split boundaries
+        run: |
+          python - <<'PY'
+          import hashlib, json, re
+          from pathlib import Path
+
+          root = Path("build/tanach-us-uxlc-corpus")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          audit = json.loads((root / "blind_holdout_overlap_audit.json").read_text(encoding="utf-8"))
+          source = json.loads(Path("build/tanach-us-uxlc-27.7/tanach_us_uxlc_snapshot_manifest.json").read_text(encoding="utf-8"))
+          index = json.loads(Path("build/tanach-us-uxlc-27.7/exact-verse-index/tanach_us_uxlc_exact_verse_index_summary.json").read_text(encoding="utf-8"))
+          rights = json.loads(Path("build/tanach-us-uxlc-27.7/rights-preflight.json").read_text(encoding="utf-8"))
+          permissions = json.loads(Path("lab/sentence_learning/blind_evaluation_source_permissions.json").read_text(encoding="utf-8"))
+
+          expected_archive = "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3"
+          expected_index = "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e"
+          assert source["archive_sha256"] == expected_archive
+          assert source["archive_bytes"] == 2395050
+          assert source["unmarked_book_count"] == 39
+          assert source["dh_book_count_excluded_from_text_corpus"] == 5
+          assert index["source_archive_sha256"] == expected_archive
+          assert index["unmarked_book_count"] == 39 and index["chapter_count"] == 929 and index["verse_count"] == 23213
+          assert index["text_normalized"] is False and index["text_flattened"] is False
+          assert index["ketiv_qere_preserved_as_distinct_elements"] is True
+          assert rights["publisher_training_permission_verified"] is True
+          assert rights["project_training_run_authorized"] is False
+          assert manifest["source_archive_sha256"] == expected_archive
+          assert manifest["source_index_sha256"] == expected_index
+          assert manifest["source_book_xml_files"] == 39
+          assert manifest["source_chapters"] == 929 and manifest["source_verses"] == 23213
+          assert manifest["excluded_dh_files"] == 5
+          assert manifest["dataset_preparation_authorized_by_user"] is True
+          assert manifest["eligible_for_dataset_creation"] is True
+          assert manifest["project_training_run_authorized"] is False
+          assert manifest["blind_quality_gate_passed"] is False
+          assert manifest["training_started"] is False and manifest["model_weights_changed"] is False
+          assert manifest["test_split_emitted"] is False
+          assert manifest["source_groups_are_disjoint"] is True
+          assert manifest["identical_verse_xml_targets_are_disjoint"] is True
+
+          eligible = [p for p in permissions["permissions"] if p.get("private_blind_holdout_eligible") is True and p.get("blind_evaluation_allowed") is True]
+          tanakh_holdout = [p for p in eligible if p.get("domain") == "tanakh"]
+          holdout_refs = {p["reference"] for p in tanakh_holdout}
+          holdout_ids = {p["source_id"] for p in eligible}
+
+          all_rows = {}
+          groups = {}
+          targets_by_split = {}
+          for split in ("train", "validation"):
+              rows = []
+              with (root / f"{split}.jsonl").open(encoding="utf-8") as handle:
+                  for line in handle:
+                      row = json.loads(line)
+                      rows.append(row)
+                      assert row["split"] == split
+                      assert row["source"]["source_archive_sha256"] == expected_archive
+                      assert row["source"]["source_book_file"].startswith("Books/")
+                      assert not row["source"]["source_book_file"].casefold().endswith(".dh.xml")
+                      assert row["source"]["source_book_sha256"]
+                      assert row["source"]["verse_xml_sha256"] == hashlib.sha256(row["output"].encode("utf-8")).hexdigest()
+                      assert row["source_id"] not in holdout_ids
+                      assert row["citation"]["reference_en"] not in holdout_refs
+                      assert row["citation"]["reference_he"]
+                      assert row["source"]["source_attribution"] == manifest["attribution_text"]
+                      assert row["content_policy"] == "verbatim_ordered_xml_no_normalization_no_flattening"
+              all_rows[split] = rows
+              groups[split] = {r["group_id"] for r in rows}
+              targets_by_split[split] = {r["source"]["verse_xml_sha256"] for r in rows}
+              actual = hashlib.sha256((root / f"{split}.jsonl").read_bytes()).hexdigest()
+              assert actual == manifest["dataset_file_sha256"][f"{split}.jsonl"]
+              assert len(rows) == manifest["split_examples"][split]
+
+          assert groups["train"].isdisjoint(groups["validation"])
+          assert targets_by_split["train"].isdisjoint(targets_by_split["validation"])
+          assert set(all_rows["train"][0].keys()) == set(all_rows["validation"][0].keys())
+          source_examples = {}
+          for split, rows in all_rows.items():
+              for row in rows:
+                  source_examples.setdefault(row["source_id"], []).append(row["input"])
+          assert all(len(v) == 2 and len(set(v)) == 2 for v in source_examples.values())
+          assert len(source_examples) * 2 == manifest["total_examples"]
+          assert audit["result"] == "passed_no_overlap"
+          assert audit["holdout_references_shared_with_train_validation"] == 0
+          assert audit["source_ids_shared_with_train_validation"] == 0
+          assert audit["blind_test_text_opened"] is False
+          assert audit["test_split_emitted"] is False
+          assert audit["tanakh_holdout_source_count"] == len(tanakh_holdout)
+          assert manifest["blind_holdout_overlap_check_passed"] is True
+
+          # Only train/validation are packaged. There must be no test.jsonl.
+          assert not (root / "test.jsonl").exists()
+          print(json.dumps({
+              "archive_sha256": source["archive_sha256"],
+              "index_sha256": index["index_sha256"],
+              "book_xml_files": source["unmarked_book_count"],
+              "dh_files_excluded": source["dh_book_count_excluded_from_text_corpus"],
+              "train_examples": len(all_rows["train"]),
+              "validation_examples": len(all_rows["validation"]),
+              "unique_verse_sources": len(source_examples),
+              "blind_tanakh_sources_excluded": len(tanakh_holdout),
+              "blind_overlap": False,
+              "trainer_invoked": False,
+              "training_started": False,
+              "model_weights_changed": False,
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Assemble reproducible train-validation artifact
+        run: |
+          mkdir -p build/delivery
+          cp build/tanach-us-uxlc-corpus/train.jsonl build/delivery/
+          cp build/tanach-us-uxlc-corpus/validation.jsonl build/delivery/
+          cp build/tanach-us-uxlc-corpus/manifest.json build/delivery/
+          cp build/tanach-us-uxlc-corpus/ATTRIBUTION.txt build/delivery/
+          cp build/tanach-us-uxlc-corpus/DATASET_SCOPE.txt build/delivery/
+          cp build/tanach-us-uxlc-corpus/blind_holdout_overlap_audit.json build/delivery/
+          mkdir -p build/delivery/provenance
+          cp build/tanach-us-uxlc-corpus/provenance/train_validation_provenance.jsonl.gz build/delivery/provenance/
+          cp build/tanach-us-uxlc-27.7/tanach_us_uxlc_snapshot_manifest.json build/delivery/
+          cp build/tanach-us-uxlc-27.7/exact-verse-index/tanach_us_uxlc_exact_verse_index_summary.json build/delivery/
+          cp build/tanach-us-uxlc-27.7/rights-preflight.json build/delivery/
+          cp lab/training_data/build_tanach_us_uxlc_corpus.py build/delivery/
+          cp lab/training_data/tanach_us_uxlc_blind_holdout_policy_2026-12-30.json build/delivery/
+          cp lab/training_data/tanach_us_uxlc_sft_dataset_preparation_approval_2026-12-28.json build/delivery/
+
+      - name: Upload train-validation corpus only (no blind test, no source archive)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanach-us-uxlc-sft-corpus-train-validation-20261230
+          path: build/delivery/
+          if-no-files-found: error
+          retention-days: 90
