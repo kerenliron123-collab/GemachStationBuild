@@ -186,3 +186,10 @@ A further read-only pull after the failed run again returned the CPU image pin f
 - The GPU workflow is now manual-only with a confirmation input. Future commits cannot spend GPU quota automatically.
 - No additional GPU retries should be made until Kaggle support/account diagnostics explain why a valid `NvidiaTeslaT4` request still gets the CPU image.
 - GPU readiness remains **NOT READY**. The smoke test did not pass.
+
+
+## Kaggle support escalation prepared — 30 December 2026
+
+A support request draft was added at `lab/kaggle/KAGGLE_SUPPORT_REQUEST.md`. It summarizes the reproducible Fresh notebook CPU fallback, the exact API accelerator/image request, the remaining GPU quota observed before the last test, the runtime hardware report, and asks Kaggle to confirm account GPU eligibility and investigate backend provisioning. It also asks for an approved alternative/manual review if SMS verification is required and cannot be completed on the available phone.
+
+No request has been submitted to Kaggle by this assistant. The account owner must sign in to Kaggle's official contact flow and submit the prepared text. The GPU workflow remains manual-only; no more GPU sessions should be submitted until Kaggle responds.
