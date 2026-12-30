@@ -1,4 +1,4 @@
-name: Stage C Train Validation only corpus build and independent audit
+name: Stage C public Train Validation only with protected-source audit
 
 on:
   push:
@@ -8,26 +8,27 @@ on:
       - ".github/workflows/build-stagec-train-validation-only.yml"
       - "lab/sentence_learning/apply_stagec_normalized_grouping_patch.py"
       - "lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py"
-      - "lab/sentence_learning/apply_stagec_train_validation_only_patch.py"
-      - "lab/sentence_learning/test_stagec_reserved_holdout_plan.py"
-      - "lab/sentence_learning/test_stagec_train_validation_only.py"
+      - "lab/sentence_learning/apply_stagec_public_splits_only_patch.py"
+      - "lab/sentence_learning/apply_stagec_pending_quarantine_patch.py"
       - "lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py"
-      - "lab/sentence_learning/verify_stagec_train_validation_artifact.py"
+      - "lab/sentence_learning/prepare_stagec_pending_quarantine.py"
+      - "lab/sentence_learning/test_stagec_reserved_holdout_plan.py"
+      - "lab/sentence_learning/test_stagec_public_splits_only.py"
+      - "lab/sentence_learning/verify_stagec_public_splits_only.py"
       - "lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json"
       - "lab/sentence_learning/blind_evaluation_source_permissions.json"
       - "lab/sentence_learning/approved_exact_source_preservation_data.js"
-      - "lab/sentence_learning/blind_public_question_collision_exclusions_2026-12-30.json"
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: stagec-train-validation-only-${{ github.ref }}-${{ github.sha }}
+  group: stagec-public-train-validation-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
-  build-train-validation:
+  build-public-splits:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -49,6 +50,7 @@ jobs:
           path: source
 
       - name: Extract only the expected source JSONL and verify its pin
+        shell: bash
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -88,26 +90,26 @@ jobs:
           print(f"source_jsonl_sha256={digest}")
           PY
 
-      - name: Fetch exact Stage C source builder read-only
+      - name: Fetch exact Stage C builder and tests read-only
+        shell: bash
         run: |
           set -euo pipefail
-          STAGEC_SHA="2031efebd13de43ba42c72a74df547eb841dc42"
+          STAGEC_SHA="2031efeb0d13de43ba42c72a74df547eb841dc42"
           git fetch --no-tags origin +refs/heads/torah-lab-stage-c:refs/remotes/origin/torah-lab-stage-c
-          ACTUAL_STAGEC_SHA="$(git rev-parse --verify origin/torah-lab-stage-c^{commit})"
+          ACTUAL_STAGEC_SHA="$(git rev-parse --verify refs/remotes/origin/torah-lab-stage-c^{commit})"
           echo "expected_stagec_commit=$STAGEC_SHA"
           echo "actual_stagec_commit=$ACTUAL_STAGEC_SHA"
           if [ "$ACTUAL_STAGEC_SHA" != "$STAGEC_SHA" ]; then
-            echo "Stage C moved from the reviewed pinned commit; stop before reading builder files." >&2
+            echo "Stage C changed from the reviewed pinned commit; stop before reading builder files." >&2
             exit 1
           fi
           mkdir -p build/stagec-source
-          git show "origin/torah-lab-stage-c:lab/training_data/build_torah_corpora.py.gz" > build/stagec-source/build_torah_corpora.py.gz
-          git show "origin/torah-lab-stage-c:lab/training_data/test_build_torah_corpora.py.gz" > build/stagec-source/test_build_torah_corpora.py.gz
+          git show "refs/remotes/origin/torah-lab-stage-c:lab/training_data/build_torah_corpora.py.gz" > build/stagec-source/build_torah_corpora.py.gz
+          git show "refs/remotes/origin/torah-lab-stage-c:lab/training_data/test_build_torah_corpora.py.gz" > build/stagec-source/test_build_torah_corpora.py.gz
           gzip -t build/stagec-source/build_torah_corpora.py.gz
           gzip -t build/stagec-source/test_build_torah_corpora.py.gz
           gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
           gzip -dc build/stagec-source/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py
-          echo "stagec_source_commit=$STAGEC_SHA"
 
       - name: Run original Stage C regression tests
         run: |
@@ -117,30 +119,38 @@ jobs:
           cp build/stagec-source/test_build_torah_corpora.py build/stagec-original-tests/
           (cd build/stagec-original-tests && python -m unittest -v)
 
-      - name: Apply normalized grouping, reservations, and Train Validation only patches
+      - name: Apply normalized grouping, protected holdout, public writer, and pending quarantine
         run: |
           set -euo pipefail
           python lab/sentence_learning/apply_stagec_normalized_grouping_patch.py \
             --builder build/stagec-source/build_torah_corpora.py \
             --tests build/stagec-source/test_build_torah_corpora.py \
             --output-dir build/stagec-normalized
+
           python lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py \
             --builder build/stagec-normalized/build_torah_corpora.py \
             --output build/stagec-reserved-plan/build_torah_corpora.py
-          python lab/sentence_learning/apply_stagec_train_validation_only_patch.py \
-            --builder build/stagec-reserved-plan/build_torah_corpora.py \
-            --output build/stagec-train-validation/build_torah_corpora.py
-          python -m py_compile build/stagec-train-validation/build_torah_corpora.py
 
-      - name: Run synthetic reservation and Train Validation only regression tests
+          python lab/sentence_learning/apply_stagec_public_splits_only_patch.py \
+            --builder build/stagec-reserved-plan/build_torah_corpora.py \
+            --output build/stagec-public-only/build_torah_corpora.py
+
+          python lab/sentence_learning/apply_stagec_pending_quarantine_patch.py \
+            --builder build/stagec-public-only/build_torah_corpora.py \
+            --output build/stagec-public-only-pending/build_torah_corpora.py
+
+          python -m py_compile build/stagec-public-only-pending/build_torah_corpora.py
+
+      - name: Run synthetic protected-source and pending-quarantine regressions
         working-directory: lab/sentence_learning
         env:
-          PYTHONPATH: ${{ github.workspace }}/build/stagec-train-validation
+          PYTHONPATH: ${{ github.workspace }}/build/stagec-public-only-pending
         run: |
           set -euo pipefail
-          python -m unittest -v test_stagec_reserved_holdout_plan test_stagec_train_validation_only
+          python -m unittest -v test_stagec_reserved_holdout_plan
+          python -m unittest -v test_stagec_public_splits_only
 
-      - name: Prepare hash-only reservation manifest
+      - name: Prepare hash-only 20-source and 15-excerpt holdout manifest
         run: |
           set -euo pipefail
           python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
@@ -149,92 +159,96 @@ jobs:
             --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
             --output build/real-source-input/holdout-manifest.json
 
-      - name: Build Train and Validation only from the pinned corpus
+      - name: Prepare separate hash-only quarantine for unchecked Choshen Mishpat pages
         run: |
           set -euo pipefail
-          python build/stagec-train-validation/build_torah_corpora.py \
+          python lab/sentence_learning/prepare_stagec_pending_quarantine.py \
+            --input-jsonl build/real-source-input/extra_text.jsonl \
+            --output build/real-source-input/pending-quarantine.json
+
+      - name: Build Train and Validation only; no Test or Blind outputs
+        run: |
+          set -euo pipefail
+          python build/stagec-public-only-pending/build_torah_corpora.py \
             --input build/real-source-input/extra_text.jsonl \
-            --output build/train-validation-only \
+            --output build/real-public-splits \
             --seed 42 \
             --reserved-holdout-manifest build/real-source-input/holdout-manifest.json \
-            --train-validation-only
+            --public-splits-only \
+            --pending-quarantine-manifest build/real-source-input/pending-quarantine.json
 
-      - name: Check build output boundary before upload
+      - name: Validate output file boundary and hash-only manifest
         run: |
           set -euo pipefail
           python - <<'PY'
           import json
           from pathlib import Path
 
-          out = Path("build/train-validation-only")
-          expected = {
-              "train.jsonl.gz",
-              "validation.jsonl.gz",
-              "reserved_component_audit.json",
-              "manifest.json",
-          }
+          out = Path("build/real-public-splits")
+          expected = {"train.jsonl.gz", "validation.jsonl.gz", "public-splits-manifest.json"}
           actual = {p.name for p in out.iterdir() if p.is_file()}
           assert actual == expected, actual
-          manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-          assert manifest["output_scope"] == "train_validation_only"
-          assert manifest["train_records"] > 0 and manifest["validation_records"] > 0
-          assert manifest["private_source_count"] == 20
-          assert manifest["stagec_private_source_count"] == 13
-          assert manifest["out_of_scope_rambam_private_source_count"] == 7
-          assert manifest["reserved_public_excerpt_question_count"] == 15
-          assert manifest["test_partition_reserved"] is True
-          assert manifest["test_partition_emitted"] is False
-          for key in (
-              "blind_questions_created", "answer_key_created", "answer_key_opened",
-              "answer_key_downloaded", "packet_created", "inference_run", "scoring_run",
-              "training_started", "model_weights_changed",
-          ):
-              assert manifest[key] is False, key
+          manifest = json.loads((out / "public-splits-manifest.json").read_text(encoding="utf-8"))
+          reserved = manifest["reserved_holdout"]
+          pending = manifest["pending_source_quarantine"]
+          assert manifest["source_input_sha256"] == "2dbb392e25fe39fc50c4afd64106f318eabbaf83fe0325529c0d184b964f1a45"
+          assert reserved["source_count"] == 20
+          assert reserved["stagec_source_count"] == 13
+          assert reserved["out_of_scope_rambam_source_count"] == 7
+          assert reserved["record_count"] == 1201
+          assert reserved["component_count"] == 44
+          assert len(reserved["reserved_component_ids"]) == 44
+          assert len(reserved["reserved_public_excerpt_question_ids"]) == 15
+          assert len(reserved["reserved_public_excerpt_hashes"]) == 15
+          assert pending["source_count"] == 2
+          assert pending["record_count"] == 41
+          assert pending["component_count"] == 4
+          assert len(pending["component_ids"]) == 4
+          assert pending["public_records_removed_by_split"] == {"train": 22, "validation": 19, "test": 0}
+          assert manifest["train"]["records"] == 100909
+          assert manifest["validation"]["records"] == 12235
+          assert manifest["source_texts_in_manifest"] is False
+          for key, value in manifest["forbidden_outputs"].items():
+              assert value is False, (key, value)
           print(json.dumps({
-              "output_files": sorted(actual),
-              "split_record_counts": manifest["split_record_counts"],
-              "train_records": manifest["train_records"],
-              "validation_records": manifest["validation_records"],
-              "test_records_withheld": manifest["test_records_withheld"],
-              "reserved_holdout_records_withheld": manifest["reserved_holdout_records_withheld"],
-              "reserved_holdout_components_withheld": manifest["reserved_holdout_components_withheld"],
-              "private_source_count": manifest["private_source_count"],
-              "reserved_public_excerpt_question_count": manifest["reserved_public_excerpt_question_count"],
-              "answer_key_created": manifest["answer_key_created"],
-              "training_started": manifest["training_started"],
+              "train_records": manifest["train"]["records"],
+              "validation_records": manifest["validation"]["records"],
+              "reserved_private_sources": reserved["source_count"],
+              "reserved_public_excerpts": len(reserved["reserved_public_excerpt_question_ids"]),
+              "reserved_records": reserved["record_count"],
+              "reserved_components": reserved["component_count"],
+              "pending_source_count": pending["source_count"],
+              "pending_quarantine_records": pending["record_count"],
+              "pending_quarantine_components": pending["component_count"],
+              "pending_record_removals": pending["public_records_removed_by_split"],
+              "only_output_files": sorted(actual),
+              "test_blind_answer_key_training": "not created",
           }, ensure_ascii=False, indent=2))
           PY
 
-      - name: Publish Train Validation only artifact
+      - name: Publish public Train and Validation artifact only
         uses: actions/upload-artifact@v4
         with:
-          name: stagec-train-validation-only
-          path: build/train-validation-only/*
+          name: stagec-public-train-validation-only
+          path: |
+            build/real-public-splits/train.jsonl.gz
+            build/real-public-splits/validation.jsonl.gz
+            build/real-public-splits/public-splits-manifest.json
           if-no-files-found: error
           retention-days: 7
 
-      - name: Add hash/count-only build summary
-        run: |
-          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
-          from pathlib import Path
-          m = json.loads(Path("build/train-validation-only/manifest.json").read_text(encoding="utf-8"))
-          print("## Stage C Train/Validation-only build")
-          print()
-          print(f"- Train records: **{m['train_records']:,}**")
-          print(f"- Validation records: **{m['validation_records']:,}**")
-          print(f"- Withheld Test records: **{m['test_records_withheld']:,}**")
-          print(f"- Reserved holdout records: **{m['reserved_holdout_records_withheld']:,}**")
-          print(f"- Reserved whole components: **{m['reserved_holdout_components_withheld']:,}**")
-          print(f"- Protected private sources: **{m['private_source_count']}**")
-          print(f"- Public excerpt exclusions: **{m['reserved_public_excerpt_question_count']}**")
-          print("- Test files emitted: **no**")
-          print("- Blind questions/answer key/packet emitted: **no**")
-          print("- Training/inference/weight changes: **no**")
-          PY
+      - name: Publish hash-only independent-audit inputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagec-public-train-validation-audit-inputs
+          path: |
+            build/real-source-input/holdout-manifest.json
+            build/real-source-input/pending-quarantine.json
+          if-no-files-found: error
+          retention-days: 7
 
   independent-artifact-audit:
-    needs: build-train-validation
+    needs: build-public-splits
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -246,53 +260,32 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Download Train Validation only build artifact
+      - name: Download public Train and Validation artifact
         uses: actions/download-artifact@v4
         with:
-          name: stagec-train-validation-only
-          path: build/train-validation-only
+          name: stagec-public-train-validation-only
+          path: build/public-train-validation
 
-      - name: Recreate current hash-only reservation manifest
+      - name: Download hash-only audit inputs
+        uses: actions/download-artifact@v4
+        with:
+          name: stagec-public-train-validation-audit-inputs
+          path: build/audit-inputs
+
+      - name: Independently validate every public row and protected-content exclusion
         run: |
           set -euo pipefail
-          mkdir -p build/verification
-          python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
-            --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
-            --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
-            --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
-            --output build/verification/holdout-manifest.json
+          python -m py_compile lab/sentence_learning/verify_stagec_public_splits_only.py
+          python lab/sentence_learning/verify_stagec_public_splits_only.py \
+            --output-dir build/public-train-validation \
+            --holdout-manifest build/audit-inputs/holdout-manifest.json \
+            --pending-quarantine-manifest build/audit-inputs/pending-quarantine.json \
+            --report build/independent-audit.json
 
-      - name: Independently verify output hashes, splits, and protected content
-        run: |
-          set -euo pipefail
-          python -m py_compile lab/sentence_learning/verify_stagec_train_validation_artifact.py
-          python lab/sentence_learning/verify_stagec_train_validation_artifact.py \
-            --artifact-dir build/train-validation-only \
-            --holdout-manifest build/verification/holdout-manifest.json \
-            --expected-source-sha256 2dbb392e25fe39fc50c4afd64106f318eabbaf83fe0325529c0d184b964f1a45 \
-            --report build/verification/independent-audit.json
-
-      - name: Upload independent hash/count-only audit report
+      - name: Publish independent hash/count audit
         uses: actions/upload-artifact@v4
         with:
-          name: stagec-train-validation-independent-audit
-          path: build/verification/independent-audit.json
+          name: stagec-public-train-validation-independent-audit
+          path: build/independent-audit.json
           if-no-files-found: error
           retention-days: 7
-
-      - name: Add independent audit summary
-        run: |
-          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
-          from pathlib import Path
-          r = json.loads(Path("build/verification/independent-audit.json").read_text(encoding="utf-8"))
-          print("## Independent Train/Validation-only audit")
-          print()
-          print(f"- Status: **{r['status']}**")
-          print(f"- Train/Validation normalized collisions: **{r['normalized_train_validation_collisions']}**")
-          print(f"- Reserved source/excerpt leakage: **{sum(r['reserved_content_leakage'].values())}**")
-          print(f"- Protected private sources: **{r['private_sources_reserved']}**")
-          print(f"- Reserved public excerpt IDs: **{r['public_excerpt_ids_reserved']}**")
-          print("- Blind questions/answer key/packet: **not created or opened**")
-          print("- Inference/scoring/training/weight changes: **none**")
-          PY
