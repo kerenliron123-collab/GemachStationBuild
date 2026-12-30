@@ -9,6 +9,7 @@ from build_rambam_train_validation_only import (
     flatten_with_paths,
     load_public_excerpt_reservations,
     make_record,
+    normalize_public_excerpt,
     write_train_validation_artifact,
 )
 
@@ -62,6 +63,12 @@ class RambamTrainValidationOnlyTests(unittest.TestCase):
                 ((1,), "טקסט שלישי"),
                 ((2, 1, 0), "טקסט רביעי"),
             ],
+        )
+
+    def test_public_excerpt_normalization_matches_stagec_unicode_and_html_rules(self):
+        self.assertEqual(
+            normalize_public_excerpt("בְּרֵאשִׁ֖ית&nbsp;בָּרָא׃"),
+            "בראשית ברא",
         )
 
     def test_record_keeps_exact_text_and_unverified_file_locator(self):
