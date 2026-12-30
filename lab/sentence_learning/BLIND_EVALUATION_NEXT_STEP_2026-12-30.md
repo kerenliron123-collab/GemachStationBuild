@@ -43,3 +43,14 @@ The 18 new candidates still require final source-authority review and separate e
 - Bibliographic correction: Commons dates the file to 1900, but states that the missing first-volume content is supplied from a later mechanical reprint scan. Do not represent pages 16–17 as a direct scan of an original 1900 impression.
 - Private blind CI run 52804877429 passed 37/37 tests on code commit `b7c9708d3e36e19127fc0215ab7725cd833bf12a`. The later branch-head change is documentation-only.
 - Gate unchanged: 3 clean authorized sources out of 20; 17 additional authorizations/checks still needed. No answer key access, new packet, inference, training, SFT/LoRA, GPU run or weight change.
+
+
+## עדכון לאחר אישור חמש ההלכות — 30 בדצמבר 2026
+
+- התקבל אישור מפורש ונפרד לשימור מקור מדויק ולהערכה עיוורת פרטית בלבד עבור חמש ההלכות הראשונות של יסודי התורה.
+- נוספו חמש רשומות שימור מקור וחמש רשומות הערכה נפרדות.
+- מרשם שימור המקור הופרד ממרשם השליפה הכללית; `approved_runtime_source_memory_data.js` ו-`runtime_memory_permissions.jsonl` לא שונו.
+- חמש ההרשאות החדשות ננעלו כך ששליפה כללית, שכתוב, SFT, LoRA ואימון נשארים false.
+- מצב המקורות הנקיים והמורשים: 8/20. נותרו 12.
+- שמונה שאלות ה-excerpt החופפות נשארות מחוץ למדד ה-held-out העצמאי; מפתח התשובות לא נפתח.
+- לא הופק packet חדש ולא הורץ inference או אימון. שער ההערכה עדיין חסום.
