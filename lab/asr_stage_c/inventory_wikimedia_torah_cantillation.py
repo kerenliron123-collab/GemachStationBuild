@@ -31,6 +31,47 @@ USER_AGENT = (
     "(https://github.com/kerenliron123-collab/GemachStationBuild; metadata only)"
 )
 TEMPLATE_RE = re.compile(r"\{\{\s*קובץ טעמים\s*\|([^{}]+?)\}\}")
+
+VERSE_SPAN_RE = re.compile(
+    r"(?P<start_chapter>[א-תךםןףץ׳״\"'0-9]+)\s*,\s*"
+    r"(?P<start_verse>[א-תךםןףץ׳״\"'0-9]+)\s*[-–]\s*"
+    r"(?:(?P<end_chapter>[א-תךםןףץ׳״\"'0-9]+)\s*,\s*)?"
+    r"(?P<end_verse>[א-תךםןףץ׳״\"'0-9]+)"
+)
+
+
+def classify_index_details(raw: str) -> tuple[str, list[dict[str, str]]]:
+    """Separate explicit verse references from chapter labels and free-text notes."""
+    value = _clean(raw)
+    if not value:
+        return "missing_index_details", []
+
+    spans: list[dict[str, str]] = []
+    for match in VERSE_SPAN_RE.finditer(value):
+        start_chapter = match.group("start_chapter")
+        end_chapter = match.group("end_chapter") or start_chapter
+        spans.append(
+            {
+                "start_chapter": start_chapter,
+                "start_verse": match.group("start_verse"),
+                "end_chapter": end_chapter,
+                "end_verse": match.group("end_verse"),
+                "source_text": match.group(0),
+            }
+        )
+
+    if len(spans) > 1:
+        return "multiple_explicit_verse_spans", spans
+    if len(spans) == 1:
+        if value == spans[0]["source_text"]:
+            return "single_explicit_verse_span", spans
+        return "embedded_verse_span_in_notes", spans
+
+    if re.search(r"פרקים?\s+[א-תךםןףץ׳״\"'0-9]", value):
+        return "chapter_unit_or_chapter_range", []
+    if re.search(r"\bעד\s+", value):
+        return "descriptive_boundary_only", []
+    return "free_text_note_or_other", []
 HEADING_RE = re.compile(r"(?P<level>={2,3})(?P<title>[^=\n]+?)(?P=level)")
 
 
@@ -184,10 +225,12 @@ class WikitextMappingParser:
                     "reader_as_indexed": reader,
                     "melody_as_indexed": melody,
                     "pronunciation_as_indexed": pronunciation,
-                    "verse_range_as_indexed": verse_range,
-                    "index_reference_status": (
-                        "range_declared_by_index" if verse_range else "pending_exact_range"
-                    ),
+                    # The source template's fifth field is general detail text;
+                    # it is not always an exact verse range.
+                    "index_details_raw": verse_range,
+                    "verse_range_as_indexed": verse_range,  # legacy/raw field name
+                    "index_reference_status": classify_index_details(verse_range)[0],
+                    "extracted_verse_spans": classify_index_details(verse_range)[1],
                     "source_template": "קובץ טעמים",
                     "index_text_license_notice": "CC BY-SA 4.0 (page footer; verify per page)",
                     "audio_payload_downloaded": False,
@@ -379,11 +422,17 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
     for row in mappings:
         file_meta = commons.get(row["file_title"], {})
         joined = {**row, **file_meta}
-        joined["passage_group_key"] = (
-            row["index_page_title"] + "|" + row["verse_range_as_indexed"]
-            if row["verse_range_as_indexed"]
-            else ""
-        )
+        ref_kind = row.get("index_reference_status")
+        spans = row.get("extracted_verse_spans", [])
+        if ref_kind == "single_explicit_verse_span" and spans:
+            span = spans[0]
+            group_detail = (
+                span["start_chapter"] + "," + span["start_verse"] + "-"
+                + span["end_chapter"] + "," + span["end_verse"]
+            )
+        else:
+            group_detail = row.get("section", "") + "|" + row.get("index_details_raw", "")
+        joined["passage_group_key"] = row["index_page_title"] + "|" + group_detail
         joined["license_review_status"] = "pending_manual_file_page_review"
         joined["model_derivative_review_status"] = "pending"
         mapping_rows.append(joined)
@@ -406,11 +455,7 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
                     }
                 ),
                 "mapped_passage_groups": sorted(
-                    {
-                        row["index_page_title"] + "|" + row["verse_range_as_indexed"]
-                        for row in index_rows
-                        if row["verse_range_as_indexed"]
-                    }
+                    {row.get("passage_group_key", "") for row in index_rows if row.get("passage_group_key")}
                 ),
                 "license_review_status": "pending_manual_file_page_review",
                 "training_approval": "not_approved",
@@ -448,9 +493,32 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
             1 for title in mapped_titles
             if commons.get(title, {}).get("commons_metadata_status") != "metadata_found"
         ),
-        "mapping_rows_missing_exact_verse_range": sum(
+        "mapping_rows_missing_index_details": sum(
             1 for row in mappings if not row["verse_range_as_indexed"]
         ),
+        "mapping_rows_with_explicit_verse_spans": sum(
+            1 for row in mappings if row["index_reference_status"] in {
+                "single_explicit_verse_span", "embedded_verse_span_in_notes",
+                "multiple_explicit_verse_spans"
+            }
+        ),
+        "total_extracted_verse_spans": sum(
+            len(row.get("extracted_verse_spans", [])) for row in mappings
+        ),
+        "mapping_rows_with_multiple_verse_spans": sum(
+            1 for row in mappings if row["index_reference_status"] == "multiple_explicit_verse_spans"
+        ),
+        "mapping_rows_with_single_verse_span": sum(
+            1 for row in mappings if row["index_reference_status"] in {
+                "single_explicit_verse_span", "embedded_verse_span_in_notes"
+            }
+        ),
+        "index_detail_status_distribution": dict(sorted(Counter(
+            row["index_reference_status"] for row in mappings
+        ).items())),
+        "unique_index_passage_groups": len({
+            row.get("passage_group_key", "") for row in mapping_rows if row.get("passage_group_key")
+        }),
         "unique_sha1_values": len(sha_groups),
         "duplicate_content_groups": duplicate_content_groups,
         "license_metadata_distribution": dict(sorted(license_counts.items())),
