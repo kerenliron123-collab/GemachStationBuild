@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           umask 077
           export KAGGLE_CONFIG_DIR="${RUNNER_TEMP}/kaggle-config"
-          printf 'KAGGLE_CONFIG_DIR=%s\\n' "$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
+          printf 'KAGGLE_CONFIG_DIR=%s\n' "$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
           mkdir -p "$KAGGLE_CONFIG_DIR"
           chmod 700 "$KAGGLE_CONFIG_DIR"
           first_char="$(printf '%s' "$CREDENTIAL_INPUT" | sed 's/^[[:space:]]*//' | cut -c1)"
@@ -50,7 +50,7 @@ jobs:
           print("Kaggle credentials configured; values suppressed.")
           PY
           elif [[ "$CREDENTIAL_INPUT" == KGAT_* ]]; then
-            printf 'KAGGLE_API_TOKEN=%s\\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
+            printf 'KAGGLE_API_TOKEN=%s\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
             echo "Kaggle API token configured; value suppressed."
           else
             echo "::error::Unrecognized or missing Kaggle credential format."
@@ -97,7 +97,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/kaggle-output-before-stop"
           kaggle kernels output "$KAGGLE_KERNEL_REF" --path "$RUNNER_TEMP/kaggle-output-before-stop" --force || true
-          find "$RUNNER_TEMP/kaggle-output-before-stop" -maxdepth 4 -type f -printf '%P %s bytes\\n' || true
+          find "$RUNNER_TEMP/kaggle-output-before-stop" -maxdepth 4 -type f -printf '%P %s bytes\n' || true
 
       - name: Stop only the completed Kaggle session (preserve notebook and history)
         env:
@@ -130,7 +130,7 @@ jobs:
           kaggle kernels status "$KAGGLE_KERNEL_REF" || true
           mkdir -p "$RUNNER_TEMP/kaggle-output-after-stop"
           kaggle kernels output "$KAGGLE_KERNEL_REF" --path "$RUNNER_TEMP/kaggle-output-after-stop" --force || true
-          find "$RUNNER_TEMP/kaggle-output-after-stop" -maxdepth 4 -type f -printf '%P %s bytes\\n' || true
+          find "$RUNNER_TEMP/kaggle-output-after-stop" -maxdepth 4 -type f -printf '%P %s bytes\n' || true
 
       - name: Upload any saved load-smoke evidence
         if: always()
@@ -148,4 +148,4 @@ jobs:
         shell: bash
         run: |
           rm -rf "${KAGGLE_CONFIG_DIR:-${RUNNER_TEMP}/kaggle-config}"
-          printf 'KAGGLE_API_TOKEN=\\n' >> "$GITHUB_ENV"
+          printf 'KAGGLE_API_TOKEN=\n' >> "$GITHUB_ENV"
