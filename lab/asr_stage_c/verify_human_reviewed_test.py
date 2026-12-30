@@ -77,10 +77,13 @@ def verify_manifest(
     *,
     audio_root: Path | None = None,
     min_test_clips: int = 1,
+    min_test_recordings: int = 1,
     require_speaker_disjoint: bool = False,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
     if min_test_clips < 1:
         raise ValueError("min_test_clips_must_be_at_least_1")
+    if min_test_recordings < 1:
+        raise ValueError("min_test_recordings_must_be_at_least_1")
 
     rows = _read_jsonl(manifest)
     ids: set[str] = set()
@@ -162,6 +165,10 @@ def verify_manifest(
         split: {_nonempty(row, "recording_hash") for row in split_rows}
         for split, split_rows in by_split.items()
     }
+    if len(recording_sets["test"]) < min_test_recordings:
+        raise ValueError(
+            f"insufficient_human_reviewed_test_recordings:{len(recording_sets['test'])}<{min_test_recordings}"
+        )
     for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
         overlap = recording_sets[left] & recording_sets[right]
         if overlap:
@@ -211,6 +218,7 @@ def verify_manifest(
         "split_counts": {split: len(by_split[split]) for split in sorted(SPLITS)},
         "test_clips": len(test_rows),
         "test_recording_groups": len(recording_sets["test"]),
+        "minimum_test_recording_groups": min_test_recordings,
         "test_domains": dict(sorted(domains.items())),
         "recording_disjoint": True,
         "speaker_disjoint": bool(require_speaker_disjoint),
@@ -230,6 +238,7 @@ def main() -> int:
     parser.add_argument("--audio-root", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--min-test-clips", type=int, default=1)
+    parser.add_argument("--min-test-recordings", type=int, default=20, help="Require at least this many distinct recording_hash groups in the blind test (default: 20).")
     parser.add_argument("--require-speaker-disjoint", action="store_true")
     args = parser.parse_args()
 
@@ -237,6 +246,7 @@ def main() -> int:
         args.manifest,
         audio_root=args.audio_root,
         min_test_clips=args.min_test_clips,
+        min_test_recordings=args.min_test_recordings,
         require_speaker_disjoint=args.require_speaker_disjoint,
     )
     args.output_dir.mkdir(parents=True, exist_ok=True)
