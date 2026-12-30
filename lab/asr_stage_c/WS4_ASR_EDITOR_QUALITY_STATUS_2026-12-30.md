@@ -277,3 +277,26 @@ CI [run 52838380677](https://github.com/kerenliron123-collab/GemachStationBuild/
 ### Fresh dataset access — still not confirmed
 
 The user reported that approval was granted. The connected Hugging Face account and the GitHub Actions token both identify as \`keren123mor\`, but the most recent authenticated row probe still returned a gated/not-granted error for all three current Portal repositories, with zero rows read. Public metadata visibility is not row-level authorization. No new audio or transcript was imported. Re-run the access probe once the Hub confirms that this exact account can read a row.
+
+
+## WS4 update — recovered Stage-C split-integrity verification — 30 December 2026
+
+Added:
+- `lab/asr_stage_c/verify_stagec_split_integrity.py`: fail-closed reconciliation of the original import manifest against Train / Validation / Test, with exact WAV SHA-256 verification where audio is available.
+- `lab/asr_stage_c/test_verify_stagec_split_integrity.py`: seven regression tests for clean split pass, recording/source-entry/source-audio leakage, missing or extra chunks, identity mismatch and duplicated chunk paths.
+- `lab/asr_stage_c/recovered_stagec_integrity_report_2026-12-30.json`: report from the recovered original artifact.
+
+Actual recovered artifact result:
+- **694/694** original import rows reconciled one-to-one with split manifests.
+- Split counts: Train **549**, Validation **72**, Test **73**.
+- **694/694** audio files hashed; **694** unique WAV SHA-256 values.
+- All 694 rows have dataset, source, recording ID, source-entry ID and original source-audio SHA-256.
+- **434** unique recordings, source-entry IDs and source-audio hashes.
+- Zero missing or extra split paths, zero cross-split collisions and zero identity mismatches.
+- Recording, source-entry and source-audio separation: PASS.
+- Speaker separation: **unknown**, not inferred; speaker IDs are absent.
+
+Local verification: seven new unit tests passed, and the integrity verifier passed against the full recovered archive. This checks the old baseline only; it does not turn the old 73-clip test into a fresh confirmatory test and does not change model weights.
+
+Next: use this integrity-verified old baseline as the overlap reference once a real row can be read from the new Portal dataset. Current access remains blocked until Hub row-level permission is observed.
+
