@@ -205,3 +205,13 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - FLEURS remains general read speech, not Torah-domain. No data rows or audio have been imported, and GigaAM-He source-overlap checks remain incomplete.
 - Direct row-read retry on Portal Parakeet, Evaluation and Evaluation-IL for `keren123mor`: all gated/not-granted; zero rows. Wait for real grant propagation or credential update before the next probe.
 
+
+
+## WS4 source discovery — exact-domain shiur lead — 30 December 2026
+
+- `yaacovgg/shiur-clips-flac` (revision `0fe106fc0a9dc776c4def06b72f958a2a160d311`) is the most domain-relevant new lead: ~99.9 GB and many FLAC folders. But no license tag, README/LICENSE or clear text/audio mapping is present. **Do not use** pending explicit uploader rights, provenance and a recording manifest.
+- Knesset panel-hq: CC-BY-SA-4.0, general Hebrew parliamentary speech, session-disjoint by date (not speaker-disjoint); 2,463 metadata rows qualify for hq test / 0.5–20 s. Not Torah domain; human review and overlap with GigaAM training sources pending.
+- YodaLingua-preview: 100 Hebrew audio rows, 63 speaker IDs; transcripts are ASR-generated and attribution wording conflicts with its CC-BY-4.0 tag. Keep pending rights; no gold labels.
+- FLEURS audio and FLoRes-derived transcript rights remain separate and pending.
+- Portal direct row access is still denied for the connected account. No audio/transcripts imported or weights modified.
+
