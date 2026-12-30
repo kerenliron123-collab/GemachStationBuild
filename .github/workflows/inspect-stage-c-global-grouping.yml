@@ -8,6 +8,8 @@ on:
       - .github/workflows/inspect-stage-c-global-grouping.yml
       - lab/sentence_learning/content_split_grouping_prototype.py
       - lab/sentence_learning/test_content_split_grouping_prototype.py
+      - lab/sentence_learning/apply_stagec_normalized_grouping_patch.py
+      - lab/sentence_learning/STAGE_C_GLOBAL_NORMALIZED_GROUPING_PATCH_REVIEW_2026-12-30.md
   workflow_dispatch:
 
 permissions:
