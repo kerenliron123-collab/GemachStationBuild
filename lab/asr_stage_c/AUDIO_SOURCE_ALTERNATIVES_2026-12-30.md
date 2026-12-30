@@ -163,3 +163,19 @@ Inspection of the upstream `NHLOCAL/The-Digital-Genizah` `alonim` README found a
 References:
 - FAQ, especially questions 2 and 5: https://www.dafyomi.org/faq.php
 - Download archive and one-amud-per-file description: https://www.dafyomi.org/download.php
+## New Tanakh-reading source candidate — Wikimedia Commons / Vayavinu Bamikra
+
+A strong candidate was found for a **separate cantillation-recognition lane**, not for Gemara shiur ASR:
+
+- Commons category `Torah and Haftarah cantillation by Asael` reports 1,124 files (listing currently partial). The associated parent category describes the same reader's recordings of Prophets and Five Megillot, plus full Torah and Haftarot recordings.
+- The Wikisource `Vayavinu Bamikra` index for each parashah maps audio files to the reader, melody, pronunciation and exact verse range. The Bereshit example lists multiple readers for the same aliyah, including Asael, Nahum, Orel Zion and Itamar Malka, and gives the precise verse span for the section.
+- Sample file-level license checks: Asael audio CC BY-SA 3.0; Itamar Malka sample CC BY-SA 3.0; Nahum sample offers CC BY-SA 3.0 and CC BY 2.5; Orel Zion sample is dedicated to the public domain. These findings apply only to inspected samples. Every selected file needs its own file-level license record.
+- The Vayavinu index itself states CC BY-SA 4.0; record this separately from the audio file's license and the chosen Tanakh text edition.
+- Decision: `pending_per_file_rights_and_model_derivative_review`. Do not import audio until the full metadata/license manifest, hash/duplicate checks, precise text-version reconciliation and CC BY-SA model-weight implications are reviewed.
+- This corpus is for Torah/Haftarah cantillation and must stay separate from Gemara shiur speech. It is a much better source for the independent Tanakh-recitation lane than the 18-file A0 group alone.
+
+Full evidence: `WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`.
+
+## Additional general Hebrew audio — HUJI Corpus of Spoken Hebrew
+
+The official HUJI corpus site reports 30 audio conversations, about 12 total audio hours, 230 minutes of transcribed material and 60 participants. The primary site says participant consent covers publication and academic research; a third-party Hebrew NLP resource index lists CC BY 4.0. Because the primary consent wording is narrower than the aggregator's license label, keep this `pending_scope_clarification` and do not use it for model training or commercial use until the maintainers clarify. It is general conversation, not Torah speech. No audio/transcripts inspected or imported. Full review in `WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`.
