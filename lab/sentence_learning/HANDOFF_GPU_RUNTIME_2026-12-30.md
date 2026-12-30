@@ -26,6 +26,7 @@
 - Stack: Transformers 5.27.1, Datasets 5.2.0, PEFT 0.22.0, TRL 1.20.0, Accelerate 1.16.0, Safetensors 0.8.0, Hugging Face Hub 2.8.0, SentencePiece 0.2.1, Protobuf 6.33.6, tokenizers 0.23.3.
 - Model checkpoint file: 3,441,185,576 bytes. דרישת דיסק לבדיקה: 8GiB פנויים.
 - דרישת טעינה: לפחות 8GiB VRAM פנויים בכל GPU בנפרד. שני T4 אינם מאחדים את הזיכרון ל־32GB.
+- CUDA 13.x דורש דרייבר NVIDIA בגרסה 580 ומעלה; בדיקת ה־GPU שסופקה כבר עברה ואינה מורצת מחדש.
 - המאמן הקיים משתמש בכרטיס פעיל יחיד; אינו מגדיר במפורש חלוקה של checkpoint בין GPUs.
 
 ## סטטוס
