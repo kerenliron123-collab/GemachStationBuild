@@ -11,6 +11,8 @@ import os
 import time
 from pathlib import Path
 
+import requests
+
 CANDIDATES = (
     "portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset",
     "portal-daf-yomi/portal-daf-yomi-evaluation",
@@ -113,6 +115,7 @@ def main() -> int:
     token = os.environ.get("HF_TOKEN", "").strip()
     report = {
         "status": "probe_not_run",
+        "credential_identity": {"checked": False, "authenticated": False, "username": None, "account_type": None},
         "credential_mode": "existing_HF_TOKEN_secret_only",
         "authenticated_probe": True,
         "max_rows_per_split": MAX_ROWS_PER_SPLIT,
@@ -128,6 +131,24 @@ def main() -> int:
     }
     if not token:
         raise SystemExit("HF_TOKEN missing; refusing unauthenticated gated access attempt.")
+
+    try:
+        identity = requests.get(
+            "https://huggingface.co/api/whoami-v2",
+            headers={"Authorization": "Bearer " + token},
+            timeout=(10, 20),
+        )
+        report["credential_identity"]["checked"] = True
+        report["credential_identity"]["authenticated"] = identity.status_code == 200
+        if identity.status_code == 200:
+            account = identity.json()
+            report["credential_identity"]["username"] = account.get("name")
+            report["credential_identity"]["account_type"] = account.get("type")
+        else:
+            report["credential_identity"]["http_status"] = identity.status_code
+    except Exception as exc:
+        report["credential_identity"]["checked"] = True
+        report["credential_identity"]["error_type"] = type(exc).__name__
 
     for name in CANDIDATES:
         try:
