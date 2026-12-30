@@ -135,3 +135,13 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - Added a separate post-inference scorer. It verifies the audio manifest, prediction hash and exact IDs before reading the scoring-only reference file, then reports WER/CER globally, by domain and recording, with p50/p95 latency.
 - Quality blocker unchanged: no fresh audio has passed genuine human review, so no confirmatory ASR result exists. Do not reuse the old 73-clip set as a fresh test.
 - Gimmel remains bypassed pending a non-regressing Validation result on both WER and CER. No training or weight change was performed. No production/main update or merge was made.
+
+
+## WS4 follow-up — fresh Portal audio candidate located — 30 December 2026
+
+- Preferred new candidate: \`portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset\`, observed revision \`e3cfb824f4fee0640a87465d1b88955449553e28\`, CC-BY-4.0, manual access gate. Created 21 Dec and last updated 29 Dec 2026.
+- Its audio samples are slices of Daf Yomi lessons with source_id/entry metadata, but its README warns that neighboring slices of the same lesson can be assigned to different splits. The supplied split label is not sufficient; future selection must group by source_id across all splits.
+- The connected Hugging Face account currently lacks access. No gated audio or transcripts were downloaded.
+- Candidate sets \`portal-daf-yomi/portal-daf-yomi-evaluation\` and \`portal-daf-yomi/portal-daf-yomi-evaluation-il\` are also listed as CC-BY-4.0 but access-gated; their source overlap is unknown.
+- Remaining blocker: obtain authorized access, compare source/lesson IDs and audio hashes against the entire old Stage-C import (train, validation and test), then create a pending human-review queue.
+- No candidate was marked approved; no new ASR quality claim exists. WS4 remains research-only; do not update main or production.
