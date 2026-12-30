@@ -117,3 +117,12 @@ Evidence:
 - HF candidate: https://huggingface.co/datasets/NHLOCAL/otzar-hatorah
 
 No source text or audio was downloaded from this follow-up. No model weights or production/main files changed.
+## Additional audio lead — Dafyomi.org archive
+
+The public Dafyomi.org FAQ identifies its main archive as Rav Dovid Grossman's English Daf Yomi shiurim recorded from 1985 to 1992. It states that users may download and share the files without charging and with acknowledgement of Dafyomi.org. Its download page says recordings were divided into one-amud-per-file units and offers MP3/WMA/Real files.
+
+This permission is explicit for ordinary free download/sharing, but the FAQ does not specifically authorize machine-learning training, dataset redistribution or model derivatives. Written permission for the intended ASR use is therefore still required. The archive is English, and no machine-readable human transcript corpus was found in the pages inspected. It is a possible secondary English/Yeshivish terminology diagnostic only, not a Hebrew ASR benchmark. Status: `pending_training_permission_and_transcripts`. No recordings or data were downloaded.
+
+Sources:
+- https://www.dafyomi.org/faq.php
+- https://www.dafyomi.org/download.php
