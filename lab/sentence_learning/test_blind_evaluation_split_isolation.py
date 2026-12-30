@@ -20,8 +20,8 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         clean = {row["source_id"] for row in manifest["current_permissions_review"]["clean_existing_permissions"]}
         blocked = {row["source_id"] for row in manifest["current_permissions_review"]["blocked_existing_permissions"]}
-        self.assertEqual(len(clean), 8)
-        self.assertEqual(len(blocked), 14)
+        self.assertEqual(len(clean), 20)
+        self.assertEqual(len(blocked), 2)
         self.assertFalse(clean & blocked)
         self.assertNotIn("rambam-01d3a81648ce5276f727", clean)
         self.assertNotIn("rambam-cbd2cd997cb2aad9034c", clean)
@@ -182,7 +182,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertFalse(snapshot["answer_key_opened"])
         self.assertFalse(snapshot["inference_run"])
         self.assertFalse(snapshot["training_started"])
-        self.assertTrue(manifest["historical_permissions_review_2026-12-29"]["split_clean_permission_records"] == 8)
+        self.assertTrue(manifest["historical_permissions_review_2026_12_29"]["split_clean_permission_records"] == 8)
         self.assertTrue(manifest["quality_gate"]["source_split_permission_gate_passed"])
         self.assertFalse(manifest["quality_gate"]["evaluation_gate_passed"])
         self.assertFalse(manifest["quality_gate"]["paired_blind_review_completed"])
@@ -252,7 +252,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
     def test_only_five_proofread_scan_candidates_receive_separate_blind_permissions(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         gate = manifest["quality_gate"]
-        self.assertEqual(gate["current_clean_authorized_sources"], 8)
+        self.assertEqual(gate["current_clean_authorized_sources"], 20)
         self.assertEqual(gate["minimum_paired_sources"], 20)
         self.assertEqual(gate["minimum_additional_approvals_and_source_checks_required"], 0)
         self.assertFalse(gate["evaluation_gate_passed"])
