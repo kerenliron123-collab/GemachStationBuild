@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - torah-training-rights
+      - torah-ws1-training-corpus-20261230
     paths:
       - lab/training_data/training_rights_decisions.jsonl
       - lab/training_data/probe_archive_bava_metzia_27a.py
@@ -26,7 +27,7 @@ jobs:
       - name: Check out only the rights-review branch
         uses: actions/checkout@v4
         with:
-          ref: torah-training-rights
+          ref: ${{ github.ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
