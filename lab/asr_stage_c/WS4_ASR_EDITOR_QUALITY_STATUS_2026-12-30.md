@@ -367,3 +367,10 @@ No data or labels imported; no model weights changed. Full audit: `TORAH_TEXT_CO
 A direct read of `NHLOCAL/The-Digital-Genizah` on branch `alonim` confirms its README's explicit legal boundary: Apache-2.0 covers only code/scripts, while every externally sourced book/article/pamphlet has separate rights and users must verify them. The README names Gmach Otzar HaTorah as a source. Its Gmach processing script expects a separate local archive directory; the inspected Gmach subtree contains no original documents or item-level permission register. Thus the HF `CC-BY-4.0` card tag is not sufficient proof of authority to license all 9,306 source documents. Reclassify as `blocked_pending_original_rights`; no ingestion/training until written custodian authorization or authoritative per-source license records are supplied. TheRabbiGaon mirror inherits the same blocker.
 
 Evidence and exact source links: `lab/asr_stage_c/TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`. No data or weights changed.
+## WS4 source lead — Dafyomi.org downloadable archive — 30 December 2026
+
+- The Dafyomi.org FAQ says the main archive is Rav Dovid Grossman's English Daf Yomi shiurim, originally recorded 1985–1992; users may download and share at no charge with source acknowledgement.
+- The download page says recordings are resliced into one-amud-per-file MP3/WMA/Real files.
+- This is not explicit ML-training/model-derivative permission; no ASR training or dataset redistribution should occur without a written clarification. No machine-readable human transcripts were found.
+- Because the lessons are English, this is only a possible separate English/Yeshivish terminology diagnostic, not a substitute for a Hebrew Gemara benchmark.
+- Status: `pending_training_permission_and_transcripts`. No audio downloaded or labels created.
