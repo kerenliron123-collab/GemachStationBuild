@@ -253,3 +253,6 @@ The upstream `NHLOCAL/The-Digital-Genizah` README expressly limits Apache-2.0 to
 ### Dafyomi.org auxiliary audio lead
 
 Dafyomi.org makes an English Daf Yomi audio archive available for free download and sharing with acknowledgement (Rav Dovid Grossman recordings, 1985–1992; one amud per file). Its public FAQ does not explicitly authorize ML training or model derivatives, and no machine-readable human transcripts were found. Keep `pending_training_permission_and_transcripts`; it is only an auxiliary English/Yeshivish diagnostic candidate and not Hebrew blind-test data.
+### Minimum independent recording count for the new blind test
+
+The operational human-review gate now defaults to `--min-test-recordings 20`, in addition to `--min-test-clips 20`. The recording minimum counts unique `recording_hash` groups in Test; splitting one long shiur into many clips does not increase the independent source count. See `HUMAN_REVIEW_TEST_PROTOCOL_2026-12-30.md`.
