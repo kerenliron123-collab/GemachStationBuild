@@ -244,3 +244,6 @@ See `AUDIO_SOURCE_ALTERNATIVES_2026-12-30.md` for full evidence. `yaacovgg/shiur
 ### `shiur-clips-flac` audit correction
 
 A read-only recheck found a `manifest.csv` with `shiurid,wav_path,text` and a separate 50-ID `test_shiurim.txt`. The sampled WAV basename/index pattern aligns with hosted FLAC filenames, but exact audio identity and full split coverage are not verified. The sample transcript is English-led with Hebrew insertions. Rights and provenance remain unresolved; do not use this corpus. See `SHIUR_CLIPS_CORPUS_AUDIT_2026-12-30.md`.
+### Torah text corpora and adjacent ASR leads
+
+New source review is recorded in `TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`. The Bavli source library is gated and still requires per-source rights review; Otzar HaTorah declares CC-BY-4.0 but aggregates multi-author source documents without a verified document-level rights ledger. Its second HF copy is a duplicate mirror. The Torah-reading alignment repository is a code pipeline without a released audio corpus or visible root license. The English Yeshivish `whisper-torah` package is not a Hebrew-script ASR model. None of these changes the fresh Hebrew-shiur audio/test blocker. Do not ingest any of these candidates yet.
