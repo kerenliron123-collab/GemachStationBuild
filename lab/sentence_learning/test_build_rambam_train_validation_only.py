@@ -218,6 +218,7 @@ class RambamTrainValidationOnlyTests(unittest.TestCase):
                         "train_validation": 0, "train_test": 0, "validation_test": 0,
                     },
                     "public_excerpt_hash_leakage_counts": {"train": 0, "validation": 0, "test": 0},
+                    "cross_corpus_public_split_leakage_counts": {},
                 },
             )
             self.assertEqual(
@@ -275,7 +276,8 @@ class RambamTrainValidationOnlyTests(unittest.TestCase):
                     rows_by_split={"train": [], "validation": [], "test": []},
                     source={}, split_counts={}, reserved_groups=[], source_report=[],
                     protected_sources=[], public_excerpt_reservations=[],
-                    public_excerpt_matches={}, leakage={},
+                    public_excerpt_matches={}, cross_corpus_alignment={},
+                    leakage={"cross_corpus_public_split_leakage_counts": {}},
                 )
 
 
