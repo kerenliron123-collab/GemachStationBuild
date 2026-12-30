@@ -398,3 +398,14 @@ A new source was found for a distinct Tanakh-reading/cantillation lane:
 Also checked HUJI Corpus of Spoken Hebrew: 30 conversations / ~12 hours total audio / ~230 minutes transcribed / 60 participants. Primary site permits academic research, while a third-party index labels it CC BY 4.0. Rights scope conflict remains; `pending_scope_clarification`. General conversation only, no data imported.
 
 Detailed evidence: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`.
+## WS4 update — full Tanakh cantillation source inventory — 30 December 2026
+
+The expanded metadata-only inventory completed successfully on [run 52849733739](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52849733739):
+- 96 Vayavinu index pages: 54 weekly-parasha, 11 calendar/special readings, 11 Ketuvim, 8 Neviim, 5 Torah-book index pages, 2 Torah text selections, 1 combined-parashot page, 4 other.
+- 2,051 mapping rows, 1,867 unique indexed file titles, 2,000 Commons/category union assets.
+- 1,913 rows have no explicit verse-range field; 138 have one. 52 mapped assets lack Commons file metadata. 133/1,124 Asael-category files lack a direct Vayavinu mapping.
+- 84 duplicate SHA-1 groups, 108 excess filenames among 1,948 files with returned SHA-1.
+- Commons labels: CC BY-SA 3.0 1,473; CC BY-SA 4.0 395; CC BY 2.5 67; CC0 7; Public Domain 6; missing 52. All remain unapproved for project training; CC BY-SA model-derivative implications are unresolved.
+- Individually checked 13 CC0/PD pages create a candidate queue only: 7 AdoniTzedek Lech Lecha sequential aliyot, 5 Nombody Chukat first-aliyah tradition variants and 1 Orel Zion Bereshit first aliyah. Only Orel has an exact verse span in the source index. Keep the sequential set and first-aliyah variants grouped against split leakage.
+
+No audio payloads were downloaded, no text/audio rows imported, no labels approved and no model weights changed. Full details and item-level links: `WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2026-12-30.md` and `WIKIMEDIA_TORAH_CANTILLATION_PERMISSIVE_CANDIDATES_2026-12-30.md`.
