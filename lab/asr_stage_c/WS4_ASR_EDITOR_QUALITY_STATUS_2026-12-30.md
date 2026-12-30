@@ -413,3 +413,8 @@ Machine-readable shortlist: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_CANDID
 ## WS4 correction — source-index details versus exact verse references
 
 The original parser overclassified every nonempty fifth template field as an exact range. This is corrected in the current metadata inventory. Across 2,051 rows, 1,913 have no details and 138 have details; only 34 rows contain verse spans (43 spans total: 24 standalone, 5 embedded in notes, 5 multi-span). 51 rows are chapter-only labels, 11 descriptive boundaries, and 42 free-text notes/other. Multiple spans must be preserved. This means only one of the 13 CC0/PD shortlist items (Orel Zion Bereshit) currently has an explicit span, and no range is assumed from aliyah labels. Corrected workflow [52851005819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851005819), 9 parser tests passed.
+## Additional Tanakh audio source candidates
+
+The corrected inventory also surfaced 67 CC BY 2.5 file assets with distinct Commons SHA-1s (69 index mappings, across 13 pages). 65 Commons uploaders are `Nevuchadnezzar` and 2 `Berlowitz`; uploader and reader identities must be kept separate. Only seven of these files have explicit verse spans in the index, all seven sequential Bereshit aliyot under the Nahum label. File-page and author/permission checks are still pending.
+
+A separate Dovi Samuel series has 10 mapped audio files under CC BY-SA 4.0 metadata, with explicit one- or multi-span reading notes. They are one reader's first ten daily units of a Samuel reading schedule; keep them together as a book/source lane and resolve share-alike/model-derivative implications before use. Neither track supplies a 20-recording blind benchmark at this point.
