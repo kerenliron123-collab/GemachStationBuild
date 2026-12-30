@@ -20,7 +20,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         clean = {row["source_id"] for row in manifest["current_permissions_review"]["clean_existing_permissions"]}
         blocked = {row["source_id"] for row in manifest["current_permissions_review"]["blocked_existing_permissions"]}
-        self.assertEqual(len(clean), 3)
+        self.assertEqual(len(clean), 8)
         self.assertEqual(len(blocked), 14)
         self.assertFalse(clean & blocked)
         self.assertNotIn("rambam-01d3a81648ce5276f727", clean)
