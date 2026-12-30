@@ -226,3 +226,15 @@ This closes the real-source **plan-only proof** for Stage C. It does not rebuild
 - **Completed:** four-way synchronization audit; independent WS2 clean repartition candidate; actual Stage C hash-only reserved-holdout plan; real-source leakage checks; documentation updates.
 - **Still pending:** promote/review the WS2 candidate into the active branch; implement reserved-holdout in the authoritative Stage C builder while ensuring the full-build action cannot unintentionally generate Blind answer-key artifacts; complete the existing WS3 output-download workflow; obtain authorized fresh human-reviewed ASR test data.
 - **No production changes, merges, answer-key access, Blind packet generation, model training, or weight updates were performed.**
+
+
+## WS2 follow-up synchronization — 30 December 2026, 20:46 UTC
+
+- Active WS2 branch advanced after the prior checkpoint to \`d89a61e1be543e462c5d265b36ade3095ac5cffc\`; it is now 69 commits ahead / 0 behind its recorded base. The latest WS2 private blind security-test run [52836546488](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836546488) passed.
+- WS2 now has a dedicated report \`STAGEC_REAL_SOURCE_HOLDOUT_PLAN_RESULT_2026-12-30.md\` and has superseded the earlier simulated split counts with the real Stage C plan-only results.
+- Scope caveat made explicit: **13/13** private sources in scope for the Stage C builder were reserved. Seven additional Rambam sources are outside this builder's domain and have not yet been separately checked/reserved in an independent Rambam corpus. Thus 13/13 Stage-C scope is proven, but the full 20/20 clean-source gate is still not closed.
+- The separately built 20/22 clean repartition candidate remains separate and unpromoted; its two public-overlap sources remain blocked.
+- Stage C real-source plan artifact: [run 52836165039](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836165039), [artifact 18276635689](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836165039/artifacts/18276635689). It contains one hash-only JSON file and reports zero source/legacy-excerpt leakage into public Train/Validation/Test. No public question, answer key, packet, inference, scoring, training or weight change.
+- The remaining work is to plan/check the seven Rambam sources in their own corpus/split scope, then build fresh Train/Validation/Test artifacts under the integrated reserved-holdout guard and independently validate the full 20/20 gate. Only after those steps should private Blind packet generation even be considered.
+- WS3 read-only load diagnostic remains PASS, while the final report-download step in run [52832050601](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832050601) is still in progress. No second GPU session was submitted.
+- All previously recorded no-merge/no-production boundaries remain in force. \`main\` remains \`87ade0f988e725881e3b2f0e16c33061d462707e\`.
