@@ -132,6 +132,17 @@ Blind questions artifact:
 
 בדיקות ה-CI נועדו לוודא קומפילציה, אימות הרשאות, והגנת יחידות/פרטיות של מחולל ה-Blind והעמוד הפרטי. מעבר CI אינו אומר ששער ההערכה נפתח: המאמת אמור לדווח `evaluation_gate_passed=false` כל עוד יש פחות מ-20 מקורות נקיים ומורשים.
 
+### תוצאת GitHub Actions על ענף WS2
+
+- ריצה: [Private blind evaluation security tests — run 52824445929](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52824445929) — `success`.
+- Commit שנבדק: `9bf2a7633e809eb3e0db08e5bc0a8dfdf5c516f4`.
+- קומפילציית Python: עברה.
+- מאמת הרשאות Blind: `status=validated`.
+- בדיקות יחידה: `Ran 40 tests in 2.858s`, `OK`.
+- תוצאת המאמת: 22 הרשאות רשומות, 8 נקיות ומורשות, 14 חסומות, 13 מועמדים נקיים ממתינים, מינימום 20, `evaluation_gate_passed=false`.
+- ה-CI מוכיח שמנגנון ההרשאות, ההפרדה והגנת העמוד הפרטי עברו את הבדיקות; הוא אינו מאשר יצירת packet או ביצוע הערכה.
+- אחרי commit הקוד/ה-workflow שנבדק, השינויים הנוספים במסמכי המצב הם תיעוד בלבד; לא שונו קבצי מקור, הרשאות או נתוני הערכה.
+
 ## תנאי קידום שנותרו
 
 1. לקבל אישור משתמש מפורש ונפרד `private_blind_evaluation_only` לכל מקור שייבחר. אין ליצור הרשאת Blind מתוך אישור שימור או אימון.
