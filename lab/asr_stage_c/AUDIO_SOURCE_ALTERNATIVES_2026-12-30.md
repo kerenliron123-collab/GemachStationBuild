@@ -179,3 +179,13 @@ Full evidence: `WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`.
 ## Additional general Hebrew audio — HUJI Corpus of Spoken Hebrew
 
 The official HUJI corpus site reports 30 audio conversations, about 12 total audio hours, 230 minutes of transcribed material and 60 participants. The primary site says participant consent covers publication and academic research; a third-party Hebrew NLP resource index lists CC BY 4.0. Because the primary consent wording is narrower than the aggregator's license label, keep this `pending_scope_clarification` and do not use it for model training or commercial use until the maintainers clarify. It is general conversation, not Torah speech. No audio/transcripts inspected or imported. Full review in `WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`.
+## Completed full Vayavinu / Commons metadata inventory — 30 December 2026
+
+The metadata-only workflow completed successfully: [run 52849733739](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52849733739). It parsed 96 Vayavinu index pages and 2,051 file-mapping rows, yielding 1,867 unique mapped file titles and a 2,000-file union with the Asael Commons category. Coverage includes 54 weekly-parasha pages, 11 calendar/special-reading pages, 11 Ketuvim pages, 8 Neviim pages, 5 Torah-book index pages, 2 Torah-text selection pages, 1 combined-parashot page and 4 other index pages.
+
+Important gaps: 1,913/2,051 mapping rows do not declare exact verse ranges; 52 mapped files are missing Commons metadata; 133 of the 1,124 Asael-category files have no direct Vayavinu mapping. The Commons metadata includes 84 duplicate SHA-1 groups (108 excess filenames) among 1,948 hashed assets. No audio was downloaded and no training permission was approved.
+
+Thirteen individual file pages were checked and surfaced as a narrow CC0/Public Domain candidate queue: seven CC0 AdoniTzedek Lech Lecha aliyot, five Public Domain Nombody Chukat first-aliyah tradition variants, and one Public Domain Orel Zion Bereshit first aliyah. These are not 13 independent passages/speakers: keep all seven Lech Lecha aliyot grouped as one reader's sequential parasha series, and keep all five Chukat variants grouped as the same first aliyah. Only Orel Zion's file has an explicit verse range in the Vayavinu index (`א,א-ב,ג`); exact references for the other 12 remain pending. No project-side training approvals have been issued.
+
+Full inventory: `WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2026-12-30.md`.
+Narrow candidate register: `WIKIMEDIA_TORAH_CANTILLATION_PERMISSIVE_CANDIDATES_2026-12-30.md`.
