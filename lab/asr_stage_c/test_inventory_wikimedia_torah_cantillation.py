@@ -4,6 +4,7 @@ from inventory_wikimedia_torah_cantillation import (
     IndexPageLinkParser,
     WikitextMappingParser,
     _clean,
+    classify_index_details,
 )
 
 
@@ -54,6 +55,8 @@ class WikimediaMetadataParserTests(unittest.TestCase):
         self.assertEqual(rows[0]["melody_as_indexed"], "אשכנזית")
         self.assertEqual(rows[0]["pronunciation_as_indexed"], "אשכנזית")
         self.assertEqual(rows[0]["verse_range_as_indexed"], "א,א-ב,ג")
+        self.assertEqual(rows[0]["index_reference_status"], "single_explicit_verse_span")
+        self.assertEqual(rows[0]["extracted_verse_spans"][0]["end_chapter"], "ב")
         self.assertEqual(rows[1]["section"], "ראשון")
         self.assertEqual(rows[2]["section"], "שני")
 
@@ -68,7 +71,37 @@ class WikimediaMetadataParserTests(unittest.TestCase):
         ).parse(wikitext)
         self.assertEqual(rows[0]["section"], "מנחה לשבת, שני וחמישי > כהן")
         self.assertEqual(rows[0]["verse_range_as_indexed"], "")
-        self.assertEqual(rows[0]["index_reference_status"], "pending_exact_range")
+        self.assertEqual(rows[0]["index_reference_status"], "missing_index_details")
+
+    def test_detail_classifier_distinguishes_ranges_from_notes(self):
+        kind, spans = classify_index_details("א,א-ב,ג")
+        self.assertEqual(kind, "single_explicit_verse_span")
+        self.assertEqual(len(spans), 1)
+
+        kind, spans = classify_index_details("נדר וקיומו (א,א-ב,כא); 49 פסוקים.")
+        self.assertEqual(kind, "embedded_verse_span_in_notes")
+        self.assertEqual(spans[0]["end_chapter"], "ב")
+
+        kind, spans = classify_index_details("נבואת פורענות (ב,כב-לו); התגלות (ג,א-כא); יום פקודה (ד,א-כב)")
+        self.assertEqual(kind, "multiple_explicit_verse_spans")
+        self.assertEqual(len(spans), 3)
+
+        kind, spans = classify_index_details("פרק א'")
+        self.assertEqual(kind, "chapter_unit_or_chapter_range")
+        self.assertEqual(spans, [])
+
+        kind, spans = classify_index_details("עד סוף עובדיה")
+        self.assertEqual(kind, "descriptive_boundary_only")
+        self.assertEqual(spans, [])
+
+        kind, spans = classify_index_details("מנגינה מיוחדת לפרק ג'")
+        self.assertEqual(kind, "chapter_unit_or_chapter_range")
+        self.assertEqual(spans, [])
+
+    def test_empty_index_details_are_not_marked_as_exact_reference(self):
+        kind, spans = classify_index_details("")
+        self.assertEqual(kind, "missing_index_details")
+        self.assertEqual(spans, [])
 
     def test_index_collection_types_distinguish_tanakh_sections(self):
         self.assertEqual(
