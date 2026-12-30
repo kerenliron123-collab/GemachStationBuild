@@ -109,3 +109,15 @@ A second candidate is \`portal-daf-yomi/portal-daf-yomi-evaluation\` (full lesso
 **Access blocker:** the connected Hugging Face account used in this investigation has not been granted access to these gated datasets. Request access to the preferred Parakeet dataset at the link above. The GitHub Actions \`NF_\` secret is a separate credential; after access is granted, confirm that its account also has permission before running any importer.
 
 No gated audio or transcript was downloaded. No human review was fabricated. The audio benchmark remains blocked until access, overlap audit and manual review are complete.
+
+
+## Verified access outcome — 30 December 2026
+
+The three repositories above were checked using corrected IDs in bounded GitHub Actions probes:
+- Authenticated: runs 52834962311 and 52834967997. Each repository is gated; the current GitHub Actions \`HF_TOKEN\` credential is not authorized. Zero rows were read.
+- Anonymous: run 52834968042. All three require authentication. Zero rows were read.
+- The scripts did not save audio or transcript contents; the probe only records access status, split/schema information and metadata lengths when access is available.
+
+The first probe attempts used obsolete repository aliases and are disregarded. The current scripts now use the three real dataset IDs. Both probe workflows have been restored to manual-dispatch-only after the checks.
+
+**Required access action:** request/obtain approval at the Portal Parakeet dataset page, then ensure the account behind the GitHub Actions \`NF_\` secret is also allowed. The connected Hugging Face account and GitHub token are separate credentials; approval of one does not grant the other. Do not attempt import until both required credentials have legitimate access.
