@@ -223,6 +223,7 @@ def apply_builder(source: str) -> str:
         "reserved_holdout_record_count": manifest.get("reserved_holdout_record_count", manifest.get("reserved_holdout_records_withheld")),
         "test_partition_emitted": manifest.get("test_partition_emitted", False),
         "blind_questions_created": manifest.get("blind_questions_created", manifest.get("public_blind_questions_created", False)),
+        "public_blind_questions_created": manifest.get("public_blind_questions_created", manifest.get("blind_questions_created", False)),
         "answer_key_created": manifest.get("answer_key_created", False),
         "training_started": manifest.get("training_started", False),
     }, ensure_ascii=False, indent=2))
