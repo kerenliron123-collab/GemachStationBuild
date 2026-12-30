@@ -165,10 +165,40 @@ jobs:
           assert all(v == 0 for v in plan["public_split_legacy_excerpt_hash_leakage"].values())
           assert all(v == 0 for v in plan["public_split_normalized_content_leakage"].values())
           assert plan["source_texts_in_plan"] is False
+
+          strata = plan["domain_set_strata"]
+          assert isinstance(strata, list) and strata
+          assert sum(row["component_count"] for row in strata) == sum(plan["split_source_group_component_counts"].values())
+          assert sum(row["deduplicated_record_count"] for row in strata) == plan["included_deduplicated_records"]
+          for row in strata:
+              domains = row["domains"]
+              assert domains == sorted(set(domains)) and domains
+              assert row["stratum_key"] == "+".join(domains)
+              assert sum(row["components_by_final_split"].values()) == row["component_count"]
+              assert sum(row["records_by_final_split"].values()) == row["deduplicated_record_count"]
+              expected_sparse = row["component_count"] < 3 and "+" in row["stratum_key"]
+              assert row["sparse_mixed_domain_fallback_applies"] is expected_sparse
+              assert row["sparse_mixed_domain_fallback_train_component_count"] <= row["components_by_final_split"]["train"]
+              assert row["sparse_mixed_domain_fallback_train_record_count"] <= row["records_by_final_split"]["train"]
+
+          sparse = [row for row in strata if row["sparse_mixed_domain_fallback_applies"]]
+          summary = plan["sparse_mixed_domain_fallback_summary"]
+          expected_summary = {
+              "strata_count": len(sparse),
+              "candidate_component_count": sum(row["component_count"] for row in sparse),
+              "candidate_record_count": sum(row["deduplicated_record_count"] for row in sparse),
+              "fallback_train_component_count": sum(row["sparse_mixed_domain_fallback_train_component_count"] for row in sparse),
+              "fallback_train_record_count": sum(row["sparse_mixed_domain_fallback_train_record_count"] for row in sparse),
+              "reserved_component_count": sum(row["sparse_mixed_domain_reserved_component_count"] for row in sparse),
+              "explicit_forced_component_count": sum(row["sparse_mixed_domain_explicit_forced_component_count"] for row in sparse),
+          }
+          assert summary == expected_summary
           print(json.dumps({
               "split_record_counts": plan["split_record_counts"],
               "reserved_holdout_record_count": plan["reserved_holdout_record_count"],
               "reserved_holdout_component_count": plan["reserved_holdout_component_count"],
+              "domain_set_strata": strata,
+              "sparse_mixed_domain_fallback_summary": summary,
               "stagec_source_matches": [
                   {k: r[k] for k in ("source_id", "exact_sha256_matched", "normalized_24gram_match_count", "matched_source_group_count", "match_basis")}
                   for r in stagec_matches
