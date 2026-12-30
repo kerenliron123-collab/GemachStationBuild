@@ -12,8 +12,8 @@ The metadata-only inventory completed successfully on run [52849733739](https://
 - Combined Commons asset inventory: 2,000 unique file titles, including 1,124 members of the Asael Torah/Haftarah category.
 - 133 files in the Asael category were not directly mapped by the Vayavinu index in this pass.
 - 52 mapped files lacked adequate Commons image metadata; their licence/provenance is pending.
-- 1,913 of 2,051 mapping rows (93.3%) do not declare an exact verse range in the source Wikitext. Only 138 rows have a verse range explicitly declared. Do not infer ranges from an aliyah number, a filename, or the usual custom.
-- 103 distinct exact passage-group keys occur among the rows with an explicit range.
+- 1,913 rows have an empty fifth/template-detail field. Another 138 rows have non-empty detail text, but that field is not always a verse range. The corrected classifier found 34 rows containing explicit verse spans (43 spans total): 24 rows with a standalone span, 5 with one span embedded in explanatory notes, and 5 with multiple spans. It classified 51 rows as chapter units/chapter labels, 11 as descriptive boundaries, and 42 as free-text notes/other. Do not infer a verse range from an aliyah number, filename or usual custom; even extracted spans remain draft reference candidates pending full-audio and edition verification.
+- 1,353 conservative index-page/section/detail grouping keys are emitted by the corrected manifest. These are grouping aids for deduplication and leakage review, **not** verified recording IDs or independent-source counts.
 - The index has 25 distinct reader-label strings. These are labels, not a verified count of real speakers; one label can cover many files, and alternate aliases may represent the same person.
 - 84 duplicate-content SHA-1 groups were found among the 1,948 files for which Commons returned a SHA-1. These groups contain 192 filenames, i.e. 108 excess filenames beyond one file per identical content hash. The asset inventory has 1,840 unique SHA-1 values.
 - 0 audio payloads were downloaded. 0 files are rights-approved for project training; 0 model-training approvals have been issued.
@@ -116,3 +116,24 @@ The 13 CC0/Public Domain files form a practical first *candidate review queue* f
 ## Machine-readable candidate review queue
 
 Created `WIKIMEDIA_TORAH_CANTILLATION_CANDIDATE_QUEUE_2026-12-30.jsonl` with 13 rows, one for each individually checked CC0/Public Domain file page. Each row includes the Commons file page, asserted file-level licence, Commons SHA-1, index passage/aliyah fields, reader label, melody/pronunciation, grouping key, and fail-closed defaults: `rights_approved=false`, `training_approval=not_approved`, `audio_payload_downloaded=false`, and no local SHA-256 yet. This is a review queue only; it is not an SFT/ASR manifest and must not be passed to a trainer.
+
+
+## Correction to the first inventory's reference-field interpretation — 30 December 2026
+
+The fifth field of the source Wikitext template is general detail text, not a guaranteed verse-range field. The first report version treated any nonempty value as if it were an exact reference; that interpretation was too broad. The parser was corrected and the complete metadata scan rerun successfully on [run 52851005819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851005819).
+
+Corrected counts across 2,051 mapping rows:
+- 1,913 have no detail text.
+- 138 have some detail text.
+- 34 rows contain one or more explicit-looking verse spans; total extracted spans: 43.
+- Of those 34 rows: 24 are a standalone span, 5 have one span embedded in notes, and 5 have multiple spans. The multi-span rows (notably daily Samuel reading segments) must preserve all their segments; they must not be reduced to a single continuous range.
+- 51 rows are chapter units/chapter labels, 11 are descriptive boundary notes, and 42 are free-text notes or other details.
+- The new `passage_group_key` is a conservative page/section/detail grouping helper, not a recording or speaker identity.
+
+This corrects the prior wording that had described 138 nonempty details as verse ranges. The 13-file CC0/Public Domain shortlist remains unchanged: among those 13, only the Orel Zion Bereshit file has an explicit span in its index row. All other candidate references remain pending.
+
+Corrected artifact:
+- Workflow: [52851005819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851005819)
+- Artifact ID: `18282007488`
+- SHA-256: `15d81e1c71ff3176cc313a6f853e3f7f87692791b4f0b191374916c113a00b30`
+- 9 parser tests passed. No audio bytes downloaded.
