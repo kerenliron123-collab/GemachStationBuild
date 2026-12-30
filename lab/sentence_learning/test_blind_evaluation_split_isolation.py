@@ -71,6 +71,31 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(row["source_text_section"], "דפוס")
         self.assertEqual(row["source_page_review_status"], "unreviewed")
 
+
+    def test_torat_emet_alternatives_are_split_clean_but_rights_pending(self):
+        path = LAB / "blind_evaluation_torat_emet_candidate_permission_requests.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(rows), 17)
+        self.assertTrue(all(row["request_status"] == "pending_rights_clearance" for row in rows))
+        self.assertTrue(all(row["rights_conflict"] is True for row in rows))
+        self.assertTrue(all(row["sefaria_export_license"] == "Public Domain" for row in rows))
+        self.assertTrue(all(row["conservative_upstream_license"] == "CC-BY-NC-SA-2.5" for row in rows))
+        self.assertTrue(all(row["source_checks"]["license_checked"] is False for row in rows))
+        self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in rows))
+        self.assertTrue(all(row["evaluation_permission_granted"] is False for row in rows))
+        self.assertTrue(all(row["private_blind_holdout_eligible"] is False for row in rows))
+        self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
+        self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
+
+    def test_torat_emet_overlap_result_is_17_clean_and_one_excluded(self):
+        audit = json.loads((LAB / "blind_evaluation_torat_emet_split_audit.json").read_text(encoding="utf-8"))
+        self.assertEqual(audit["candidates_scanned"], 18)
+        self.assertEqual(audit["split_clean_candidate_count"], 17)
+        self.assertEqual(audit["split_overlapping_candidate_count"], 1)
+        self.assertFalse(audit["public_question_artifact_answer_key_included"])
+        self.assertEqual(audit["excluded_candidates"][0]["reference"], "Mishneh Torah, Slaves 1:1")
+        self.assertFalse(audit["permissions"]["private_blind_permissions_granted"] > 0)
+
     def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         gate = manifest["quality_gate"]

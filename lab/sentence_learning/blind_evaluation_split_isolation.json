@@ -976,15 +976,69 @@
       "note": "The Torat Emet versions are separate primary-source records with Public Domain metadata. Their segment text is highly similar but not always identical to the pinned Wikisource print section. They are recorded as a secondary witness only; do not substitute them into the blind set without a fresh split-leakage scan and separate permissions."
     },
     "secondary_witness_match_count": 18,
-    "authority_approved_count": 0
+    "authority_approved_count": 0,
+    "torat_emet_full_overlap_audit": {
+      "audit_run_id": 52700623760,
+      "audit_commit": "7731a12a15f1ef776db134ea326f3adbeae34758",
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "candidate_records_scanned": 18,
+      "split_clean_candidates": 17,
+      "split_blocked_candidates": 1,
+      "train_records_scanned": 101539,
+      "validation_records_scanned": 12480,
+      "public_questions_scanned": 24652,
+      "minimum_shared_characters": 24,
+      "split_clean_candidate_source_ids": [
+        "rambam-torat-emet-6ef2fccfa150a6bd",
+        "rambam-torat-emet-e98e02e4d6947b5c",
+        "rambam-torat-emet-84f4f828c02bc758",
+        "rambam-torat-emet-8ffb3e1b2666c7bd",
+        "rambam-torat-emet-b4bc7653076a595e",
+        "rambam-torat-emet-0c776d229a83c3a2",
+        "rambam-torat-emet-62c887b59b10b1b7",
+        "rambam-torat-emet-df1992290c0ab20c",
+        "rambam-torat-emet-bb6e368b644da786",
+        "rambam-torat-emet-c502a2287cce9fd4",
+        "rambam-torat-emet-eb3826a3a17a4bed",
+        "rambam-torat-emet-96e3d5ef2c90b45c",
+        "rambam-torat-emet-0c0da9e7f2e91a31",
+        "rambam-torat-emet-938fa9f785be8dab",
+        "rambam-torat-emet-e0bd89c861a82a77",
+        "rambam-torat-emet-3a980384d6c624f3",
+        "rambam-torat-emet-bdeabdc35f1177cc"
+      ],
+      "blocked_candidate": {
+        "reference": "Mishneh Torah, Slaves 1:1",
+        "max_train_shared_chars": 42,
+        "max_validation_shared_chars": 26,
+        "max_public_question_shared_chars": 0
+      },
+      "public_questions_artifact_answer_key_included": false,
+      "result": "17 split-clean alternatives; 1 excluded for train/validation overlap.",
+      "rights": {
+        "sefaria_export_license_label": "Public Domain",
+        "official_torat_emet_terms": "CC 2.5; noncommercial use only; copyright retained by rights holders identified by Torat Emet.",
+        "conservative_text_license": "CC-BY-NC-SA-2.5",
+        "conflict": true,
+        "status": "pending_item_specific_rights_clearance_and_user_confirmation",
+        "evidence_urls": [
+          "https://www.toratemetfreeware.com/contents/copyrights.html",
+          "https://creativecommons.org/licenses/by-nc-sa/2.5/"
+        ]
+      },
+      "evaluation_permissions_added": 0,
+      "gate_if_cleared_and_approved": 20,
+      "evaluation_gate_passed": false
+    }
   },
   "quality_gate": {
     "minimum_paired_sources": 20,
     "current_clean_authorized_sources": 3,
-    "additional_split_clean_candidates": 18,
-    "minimum_additional_approvals_and_source_checks_required": 17,
-    "positive_quality_claim_allowed": false,
-    "evaluation_gate_passed": false
+    "clean_alternatives_after_split_audit": 17,
+    "additional_rights_and_permission_approvals_required": 17,
+    "potential_total_if_all_17_cleared_and_approved": 20,
+    "evaluation_gate_passed": false,
+    "positive_quality_claim_allowed": false
   },
   "privacy": {
     "answer_key_opened": false,
