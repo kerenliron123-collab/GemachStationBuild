@@ -192,3 +192,9 @@ Narrow candidate register: `WIKIMEDIA_TORAH_CANTILLATION_PERMISSIVE_CANDIDATES_2
 ### Correction: index detail text is not always an exact verse range
 
 A corrected parser now separates explicit verse spans from chapter labels, boundary prose and explanatory notes. Across 2,051 mappings: 1,913 have no detail text; 138 have nonempty detail text; 34 rows contain explicit-looking verse spans (43 spans total: 24 standalone rows, 5 embedded single-span rows, 5 multi-span rows); 51 are chapter-unit/labels, 11 descriptive-boundary notes, and 42 free-text notes/other. A nonempty detail must no longer be described as a precise verse reference. The 13-file CC0/PD shortlist still has only one explicitly ranged row (Orel Zion Bereshit, `א,א-ב,ג`). Corrected inventory: [run 52851005819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851005819). See the primary inventory report for full details.
+### Additional candidate tracks from the corrected inventory
+
+- **CC BY 2.5:** 67 file assets / 67 distinct Commons SHA-1 values / 69 index mappings across 13 Vayavinu pages. 65 uploaders are `Nevuchadnezzar`, 2 `Berlowitz`; reader labels vary and are not verified speaker IDs. Seven entries have explicit verse spans, all the sequential Bereshit aliyot under the Nahum label. This is a potential attribution-based (not share-alike) source track, but file-page terms and uploader/author identity need individual review. Status: `pending_per_file_page_and_author_review`.
+- **Dovi Samuel:** 10 audio files for daily readings from Samuel, with one or more explicit verse spans in the index details. Commons metadata reports CC BY-SA 4.0. They are one reader/book series, not an independent 20-recording test, and model-weight share-alike implications remain pending.
+
+Neither track has been imported or approved. The corrected report records all fields; do not treat index labels as ground-truth transcript or speaker verification.
