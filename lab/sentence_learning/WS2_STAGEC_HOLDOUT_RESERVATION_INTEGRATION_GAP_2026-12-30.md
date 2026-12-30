@@ -80,3 +80,14 @@ This resolves the real-source **plan-only computation** gap. It does not resolve
 - הדוח המפורט: STAGEC_REAL_SOURCE_HOLDOUT_PLAN_RESULT_2026-12-30.md.
 
 **גבול חשוב:** זהו plan-only בלבד. לא נוצרו קובצי Train/Validation/Test בפועל, שאלות Blind, packet או מפתח תשובות; לא הורץ inference/scoring או אימון; המשקולות לא השתנו. שבעת מקורות Rambam מתוך 20 המקורות העצמאיים הם מחוץ לתחום בונה Stage C זה, ולכן נדרשת עבורם בדיקת split/holdout נפרדת. שער ההערכה הכולל לא נפתח: עדיין נדרשת הוכחת 20/20 על snapshot חדש ובדיקת validator לפני יצירת Blind packet.
+
+
+## New evidence — 20-source Stage C plan and separate Rambam plan completed
+
+- Stage-C plan run [52837729727](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52837729727) passed with 20 protected sources: 13 in-scope Stage-C sources plus 7 Rambam sources. Reserved holdout is 1,157 records / 41 components; all protected source and public-excerpt leakage checks are zero.
+- The full Rambam corpus was separately checked by [run 52838730733](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52838730733): 84 pinned Hebrew main-text files, 1,004 chapters, 15,055 text segments. All nine Rambam protected passages were located; seven are metric-eligible and two remain public-overlap exclusions. Fourteen chapters / 182 text segments were reserved in the Rambam plan; zero normalized duplicates cross its proposed public splits.
+- Both runs are plan-only. No public split corpus, Blind question, answer key, packet, inference or training data was generated.
+
+**Remaining integration gap:** the two holdout plans are still separate artifacts. The active production/reference Stage-C builder and Rambam corpus builder have not been replaced with an authoritative combined build. A research-only integration must make reserved_holdout mandatory before assignment, preserve the two public-overlap exclusions as non-metric, and disable Blind-question/answer-key artifact generation by default. Full-build CI should first run in a plan-only mode and upload only the hash-only plan; any later data build must require a separate explicit approval.
+
+PR #8 remains Draft and must not be merged or run as-is.
