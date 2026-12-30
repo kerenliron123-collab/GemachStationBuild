@@ -221,3 +221,9 @@ The verifier requires all three old split manifests and the complete original im
 
 Recovered artifact integrity was independently verified on 30 December 2026: all 694 import chunks mapped one-to-one to Train 549 / Validation 72 / Test 73; all 694 WAVs were hashed and unique; 434 recording IDs, source-entry IDs and source-audio hashes were present; no cross-split collision was found. Speaker independence is unknown because the original import does not contain speaker IDs. This audit does not approve human labels, underlying source rights, a new blind test, or model quality. The machine-readable result is in `recovered_stagec_integrity_report_2026-12-30.json`.
 
+
+
+## Alternative Hebrew audio sources
+
+The source review and current rights/access decisions are tracked in `AUDIO_SOURCE_ALTERNATIVES_2026-12-30.md`. Google FLEURS `he_il` is a public CC-BY-4.0 read-speech candidate (3,242 train / 328 validation / 792 test), but it is not Torah-domain audio and remains pending row acquisition, model-training overlap checks and the human-review gate. Campus IL, KAN and Coursera are not imported because their dataset cards do not establish clear usage rights. YodaLingua is manually gated. The Portal Daf Yomi candidate remains preferred for a domain-specific test.
+
