@@ -292,7 +292,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         self.assertTrue(manifest["quality_gate"]["independent_public_question_metric_gate_passed"])
         self.assertEqual(manifest["quality_gate"]["public_question_excerpt_collisions_excluded_from_independent_metrics"], 15)
-        self.assertEqual(len(sidecar["additional_source_overlap_question_records"]), 7)
+        self.assertEqual(len(sidecar["source_to_public_question_overlap_audit"]["questions"]), 7)
         self.assertEqual(len(sidecar["all_excluded_question_ids"]), 15)
         self.assertEqual(manifest["public_question_collision_audit"]["excluded_excerpt_question_count"], 15)
         self.assertEqual(manifest["public_question_collision_audit"]["additional_source_overlap_question_count"], 7)
