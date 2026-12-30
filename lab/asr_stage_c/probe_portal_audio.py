@@ -3,8 +3,9 @@ from pathlib import Path
 from datasets import Audio, load_dataset
 
 CANDIDATES = [
-    "portal-daf-yomi/portal-daf-yomi-whisper-training",
-    "portal-daf-yomi/portal-daf-yomi-whisper-dataset",
+    "portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset",
+    "portal-daf-yomi/portal-daf-yomi-evaluation",
+    "portal-daf-yomi/portal-daf-yomi-evaluation-il",
 ]
 MAX_ROWS = 3
 
@@ -15,7 +16,7 @@ def main():
         "max_rows_per_dataset": MAX_ROWS,
         "results": [],
         "status": "no_public_paired_audio",
-        "license_note": "Dataset cards declare CC-BY-4.0; source-level rights and attribution still need validation before model training.",
+        "license_note": "Dataset cards declare CC-BY-4.0; source-level rights and attribution still need validation before research use. The candidate repositories may be manually or automatically gated.",
         "safety": "No credentials, cookies, bypasses, or gated endpoints are used."
     }
     for name in CANDIDATES:
