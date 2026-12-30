@@ -410,3 +410,6 @@ The expanded metadata-only inventory completed successfully on [run 52849733739]
 
 No audio payloads were downloaded, no text/audio rows imported, no labels approved and no model weights changed. Full details and item-level links: `WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2026-12-30.md` and `WIKIMEDIA_TORAH_CANTILLATION_PERMISSIVE_CANDIDATES_2026-12-30.md`.
 Machine-readable shortlist: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_CANDIDATE_QUEUE_2026-12-30.jsonl` (13 rows; every row remains pending / not approved).
+## WS4 correction — source-index details versus exact verse references
+
+The original parser overclassified every nonempty fifth template field as an exact range. This is corrected in the current metadata inventory. Across 2,051 rows, 1,913 have no details and 138 have details; only 34 rows contain verse spans (43 spans total: 24 standalone, 5 embedded in notes, 5 multi-span). 51 rows are chapter-only labels, 11 descriptive boundaries, and 42 free-text notes/other. Multiple spans must be preserved. This means only one of the 13 CC0/PD shortlist items (Orel Zion Bereshit) currently has an explicit span, and no range is assumed from aliyah labels. Corrected workflow [52851005819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851005819), 9 parser tests passed.
