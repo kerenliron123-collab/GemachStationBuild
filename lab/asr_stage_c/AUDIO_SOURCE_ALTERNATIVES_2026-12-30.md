@@ -74,3 +74,50 @@ Latest Portal access retry:
 - Direct one-row reads of Parakeet, Evaluation and Evaluation-IL were retried sequentially and each still returned a gated/not-granted result. `rows_read=0`.
 - Do not retry repeatedly without a permission change. The next meaningful check is after the dataset owner confirms that the grant is active for `keren123mor` or after a new credential with legitimate granted access is connected. Never ask for or log the token value.
 
+
+
+## New source discovery pass — 30 December 2026
+
+### Exact-domain candidate: `yaacovgg/shiur-clips-flac`
+
+- Public repository: https://huggingface.co/datasets/yaacovgg/shiur-clips-flac
+- Observed revision: `0fe106fc0a9dc776c4def06b72f958a2a160d311`.
+- Repository metadata reports approximately 99.9 GB, with many numbered folders containing FLAC clips.
+- No license tag was returned; there is no README.md and no LICENSE file. The Dataset Viewer exposes only a small `test` table (50 rows, one text column), not an audio/text schema or an explicit mapping from text rows to the FLAC tree.
+- Access is public, but public access is not a usage license. Provenance, recording permissions, transcript provenance, speaker/recording grouping and text-to-audio mapping remain unknown.
+- Status: **`pending_rights_and_provenance` — do not download/import/train/evaluate** until the uploader supplies an explicit license, source/permission evidence, and a manifest linking each transcript to the correct FLAC/audio source.
+
+This is the most domain-relevant new lead found in this pass, but it is not currently usable.
+
+### Supplemental general-Hebrew candidate: Knesset committees panel
+
+- Repository: https://huggingface.co/datasets/knesset-asr/knesset-committees-panel-hq
+- Observed revision: `d4c508f2b24ff866d34eac209b0d81069bbbf2a8`.
+- Declared license: CC-BY-SA-4.0.
+- Dataset card describes 10,972 chunks / 40.8 hours, sourced from `ivrit-ai/knesset-committees`, with references from Knesset protocols. It describes a 6,887-chunk plan_v2 with train/dev/test and a separate 6,158-chunk test07 set.
+- Card states session-disjoint-by-date splits per speaker, not speaker-disjoint. It describes 12 speakers; the audio tree exposed 14 speaker folders, a count discrepancy to resolve before selecting a split.
+- Dataset Viewer has a test table of 13,583 rows. A filtered count query returned 2,463 rows satisfying `part='test'`, `hq=true`, and 0.5–20 second duration. Filtered query counts are metadata-only, not proof of exact audio availability or review quality.
+- Alignment quality and word-rule filters are not equivalent to human transcript review. Every selected reference remains unapproved until a human reviews the audio with suggestions hidden.
+- GigaAM-He's public model card lists HebDB and ivrit.ai crowd-transcribe-v5 as the two training datasets; it does not list this Knesset dataset. That is encouraging but does not prove zero audio overlap with those training sources. Source-hash/crosswalk audit is still required.
+- Domain limit: parliamentary Hebrew, not Torah/Gemara. Status: **`pending_overlap_and_human_review`**, possible external spoken-Hebrew diagnostic only; do not mix into the Torah-domain benchmark.
+- CC-BY-SA obligations need a separate product/model-use review before any training or redistribution.
+
+### Small open Hebrew preview: YodaLingua-preview
+
+- Repository: https://huggingface.co/datasets/Thomcles/YodaLingua-preview
+- Pinned revision: `fe9fba5f08f494ff25808eada71ec4e1cafac0e5`.
+- Declared CC-BY-4.0, 100 Hebrew samples, 24 kHz MP3, columns include speaker_id, gender, DNSMOS and text.
+- Read-only metadata inspection confirmed 100 rows, 63 unique speaker IDs, 50/50 gender values; DNSMOS min 2.589, median 3.438, max 3.675.
+- The dataset card states that transcripts are produced by ASR models, not human transcription. They are not gold labels and must not be used as approved training/test references.
+- The card also says attribution is not required, which conflicts with the CC-BY-4.0 license identifier; no separate LICENSE file exists. Keep the source **`pending_rights_review`** and never mark `rights_confirmed=true` until the license/attribution terms and source provenance are clarified.
+- Potential use if rights are resolved: audio-only candidate queue for independent human transcription/review; general Hebrew only, not Torah-specific.
+
+### Source-selection decision after this pass
+
+1. Portal Parakeet remains first priority for the Torah-domain test, but actual row access is still blocked for `keren123mor`.
+2. Ask the uploader of `yaacovgg/shiur-clips-flac` for license, audio source/permission, transcript mapping and speaker/recording metadata; it cannot be used before that.
+3. Knesset panel and YodaLingua-preview are supplemental general-Hebrew candidates only, subject to their overlap/rights/human-review gates.
+4. FLEURS remains pending layered rights: FLEURS audio CC-BY-4.0 vs FLoRes-derived reference text CC-BY-SA-4.0.
+
+No audio or transcript rows were imported in this pass. No labels were approved, no model weights changed and no production files were touched.
+
