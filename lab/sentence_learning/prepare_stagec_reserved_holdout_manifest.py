@@ -154,11 +154,43 @@ def build_manifest(
         raise ValueError("Stage C source permission count changed from the reviewed 13-source manifest.")
     if len(excluded_out_of_scope) != counts.get("out_of_scope_rambam_independent_sources"):
         raise ValueError("Out-of-scope source count changed from the reviewed manifest.")
+    if len(public_overlap_excluded) != counts.get("public_overlap_excluded_sources"):
+        raise ValueError("Public-overlap source exclusion count changed from the reviewed manifest.")
     if counts.get("global_independent_metric_eligible_sources") != 20:
         raise ValueError("Global independent metric gate must remain 20 sources.")
+    if len(stagec_rows) + len(excluded_out_of_scope) != 20:
+        raise ValueError("Stage C plus out-of-scope independent sources must account for all 20 eligible sources.")
+
+    out_of_scope_rows = []
+    for source_id in excluded_out_of_scope:
+        permission = permission_by_id[source_id]
+        registry = registry_by_id[source_id]
+        text = registry.get("source_text")
+        if not isinstance(text, str) or not text.strip() or sha256(text) != permission["source_text_sha256"]:
+            raise ValueError(f"Out-of-scope source exact-text hash mismatch for {source_id}.")
+        if permission.get("domain") != "rambam":
+            raise ValueError(f"Only Rambam sources may be outside the Stage C builder scope: {source_id}.")
+        out_of_scope_rows.append({
+            "source_id": source_id,
+            "domain": permission["domain"],
+            "reference": permission["reference"],
+            "source_text_sha256": permission["source_text_sha256"],
+            "permission_status": permission["permission_status"],
+            "usage_scope": permission["usage_scope"],
+            "private_blind_holdout_eligible": True,
+            "independent_metric_eligible": True,
+            "public_test_overlap": False,
+            "runtime_retrieval_allowed": False,
+            "sft_eligible": False,
+            "lora_eligible": False,
+            "model_rewrite_allowed": False,
+            "model_weights_update_allowed": False,
+            "normalized_24gram_sha256s": gram_hashes(text),
+        })
 
     result = dict(template)
     result["sources"] = stagec_rows
+    result["out_of_scope_sources"] = out_of_scope_rows
     result["out_of_scope_source_ids"] = excluded_out_of_scope
     result["public_overlap_excluded_source_ids"] = public_overlap_excluded
     result["normalization"] = {
