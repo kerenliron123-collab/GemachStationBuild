@@ -322,6 +322,96 @@ def build(
 
     split_counts = {k: Counter(r["domain"] for r in v) for k, v in partitions.items()}
     group_counts = {k: len({r["split_component_id"] for r in v}) for k, v in partitions.items()}
+
+    # Count each connected component and its records by the exact domain-set
+    # stratum used by _assign_splits. Counts are based on final destinations,
+    # after explicit forced_split rules and reserved-holdout overrides.
+    component_record_counts = Counter(
+        components[row["source_group_key"]] for row in deduped
+    )
+    components_by_stratum: dict[str, list[str]] = defaultdict(list)
+    for component, domains in component_domains.items():
+        components_by_stratum["+".join(sorted(domains))].append(component)
+
+    domain_set_strata = []
+    sparse_mixed_fallback_totals = Counter()
+    for stratum, stratum_components in sorted(components_by_stratum.items()):
+        stratum_components = sorted(stratum_components)
+        domains = sorted(component_domains[stratum_components[0]])
+        stratum_component_splits = Counter(
+            split_by_component[component] for component in stratum_components
+        )
+        stratum_record_splits = Counter()
+        for component in stratum_components:
+            stratum_record_splits[split_by_component[component]] += component_record_counts[component]
+
+        sparse_mixed = len(stratum_components) < 3 and "+" in stratum
+        fallback_train_components = [
+            component
+            for component in stratum_components
+            if sparse_mixed
+            and split_by_component[component] == "train"
+            and component not in forced_by_component
+            and component not in reserved_components
+        ]
+        sparse_mixed_reserved_components = [
+            component for component in stratum_components
+            if sparse_mixed and component in reserved_components
+        ]
+        sparse_mixed_forced_components = [
+            component for component in stratum_components
+            if sparse_mixed and component in forced_by_component
+        ]
+        fallback_train_records = sum(
+            component_record_counts[component] for component in fallback_train_components
+        )
+        sparse_mixed_fallback_totals["strata_count"] += int(sparse_mixed)
+        sparse_mixed_fallback_totals["candidate_component_count"] += (
+            len(stratum_components) if sparse_mixed else 0
+        )
+        sparse_mixed_fallback_totals["candidate_record_count"] += (
+            sum(component_record_counts[component] for component in stratum_components)
+            if sparse_mixed else 0
+        )
+        sparse_mixed_fallback_totals["fallback_train_component_count"] += len(fallback_train_components)
+        sparse_mixed_fallback_totals["fallback_train_record_count"] += fallback_train_records
+        sparse_mixed_fallback_totals["reserved_component_count"] += len(sparse_mixed_reserved_components)
+        sparse_mixed_fallback_totals["explicit_forced_component_count"] += len(sparse_mixed_forced_components)
+
+        domain_set_strata.append({
+            "stratum_key": stratum,
+            "domains": domains,
+            "component_count": len(stratum_components),
+            "deduplicated_record_count": sum(
+                component_record_counts[component] for component in stratum_components
+            ),
+            "components_by_final_split": {
+                split: stratum_component_splits.get(split, 0)
+                for split in ("train", "validation", "test", "reserved_holdout")
+            },
+            "records_by_final_split": {
+                split: stratum_record_splits.get(split, 0)
+                for split in ("train", "validation", "test", "reserved_holdout")
+            },
+            "sparse_mixed_domain_fallback_applies": sparse_mixed,
+            "sparse_mixed_domain_fallback_train_component_count": len(fallback_train_components),
+            "sparse_mixed_domain_fallback_train_record_count": fallback_train_records,
+            "sparse_mixed_domain_reserved_component_count": len(sparse_mixed_reserved_components),
+            "sparse_mixed_domain_explicit_forced_component_count": len(sparse_mixed_forced_components),
+        })
+
+    sparse_mixed_fallback_summary = {
+        key: int(sparse_mixed_fallback_totals[key])
+        for key in (
+            "strata_count",
+            "candidate_component_count",
+            "candidate_record_count",
+            "fallback_train_component_count",
+            "fallback_train_record_count",
+            "reserved_component_count",
+            "explicit_forced_component_count",
+        )
+    }
     plan = {
         "schema_version": "stagec-reserved-holdout-plan-v1",
         "plan_only": True,
@@ -333,6 +423,8 @@ def build(
         "included_counts_by_domain_and_split": {
             split: dict(sorted(counts.items())) for split, counts in split_counts.items()
         },
+        "domain_set_strata": domain_set_strata,
+        "sparse_mixed_domain_fallback_summary": sparse_mixed_fallback_summary,
         "reserved_holdout_source_ids": holdout["source_ids"],
         "reserved_holdout_source_count": len(holdout["source_ids"]),
         "stagec_reserved_source_count": len(holdout["stagec_source_ids"]),
