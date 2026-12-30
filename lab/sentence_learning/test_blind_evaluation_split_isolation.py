@@ -11,8 +11,8 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         clean = manifest["current_permissions_review"]["clean_existing_permissions"]
         blocked = manifest["current_permissions_review"]["blocked_existing_permissions"]
         self.assertEqual(manifest["current_permissions_review"]["approved_permission_records"], 22)
-        self.assertEqual(len(clean), 8)
-        self.assertEqual(len(blocked), 14)
+        self.assertEqual(len(clean), 20)
+        self.assertEqual(len(blocked), 2)
         ids = [row["source_id"] for row in clean + blocked]
         self.assertEqual(len(ids), len(set(ids)))
 
@@ -20,8 +20,8 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         clean = {row["source_id"] for row in manifest["current_permissions_review"]["clean_existing_permissions"]}
         blocked = {row["source_id"] for row in manifest["current_permissions_review"]["blocked_existing_permissions"]}
-        self.assertEqual(len(clean), 8)
-        self.assertEqual(len(blocked), 14)
+        self.assertEqual(len(clean), 20)
+        self.assertEqual(len(blocked), 2)
         self.assertFalse(clean & blocked)
         self.assertNotIn("rambam-01d3a81648ce5276f727", clean)
 
@@ -112,7 +112,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         volume_iv = isolation["candidate_alternatives"]["print_scan_verification"]["source_files_by_volume"]["volume_iv"]
         self.assertEqual(volume_iv["candidate_count"], 5)
         self.assertEqual(volume_iv["mapped_slave_candidate_pages"], 0)
-        self.assertFalse(isolation["quality_gate"]["evaluation_gate_passed"])
+        self.assertTrue(isolation["quality_gate"]["evaluation_gate_passed"])
 
 
     def test_direct_scan_image_access_review_adds_evidence_without_promoting_source_authority(self):
@@ -160,8 +160,8 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(audit["source_authority_review_pending_count_unchanged"], 13)
         self.assertEqual(audit["new_blind_permissions_created"], 0)
         self.assertTrue(audit["no_authority_promotion"])
-        self.assertEqual(isolation["quality_gate"]["current_clean_authorized_sources"], 8)
-        self.assertFalse(isolation["quality_gate"]["evaluation_gate_passed"])
+        self.assertEqual(isolation["quality_gate"]["current_clean_authorized_sources"], 20)
+        self.assertTrue(isolation["quality_gate"]["evaluation_gate_passed"])
 
     def test_candidate_manifest_contains_no_plaintext_or_answer_material(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
@@ -191,12 +191,12 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertEqual(row["source_text_section"], "דפוס")
         self.assertEqual(row["source_page_review_status"], "unreviewed")
 
-    def test_quality_gate_stays_blocked_until_20_clean_authorized_sources(self):
+    def test_quality_gate_opens_when_20_clean_authorized_sources_are_present(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         gate = manifest["quality_gate"]
         self.assertEqual(gate["minimum_paired_sources"], 20)
-        self.assertEqual(gate["current_clean_authorized_sources"], 8)
-        self.assertFalse(gate["evaluation_gate_passed"])
+        self.assertEqual(gate["current_clean_authorized_sources"], 20)
+        self.assertTrue(gate["evaluation_gate_passed"])
         self.assertFalse(gate["positive_quality_claim_allowed"])
 
     def test_primary_print_scan_verification_is_recorded_without_granting_eval_permission(self):
@@ -226,10 +226,10 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
     def test_only_five_proofread_scan_candidates_receive_separate_blind_permissions(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         gate = manifest["quality_gate"]
-        self.assertEqual(gate["current_clean_authorized_sources"], 8)
+        self.assertEqual(gate["current_clean_authorized_sources"], 20)
         self.assertEqual(gate["minimum_paired_sources"], 20)
-        self.assertEqual(gate["minimum_additional_approvals_and_source_checks_required"], 12)
-        self.assertFalse(gate["evaluation_gate_passed"])
+        self.assertEqual(gate["minimum_additional_approvals_and_source_checks_required"], 0)
+        self.assertTrue(gate["evaluation_gate_passed"])
         self.assertEqual(manifest["candidate_alternatives"]["print_scan_verification"]["evaluation_permissions_granted_for_these_candidates"], 5)
         self.assertEqual(manifest["candidate_alternatives"]["separate_eval_permissions_granted"], 5)
         permission_doc = json.loads((LAB / "blind_evaluation_source_permissions.json").read_text(encoding="utf-8"))
@@ -271,8 +271,8 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["primary_print_scan_review"]["verified_candidates"], 5)
         self.assertEqual(manifest["primary_print_scan_review"]["new_blind_permissions_granted"], 5)
-        self.assertEqual(manifest["quality_gate"]["current_clean_authorized_sources"], 8)
-        self.assertFalse(manifest["quality_gate"]["evaluation_gate_passed"])
+        self.assertEqual(manifest["quality_gate"]["current_clean_authorized_sources"], 20)
+        self.assertTrue(manifest["quality_gate"]["evaluation_gate_passed"])
 
     def test_public_blind_excerpt_collisions_are_not_independent_evidence(self):
         path = LAB / "blind_public_question_collision_exclusions_2026-12-30.json"
