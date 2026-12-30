@@ -1,0 +1,34 @@
+name: Locate Bava Metzia 27a in Duke Internet Archive scan (read-only)
+on:
+  push:
+    branches:
+      - torah-training-rights
+    paths:
+      - lab/training_data/probe_archive_bava_metzia_27a.py
+      - .github/workflows/probe-archive-bava-metzia-27a.yml
+permissions:
+  contents: read
+concurrency:
+  group: bava-metzia-archive-scan-probe
+  cancel-in-progress: false
+jobs:
+  locate-scan-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-training-rights
+      - name: Install PDF utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Download exact scan and locate candidate page images
+        run: python lab/training_data/probe_archive_bava_metzia_27a.py
+      - name: Upload scan evidence and candidate page images
+        uses: actions/upload-artifact@v4
+        with:
+          name: bava-metzia-27a-scan-probe
+          path: scan-probe-output/
+          if-no-files-found: error
+          retention-days: 7

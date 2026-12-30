@@ -5,6 +5,7 @@ on:
       - torah-training-rights
     paths:
       - lab/training_data/training_rights_decisions.jsonl
+      - lab/training_data/probe_archive_bava_metzia_27a.py
       - lab/training_data/build_training_rights_review.py
       - lab/training_data/test_training_rights_review.py
       - lab/training_data/validate_training_rights_decisions.py
