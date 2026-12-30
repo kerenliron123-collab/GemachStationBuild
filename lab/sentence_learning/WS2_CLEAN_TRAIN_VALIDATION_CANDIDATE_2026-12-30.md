@@ -79,3 +79,8 @@ An additional source-to-public-question audit found two of the 22 approved priva
 - Mishneh Torah, Appraisals and Devoted Property 4:28 — six public question IDs: `2c1a7600cd0ea475e33c3421`, `36c3a301246d0c725e46c775`, `42e42d70775983c45f09a993`, `53d52684153d8d098563fa4c`, `683ae03fa0a6757800ba452b`, `f6c9ec438a097b9fb0df09e0`.
 
 These seven IDs are distinct from the eight legacy excerpt IDs already reserved in the repartition. They have **not** been added to the existing metric-exclusion sidecar in this update. Accordingly, only 20/22 source excerpts are presently clean against the public excerpt prompt set; the two Rambam excerpts above must remain outside the independent-source count until those seven public question IDs receive a documented metric disposition. This does not alter the Train/Validation results above, but it is another reason not to mark the WS2 quality gate passed yet.
+
+
+## Superseded by the integrated Stage C reservation plan — 30 December 2026
+
+The local Train/Validation candidate described above was created from the old Train/Validation artifact before the final integrated Stage C holdout reservation included all 15 affected public excerpt questions. Do not treat that candidate ZIP or its earlier counts as the canonical evaluation split. It remains a research diagnostic only. The superseding real-source plan-only artifact is run 52841322738 / artifact 18278421396 and reserves 20 metric-eligible source passages plus all 15 excerpt IDs; it emits no split data files and does not open the evaluation gate.
