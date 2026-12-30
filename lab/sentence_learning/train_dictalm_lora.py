@@ -19,6 +19,12 @@ DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}
 SPLITS = ("train", "validation", "test")
 
 
+def _native_bf16_supported(compute_capability: tuple[int, int]) -> bool:
+    """T4/Turing (7.5) has no native BF16 Tensor Cores; native BF16 starts at sm_80."""
+    major, _minor = compute_capability
+    return int(major) >= 8
+
+
 def _extract_validation_loss(metrics: dict[str, Any], prefix: str) -> float:
     key = f"{prefix}_loss"
     value = metrics.get(key)
@@ -420,7 +426,7 @@ def run_lora_training(
             f"is below {min_vram_gb:.2f} GiB."
         )
 
-    use_bf16 = bool(torch.cuda.is_bf16_supported())
+    use_bf16 = _native_bf16_supported((int(device.major), int(device.minor)))
     dtype = torch.bfloat16 if use_bf16 else torch.float16
 
     tokenizer = AutoTokenizer.from_pretrained(
