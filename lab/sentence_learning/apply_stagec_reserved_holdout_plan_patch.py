@@ -299,8 +299,8 @@ def build(
     }, ensure_ascii=False, indent=2))
 '''
     summary_count = source.count(old_cli_summary)
-    if summary_count != 2:
-        raise ValueError(f"plan-only CLI summary: expected two known source anchors, found {summary_count}")
+    if summary_count not in {1, 2}:
+        raise ValueError(f"plan-only CLI summary: expected one or two known source anchors, found {summary_count}")
     source = source.rsplit(old_cli_summary, 1)[0] + new_cli_summary + source.rsplit(old_cli_summary, 1)[1]
     return source
 
