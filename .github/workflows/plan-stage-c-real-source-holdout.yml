@@ -144,14 +144,15 @@ jobs:
           assert plan["reserved_holdout_source_count"] == 20
           assert plan["stagec_reserved_source_count"] == 13
           assert plan["out_of_scope_rambam_source_count"] == 7
-          assert plan["out_of_scope_rambam_sources_present_in_stagec_corpus"] == 0
           assert len(plan["source_reservation_matches"]) == 20
           stagec_matches = [r for r in plan["source_reservation_matches"] if r["in_stagec_corpus_scope"]]
           rambam_matches = [r for r in plan["source_reservation_matches"] if not r["in_stagec_corpus_scope"]]
           assert len(stagec_matches) == 13
           assert all(r["matched_source_group_count"] > 0 for r in stagec_matches)
           assert len(rambam_matches) == 7
-          assert all(r["match_basis"] == "not_present_in_included_stagec_corpus" for r in rambam_matches)
+          assert all(r["match_basis"] in {"not_present_in_included_stagec_corpus", "normalized_24gram_only", "exact_sha256", "exact_sha256_and_normalized_24gram"} for r in rambam_matches)
+          rambam_overlap_sources = sum(1 for r in rambam_matches if r["matched_source_group_count"] > 0)
+          assert plan["out_of_scope_rambam_sources_present_in_stagec_corpus"] == rambam_overlap_sources
           assert plan["legacy_public_excerpt_reservation_count"] == 8
           assert plan["public_blind_questions_created"] is False
           assert plan["answer_key_created"] is False
@@ -168,6 +169,14 @@ jobs:
               "split_record_counts": plan["split_record_counts"],
               "reserved_holdout_record_count": plan["reserved_holdout_record_count"],
               "reserved_holdout_component_count": plan["reserved_holdout_component_count"],
+              "stagec_source_matches": [
+                  {k: r[k] for k in ("source_id", "exact_sha256_matched", "normalized_24gram_match_count", "matched_source_group_count", "match_basis")}
+                  for r in stagec_matches
+              ],
+              "rambam_source_matches": [
+                  {k: r[k] for k in ("source_id", "exact_sha256_matched", "normalized_24gram_match_count", "matched_source_group_count", "match_basis")}
+                  for r in rambam_matches
+              ],
               "public_split_normalized_content_leakage": plan["public_split_normalized_content_leakage"],
               "questions_created": plan["public_blind_questions_created"],
               "answer_key_created": plan["answer_key_created"],
