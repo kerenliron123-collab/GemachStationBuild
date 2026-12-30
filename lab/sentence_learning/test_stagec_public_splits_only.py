@@ -75,8 +75,26 @@ def pending_manifest_for(variant_rows):
         "source_count": 2,
         "sources": pending_sources,
         "source_records_found_by_exact_sha256_in_input_jsonl": 0,
-        "related_source_groups": [],
-        "expected_quarantine_result": {"matched_group_key_count": 4},
+        "related_source_groups": [
+            {
+                "source_group_key": "Gemara|Kiddushin|78",
+                "prior_and_current_24gram_match_count": 5,
+                "pinned_input_record_count": 1,
+            },
+            {
+                "source_group_key": "Gemara|Sanhedrin|48",
+                "prior_and_current_24gram_match_count": 17,
+                "pinned_input_record_count": 1,
+            },
+        ],
+        "expected_quarantine_result": {
+            "matched_group_key_count": 4,
+            "minimum_matched_group_key_count": 4,
+            "required_related_source_groups": [
+                {"source_group_key": "Gemara|Kiddushin|78", "matched_24gram_count": 5},
+                {"source_group_key": "Gemara|Sanhedrin|48", "matched_24gram_count": 17},
+            ],
+        },
         "policy": {
             "source_text_in_manifest": False,
             "blind_evaluation_permission": False,
@@ -86,7 +104,9 @@ def pending_manifest_for(variant_rows):
             "sft_allowed": False,
             "lora_allowed": False,
             "model_weights_update_allowed": False,
+            "related_groups_are_withheld_whole": True,
             "prior_24gram_matches_recomputed_in_this_run": True,
+            "extra_related_groups_must_also_be_withheld": True,
         },
     }
 
@@ -158,6 +178,17 @@ class StageCPublicSplitsOnlyTests(unittest.TestCase):
             self.assertEqual(pending["record_count"], 4)
             self.assertEqual(pending["component_count"], 4)
             self.assertEqual(pending["matched_source_group_key_count"], 4)
+            self.assertEqual(pending["minimum_matched_source_group_key_count"], 4)
+            self.assertEqual(
+                set(pending["matched_source_group_keys"]),
+                {
+                    "Shulchan Arukh|Shulchan Arukh, Choshen Mishpat|312",
+                    "Shulchan Arukh|Shulchan Arukh, Choshen Mishpat|34",
+                    "Gemara|Kiddushin|78",
+                    "Gemara|Sanhedrin|48",
+                },
+            )
+            self.assertTrue(pending["prior_24gram_matches_recomputed_in_this_run"])
             self.assertEqual(sum(pending["public_records_removed_by_split"].values()), 4)
             self.assertFalse(pending["metric_eligible"])
             self.assertFalse(pending["private_blind_permission"])
