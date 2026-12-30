@@ -110,6 +110,37 @@ def apply_builder(source: str) -> str:
         audit_bytes = (json.dumps(reserved_audit, ensure_ascii=False, sort_keys=True, indent=2) + "\\n").encode("utf-8")
         (out / "reserved_component_audit.json").write_bytes(audit_bytes)
 
+        # A hash-only split map lets the separately built Rambam corpus align
+        # normalized duplicate segments to the same global Train/Validation
+        # split without exposing text, Blind prompts, or answer material.
+        cross_split_hashes = {
+            split: sorted({
+                hashlib.sha256(normalized_content_for_split(row["text"]).encode("utf-8")).hexdigest()
+                for row in partitions[split]
+            })
+            for split in ("train", "validation", "test", "reserved_holdout")
+        }
+        cross_split_manifest = {
+            "schema_version": "cross-corpus-normalized-split-hashes-v1",
+            "manifest_id": holdout["manifest_id"],
+            "normalization_algorithm": "NFKC; HTML entity decode; lowercase; remove Unicode Mark; punctuation/symbols to spaces; collapse whitespace; SHA-256",
+            "hash_kind": "SHA-256 of complete normalized source segment; no source or question text included",
+            "split_hash_counts": {split: len(values) for split, values in cross_split_hashes.items()},
+            "split_hashes": cross_split_hashes,
+            "source_texts_included": False,
+            "blind_questions_included": False,
+            "answer_key_included": False,
+            "answer_key_opened": False,
+            "training_started": False,
+            "model_weights_changed": False,
+        }
+        cross_split_bytes = gzip.compress(
+            (json.dumps(cross_split_manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n").encode("utf-8"),
+            mtime=0,
+        )
+        cross_split_path = out / "cross_corpus_split_hashes.json.gz"
+        cross_split_path.write_bytes(cross_split_bytes)
+
         train_validation_manifest = {
             "schema_version": "stagec-train-validation-only-v1",
             "manifest_id": holdout["manifest_id"],
@@ -142,6 +173,16 @@ def apply_builder(source: str) -> str:
                     "sha256": hashlib.sha256(audit_bytes).hexdigest(),
                     "bytes": len(audit_bytes),
                 },
+                "cross_corpus_split_hashes.json.gz": {
+                    "sha256": hashlib.sha256(cross_split_bytes).hexdigest(),
+                    "bytes": len(cross_split_bytes),
+                    "split_hash_counts": cross_split_manifest["split_hash_counts"],
+                },
+            },
+            "cross_corpus_split_hash_manifest": {
+                "file": "cross_corpus_split_hashes.json.gz",
+                "hash_counts": cross_split_manifest["split_hash_counts"],
+                "contains_text": False,
             },
             "blind_questions_created": False,
             "answer_key_created": False,
@@ -161,7 +202,7 @@ def apply_builder(source: str) -> str:
         }
         manifest_bytes = (json.dumps(train_validation_manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\\n").encode("utf-8")
         (out / "manifest.json").write_bytes(manifest_bytes)
-        expected_files = {"train.jsonl.gz", "validation.jsonl.gz", "reserved_component_audit.json", "manifest.json"}
+        expected_files = {"train.jsonl.gz", "validation.jsonl.gz", "reserved_component_audit.json", "cross_corpus_split_hashes.json.gz", "manifest.json"}
         actual_files = {item.name for item in out.iterdir() if item.is_file()}
         if actual_files != expected_files:
             raise RuntimeError(f"Train/Validation-only output contract failed: {sorted(actual_files)}")
