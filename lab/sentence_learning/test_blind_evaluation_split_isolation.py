@@ -10,8 +10,8 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         clean = manifest["current_permissions_review"]["clean_existing_permissions"]
         blocked = manifest["current_permissions_review"]["blocked_existing_permissions"]
-        self.assertEqual(manifest["current_permissions_review"]["approved_permission_records"], 17)
-        self.assertEqual(len(clean), 3)
+        self.assertEqual(manifest["current_permissions_review"]["approved_permission_records"], 22)
+        self.assertEqual(len(clean), 8)
         self.assertEqual(len(blocked), 14)
         ids = [row["source_id"] for row in clean + blocked]
         self.assertEqual(len(ids), len(set(ids)))
@@ -25,15 +25,22 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertFalse(clean & blocked)
         self.assertNotIn("rambam-01d3a81648ce5276f727", clean)
 
-    def test_new_candidates_are_pending_not_active_permissions(self):
+    def test_split_clean_candidates_have_distinct_pending_and_approved_states(self):
         request_path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
         rows = [json.loads(line) for line in request_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        pending = [row for row in rows if row["request_status"] == "pending_user_decision"]
+        approved = [row for row in rows if row["request_status"] == "approved_by_user"]
         self.assertEqual(len(rows), 18)
-        self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
-        self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in rows))
+        self.assertEqual(len(pending), 13)
+        self.assertEqual(len(approved), 5)
+        self.assertTrue(all(row["requires_separate_explicit_user_approval"] is True for row in pending))
+        self.assertTrue(all(row["requires_separate_explicit_user_approval"] is False for row in approved))
         self.assertTrue(all(row["source_checks"]["source_text_checked"] is True for row in rows))
         self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in rows))
-        self.assertTrue(all(row["source_authority_review_status"] == "pending_unreviewed_source_page" for row in rows))
+        self.assertTrue(all(row["source_authority_review_status"] == "pending_unreviewed_source_page" for row in pending))
+        self.assertTrue(all(row["source_authority_review_status"] == "verified_against_proofread_print_scan_with_reprint_caveat" for row in approved))
+        self.assertTrue(all(row["separate_blind_permission_status"] == "approved" for row in approved))
+        self.assertTrue(all(row["source_approval_id"] and row["evaluation_permission_id"] and row["blind_evaluation_approval_id"] for row in approved))
         self.assertTrue(all(row["source_text_section"] == "דפוס" for row in rows))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
         self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
@@ -70,7 +77,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         gate = manifest["quality_gate"]
         self.assertEqual(gate["minimum_paired_sources"], 20)
-        self.assertEqual(gate["current_clean_authorized_sources"], 3)
+        self.assertEqual(gate["current_clean_authorized_sources"], 8)
         self.assertFalse(gate["evaluation_gate_passed"])
         self.assertFalse(gate["positive_quality_claim_allowed"])
 
@@ -93,17 +100,27 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["primary_print_scan_evidence"]["scan_image_visually_compared"] is True for row in all_verified))
         self.assertTrue(all(row["primary_print_scan_evidence"]["source_file_commons_license"] == "Public Domain" for row in all_verified))
         self.assertTrue(all(row["primary_print_scan_evidence"]["transcription_license"] == "CC BY-SA 4.0" for row in all_verified))
-        self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
-        self.assertTrue(all(row["request_status"] == "pending_user_decision" for row in rows))
+        self.assertEqual(sum(row["request_status"] == "approved_by_user" for row in rows), 5)
+        self.assertEqual(sum(row["request_status"] == "pending_user_decision" for row in rows), 13)
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in rows))
         self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in rows))
 
-    def test_print_scan_verification_does_not_change_holdout_authorization_count(self):
+    def test_only_five_proofread_scan_candidates_receive_separate_blind_permissions(self):
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         gate = manifest["quality_gate"]
-        self.assertEqual(gate["current_clean_authorized_sources"], 3)
+        self.assertEqual(gate["current_clean_authorized_sources"], 8)
+        self.assertEqual(gate["minimum_paired_sources"], 20)
+        self.assertEqual(gate["minimum_additional_approvals_and_source_checks_required"], 12)
         self.assertFalse(gate["evaluation_gate_passed"])
-        self.assertEqual(manifest["candidate_alternatives"]["print_scan_verification"]["evaluation_permissions_granted_for_these_candidates"], 0)
+        self.assertEqual(manifest["candidate_alternatives"]["print_scan_verification"]["evaluation_permissions_granted_for_these_candidates"], 5)
+        self.assertEqual(manifest["candidate_alternatives"]["separate_eval_permissions_granted"], 5)
+        permission_doc = json.loads((LAB / "blind_evaluation_source_permissions.json").read_text(encoding="utf-8"))
+        new_rows = [row for row in permission_doc["permissions"] if row["source_id"].startswith("rambam-blind-candidate-")]
+        self.assertEqual(len(new_rows), 5)
+        self.assertTrue(all(row["usage_scope"] == "private_blind_evaluation_only" for row in new_rows))
+        self.assertTrue(all(row["runtime_retrieval_allowed"] is False for row in new_rows))
+        self.assertTrue(all(row["sft_eligible"] is False and row["lora_eligible"] is False for row in new_rows))
+        self.assertTrue(all(row["model_rewrite_allowed"] is False and row["model_weights_update_allowed"] is False for row in new_rows))
 
     def test_prayer_candidates_have_print_scan_location_but_keep_variant_and_permission_flags(self):
         path = LAB / "blind_evaluation_split_clean_candidate_requests.jsonl"
@@ -119,7 +136,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False and row["sft_eligible"] is False and row["lora_eligible"] is False for row in prayer))
 
 
-    def test_foundations_candidates_have_reviewed_proofread_scan_witness_but_no_eval_permission(self):
+    def test_foundations_candidates_have_separate_preservation_and_blind_approvals_only(self):
         audit = json.loads((LAB / "blind_evaluation_primary_print_scan_review.json").read_text(encoding="utf-8"))
         self.assertEqual(audit["audit_id"], "torah-foundations-of-torah-primary-scan-review-2026-12-30")
         self.assertEqual(len(audit["candidates"]), 5)
@@ -129,13 +146,14 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertIn("later mechanical reprint", audit["print_witness"]["bibliographic_caveat"])
         self.assertTrue(all(row["scan_page_proofread"] for row in audit["candidates"]))
         self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in audit["candidates"]))
-        self.assertTrue(all(row["blind_evaluation_permission_granted"] is False for row in audit["candidates"]))
+        self.assertTrue(all(row["blind_evaluation_permission_granted"] is True for row in audit["candidates"]))
         self.assertTrue(all(row["training_authorized"] is False for row in audit["candidates"]))
-        self.assertEqual(audit["gate"]["new_sources_added_to_permission_registry"], 0)
+        self.assertEqual(audit["gate"]["new_sources_added_to_permission_registry"], 5)
         self.assertFalse(audit["gate"]["evaluation_gate_passed"])
         manifest = json.loads((LAB / "blind_evaluation_split_isolation.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["primary_print_scan_review"]["verified_candidates"], 5)
-        self.assertEqual(manifest["quality_gate"]["current_clean_authorized_sources"], 3)
+        self.assertEqual(manifest["primary_print_scan_review"]["new_blind_permissions_granted"], 5)
+        self.assertEqual(manifest["quality_gate"]["current_clean_authorized_sources"], 8)
         self.assertFalse(manifest["quality_gate"]["evaluation_gate_passed"])
 
     def test_public_blind_excerpt_collisions_are_not_independent_evidence(self):
