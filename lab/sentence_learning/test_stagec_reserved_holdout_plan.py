@@ -108,6 +108,16 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             source_row("Gemara Bavli", "Yoma", same_after_normalization, 0),
             source_row("Shulchan Aruch", "Shulchan Arukh, Orach Chayim", legacy_excerpt, 0),
         ]
+        # Two unreserved Tanakh/Shulchan Aruch components form a sparse
+        # mixed-domain stratum and must remain together in Train.
+        for index, shared_text in (
+            (10, "תוכן חוצה תחומים סינתטי אלף ייחודי"),
+            (11, "תוכן חוצה תחומים סינתטי בית ייחודי"),
+        ):
+            rows.extend([
+                source_row("Tanakh", "Genesis", shared_text, index),
+                source_row("Shulchan Aruch", "Shulchan Arukh, Orach Chayim", shared_text, index),
+            ])
         for index in range(1, 7):
             rows.extend([
                 source_row("Tanakh", "Genesis", f"פסוק סינתטי ייחודי {index}", index),
@@ -142,6 +152,39 @@ class StageCReservedHoldoutPlanTests(unittest.TestCase):
             # The reserved mixed-domain duplicate pair would otherwise fall into
             # the sparse mixed-domain Train fallback. Reservation must override it.
             self.assertEqual(plan["reserved_holdout_record_count"], 3)
+
+            strata = plan["domain_set_strata"]
+            sparse = next(
+                row for row in strata
+                if set(row["domains"]) == {"Shulchan Aruch", "Tanakh"}
+            )
+            self.assertEqual(sparse["stratum_key"], "Shulchan Aruch+Tanakh")
+            self.assertEqual(sparse["component_count"], 2)
+            self.assertEqual(sparse["deduplicated_record_count"], 4)
+            self.assertTrue(sparse["sparse_mixed_domain_fallback_applies"])
+            self.assertEqual(
+                sparse["components_by_final_split"],
+                {"train": 2, "validation": 0, "test": 0, "reserved_holdout": 0},
+            )
+            self.assertEqual(
+                sparse["records_by_final_split"],
+                {"train": 4, "validation": 0, "test": 0, "reserved_holdout": 0},
+            )
+            self.assertEqual(sparse["sparse_mixed_domain_fallback_train_component_count"], 2)
+            self.assertEqual(sparse["sparse_mixed_domain_fallback_train_record_count"], 4)
+            self.assertEqual(
+                plan["sparse_mixed_domain_fallback_summary"],
+                {
+                    "strata_count": 2,
+                    "candidate_component_count": 3,
+                    "candidate_record_count": 7,
+                    "fallback_train_component_count": 2,
+                    "fallback_train_record_count": 4,
+                    "reserved_component_count": 1,
+                    "explicit_forced_component_count": 0,
+                },
+            )
+            self.assertFalse(plan["source_texts_in_plan"])
             self.assertEqual(plan["reserved_holdout_source_count"], 2)
             self.assertEqual(plan["stagec_reserved_source_count"], 1)
             self.assertEqual(plan["out_of_scope_rambam_source_count"], 1)
