@@ -42,7 +42,6 @@ def apply_builder(source: str) -> str:
         ):
             raise ValueError("Pending-source quarantine manifest is malformed or grants an invalid permission scope.")
 
-        from collections import Counter, defaultdict
         pending_sources = pending_doc.get("sources")
         expected_pending = pending_doc.get("expected_quarantine_result") or {}
         if not isinstance(pending_sources, list) or len(pending_sources) != 2:
