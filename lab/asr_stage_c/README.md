@@ -267,3 +267,6 @@ Machine-readable 13-file candidate queue: `WIKIMEDIA_TORAH_CANTILLATION_CANDIDAT
 ### Reference-field correction
 
 The Vayavinu template's fifth field is general detail text, not guaranteed verse-range data. The corrected inventory distinguishes explicit spans from chapter labels and notes: 34/2,051 rows contain verse spans (43 spans total); 51 are chapter labels, 11 descriptive boundaries, and 42 other notes. Do not treat all 138 nonempty fields as precise references. See the correction section in `WIKIMEDIA_TORAH_CANTILLATION_INVENTORY_RESULTS_2026-12-30.md`.
+### Additional candidate audio tracks
+
+The corrected inventory found 67 CC BY 2.5 assets (67 distinct SHA-1s, 69 mappings across 13 index pages), mostly uploaded by Nevuchadnezzar. Only seven include explicit verse spans, all sequential Bereshit aliyot under one reader label; per-file rights/authorship review remains pending. The Dovi Samuel series adds 10 CC BY-SA 4.0 files with detailed single-/multi-span reference notes, but it is one reader and one reading sequence; share-alike implications remain unresolved. Neither candidate set is approved or sufficient alone for the blind test.
