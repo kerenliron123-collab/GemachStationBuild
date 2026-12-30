@@ -4,53 +4,89 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_torah_corpora import build, normalized_content_for_split, sha256
+from build_torah_corpora import build, normalized_content_for_split, sha256, WIKISOURCE_CHOSHEN
 from test_stagec_reserved_holdout_plan import StageCReservedHoldoutPlanTests, manifest_for, source_row
 
 
-PENDING_312 = "קטע בדיקה ייחודי עבור חושן משפט שי״ב י״ד לצורך quarantine ללא אישור."
-PENDING_34 = "קטע בדיקה ייחודי עבור חושן משפט ל״ד ל״ד לצורך quarantine ללא אישור."
+PENDING_ROWS = {
+    row["reference"]: row
+    for row in WIKISOURCE_CHOSHEN
+    if row.get("reference") in {
+        "Shulchan Arukh, Choshen Mishpat 312:14",
+        "Shulchan Arukh, Choshen Mishpat 34:34",
+    }
+}
+PENDING_312 = PENDING_ROWS["Shulchan Arukh, Choshen Mishpat 312:14"]["text"]
+PENDING_34 = PENDING_ROWS["Shulchan Arukh, Choshen Mishpat 34:34"]["text"]
 
 
-def pending_manifest_for():
-    def source(quarantine_id, reference, text, expected_variants):
-        normalized = normalized_content_for_split(text)
-        return {
-            "quarantine_id": quarantine_id,
+def pending_manifest_for(variant_rows):
+    pending_sources = []
+    matched_by_source_group = {}
+    for row in variant_rows:
+        normalized = normalized_content_for_split(row["text"])
+        group_key = f"Gemara|{row['work']}|{row['segment_path'][0]}"
+        matched_by_source_group[group_key] = {
+            sha256(normalized[index:index + 24])
+            for index in range(len(normalized) - 23)
+        }
+
+    for reference in sorted(PENDING_ROWS):
+        source_row_value = PENDING_ROWS[reference]
+        normalized = normalized_content_for_split(source_row_value["text"])
+        grams = sorted({
+            sha256(normalized[index:index + 24])
+            for index in range(len(normalized) - 23)
+        })
+        expected_variants = []
+        if reference == "Shulchan Arukh, Choshen Mishpat 34:34":
+            for group_key, group_text_hashes in sorted(matched_by_source_group.items()):
+                matched = set(grams) & group_text_hashes
+                if matched:
+                    expected_variants.append({
+                        "source_group_key": group_key,
+                        "matched_24gram_count": len(matched),
+                    })
+        pending_sources.append({
+            "quarantine_id": "pending-chm-312-14" if reference.endswith("312:14") else "pending-chm-34-34",
             "reference": reference,
-            "record_id": "synthetic-" + quarantine_id,
-            "source_group_key": "",
-            "source_text_sha256": sha256(text),
-            "normalized_24gram_sha256s": sorted({
-                sha256(normalized[index:index + 24])
-                for index in range(len(normalized) - 23)
-            }),
+            "source_group_key": source_row_value["reference_group"],
+            "source_text_sha256": sha256(source_row_value["text"]),
+            "normalized_24gram_sha256s": grams,
+            "source_record_present_in_pinned_builder": True,
+            "source_record_present_in_pinned_input_jsonl": False,
+            "source_text_present_in_manifest": False,
             "version_title": "Wikisource transcription (CC BY-SA 4.0; page marked unchecked)",
             "license": "CC-BY-SA-4.0",
+            "source_url": source_row_value["source_url"],
             "source_page_status": "unchecked",
             "canonical_ref_verified": False,
             "permission_status": "pending",
             "private_blind_permission": False,
             "metric_eligible": False,
+            "sft_eligible": False,
+            "lora_eligible": False,
             "expected_variant_groups": expected_variants,
-        }
+        })
 
     return {
-        "schema_version": "pending-source-quarantine-v1",
+        "schema_version": "pending-source-quarantine-v2",
         "status": "pending_only_not_permissioned",
         "source_count": 2,
-        "sources": [
-            source("pending-chm-312-14", "Shulchan Arukh, Choshen Mishpat 312:14", PENDING_312, []),
-            source("pending-chm-34-34", "Shulchan Arukh, Choshen Mishpat 34:34", PENDING_34, []),
-        ],
-        "expected_quarantine_result": {
-            "expected_pending_quarantine_records": 4,
-            "expected_pending_quarantine_source_groups": 4,
-        },
+        "sources": pending_sources,
+        "source_records_found_by_exact_sha256_in_input_jsonl": 0,
+        "related_source_groups": [],
+        "expected_quarantine_result": {"matched_group_key_count": 4},
         "policy": {
             "source_text_in_manifest": False,
             "blind_evaluation_permission": False,
             "metric_eligible": False,
+            "train_or_validation_allowed": False,
+            "runtime_retrieval_allowed": False,
+            "sft_allowed": False,
+            "lora_allowed": False,
+            "model_weights_update_allowed": False,
+            "prior_24gram_matches_recomputed_in_this_run": True,
         },
     }
 
@@ -59,10 +95,8 @@ class StageCPublicSplitsOnlyTests(unittest.TestCase):
     def make_inputs(self, root: Path):
         input_path, protected_source, legacy_excerpt = StageCReservedHoldoutPlanTests().make_input(root)
         rows = [
-            source_row("Shulchan Aruch", "Shulchan Arukh, Choshen Mishpat", PENDING_312, 311),
-            source_row("Shulchan Aruch", "Shulchan Arukh, Choshen Mishpat", PENDING_34, 33),
-            source_row("Gemara Bavli", "Kiddushin", "ציטוט מקדים " + PENDING_34 + " המשך קטע", 77),
-            source_row("Gemara Bavli", "Sanhedrin", "ציטוט מקדים נוסף " + PENDING_34 + " המשך קטע", 47),
+            source_row("Gemara Bavli", "Kiddushin", "ציטוט מקדים " + PENDING_34 + " המשך קטע", 78),
+            source_row("Gemara Bavli", "Sanhedrin", "ציטוט מקדים נוסף " + PENDING_34 + " המשך קטע", 48),
         ]
         with input_path.open("a", encoding="utf-8") as handle:
             for row in rows:
@@ -75,7 +109,7 @@ class StageCPublicSplitsOnlyTests(unittest.TestCase):
         )
         pending_path = root / "pending-quarantine.json"
         pending_path.write_text(
-            json.dumps(pending_manifest_for(), ensure_ascii=False),
+            json.dumps(pending_manifest_for(rows), ensure_ascii=False),
             encoding="utf-8",
         )
         return input_path, manifest_path, pending_path, protected_source, legacy_excerpt
