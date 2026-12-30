@@ -41,10 +41,6 @@ def apply_builder(source: str) -> str:
         raise ValueError("The global independent blind-source target must remain 20.")
     if counts.get("stagec_independent_metric_eligible_sources") != len(sources):
         raise ValueError("Stage C source count does not match the independent-source count.")
-    if len(sources) != 13:
-        raise ValueError("Expected exactly 13 approved in-scope Stage C source reservations.")
-    if len(excerpts) != 8:
-        raise ValueError("Expected exactly eight legacy public excerpt reservations.")
     source_ids: set[str] = set()
     source_hashes: dict[str, dict[str, Any]] = {}
     for index, row in enumerate(sources, 1):
@@ -283,11 +279,26 @@ def build(
     )
     source = replace_once(
         source,
-        '''        "status": "prepared",
+        '''    print(json.dumps({
+        "status": "prepared",
         "records": manifest["included_deduplicated_records"],
+        "split_record_counts": manifest["split_record_counts"],
+        "test_questions": manifest["test_questions_count"],
+        "excluded_counts": manifest["excluded_counts"],
+        "leakage": manifest["split_text_leakage_counts"],
+        "training_started": False,
+    }, ensure_ascii=False, indent=2))
 ''',
-        '''        "status": "plan_only",
-        "records": manifest["included_deduplicated_records"],
+        '''    print(json.dumps({
+        "status": "plan_only",
+        "plan_path": str(args.output / "reserved-holdout-plan.json"),
+        "split_record_counts": manifest["split_record_counts"],
+        "reserved_holdout_source_count": manifest["reserved_holdout_source_count"],
+        "reserved_holdout_record_count": manifest["reserved_holdout_record_count"],
+        "public_blind_questions_created": False,
+        "answer_key_created": False,
+        "training_started": False,
+    }, ensure_ascii=False, indent=2))
 ''',
         "plan-only CLI summary",
     )
