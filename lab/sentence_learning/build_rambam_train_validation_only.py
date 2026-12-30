@@ -358,6 +358,7 @@ def write_train_validation_artifact(
         "protected_source_chapters_in_public_splits": leakage["protected_source_chapters_in_public_splits"],
         "normalized_segment_collisions_across_public_splits": leakage["normalized_segment_collisions_across_public_splits"],
         "public_excerpt_hash_leakage_counts": leakage["public_excerpt_hash_leakage_counts"],
+        "cross_corpus_public_split_leakage_counts": leakage["cross_corpus_public_split_leakage_counts"],
         "cross_corpus_alignment": cross_corpus_alignment,
         "output_hashes": output_hashes,
         "reserved_component_audit_sha256": hashlib.sha256(audit_bytes).hexdigest(),
@@ -746,6 +747,7 @@ def main() -> int:
     parser.add_argument("--source-registry", type=Path, required=True)
     parser.add_argument("--permissions", type=Path, required=True)
     parser.add_argument("--public-excerpt-reservations", type=Path, required=True)
+    parser.add_argument("--stagec-split-hashes", type=Path, required=True)
     parser.add_argument("--cache-dir", type=Path, default=Path("build/rambam-source-cache"))
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -754,6 +756,7 @@ def main() -> int:
         source_registry_path=args.source_registry,
         permissions_path=args.permissions,
         public_excerpt_reservations_path=args.public_excerpt_reservations,
+        stagec_split_hashes_path=args.stagec_split_hashes,
         cache_dir=args.cache_dir,
         output_dir=args.output,
     )
@@ -770,6 +773,7 @@ def main() -> int:
         "public_overlap_exclusions": manifest["public_overlap_excluded_private_source_count"],
         "public_excerpt_reservations": manifest["public_excerpt_question_reservations_total"],
         "public_excerpt_matches_found": manifest["public_excerpt_question_matches_found"],
+        "cross_corpus_alignment": manifest["cross_corpus_alignment"],
         "blind_questions_created": False,
         "answer_key_created": False,
         "training_started": False,
