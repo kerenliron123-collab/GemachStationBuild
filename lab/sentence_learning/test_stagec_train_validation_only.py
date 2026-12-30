@@ -144,7 +144,7 @@ class StageCTrainValidationOnlyTests(unittest.TestCase):
             )
             self.assertEqual(
                 sorted(p.name for p in output.iterdir()),
-                ["manifest.json", "reserved_component_audit.json", "train.jsonl.gz", "validation.jsonl.gz"],
+                ["cross_corpus_split_hashes.json.gz", "manifest.json", "reserved_component_audit.json", "train.jsonl.gz", "validation.jsonl.gz"],
             )
             self.assertTrue(manifest["test_partition_reserved"])
             self.assertFalse(manifest["test_partition_emitted"])
@@ -170,6 +170,19 @@ class StageCTrainValidationOnlyTests(unittest.TestCase):
             self.assertFalse(manifest["model_weights_changed"])
             self.assertFalse(manifest["source_texts_in_manifest"])
             audit = json.loads((output / "reserved_component_audit.json").read_text(encoding="utf-8"))
+            with gzip.open(output / "cross_corpus_split_hashes.json.gz", "rt", encoding="utf-8") as handle:
+                cross = json.load(handle)
+            self.assertEqual(
+                set(cross["split_hashes"]),
+                {"train", "validation", "test", "reserved_holdout"},
+            )
+            self.assertEqual(
+                cross["split_hash_counts"],
+                {split: len(values) for split, values in cross["split_hashes"].items()},
+            )
+            self.assertFalse(cross["source_texts_included"])
+            self.assertFalse(cross["blind_questions_included"])
+            self.assertFalse(cross["answer_key_included"])
             self.assertFalse(audit["source_texts_in_audit"])
             self.assertFalse(audit["excerpt_texts_in_audit"])
             self.assertEqual(audit["reserved_public_excerpt_question_ids"], ["synthetic-public-excerpt"])
