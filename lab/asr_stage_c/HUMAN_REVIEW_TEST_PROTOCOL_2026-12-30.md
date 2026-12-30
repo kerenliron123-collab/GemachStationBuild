@@ -85,3 +85,27 @@ python lab/asr_stage_c/score_human_reviewed_predictions.py \\
 The scorer refuses changed prediction files, extra/missing IDs, embedded reference text, mismatched audio hashes or incorrect reference hashes. It reports WER/CER and S/D/I globally, by domain and by recording, together with per-system mean/p50/p95 latency.
 
 CI verification on 30 December 2026: [run 52833658059](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52833658059) passed 64 unit tests and compileall. This is tooling/contract verification only; no fresh audio benchmark has been run and no human review has been fabricated.
+
+
+## Source selection update — Portal Parakeet candidate
+
+Preferred candidate for the next audit queue:
+
+- \`portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset\`
+- Observed revision: \`e3cfb824f4fee0640a87465d1b88955449553e28\`
+- Dataset card: https://huggingface.co/datasets/portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset
+- Declared license: CC-BY-4.0; manual access gate.
+- The dataset stores plain-text aligned slices up to 30 seconds and includes source, lesson/source_id and entry identifiers.
+
+**Do not take its supplied train/validation/test split at face value.** The dataset card explicitly says neighbouring slices from one lesson can be assigned to different splits. Before selecting a test:
+1. Enumerate every source_id across all splits and group all slices by source_id.
+2. Exclude every group that appears in the prior Stage-C source corpus. Compare against the full prior import/split manifests (train, validation and test), not just the old 73 test examples. Also compare source identifiers, entry identifiers and exact audio hashes.
+3. Require stable source/lesson identity. Unknown or ambiguous mapping means pending/reject, not presumed disjoint.
+4. Limit test clips to 0.5–20 seconds for the current GigaAM recipe; preserve original audio, transcript draft, source seek and dataset attribution.
+5. Create a reviewer queue with all model/ASR suggestions withheld. The source transcript remains a draft until the reviewer listens to the full clip and corrects or confirms it.
+
+A second candidate is \`portal-daf-yomi/portal-daf-yomi-evaluation\` (full lesson audio + transcript + VTT, CC-BY-4.0, auto-gated). \`portal-daf-yomi/portal-daf-yomi-evaluation-il\` is another auto-gated CC-BY-4.0 candidate. Neither has yet been examined for source overlap.
+
+**Access blocker:** the connected Hugging Face account used in this investigation has not been granted access to these gated datasets. Request access to the preferred Parakeet dataset at the link above. The GitHub Actions \`NF_\` secret is a separate credential; after access is granted, confirm that its account also has permission before running any importer.
+
+No gated audio or transcript was downloaded. No human review was fabricated. The audio benchmark remains blocked until access, overlap audit and manual review are complete.
