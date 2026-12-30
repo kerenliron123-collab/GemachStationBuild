@@ -1,0 +1,116 @@
+name: Audit approved Rambam sources against editor lexical inputs
+
+on:
+  push:
+    branches:
+      - torah-ws2-blind-evaluation-20261230
+    paths:
+      - .github/workflows/audit-rambam-editor-lexicon-inputs.yml
+      - lab/sentence_learning/audit_rambam_against_editor_lexicon_inputs.py
+      - lab/sentence_learning/test_audit_rambam_against_editor_lexicon_inputs.py
+      - lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/approved_exact_source_preservation_data.js
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: rambam-editor-lexicon-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-editor-lexicon-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download the lexical-layer artifact manifest only
+        uses: actions/download-artifact@v4
+        with:
+          name: expanded-torah-lexicon
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51175257421
+          path: lexicon-artifact
+
+      - name: Verify the manifest exists; do not read learned-data outputs
+        run: |
+          test -s lexicon-artifact/expanded-torah-lexicon-manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("lexicon-artifact/expanded-torah-lexicon-manifest.json")
+          doc = json.loads(p.read_text(encoding="utf-8"))
+          assert len(doc["layers"]) == 5
+          assert sum(len(layer["sourceList"]) for layer in doc["layers"]) == 102
+          assert "No raw text is embedded" in doc["policy"]
+          print("LEXICON_SOURCE_MANIFEST_OK: 5 layers, 102 pinned input files")
+          PY
+
+      - name: Prepare approved Rambam 24-gram fingerprints
+        run: |
+          python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
+            --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
+            --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
+            --output build/holdout-manifest.json
+
+      - name: Run synthetic source overlap tests
+        working-directory: lab/sentence_learning
+        run: |
+          python -m unittest discover -s . -p 'test_audit_rambam_against_editor_lexicon_inputs.py' -v
+
+      - name: Audit all exact source files used by the editor lexical layers
+        run: |
+          python lab/sentence_learning/audit_rambam_against_editor_lexicon_inputs.py \
+            --expanded-manifest lexicon-artifact/expanded-torah-lexicon-manifest.json \
+            --holdout-manifest build/holdout-manifest.json \
+            --output build/rambam-editor-lexicon-source-audit.json
+
+      - name: Validate hash-only audit output
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/rambam-editor-lexicon-source-audit.json").read_text(encoding="utf-8"))
+          assert report["status"] == "completed"
+          assert report["lexicon_build"]["source_file_count"] == 102
+          assert report["lexicon_build"]["selected_source_file_count"] == 102
+          assert report["lexicon_build"]["segments_scanned"] >= 96070
+          assert report["approved_private_rambam_holdout_sources"] == 7
+          assert len(report["sources"]) == 7
+          assert report["privacy"]["source_texts_in_report"] is False
+          assert report["privacy"]["lexicon_source_texts_in_report"] is False
+          assert report["privacy"]["answer_key_opened"] is False
+          assert report["privacy"]["answer_key_downloaded"] is False
+          assert report["safety"]["blind_packet_created"] is False
+          assert report["safety"]["model_inference_run"] is False
+          assert report["safety"]["training_started"] is False
+          assert report["safety"]["model_weights_changed"] is False
+          for row in report["sources"]:
+              assert "text" not in row
+              assert "source_text" not in row
+          print(json.dumps({
+              "lexicon_files_verified": report["lexicon_build"]["source_file_count"],
+              "segments_scanned": report["lexicon_build"]["segments_scanned"],
+              "sources_with_exact_segment_match": report["summary"]["sources_with_exact_segment_match"],
+              "sources_with_24gram_match": report["summary"]["sources_with_normalized_24gram_match"],
+              "sources_with_any_match": report["summary"]["sources_with_any_match"],
+              "sources_without_match": report["summary"]["sources_without_match"],
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload only the hash-only source overlap report
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-editor-lexicon-source-audit
+          path: build/rambam-editor-lexicon-source-audit.json
+          if-no-files-found: error
+          retention-days: 14
