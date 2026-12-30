@@ -352,3 +352,15 @@ https://www.degruyterbrill.com/document/doi/10.1515/9783110217995/pdf#page=154
 - הערה שה-snapshot/רוויזיה המדויקים עדיין לא הוכחו.
 
 לא שונו `decision=pending`, `training_authorized=false`, תווית הרישיון CC BY 4.0 או מחרוזת המקור המאושרת. ארבעת הקטעים נשארים מחוץ לכל dataset אימון עד שיתקבלו תשובה וראיות התאמה מספקות.
+
+
+## תוצאת אימות סופית להמשך 30 בדצמבר — CI ומצב ענפים
+
+- לאחר הוספת הפניות API ותיעוד פנייה ל-Sefaria, ריצת GitHub Actions בענף הזכויות [52700576819](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52700576819) הסתיימה ב-`success`.
+- ה-commit שנבדק בריצת ההרשאות: `ce206a087c928b1dc6f49cc509af4e6213460cec`.
+- בדיקה חוזרת של יומן ההחלטות: 15 שורות, 15 מזהים ייחודיים, 15 pending, 0 training-authorized.
+- מצב השוואה עדכני: ענף `torah-training-rights` הוא 11 commits ahead ו-8 commits behind ביחס ל-`torah-lab-stage-c`; נקודת הפיצול המשותפת נשארה `1fabcfad056058cccf3d2219d74f1be2ad487608`.
+- עדכון ה-stage האחרון שנבדק הוא `b466889be51c6f8f7b954f3988588b5d774eca91`, ועוסק במועמדי Blind של הרמב״ם ובחפיפות בין חלוקות. שלושת קובצי הבסיס המרכזיים נבדקו: `human_approvals.jsonl` ו-`sft_source_exclusions.jsonl` זהים בין הענפים; יומן החלטות האימון בבסיס לא כולל את תיעוד הראיות החדש של ענף הזכויות.
+- לא בוצע סנכרון, merge, rebase או cherry-pick. השארת הענפים מופרדים מונעת ערבוב בין בדיקת זכויות מקורות לבין שערי ההערכה העיוורת.
+- ראש `main) נשאר `bfb7827401f5cbdcad1e8818e56100ff68855a87`; לא בוצעו בו כתיבות.
+- לא בוצעו אימון, SFT/LoRA, יצירת dataset, גישת Blind או שינוי משקולות.
