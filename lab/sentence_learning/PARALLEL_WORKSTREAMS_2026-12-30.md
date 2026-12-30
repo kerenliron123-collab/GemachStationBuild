@@ -237,3 +237,8 @@ Dafyomi.org FAQ states the English Rav Dovid Grossman Daf Yomi audio archive (19
 ## WS4 quality gate update — minimum independent recording groups
 
 Fixed a sample-size gap in the fresh human-reviewed test validator: the CLI now defaults to at least 20 distinct `recording_hash` groups in Test through `--min-test-recordings 20`, in addition to a minimum 20 test clips. Extra chunks from the same recording cannot inflate the number of independent test sources. Added a regression unit test; Stage-C validation workflow should run on the research-branch push. No media or labels were added.
+## WS4 source discovery — Tanakh cantillation lane
+
+Found a source-indexed Wikimedia Commons collection: `Torah and Haftarah cantillation by Asael` (1,124 file entries; partial category listing). The `Vayavinu Bamikra` index supplies reader, melody, pronunciation and exact verse ranges for listed files, and sample pages include multiple readers. Sample file licenses vary (CC BY-SA 3.0, CC BY 2.5 option, public-domain dedication); the index page itself is CC BY-SA 4.0. Keep `pending_per_file_rights_and_model_derivative_review`; file-by-file license ledger, exact text reconciliation and model-weight/share-alike review are required before importing. This is cantillation, not Gemara shiur speech.
+
+HUJI Corpus of Spoken Hebrew: 30 conversations, ~12h audio, ~230m transcripts; primary website says academic-research consent while a third-party resource list calls it CC BY 4.0. Keep `pending_scope_clarification`. Detailed evidence: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_AUDIO_REVIEW_2026-12-30.md`.
