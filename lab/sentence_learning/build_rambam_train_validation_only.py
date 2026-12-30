@@ -142,6 +142,100 @@ def load_public_excerpt_reservations(path: Path) -> list[dict[str, str]]:
     return sorted(rows, key=lambda row: row["question_id"])
 
 
+def load_stagec_split_hashes(path: Path) -> dict[str, set[str]]:
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        doc = json.load(handle)
+    if not isinstance(doc, dict) or doc.get("schema_version") != "cross-corpus-normalized-split-hashes-v1":
+        raise ValueError("Stage C cross-corpus hash manifest schema is invalid.")
+    expected_splits = {"train", "validation", "test", "reserved_holdout"}
+    rows = doc.get("split_hashes")
+    if not isinstance(rows, dict) or set(rows) != expected_splits:
+        raise ValueError("Stage C hash manifest must contain exactly four split hash lists.")
+    if doc.get("source_texts_included") is not False or doc.get("blind_questions_included") is not False:
+        raise ValueError("Stage C cross-corpus manifest must be hash-only and contain no Blind material.")
+    if doc.get("answer_key_included") is not False or doc.get("answer_key_opened") is not False:
+        raise ValueError("Stage C cross-corpus manifest reports answer-key access.")
+    expected_algorithm = "NFKC; HTML entity decode; lowercase; remove Unicode Mark; punctuation/symbols to spaces; collapse whitespace; SHA-256"
+    if doc.get("normalization_algorithm") != expected_algorithm:
+        raise ValueError("Stage C and Rambam normalization algorithms differ.")
+    result: dict[str, set[str]] = {}
+    owner: dict[str, str] = {}
+    for split in sorted(expected_splits):
+        values = rows[split]
+        if not isinstance(values, list):
+            raise ValueError(f"Stage C {split} hashes must be a list.")
+        hashes: set[str] = set()
+        for digest in values:
+            digest = str(digest).lower()
+            if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+                raise ValueError(f"Invalid Stage C normalized hash in {split}.")
+            if digest in owner and owner[digest] != split:
+                raise ValueError(f"Stage C normalized hash appears in both {owner[digest]} and {split}.")
+            hashes.add(digest)
+            owner[digest] = split
+        result[split] = hashes
+    declared_counts = doc.get("split_hash_counts") or {}
+    if declared_counts != {split: len(values) for split, values in result.items()}:
+        raise ValueError("Stage C hash counts do not match the hash lists.")
+    return result
+
+
+def align_public_groups_to_stagec(
+    groups: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, int]]:
+    """Force matching components into the Stage C split, or reserve conflicts."""
+    public: list[dict[str, Any]] = []
+    reserved: list[dict[str, Any]] = []
+    counts = {
+        "forced_train_groups": 0,
+        "forced_validation_groups": 0,
+        "reserved_stagec_test_or_holdout_groups": 0,
+        "reserved_cross_train_validation_conflict_groups": 0,
+        "unmatched_groups_kept_original_assignment": 0,
+    }
+    for group in groups:
+        labels = set(group.get("stagec_split_labels", set()))
+        if labels & {"test", "reserved_holdout"}:
+            group["split"] = "reserved_holdout"
+            group["stagec_alignment_reason"] = "matches_stagec_test_or_reserved_holdout"
+            reserved.append(group)
+            counts["reserved_stagec_test_or_holdout_groups"] += 1
+        elif {"train", "validation"}.issubset(labels):
+            group["split"] = "reserved_holdout"
+            group["stagec_alignment_reason"] = "conflicting_stagec_train_and_validation_matches"
+            reserved.append(group)
+            counts["reserved_cross_train_validation_conflict_groups"] += 1
+        elif "train" in labels:
+            group["split"] = "train"
+            group["stagec_alignment_reason"] = "matched_stagec_train"
+            public.append(group)
+            counts["forced_train_groups"] += 1
+        elif "validation" in labels:
+            group["split"] = "validation"
+            group["stagec_alignment_reason"] = "matched_stagec_validation"
+            public.append(group)
+            counts["forced_validation_groups"] += 1
+        else:
+            public.append(group)
+            counts["unmatched_groups_kept_original_assignment"] += 1
+    return public, reserved, counts
+
+
+def summarize_public_groups(groups: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    totals = {
+        split: {"records": 0, "chapters": 0, "groups": 0}
+        for split in ("train", "validation", "test")
+    }
+    for group in groups:
+        split = group.get("split")
+        if split not in totals:
+            raise ValueError(f"Public Rambam group has an invalid destination: {split}")
+        totals[split]["records"] += int(group["records"])
+        totals[split]["chapters"] += len(group["chapters"])
+        totals[split]["groups"] += 1
+    return totals
+
+
 def write_train_validation_artifact(
     *,
     output_dir: Path,
@@ -153,6 +247,7 @@ def write_train_validation_artifact(
     protected_sources: list[dict[str, Any]],
     public_excerpt_reservations: list[dict[str, str]],
     public_excerpt_matches: dict[str, list[str]],
+    cross_corpus_alignment: dict[str, Any],
     leakage: dict[str, Any],
 ) -> dict[str, Any]:
     expected = {"train", "validation"}
@@ -263,6 +358,7 @@ def write_train_validation_artifact(
         "protected_source_chapters_in_public_splits": leakage["protected_source_chapters_in_public_splits"],
         "normalized_segment_collisions_across_public_splits": leakage["normalized_segment_collisions_across_public_splits"],
         "public_excerpt_hash_leakage_counts": leakage["public_excerpt_hash_leakage_counts"],
+        "cross_corpus_alignment": cross_corpus_alignment,
         "output_hashes": output_hashes,
         "reserved_component_audit_sha256": hashlib.sha256(audit_bytes).hexdigest(),
         "blind_questions_created": False,
