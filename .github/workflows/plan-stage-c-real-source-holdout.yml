@@ -38,11 +38,42 @@ jobs:
           run-id: 51358867399
           path: source
 
-      - name: Require the single expected source JSONL
+      - name: Extract only the expected source JSONL from the artifact
         run: |
-          test -f source/extra_text.jsonl
-          test "$(find source -type f | wc -l)" -eq 1
-          sha256sum source/extra_text.jsonl
+          python - <<'PY'
+          import hashlib
+          import shutil
+          import zipfile
+          from pathlib import Path
+          root = Path("source")
+          target_dir = Path("build/real-source-input")
+          target_dir.mkdir(parents=True, exist_ok=True)
+          target = target_dir / "extra_text.jsonl"
+
+          direct = list(root.rglob("extra_text.jsonl"))
+          if len(direct) == 1:
+              shutil.copyfile(direct[0], target)
+          elif len(direct) > 1:
+              raise SystemExit(f"Expected one direct extra_text.jsonl, found {len(direct)}")
+
+          else:
+              matches = []
+              for archive in root.rglob("*.zip"):
+                  with zipfile.ZipFile(archive) as zf:
+                      members = [name for name in zf.namelist() if Path(name).name == "extra_text.jsonl"]
+                      for member in members:
+                          matches.append((archive, member))
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one nested extra_text.jsonl, found {len(matches)}")
+              archive, member = matches[0]
+              with zipfile.ZipFile(archive) as zf, zf.open(member) as src, target.open("wb") as dst:
+                  shutil.copyfileobj(src, dst, length=1024 * 1024)
+
+          digest = hashlib.sha256(target.read_bytes()).hexdigest()
+          print(f"source_jsonl_path={target}")
+          print(f"source_jsonl_bytes={target.stat().st_size}")
+          print(f"source_jsonl_sha256={digest}")
+          PY
 
       - name: Fetch pinned Stage C builder and tests read-only
         run: |
@@ -79,7 +110,7 @@ jobs:
       - name: Execute read-only plan against the licensed source JSONL
         run: |
           python build/stagec-reserved-plan/build_torah_corpora.py \
-            --input source/extra_text.jsonl \
+            --input build/real-source-input/extra_text.jsonl \
             --output build/real-source-plan \
             --seed 42 \
             --reserved-holdout-manifest lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
