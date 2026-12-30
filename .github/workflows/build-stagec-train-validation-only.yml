@@ -1,0 +1,262 @@
+name: Build isolated Stage C Train Validation only artifact
+
+on:
+  push:
+    branches:
+      - torah-ws2-blind-evaluation-20261230
+    paths:
+      - ".github/workflows/build-stagec-train-validation-only.yml"
+      - "lab/sentence_learning/apply_stagec_normalized_grouping_patch.py"
+      - "lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py"
+      - "lab/sentence_learning/apply_stagec_train_validation_only_patch.py"
+      - "lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py"
+      - "lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json"
+      - "lab/sentence_learning/approved_exact_source_preservation_data.js"
+      - "lab/sentence_learning/blind_evaluation_source_permissions.json"
+      - "lab/sentence_learning/test_stagec_train_validation_only.py"
+      - "lab/sentence_learning/test_stagec_reserved_holdout_plan.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: stagec-train-validation-only-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-train-validation-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws2-blind-evaluation-20261230
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download only the pinned licensed Stage C source artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: licensed-canonical-torah-text-corpus
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51358867399
+          path: source
+
+      - name: Extract exactly the expected source JSONL
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import shutil
+          import zipfile
+          from pathlib import Path
+          root = Path("source")
+          target_dir = Path("build/real-source-input")
+          target_dir.mkdir(parents=True, exist_ok=True)
+          target = target_dir / "extra_text.jsonl"
+          direct = list(root.rglob("extra_text.jsonl"))
+          if len(direct) == 1:
+              shutil.copyfile(direct[0], target)
+          elif direct:
+              raise SystemExit(f"Expected exactly one direct extra_text.jsonl; found {len(direct)}")
+          else:
+              matches = []
+              for archive in root.rglob("*.zip"):
+                  with zipfile.ZipFile(archive) as zf:
+                      for member in zf.namelist():
+                          if Path(member).name == "extra_text.jsonl":
+                              matches.append((archive, member))
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected exactly one nested extra_text.jsonl; found {len(matches)}")
+              archive, member = matches[0]
+              with zipfile.ZipFile(archive) as zf, zf.open(member) as src, target.open("wb") as dst:
+                  shutil.copyfileobj(src, dst, length=1024 * 1024)
+          digest = hashlib.sha256(target.read_bytes()).hexdigest()
+          print(f"SOURCE_JSONL_BYTES={target.stat().st_size}")
+          print(f"SOURCE_JSONL_SHA256={digest}")
+          PY
+
+      - name: Verify original builder and patch into a research-only copy
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/torah-lab-stage-c:refs/remotes/origin/torah-lab-stage-c
+          mkdir -p build/stagec-source build/stagec-original-tests
+          git show origin/torah-lab-stage-c:lab/training_data/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py.gz
+          git show origin/torah-lab-stage-c:lab/training_data/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -t build/stagec-source/build_torah_corpora.py.gz
+          gzip -t build/stagec-source/test_build_torah_corpora.py.gz
+          gzip -dc build/stagec-source/build_torah_corpora.py.gz > build/stagec-source/build_torah_corpora.py
+          gzip -dc build/stagec-source/test_build_torah_corpora.py.gz > build/stagec-source/test_build_torah_corpora.py
+          cp build/stagec-source/build_torah_corpora.py build/stagec-original-tests/
+          cp build/stagec-source/test_build_torah_corpora.py build/stagec-original-tests/
+          (cd build/stagec-original-tests && python -m unittest -v)
+          python lab/sentence_learning/apply_stagec_normalized_grouping_patch.py \
+            --builder build/stagec-source/build_torah_corpora.py \
+            --tests build/stagec-source/test_build_torah_corpora.py \
+            --output-dir build/stagec-normalized
+          python lab/sentence_learning/apply_stagec_reserved_holdout_plan_patch.py \
+            --builder build/stagec-normalized/build_torah_corpora.py \
+            --output build/stagec-reserved-plan/build_torah_corpora.py
+          python lab/sentence_learning/apply_stagec_train_validation_only_patch.py \
+            --builder build/stagec-reserved-plan/build_torah_corpora.py \
+            --output build/stagec-train-validation/build_torah_corpora.py
+          python -m py_compile build/stagec-train-validation/build_torah_corpora.py
+
+      - name: Run complete synthetic holdout and Train Validation only regressions
+        working-directory: lab/sentence_learning
+        env:
+          PYTHONPATH: ${{ github.workspace }}/build/stagec-train-validation
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_stagec_reserved_holdout_plan test_stagec_train_validation_only
+
+      - name: Prepare reviewed hash-only 20-source and 15-excerpt reservation manifest
+        run: |
+          set -euo pipefail
+          python lab/sentence_learning/prepare_stagec_reserved_holdout_manifest.py \
+            --permissions lab/sentence_learning/blind_evaluation_source_permissions.json \
+            --source-registry lab/sentence_learning/approved_exact_source_preservation_data.js \
+            --template lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json \
+            --output build/real-source-input/holdout-manifest.json
+
+      - name: Build only Train and Validation
+        run: |
+          set -euo pipefail
+          python build/stagec-train-validation/build_torah_corpora.py \
+            --input build/real-source-input/extra_text.jsonl \
+            --output build/train-validation-only \
+            --seed 42 \
+            --reserved-holdout-manifest build/real-source-input/holdout-manifest.json \
+            --train-validation-only
+
+      - name: Independently validate artifact contents and exclusion boundaries
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import gzip
+          import hashlib
+          import html
+          import json
+          import unicodedata
+          from pathlib import Path
+
+          out = Path("build/train-validation-only")
+          expected_files = {"train.jsonl.gz", "validation.jsonl.gz", "reserved_component_audit.json", "manifest.json"}
+          actual_files = {p.name for p in out.iterdir() if p.is_file()}
+          assert actual_files == expected_files, (actual_files, expected_files)
+
+          manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+          audit = json.loads((out / "reserved_component_audit.json").read_text(encoding="utf-8"))
+          assert manifest["schema_version"] == "stagec-train-validation-only-v1"
+          assert manifest["output_scope"] == "train_validation_only"
+          assert manifest["private_source_count"] == 20
+          assert manifest["stagec_private_source_count"] == 13
+          assert manifest["out_of_scope_rambam_private_source_count"] == 7
+          assert manifest["reserved_public_excerpt_question_count"] == 15
+          assert manifest["test_partition_reserved"] is True
+          assert manifest["test_partition_emitted"] is False
+          assert manifest["test_records_withheld"] > 0
+          assert manifest["reserved_holdout_records_withheld"] > 0
+          assert manifest["reserved_holdout_components_withheld"] > 0
+          assert audit["reserved_component_count"] == manifest["reserved_holdout_components_withheld"]
+          assert audit["reserved_public_excerpt_question_ids"] == manifest["matched_legacy_public_excerpt_question_ids"]
+          assert len(audit["reserved_public_excerpt_question_ids"]) == 15
+          assert len(audit["reserved_source_ids"]) == 20
+          assert audit["source_texts_in_audit"] is False
+          assert audit["excerpt_texts_in_audit"] is False
+
+          for field in ("blind_questions_created", "answer_key_created", "answer_key_opened",
+                        "answer_key_downloaded", "packet_created", "inference_run",
+                        "scoring_run", "training_started", "model_weights_changed",
+                        "runtime_retrieval_allowed", "model_rewrite_allowed", "sft_eligible", "lora_eligible"):
+              assert manifest[field] is False, (field, manifest[field])
+
+          zeros = {"train": 0, "validation": 0, "test": 0}
+          assert manifest["private_source_hash_leakage_counts"] == zeros
+          assert manifest["private_source_component_leakage_counts"] == zeros
+          assert manifest["reserved_excerpt_hash_leakage_counts"] == zeros
+          assert manifest["split_text_leakage_counts"] == {
+              "train_validation": 0, "train_test": 0, "validation_test": 0
+          }
+
+          def normalize(value: str) -> str:
+              value = html.unescape(unicodedata.normalize("NFKC", value)).lower()
+              chars = []
+              for ch in value:
+                  category = unicodedata.category(ch)
+                  if category.startswith("M"):
+                      continue
+                  if category.startswith("P") or category.startswith("S"):
+                      chars.append(" ")
+                  else:
+                      chars.append(ch)
+              return " ".join("".join(chars).split())
+
+          reserved_source_hashes = set(audit["source_text_hashes"])
+          reserved_excerpt_hashes = set(audit["normalized_excerpt_hashes"])
+          seen_record_ids = set()
+          normalized_by_split = {}
+          row_counts = {}
+          for split in ("train", "validation"):
+              rows = []
+              with gzip.open(out / f"{split}.jsonl.gz", "rt", encoding="utf-8") as handle:
+                  for line in handle:
+                      if line.strip():
+                          rows.append(json.loads(line))
+              assert rows, f"{split} is empty"
+              assert len(rows) == manifest["train_records" if split == "train" else "validation_records"]
+              normalized_hashes = set()
+              for row in rows:
+                  assert row["split"] == split
+                  text = row["text"]
+                  digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+                  assert row["text_sha256"] == digest
+                  source_hash = row["source_text_sha256"]
+                  assert isinstance(source_hash, str) and len(source_hash) == 64
+                  assert digest not in reserved_source_hashes
+                  normalized = normalize(text)
+                  normalized_digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+                  assert normalized_digest not in reserved_excerpt_hashes
+                  assert row["record_id"] not in seen_record_ids
+                  seen_record_ids.add(row["record_id"])
+                  normalized_hashes.add(normalized_digest)
+              normalized_by_split[split] = normalized_hashes
+              row_counts[split] = len(rows)
+
+          assert not (normalized_by_split["train"] & normalized_by_split["validation"])
+          assert row_counts["train"] == manifest["train_records"]
+          assert row_counts["validation"] == manifest["validation_records"]
+
+          print(json.dumps({
+              "status": "TRAIN_VALIDATION_ONLY_VERIFIED",
+              "row_counts": row_counts,
+              "withheld_test_records": manifest["test_records_withheld"],
+              "withheld_reserved_records": manifest["reserved_holdout_records_withheld"],
+              "reserved_components": manifest["reserved_holdout_components_withheld"],
+              "private_sources": manifest["private_source_count"],
+              "reserved_public_excerpt_questions": manifest["reserved_public_excerpt_question_count"],
+              "split_hashes": manifest["output_files"],
+              "source_text_hash_mismatch_counts": manifest.get("source_text_hash_mismatch_counts"),
+              "normalized_train_validation_collision_count": 0,
+              "blind_questions_created": False,
+              "answer_key_created": False,
+              "training_started": False,
+              "model_weights_changed": False,
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload only Train Validation files and hash-only audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagec-train-validation-only-20sources-15excerpts
+          path: |
+            build/train-validation-only/train.jsonl.gz
+            build/train-validation-only/validation.jsonl.gz
+            build/train-validation-only/reserved_component_audit.json
+            build/train-validation-only/manifest.json
+          if-no-files-found: error
+          retention-days: 14
