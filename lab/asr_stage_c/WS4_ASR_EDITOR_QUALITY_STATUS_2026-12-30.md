@@ -108,13 +108,15 @@ The smoke test has now been extended to:
 - Search an unavailable Public Domain reference and verify that the output is hidden and copy is disabled.
 - Verify the editor text remains unchanged through both operations.
 
-The new Chromium run has not yet been confirmed at the time of this report. Even after it passes, that demonstrates the isolated extension on its fixture, not installation inside the proprietary external editor. No external editor file is modified.
+The strengthened Chromium run 52831769611 passed. Its output explicitly recorded pdExactSourceCopy=true, pdMissingSourceRejected=true and editorUnchanged=true. It also re-verified the Tanach XML copy path and the isolated extension package. This demonstrates the isolated extension on its fixture, not installation inside the proprietary external editor. No external editor file is modified.
 
 ## 4. Changes made in this WS4 branch
 
 - Strengthened browser_extension/browser_extension_smoke_test.cjs for exact PD source copy and missing-source behavior.
-- Added verify_human_reviewed_test.py and focused unit tests.
-- Added the WS4 branch to torah-asr-stage-c-validation.yml so the new validator is covered by the existing ASR CI on this research branch.
+- Added verify_human_reviewed_test.py and eight focused unit tests.
+- Added the WS4 branch to torah-asr-stage-c-validation.yml. ASR validation run 52831914345 passed: 55 tests total (up from 47 in the prior run) and compileall succeeded.
+- Browser extension run 52831769611 passed, including exact Public Domain copy, missing-source rejection and editor-unchanged assertions.
+- Torah sentence-learning / read-only permission CI run 52831769447 also passed.
 - No model selection changes.
 - No training, LoRA, optimizer, acoustic checkpoint, Gimmel weight, or model-weight changes.
 - No production editor or main change.
@@ -135,7 +137,7 @@ The new Chromium run has not yet been confirmed at the time of this report. Even
 - CTC research: measured pilot improvement on old test; not confirmatory.
 - Gimmel: safely bypassed by current dual-metric Validation gate.
 - Fresh human-reviewed audio benchmark: blocked; validator and tests prepared, actual human audit not yet performed.
-- Read-only source retrieval: automated checks exist; PD exact-copy/missing-source Chromium extension test added, run pending.
+- Read-only source retrieval: automated Node/Chromium fixture checks passed, including PD exact-copy and missing-source behavior; actual proprietary-editor E2E remains unverified.
 - Proprietary editor E2E: not verified and not authorized.
 - Production/main: untouched.
 - Model weights: unchanged by this WS4 work.
