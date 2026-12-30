@@ -734,3 +734,21 @@ https://he.wikisource.org/wiki/בבא_מציעא_כז_א
 `lab/training_data/BAVA_METZIA_27A1_PD_SOURCE_AUDIT_2026-12-30.md`.
 
 ההחלטה נשארה `pending`; `training_authorized=false`; לא הוחלף מקור, לא נוצר תמלול/מאגר חדש, לא הופעל אימון ולא שונו משקולות. ההרשאה לשימור העתק המקור הקיים נותרת מוגבלת למהדורת Wikisource המקורית בלבד.
+
+
+## סריקת חלופה מדויקת לבבלי בבא מציעא — וילנא–ראם 1882 (30.12.2026)
+
+נמצא פריט סריקה עצמאי המתואר במפורש כ-*Talmud Bavli: Bava Metzia (Vilna, Romm, 1882)*:
+- Source Library item: https://sourcelibrary.org/book/talmud-bavli-bava-metzia-vilna-romm-1882-various-romm-press-
+- Source Library מציין 636 סריקות, „Scans only, not transcribed yet”, מקור סריקה Internet Archive ורישיון Public Domain.
+- פריט IA המקושר ישירות: https://archive.org/details/talmudbavliimkol161unse
+- IA מזהה את הכרך כ-`v.16 c.1`, פרסום 1882, Vilna: Romm, Contributor Duke University Libraries, 636 תמונות ו-360 PPI. קובץ PDF ישיר רשום בגודל 319.3 MiB.
+- מזהה ARK: `ark:/13960/s29j3xn1fnx`.
+- האוסף ההורה https://archive.org/details/Talmud_Bavli_Vilna_images מסווג Public Domain Mark 1.0 ומציין מעמד Public Domain לפי הספרייה הלאומית. רשומת NLI לפריט תלמודי מדפוס ראם מציגה „נחלת הכלל – שימוש חופשי”. קשר הרשומות המדויק בין רישום NLI כללי לבין קובץ IA עדיין לא הוכח חד-חד ערכית.
+- Source Library מבהיר שהתמלולים, התרגומים, המטא-נתונים, החומר העריכתי ומאגר האתר אינם חלק מהרשאת הסריקה; אימון על תכני האתר דורש רישיון נפרד. לא נעשה שימוש בתמלול של האתר.
+
+**תיקון לממצא קודם:** הקובץ `talmudbavliimkol571unse` שנפתח קודם מצוין כ-`v.5+7 c.1`; אין לזהותו ככרך בבא מציעא. הקובץ המדויק שזוהה כעת הוא `talmudbavliimkol161unse`, `v.16 c.1`.
+
+עדיין לא אותר מספר התמונה/עמוד הסריקה של בבא מציעא כ״ז ע״א:א׳ בתוך 636 הדימויים. קובץ ה-PDF (319.3 MiB) לא הורד בסביבת העבודה, ולכן טרם חושב SHA-256 וטרם נפתחה תמונת היעד. אין תמלול עצמאי או השוואת תווים לקטע המבוקש.
+
+הפריט נוסף כמועמד סריקה נפרד ברשומת `training_rights_decisions.jsonl` ובדוח `BAVA_METZIA_27A1_PD_SOURCE_AUDIT_2026-12-30.md`. הרשומה המקורית נשארת `pending`; `training_authorized=false`; לא הוחלף מקור, לא נוצר dataset ולא הופעל אימון.
