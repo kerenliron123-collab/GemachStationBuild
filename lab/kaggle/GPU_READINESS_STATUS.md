@@ -340,3 +340,22 @@ Commit התיקון: `6628d506391225afad8c2361ab4ebda087e37860`.
 - תיקון ב-workflow בלבד, בענף `torah-gpu-readiness`: commit `318a7b22282ba062afdd37efcd1e5ee38991ec76`.
 - לא הורצה פעולת workflow, לא נשלח Kernel חדש, לא בוטלה הרצה קיימת, ולא נצרכו שעות GPU. אין שינוי ב-`main` או ב-`torah-lab-stage-c`.
 - GPU readiness נשאר `NOT READY` עד להרצה מבוקרת שתפיק דו"ח חומרה אמיתי.
+
+
+## ביקורת סופית לאחר תיקון Quick Save — 30 בדצמבר 2026
+
+### בדיקות סטטיות שבוצעו מול הענף
+- ה-Workflow מופעל באמצעות `workflow_dispatch` בלבד; לא נמצאו בו טריגרים פעילים של `push`, `pull_request` או `schedule`.
+- קיימות שתי הצהרות קלט נפרדות: `confirm_fresh_gpu_test` ו-`confirm_gpu_eligible`; תנאי ה-job דורש ששניהם יהיו true.
+- שלב Quick Save נשאר עם `--no-run`, ואחריו מתבצעת משיכת מטא-נתונים וביקורת עליהם; שלב המתנת status אחרי Quick Save הוסר.
+- שלב ההרצה האמיתי עדיין מבקש `--accelerator NvidiaTeslaT4` ומוגן בשני האישורים.
+- artifact האבחון `kaggle-execution-diagnostics` נשאר מוגדר.
+- דוח זה וקובץ ה-Workflow נקראו מחדש מהענף ואומתו לאחר הכתיבה.
+
+### בדיקת הרצות GitHub Actions
+- עשר ההרצות האחרונות שנשלפו כולן קדמו ל-commit התיקון הסופי; לא נמצאה הרצה על HEAD הנוכחי `8e015c3b8d73be712d996586c133ed291427bf99` או על commit תיקון ה-Workflow `318a7b22282ba062afdd37efcd1e5ee38991ec76`.
+- ההרצות הישנות שנראו עם event מסוג push התרחשו לפני תיקון הטריגר/העדכונים האחרונים; הן אינן מעידות שה-Workflow הנוכחי עדיין מופעל ב-push.
+- השוואת הענפים העדכנית: `torah-gpu-readiness` מקדים את `torah-lab-stage-c` ב-61 commits ומפגר ב-42. לא בוצע merge או rebase.
+
+### מצב והחלטה
+הבדיקות הסטטיות עברו. לא נשלחה הרצת Workflow חדשה, לא הוגש Kernel ל-Kaggle ולא נצרכה מכסת GPU. בדיקת YAML מלאה באמצעות `actionlint` לא הורצה בסביבת הבדיקה הזמינה, ולכן אין לטעון לאימות lint מלא. הצעד הבא היחיד שתלוי באישור מפורש הוא dispatch ידני אחד לבדיקת החומרה; אין לבצעו עד לאישור זה. GPU readiness נשאר `NOT READY`.
