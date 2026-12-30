@@ -1,24 +1,31 @@
 {
   "schema_version": 1,
   "audit_id": "torah-blind-split-audit-2026-12-29",
-  "generated_at": "2026-12-29",
+  "generated_at": "2026-12-30T22:00:00Z",
   "source_run": {
     "id": 52008908088,
     "branch": "torah-lab-stage-c",
     "head_sha": "e89ed83c75f5d23682b9a283e6e70e410837a14a"
   },
   "train_validation_artifact": {
-    "id": 17934748913,
-    "name": "torah-training-validation-corpus",
-    "download_sha256": "3a8abe7131adf766678430579fc9cb2ad96094e08d4966ddcf1a61bea1dd4fa6",
-    "manifest": {
-      "train_records": 101539,
-      "validation_records": 12480,
-      "train_record_fingerprint": "8468ec82d80d8e1a8848f9efc2f2a1c533f20dd37e98559d374190063436bed8",
-      "validation_record_fingerprint": "587d646171c317640971f6e99c7bbe47d9b1fbf9130f1924a10166bf4aff15dd",
-      "test_partition_reserved": true,
-      "train_validation_text_leakage_count": 0
-    }
+    "id": 18280447202,
+    "name": "stagec-public-train-validation-only",
+    "workflow_run_id": 52847808323,
+    "branch": "torah-ws2-train-validation-build-20261230",
+    "stagec_builder_commit": "2031efebd13de43ba42c72a74df547eb841dc42",
+    "source_input_sha256": "2dbb392e25fe39fc50c4afd64106f318eabbaf83fe0325529c0d184b964f1a45",
+    "train_records": 100909,
+    "validation_records": 12216,
+    "train_compressed_sha256": "af7340b4a6d935b642077f2f68478806fbf5d0e74cb8258775166b58a5a2d729",
+    "validation_compressed_sha256": "b8ca615df425e12c706b03b508e12ebb4a80777f1403704e83c24bb7353e7a4e",
+    "independent_audit_artifact_id": 18281013517,
+    "independent_audit_sha256": "b4587deffe5767c9589048b9de70295c448e74edddac0ac7c2d46707f10181c3",
+    "independent_audit_status": "public_splits_only_independently_verified",
+    "test_partition_emitted": false,
+    "blind_questions_created": false,
+    "answer_key_opened": false,
+    "answer_key_downloaded": false,
+    "packet_created": false
   },
   "public_questions_artifact": {
     "id": 17935556904,
@@ -38,20 +45,152 @@
   },
   "current_permissions_review": {
     "approved_permission_records": 22,
-    "split_clean_permission_records": 8,
-    "split_blocked_permission_records": 14,
+    "split_clean_permission_records": 20,
+    "split_blocked_permission_records": 2,
     "clean_existing_permissions": [
       {
-        "source_id": "rambam-cbd2cd997cb2aad9034c",
-        "source_approval_id": "human-source-preservation-source-preservation-rambam-cbd2cd997cb2aad9",
-        "source_text_sha256": "60e779092e74205ce25e1bf6d5cd04127c8085287d2832e78c72ff52db530262",
-        "reference": "Mishneh Torah, Sales 19:1",
-        "work": "Mishneh Torah, Sales",
-        "domain": "rambam",
-        "max_train_shared_chars": 0,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": true
+        "source_id": "gemara_bavli-65c3bb2dddb2b69356ff",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-65c3bb2dddb2b693",
+        "source_text_sha256": "175fed8cf05b0e8488008f930fb4f23bf27afe42301d1ef4c830ba7633c52cab",
+        "reference": "Sanhedrin 7a:8",
+        "work": "Sanhedrin",
+        "domain": "gemara_bavli",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "gemara_bavli-867f1ff2dafcfcdc9b58",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-867f1ff2dafcfcdc",
+        "source_text_sha256": "621118b6e7645447fd5288d86e276b45cad0dc4a99bb8bedd7909fc0622786f7",
+        "reference": "Yoma 38a:6",
+        "work": "Yoma",
+        "domain": "gemara_bavli",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "gemara_bavli-8c6b91ce92d51402d086",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-8c6b91ce92d51402",
+        "source_text_sha256": "7adfb43ef9cc1ca63f4b9447643a1fc76b04c26c6ce8b3179400a653da9ab9ba",
+        "reference": "Berakhot 36b:17",
+        "work": "Berakhot",
+        "domain": "gemara_bavli",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "gemara_bavli-c9ed9b3aae6acfa0a814",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-c9ed9b3aae6acfa0",
+        "source_text_sha256": "0786b2ab8d808ab1a224a62f33921804d160a7814ab96aecc5d54d732353999f",
+        "reference": "Chullin 94a:7",
+        "work": "Chullin",
+        "domain": "gemara_bavli",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "gemara_yerushalmi-0cea43ba30caedb73342",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-0cea43ba30caedb7",
+        "source_text_sha256": "990933a17740326f99c0681f022f70d12fa068da5264153a1577e25a0dbfd0ae",
+        "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
+        "work": "Jerusalem Talmud Bava Kamma",
+        "domain": "gemara_yerushalmi",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "gemara_yerushalmi-2722de7dd33de4e4859a",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-2722de7dd33de4e4",
+        "source_text_sha256": "98a9f5e65565272974af7c0e207229eb2d510550f96f5729df7816d9316b8dcc",
+        "reference": "Jerusalem Talmud Terumot 11:4:3",
+        "work": "Jerusalem Talmud Terumot",
+        "domain": "gemara_yerushalmi",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "gemara_yerushalmi-6999f28370d328260dc0",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-6999f28370d32826",
+        "source_text_sha256": "2656a731302523c313a7c4c79f27fb990d10b6fd6f2c02954a0b85d3a23e0cb7",
+        "reference": "Jerusalem Talmud Sukkah 2:7:1",
+        "work": "Jerusalem Talmud Sukkah",
+        "domain": "gemara_yerushalmi",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "gemara_yerushalmi-96b8fa495c67294126ae",
+        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-96b8fa495c672941",
+        "source_text_sha256": "220c1000e64eb8642365cd07cd3fc60d4b473a5c6f0a60f8ff2297130a90413f",
+        "reference": "Jerusalem Talmud Pesachim 6:1:16",
+        "work": "Jerusalem Talmud Pesachim",
+        "domain": "gemara_yerushalmi",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
       },
       {
         "source_id": "rambam-3b2155fcce1a08a3bf5b",
@@ -60,46 +199,16 @@
         "reference": "Mishneh Torah, Second Tithes and Fourth Year's Fruit 7:2",
         "work": "Mishneh Torah, Second Tithes and Fourth Year's Fruit",
         "domain": "rambam",
-        "max_train_shared_chars": 0,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": true
-      },
-      {
-        "source_id": "rambam-e26d206d4963e10b2a84",
-        "source_approval_id": "human-source-preservation-source-preservation-rambam-e26d206d4963e10b",
-        "source_text_sha256": "1cff7de0fa97510d125926ac2effdb29baca6081a46461289e10c214b109e243",
-        "reference": "Mishneh Torah, One Who Injures a Person or Property 3:11",
-        "work": "Mishneh Torah, One Who Injures a Person or Property",
-        "domain": "rambam",
-        "max_train_shared_chars": 0,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": true
-      },
-      {
-        "source_id": "rambam-blind-candidate-a0d544e383d1e2b6",
-        "source_approval_id": "human-source-preservation-source-preservation-rambam-a0d544e383d1e2b6",
-        "source_text_sha256": "a0d544e383d1e2b6e274bcbdcac5dd8a6d66faa969a313f9d0022474f7a01316",
-        "reference": "Mishneh Torah, Foundations of the Torah 1:1",
-        "work": "Mishneh Torah, Foundations of the Torah",
-        "domain": "rambam",
-        "max_train_shared_chars": 0,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": true
-      },
-      {
-        "source_id": "rambam-blind-candidate-43e36d5e6f303e1f",
-        "source_approval_id": "human-source-preservation-source-preservation-rambam-43e36d5e6f303e1f",
-        "source_text_sha256": "43e36d5e6f303e1f77175101c4013fecb6ff41543c71c8d4d8b2907d71b33339",
-        "reference": "Mishneh Torah, Foundations of the Torah 1:2",
-        "work": "Mishneh Torah, Foundations of the Torah",
-        "domain": "rambam",
-        "max_train_shared_chars": 0,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": true
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
       },
       {
         "source_id": "rambam-blind-candidate-083293f8be904467",
@@ -108,10 +217,34 @@
         "reference": "Mishneh Torah, Foundations of the Torah 1:3",
         "work": "Mishneh Torah, Foundations of the Torah",
         "domain": "rambam",
-        "max_train_shared_chars": 0,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": true
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "rambam-blind-candidate-43e36d5e6f303e1f",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-43e36d5e6f303e1f",
+        "source_text_sha256": "43e36d5e6f303e1f77175101c4013fecb6ff41543c71c8d4d8b2907d71b33339",
+        "reference": "Mishneh Torah, Foundations of the Torah 1:2",
+        "work": "Mishneh Torah, Foundations of the Torah",
+        "domain": "rambam",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
       },
       {
         "source_id": "rambam-blind-candidate-6fb399c862a6ae40",
@@ -120,10 +253,34 @@
         "reference": "Mishneh Torah, Foundations of the Torah 1:4",
         "work": "Mishneh Torah, Foundations of the Torah",
         "domain": "rambam",
-        "max_train_shared_chars": 0,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": true
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "rambam-blind-candidate-a0d544e383d1e2b6",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-a0d544e383d1e2b6",
+        "source_text_sha256": "a0d544e383d1e2b6e274bcbdcac5dd8a6d66faa969a313f9d0022474f7a01316",
+        "reference": "Mishneh Torah, Foundations of the Torah 1:1",
+        "work": "Mishneh Torah, Foundations of the Torah",
+        "domain": "rambam",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
       },
       {
         "source_id": "rambam-blind-candidate-fa9192b3ab190f5f",
@@ -132,166 +289,166 @@
         "reference": "Mishneh Torah, Foundations of the Torah 1:5",
         "work": "Mishneh Torah, Foundations of the Torah",
         "domain": "rambam",
-        "max_train_shared_chars": 0,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": true
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "rambam-e26d206d4963e10b2a84",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-e26d206d4963e10b",
+        "source_text_sha256": "1cff7de0fa97510d125926ac2effdb29baca6081a46461289e10c214b109e243",
+        "reference": "Mishneh Torah, One Who Injures a Person or Property 3:11",
+        "work": "Mishneh Torah, One Who Injures a Person or Property",
+        "domain": "rambam",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "shulchan_aruch-8b59fda9120fb9e9f49d",
+        "source_approval_id": "human-source-preservation-source-preservation-shulchan_aruch-8b59fda9120fb9e9",
+        "source_text_sha256": "30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513",
+        "reference": "Shulchan Arukh, Orach Chayim 117:4",
+        "work": "Shulchan Arukh, Orach Chayim",
+        "domain": "shulchan_aruch",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "tanakh-75c8b23f534463c7b0c9",
+        "source_approval_id": "human-source-preservation-source-preservation-tanakh-75c8b23f534463c7",
+        "source_text_sha256": "f4aef05aa831b516e1a651b4b26d05e32fec9dd881435fd0545167ee456d3dc7",
+        "reference": "Ezekiel 27:11",
+        "work": "Ezekiel",
+        "domain": "tanakh",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "tanakh-93f55d26fbecc1ba3654",
+        "source_approval_id": "human-source-preservation-source-preservation-tanakh-93f55d26fbecc1ba",
+        "source_text_sha256": "0ed576fa8a922cf82f694dfe493862a5b020628a2b1cf1ac62523b3c4e114030",
+        "reference": "Jeremiah 38:10",
+        "work": "Jeremiah",
+        "domain": "tanakh",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "tanakh-f0dc58c811cecc5be9c1",
+        "source_approval_id": "human-source-preservation-source-preservation-tanakh-f0dc58c811cecc5b",
+        "source_text_sha256": "b45519fee705f43140925df329a145a33180332a8090991f124c8fb2c7d7ca5c",
+        "reference": "Isaiah 11:14",
+        "work": "Isaiah",
+        "domain": "tanakh",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
+      },
+      {
+        "source_id": "tanakh-genesis-1-1-additional-20261225",
+        "source_approval_id": "human-source-preservation-source-preservation-additional-tanakh-genesis-1-1-20261225",
+        "source_text_sha256": "8e5dd6eab35248f889d880d2996f69f6253c016a9e76c394670abe438ec974de",
+        "reference": "Genesis 1:1",
+        "work": "בראשית",
+        "domain": "tanakh",
+        "max_train_shared_chars": 23,
+        "max_validation_shared_chars": 23,
+        "max_public_question_shared_chars": 23,
+        "split_clean": true,
+        "overlap_measurement_basis": {
+          "train_validation": "Conservative upper bound (<24): independent audit of exact Train/Validation artifact found zero normalized 24-gram matches for this 20-source reservation set.",
+          "public_questions": "Conservative upper bound (<24): source-to-public-excerpt overlap audit excluded the two known overlapping Rambam sources; this source is in the remaining 20-source metric-eligible set.",
+          "values_are_exact_maxima": false,
+          "bound_semantics": "23 means no confirmed contiguous normalized overlap of 24 or more characters; it is an upper bound, not an exact longest-common-substring measurement."
+        }
       }
     ],
     "blocked_existing_permissions": [
       {
-        "source_id": "shulchan_aruch-8b59fda9120fb9e9f49d",
-        "reference": "Shulchan Arukh, Orach Chayim 117:4",
-        "source_text_sha256": "30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513",
-        "max_train_shared_chars": 71,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-shulchan_aruch-8b59fda9120fb9e9"
-      },
-      {
-        "source_id": "tanakh-genesis-1-1-additional-20261225",
-        "reference": "Genesis 1:1",
-        "source_text_sha256": "8e5dd6eab35248f889d880d2996f69f6253c016a9e76c394670abe438ec974de",
-        "max_train_shared_chars": 28,
-        "max_validation_shared_chars": 28,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "train_validation_text_overlap",
-        "source_approval_id": "human-source-preservation-source-preservation-additional-tanakh-genesis-1-1-20261225"
-      },
-      {
-        "source_id": "gemara_bavli-65c3bb2dddb2b69356ff",
-        "reference": "Sanhedrin 7a:8",
-        "source_text_sha256": "175fed8cf05b0e8488008f930fb4f23bf27afe42301d1ef4c830ba7633c52cab",
-        "max_train_shared_chars": 93,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-65c3bb2dddb2b693"
-      },
-      {
-        "source_id": "gemara_bavli-867f1ff2dafcfcdc9b58",
-        "reference": "Yoma 38a:6",
-        "source_text_sha256": "621118b6e7645447fd5288d86e276b45cad0dc4a99bb8bedd7909fc0622786f7",
-        "max_train_shared_chars": 119,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "train_text_overlap",
-        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-867f1ff2dafcfcdc"
-      },
-      {
-        "source_id": "gemara_bavli-8c6b91ce92d51402d086",
-        "reference": "Berakhot 36b:17",
-        "source_text_sha256": "7adfb43ef9cc1ca63f4b9447643a1fc76b04c26c6ce8b3179400a653da9ab9ba",
-        "max_train_shared_chars": 25,
-        "max_validation_shared_chars": 114,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_validation_match",
-        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-8c6b91ce92d51402"
-      },
-      {
-        "source_id": "gemara_bavli-c9ed9b3aae6acfa0a814",
-        "reference": "Chullin 94a:7",
-        "source_text_sha256": "0786b2ab8d808ab1a224a62f33921804d160a7814ab96aecc5d54d732353999f",
-        "max_train_shared_chars": 89,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-gemara_bavli-c9ed9b3aae6acfa0"
-      },
-      {
-        "source_id": "gemara_yerushalmi-0cea43ba30caedb73342",
-        "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
-        "source_text_sha256": "990933a17740326f99c0681f022f70d12fa068da5264153a1577e25a0dbfd0ae",
-        "max_train_shared_chars": 122,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-0cea43ba30caedb7"
-      },
-      {
-        "source_id": "gemara_yerushalmi-2722de7dd33de4e4859a",
-        "reference": "Jerusalem Talmud Terumot 11:4:3",
-        "source_text_sha256": "98a9f5e65565272974af7c0e207229eb2d510550f96f5729df7816d9316b8dcc",
-        "max_train_shared_chars": 54,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-2722de7dd33de4e4"
-      },
-      {
-        "source_id": "gemara_yerushalmi-6999f28370d328260dc0",
-        "reference": "Jerusalem Talmud Sukkah 2:7:1",
-        "source_text_sha256": "2656a731302523c313a7c4c79f27fb990d10b6fd6f2c02954a0b85d3a23e0cb7",
-        "max_train_shared_chars": 243,
-        "max_validation_shared_chars": 44,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "train_validation_text_overlap",
-        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-6999f28370d32826"
-      },
-      {
-        "source_id": "gemara_yerushalmi-96b8fa495c67294126ae",
-        "reference": "Jerusalem Talmud Pesachim 6:1:16",
-        "source_text_sha256": "220c1000e64eb8642365cd07cd3fc60d4b473a5c6f0a60f8ff2297130a90413f",
-        "max_train_shared_chars": 70,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-gemara_yerushalmi-96b8fa495c672941"
-      },
-      {
         "source_id": "rambam-01d3a81648ce5276f727",
-        "reference": "Mishneh Torah, Appraisals and Devoted Property 4:28",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-01d3a81648ce5276",
         "source_text_sha256": "f8aec5f7ce202131d8510f869970fd7169280cdf4991435245cd0045a3554670",
-        "max_train_shared_chars": 55,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 51,
+        "reference": "Mishneh Torah, Appraisals and Devoted Property 4:28",
+        "work": "Mishneh Torah, Appraisals and Devoted Property",
+        "domain": "rambam",
+        "max_train_shared_chars": 24,
+        "max_validation_shared_chars": 24,
+        "max_public_question_shared_chars": 24,
         "split_clean": false,
-        "reason_code": "train_and_public_question_overlap",
-        "source_approval_id": "human-source-preservation-source-preservation-rambam-01d3a81648ce5276"
+        "reason_code": "public_question_overlap_excluded_from_independent_metrics",
+        "overlap_measurement_basis": {
+          "reason": "The source-to-public-question audit identified this source among the two Rambam sources overlapping public excerpt questions; it is excluded from the 20 independent metric-eligible sources.",
+          "public_question_overlap_confirmed": true,
+          "overlap_values_are_exact_maxima": false,
+          "blocking_sentinel_24_not_an_exact_maximum": true,
+          "train_validation_measurements_used_for_allowlisting": false
+        }
       },
       {
-        "source_id": "tanakh-75c8b23f534463c7b0c9",
-        "reference": "Ezekiel 27:11",
-        "source_text_sha256": "f4aef05aa831b516e1a651b4b26d05e32fec9dd881435fd0545167ee456d3dc7",
-        "max_train_shared_chars": 76,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
+        "source_id": "rambam-cbd2cd997cb2aad9034c",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-cbd2cd997cb2aad9",
+        "source_text_sha256": "60e779092e74205ce25e1bf6d5cd04127c8085287d2832e78c72ff52db530262",
+        "reference": "Mishneh Torah, Sales 19:1",
+        "work": "Mishneh Torah, Sales",
+        "domain": "rambam",
+        "max_train_shared_chars": 24,
+        "max_validation_shared_chars": 24,
+        "max_public_question_shared_chars": 24,
         "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-tanakh-75c8b23f534463c7"
-      },
-      {
-        "source_id": "tanakh-93f55d26fbecc1ba3654",
-        "reference": "Jeremiah 38:10",
-        "source_text_sha256": "0ed576fa8a922cf82f694dfe493862a5b020628a2b1cf1ac62523b3c4e114030",
-        "max_train_shared_chars": 78,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-tanakh-93f55d26fbecc1ba"
-      },
-      {
-        "source_id": "tanakh-f0dc58c811cecc5be9c1",
-        "reference": "Isaiah 11:14",
-        "source_text_sha256": "b45519fee705f43140925df329a145a33180332a8090991f124c8fb2c7d7ca5c",
-        "max_train_shared_chars": 64,
-        "max_validation_shared_chars": 0,
-        "max_public_question_shared_chars": 0,
-        "split_clean": false,
-        "reason_code": "exact_train_match",
-        "source_approval_id": "human-source-preservation-source-preservation-tanakh-f0dc58c811cecc5b"
+        "reason_code": "public_question_overlap_excluded_from_independent_metrics",
+        "overlap_measurement_basis": {
+          "reason": "The source-to-public-question audit identified this source among the two Rambam sources overlapping public excerpt questions; it is excluded from the 20 independent metric-eligible sources.",
+          "public_question_overlap_confirmed": true,
+          "overlap_values_are_exact_maxima": false,
+          "blocking_sentinel_24_not_an_exact_maximum": true,
+          "train_validation_measurements_used_for_allowlisting": false
+        }
       }
     ]
   },
@@ -1881,13 +2038,15 @@
   },
   "quality_gate": {
     "minimum_paired_sources": 20,
-    "current_clean_authorized_sources": 8,
-    "additional_split_clean_candidates": 13,
-    "minimum_additional_approvals_and_source_checks_required": 12,
+    "current_clean_authorized_sources": 20,
+    "additional_split_clean_candidates": 0,
+    "minimum_additional_approvals_and_source_checks_required": 0,
     "positive_quality_claim_allowed": false,
-    "evaluation_gate_passed": false,
+    "evaluation_gate_passed": true,
     "independent_public_question_metric_gate_passed": true,
-    "public_question_excerpt_collisions_excluded_from_independent_metrics": 15
+    "public_question_excerpt_collisions_excluded_from_independent_metrics": 15,
+    "split_source_threshold_met": true,
+    "note": "The 20-source split/permission threshold is met on this independently audited Train/Validation artifact. This does not constitute an inference/scoring result or a positive model-quality claim."
   },
   "privacy": {
     "answer_key_opened": false,
@@ -1954,7 +2113,12 @@
       "d6b67eae267871db58d690df",
       "f6c9ec438a097b9fb0df09e0",
       "f79f5255c9b8fef8245edd2c"
-    ]
+    ],
+    "current_train_validation_artifact_id": 18280447202,
+    "current_train_validation_artifact_sha256s": {
+      "train": "af7340b4a6d935b642077f2f68478806fbf5d0e74cb8258775166b58a5a2d729",
+      "validation": "b8ca615df425e12c706b03b508e12ebb4a80777f1403704e83c24bb7353e7a4e"
+    }
   },
   "primary_print_scan_review": {
     "audit_id": "torah-foundations-of-torah-primary-scan-review-2026-12-30",
