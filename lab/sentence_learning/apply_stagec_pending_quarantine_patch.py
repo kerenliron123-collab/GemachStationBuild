@@ -124,7 +124,7 @@ def apply_builder(source: str) -> str:
                 pending_groups.add(group_key)
                 for pending_id in matched_ids:
                     pending_group_keys_by_id[pending_id].add(group_key)
-                    pending_segments_by_id[pending_id].add(str(row.get("segment_id") or row["text_sha256"]))
+                    pending_segments_by_id[pending_id].add(str(row.get("segment_id") or sha256(row["text"])))
 
         if pending_groups != expected_group_keys:
             raise ValueError(
