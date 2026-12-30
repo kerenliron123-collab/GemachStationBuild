@@ -313,3 +313,13 @@ Next: use this integrity-verified old baseline as the overlap reference once a r
 - No candidate audio was imported, no review queue was created, no weights changed and no production/main files were modified.
 - Next: retain Portal as preferred Torah-domain source; when row access becomes real, run overlap audit first. FLEURS may be prepared separately as an external read-speech diagnostic only after its Parquet data can be retrieved, overlap checks are complete and human-review gate is met.
 
+
+
+## WS4 correction — FLEURS layered rights and Portal access retry — 30 December 2026
+
+- New source review: FLEURS card says the corpus is built from FLoRes dev/devtest sentences. FLEURS declares CC-BY-4.0; the upstream FLoRes-101 source identifies the underlying sentence corpus as CC-BY-SA-4.0.
+- Corrected eligibility: do not treat audio+reference as a single CC-BY-4.0 item. Keep separate audio and source-text rights fields; full paired corpus stays `pending_rights_review`. No automated `rights_confirmed=true` for FLEURS.
+- FLEURS is still only a general read-Hebrew diagnostic candidate, not Torah audio; no audio/text data was downloaded, and source overlap with GigaAM-He's disclosed adaptation sources remains unverified.
+- Direct row-read retry was run for all three Portal candidates under authenticated account `keren123mor`; Parakeet, Evaluation and Evaluation-IL all remain gated/not-granted. Zero rows read.
+- No model or weights changed; no data imported; main/production unchanged.
+
