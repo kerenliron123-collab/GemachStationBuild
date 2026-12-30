@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "manifest_id": "stagec-private-blind-reservation-2026-12-30-v1",
+  "scope": "stage_c_builder_plan_only",
+  "provenance": {
+    "permission_registry_path": "lab/sentence_learning/blind_evaluation_source_permissions.json",
+    "permission_registry_scope": "private_blind_evaluation_only",
+    "legacy_public_questions_artifact_id": 17935556904,
+    "legacy_public_questions_sha256": "48a34c8e38d9e9291c764a91097725e389393b2841be2f75e4029520b43c4f05",
+    "source_texts_read_from_permission_registry": false,
+    "answer_key_accessed": false
+  },
+  "counts": {
+    "global_approved_sources": 22,
+    "global_independent_metric_eligible_sources": 20,
+    "global_public_overlap_exclusions": 2,
+    "stagec_independent_metric_eligible_sources": 13,
+    "out_of_scope_rambam_independent_sources": 7,
+    "stagec_source_reservations": 13,
+    "legacy_excerpt_reservations": 8,
+    "expected_reserved_components_from_existing_simulation": 75,
+    "public_overlap_excluded_sources": 2
+  },
+  "sources": [
+    {
+      "source_id": "gemara_bavli-65c3bb2dddb2b69356ff",
+      "domain": "gemara_bavli",
+      "reference": "Sanhedrin 7a:8",
+      "source_text_sha256": "175fed8cf05b0e8488008f930fb4f23bf27afe42301d1ef4c830ba7633c52cab",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "gemara_bavli-867f1ff2dafcfcdc9b58",
+      "domain": "gemara_bavli",
+      "reference": "Yoma 38a:6",
+      "source_text_sha256": "621118b6e7645447fd5288d86e276b45cad0dc4a99bb8bedd7909fc0622786f7",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "gemara_bavli-8c6b91ce92d51402d086",
+      "domain": "gemara_bavli",
+      "reference": "Berakhot 36b:17",
+      "source_text_sha256": "7adfb43ef9cc1ca63f4b9447643a1fc76b04c26c6ce8b3179400a653da9ab9ba",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "gemara_bavli-c9ed9b3aae6acfa0a814",
+      "domain": "gemara_bavli",
+      "reference": "Chullin 94a:7",
+      "source_text_sha256": "0786b2ab8d808ab1a224a62f33921804d160a7814ab96aecc5d54d732353999f",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "gemara_yerushalmi-0cea43ba30caedb73342",
+      "domain": "gemara_yerushalmi",
+      "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
+      "source_text_sha256": "990933a17740326f99c0681f022f70d12fa068da5264153a1577e25a0dbfd0ae",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "gemara_yerushalmi-2722de7dd33de4e4859a",
+      "domain": "gemara_yerushalmi",
+      "reference": "Jerusalem Talmud Terumot 11:4:3",
+      "source_text_sha256": "98a9f5e65565272974af7c0e207229eb2d510550f96f5729df7816d9316b8dcc",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "gemara_yerushalmi-6999f28370d328260dc0",
+      "domain": "gemara_yerushalmi",
+      "reference": "Jerusalem Talmud Sukkah 2:7:1",
+      "source_text_sha256": "2656a731302523c313a7c4c79f27fb990d10b6fd6f2c02954a0b85d3a23e0cb7",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "gemara_yerushalmi-96b8fa495c67294126ae",
+      "domain": "gemara_yerushalmi",
+      "reference": "Jerusalem Talmud Pesachim 6:1:16",
+      "source_text_sha256": "220c1000e64eb8642365cd07cd3fc60d4b473a5c6f0a60f8ff2297130a90413f",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "shulchan_aruch-8b59fda9120fb9e9f49d",
+      "domain": "shulchan_aruch",
+      "reference": "Shulchan Arukh, Orach Chayim 117:4",
+      "source_text_sha256": "30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "tanakh-75c8b23f534463c7b0c9",
+      "domain": "tanakh",
+      "reference": "Ezekiel 27:11",
+      "source_text_sha256": "f4aef05aa831b516e1a651b4b26d05e32fec9dd881435fd0545167ee456d3dc7",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "tanakh-93f55d26fbecc1ba3654",
+      "domain": "tanakh",
+      "reference": "Jeremiah 38:10",
+      "source_text_sha256": "0ed576fa8a922cf82f694dfe493862a5b020628a2b1cf1ac62523b3c4e114030",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "tanakh-f0dc58c811cecc5be9c1",
+      "domain": "tanakh",
+      "reference": "Isaiah 11:14",
+      "source_text_sha256": "b45519fee705f43140925df329a145a33180332a8090991f124c8fb2c7d7ca5c",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "tanakh-genesis-1-1-additional-20261225",
+      "domain": "tanakh",
+      "reference": "Genesis 1:1",
+      "source_text_sha256": "8e5dd6eab35248f889d880d2996f69f6253c016a9e76c394670abe438ec974de",
+      "permission_status": "approved",
+      "usage_scope": "private_blind_evaluation_only",
+      "private_blind_holdout_eligible": true,
+      "independent_metric_eligible": true,
+      "public_test_overlap": false,
+      "runtime_retrieval_allowed": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_rewrite_allowed": false,
+      "model_weights_update_allowed": false
+    }
+  ],
+  "legacy_public_excerpt_reservations": [
+    {
+      "question_id": "d6b67eae267871db58d690df",
+      "normalized_text_sha256": "4b0e30ed072d827b2d24d607e02a9651b5637ed056f05c5d22e00ef26e42cc90"
+    },
+    {
+      "question_id": "22b8ea66286f069c9942b9cd",
+      "normalized_text_sha256": "da369139c647918bd73f252eb327a3f84c0f7d3bb0f8b6e217beb301fb62c788"
+    },
+    {
+      "question_id": "835d732945683603e92fea0f",
+      "normalized_text_sha256": "d78143a5961d6561e9d83ea1a4105680ed22631ff21eb18786afb0a29124a852"
+    },
+    {
+      "question_id": "696a771f81374c1a6be16577",
+      "normalized_text_sha256": "d6db0b40ac5b88af5cfd025b59125cd1052c40f623bc92b27edfe738886d19f8"
+    },
+    {
+      "question_id": "6e99d33b04ed8b7635a9df39",
+      "normalized_text_sha256": "1c42bc93304c85b3df3be50a028809ceccf936b3266ad7a704143561f6a8bdff"
+    },
+    {
+      "question_id": "b01d753f5be4095dfb753c04",
+      "normalized_text_sha256": "1488ea07abe7a8c83dbf5869097a43f0332cd004965ad3a07c9cbf02c3d32090"
+    },
+    {
+      "question_id": "749aa444cebf6e548251fbd3",
+      "normalized_text_sha256": "abbec9528816d29e0009a8e9e2c5f951b9ce3561786ebb40785dc3ecd2fc50b7"
+    },
+    {
+      "question_id": "73528099b7cd04176dc50065",
+      "normalized_text_sha256": "bfb44cf6cbbed64b8927213635a82be6effd12e79223325a173574cefb31f17b"
+    }
+  ],
+  "policy": {
+    "source_match": "exact raw source_text_sha256; reserve full union-find component",
+    "excerpt_match": "exact SHA-256 of normalized full excerpt; reserve all matching source components",
+    "reservation_target": "reserved_holdout; do not assign to train, validation, or public test",
+    "plan_only_required": true,
+    "emit_public_blind_questions": false,
+    "emit_answer_key": false,
+    "answer_key_opened": false,
+    "training_authorized": false,
+    "weights_update_authorized": false
+  }
+}
