@@ -96,3 +96,24 @@ Decision: adjacent model reference only; no weights or training data imported.
 4. Keep Torah-reading/cantillation and English-Yeshivish ASR in separate task lanes; neither is a fresh Hebrew-shiur blind benchmark.
 
 No audio or text rows were downloaded/imported. No reference labels were approved. No weights, production files or `main` were modified.
+## Additional upstream rights evidence — NHLOCAL/The-Digital-Genizah (30 December 2026)
+
+A direct inspection of the `alonim` branch README of the upstream project `NHLOCAL/The-Digital-Genizah` materially strengthens the rights blocker for `NHLOCAL/otzar-hatorah`:
+
+- The README contains an explicit Hebrew and English legal disclaimer: Apache-2.0 applies **only** to code/scripts created for that project; textual content collected from external sources is not subject to that code license.
+- It states that every book/article/pamphlet/etc. has its own use terms, copyright and license, and that users are solely responsible for checking the original rights.
+- It says generated datasets are provided “AS IS” with no warranty about the legality of content use.
+- Its source list names “Gmach Otzar HaTorah” as a current text source.
+- The exact Gmach-specific source subtree on the inspected `alonim` branch contains the conversion script and output placeholder/tests, but no original archive files or document-level permission register. The script expects a separate local `Otzar_Hatorah_Books` directory and extracts DOC/DOCX/PDF content, using paths and file properties for metadata; this is not evidence of rights to those source documents.
+
+This means the Hugging Face card's dataset-level `CC-BY-4.0` metadata is not sufficient to establish that the uploader had authority to grant CC-BY-4.0 rights over every source document. Do not ingest or train on this corpus unless the archive custodian provides a written rights statement or an authoritative per-document/source license ledger that covers the intended use (including model training, caching/indexing, display and redistribution as applicable). Keep every unidentified item pending.
+
+The duplicate mirror `TheRabbiGaon/otzar-hatorah` inherits the same underlying rights uncertainty and is not a separate source.
+
+Evidence:
+- Upstream repository: https://github.com/NHLOCAL/The-Digital-Genizah/tree/alonim
+- README: https://github.com/NHLOCAL/The-Digital-Genizah/blob/alonim/README.md
+- Gmach pipeline script: https://github.com/NHLOCAL/The-Digital-Genizah/blob/alonim/gmach-otzar-hatora/create_dataset_markdown.py
+- HF candidate: https://huggingface.co/datasets/NHLOCAL/otzar-hatorah
+
+No source text or audio was downloaded from this follow-up. No model weights or production/main files changed.
