@@ -51,3 +51,18 @@
 **חסמי מיזוג מעודכנים:** (א) הוספת reserved_holdout מפורש ל-20 המקורות הכשירים ולרכיבים הנלווים, לפני הקצאת split; (ב) plan-only שאינו מפיק שאלות או מפתח תשובות; (ג) הפרדה/השבתה מפורשת של יצירת Blind artifacts אוטומטית עד שהשער עבר ואושר בנפרד; (ד) בדיקות שמוודאות שהמקורות השמורים לא נכללים ב-Train/Validation/Test הציבורי וש-20 המקורות הפרטיים עדיין ניתנים לשימוש רק בערוץ פרטי מאושר.
 
 אין למזג את PR 8. אין לבצע push לענף Stage C או להפעיל את full-build workflow עד לסגירת החסמים ולאישור מפורש.
+
+
+## Update — real-source plan-only proof now passed (30 Dec 2026, 20:44 UTC)
+
+The earlier CI/fixture issues have been corrected in the WS2 research branch. The new [real-source plan-only run 52836165039](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836165039) completed SUCCESS and uploaded [hash-only artifact 18276635689](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836165039/artifacts/18276635689).
+
+Verified artifact facts:
+- 13 in-scope Stage C private sources reserved; seven out-of-scope Rambam sources remain outside this Stage C plan.
+- 32 source components + 8 legacy public excerpt components = 40 reserved components / 1,144 reserved records.
+- Public split counts: Train 100,944; Validation 12,254; Test 12,003.
+- Zero protected source hash/component leakage in Train/Validation/Test, zero legacy excerpt leakage, and zero normalized text collisions across the three public splits.
+- Artifact contains only \`reserved-holdout-plan.json\`, identifiers/hashes, no source text, no Blind questions and no answer key.
+- No packet, inference, scoring, training, or weight changes.
+
+This resolves the real-source **plan-only computation** gap. It does not resolve **adoption/integration** into the authoritative Stage-C corpus build: PR #8 remains Draft and unsafe to merge as-is because it lacks the reserved-holdout guard in the full-build workflow and that workflow may emit Blind questions/answer-key artifacts. The plan artifact does not replace the active Stage-C split manifest and does not authorize a full build or Blind evaluation.
