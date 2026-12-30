@@ -264,7 +264,8 @@ class RambamTrainValidationOnlyTests(unittest.TestCase):
                     rows_by_split={"train": [], "validation": []},
                     source={}, split_counts={}, reserved_groups=[], source_report=[],
                     protected_sources=[], public_excerpt_reservations=[],
-                    public_excerpt_matches={}, leakage={},
+                    public_excerpt_matches={}, cross_corpus_alignment={},
+                    leakage={"cross_corpus_public_split_leakage_counts": {}},
                 )
             self.assertEqual((out / "keep.txt").read_text(encoding="utf-8"), "keep")
 
