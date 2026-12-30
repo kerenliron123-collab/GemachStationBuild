@@ -145,12 +145,23 @@ jobs:
           from pathlib import Path
 
           out = Path("build/train-validation-only")
-          expected_files = {"train.jsonl.gz", "validation.jsonl.gz", "reserved_component_audit.json", "manifest.json"}
+          expected_files = {"train.jsonl.gz", "validation.jsonl.gz", "reserved_component_audit.json", "cross_corpus_split_hashes.json.gz", "manifest.json"}
           actual_files = {p.name for p in out.iterdir() if p.is_file()}
           assert actual_files == expected_files, (actual_files, expected_files)
 
           manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
           audit = json.loads((out / "reserved_component_audit.json").read_text(encoding="utf-8"))
+          with gzip.open(out / "cross_corpus_split_hashes.json.gz", "rt", encoding="utf-8") as handle:
+              cross = json.load(handle)
+          assert cross["schema_version"] == "cross-corpus-normalized-split-hashes-v1"
+          assert set(cross["split_hashes"]) == {"train", "validation", "test", "reserved_holdout"}
+          assert cross["split_hash_counts"] == {k: len(v) for k, v in cross["split_hashes"].items()}
+          assert all(len(h) == 64 for values in cross["split_hashes"].values() for h in values)
+          assert cross["source_texts_included"] is False
+          assert cross["blind_questions_included"] is False
+          assert cross["answer_key_included"] is False
+          assert cross["answer_key_opened"] is False
+          assert cross["training_started"] is False
           assert manifest["schema_version"] == "stagec-train-validation-only-v1"
           assert manifest["output_scope"] == "train_validation_only"
           assert manifest["private_source_count"] == 20
@@ -257,6 +268,7 @@ jobs:
             build/train-validation-only/train.jsonl.gz
             build/train-validation-only/validation.jsonl.gz
             build/train-validation-only/reserved_component_audit.json
+            build/train-validation-only/cross_corpus_split_hashes.json.gz
             build/train-validation-only/manifest.json
           if-no-files-found: error
           retention-days: 14
