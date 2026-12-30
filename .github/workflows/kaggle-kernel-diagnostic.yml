@@ -35,7 +35,7 @@ jobs:
           set -euo pipefail
           umask 077
           export KAGGLE_CONFIG_DIR="${RUNNER_TEMP}/kaggle-config"
-          printf 'KAGGLE_CONFIG_DIR=%s\\n' "$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
+          printf 'KAGGLE_CONFIG_DIR=%s\n' "$KAGGLE_CONFIG_DIR" >> "$GITHUB_ENV"
           mkdir -p "$KAGGLE_CONFIG_DIR"
           chmod 700 "$KAGGLE_CONFIG_DIR"
           first_char="$(printf '%s' "$CREDENTIAL_INPUT" | sed 's/^[[:space:]]*//' | cut -c1)"
@@ -53,7 +53,7 @@ jobs:
           print("Kaggle credentials configured; values suppressed.")
           PY
           elif [[ "$CREDENTIAL_INPUT" == KGAT_* ]]; then
-            printf 'KAGGLE_API_TOKEN=%s\\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
+            printf 'KAGGLE_API_TOKEN=%s\n' "$CREDENTIAL_INPUT" >> "$GITHUB_ENV"
             echo "Kaggle API token configured; value suppressed."
           else
             echo "::error::Unrecognized or missing Kaggle credential format."
@@ -84,4 +84,4 @@ jobs:
         shell: bash
         run: |
           rm -rf "${KAGGLE_CONFIG_DIR:-${RUNNER_TEMP}/kaggle-config}"
-          printf 'KAGGLE_API_TOKEN=\\n' >> "$GITHUB_ENV"
+          printf 'KAGGLE_API_TOKEN=\n' >> "$GITHUB_ENV"
