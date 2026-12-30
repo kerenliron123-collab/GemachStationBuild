@@ -145,8 +145,8 @@ def apply_tests(tests: str) -> str:
     tests = replace_once(tests, "import json\n", "import gzip\nimport json\n", "gzip import")
     tests = replace_once(
         tests,
-        "from build_torah_corpora import build, derive_reference, WIKISOURCE_CHOSHEN, _group_key\\n",
-        "from build_torah_corpora import build, derive_reference, WIKISOURCE_CHOSHEN, _group_key, _assign_splits\\n",
+        "from build_torah_corpora import build, derive_reference, WIKISOURCE_CHOSHEN, _group_key\n",
+        "from build_torah_corpora import build, derive_reference, WIKISOURCE_CHOSHEN, _group_key, _assign_splits\n",
         "split helper import",
     )
     tests = replace_once(
