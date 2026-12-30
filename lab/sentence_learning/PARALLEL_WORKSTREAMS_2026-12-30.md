@@ -124,3 +124,14 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - New files: lab/asr_stage_c/verify_human_reviewed_test.py, test_verify_human_reviewed_test.py, HUMAN_REVIEW_TEST_PROTOCOL_2026-12-30.md, and WS4_ASR_EDITOR_QUALITY_STATUS_2026-12-30.md.
 - The new validator passed CI unit tests. It requires human review evidence, exact hashes, rights confirmation and recording-disjoint partitions, and creates distinct audio-only inference and reference-only scoring files. No fresh audio labels have yet been human-reviewed; therefore the new confirmatory benchmark remains BLOCKED.
 - No model selection was reopened, no weights changed, no production/editor proprietary files were modified, and no merge/main update was made. The remaining WS4 blocker is acquisition and human audit of a fresh, independent test set, followed by a paired evaluation with per-domain metrics and latency.
+
+
+## WS4 follow-up — reference-free test pipeline validated — 30 December 2026
+
+- WS4 branch: torah-ws4-asr-editor-quality-20261230; at the start of this checkpoint its code head was 41e88997f505ff67f2c0767e15b676989a9211f9. Read the live branch head on GitHub after this documentation update.
+- ASR Stage-C [run 52833658059](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52833658059) passed 64/64 tests and compileall.
+- Browser extension smoke [run 52832374445](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832374445) passed; prior exact-copy/missing-source assertions remain successful.
+- Added a reference-free inference runner for original GigaAM greedy, adapted GigaAM greedy and Validation-locked adapted CTC Beam. It accepts only the human-review gate's audio-only manifest and emits hashed predictions without references.
+- Added a separate post-inference scorer. It verifies the audio manifest, prediction hash and exact IDs before reading the scoring-only reference file, then reports WER/CER globally, by domain and recording, with p50/p95 latency.
+- Quality blocker unchanged: no fresh audio has passed genuine human review, so no confirmatory ASR result exists. Do not reuse the old 73-clip set as a fresh test.
+- Gimmel remains bypassed pending a non-regressing Validation result on both WER and CER. No training or weight change was performed. No production/main update or merge was made.
