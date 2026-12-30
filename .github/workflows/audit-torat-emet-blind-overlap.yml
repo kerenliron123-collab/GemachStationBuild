@@ -1,0 +1,56 @@
+name: Audit Torat Emet Rambam candidates against current blind holdout
+on:
+  push:
+    branches:
+      - torah-blind-evaluation
+    paths:
+      - lab/sentence_learning/audit_torat_emet_blind_overlap.py
+      - lab/sentence_learning/blind_evaluation_split_clean_candidates.json
+      - .github/workflows/audit-torat-emet-blind-overlap.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: torat-emet-blind-overlap-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download the existing train-validation artifact only
+        uses: actions/download-artifact@v4
+        with:
+          name: torah-training-validation-corpus
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: "52008908088"
+          path: artifacts/train
+      - name: Download public blind-test questions only (not the answer key)
+        uses: actions/download-artifact@v4
+        with:
+          name: torah-blind-test-questions
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: "52008908088"
+          path: artifacts/questions
+      - name: Scan alternate source against train, validation and public questions
+        run: |
+          python lab/sentence_learning/audit_torat_emet_blind_overlap.py \
+            --train-artifact artifacts/train/torah-training-validation.zip \
+            --public-questions-artifact artifacts/questions/torah-blind-test-questions.zip \
+            --candidate-manifest lab/sentence_learning/blind_evaluation_split_clean_candidates.json \
+            --source-cache build/source-cache \
+            --output build/torat-emet-blind-overlap-report.json
+      - name: Upload overlap report (no source text or answer key)
+        uses: actions/upload-artifact@v4
+        with:
+          name: torat-emet-blind-overlap-report
+          path: build/torat-emet-blind-overlap-report.json
+          if-no-files-found: error
+          retention-days: 30

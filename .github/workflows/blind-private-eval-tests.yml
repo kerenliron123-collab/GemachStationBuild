@@ -14,6 +14,9 @@ on:
       - lab/sentence_learning/blind_evaluation_split_clean_candidate_requests.jsonl
       - lab/sentence_learning/blind_evaluation_split_clean_candidates.json
       - lab/sentence_learning/test_blind_evaluation_split_isolation.py
+      - lab/sentence_learning/audit_torat_emet_blind_overlap.py
+      - lab/sentence_learning/test_audit_torat_emet_blind_overlap.py
+      - .github/workflows/audit-torat-emet-blind-overlap.yml
       - lab/sentence_learning/BLIND_EVALUATION_SPLIT_AUDIT_2026-12-29.md
       - lab/sentence_learning/blind_evaluation_source_exclusions.json
       - lab/sentence_learning/blind_evaluation_source_permission_requests.jsonl
@@ -63,5 +66,6 @@ jobs:
             test_blind_review \
             test_blind_evaluation_permissions \
             test_blind_evaluation_split_isolation \
+            test_audit_torat_emet_blind_overlap \
             test_prepare_private_blind_page \
             test_private_blind_webcrypto
