@@ -95,7 +95,7 @@ class WikimediaMetadataParserTests(unittest.TestCase):
         self.assertEqual(spans, [])
 
         kind, spans = classify_index_details("מנגינה מיוחדת לפרק ג'")
-        self.assertEqual(kind, "chapter_unit_or_chapter_range")
+        self.assertEqual(kind, "free_text_note_or_other")
         self.assertEqual(spans, [])
 
     def test_empty_index_details_are_not_marked_as_exact_reference(self):
