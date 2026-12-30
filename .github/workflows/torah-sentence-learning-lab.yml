@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - torah-lab-stage-c
+      - torah-ws4-asr-editor-quality-20261230
     paths:
       - .github/workflows/torah-sentence-learning-lab.yml
       - lab/sentence_learning/**/*.py
@@ -11,6 +12,7 @@ on:
       - lab/sentence_learning/**/*.jsonl
       - lab/sentence_learning/**/*.js
       - lab/sentence_learning/**/*.cjs
+      - lab/sentence_learning/WS4_HANDOFF_2026-12-30.md
       - lab/sentence_learning/**/*.html
   workflow_dispatch:
 permissions:
