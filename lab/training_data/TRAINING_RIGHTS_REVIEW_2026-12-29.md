@@ -300,3 +300,13 @@ https://www.degruyterbrill.com/document/doi/10.1515/9783110217995/pdf#page=154
 שדות ההחלטה לא שונו: כל ארבע הרשומות נשארו `decision=pending`, `training_authorized=false`. גם 11 הרשומות האחרות נשארו ללא שינוי. לא נוצר dataset ולא בוצעו SFT/LoRA או עדכון משקולות.
 
 **החלטת המשך:** אין לשנות את סט המקורות או להעלות את ארבעת הקטעים לאימון. השלב הבא הוא בירור מהדורת הייצוא מול Sefaria/De Gruyter וקבלת תשובה כתובה לגבי התאמת שכבת הייצוא לרישיון CC BY 4.0 ולנוסח המהדורה. אין תשובה חדשה מ-De Gruyter נכון לבדיקה זו; התזכורת מ-30 בדצמבר ממתינה.
+
+
+## תוצאת CI לאחר הוספת ראיות עמוד-מול-ייצוא — 30 בדצמבר 2026
+
+- GitHub Actions run: [52698777708](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52698777708) — **success**.
+- ה-commit שנבדק: `6b1d28bd69639ca83f298851b1d7e491b4699902`.
+- מספר החלטות: 15; מספר pending: 15; invalid: 0; training-authorized: 0.
+- ארבע רשומות הירושלמי כוללות כעת הפניה לעמוד המודפס ול-PDF המקורי והן מסומנות `mismatch_pending_source_edition_reconciliation`.
+- לא נוצר dataset, לא הופעל SFT/LoRA, לא שונו משקולות, ולא נפתחה מחיצת ההערכה העיוורת.
+- שרשור De Gruyter נבדק שוב: ההודעה האחרונה היא התזכורת שנשלחה ב-30.12.2026 בשעה 00:08 לפי שעון ישראל; לא נמצאה תשובת המו״ל.
