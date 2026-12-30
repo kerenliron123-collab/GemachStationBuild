@@ -362,3 +362,8 @@ Decision remains fail-closed: `pending_rights_and_provenance`. No audio was down
 - `shimonkolodny/whisper-torah` is Apache-2.0 model packaging for English Yeshivish shiurim with Hebrew/Aramaic transliterated into Latin characters; card says references are not fully human-checked and discloses no training dataset. Not compatible with Hebrew-script ASR.
 
 No data or labels imported; no model weights changed. Full audit: `TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`.
+## WS4 rights correction — Otzar HaTorah source corpus — 30 December 2026
+
+A direct read of `NHLOCAL/The-Digital-Genizah` on branch `alonim` confirms its README's explicit legal boundary: Apache-2.0 covers only code/scripts, while every externally sourced book/article/pamphlet has separate rights and users must verify them. The README names Gmach Otzar HaTorah as a source. Its Gmach processing script expects a separate local archive directory; the inspected Gmach subtree contains no original documents or item-level permission register. Thus the HF `CC-BY-4.0` card tag is not sufficient proof of authority to license all 9,306 source documents. Reclassify as `blocked_pending_original_rights`; no ingestion/training until written custodian authorization or authoritative per-source license records are supplied. TheRabbiGaon mirror inherits the same blocker.
+
+Evidence and exact source links: `lab/asr_stage_c/TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`. No data or weights changed.
