@@ -66,3 +66,16 @@ The result proves mechanical source isolation for this pinned Rambam corpus and 
 ## Reproducibility
 
 Workflow \`.github/workflows/rambam-separate-holdout-plan.yml\` runs on the isolated branch only. It fetches the 84 pinned main-text files, verifies their Git blob SHA-1 and size against the manifest, checks source rights/edition metadata, builds the chapter-level holdout plan, validates zero leakage and uploads only the hash-only JSON plan.
+
+
+## תוצאה מחליפה — Train/Validation נבנו ויושרו ל-Stage C — 30 בדצמבר 2026
+
+תכנון ה-holdout הקודם נשאר תיעוד של שלב התכנון בלבד. כעת נבנתה גם חבילת Train/Validation בפועל:
+- Run [52847551297](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52847551297) — SUCCESS.
+- Artifact [18279644344](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52847551297/artifacts/18279644344), ZIP SHA-256 `7552bbb7d2a7bd64c8b457ca5196621581838ab87d0abbdb54a1be80dd5f15e3`.
+- Train 11,854; Validation 1,487; Test withheld 1,490; reserved holdout 224 / 16 components.
+- כל תשעת המקורות המוגנים נשארו מחוץ לחלוקות הציבוריות; שבעה כשירים למדד ושניים public-overlap-excluded.
+- נישאה מפת הגיבובים של Stage C, ויישור גלובלי של רכיבי פרקים בדק אפס זליגה חוצת-מחיצות. שישה כפילויות נותרו Train/Train ועוד אחת Validation/Validation; אלה באותה מחיצה בשני המאגרים, עם provenance נפרד.
+- פרטים מלאים, ספירות וגיבובי קבצים: `RAMBAM_TRAIN_VALIDATION_ONLY_RESULT_2026-12-30.md`.
+
+הגבולות לא השתנו: אין קובץ Test, Blind packet או answer key; לא הורץ inference/scoring על המאגר, לא הורץ אימון ולא שונו משקולות.
