@@ -70,3 +70,12 @@ No source permission, runtime-retrieval permission or training permission was ch
 ## Next step
 
 Run this deterministic build in the repository's GitHub Actions workstream using the pinned artifact IDs and the live source/permission registries; then independently verify the uploaded artifact and calculate the new source-level split-isolation manifest. Only after the validator confirms at least 20 clean, separately authorized sources may packet generation be considered.
+
+
+## Cross-check: approved sources versus public excerpts
+
+An additional source-to-public-question audit found two of the 22 approved private source excerpts with at least one contiguous 24-character overlap against the public excerpt prompts:
+- Mishneh Torah, Sales 19:1 — one public question ID: `f79f5255c9b8fef8245edd2c`.
+- Mishneh Torah, Appraisals and Devoted Property 4:28 — six public question IDs: `2c1a7600cd0ea475e33c3421`, `36c3a301246d0c725e46c775`, `42e42d70775983c45f09a993`, `53d52684153d8d098563fa4c`, `683ae03fa0a6757800ba452b`, `f6c9ec438a097b9fb0df09e0`.
+
+These seven IDs are distinct from the eight legacy excerpt IDs already reserved in the repartition. They have **not** been added to the existing metric-exclusion sidecar in this update. Accordingly, only 20/22 source excerpts are presently clean against the public excerpt prompt set; the two Rambam excerpts above must remain outside the independent-source count until those seven public question IDs receive a documented metric disposition. This does not alter the Train/Validation results above, but it is another reason not to mark the WS2 quality gate passed yet.
