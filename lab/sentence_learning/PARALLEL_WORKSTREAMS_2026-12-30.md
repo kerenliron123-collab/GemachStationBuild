@@ -114,7 +114,7 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - Main remained at `87ade0f988e725881e3b2f0e16c33061d462707e`; no merge or production change was made.
 
 
-## WS4 follow-up — ASR/editor checks completed, benchmark gate still open — 30 December 2026, 20:25 UTC
+## WS4 follow-up — ASR/editor checks completed, benchmark gate still open — 30 December 2026
 
 - ASR Stage-C CI on WS4 [run 52831914345](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52831914345) passed: 55 tests (up from the prior 47) and compileall.
 - Approved-source Chromium smoke [run 52831769611](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52831769611) passed with explicit exact Public Domain copy, missing-source rejection and unchanged editor assertions. This remains a fixture test, not installation inside the proprietary external editor.
