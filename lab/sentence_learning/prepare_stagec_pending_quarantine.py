@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import unicodedata
 from pathlib import Path
@@ -45,7 +46,7 @@ def sha256(value: str) -> str:
 
 
 def normalize(value: str) -> str:
-    value = unicodedata.normalize("NFKC", value).lower()
+    value = html.unescape(unicodedata.normalize("NFKC", value)).lower()
     chars = []
     for char in value:
         category = unicodedata.category(char)
