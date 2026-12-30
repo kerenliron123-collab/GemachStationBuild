@@ -66,6 +66,7 @@ class TanachCorpusPreparationTests(unittest.TestCase):
         self.assertEqual(set(assignment), train_groups | validation_groups)
 
     def test_group_split_is_deterministic_and_disjoint_without_optional_hashes(self):
+        # Missing optional hashes must not be treated as one shared XML target.
         records = []
         for book in (1,2,3):
             for chapter in range(1,7):
