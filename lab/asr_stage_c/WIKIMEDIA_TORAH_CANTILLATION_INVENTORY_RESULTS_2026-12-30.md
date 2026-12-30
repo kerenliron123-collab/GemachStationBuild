@@ -137,3 +137,20 @@ Corrected artifact:
 - Artifact ID: `18282007488`
 - SHA-256: `15d81e1c71ff3176cc313a6f853e3f7f87692791b4f0b191374916c113a00b30`
 - 9 parser tests passed. No audio bytes downloaded.
+## Additional licence tracks — CC BY 2.5 and Dovi Samuel readings
+
+### CC BY 2.5 metadata track
+
+- 67 Commons assets carry a CC BY 2.5 `LicenseShortName` metadata value, each with a different Commons SHA-1.
+- The 67 assets produce 69 Vayavinu mapping rows across 13 index pages: weekly parashot 35 mappings, Ketuvim 20, calendar readings 10, and combined parashot 4.
+- The Commons uploader is `Nevuchadnezzar` for 65 and `Berlowitz` for 2. The Vayavinu reader-label counts are `Nahum` 49, `נבוכדנאצר` 14, `נחום` 4, and `Berlowitz` 2. Uploader, asserted author and reader label are not automatically interchangeable; several file descriptions say the author is assumed from the uploader.
+- Seven rows have an explicit verse span; all seven are the sequential first-through-seventh aliyot of Bereshit under the `Nahum` reader label. They are one parasha/reader sequence, not seven independent speakers or seven blind-test sources.
+- The remaining 60 files have chapter/detail/blank fields rather than an explicit verse span in the source index.
+
+Decision: `pending_per_file_page_and_author_review`. This is potentially useful because CC BY 2.5 is not a share-alike licence, but attribution, file-level authorship/permission and any model-derivative obligations still require review. Do not import/train based only on the Commons API licence label.
+
+### Dovi — Samuel monthly-reading series
+
+The index contains 10 mapped Dovi recordings for the first 10 daily sections of a one-month Samuel reading schedule (files `H Samuel-M01` through `H Samuel-M10`). Commons metadata says CC BY-SA 4.0 and the uploader/author is Dovi. The Wikitext details include explicit verse spans: some files contain one span and others contain multiple non-contiguous spans, which must all be preserved. These are 10 recordings by one reader in one book-reading series, not a 20-recording independent blind set. The model-weight/share-alike implications remain unresolved.
+
+The CC BY 2.5 and Dovi series are useful future candidate tracks, but neither changes the zero project-side training approvals and neither is ready for blind evaluation. The full JSONL inventory has the relevant metadata and exact Commons file titles.
