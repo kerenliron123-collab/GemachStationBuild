@@ -181,3 +181,48 @@ Each of WS1–WS4 is ahead of its recorded base with zero commits behind: WS1 +2
 - **PENDING:** active-branch adoption of WS2 candidate; real-source Stage C reserved-holdout plan result; final completion of load workflow 52832050601; fresh human-reviewed recording-disjoint ASR test; access approval to gated Portal datasets.
 - **NO-GO:** merge PR #8; trigger Stage C full-build that emits Blind answer-key artifacts; open/download the Blind answer key; generate/score/infer on Blind packets; SFT/LoRA/weight changes; production/main merge/deployment.
 - No change to \`main\`; no merge performed.
+
+
+## Final coordinator update — 30 December 2026, 20:45 UTC
+
+### Final synchronization check
+
+Latest branch heads:
+- WS1 \`0d323abfef4786c16b67143282b36a3d0f28b752\` — 25 ahead / 0 behind its recorded base.
+- WS2 \`9e57af3e2b2f46fcc3c1b939fcda7e2a664c7477\` — 67 ahead / 0 behind.
+- WS3 \`33232409fca1144d7f5eb5a9327bc7d7fda3c590\` — 41 ahead / 0 behind.
+- WS4 \`0117b50b9b3ab977a0b53f9aa0ffe73fc508adb8\` — 42 ahead / 0 behind.
+- Clean repartition candidate branch: \`9441a7f73e71767486ed34a0cfb38dbdb41421bd\`.
+- Coordination branch before this update: \`3eb531208a234b042d749bd39886b6320d1293b7\`.
+- \`main\`: \`87ade0f988e725881e3b2f0e16c33061d462707e\` — unchanged.
+
+All four workstreams are pushed and zero commits behind their original bases. All five currently open PRs remain unmerged. PR #8 remains Draft.
+
+### WS2 actual Stage C source plan — result verified from artifact
+
+The actual licensed-source plan workflow [52836165039](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836165039) completed **SUCCESS**. Artifact [18276635689](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52836165039/artifacts/18276635689) was downloaded and independently inspected; ZIP contains only \`reserved-holdout-plan.json\` (6,038 bytes).
+
+Verified plan:
+- 13 in-scope Stage C sources reserved; seven out-of-scope Rambam sources are not part of this Stage C plan.
+- 32 reserved source components + 8 public-excerpt components = 40 reserved connected components / 1,144 records.
+- Source corpus counts: Train 100,944; Validation 12,254; public Test 12,003; reserved_holdout 1,144; total deduplicated 126,345.
+- All 13 sources matched by exact source SHA and/or normalized 24-gram hashes; one text variant was caught by normalized 24-grams only and all four linked source groups were reserved.
+- Zero protected source hashes/components in Train, Validation, or public Test; zero legacy excerpt hashes in those splits; zero normalized text collisions between all pairs of public splits.
+- Artifact stores IDs/hashes only, no source text.
+- \`public_blind_questions_created=false\`, \`answer_key_created=false\`, \`answer_key_opened=false\`, \`packet_created=false\`, \`inference_run=false\`, \`scoring_run=false\`, \`training_started=false\`, \`model_weights_changed=false\`.
+
+This closes the real-source **plan-only proof** for Stage C. It does not rebuild or replace the authoritative corpus and does not authorize Blind packet generation. The full-build integration gap remains open.
+
+### Other remaining items
+
+- **WS1:** 45,074 Tanach Train/Validation examples are reproducibly prepared. No SFT/LoRA or weight update has been run.
+- **WS2 clean repartition candidate:** separate candidate passed with 20/22 globally approved sources split-clean, two still blocked by public-question overlap. It has not been promoted into active WS2; its candidate-only validator result does not supersede the active branch manifest.
+- **WS3:** diagnostic [52832771568](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832771568) confirmed read-only DictaLM checkpoint loading on both T4s. Main workflow [52832050601](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832050601) remains \`in_progress\` at the report-download/validation step; no second Kaggle session was submitted. No training or weight change.
+- **WS4:** automated ASR/editor/Chromium fixture checks passed. Public and authenticated portal probes found all three external datasets gated, with zero audio/transcript rows read. Fresh human-reviewed recording-disjoint test remains pending.
+- **PR #8:** still Draft and unmerged; its current full-build trigger can emit Blind questions/answer-key artifacts and it must not merge before reserved-holdout integration and a safe build workflow are established.
+
+### Coordinator decision
+
+- **Completed:** four-way synchronization audit; independent WS2 clean repartition candidate; actual Stage C hash-only reserved-holdout plan; real-source leakage checks; documentation updates.
+- **Still pending:** promote/review the WS2 candidate into the active branch; implement reserved-holdout in the authoritative Stage C builder while ensuring the full-build action cannot unintentionally generate Blind answer-key artifacts; complete the existing WS3 output-download workflow; obtain authorized fresh human-reviewed ASR test data.
+- **No production changes, merges, answer-key access, Blind packet generation, model training, or weight updates were performed.**
