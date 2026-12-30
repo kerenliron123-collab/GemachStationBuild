@@ -234,3 +234,6 @@ Upstream `NHLOCAL/The-Digital-Genizah` README says Apache-2.0 applies only to it
 ## WS4 update — downloadable Daf Yomi archive lead
 
 Dafyomi.org FAQ states the English Rav Dovid Grossman Daf Yomi audio archive (1985–1992) may be downloaded and shared without charge with source acknowledgement; downloads are divided one amud per file. This is not an explicit ML-training grant and no machine-readable human transcripts were found. Keep `pending_training_permission_and_transcripts`; do not download/train yet. English only, so it cannot replace the Hebrew Gemara benchmark.
+## WS4 quality gate update — minimum independent recording groups
+
+Fixed a sample-size gap in the fresh human-reviewed test validator: the CLI now defaults to at least 20 distinct `recording_hash` groups in Test through `--min-test-recordings 20`, in addition to a minimum 20 test clips. Extra chunks from the same recording cannot inflate the number of independent test sources. Added a regression unit test; Stage-C validation workflow should run on the research-branch push. No media or labels were added.
