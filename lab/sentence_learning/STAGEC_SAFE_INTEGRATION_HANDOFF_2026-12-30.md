@@ -75,3 +75,37 @@ Extend the isolated builder with a separately tested \`--public-splits-only\` mo
 - running deterministic rebuild and a second independent audit.
 
 Do not use the default/full build path. Do not merge or push to Stage C/main until the safe output contract and independent audit pass and an explicit approval is received.
+
+
+## Public Train/Validation-only build — 30 December 2026, 21:17 UTC
+
+Workflow [52841478679](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841478679) completed **SUCCESS**.
+
+Artifact [18278715782 — stagec-public-train-validation-only](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52841478679/artifacts/18278715782) was downloaded and independently inspected.
+
+### Artifact contents
+
+The ZIP contains exactly three files:
+- \`train.jsonl.gz\` — 100,931 records; 26,383,044 bytes; compressed SHA-256 \`1f2a19708b02b42628609022e7ee1fe571e35a7378f008d285f88ff008421f5d\`; uncompressed JSONL SHA-256 \`15dba9ec213f4efec765d2cea5083766ad25771df6e2533fbf9f5c46be0fdebd\`.
+- \`validation.jsonl.gz\` — 12,254 records; 3,181,367 bytes; compressed SHA-256 \`e9537ecf6f846ed4a3fe90a23b1963187d88d6625082ef4afe8b7695d58d8cab\`; uncompressed JSONL SHA-256 \`6d68d6a18fbff33dc6a17972d99ba5000e1d176c3c496221e74b1f5c945daba7\`.
+- \`public-splits-manifest.json\` — 2,163 bytes; SHA-256 \`1a81aa5157455aada21a63bff57d0cba7fd0bdd6a54653cc0f93d5bc8d3e4106\`.
+
+ZIP size: 29,574,015 bytes. ZIP SHA-256: \`9957f9429346d4ebdcbef20a5acc0206a6d98d84cc18209e392a0c3d42620866\`.
+
+### Independent verification after download
+
+- File list exactly matches the three allowed outputs.
+- Train: 100,931 JSONL records, 100,931 unique record IDs, every row labelled \`train\`, no empty text.
+- Validation: 12,254 records, 12,254 unique IDs, every row labelled \`validation\`, no empty text.
+- Train/Validation IDs are disjoint; normalized content collisions are 0.
+- Manifest reports 20 protected sources, 1,157 reserved records / 41 components, including all 13 Stage-C permissions plus seven separate Rambam permissions; eight legacy public excerpts are reserved.
+- Manifest's forbidden-output flags are all false: no Test split, Blind questions, answer key, packet, reviewer bundle, reserved text, inference, scoring, training, Trainer/Optimizer, adapter, checkpoint or model-weight change.
+- The workflow's second independent auditor additionally checked every public row against all 20 protected-source exact hashes and normalized 24-gram hashes plus all eight legacy excerpt hashes. It passed.
+
+### Scope boundary
+
+This is the first actual **public Train/Validation data artifact** from the safe isolated integration. It is not a Blind evaluation packet and it contains no Test split or reserved-holdout records. No model training has been run. Do not use the artifact as authorization to train or to run Blind inference. Keep it on the research branch until separately reviewed and approved.
+
+## Audit note — temporary main-branch file correction
+
+The handoff file itself was initially created without the explicit branch argument and therefore briefly landed on the repository default branch. It was immediately copied to this research branch and deleted from \`main\` in a corrective commit. Current \`main\` is \`3fb4ccf98571e8b33f0138a6648f087b9d31caf1\`; comparing it to the prior reference \`87ade0f988e725881e3b2f0e16c33061d462707e\` shows zero net file changes. The two add/delete commits remain in history; no production or builder code was changed on \`main\`.
