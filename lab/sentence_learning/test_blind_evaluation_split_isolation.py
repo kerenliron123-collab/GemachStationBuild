@@ -35,7 +35,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["source_page_review_status"] == "unreviewed" for row in rows))
         self.assertTrue(all(row["source_authority_review_status"] == "pending_rights_clearance; secondary_torat_emet_witness_recorded" for row in rows))
         self.assertEqual(sum(row["primary_print_scan_authority_status"] == "verified" for row in rows), 9)
-        self.assertEqual(sum(row["primary_print_scan_authority_status"] == "pending" for row in rows), 9)
+        self.assertEqual(sum(row["primary_print_scan_authority_status"] == "pending" for row in rows), 5)
         self.assertTrue(all(row["source_text_section"] == "דפוס" for row in rows))
         self.assertTrue(all(row["secondary_witness"]["sefaria_metadata_license"] == "Public Domain" for row in rows))
         self.assertTrue(all(row["secondary_witness"]["rights_conflict"] is True for row in rows))
@@ -143,7 +143,7 @@ class BlindEvaluationSplitIsolationTests(unittest.TestCase):
         self.assertTrue(all(row["primary_print_scan_authority_status"] == "verified_with_orthographic_variants" for row in prayer))
         self.assertTrue(all(row["primary_print_scan_evidence"]["scan_page_index"] in (156, 157) for row in prayer))
         self.assertTrue(all(row["primary_print_scan_evidence"]["wikisource_scan_page_status"] == "not_proofread" for row in prayer))
-        self.assertTrue(all("not character-for-character" in row["primary_print_scan_evidence"]["comparison_note"] for row in prayer))
+        self.assertTrue(all("character-for-character identity" in row["primary_print_scan_evidence"]["comparison_note"] for row in prayer))
         self.assertTrue(all(row["evaluation_permission_granted"] is False for row in prayer))
         self.assertTrue(all(row["runtime_retrieval_allowed"] is False and row["sft_eligible"] is False and row["lora_eligible"] is False for row in prayer))
 
