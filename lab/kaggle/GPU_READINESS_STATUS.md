@@ -193,3 +193,13 @@ A further read-only pull after the failed run again returned the CPU image pin f
 A support request draft was added at `lab/kaggle/KAGGLE_SUPPORT_REQUEST.md`. It summarizes the reproducible Fresh notebook CPU fallback, the exact API accelerator/image request, the remaining GPU quota observed before the last test, the runtime hardware report, and asks Kaggle to confirm account GPU eligibility and investigate backend provisioning. It also asks for an approved alternative/manual review if SMS verification is required and cannot be completed on the available phone.
 
 No request has been submitted to Kaggle by this assistant. The account owner must sign in to Kaggle's official contact flow and submit the prepared text. The GPU workflow remains manual-only; no more GPU sessions should be submitted until Kaggle responds.
+
+
+## עדכון תיאום ובדיקת workflow ידני — 30 בדצמבר 2026
+
+- ריצת ה-GPU האחרונה שבאמת שלחה Kernel ל-Kaggle היא run `52624749481` (kernel version 14). Kaggle קיבל את ההגשה, עבר `QUEUED` ו-`RUNNING`, ואז `ERROR`. לוג הריצה מאמת: `nvidia_smi_output=FileNotFoundError`, `torch_version=2.11.0+cpu`, `torch_cuda_build=null`, `cuda_available=false`, `gpu_device_count=0`, `gpu_memory_allocation_verified=false`, `gpu_compute_verified=false`. לא הורדו משקולות ולא הופעל אימון.
+- ריצה `52698664222` ב-30.12.2026 06:55Z היא push event על commit `765a22c5f6beb94d00c720838a57c1fdb17ae69f`, אך GitHub החזיר `total_count=0` jobs ו-0 artifacts. לכן זו הייתה ריצת workflow ללא job; אין ראיה שנשלח Kernel חדש או שנצרכה מכסת GPU.
+- בביקורת סטטית של `kaggle-fresh-pin-clear-smoke.yml` נמצאו שתי הצהרות `inputs` תחת `workflow_dispatch`, כאשר השנייה דרסה את הראשונה ב-YAML, ותנאי ה-job בדק רק את `confirm_fresh_gpu_test`. הדבר לא אפשר לוודא את שני תנאי האישור שהטופס ביקש.
+- תוקן הקובץ ב-commit `5fc894bf7b870a39a3c513c7d66e2f87b32067b0`: שתי ההצהרות נמצאות כעת באותו mapping, וה-job דורש גם `confirm_fresh_gpu_test=true` וגם `confirm_gpu_eligible=true`. ה-trigger נשאר `workflow_dispatch` בלבד. לא הופעלה ריצה בעקבות התיקון, לא הוגש Kernel, ולא נצרכה quota.
+- בקשת התמיכה ל-Kaggle נשארה טיוטה ב-`KAGGLE_SUPPORT_REQUEST.md`; היא לא נשלחה. יש צורך שבעל החשבון יגיש אותה בכניסה לחשבון Kaggle. אין לבצע עוד ניסיונות GPU עד לתשובת Kaggle או שינוי חיצוני מתועד.
+- מצב סופי: GPU readiness **NOT READY**. אין CUDA, NVIDIA device, VRAM allocation או חישוב GPU מאומתים. אין אימון ואין שינוי משקולות.
