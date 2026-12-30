@@ -81,6 +81,8 @@ jobs:
           assert manifest["counts"]["stagec_independent_metric_eligible_sources"] == 13
           assert manifest["counts"]["stagec_source_reservations"] == 13
           assert len(manifest["sources"]) == 13
+          assert manifest["counts"]["out_of_scope_rambam_independent_sources"] == 7
+          assert manifest["counts"]["public_overlap_excluded_sources"] == 2
           assert manifest["counts"]["legacy_excerpt_reservations"] == 8
           assert len(manifest["legacy_public_excerpt_reservations"]) == 8
           assert all(row["permission_status"] == "approved" for row in manifest["sources"])
