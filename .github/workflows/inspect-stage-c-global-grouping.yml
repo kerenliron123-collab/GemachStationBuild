@@ -47,6 +47,15 @@ jobs:
       - name: Run WS2 normalized grouping prototype tests
         working-directory: lab/sentence_learning
         run: python -m unittest -v test_content_split_grouping_prototype
+      - name: Apply normalized grouping patch to isolated candidate copy
+        run: |
+          python lab/sentence_learning/apply_stagec_normalized_grouping_patch.py \
+            --builder build_torah_corpora.py \
+            --tests test_build_torah_corpora.py \
+            --output-dir build/stagec-candidate
+      - name: Run patched Stage C candidate tests
+        working-directory: build/stagec-candidate
+        run: python -m unittest -v
       - name: Produce read-only builder integration inspection
         run: |
           python - <<'PY'
@@ -88,6 +97,8 @@ jobs:
           path: |
             build_torah_corpora.py
             test_build_torah_corpora.py
+            build/stagec-candidate/build_torah_corpora.py
+            build/stagec-candidate/test_build_torah_corpora.py
             build/stagec-builder-inspection.json
           if-no-files-found: error
           retention-days: 7
