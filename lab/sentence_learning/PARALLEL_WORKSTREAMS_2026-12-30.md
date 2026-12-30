@@ -165,3 +165,14 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - [ASR CI 52837489002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52837489002) passed 72/72 tests and compileall.
 - Fresh benchmark remains blocked on actual Portal row access, complete old split manifests, a verified crosswalk and human review.
 - Main is currently at \`87ade0f988e725881e3b2f0e16c33061d462707e\`; no production/model changes.
+
+
+## WS4 follow-up — original Stage-C source identity recovered — 30 December 2026
+
+- Recovered old artifact \`portal-gemara-stage-c-data\` from workflow run \`51290229063\`, artifact ID \`17642664600\`.
+- Old Stage-C inventory: Train 549 clips / 348 recordings; Validation 72 / 43; Test 73 / 43; full import 694 segments / 434 unique recordings, source-entry IDs and original source-audio hashes.
+- Exact split source/recording overlap is zero.
+- Updated \`audit_portal_source_overlap.py\` to consume the full \`portal_gemara.jsonl\` via \`--old-import\`; this lets it compare source_entry_id, source_audio_sha256, recording_id, source, recording hashes and available chunk hashes.
+- [CI 52838380677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52838380677) passed 75/75 tests and compileall.
+- Actual Portal Parakeet row access remains denied for account \`keren123mor\` despite user-reported approval; no fresh audio or transcript imported.
+- Next: once access actually returns rows, run overlap against all original split manifests plus complete import before human review. Unmatched identity remains pending pending authoritative crosswalk.
