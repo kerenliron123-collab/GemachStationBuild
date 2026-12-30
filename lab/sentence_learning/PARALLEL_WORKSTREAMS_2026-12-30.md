@@ -112,3 +112,15 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - PENDING: read-only DictaLM base-checkpoint loading on both T4s; WS2 source authority and 12 additional private blind permissions; WS4 fresh audio test and full editor E2E.
 - NO-GO: blind packet/inference/scoring before 20/20; all SFT/LoRA training and weight changes; production deployment; merge to main.
 - Main remained at `87ade0f988e725881e3b2f0e16c33061d462707e`; no merge or production change was made.
+
+
+## WS4 follow-up — ASR/editor checks completed, benchmark gate still open — 30 December 2026, 20:25 UTC
+
+- ASR Stage-C CI on WS4 [run 52831914345](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52831914345) passed: 55 tests (up from the prior 47) and compileall.
+- Approved-source Chromium smoke [run 52831769611](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52831769611) passed with explicit exact Public Domain copy, missing-source rejection and unchanged editor assertions. This remains a fixture test, not installation inside the proprietary external editor.
+- Sentence-learning/read-only source permission CI [run 52831769447](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52831769447) passed.
+- The existing CTC pilot's best canonical-text decoder remains validation-selected at beam width 16, token top-k 24, character-LM order 4 and LM weight 0.4. Old test: WER 47.4754%, CER 18.7622%; it is not confirmatory because the 73 clips were previously inspected and labels were not fully human-re-audited.
+- Latest canonical CTC + Gimmel run 51331513253 failed the dual-metric validation gate: margin 4.0 lowered WER but raised CER. Gimmel was safely bypassed; CTC output was preserved.
+- New files: lab/asr_stage_c/verify_human_reviewed_test.py, test_verify_human_reviewed_test.py, HUMAN_REVIEW_TEST_PROTOCOL_2026-12-30.md, and WS4_ASR_EDITOR_QUALITY_STATUS_2026-12-30.md.
+- The new validator passed CI unit tests. It requires human review evidence, exact hashes, rights confirmation and recording-disjoint partitions, and creates distinct audio-only inference and reference-only scoring files. No fresh audio labels have yet been human-reviewed; therefore the new confirmatory benchmark remains BLOCKED.
+- No model selection was reopened, no weights changed, no production/editor proprietary files were modified, and no merge/main update was made. The remaining WS4 blocker is acquisition and human audit of a fresh, independent test set, followed by a paired evaluation with per-domain metrics and latency.
