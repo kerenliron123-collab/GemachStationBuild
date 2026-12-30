@@ -154,6 +154,10 @@ jobs:
           assert audit["result"] == "passed_no_overlap"
           assert audit["holdout_references_shared_with_train_validation"] == 0
           assert audit["source_ids_shared_with_train_validation"] == 0
+          assert audit["holdout_xml_targets_shared_with_train_validation"] == 0
+          assert manifest["blind_holdout_xml_target_overlap_count"] == 0
+          assert manifest["excluded_blind_holdout_duplicate_target_groups"] == audit["duplicate_target_chapter_groups_also_reserved"]
+          assert manifest["identical_xml_target_components_grouped"] is True
           assert audit["blind_test_text_opened"] is False
           assert audit["test_split_emitted"] is False
           assert audit["tanakh_holdout_source_count"] == len(tanakh_holdout)
