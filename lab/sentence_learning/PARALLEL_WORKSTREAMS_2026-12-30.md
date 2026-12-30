@@ -215,3 +215,8 @@ This checkpoint supersedes the earlier initial-snapshot figures above. Branches 
 - FLEURS audio and FLoRes-derived transcript rights remain separate and pending.
 - Portal direct row access is still denied for the connected account. No audio/transcripts imported or weights modified.
 
+
+
+## WS4 source-review correction — 30 December 2026
+
+The `yaacovgg/shiur-clips-flac` lead now has a confirmed path/text manifest (`shiurid,wav_path,text`) and a 50-ID `test_shiurim.txt`; the earlier statement that no mapping existed is superseded. The mapping is not fully audited, the WAV-to-FLAC identity is not verified, and the sampled transcript is English-led with Hebrew insertions. No license/source permission was found. Keep it `pending_rights_and_provenance`; no import, training or evaluation. See WS4 audit report for evidence. No main/production change.
