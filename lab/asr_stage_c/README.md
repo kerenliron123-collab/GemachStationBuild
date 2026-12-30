@@ -209,3 +209,15 @@ Run \`.github/workflows/torah-gigaam-gimmel-cooperation.yml\` to:
 4. Compare CTC beam alone with CTC beam + Gimmel using WER and CER.
 
 This is an evaluation of sequential cooperation, not joint neural training. Gimmel never receives audio, and GigaAM weights are not changed. The test clips were already used in earlier pilot diagnostics, so this remains an engineering pilot. Enable neither model for production based on this set alone; require a new, human-verified test set and acceptable improvement in both WER and CER.
+
+
+## Recovered Stage-C split-integrity preflight
+
+Before comparing a newly authorized Portal source with the previous Stage-C data, verify the integrity of the recovered baseline itself:
+
+    python lab/asr_stage_c/verify_stagec_split_integrity.py --train old-stage-c/splits/train.tsv --validation old-stage-c/splits/val.tsv --test old-stage-c/splits/test.jsonl --import-manifest old-stage-c/portal_gemara.jsonl --audio-root old-stage-c/audio --output old-stage-c/integrity_report.json
+
+The verifier requires all three old split manifests and the complete original import manifest. It maps each split chunk to the import by unique audio basename, checks one-to-one coverage and identity agreement, recomputes the original recording hash, and checks split collisions by recording ID/hash, dataset+source, source-entry ID, original source-audio SHA-256 and exact WAV SHA-256 when audio files are supplied. It fails closed on missing files, duplicated paths, mismatched identities or cross-split collisions. The report includes input manifest hashes.
+
+Recovered artifact integrity was independently verified on 30 December 2026: all 694 import chunks mapped one-to-one to Train 549 / Validation 72 / Test 73; all 694 WAVs were hashed and unique; 434 recording IDs, source-entry IDs and source-audio hashes were present; no cross-split collision was found. Speaker independence is unknown because the original import does not contain speaker IDs. This audit does not approve human labels, underlying source rights, a new blind test, or model quality. The machine-readable result is in `recovered_stagec_integrity_report_2026-12-30.json`.
+
