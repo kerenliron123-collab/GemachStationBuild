@@ -1,4 +1,4 @@
-name: Stage C normalized split patch tests
+name: Stage C normalized split and holdout plan tests
 
 on:
   pull_request:
@@ -10,12 +10,13 @@ on:
       - lab/training_data/build_torah_corpora.py.gz
       - lab/training_data/test_build_torah_corpora.py.gz
       - lab/training_data/apply_normalized_content_split_patch.py
+      - lab/training_data/reserved_holdout_plan_bundle.tar.xz
 
 permissions:
   contents: read
 
 concurrency:
-  group: stagec-normalized-split-patch-pr-${{ github.event.pull_request.number }}
+  group: stagec-normalized-holdout-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -29,34 +30,60 @@ jobs:
           python-version: "3.11"
       - name: Validate and unpack pinned builder and tests
         run: |
+          set -euo pipefail
           gzip -t lab/training_data/build_torah_corpora.py.gz
           gzip -t lab/training_data/test_build_torah_corpora.py.gz
-          gzip -dc lab/training_data/build_torah_corpora.py.gz > build_torah_corpora.py
-          gzip -dc lab/training_data/test_build_torah_corpora.py.gz > test_build_torah_corpora.py
-      - name: Apply patch to isolated candidate copy
+          mkdir -p build/raw
+          gzip -dc lab/training_data/build_torah_corpora.py.gz > build/raw/build_torah_corpora.py
+          gzip -dc lab/training_data/test_build_torah_corpora.py.gz > build/raw/test_build_torah_corpora.py
+      - name: Apply normalized-content grouping to isolated copy
         run: |
           python lab/training_data/apply_normalized_content_split_patch.py \
-            --builder build_torah_corpora.py \
-            --tests test_build_torah_corpora.py \
-            --output-dir build/patched-builder
-      - name: Compile patch applier
-        run: python -m py_compile lab/training_data/apply_normalized_content_split_patch.py
-      - name: Run patched builder regression and reference tests
-        working-directory: build/patched-builder
-        run: python -m unittest -v
-      - name: Confirm normalized leakage gate and manifest metadata exist
+            --builder build/raw/build_torah_corpora.py \
+            --tests build/raw/test_build_torah_corpora.py \
+            --output-dir build/normalized-candidate
+      - name: Apply reserved-holdout plan-only integration to isolated copy
+        run: |
+          set -euo pipefail
+          mkdir -p build/holdout-candidate
+          cp build/normalized-candidate/build_torah_corpora.py build/holdout-candidate/build_torah_corpora.py
+          cp build/normalized-candidate/test_build_torah_corpora.py build/holdout-candidate/test_build_torah_corpora.py
+          tar -xJf lab/training_data/reserved_holdout_plan_bundle.tar.xz -C build/holdout-candidate
+          python build/holdout-candidate/apply_reserved_holdout_plan_patch.py \
+            --builder build/holdout-candidate/build_torah_corpora.py \
+            --output build/holdout-candidate/build_torah_corpora.py.patched.py
+          mv build/holdout-candidate/build_torah_corpora.patched.py build/holdout-candidate/build_torah_corpora.py
+      - name: Compile candidate and run all synthetic regression tests
+        working-directory: build/holdout-candidate
+        run: |
+          python -m py_compile *.py
+          python -m unittest discover -v
+      - name: Assert fail-closed plan-only boundary
         run: |
           python - <<'PY'
           from pathlib import Path
-          source = Path("build/patched-builder/build_torah_corpora.py").read_text(encoding="utf-8")
+          source = Path("build/holdout-candidate/build_torah_corpora.py").read_text(encoding="utf-8")
           required = (
-              "normalized_content_for_split",
+              "plan_reserved_holdout(",
+              "write_plan_only(out, holdout_plan)",
+              "--plan-only",
+              "full corpus, Blind questions, and answer-key generation are disabled in this workflow; use plan-only",
               "split_normalized_content_leakage_counts",
-              "Normalized-content leakage across partitions",
-              "normalized-content:",
           )
           missing = [item for item in required if item not in source]
           if missing:
-              raise SystemExit(f"Patch output is missing required safeguards: {missing}")
-          print("NORMALIZED_SPLIT_PATCH_STATIC_GATES_OK")
+              raise SystemExit(f"Candidate is missing safeguards: {missing}")
+          if "--allow-public-blind-artifacts" in source:
+              raise SystemExit("legacy public Blind artifact override must not be present")
+          workflow = Path(".github/workflows/stagec-normalized-split-patch-tests.yml").read_text(encoding="utf-8")
+          if ("uses: actions/" + "download-artifact@") in workflow or ("uses: actions/" + "upload-artifact@") in workflow:
+              raise SystemExit("PR test workflow must not access source corpus or produce artifacts")
+          prepare = Path(".github/workflows/prepare-torah-training-test-corpora.yml").read_text(encoding="utf-8")
+          if "  push:" in prepare or "  pull_request:" in prepare:
+              raise SystemExit("plan-only preparation must not run automatically on push or PR")
+          if "  workflow_dispatch:" not in prepare or "--plan-only" not in prepare:
+              raise SystemExit("only manual plan-only dispatch may be enabled")
+          if "torah-blind-test-questions" in prepare or "torah-blind-test-answer-key" in prepare:
+              raise SystemExit("plan-only workflow must not create public Blind artifacts or answer keys")
+          print("NORMALIZED_SPLIT_AND_HOLDOUT_PLAN_ONLY_STATIC_GATES_OK")
           PY

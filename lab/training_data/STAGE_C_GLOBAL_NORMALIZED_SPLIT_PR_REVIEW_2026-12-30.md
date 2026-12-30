@@ -1,57 +1,74 @@
-# Pull Request review — global normalized split isolation for Stage C
+# Stage C review — normalized split isolation and private holdout plan-only
 Date: 30 December 2026
 
-## Purpose
+## Status and scope
 
-This PR proposes a narrow, fail-closed improvement to the Stage C corpus builder so that identical text after normalization is assigned to only one split, even when records belong to different works, references, or top-level domains.
+This pull request remains a **Draft for review only**. It is not approved for merge. The PR-only CI validates synthetic fixtures and patch compatibility; it does not download the licensed source corpus or produce any corpus, Blind packet, question, answer-key, inference, score, training run or weight change.
 
-Base branch at PR preparation: `torah-lab-stage-c`, commit `5543b7e9f2c9eeeed194ad135ea2fd536735d243`.
+The purpose is to address two separate integrity issues without opening the private evaluation material:
 
-## Changes in this PR
+1. Globally link fully normalized duplicate source records before any split assignment, and fail closed on residual normalized leakage.
+2. Build a **plan-only** reservation report that identifies all private evaluation sources and legacy public excerpts which must be kept out of public Train/Validation/Test.
 
-1. Adds `lab/training_data/apply_normalized_content_split_patch.py`. The workflow uses it after unpacking the pinned compressed builder and tests. It creates a patched candidate copy; exact patch anchors must match once each or the workflow stops.
-2. Updates `.github/workflows/prepare-torah-training-test-corpora.yml` to apply the patch before unit tests and before any corpus build.
-3. Adds `.github/workflows/stagec-normalized-split-patch-tests.yml`, a PR-only test workflow. It validates the patch against the compressed builder and compressed test suite, without downloading source corpus or producing any artifacts.
-4. This review document records behavior and remaining risks.
+## Normalized content grouping
 
-## Algorithm and intended behavior
+The existing Stage C builder is stored as a pinned gzip source. The PR applies exact-anchor patches only to an isolated decompressed copy. The normalized key uses NFKC, HTML-entity decoding, lowercase, removal of Unicode Mark characters (including Hebrew niqqud and ta'amim), punctuation/symbol-to-space conversion, whitespace collapse and SHA-256.
 
-- Normalize text using NFKC, HTML entity decoding, lowercase, removal of Unicode Mark characters (including Hebrew niqqud and ta'amim), conversion of punctuation and symbols to spaces, and whitespace collapse.
-- Hash the normalized text with SHA-256.
-- Link all source-group keys that have the same normalized-text hash through the builder's existing Union-Find component stage, before split assignment.
-- Preserve every distinct source record, text, work, reference, attribution, and source metadata. This grouping is for split assignment only.
-- Keep the existing exact-text deduplication within a top-level domain unchanged.
-- Retain the existing raw-text SHA-256 leakage check and add a second normalized-text leakage check across Train, Validation, and Test. Any nonzero overlap stops the build.
-- Record normalization details and normalized leakage counts in the output manifest.
-- Where cross-domain linking produces fewer than three independent components in a mixed-domain stratum, the candidate patch defaults the component to Train. Explicit forced-split rules are applied afterward, and contradictory forced splits still fail closed.
+Source-group keys with identical normalized full text are linked through the existing Union-Find component stage before split assignment. Distinct source records, citations, works, references and provenance remain intact. Existing exact deduplication behavior is not broadened. A separate normalized leakage check requires zero cross-split matches and records counts in the manifest.
 
-The blind excerpt questions are generated from the Test records by the existing builder. Therefore, preventing normalized overlap between Test and Train/Validation before question generation also protects the excerpt text exposed in Blind questions.
+The sparse mixed-domain fallback is still a review issue: a component in a mixed-domain stratum with fewer than three independent components is assigned to Train by the current normalized-only patch. It needs a full distribution review before any actual Train/Validation build is considered. The plan-only holdout stage runs before split assignment and therefore reserves these components rather than letting that fallback absorb them.
 
-## Test evidence
+## Private holdout plan
 
-The same patch applier and candidate patch were tested in the research branch in GitHub Actions run `52832421833`:
-- Original Stage C builder tests: 8/8 passed.
-- Standalone normalized-grouping prototype tests: 10/10 passed.
-- Patched Stage C candidate builder tests: 9/9 passed.
+The hash-only sidecars are based on the separate approved-source permission register and the audited legacy public Blind questions artifact. The package contains no source text and no answer key.
 
-The new PR-only workflow in this PR will repeat the candidate-builder tests against the exact base revision of Stage C. It intentionally does not download the source corpus, create the Train/Validation/Blind artifacts, or access an answer key.
+- **22/22** exact private source-text SHA-256 values are required to be found exactly once in the pinned source input. Missing or ambiguous matches fail closed.
+- All 22 private sources remain reserved outside public Train/Validation/Test. **20** are eligible for independent private evaluation; **2** are excluded from independent metrics because of overlap with public excerpt questions, but are still reserved.
+- The eight already-audited public excerpt questions are fingerprinted. Exact normalized matches or shared normalized 24-grams reserve their whole linked source component; short excerpts use exact normalized hash matching.
+- The report emits counts and hashed component identifiers only. It does not emit source text, question IDs, source references or the source SHA values.
+- A missing component-map entry or incomplete reservation configuration stops the plan.
 
-## Important risks and review points
+The reservation planner currently **computes and reports** which components must be reserved. It does not yet materialize a new Train/Validation corpus or a private Blind packet. The next step after a successful plan is a separate reviewed implementation of the reservation in the split allocator, followed by a fresh build and independent audit. No Blind artifact should be generated as part of that work.
 
-1. The current source builder is stored as a gzip file. This PR keeps that pinned compressed input unchanged and applies a versioned, exact-anchor patch after decompression. If the compressed source changes and the anchors no longer match exactly, the workflow fails closed; the patcher must then be reviewed and updated.
-2. The Train-only fallback for sparse mixed-domain components is conservative for leakage prevention but can change domain balance and dataset sizes. After approval, the first full corpus build must review per-domain split counts and compare them with the old manifest.
-3. This is normalized full-text equality, not fuzzy or semantic matching. It targets the observed collisions; it does not establish semantic equivalence or source correctness.
-4. A successful PR-only test proves the patch and regression tests run on a synthetic fixture. It does not prove the full licensed source corpus builds successfully or that the resulting distribution is acceptable.
+## Plan-only boundary
 
-## Safety and scope
+The builder CLI used by this PR refuses full corpus, Blind-question and answer-key generation. Its only permitted CLI path is `--plan-only` with both pinned fingerprint manifests. It exits before split assignment and writes exactly one `reserved-holdout-plan.json`; it refuses to mix with an existing output directory. There is no override flag to enable public Blind artifacts.
 
-- No source corpus was downloaded or processed during PR preparation.
-- No Train/Validation/Blind artifacts were generated or replaced.
-- No Blind answer key was downloaded, opened, or read.
-- No inference, scoring, SFT, LoRA, training, model-weight update, or permission expansion occurred.
-- The proposed change does not grant source-preservation, runtime retrieval, Blind evaluation, or training rights.
-- No change was made to `main` or production.
+The Stage C preparation workflow has been changed from automatic `push` to **manual `workflow_dispatch` only**, with a single `plan-only` choice. If manually run, it first applies the patches and runs synthetic tests, then downloads only the already-pinned licensed source corpus (run `51358867399`) to calculate the hash-only reservation plan, and uploads only that plan for seven days. It does not generate or upload Train/Validation data, public Blind questions or an answer key.
 
-## Maintainer action after review
+**The manual plan workflow has not been run.** Running it would download the licensed source corpus. That source-data step has not been authorized or executed in this review task.
 
-Do not merge automatically. Review the patch, its exact-anchor behavior, and the sparse mixed-domain Train-only fallback. Once accepted and merged, the existing Stage C preparation workflow will run on the branch because the patch applier is included in its path filters; that run will download the already-pinned licensed source corpus and generate new, separately uploaded Train/Validation, Blind questions, and answer-key artifacts. Inspect the resulting manifest and normalized leakage counts before using any output.
+## Validation evidence
+
+Local validation on an isolated copy of the exact decompressed builder after applying both patchers:
+
+- Base Stage C builder tests: 8 passed.
+- Normalized global-grouping regression test: 1 passed.
+- Holdout helper tests: 13 passed.
+- Builder/holdout integration tests: 6 passed.
+- Total: **28/28 passed**; Python compilation passed.
+- Both workflow YAML files parse successfully.
+- PR-only workflow static gates confirm it contains no artifact download/upload action and the preparation workflow has no automatic push/PR trigger, requires manual plan-only dispatch, and does not name public Blind/answer-key artifacts.
+
+The local suite uses synthetic fixtures and sidecar fingerprints only. It is not a run on the actual licensed source corpus, and it does not validate final split counts or distribution.
+
+## Bundle inventory
+
+`lab/training_data/reserved_holdout_plan_bundle.tar.xz` contains:
+
+- `apply_reserved_holdout_plan_patch.py`
+- `holdout_reservation.py`
+- `test_holdout_reservation.py`
+- `test_builder_holdout_integration.py`
+- `private_blind_holdout_source_hashes.json` (22 SHA-256 values only)
+- `legacy_public_excerpt_fingerprints.json` (eight public question fingerprints only)
+
+Bundle SHA-256: `ea04197b30366400e3410b6b34a52095b6ef4c47ec40520fb34037f56055dd86`.
+
+## Explicit stop conditions
+
+- Do not merge this PR automatically or manually as a side effect of CI.
+- Do not run the manual plan-only workflow until source-corpus dowload is separately authorized.
+- Do not open/download the Blind answer key, create Blind questions/packets, run inference/scoring, start SFT/LoRA, update model weights or deploy to production.
+- Do not treat the 28 synthetic tests as evidence that the corpus itself is ready or that the Blind gate passed.
+- Do not merge this PR or deploy to production; this update is limited to the draft PR branch.
