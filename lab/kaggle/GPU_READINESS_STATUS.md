@@ -203,3 +203,19 @@ No request has been submitted to Kaggle by this assistant. The account owner mus
 - תוקן הקובץ ב-commit `5fc894bf7b870a39a3c513c7d66e2f87b32067b0`: שתי ההצהרות נמצאות כעת באותו mapping, וה-job דורש גם `confirm_fresh_gpu_test=true` וגם `confirm_gpu_eligible=true`. ה-trigger נשאר `workflow_dispatch` בלבד. לא הופעלה ריצה בעקבות התיקון, לא הוגש Kernel, ולא נצרכה quota.
 - בקשת התמיכה ל-Kaggle נשארה טיוטה ב-`KAGGLE_SUPPORT_REQUEST.md`; היא לא נשלחה. יש צורך שבעל החשבון יגיש אותה בכניסה לחשבון Kaggle. אין לבצע עוד ניסיונות GPU עד לתשובת Kaggle או שינוי חיצוני מתועד.
 - מצב סופי: GPU readiness **NOT READY**. אין CUDA, NVIDIA device, VRAM allocation או חישוב GPU מאומתים. אין אימון ואין שינוי משקולות.
+
+
+## מחקר חלופות GPU — עדכון 30 בדצמבר 2026
+
+הושלם אימות והעמקה של חלופות GPU מול התיעוד העדכני של Modal, RunPod, Hugging Face Jobs, Lambda, Google Colab ו-Vast.ai. הדוח המורחב נמצא ב:
+[`GPU_ALTERNATIVES_RESEARCH_2026-12-30.md`](GPU_ALTERNATIVES_RESEARCH_2026-12-30.md).
+
+מסקנות:
+- המאמן הנוכחי משתמש בכרטיס CUDA יחיד; אין צורך ב-T4×2 או בפתרון multi-GPU.
+- Modal Starter הוא המסלול הראשון לבדיקה ברמת חשבון בלבד: $30 קרדיט חישוב חודשי, ללא רכישה מוקדמת לפי דף התמחור. דרישת SMS בחשבון חדש לא הוכרעה בתיעוד.
+- RunPod Secure Cloud עם RTX A5000 24GB הוא המועמד המעשי המוביל אם Modal אינו זמין; מחיר התחלתי שנמצא: $0.27 לשעת GPU, לפני אחסון/משאבים נלווים. דרושים אימות דוא"ל, הגדרת תשלום וקרדיט לפני פריסה; מדריך ההצטרפות מציג 2FA כהמלצה ולא קובע SMS כתנאי.
+- Hugging Face Jobs הוא מסלול מנוהל חלופי (L4 24GB: $0.80 לשעה), אך דורש קרדיט חיובי, ותיקיית העבודה זמנית.
+- Lambda נשמר כגיבוי יקר יותר לכרטיס 24–48GB. Lightning AI נפסל כרגע כי תיעודו דורש מספר טלפון לא-וירטואלי; Colab מתאים רק ל-smoke test לא מובטח.
+- PyTorch 2.16 / CUDA 13.2 תומך ב-Turing 7.5 וב-Ampere 8.6; לכן T4 ו-A5000 תואמים לגרסת ה-CUDA הנעולה.
+
+אין שינוי נוסף במצב GPU: Kaggle נשאר NOT READY; לא נפתח חשבון אצל ספק חלופי, לא נפרס GPU, לא נטענו משקולות או נתוני פרויקט, לא הורץ אימון ולא נפתח Blind. הצעד הבא, אם יוחלט לעבור, הוא בדיקת הרשמה בלבד ל-Modal; אחריה RunPod Secure Cloud, ורק לאחר אימות עלות/חשבון — בדיקת חומרה סינתטית קצרה.
