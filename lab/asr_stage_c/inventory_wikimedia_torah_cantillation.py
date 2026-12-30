@@ -67,7 +67,13 @@ def classify_index_details(raw: str) -> tuple[str, list[dict[str, str]]]:
             return "single_explicit_verse_span", spans
         return "embedded_verse_span_in_notes", spans
 
-    if re.search(r"פרקים?\s+[א-תךםןףץ׳״\"'0-9]", value):
+    if re.fullmatch(
+        r"(?:(?:ספר\s+)?[א-תךםןףץ׳״\"'0-9]+\s+)?"
+        r"פרקים?\s+[א-תךםןףץ׳״\"'0-9]+"
+        r"(?:\s*[-–]\s*[א-תךםןףץ׳״\"'0-9]+)?"
+        r"(?:\s+ביחד)?",
+        value,
+    ):
         return "chapter_unit_or_chapter_range", []
     if re.search(r"\bעד\s+", value):
         return "descriptive_boundary_only", []
