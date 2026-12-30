@@ -7,7 +7,9 @@ from pathlib import Path
 
 from build_rambam_train_validation_only import (
     flatten_with_paths,
+    align_public_groups_to_stagec,
     load_public_excerpt_reservations,
+    load_stagec_split_hashes,
     make_record,
     normalize_public_excerpt,
     write_train_validation_artifact,
@@ -70,6 +72,64 @@ class RambamTrainValidationOnlyTests(unittest.TestCase):
             normalize_public_excerpt("בְּרֵאשִׁ֖ית&nbsp;בָּרָא׃"),
             "בראשית ברא",
         )
+
+    def test_stagec_split_hash_manifest_is_hash_only_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "stagec-hashes.json.gz"
+            train_hash = hashlib.sha256(b"stagec train").hexdigest()
+            validation_hash = hashlib.sha256(b"stagec validation").hexdigest()
+            test_hash = hashlib.sha256(b"stagec test").hexdigest()
+            reserved_hash = hashlib.sha256(b"stagec reserved").hexdigest()
+            doc = {
+                "schema_version": "cross-corpus-normalized-split-hashes-v1",
+                "normalization_algorithm": "NFKC; HTML entity decode; lowercase; remove Unicode Mark; punctuation/symbols to spaces; collapse whitespace; SHA-256",
+                "source_texts_included": False,
+                "blind_questions_included": False,
+                "answer_key_included": False,
+                "answer_key_opened": False,
+                "split_hashes": {
+                    "train": [train_hash],
+                    "validation": [validation_hash],
+                    "test": [test_hash],
+                    "reserved_holdout": [reserved_hash],
+                },
+                "split_hash_counts": {
+                    "train": 1, "validation": 1, "test": 1, "reserved_holdout": 1,
+                },
+            }
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                json.dump(doc, handle)
+            result = load_stagec_split_hashes(path)
+            self.assertEqual(result["train"], {train_hash})
+            self.assertEqual(result["validation"], {validation_hash})
+            bad = dict(doc)
+            bad["split_hashes"] = dict(doc["split_hashes"])
+            bad["split_hashes"]["validation"] = [train_hash]
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                json.dump(bad, handle)
+            with self.assertRaisesRegex(ValueError, "both train and validation"):
+                load_stagec_split_hashes(path)
+
+    def test_stagec_alignment_forces_same_split_and_reserves_conflicts(self):
+        groups = [
+            {"split": "validation", "stagec_split_labels": {"train"}, "name": "force-train"},
+            {"split": "train", "stagec_split_labels": {"validation"}, "name": "force-validation"},
+            {"split": "train", "stagec_split_labels": {"train", "validation"}, "name": "conflict"},
+            {"split": "validation", "stagec_split_labels": {"test"}, "name": "stagec-test"},
+            {"split": "train", "stagec_split_labels": set(), "name": "unmatched"},
+        ]
+        public, reserved, counts = align_public_groups_to_stagec(groups)
+        by_name = {row["name"]: row for row in public + reserved}
+        self.assertEqual(by_name["force-train"]["split"], "train")
+        self.assertEqual(by_name["force-validation"]["split"], "validation")
+        self.assertEqual(by_name["conflict"]["split"], "reserved_holdout")
+        self.assertEqual(by_name["stagec-test"]["split"], "reserved_holdout")
+        self.assertEqual(by_name["unmatched"]["split"], "train")
+        self.assertEqual({row["name"] for row in reserved}, {"conflict", "stagec-test"})
+        self.assertEqual(counts["forced_train_groups"], 1)
+        self.assertEqual(counts["forced_validation_groups"], 1)
+        self.assertEqual(counts["reserved_cross_train_validation_conflict_groups"], 1)
+        self.assertEqual(counts["reserved_stagec_test_or_holdout_groups"], 1)
 
     def test_record_keeps_exact_text_and_unverified_file_locator(self):
         row = self.record_train
@@ -147,6 +207,11 @@ class RambamTrainValidationOnlyTests(unittest.TestCase):
                 protected_sources=sources,
                 public_excerpt_reservations=questions,
                 public_excerpt_matches=excerpt_matches,
+                cross_corpus_alignment={
+                    "stagec_split_hash_counts": {"train": 1, "validation": 1, "test": 1, "reserved_holdout": 1},
+                    "rambam_groups_forced_or_reserved_by_stagec": {},
+                    "cross_corpus_public_split_leakage_counts": {},
+                },
                 leakage={
                     "protected_source_chapters_in_public_splits": {"train": 0, "validation": 0, "test": 0},
                     "normalized_segment_collisions_across_public_splits": {
@@ -167,6 +232,8 @@ class RambamTrainValidationOnlyTests(unittest.TestCase):
             self.assertEqual(manifest["public_overlap_excluded_private_source_count"], 2)
             self.assertEqual(manifest["public_excerpt_question_reservations_total"], 15)
             self.assertEqual(manifest["public_excerpt_question_matches_found"], 1)
+            self.assertEqual(manifest["cross_corpus_alignment"]["stagec_split_hash_counts"]["train"], 1)
+            self.assertEqual(manifest["cross_corpus_public_split_leakage_counts"], {})
             for key in (
                 "blind_questions_created", "answer_key_created", "answer_key_opened",
                 "answer_key_downloaded", "packet_created", "inference_run",
