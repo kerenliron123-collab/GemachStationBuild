@@ -37,8 +37,8 @@
     "minimum_contiguous_shared_characters_to_flag": 24
   },
   "current_permissions_review": {
-    "approved_permission_records": 17,
-    "split_clean_permission_records": 3,
+    "approved_permission_records": 22,
+    "split_clean_permission_records": 8,
     "split_blocked_permission_records": 14,
     "clean_existing_permissions": [
       {
@@ -71,6 +71,66 @@
         "source_text_sha256": "1cff7de0fa97510d125926ac2effdb29baca6081a46461289e10c214b109e243",
         "reference": "Mishneh Torah, One Who Injures a Person or Property 3:11",
         "work": "Mishneh Torah, One Who Injures a Person or Property",
+        "domain": "rambam",
+        "max_train_shared_chars": 0,
+        "max_validation_shared_chars": 0,
+        "max_public_question_shared_chars": 0,
+        "split_clean": true
+      },
+      {
+        "source_id": "rambam-blind-candidate-a0d544e383d1e2b6",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-a0d544e383d1e2b6",
+        "source_text_sha256": "a0d544e383d1e2b6e274bcbdcac5dd8a6d66faa969a313f9d0022474f7a01316",
+        "reference": "Mishneh Torah, Foundations of the Torah 1:1",
+        "work": "Mishneh Torah, Foundations of the Torah",
+        "domain": "rambam",
+        "max_train_shared_chars": 0,
+        "max_validation_shared_chars": 0,
+        "max_public_question_shared_chars": 0,
+        "split_clean": true
+      },
+      {
+        "source_id": "rambam-blind-candidate-43e36d5e6f303e1f",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-43e36d5e6f303e1f",
+        "source_text_sha256": "43e36d5e6f303e1f77175101c4013fecb6ff41543c71c8d4d8b2907d71b33339",
+        "reference": "Mishneh Torah, Foundations of the Torah 1:2",
+        "work": "Mishneh Torah, Foundations of the Torah",
+        "domain": "rambam",
+        "max_train_shared_chars": 0,
+        "max_validation_shared_chars": 0,
+        "max_public_question_shared_chars": 0,
+        "split_clean": true
+      },
+      {
+        "source_id": "rambam-blind-candidate-083293f8be904467",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-083293f8be904467",
+        "source_text_sha256": "083293f8be9044671cd285b3f49e0feedd51a93ee00c43eae1de00be74f8a91a",
+        "reference": "Mishneh Torah, Foundations of the Torah 1:3",
+        "work": "Mishneh Torah, Foundations of the Torah",
+        "domain": "rambam",
+        "max_train_shared_chars": 0,
+        "max_validation_shared_chars": 0,
+        "max_public_question_shared_chars": 0,
+        "split_clean": true
+      },
+      {
+        "source_id": "rambam-blind-candidate-6fb399c862a6ae40",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-6fb399c862a6ae40",
+        "source_text_sha256": "6fb399c862a6ae402b05801d1bff7fb1e75273c4121af10c10890686f2da890b",
+        "reference": "Mishneh Torah, Foundations of the Torah 1:4",
+        "work": "Mishneh Torah, Foundations of the Torah",
+        "domain": "rambam",
+        "max_train_shared_chars": 0,
+        "max_validation_shared_chars": 0,
+        "max_public_question_shared_chars": 0,
+        "split_clean": true
+      },
+      {
+        "source_id": "rambam-blind-candidate-fa9192b3ab190f5f",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-fa9192b3ab190f5f",
+        "source_text_sha256": "fa9192b3ab190f5f2dcee28823a195483bee458ec413764319c8435994643618",
+        "reference": "Mishneh Torah, Foundations of the Torah 1:5",
+        "work": "Mishneh Torah, Foundations of the Torah",
         "domain": "rambam",
         "max_train_shared_chars": 0,
         "max_validation_shared_chars": 0,
@@ -411,14 +471,18 @@
         "max_public_question_shared_chars": 0,
         "source_text_verification_status": "pending_independent_text_verification",
         "source_text_checked": false,
-        "separate_blind_permission_status": "pending_user_decision",
+        "separate_blind_permission_status": "approved",
         "requested_scope": "private_blind_evaluation_only",
         "requires_separate_explicit_user_approval": true,
         "runtime_retrieval_allowed": false,
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false
+        "model_weights_update_allowed": false,
+        "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-a0d544e383d1e2b6",
+        "evaluation_permission_id": "blind-eval-permission-rambam-a0d544e383d1e2b6",
+        "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-a0d544e383d1e2b6"
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-2-43e36d5e",
@@ -447,14 +511,18 @@
         "max_public_question_shared_chars": 0,
         "source_text_verification_status": "pending_independent_text_verification",
         "source_text_checked": false,
-        "separate_blind_permission_status": "pending_user_decision",
+        "separate_blind_permission_status": "approved",
         "requested_scope": "private_blind_evaluation_only",
         "requires_separate_explicit_user_approval": true,
         "runtime_retrieval_allowed": false,
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false
+        "model_weights_update_allowed": false,
+        "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-43e36d5e6f303e1f",
+        "evaluation_permission_id": "blind-eval-permission-rambam-43e36d5e6f303e1f",
+        "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-43e36d5e6f303e1f"
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-3-083293f8",
@@ -483,14 +551,18 @@
         "max_public_question_shared_chars": 0,
         "source_text_verification_status": "pending_independent_text_verification",
         "source_text_checked": false,
-        "separate_blind_permission_status": "pending_user_decision",
+        "separate_blind_permission_status": "approved",
         "requested_scope": "private_blind_evaluation_only",
         "requires_separate_explicit_user_approval": true,
         "runtime_retrieval_allowed": false,
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false
+        "model_weights_update_allowed": false,
+        "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-083293f8be904467",
+        "evaluation_permission_id": "blind-eval-permission-rambam-083293f8be904467",
+        "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-083293f8be904467"
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-4-6fb399c8",
@@ -519,14 +591,18 @@
         "max_public_question_shared_chars": 0,
         "source_text_verification_status": "pending_independent_text_verification",
         "source_text_checked": false,
-        "separate_blind_permission_status": "pending_user_decision",
+        "separate_blind_permission_status": "approved",
         "requested_scope": "private_blind_evaluation_only",
         "requires_separate_explicit_user_approval": true,
         "runtime_retrieval_allowed": false,
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false
+        "model_weights_update_allowed": false,
+        "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-6fb399c862a6ae40",
+        "evaluation_permission_id": "blind-eval-permission-rambam-6fb399c862a6ae40",
+        "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-6fb399c862a6ae40"
       },
       {
         "candidate_id": "blind-rambam-foundations-of-the-torah-1-5-fa9192b3",
@@ -555,14 +631,18 @@
         "max_public_question_shared_chars": 0,
         "source_text_verification_status": "pending_independent_text_verification",
         "source_text_checked": false,
-        "separate_blind_permission_status": "pending_user_decision",
+        "separate_blind_permission_status": "approved",
         "requested_scope": "private_blind_evaluation_only",
         "requires_separate_explicit_user_approval": true,
         "runtime_retrieval_allowed": false,
         "sft_eligible": false,
         "lora_eligible": false,
         "model_rewrite_allowed": false,
-        "model_weights_update_allowed": false
+        "model_weights_update_allowed": false,
+        "source_authority_review_status": "verified_against_proofread_print_scan_with_reprint_caveat",
+        "source_approval_id": "human-source-preservation-source-preservation-rambam-fa9192b3ab190f5f",
+        "evaluation_permission_id": "blind-eval-permission-rambam-fa9192b3ab190f5f",
+        "blind_evaluation_approval_id": "user-blind-evaluation-approval-20261230-rambam-fa9192b3ab190f5f"
       },
       {
         "candidate_id": "blind-rambam-slaves-1-1-e9ef9e9a",
@@ -899,7 +979,7 @@
     "source_snapshot_hash_verified_count": 18,
     "source_page_section_checked_count": 18,
     "source_page_reviewed_count": 0,
-    "source_authority_review_pending_count": 18,
+    "source_authority_review_pending_count": 13,
     "correction_log": [
       {
         "reference": "Mishneh Torah, Slaves 1:6",
@@ -1016,7 +1096,7 @@
           "transcription_page_status": "proofread"
         }
       ],
-      "evaluation_permissions_granted_for_these_candidates": 0,
+      "evaluation_permissions_granted_for_these_candidates": 5,
       "note": "Print-scan source fidelity and source licensing are recorded separately from private blind-evaluation permissions. No candidate is authorized for a blind packet until separate explicit permission is granted.",
       "verified_with_conventional_abbreviation_variants": 4,
       "additional_verified_references": [
@@ -1052,13 +1132,13 @@
     },
     "primary_print_scan_verified_count": 13,
     "primary_print_scan_verification_pending_count": 5,
-    "separate_eval_permissions_granted": 0
+    "separate_eval_permissions_granted": 5
   },
   "quality_gate": {
     "minimum_paired_sources": 20,
-    "current_clean_authorized_sources": 3,
-    "additional_split_clean_candidates": 18,
-    "minimum_additional_approvals_and_source_checks_required": 17,
+    "current_clean_authorized_sources": 8,
+    "additional_split_clean_candidates": 13,
+    "minimum_additional_approvals_and_source_checks_required": 12,
     "positive_quality_claim_allowed": false,
     "evaluation_gate_passed": false,
     "independent_public_question_metric_gate_passed": true,
@@ -1120,7 +1200,9 @@
     "digital_source_pages_still_unreviewed": 5,
     "source_text_hashes_not_recomputed_in_this_review": true,
     "bibliography_caveat_recorded": true,
-    "new_blind_permissions_granted": 0,
-    "training_authorizations_granted": 0
+    "new_blind_permissions_granted": 5,
+    "training_authorizations_granted": 0,
+    "source_preservation_approvals_granted": 5,
+    "runtime_retrieval_permissions_granted": 0
   }
 }
