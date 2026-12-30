@@ -385,3 +385,4 @@ Corrected in the research branch:
 - `test_verify_human_reviewed_test.py` adds a regression test proving that a single recording cannot satisfy a two-recording minimum even when all other human-review requirements pass.
 
 This change strengthens the independent-source sample-size gate; it does not create any new audio or labels. CI is expected from the Stage-C validation workflow triggered by the code push. No model weights, production files or `main` changed.
+The independent-recording gate change is CI-verified: [Stage-C run 52845865609](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52845865609) completed successfully on the WS4 branch after the code and protocol changes. The workflow executed the full Stage-C unit-test suite and `compileall`. No benchmark data or weights changed.
