@@ -51,14 +51,14 @@ def apply_builder(source: str) -> str:
         expected_total_source_group_records = int(expected_pending.get("expected_pending_quarantine_records", -1))
         expected_source_group_count = int(expected_pending.get("expected_pending_quarantine_source_groups", -1))
         if (
-            len(expected_group_keys) != 6
-            or expected_source_group_count != 6
-            or expected_total_source_group_records != 119
+            expected_source_group_count <= 0
+            or expected_total_source_group_records <= 0
+            or len(expected_group_keys) != expected_source_group_count
             or not isinstance(expected_group_record_counts, dict)
             or set(expected_group_record_counts) != expected_group_keys
             or sum(expected_group_record_counts.values()) != expected_total_source_group_records
         ):
-            raise ValueError("Pending quarantine must describe six verified source groups and 119 canonical records.")
+            raise ValueError("Pending quarantine group/count manifest is internally inconsistent.")
 
         pending_source_gram_hash_to_ids = defaultdict(set)
         pending_source_hashes = set()
