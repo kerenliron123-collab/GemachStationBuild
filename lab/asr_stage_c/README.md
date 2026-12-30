@@ -250,3 +250,6 @@ New source review is recorded in `TORAH_TEXT_CORPUS_CANDIDATES_2026-12-30.md`. T
 ### Otzar HaTorah source-rights correction
 
 The upstream `NHLOCAL/The-Digital-Genizah` README expressly limits Apache-2.0 to its code/scripts and says every external text source retains its own copyright/license. It names Gmach Otzar HaTorah as one such source. The Gmach conversion script expects a separate archive directory; no original files or item-level permission ledger were found in the inspected subtree. Do not treat the HF card's aggregate CC-BY-4.0 tag as proof of rights for every document. Keep `NHLOCAL/otzar-hatorah` and its mirror `blocked_pending_original_rights` until authoritative source-level permissions are available.
+### Dafyomi.org auxiliary audio lead
+
+Dafyomi.org makes an English Daf Yomi audio archive available for free download and sharing with acknowledgement (Rav Dovid Grossman recordings, 1985–1992; one amud per file). Its public FAQ does not explicitly authorize ML training or model derivatives, and no machine-readable human transcripts were found. Keep `pending_training_permission_and_transcripts`; it is only an auxiliary English/Yeshivish diagnostic candidate and not Hebrew blind-test data.
