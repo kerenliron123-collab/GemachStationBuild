@@ -275,3 +275,15 @@ Build a new Train/Validation-only data artifact from the pinned Stage C corpus w
 **Gate status:** Stage C Train/Validation data now exists and is independently verified. Do not raise the overall clean-source validator from 8/20 yet: the seven Rambam sources are a separate corpus and have not yet been materialized into a corresponding Train/Validation-only artifact. Evaluation gate remains false.
 
 **Next:** build and independently verify Rambam Train/Validation-only output against the pinned 84-file corpus and chapter-level 9-passage holdout, then run combined 20-source split-isolation validation.
+
+
+## Final cross-corpus split and source-permission closure — 30 December 2026
+
+- Stage C + Rambam Train/Validation artifacts are both built and independently inspected after download. The combined totals are Train **112,785**, Validation **13,741**, Test withheld **13,449**, Reserved holdout withheld **1,425** (141,400 source records total).
+- Cross-corpus normalized duplicate assignment is consistent: six duplicate hashes remain Train/Train and one remains Validation/Validation; no Train/Validation, Validation/Train, Train/Test/holdout or Validation/Test/holdout leakage was found.
+- The active split-isolation manifest is now reconciled to 20 split-clean permissions and two public-overlap exclusions. The former 8/14 split classification is preserved as historical evidence.
+- Validator CI [52848480148](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52848480148) passed: 20 clean permissioned sources, 2 blocked, 0 further approvals needed, 41 tests passed.
+- **The full quality gate remains closed:** no paired blind review/scoring and no positive confidence interval have been completed. There are no Blind packets, answer keys, inference results, training runs or model-weight changes.
+
+Detailed audit: `COMBINED_STAGEC_RAMBAM_SPLIT_ISOLATION_RESULT_2026-12-30.md`.  
+Rambam details: `RAMBAM_TRAIN_VALIDATION_ONLY_RESULT_2026-12-30.md` on branch `torah-ws2-rambam-holdout-20261230`.
