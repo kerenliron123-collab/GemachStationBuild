@@ -1,4 +1,5 @@
 name: Kaggle private kernel status diagnostic
+# Read-only status/log capture for the already-existing private Kaggle kernel.
 
 on:
   push:
