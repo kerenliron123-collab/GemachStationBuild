@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - torah-ws2-blind-evaluation-20261230
+      - torah-ws2-domain-strata-plan-20261230
     paths:
       - .github/workflows/plan-stage-c-real-source-holdout.yml
       - lab/sentence_learning/stagec_reserved_holdout_manifest_2026-12-30.json
@@ -22,7 +23,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: stagec-real-source-holdout-plan-${{ github.ref }}
+  group: stagec-real-source-holdout-plan-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
