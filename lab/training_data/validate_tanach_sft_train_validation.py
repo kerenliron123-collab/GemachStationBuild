@@ -9,7 +9,7 @@ from collections import Counter,defaultdict
 from pathlib import Path
 from typing import Any
 
-ARCHIVE_SHA="423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e"
+ARCHIVE_SHA="423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3"
 ATTRIBUTION="Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026."
 EN_PREFIX="Return the exact original XML verse fragment for reference: "
 HE_PREFIX="החזר את מקטע ה-XML המקורי והמדויק של הפסוק עבור מראה המקום: "
