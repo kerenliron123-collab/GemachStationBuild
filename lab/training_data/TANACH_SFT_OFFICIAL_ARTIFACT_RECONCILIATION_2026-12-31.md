@@ -58,3 +58,16 @@ The independent local rebuild ZIP (`93de61302bdf5df5c3e56cb181b52f50ecc7d4460c77
 ## Next action
 
 Resolve the private test-partition/full trainer-preflight requirement in a separate private process. Keep holdout text out of the public repository and do not inspect, fabricate, or mix it into Train/Validation. Before any execution, write a separate current authorization/gate record reconciling the later user approval with the historical source-preparation manifest. Research branch only; no merge or main/production changes.
+
+
+## Full provenance and permissions audit — 31 December 2026
+
+A second, record-level audit compared every official provenance record to the source corpus artifact, including 15 fields/checks. **All 15 checks passed on all 45,074 records; zero errors.**
+
+Verified per row: prompt/example ID, deterministic record ID, source ID, both reference citations, exact archive SHA, source-book path and SHA, exact XML SHA, required publisher attribution, publisher training permission, user dataset-preparation authorization, training execution still false, split identity, and Ketiv/Qere variant status.
+
+Counts: 22,537 Hebrew-reference rows; 22,537 English-reference rows; exactly 39 source-book XML files. 2,126 examples preserve Ketiv/Qere-marked verses; 42,948 contain no Ketiv/Qere elements.
+
+Permission interpretation: the source-specific publisher permission and the user's 28 December dataset-preparation approval are confirmed for every row. Every row correctly retains `training_execution_authorized=false`. The later, separate user approval for weight training must be represented by its own current execution-gate record; do not alter the original approval or provenance flags.
+
+Detailed report: `TANACH_SFT_PROVENANCE_DEEP_AUDIT_2026-12-31.md`.
