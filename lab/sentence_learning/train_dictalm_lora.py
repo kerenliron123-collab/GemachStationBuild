@@ -190,6 +190,9 @@ def _validate_tanach_train_validation_provenance(
     }
 
 
+# The public non-blind Test split is checked by raw digest and file presence only;
+# its examples are never parsed into the optimization rows. The independent private
+# blind holdout is not part of this artifact and is never opened by this trainer.
 def validate_dataset_bundle(
     dataset_dir: Path | str,
     min_train_examples: int = 10,
