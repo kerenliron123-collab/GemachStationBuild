@@ -275,5 +275,23 @@ class BlindReviewTests(unittest.TestCase):
                 apply_blind_key([row, row], key)
 
 
+    def test_apply_key_rejects_incomplete_review_packet(self):
+        with tempfile.TemporaryDirectory() as temp:
+            import json
+            path = Path(temp) / "experiment.json"
+            path.write_text(json.dumps(sample_report(), ensure_ascii=False), encoding="utf-8")
+            packet, key = build_blind_packet([path], "study-complete")
+            one_rating = {
+                "blind_id": packet[0]["blind_id"],
+                "reviewer_id": "reviewer-1",
+                "faithfulness": 5,
+                "clarity": 5,
+                "terminology": 5,
+                "approved": True,
+                "edits_required": 0,
+            }
+            with self.assertRaisesRegex(ValueError, "incomplete blind packet"):
+                apply_blind_key([one_rating], key)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
