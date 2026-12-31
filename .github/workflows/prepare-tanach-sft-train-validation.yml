@@ -1,4 +1,4 @@
-name: Prepare Tanach.us DictaLM SFT candidate (Train Validation only)
+name: Prepare and validate Tanach.us DictaLM SFT three-way candidate
 
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: tanach-sft-candidate-train-validation
+  group: tanach-sft-candidate-three-way
   cancel-in-progress: true
 
 jobs:
@@ -87,21 +87,96 @@ jobs:
           print("TEST_READ=false TRAINING_STARTED=false WEIGHTS_CHANGED=false")
           PY
 
-      - name: Assemble public Train Validation-only SFT artifact
+      - name: Run deterministic public-Test partition self-tests
+        run: |
+          python lab/training_data/run_tanach_sft_three_way.py self-test
+
+      - name: Build public non-blind Test only from approved original Train groups
+        run: |
+          python lab/training_data/run_tanach_sft_three_way.py build \
+            --input-dir build/tanach-sft-candidate \
+            --output-dir build/tanach-sft-three-way-candidate
+
+      - name: Independently validate three-way data, provenance, hashes and separation
+        run: |
+          python lab/training_data/run_tanach_sft_three_way.py validate \
+            --dataset-dir build/tanach-sft-three-way-candidate \
+            --report build/tanach-sft-three-way-candidate/independent_validation_report.json
+
+      - name: Run DictaLM trainer preflight without loading model weights or training
+        run: |
+          python lab/sentence_learning/train_dictalm_lora.py \
+            --dataset-dir build/tanach-sft-three-way-candidate \
+            --output-dir build/dictalm-trainer-preflight \
+            > build/dictalm-trainer-preflight.json
+
+      - name: Run DictaLM LoRA trainer guard tests
+        run: |
+          python -m unittest discover -s lab/sentence_learning -p 'test_train_dictalm_lora.py' -v
+
+      - name: Assert final readiness and training boundaries
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/tanach-sft-three-way-candidate")
+          m = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          v = json.loads((root / "independent_validation_report.json").read_text(encoding="utf-8"))
+          p = json.loads(Path("build/dictalm-trainer-preflight.json").read_text(encoding="utf-8"))
+          assert m["split_examples"] == {"train": 33144, "validation": 6630, "test": 5300}
+          assert m["total_examples"] == 45074
+          assert m["split_source_groups"] == {"train": 654, "validation": 135, "test": 116}
+          assert m["test_split_kind"] == "public_nonblind"
+          assert m["test_split_reserved_for_final_blind_evaluation"] is False
+          assert m["test_split_created_from_original_partition"] == "train_only"
+          assert m["source_groups_are_disjoint"] is True
+          assert m["identical_verse_xml_targets_are_disjoint"] is True
+          assert m["blind_test_text_opened"] is False
+          assert m["blind_quality_gate_passed"] is False
+          assert m["project_training_run_authorized"] is False
+          assert m["training_started"] is False
+          assert m["model_weights_changed"] is False
+          assert v["status"] == "PASS_THREE_WAY_PUBLIC_NONBLIND_TEST_CANDIDATE"
+          assert v["source_group_overlap"] == 0
+          assert v["xml_target_hash_overlap"] == 0
+          assert v["row_provenance_exact_match"] is True
+          assert v["bilingual_pairs_valid"] is True
+          assert p["status"] == "sft_training_preflight_passed"
+          assert p["train_examples"] == 33144
+          assert p["validation_examples"] == 6630
+          assert p["test_examples_verified_but_not_trained"] == 5300
+          assert p["test_split_kind"] == "public_nonblind"
+          assert p["dataset_integrity_verified"] is True
+          assert p["dataset_file_sha256_verified"] is True
+          assert p["training_started"] is False
+          assert p["project_training_run_authorized"] is False
+          assert p["training_execution_blocked_pending_project_approval"] is True
+          print("TANACH_THREE_WAY_DATASET_AND_DICTALM_PREFLIGHT_PASS")
+          print("TRAIN=33144 VALIDATION=6630 PUBLIC_TEST=5300 TOTAL=45074")
+          print("GROUP_AND_XML_LEAKAGE=0 PROVENANCE=45074")
+          print("BLIND_READ=false SFT_STARTED=false WEIGHTS_CHANGED=false")
+          PY
+
+      - name: Assemble three-way SFT artifact with provenance and audit reports
         run: |
           mkdir -p build/delivery/provenance
-          cp build/tanach-sft-candidate/train.jsonl build/delivery/
-          cp build/tanach-sft-candidate/validation.jsonl build/delivery/
-          cp build/tanach-sft-candidate/manifest.json build/delivery/
+          cp build/tanach-sft-three-way-candidate/train.jsonl build/delivery/
+          cp build/tanach-sft-three-way-candidate/validation.jsonl build/delivery/
+          cp build/tanach-sft-three-way-candidate/test.jsonl build/delivery/
+          cp build/tanach-sft-three-way-candidate/manifest.json build/delivery/
           cp build/tanach-sft-candidate/conversion_audit.json build/delivery/
           cp build/tanach-sft-candidate/preflight_report.json build/delivery/
-          cp build/tanach-sft-candidate/ATTRIBUTION.txt build/delivery/
-          cp build/tanach-sft-candidate/provenance/train_validation_provenance.jsonl.gz build/delivery/provenance/
+          cp build/tanach-sft-three-way-candidate/independent_validation_report.json build/delivery/
+          cp build/tanach-sft-three-way-candidate/three_way_audit.json build/delivery/
+          cp build/dictalm-trainer-preflight.json build/delivery/
+          cp build/tanach-sft-three-way-candidate/ATTRIBUTION.txt build/delivery/
+          cp build/tanach-sft-three-way-candidate/provenance/train_validation_provenance.jsonl.gz build/delivery/provenance/
+          cp build/tanach-sft-three-way-candidate/provenance/test_provenance.jsonl.gz build/delivery/provenance/
 
-      - name: Upload candidate without test, blind questions or answer keys
+      - name: Upload prepared data (public Test only; no blind material)
         uses: actions/upload-artifact@v4
         with:
-          name: tanach-us-uxlc-dictalm-sft-prompt-completion-train-validation-only
+          name: tanach-us-uxlc-dictalm-sft-three-way-public-test-20261231
           path: build/delivery/
           if-no-files-found: error
           retention-days: 90
