@@ -49,10 +49,10 @@ ITEMS = {
 
 def fetch_json(url: str, limit: int = 8 * 1024 * 1024) -> tuple[Any, bytes]:
     last: Exception | None = None
-    for attempt in range(4):
+    for attempt in range(2):
         req = Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
         try:
-            with urlopen(req, timeout=60) as response:
+            with urlopen(req, timeout=15) as response:
                 raw = response.read(limit + 1)
             if len(raw) > limit:
                 raise RuntimeError(f"response exceeded {limit} bytes")
@@ -63,8 +63,8 @@ def fetch_json(url: str, limit: int = 8 * 1024 * 1024) -> tuple[Any, bytes]:
                 break
         except (URLError, TimeoutError, OSError, RuntimeError, json.JSONDecodeError) as exc:
             last = exc
-        if attempt < 3:
-            time.sleep(2 ** attempt)
+        if attempt < 1:
+            time.sleep(1)
     raise RuntimeError(f"BookReader search request failed: {last}") from last
 
 
