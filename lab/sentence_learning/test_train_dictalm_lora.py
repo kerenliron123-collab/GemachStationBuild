@@ -221,6 +221,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
                 "dataset_file_sha256": bundle["manifest"]["dataset_file_sha256"],
                 "dataset_split_examples": bundle["manifest"]["split_examples"],
                 "dataset_split_source_groups": bundle["manifest"]["split_source_groups"],
+                "dataset_fingerprints": bundle["manifest"]["dataset_fingerprints"],
                 "blind_quality_gate_passed": blind_gate_passed,
                 "execution_eligible_now": execution_eligible,
                 "project_authorization_record_integration_complete": True,
@@ -313,7 +314,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
 
             authorization["additional_source_rights"]["training_authorized_records"] = 1
             with self.assertRaisesRegex(ValueError, "cannot clear pending sources"):
-                validate_project_training_authorization(
+                self._validate_project_authorization(
                     authorization, bundle, "torah-ws1-sft-format-20261231"
                 )
 
@@ -328,7 +329,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
                 bundle, blind_gate_passed=True, execution_eligible=True
             )
             authorization["execution_gates"]["dataset_manifest_sha256"] = "0" * 64
-            with self.assertRaisesRegex(ValueError, "manifest SHA-256"):
+            with self.assertRaisesRegex(ValueError, "canonical dataset manifest"):
                 validate_project_training_authorization(
                     authorization, bundle, "torah-ws1-sft-format-20261231"
                 )
