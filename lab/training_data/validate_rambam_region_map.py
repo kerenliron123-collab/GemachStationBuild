@@ -21,8 +21,11 @@ EXPECTED_PASSAGES = {
         "page_bbox": [0, 0, 2840, 4248],
         "image_size": [1420, 2124],
         "region_bbox": [900, 1370, 2120, 3360],
-        "word_count": 237,
-        "line_count": 33,
+        "word_count": 112,
+        "line_count": 17,
+        "bbox_union": [819, 1378, 2197, 2463],
+        "included_line_indices": [75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 102, 103, 104, 105, 106, 107],
+        "excluded_line_indices": [95, 99, 101, 108, 109, 110, 111, 112, 114, 115, 116, 117, 118, 119, 120, 121],
     },
     "avadim_1_1": {
         "item_id": "sefermishnehtora048800",
@@ -31,8 +34,11 @@ EXPECTED_PASSAGES = {
         "page_bbox": [0, 0, 2886, 4165],
         "image_size": [1443, 2083],
         "region_bbox": [860, 1150, 2045, 2190],
-        "word_count": 135,
-        "line_count": 15,
+        "word_count": 126,
+        "line_count": 14,
+        "bbox_union": [866, 1155, 2039, 2109],
+        "included_line_indices": [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51],
+        "excluded_line_indices": [52],
     },
 }
 
@@ -156,6 +162,14 @@ def validate_map(data: dict[str, Any]) -> list[str]:
             fail(f"{passage_key}: unexpected word-box count")
         if mask.get("candidate_line_count") != expected["line_count"]:
             fail(f"{passage_key}: unexpected line count")
+        if mask.get("candidate_word_bbox_union_hocr") != expected["bbox_union"]:
+            fail(f"{passage_key}: unexpected filtered word-box union")
+        if mask.get("included_hocr_line_indices") != expected["included_line_indices"]:
+            fail(f"{passage_key}: unexpected included hOCR line indices")
+        if mask.get("excluded_hocr_line_indices") != expected["excluded_line_indices"]:
+            fail(f"{passage_key}: unexpected excluded hOCR line indices")
+        if mask.get("mask_revision") != 2:
+            fail(f"{passage_key}: expected revision-2 filtered mask")
         if mask.get("visual_overlay_reviewed") is not True:
             fail(f"{passage_key}: visual overlay is not marked reviewed")
 
