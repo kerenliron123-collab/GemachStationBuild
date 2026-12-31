@@ -60,3 +60,22 @@ The following metadata-only CSV files were generated in the work session and att
 ## Next gate
 
 Obtain a project decision for the paired rights path: CC0 Commons audio plus either (a) a separately pinned public-domain classical Tosafot text, or (b) an explicit approval for the Wikisource CC BY-SA 4.0 text layer and its ShareAlike obligations. After that, acquire only the bounded selected sample, compute local full-file SHA-256, listen to each full recording, verify exact alignment and record blinded human review. No model weights, main/production files or active editor files were changed.
+
+
+## Alternative classical reference-text route — Sefaria / Vilna Edition
+
+A potentially cleaner reference-text route was identified for the classical Tosafot layer, avoiding the modern Wikisource page and its CC BY-SA 4.0 terms:
+
+- Sefaria's collection page for [Tosafot on Pesachim](https://www.sefaria.org/Tosafot_on_Pesachim) includes Daf 49a and the Tosafot section entries 4, 5, 6, 10 and 17.
+- Sefaria's metadata for the same `Tosafot on Pesachim` corpus identifies the current Hebrew version as **Vilna Edition**, source NLI, digitization Sefaria, and license **Public Domain**. A separately inspected Tosafot-on-Pesachim segment page also displays this same version/source/license metadata.
+- The Meirushuli sample filename `תוס_פסחים_3_מט_א_ושורפו לפני הבירה` maps at the locator level to the Tosafot section around Pesachim 49a:5 (the second comment is described in a public catalogue as 49a:5:2). This is a strong candidate for a segment-specific cross-reference, but the exact Sefaria segment page and the full file-to-text wording still require verification.
+
+This route is **candidate-only, not yet approved**. Before treating it as the training/reference text:
+1. Resolve the exact Sefaria Vilna Edition segment for the selected filename/incipit and capture its canonical ref and version metadata.
+2. Compare the full classical text to the source passage and keep all translation/commentary layers excluded.
+3. Confirm the source reference version and record its pinned identifier/revision.
+4. After audio rights clearance, human-listen to the entire recording and verify complete spoken alignment.
+
+Do not use Sefaria's separately listed English translation or other translation layer. The Public Domain label applies to the identified Vilna Edition text, not automatically to unrelated translations, annotations, modern paraphrases or the audio. This is a promising alternative to the Wikisource CC BY-SA layer; it is not a completed legal sign-off or a replacement for the audio listening gate.
+
+Evidence checked: [Sefaria Tosafot on Pesachim collection and Daf 49a index](https://www.sefaria.org/Tosafot_on_Pesachim); [Sefaria Tosafot on Pesachim segment metadata showing Vilna Edition / NLI / Public Domain](https://www.sefaria.org/Tosafot_on_Pesachim.3b.11.1?lang=en&with=About); [candidate Pesachim 49a:5:2 locator](https://torahlm.org/web/book/Tosafot%20on%20Pesachim/r/49a).
