@@ -140,3 +140,9 @@
 - יש לבקש תשובה מפורשת לגבי commercial SFT/LoRA, עדכון משקולות והפצה/הפעלה של מודל נגזר, וכן נוסח ייחוס מחייב.
 - `training_authorized=false`; `dataset_imported=false`; `model_weights_changed=false`.
 - אין לייבא את המקור ואין להפעיל אימון עד לקבלת בסיס זכויות פרטני ותיעודו.
+
+## עדכון — פנייה רשמית ל-Duke נשלחה — 31.12.2026
+
+נשלחה בקשת בירור זכויות אל `askdigital@duke.edu` ואל `cip@duke.edu` לגבי פריט Duke/IA המדויק `talmudbavliimkol161unse` (ARK `ark:/13960/s29j3xn1fnx`; barcode `D04479905`; call no. `BM499 1882`). Gmail message ID/thread ID: `1a2cddc15e5d2695`.
+
+נשאלה שאלת בעלות/זכויות בסריקה והסכמי תורם, מעמד PD, רשות מפורשת ל-commercial SFT/LoRA, עדכון/הפצת משקולות, ונוסח ייחוס. צוין שלא נעשה ייבוא ולא בוצע אימון. עצם שליחת הפנייה אינה אישור זכויות; המקור נשאר `pending`.
