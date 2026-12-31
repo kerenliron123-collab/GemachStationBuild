@@ -74,3 +74,10 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - No training throughput, steps/sec, training peak VRAM, or multi-epoch stability has been measured. A load-only test is not a training-readiness pass. GPU training readiness remains unproven until a controlled, authorized SFT run can be performed after the independent blind gate passes.
 
 - Latest read-only status refresh: [run 52832771568, attempt 2](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832771568) completed successfully at 2026-12-31 16:49 UTC; Kaggle notebook status was `KernelWorkerStatus.COMPLETE`. No active notebook session remained. The log again showed the same read-only two-T4 checkpoint load and explicit no-training/no-weight-change flags.
+
+## Rambam scan-page update — Yesodei HaTorah 5:1
+
+- Visual page image for Warsaw–Vilna vol. I part 1 PDF page 25 shows printed page 10, the heading for Hilkhot Yesodei HaTorah, chapter five, and the beginning of halakhah 1.
+- This closes the exact page-mapping subtask only. Commons says vol. I is supplied from a later mechanical reprint (HebrewBooks item 39979); the title page/colophon and precise edition are still pending.
+- No full PDF SHA-256, extracted text hash, or deterministic body/commentary bounding boxes exist. The scan's base Rambam text was not imported.
+- Status remains `candidate_scan_only_pending_edition_and_layer_audit`; `training_authorized=false`; no dataset/split/weight changes.
