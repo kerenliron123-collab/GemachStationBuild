@@ -124,13 +124,13 @@
 - NLI IIIF manifest: https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21215750050005171/manifest
 - NLI Public Domain Free Use: https://www.nli.org.il/contenteditors/pages-for-terms-of-use/public-domain-free-use
 
-## עד נוסף שנמצא — כתב־יד פירנצה II.1.8-9, שנת 1177 — 31.12.2026
+## תיקון תאריך — Florence F8/F9 מהמאה ה־13 (31.12.2026)
 
 נמצא עד נוסח קדום יותר מכתב־יד מינכן 95:
-- הספרייה הלאומית מתעדת את אוסף כתבי־היד של פירנצה כשלושה כרכים `Ms. Naz.II.I.7`, `Ms. Naz.II.I.8`, `Ms. Naz.II.I.9`; תאריך הקולופון: 1177.
+- תיקון מהותי: אף ש-NLI Ktiv מציג 1177 ברשומה המאוחדת, מחקר קודיקולוגי אקדמי קובע ש-F7 / II.1.7 מתוארך ל-1177 ואילו F8/F9 / II.1.8–9, שבהם בבא מציעא, הם מהמאה ה־13. אין לייחס את תאריך F7 ל-F8/F9.
 - היקף: 334, 314 ו-349 עמודים (מספור לטיני).
 - הכרך השני כולל במפורש בבא קמא ובבא מציעא; הכרך השלישי כולל בבא בתרא, סנהדרין ושבועות.
-- דף רשימת כתבי היד התלמודיים של NLI משייך את Florence II.1.8-9 לבבא מציעא כ״ו ע״א–כ״ז ע״א וכן לכ״ז ע״א–כ״ז ע״ב. לכן מראה המקום 27a מכוסה בעד זה.
+- אינדקס כתבי היד התלמודיים של NLI משייך את Florence II.1.8–9 לבבא מציעא כ״ו ע״א–כ״ז ע״א ולכ״ז ע״א–כ״ז ע״ב; מראה המקום 27a מכוסה ברמת האינדקס, אך לא אותר עמוד מדויק.
 
 ### גישה וזכויות
 - רשומת Ktiv: `PNX_MANUSCRIPTS990001978950205171-1`.
@@ -151,3 +151,20 @@
 - NLI Talmudic Manuscripts, Talmud4: https://www.nli.org.il/he/discover/judaism/jewish-bookshelf/oral-torah/talmudic-manuscripts/talmud4
 - TECA BNCF inventory: https://teca.bncf.firenze.sbn.it/manos/browse.jsp?idF=14
 - HebrewPal manuscript description: https://www.hebrewpalaeography.com/data/items/125/
+
+## עד נוסף — Hamburg Cod. hebr. 19 (165), 1184 לפי הקטלוג המוסדי — 31.12.2026
+
+נוסף עד חשוב נוסף לבדיקת נוסח בבא מציעא:
+- ספרייה מחזיקה: Staats- und Universitätsbibliothek Hamburg Carl von Ossietzky; קטלוג 7106; סימול `Cod. hebr. 19 (165)`.
+- כתב־היד כולל את שלוש מסכתות הבבות; 223 עלי קלף, עם חסרים בעמודים. הסופר: יצחק הסופר בר חנינאי; מקום כתיבה: ג׳ירונה.
+- תאריך: המקור המוסדי של אוניברסיטת המבורג ומחקר אקדמי נוסף מציינים אלול 4944 / 1184. לעומת זאת, Hachi Garsinan 2019 מציין 1148 ומציג את נוסח הקולופון. לכן 1184 הוא התאריך המועדף לפי שני המקורות המוסדיים/האקדמיים, אך הפער מתועד עד בדיקה ישירה של הקולופון.
+- הקטלוג האקדמי של המבורג מזהה את fol. 146v כסיום בבא מציעא ואת fol. 147r כתחילת בבא בתרא. זה מאמת את קיום המסכת בכתב־היד, אך אינו מיקום של דף כ״ז ע״א:1.
+- קיימת מהדורת פקסימיליה פוטו־מכנית מאת Lazarus Goldschmidt משנת 1913 (מהדורה מוגבלת של 75 עותקים) והדפסה חוזרת מ-1969. לא אותרה סריקה דיגיטלית מלאה של כתב־היד או של הפקסימיליה.
+- לא אומתו זכויות של קובץ דיגיטלי מודרני, רישיון לתמונות או הרשאה לשימוש מסחרי ב-SFT/LoRA. אין להשליך את גיל הטקסט על זכויות התצלום/המהדורה.
+
+**החלטה:** מועמד למחקר בלבד. אין עמוד מדויק ל-27a:1, אין תמונה מקוונת של אותו עמוד, אין קולציה ואין הרשאת אימון. `training_authorized=false`.
+
+מקורות:
+- Hamburg manuscript cultures (Cod. hebr. 19, 1184, fols. 146v–147r): https://fiona.uni-hamburg.de/21507602/manuscript-cultures-06.pdf
+- Katz & Gershuni (2023), colophon / date 1184: https://www.degruyterbrill.com/document/doi/10.31826/9781463244019-005/html
+- Hachi Garsinan (2019), Hamburg 165 and conflicting year 1148: https://bavli.genizah.org/Content/pdfFile/Introductions_B/Introductions_Eng/Bbackground%20to%20complete%20mss%202019.pdf
