@@ -1,0 +1,51 @@
+name: Search Rambam scan pages with Internet Archive BookReader
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/rambam-bookreader-search.yml
+      - lab/training_data/search_rambam_archive_bookreader.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rambam-bookreader-search-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  search:
+    name: Search volume ${{ matrix.volume }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - item_id: sefermishnehtora038800
+            volume: III
+          - item_id: sefermishnehtora048800
+            volume: IV
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile search locator
+        run: python -m py_compile lab/training_data/search_rambam_archive_bookreader.py
+      - name: Search declared fragments and retain page/coordinate metadata only
+        run: |
+          python lab/training_data/search_rambam_archive_bookreader.py \
+            --item-id '${{ matrix.item_id }}' \
+            --output 'build/rambam-bookreader-${{ matrix.volume }}.json'
+      - name: Upload search metadata only
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-bookreader-search-volume-${{ matrix.volume }}
+          path: build/rambam-bookreader-${{ matrix.volume }}.json
+          if-no-files-found: error
+          retention-days: 30
