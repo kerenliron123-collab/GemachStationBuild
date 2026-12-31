@@ -6,7 +6,7 @@ from pathlib import Path
 
 ITEM="talmudbavliimkol161unse"
 BASE=f"https://api.archivelab.org/books/{ITEM}"
-QUERIES=["דף כז","כז עא","כז ע"א","בבא מציעא כז"]
+QUERIES=["דף כז","כז עא","כז ע״א","בבא מציעא כז"]
 UA="TorahSourceAudit/1.0 (read-only IA Book API probe)"
 
 def get_json(url):
