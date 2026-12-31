@@ -24,6 +24,8 @@ on:
       - lab/sentence_learning/analyze_source_fidelity_errors.py
       - lab/sentence_learning/test_analyze_source_fidelity_errors.py
       - lab/sentence_learning/validate_rambam_source_approval_packet.py
+      - lab/sentence_learning/rambam_volume_iv_ocr_probe.py
+      - .github/workflows/rambam-volume-iv-ocr-probe.yml
       - lab/sentence_learning/test_rambam_source_approval_packet.py
       - lab/sentence_learning/pending_source_preservation_reviews.jsonl
       - lab/sentence_learning/blind_evaluation_split_clean_candidates.json
@@ -58,7 +60,8 @@ jobs:
             lab/sentence_learning/run_multi_source_memory_experiment.py \
             lab/sentence_learning/sentence_lab.py \
             lab/sentence_learning/analyze_source_fidelity_errors.py \
-            lab/sentence_learning/validate_rambam_source_approval_packet.py
+            lab/sentence_learning/validate_rambam_source_approval_packet.py \
+            lab/sentence_learning/rambam_volume_iv_ocr_probe.py
       - name: Verify approved runtime retrieval memory bundle
         working-directory: lab/sentence_learning
         run: node --test approved_source_retrieval.test.cjs
@@ -66,6 +69,17 @@ jobs:
         run: |
           python lab/sentence_learning/validate_runtime_memory_permissions.py
           python lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - name: Probe Internet Archive OCR and page images for five Slaves excerpts
+        run: |
+          python lab/sentence_learning/rambam_volume_iv_ocr_probe.py --output-dir artifacts/rambam-volume-iv-ocr-probe
+      - name: Upload OCR probe report and matched page images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-volume-iv-ocr-probe
+          path: artifacts/rambam-volume-iv-ocr-probe/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Run local fake-client memory, selector and fidelity regressions
         working-directory: lab/sentence_learning
         run: |
