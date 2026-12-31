@@ -177,6 +177,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sefaria-bava-metzia-27a-manuscript-locators
-          path: |\n            probe-output/*.json\n            probe-images/*
+          path: |
+            probe-output/*.json
+            probe-images/*
           if-no-files-found: error
           retention-days: 14
