@@ -93,3 +93,11 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - PDF page 50 visibly starts Hilkhot Talmud Torah, chapter 1, but it does not confirm halakhah 1:6. The next page (PDF 51) is a Wikisource redlink and no independent image was obtained.
 - Yesodei HaTorah 5:1 retains visual page confirmation at PDF p.25 / printed p.10, while edition/layer audit remains open.
 - No full PDF download, full-file SHA, extracted passage hash, or deterministic commentary/base-text extraction was made. No Rambam text entered the dataset.
+
+## Latest Rambam source-audit update — bibliographic lead — 31 December 2026
+
+- Commons record for HebrewBooks item 39979 labels the PDF date as 1900 and says the missing volume-I content comes from a later mechanical reprint. Embedded PDF metadata separately identifies the short title as "משנה תורה - מדע - אהבה" and carries keywords "ורשה" / "תרמא".
+- An independent Jewish-books bibliography lists "מדע אהבה (ורשה תרמ״א)" and also a separate "מדע אהבה זמנים (ורשה תרמ״א)". This makes Warsaw 1881 a plausible edition lead for the scanned work, but it does **not** close exact title-page/colophon identity. Do not relabel the print edition as verified.
+- The available Wikisource record for PDF page 50 begins Hilkhot Talmud Torah, chapter 1; PDF page 70 has chapter 7 and then Hilkhot Avodah Zarah. This narrows the section but does not identify the page of Talmud Torah 1:6. PDF page 51 remains unavailable/redlinked; no target page is claimed.
+- Audit expanded in [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md), section 11.
+- No Rambam text was extracted, no SHA or bounding-box recipe was created, no source was added to any split, and no training/weight update occurred. Keep all four scan candidates pending; all additional-source training authorizations remain unchanged.
