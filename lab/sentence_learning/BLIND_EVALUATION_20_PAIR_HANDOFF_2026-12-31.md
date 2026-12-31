@@ -1,5 +1,29 @@
 # Blind evaluation handoff — 20 paired sources — 31 December 2026
 
+## Latest result — completed one-choice blind preference test
+
+The user supplied one decision for each of the 20 source pairs. All 20 choices passed completeness and format validation. The private mapping was validated as 20 unique pairs / 40 unique candidate IDs, with A and B mapped to opposite arms. A private cross-check matched **40/40 candidate outputs** against the original reports in the three GitHub Actions artifacts, including source text, source reference, source fingerprint, model and prompt.
+
+**Unblinded aggregate result:**
+
+| Outcome | Count |
+|---|---:|
+| Memory preferred | 6 |
+| Baseline preferred | 2 |
+| Tie | 12 |
+| Total | 20 |
+
+- Paired net-preference mean (Memory +1, Baseline −1, tie 0): **+0.20**.
+- Paired Bootstrap 95% confidence interval: **[−0.05, +0.45]**, 4,000 resamples, seed 42.
+- **General preference gate: BLOCKED** because the lower confidence bound is not positive.
+- The point estimate favors Memory, but the experiment does not establish a reliable overall preference advantage.
+- The earlier automated exact-source fidelity result remains a separate **PASS**: Baseline 12/20 (60%), Memory 17/20 (85%), paired difference +0.25, 95% CI [+0.10, +0.45]. It does not override the human preference gate.
+
+The private owner mapping and raw per-pair choices remain outside GitHub. This file records aggregate counts only. No additional ratings or rerun of these 20 pairs are needed under the one-choice protocol.
+
+---
+
+
 ## Final status
 
 **20/20 baseline-vs-memory source pairs completed. The exact-source quality check has now been completed automatically; human ratings are not required for this exact-copy task.**
@@ -54,14 +78,14 @@ The local `blind-review-20.html` and private `owner-key.json` were generated ear
 - The paired experiment tested read-only memory retrieval, **not model-weight training**.
 - SFT/LoRA, optimizer, adapter or checkpoint created: **false**.
 - Model weights changed: **false**.
-- No blind answer key was opened or downloaded.
+- The private A/B-to-arm owner mapping was opened only after all 20 choices were submitted, solely to unblind and score the completed evaluation. The blind source/candidate packet and mapping remain private and are not committed.
 - No main/production change or merge was made.
 
 The exact-source quality gate passing does not authorize SFT on these 20 sources; their permissions remain read-only retrieval and private blind evaluation only. The separate Tanach.us SFT candidate remains blocked from training until its original conversion hashes are reconciled and the trainer's required three-way split/preflight is correctly satisfied without exposing blind-test content. No synthetic test split may be created and no blind text may be opened to bypass this blocker.
 
 ## Next action
 
-Continue SFT data reconciliation and full trainer-preflight compatibility on the isolated research branch. Do not rerun the 20 paired experiments, do not collect the 40 human ratings, do not change weights, and do not merge or modify main/production.
+Continue SFT data reconciliation and full trainer-preflight compatibility on the isolated research branch. Do not rerun the 20 paired experiments or collect additional ratings for this completed one-choice test. The overall quality gate remains BLOCKED; continue only with separately authorized training-source reconciliation and trainer preflight. Do not change weights, and do not merge or modify main/production.
 
 
 ---
