@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: meirushuli-wikisource-crosswalk-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   crosswalk:
@@ -44,7 +44,7 @@ jobs:
           python lab/asr_stage_c/crosswalk_meirushuli_wikisource.py \
             --input artifacts/meirushuli/tosafot_audio_candidates.jsonl \
             --output-dir artifacts/wikisource-crosswalk \
-            --batch-size 10 \
+            --batch-size 20 \
             --sleep-seconds 1
       - name: Upload crosswalk report
         uses: actions/upload-artifact@v4
