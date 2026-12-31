@@ -118,6 +118,50 @@ test('conflicting reference keys are withheld instead of choosing arbitrarily', 
   assert.equal(retriever.summary().ambiguousReferenceCount, 1);
 });
 
+test('public-domain records cannot opt into blind holdout or evaluation', async () => {
+  const holdout = await makeRecord({
+    record_type: 'approved_public_domain_source_memory',
+    private_blind_holdout_eligible: true
+  });
+  const evaluation = await makeRecord({
+    record_type: 'approved_public_domain_source_memory',
+    source_id: 'public-evaluation',
+    approval_id: 'public-evaluation',
+    blind_evaluation_allowed: true
+  });
+  const retriever = await retrieval.createRetriever([holdout, evaluation], webcrypto);
+  assert.equal(retriever.summary().verifiedRecordCount, 0);
+  assert.equal(retriever.summary().rejectedRecordCount, 2);
+  assert.equal(retriever.lookupBySourceId(holdout.source_id).found, false);
+  assert.equal(retriever.lookupBySourceId(evaluation.source_id).found, false);
+});
+
+test('duplicate source or approval identities are rejected instead of overwriting lookup maps', async () => {
+  const sameSourceA = await makeRecord();
+  const sameSourceB = await makeRecord({
+    approval_id: 'distinct-approval',
+    reference: 'Different canonical source reference',
+    reference_aliases: []
+  });
+  const sourceConflict = await retrieval.createRetriever([sameSourceA, sameSourceB], webcrypto);
+  assert.equal(sourceConflict.summary().verifiedRecordCount, 0);
+  assert.equal(sourceConflict.summary().rejectedRecordCount, 2);
+  assert.equal(sourceConflict.lookupBySourceId(sameSourceA.source_id).found, false);
+
+  const sameApprovalA = await makeRecord({ source_id: 'unique-source-a', approval_id: 'shared-approval' });
+  const sameApprovalB = await makeRecord({
+    source_id: 'unique-source-b',
+    approval_id: 'shared-approval',
+    reference: 'Another distinct source reference',
+    reference_aliases: []
+  });
+  const approvalConflict = await retrieval.createRetriever([sameApprovalA, sameApprovalB], webcrypto);
+  assert.equal(approvalConflict.summary().verifiedRecordCount, 0);
+  assert.equal(approvalConflict.summary().rejectedRecordCount, 2);
+  assert.equal(approvalConflict.lookupBySourceId('unique-source-a').found, false);
+  assert.equal(approvalConflict.lookupBySourceId('unique-source-b').found, false);
+});
+
 test('retrieved records are deeply immutable', async () => {
   const retriever = await retrieval.createRetriever([await makeRecord()], webcrypto);
   const record = retriever.lookup('אורח חיים קי״ז:ד׳').record;
