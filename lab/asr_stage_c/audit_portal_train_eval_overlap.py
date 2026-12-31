@@ -29,7 +29,7 @@ def normalized_stem(value: Any) -> str:
     if not text:
         return ""
     text = unicodedata.normalize("NFKC", text).replace("\\", "/").rsplit("/", 1)[-1]
-    text = re.sub(r"\\.[^.]+$", "", text)
+    text = re.sub(r"\.[^.]+$", "", text)
     return re.sub(r"[^a-z0-9א-ת]+", "", text)
 
 
