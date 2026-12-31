@@ -71,3 +71,34 @@ https://he.wikisource.org/wiki/מפתח:משנה_תורה_דפוס_ווארשא-
 ## השפעה על הרשאות
 
 אין שינוי בהרשאות: 13 אישורי שימור מקור מדויק ו-13 הרשאות אחזור לקריאה בלבד פעילות. 13 היקפי inference ו-13 היקפי private blind evaluation מאושרים בידי המשתמש אך לא הופעלו. לא נוצר blind packet, לא בוצע inference, ולא ניתנו הרשאות SFT/LoRA/אימון/שינוי משקולות.
+
+
+## גילוי קובצי OCR ומפתח עמודים ב-Internet Archive — 31 בדצמבר 2026
+
+דף הפריט: https://archive.org/details/sefermishnehtora048800  
+רשימת הקבצים: https://archive.org/download/sefermishnehtora048800/
+
+בדף רשימת הקבצים נראים בפועל קובצי ה-OCR והסריקה, ולא רק תיאור כללי של OCR:
+- `sefermishnehtora048800_djvu.txt` — 14.3 MB; טקסט OCR מלא.
+- `sefermishnehtora048800_djvu.xml` — 117.8 MB; OCR בפורמט DjVu XML.
+- `sefermishnehtora048800_hocr.html` — 216.3 MB; hOCR.
+- `sefermishnehtora048800_hocr_pageindex.json.gz` — 11.8 KB; אינדקס עמודי hOCR.
+- `sefermishnehtora048800_hocr_searchtext.txt.gz` — 3.7 MB; טקסט לחיפוש.
+- `sefermishnehtora048800_page_numbers.json` — 149.2 KB; מיפוי מספרי עמודים.
+- `sefermishnehtora048800_scandata.xml` — 1.1 MB; נתוני דפי סריקה, עלים וסימון דפים להצגה.
+- `sefermishnehtora048800_jp2.zip` — 1.2 GB; תמונות העמודים המעובדות.
+- `sefermishnehtora048800_orig_jp2.tar` — 1.4 GB; תמונות מקור.
+- `sefermishnehtora048800.pdf` — 157.8 MB; נגזרת PDF של Internet Archive.
+
+זו התקדמות חשובה: קיים מאגר OCR בר־חיפוש וקובץ מיפוי מספרי עמודים שניתן להשתמש בהם כדי לאתר את חמשת סעיפי עבדים. עם זאת, קובצי ה-OCR ומפתח העמודים עצמם לא נמשכו או פוענחו בסביבת העבודה הנוכחית; קישורי ההורדה הישירים החזירו שגיאת גישה. לכן הסטטוס הוא `listed_available_not_retrieved`, ולא `verified`.
+
+### מסלול חיפוש OCR שנמצא
+
+קוד BookReader הרשמי מגדיר endpoint של `/fulltext/inside.php` עם `q`, `pre_tag`, `post_tag`; בתגובת החיפוש צפויים מופעי טקסט יחד עם מזהי דפי סריקה ותיבות מיקום של מילים. התיעוד מציין שמנגנון החיפוש נשען על נתוני OCR בפורמט DjVu XML. מקורות:
+- https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073dda67885d3e6/src/plugins/search/plugin.search.js
+- https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073dda67885d3e6/tests/jest/plugins/search/plugin.search.test.js
+- https://openlibrary.org/dev/docs/bookreader
+
+ניסיונות לגשת ישירות ל-OCR ולמפתח העמודים לא החזירו תוכן קריא בכלי הגישה הזמינים. טרם נמצא שרת ה-Archive/path המדויק הדרוש לקריאת ה-API, ולא התקבלה תוצאת חיפוש עבור אף אחד מחמשת המקטעים.
+
+**מצב חמשת מועמדי הלכות עבדים:** זהות כרך ד׳ מאומתת; זמינות קובצי OCR ומפתח עמודים אומתה ברשימת הקבצים; מיפוי עמוד לכל אחד מחמשת המועמדים עדיין pending; לא בוצעה השוואה חזותית. אין לנחש מספרי עמודים ואין להפעיל inference או Blind על סמך עצם קיום קובצי ה-OCR.

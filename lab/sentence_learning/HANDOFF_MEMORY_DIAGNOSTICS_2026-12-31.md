@@ -451,3 +451,12 @@ GitHub Actions run `53029569712` עבר בהצלחה על commit `1b3ef90fb8b7e8
 - Local fake-client regressions: PASS, כולל 79 בדיקות Python.
 - ביקורת מטא־נתוני כרך ד׳ לא שינתה הרשאות או דגלי אימון. כל 5 סעיפי עבדים נשארו page-mapping pending; 13 היקפי inference ו-13 היקפי private blind נותרו מאושרים אך חסומים להפעלה.
 - `main` לא שונה.
+
+
+## גילוי OCR ומפתח עמודים לכרך ד׳ — 31 בדצמבר 2026
+
+- בדף רשימת הקבצים של Internet Archive נמצאו בפועל OCR derivatives: DjVu TXT 14.3 MB, DjVu XML 117.8 MB, hOCR HTML 216.3 MB, hOCR search text 3.7 MB, page-number JSON 149.2 KB, scandata XML 1.1 MB וקובצי תמונות JP2. PDF הנגזרת של IA היא 157.8 MB; קובץ Commons הקודם הוא 95.8 MB.
+- נמצא בקוד BookReader הרשמי שחיפוש OCR נעשה ב-`/fulltext/inside.php` עם פרמטרי query/pre/post tag, ומחזיר עמודי סריקה ותיבות מיקום. כך ניתן עקרונית למפות את המקטעים לעמודי הסריקה, ואז להשתמש ב-scandata למיפוי עלה/עמוד.
+- קובצי OCR/מפתח העמודים עדיין לא נמשכו או פוענחו: הקישורים הישירים החזירו שגיאות גישה בכלים הזמינים. שרת ה-Archive/path עבור ה-API טרם זוהה. אין מיפוי עמודים שהושלם.
+- כל חמשת סעיפי עבדים נשארו pending. זהות הכרך וקיום ה-OCR assets אומתו ברמת קטלוג בלבד. אין שינוי בהרשאות; אין inference, blind packet או אימון.
+- קישורים: https://archive.org/download/sefermishnehtora048800/ ; https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073dda67885d3e6/src/plugins/search/plugin.search.js

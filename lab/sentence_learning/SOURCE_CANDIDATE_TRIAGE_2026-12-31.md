@@ -765,3 +765,14 @@ Winner's Auctions פריט 34 ממשיך להיות העדות הביבליוג�
 בדף המפתח של ויקיטקסט רשומים דפים 1–904. שני יעדים שנפתחו (1 ו-16) החזירו redlink/יעד בלתי זמין; לא נמצאו תמלול או תמונת עמוד שניתן לקשר לחמשת סעיפי הלכות עבדים. בהתאם לכך הוספנו ל-5 בקשות המקור תיעוד של אימות זהות כרך בלבד, אך השארנו `page_mapping_status=pending`, `image_visually_compared=false` ו-`source_authority_review_status=pending_unreviewed_source_page`.
 
 אין שינוי בהרשאות או בהפעלה. ההרשאות לשימור מדויק ולאחזור read-only פעילות; inference ו-private blind evaluation מאושרים אך חסומים עד לאימות סמכות מלא ולנעילת הניסוי.
+
+
+## קובצי OCR מלאים ומפתח עמודים אותרו — 31 בדצמבר 2026
+
+נפתחה אפשרות מעשית חדשה לסגירת חמשת מועמדי הלכות עבדים: רשימת הקבצים של Internet Archive עבור `sefermishnehtora048800` כוללת טקסט OCR מלא (14.3 MB), DjVu XML (117.8 MB), hOCR (216.3 MB), hOCR search text (3.7 MB), page-number JSON (149.2 KB), scandata XML (1.1 MB) וקובצי תמונות JP2. כל הפריטים מופיעים ברשימת הקבצים:
+https://archive.org/download/sefermishnehtora048800/
+
+נבדק גם קוד BookReader הרשמי: חיפוש OCR מתבצע דרך `/fulltext/inside.php` עם `q/pre_tag/post_tag`; התוצאות כוללות מזהי עמודי סריקה ותיבות מיקום, והמרת עלה לעמוד תצוגה תלויה ב-scandata. קישור קוד:
+https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073dda67885d3e6/src/plugins/search/plugin.search.js
+
+חסימה שנותרה: הקבצים קיימים ומופיעים בקטלוג, אך ההורדה/גישה הישירה אליהם לא הצליחה בסביבת העבודה הנוכחית, ולכן לא התקבלה תוצאת OCR ולא נקבע אף עמוד עבור חמשת המקטעים. כל החמישה נשארים `page_mapping_status=pending`, `image_visually_compared=false`, `source_authority_review_status=pending_unreviewed_source_page`. אין שינוי בהיקפי ההרשאה או בהפעלתם.
