@@ -128,3 +128,15 @@ The CTC beam results are from the same historical split and are not a new indepe
 - [Editor/browser workflow run 53000493810](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53000493810): success. Isolated Chromium extension checks passed, then live E2E against pinned upstream editor commit `5f6d0b6959994189b6cb6caf827240ccd3f4e120`; exact source lookup/copy, no user-text mutation, rejection without change, explicit approval before apply, stale-suggestion rejection, save/version/restore/undo/redo/re-save all passed.
 - The live E2E was not a production installation; logs confirm `production_files_modified=false` and `model_inference=false`.
 
+
+
+## WS4 continuation refresh — 31 December 2026 evening
+
+- Verified research branch head before this documentation update: `1c2efdfccb651a3aa179cf197b915e0da39db21a`.
+- Stage-C Actions [53001064045](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53001064045): success on that head; 110 Python tests, 88 Node tests and Python compileall passed.
+- Browser/extension Actions [53001064069](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53001064069): success on that head; extension smoke and pinned-editor live E2E passed. Isolated CI only, not production.
+- Portal Eval metadata export and full overlap: **BLOCKED**. Previous inspection covered 77/437 Eval rows; 360 rows remain unretrieved (row count only). Current Hugging Face connector call returned HTTP 429 before account/repository/split metadata could be returned. No retry was made; permission state remains unverified in this continuation. Detailed ledger: `PORTAL_EVAL_METADATA_OVERLAP_BLOCKER_2026-12-31.md`.
+- No 20 independent recording hashes, approved rights, or human-reviewed blind references are ready. The existing overlap auditor is ready but has not been run against an incomplete manifest.
+- Fresh benchmark: **BLOCKED**. No new WER/CER/S/D/I or latency values; do not reuse historical 73-clip scores.
+- Gimmel: still disabled because its Validation CER regressed despite a WER gain (80.44% → 77.06% WER; 32.81% → 32.98% CER). Both metrics must be non-regressing.
+- Model choices and four separate domain labels remain unchanged. No audio download, inference, training, weight update, main/production edit, merge or deployment occurred in this continuation.
