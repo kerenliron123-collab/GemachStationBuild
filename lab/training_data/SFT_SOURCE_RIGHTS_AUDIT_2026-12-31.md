@@ -248,3 +248,12 @@ The next source-resolution action is to obtain the exact DOI/object identifier a
 - וילנא–ראם: NLI manifest PD Free Use אותר אך עמודי canvas שנבדקו אינם תואמים לתמונת Sefaria Romm; קשר חד-חד-ערכי טרם הוכח.
 
 סטטוס המקור הקיים נשאר `pending`; `training_authorized=false`, `dataset_created=false`, `model_weights_changed=false`.
+
+## כתב־יד פירנצה II.1.8-9 (1177) — עד תלמודי קדום נוסף, גישה וזכויות מוגבלות — 31.12.2026
+
+- NLI Ktiv מתעד שלושה כרכים של תלמוד בבלי מפירנצה משנת 1177; כרך II מכיל בבא קמא ובבא מציעא.
+- אינדקס כתבי היד התלמודיים של NLI מקשר Florence II.1.8-9 לבבא מציעא כ״ו ע״א–כ״ז ע״א ולכ״ז ע״א–כ״ז ע״ב.
+- תנאי Ktiv מציינים ייחוס מחייב, מגבילים צפייה לפריט בתוך בניין הספרייה, ודורשים פנייה לספריית המקור לכל שימוש נוסף.
+- אין אישור זכויות לסריקה/הפצה/אימון מסחרי, אין סריקה מרחוק שאומתה ואין תמלול מדויק של 27a:1.
+- סטטוס: `pending_remote_scan_and_holding_library_permission`. `training_authorized=false`.
+- לא נשלחה פנייה לפירנצה. אין ייבוא, dataset, אימון או שינוי משקולות.
