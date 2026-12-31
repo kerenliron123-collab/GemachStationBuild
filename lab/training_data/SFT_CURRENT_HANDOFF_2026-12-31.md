@@ -141,3 +141,13 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - Both IA detail pages list OCR search text, HOCR, OCR page index and Page Numbers JSON derivatives. The direct download and BookReader search endpoint could not be retrieved in this environment. The aggregate page-number confidence does not prove a target passage's page. No exact page mapping for Beit Habechirah 4:1 or Avadim 1:1 was made.
 - The two-page offsets and section-reset pagination must be resolved by recording both physical scan leaf and printed folio. Full details in section 16 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
 - No OCR/source text was imported; no source permission changed; no training/weights or production/main code changed.
+
+## Latest Rambam visual page confirmations — 31 December 2026
+
+- **Beit Habechirah 4:1:** visually confirmed on volume III, IA item `sefermishnehtora038800`, `leafNum=219`, printed page **9**. Image shows header Hilkhot Beit Habechirah, chapter four, and the beginning of halakhah א in the Rambam's main-text column, opening `אבן היתה בקדש הקדשים במערבו`. Review image SHA-256: `154981379246042b08938a34714c52f4c87e06efbe5d6e0589dd06765d58eaa4`.
+- **Avadim 1:1:** visually confirmed on volume IV, IA item `sefermishnehtora048800`, `leafNum=341`, printed page **61**. Image shows heading Hilkhot Avadim, chapter one, and the beginning of halakhah א in the Rambam's main-text column, opening `עבד עברי האמור בתורה זה ישראלי שמכרו אותו בית דין על כרחו`. Review image SHA-256: `3c3cc3984a1a4b06a547fbd2046c1e9fc9dc5178f928c93e89c08167c1c0f8d8`.
+- Earlier volume-III fuzzy candidates printed pp.15/17 and volume-IV p.183 were false positives in later chapter/commentary material and are explicitly rejected.
+- Page-index rows align 0-based with IA `scandata.xml` leafNum (858/858 in volume III; 906/906 in volume IV). Do not apply the earlier +1 assumption. IA leafNum is not the Commons PDF page number.
+- Both locators now have `visual_page_match_confirmed`; exact character extraction, deterministic exclusion of commentaries, exact edition/colophon and source-specific rights remain pending. Neither source is training-authorized or imported.
+- Full evidence, image URLs, sizes and file hashes are in section 17 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
+- No OCR text or passage entered the SFT corpus; no dataset split, blind set, weights, production or main branch changed.
