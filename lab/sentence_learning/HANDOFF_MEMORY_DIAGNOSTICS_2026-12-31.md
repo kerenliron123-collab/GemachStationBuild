@@ -491,3 +491,17 @@ GitHub Actions run `53030260878` הסתיים ב-`success` על commit `b96ace63
 ### דיוק נוסף בדוח OCR — 31 בדצמבר 2026
 
 נמשכו קובצי hOCR וה-index, אך נמצא פער יישור: hOCR מכיל 906 מקטעי offsets לעומת 904 דפי BookReader. סביב היעד, offsets של hOCR אינם מיושרים בבטחה ל-leaf של BookReader; גם חיפוש Inside API לא מצא התאמה מדויקת. לכן hOCR אינו מקור לקביעת מספר עמוד. מיפוי העמודים התבסס על page_numbers.json ועל בדיקה חזותית של תמונות BookReader עצמן שבהן נראים מספרי הדפים 61 ו-62.
+
+
+### CI סופי לאחר סנכרון מניפסט המועמדים וראיות עמודים — 31 בדצמבר 2026
+
+GitHub Actions run `53033853264` הסתיים בהצלחה על commit `5589ffe842e9c76667316336fcafe1122dbd4025`:
+- Python compilation: PASS.
+- Node runtime retrieval tests: PASS.
+- Runtime permission validator: PASS — 38/38 רשומות read-only תואמות למרשם.
+- Private-blind permission validator: PASS — 22 הרשאות קיימות, 20 split-clean, 2 חסומות; 13 מועמדי הרמב״ם החדשים אינם הרשאות Blind פעילות.
+- OCR/image probe: PASS — קובצי page-number ו-scandata הורדו, BookReader images לעמודים 61–63 התקבלו, ועמודים 61–62 נבדקו.
+- Python regressions: **80 tests, OK**.
+- חמשת מועמדי הלכות עבדים מסונכרנים כעת גם במניפסט המועמדים הקנוני וגם בבקשות ההרשאה. המיפוי החזותי מאומת; התעתיק אינו מוגה ולכן source authority נשאר pending.
+- 13 הרשאות שימור מדויק ו-13 הרשאות אחזור read-only פעילות. 13 הרשאות inference ו-13 private blind נשארות מאושרות אך לא פעילות. לא הופעל inference, לא נוצר blind packet ולא שונו משקולות.
+- `main` נשאר ללא שינוי.
