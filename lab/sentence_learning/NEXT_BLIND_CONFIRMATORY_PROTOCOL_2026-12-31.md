@@ -165,3 +165,19 @@
 קישור MARC של רשומת NLI חושף את מזהה Primo `NNL_ALEPH21189607140005171` ב-query parameter בשם `docId`. זה מועמד DOCID נפרד ממספר המערכת `990019360380205171` ומ-thumbnail `FL221632857`. לפי תיעוד NLI, יש להשתמש ב-DOCID כנתיב משני רק אם הוא מופיע בפלט Search API תחת Identifier. בדיקת Search API ו-IIIF לא הצליחה לקבל פלט JSON בסשן הנוכחי; אין לכן אישור שהמועמד תואם ל-Identifier ואין Manifest.
 
 אין בכך הרשאת שימוש חדשה ואין לקדם אף מקטע. נדרשים Search API result/אישור NLI, Manifest, מיפוי Canvas, ביקורת דפים ותיעוד טקסט/SHA לפני בקשות ההרשאה הקיימות בפרוטוקול.
+
+
+## מקורות רמב״ם חלופיים שנמצאו — 31 בדצמבר 2026
+
+התווספו מועמדי PDF של מכון הלכה ברורה:
+- Venice 1524, part II, Hafla'ah–Shoftim, 376 pages / 215MB.
+- Venice 1550, part IV, Kinyan–Shoftim, 369 pages / 37MB, with glosses from page 360.
+מקרא המכון מזהה `§` כ-PDF מ-HebrewBooks עם חיפוש מילים. כתובות PDF, עותק, page mapping ו-rights עדיין pending; אין להחשיבם כמקורות מאושרים.
+
+נוספה רשומת NLI Bragadin 1550 NNL_ALEPH990013343330205171: Public Domain metadata and thumbnail PID FL222862136 confirmed, but extent/volume coverage and full scan not verified. Auction evidence describes a Bragadin copy with Kinyan–Shoftim, but identity with the NLI scanned copy is not established.
+
+נוספה רשומת NLI Ktiv 1524 notes copy PNX_MANUSCRIPTS997011416671505171: 365 folios of marginalia on Bomberg Venice 1524 volume II from Sefer Hafla'ah onward; viewing is restricted to inside the library and further uses require contacting source library. Exclude from remote model training until written permission.
+
+NLI Search API documentation provides a limited public guest API key and also offers a full personal key after login. Search API/Manifest still did not return JSON via available web/runtime access. Candidate DOCIDs remain pending confirmation in Search API.
+
+No new source passes permissions; 0/60. No inference, blind run, GPU, training or weights update.
