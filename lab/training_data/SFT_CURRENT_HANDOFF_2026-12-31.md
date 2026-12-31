@@ -1,72 +1,57 @@
 # SFT preparation handoff — Tanach.us UXLC — 31 December 2026
 
-## Status
+## Current status
 
-**Train/Validation source corpus and a prior prompt/completion conversion audit exist. No SFT/LoRA training has run. The current canonical conversion artifact and trainer preflight are not yet closed.**
+**The canonical Train/Validation package has now been found and independently reconciled. Dataset preparation is complete for this source snapshot. Full trainer preflight and SFT execution remain blocked.**
 
-This workstream is separate from the 20-source baseline-vs-memory blind evaluation. The 20 blind-evaluation sources have read-only inference/private blind-review permissions only and are explicitly not eligible for SFT/LoRA.
+Canonical artifact:
+- Workflow [52955284437](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52955284437), research branch `torah-ws1-sft-format-20261231`.
+- Artifact ID: `18325952133`, `tanach-us-uxlc-dictalm-sft-prompt-completion-train-validation-only`.
+- Downloaded artifact ZIP SHA-256: `6be00bf7937cdc1a44d34db8d0c9f207906ebfa4e50bbcbb76bdbc55b4c4b069`.
+- Local file: `official-tanach-uxlc-sft-train-validation.zip`.
+- Full independent reconciliation: `TANACH_SFT_OFFICIAL_ARTIFACT_RECONCILIATION_2026-12-31.md`.
 
-## Authorized source and task
+## Source and rights
 
-- Publisher: Tanach.us Inc.
-- Exact source snapshot: UXLC 2.6, build 27.7.
+- Publisher: Tanach.us Inc.; exact snapshot UXLC 2.6, build 27.7.
 - Source archive SHA-256: `423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3`.
-- Index SHA-256: `572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e`.
+- Source index SHA-256: `572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e`.
 - 39 unmarked book XML files included; five DH-marked files excluded.
-- Publisher permission for SFT/LoRA and model-weight updates is recorded for this exact source snapshot. User authorization covers preparation and validation of the dataset only, not a project training run.
-- Required attribution: `Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.`
+- Publisher SFT/LoRA/model-weight update permission is verified for this exact source snapshot. Required attribution is preserved: `Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.`
+- The 28 Dec source-specific approval remains a dataset-preparation approval only. A later separate user approval for weight training was recorded for the isolated research branch; it must be represented by a current, separate execution-gate record and must not be retroactively written into the 28 Dec approval or silently substituted for the artifact's false execution flags.
 
-The SFT task is **Hebrew/English reference → exact original XML verse fragment**. It is not an audio/transcript corpus and does not by itself prove ASR improvement.
+## Canonical dataset and reconciliation
 
-## Source corpus and previously audited conversion
+The source corpus is artifact `18271618763`, from workflow `52825568839`, ZIP SHA-256 `9ef8f602e496361fcf955df17d32ef84ac3d7921bb01cdf3d948d24a6df3205a`.
 
-Source corpus artifact:
-- Workflow [52825568839](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52825568839), artifact 18271618763.
-- Source rows: 38,444 Train and 6,630 Validation; 22,537 unique verses represented by English and Hebrew reference prompts.
-- 24 blind-holdout chapter groups and 111 XML targets excluded; test text unopened; no public test file emitted.
+The official SFT artifact contains:
+- Train: 38,444 prompt/completion rows.
+- Validation: 6,630 rows.
+- Total: 45,074 rows; 22,537 unique source verses.
+- English and Hebrew reference prompts: 22,537 each.
+- Provenance: 45,074 records.
+- Chapter groups: 770 Train / 135 Validation; zero Train/Validation group overlap.
 
-Existing GitHub conversion audit in `TANACH_US_UXLC_SFT_PROMPT_COMPLETION_CANDIDATE_2026-12-31.md` and `tanach_sft_prompt_completion_conversion_audit_2026-12-31.json` reports:
-- 38,444 Train; 6,630 Validation; 45,074 total examples.
-- 22,537 unique source verses; 22,537 English and 22,537 Hebrew prompts.
-- 45,074 provenance records; 0 bilingual pair failures; 0 row/provenance mismatches.
-- 0 Train/Validation group, source-ID, or XML-target overlap.
-- XML hash and parse checks PASS; 5 conversion unit tests PASS.
-- Recorded output ZIP SHA-256: `4d4a45cfba91fcf9f6cda6311cbd9f3c323656fd196bdffb3f5ae5f6cd01b432`.
-- Recorded Train file SHA-256: `f4b0f8f3cc50e92185fbb37256c966f9fb983fa5d6d13a75f5ef74b0a2293559`.
-- Recorded Validation file SHA-256: `97116316fe8a507465463777f45f8160a2a04296215f8498979000443d70c`.
+Independent row-level reconciliation passed: **45,074/45,074** completion rows match the source XML exactly; zero unmatched rows and zero source/provenance hash or citation mismatches. The official manifest group counts agree with the source corpus.
 
-## Independent local rebuild and unresolved hash reconciliation
+Canonical hashes:
+- `train.jsonl`: `f4b0f8f3cc50e92185fbb37256c966f9fb983fa5d6d13a75f5ef74b0a2293559`.
+- `validation.jsonl`: `97116316fe8a507465463777f45f8160a2a04296215f8498979000443d70c`.
+- `provenance/train_validation_provenance.jsonl.gz`: `7ebb145b916ad507cbdad7744d69c8cc2d10105bf394e3aee04ce27dd39c3622`.
+- `ATTRIBUTION.txt`: `f68c7d18faab15494537e2dceb31c18605a6adbfadbd1d2c6b0992e55ed8801e`.
 
-A separate local rebuild was made from source artifact 18271618763. It contains:
-- `train.jsonl`: 38,444 prompt/completion rows.
-- `validation.jsonl`: 6,630 prompt/completion rows.
-- source provenance and required attribution.
-- manifest, independent audit, and scope notes.
-- no `test.jsonl`, no private holdout text, no source text from the 20 blind-evaluation sources.
+Historical hash note: an earlier sidecar audit recorded provenance gzip SHA `36ae8bbc12aaac62623c4d0630bea57c7ca074849a63c2fde8846a16dddea99a`, different from the downloaded artifact's actual SHA `7ebb145b...`. The current artifact's own manifest and conversion audit agree with `7ebb145b...`; all 45,074 provenance records independently map to the source with zero row-level mismatches. The previous gzip bytes are unavailable for byte-level comparison, so retain this as an explicit historical metadata discrepancy.
 
-The local rebuild passed its own checks: source archive/index pin, row XML hashes, XML well-formedness, bilingual pairing, provenance-to-prompt/target mapping, Train/Validation separation, and overlap checks against the reserved holdout.
+The local independent rebuild (`tanach-sft-candidate-rebuild-pending-reconciliation-20261231.zip`, SHA `93de61302bdf5df5c3e56cb181b52f50ecc7d4460c77b082529174f4f9b9b165`) is **not canonical**: it authored a different system prompt and bilingual reference wrapper. Its XML targets were verified, but its prompt bytes differ. Do not send it to the trainer.
 
-**It is not yet the canonical artifact:** the local rebuild's Train and Validation hashes differ from the previously committed conversion audit. Its local archive is named `tanach-sft-candidate-rebuild-pending-reconciliation-20261231.zip`, SHA-256 `93de61302bdf5df5c3e56cb181b52f50ecc7d4460c77b082529174f4f9b9b165`. It is not committed to this public repository and must not be sent to the trainer as the canonical dataset until the original conversion recipe and recorded file hashes are reconciled.
+## Holdout, quality, and training gates
 
-## Trainer and execution gates
+- 24 source-chapter groups and 111 XML targets remain reserved for private evaluation.
+- Blind holdout text was not opened; no `test.jsonl` was emitted, loaded, or read for training.
+- The official artifact is Train/Validation only. Its `trainer_preflight_compatible`, `blind_quality_gate_passed`, and `project_training_run_authorized` fields remain false.
+- The completed 20-source exact-copy evaluation showed 60% baseline versus 85% memory, paired 95% bootstrap CI [0.10, 0.45]. This supports the read-only memory/retrieval exact-source task. It is not evidence of SFT-after-weight-update improvement and must not be relabelled as such.
+- No SFT/LoRA, optimizer, adapter, checkpoint, or model-weight update has occurred.
 
-The current full trainer requires:
-- separate Train, Validation, and private Test split files;
-- source-group descriptors for all three splits;
-- valid provenance and file hashes.
+## Next action
 
-The existing 45,074-row conversion intentionally contains Train and Validation only, so its recorded audit says `full_trainer_preflight_compatible=false`. Do not create a fake test split, copy holdout text into a public artifact, or open the blind holdout to make the preflight green.
-
-The following remain false:
-- `project_training_run_authorized`
-- `blind_quality_gate_passed`
-- `training_started`
-- `model_weights_changed`
-
-No SFT/LoRA, optimizer, adapter, checkpoint, or weight update has occurred. The existing 20 baseline/memory sources must not be routed into SFT because their permissions are limited to read-only retrieval and private blind evaluation.
-
-## Next work
-
-1. Reconcile the independently rebuilt Train/Validation hashes with the existing conversion audit, or restore the exact original converter and artifact.
-2. Keep the private blind partition closed and maintain three-way split/source-group separation.
-3. Do not run training or alter main/production. Training execution remains blocked until the blind quality gate and separate project-run authorization are satisfied.
+Use only artifact `18325952133` as the canonical Train/Validation package. Next, resolve the private test-partition and full trainer-preflight requirement in a separate private process, preserving the 24 held-out chapter groups and 111 reserved XML targets. Do not publish or inspect holdout text, invent a Test split, or change the canonical data hashes. Before any execution, write a separate current authorization/gate record that reconciles the later user approval with the artifact's immutable false execution flags. Keep all work on the isolated research branch; no main/production changes and no merge.
