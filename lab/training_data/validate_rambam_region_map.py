@@ -156,6 +156,23 @@ def validate_map(data: dict[str, Any]) -> list[str]:
             if not isinstance(edition.get(field), str) or not edition[field].startswith("https://"):
                 fail(f"{passage_key}: missing HTTPS title-page evidence URL")
 
+        boundary = source.get("halakhah_boundary_review")
+        expected_next_line = 108 if passage_key == "beit_habechirah_4_1" else 52
+        if not isinstance(boundary, dict):
+            fail(f"{passage_key}: missing halakhah boundary review")
+        required_boundary = {
+            "target_halakhah": 1,
+            "visually_reviewed": True,
+            "cross_checked_against_chapter_text": True,
+            "next_halakhah_begins_at_hocr_line_index": expected_next_line,
+            "next_halakhah_lines_excluded": True,
+        }
+        for field, expected_value in required_boundary.items():
+            if boundary.get(field) != expected_value:
+                fail(f"{passage_key}: incorrect boundary field {field}")
+        if not isinstance(boundary.get("comparison_reference_url"), str) or not boundary["comparison_reference_url"].startswith("https://"):
+            fail(f"{passage_key}: missing HTTPS boundary comparison reference")
+
         image = source.get("review_image", {})
         image_size = [image.get("width_px"), image.get("height_px")]
         if image_size != expected["image_size"]:
