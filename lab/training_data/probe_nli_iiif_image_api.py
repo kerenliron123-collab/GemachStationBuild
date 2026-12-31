@@ -86,12 +86,33 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image-id", action="append", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--large-width", type=int, default=0, help="Also request a larger IIIF image, e.g. 2400 pixels wide; 0 disables.")
     args = parser.parse_args()
 
     reports = []
     for image_id in args.image_id:
         try:
-            reports.append(probe(image_id, args.output_dir))
+            report = probe(image_id, args.output_dir)
+            if args.large_width > 0 and report.get("info_downloaded"):
+                base = f"https://iiif.nli.org.il/IIIFv21/{image_id}"
+                large_url = f"{base}/full/{args.large_width},/0/default.jpg"
+                large_status, large_bytes, large_type = get_bytes(large_url)
+                report["large_preview_url"] = large_url
+                report["large_preview_http_status"] = large_status
+                report["large_preview_content_type"] = large_type
+                report["large_preview_downloaded"] = False
+                if large_status == 200 and large_bytes:
+                    target = args.output_dir / f"{image_id}-{args.large_width}px.jpg"
+                    target.write_bytes(large_bytes)
+                    report.update({
+                        "large_preview_downloaded": True,
+                        "large_preview_bytes": len(large_bytes),
+                        "large_preview_sha256": hashlib.sha256(large_bytes).hexdigest(),
+                        "large_preview_path": str(target),
+                    })
+                else:
+                    report["large_preview_error_excerpt"] = large_bytes[:500].decode("utf-8", errors="replace")
+            reports.append(report)
         except Exception as exc:
             reports.append({
                 "image_id": image_id,
