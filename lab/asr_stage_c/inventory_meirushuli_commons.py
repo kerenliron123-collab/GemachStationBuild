@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Metadata-only inventory of Commons files whose latest uploader is מאירושולי.
+
+Only MediaWiki API metadata is requested. This script never fetches original file
+URLs, thumbnails, audio bytes, or transcodes. Rights and training decisions remain
+fail-closed and pending individual review.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import time
+from collections import Counter, defaultdict
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any, Callable
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
+
+COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+USER_NAME = "מאירושולי"
+USER_AGENT = (
+    "TorahEditorMeirushuliMetadataInventory/1.0 "
+    "(https://github.com/kerenliron123-collab/GemachStationBuild; metadata only)"
+)
+AUDIO_EXTENSIONS = {".oga", ".ogg", ".mp3", ".wav", ".flac", ".opus", ".m4a", ".aac", ".wma"}
+TOSAFOT_RE = re.compile(r"תוס(?:פות)?", re.IGNORECASE)
+TRACTATES = (
+    "פסחים", "שבת", "ברכות", "עירובין", "סוכה", "ביצה", "ראש השנה",
+    "תענית", "מגילה", "מועד קטן", "חגיגה", "יבמות", "כתובות", "נדרים",
+    "נזיר", "סוטה", "גיטין", "קידושין", "בבא קמא", "בבא מציעא",
+    "בבא בתרא", "סנהדרין", "מכות", "שבועות", "עבודה זרה", "הוריות",
+    "זבחים", "מנחות", "חולין", "בכורות", "ערכין", "תמורה", "כריתות",
+    "מעילה", "תמיד", "מידות", "קינים", "נדה",
+)
+
+
+class TextOnlyHTMLParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+
+    def handle_data(self, data: str) -> None:
+        self.parts.append(data)
+
+
+def html_to_text(value: Any) -> str:
+    if value is None:
+        return ""
+    parser = TextOnlyHTMLParser()
+    parser.feed(str(value))
+    return re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
+
+
+def request_json(url: str, params: dict[str, str]) -> dict[str, Any]:
+    full_url = url + "?" + urlencode(params)
+    request = Request(full_url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urlopen(request, timeout=45) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"commons_metadata_request_failed:{exc}") from exc
+    if not isinstance(payload, dict):
+        raise RuntimeError("commons_api_unexpected_payload")
+    if payload.get("error"):
+        raise RuntimeError(f"commons_api_error:{payload['error']}")
+    return payload
+
+
+def fetch_user_file_rows(
+    api_request: Callable[[str, dict[str, str]], dict[str, Any]] = request_json,
+    username: str = USER_NAME,
+    page_limit: int = 500,
+    sleep_seconds: float = 0.1,
+) -> list[dict[str, Any]]:
+    """List files whose latest upload version is attributed to this user.
+
+    MediaWiki documents aiuser as filtering on the last version uploader.
+    This does not include files whose latest version was uploaded by someone else.
+    """
+    if not 1 <= page_limit <= 500:
+        raise ValueError("page_limit_must_be_1_to_500")
+    continuation: dict[str, str] = {}
+    rows: list[dict[str, Any]] = []
+    seen_titles: set[str] = set()
+
+    while True:
+        params = {
+            "action": "query",
+            "list": "allimages",
+            "aiuser": username,
+            "aisort": "timestamp",
+            "aidir": "older",
+            "aiprop": "timestamp|user|sha1|mime|size|mediatype",
+            "ailimit": str(page_limit),
+            "format": "json",
+            "formatversion": "2",
+        }
+        params.update(continuation)
+        payload = api_request(COMMONS_API, params)
+        batch = payload.get("query", {}).get("allimages")
+        if not isinstance(batch, list):
+            raise RuntimeError("commons_allimages_missing")
+        for row in batch:
+            title = row.get("name")
+            if not isinstance(title, str) or not title:
+                continue
+            title = title if title.startswith("File:") else "File:" + title
+            if title in seen_titles:
+                continue
+            seen_titles.add(title)
+            rows.append({**row, "title": title})
+        more = payload.get("continue")
+        if not more:
+            break
+        if not isinstance(more, dict) or "aicontinue" not in more:
+            raise RuntimeError("commons_allimages_invalid_continuation")
+        continuation = {str(k): str(v) for k, v in more.items()}
+        if sleep_seconds:
+            time.sleep(sleep_seconds)
+    if not rows:
+        raise RuntimeError(f"no_commons_files_found_for_uploader:{username}")
+    return rows
+
+
+def fetch_imageinfo(
+    titles: list[str],
+    api_request: Callable[[str, dict[str, str]], dict[str, Any]] = request_json,
+    batch_size: int = 10,
+    sleep_seconds: float = 0.1,
+) -> dict[str, dict[str, Any]]:
+    """Fetch file-page metadata only; deliberately do not request the file URL."""
+    if not 1 <= batch_size <= 50:
+        raise ValueError("batch_size_must_be_1_to_50")
+    output: dict[str, dict[str, Any]] = {}
+    for start in range(0, len(titles), batch_size):
+        batch = titles[start:start + batch_size]
+        payload = api_request(
+            COMMONS_API,
+            {
+                "action": "query",
+                "titles": "|".join(batch),
+                "prop": "imageinfo",
+                "iiprop": "timestamp|user|size|mime|sha1|mediatype|extmetadata",
+                "format": "json",
+                "formatversion": "2",
+            },
+        )
+        pages = payload.get("query", {}).get("pages")
+        if not isinstance(pages, list):
+            raise RuntimeError("commons_imageinfo_pages_missing")
+        for page in pages:
+            title = page.get("title")
+            infos = page.get("imageinfo") or []
+            if not isinstance(title, str):
+                continue
+            if not infos:
+                output[title] = {"commons_metadata_status": "imageinfo_missing_or_hidden"}
+                continue
+            info = infos[0]
+            ext = info.get("extmetadata") or {}
+
+            def field(name: str) -> str:
+                item = ext.get(name)
+                if isinstance(item, dict):
+                    return html_to_text(item.get("value", ""))
+                return ""
+
+            output[title] = {
+                "commons_metadata_status": "metadata_found",
+                "commons_pageid": page.get("pageid"),
+                "commons_revision_timestamp": info.get("timestamp"),
+                "commons_revision_uploader": info.get("user"),
+                "mime_type": info.get("mime"),
+                "media_type": info.get("mediatype"),
+                "size_bytes": info.get("size"),
+                "sha1": info.get("sha1"),
+                "author_as_listed": field("Artist"),
+                "credit_as_listed": field("Credit"),
+                "source_as_listed": field("ImageDescription"),
+                "date_original_as_listed": field("DateTimeOriginal"),
+                "license_short_name_raw": field("LicenseShortName"),
+                "license_url_raw": field("LicenseUrl"),
+                "usage_terms_raw": field("UsageTerms"),
+                "attribution_raw": field("Attribution"),
+                "attribution_required_raw": field("AttributionRequired"),
+                "object_name_raw": field("ObjectName"),
+            }
+        if sleep_seconds:
+            time.sleep(sleep_seconds)
+    return output
+
+
+def classify_file(title: str, mime_type: str | None) -> dict[str, Any]:
+    filename = title.removeprefix("File:")
+    suffix = Path(filename).suffix.lower()
+    mime = (mime_type or "").lower()
+    is_audio = mime.startswith("audio/") or suffix in AUDIO_EXTENSIONS
+    is_tosafot = bool(TOSAFOT_RE.search(filename))
+    tractate = next((name for name in TRACTATES if name in filename), None)
+    return {
+        "file_extension": suffix,
+        "is_audio": is_audio,
+        "is_tosafot_filename_candidate": bool(is_audio and is_tosafot),
+        "tractate_hint_from_filename": tractate,
+        "classification_status": (
+            "tosafot_audio_candidate_by_filename"
+            if is_audio and is_tosafot
+            else "other_uploader_media"
+        ),
+    }
+
+
+def assemble_rows(
+    uploader_rows: list[dict[str, Any]],
+    image_metadata: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    for item in uploader_rows:
+        title = item["title"]
+        meta = image_metadata.get(title, {"commons_metadata_status": "imageinfo_not_returned"})
+        combined = {**item, **meta}
+        combined.update(classify_file(title, combined.get("mime_type") or item.get("mime")))
+        combined["commons_file_title"] = title
+        combined["commons_file_page_url"] = (
+            "https://commons.wikimedia.org/wiki/" + quote(title.replace(" ", "_"), safe=":")
+        )
+        combined["latest_uploader_filter"] = USER_NAME
+        combined["rights_review_status"] = "pending_manual_per_file_review"
+        combined["training_approval"] = "not_approved"
+        combined["audio_payload_downloaded"] = False
+        combined["local_sha256"] = None
+        result.append(combined)
+    return result
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    sha_groups: dict[str, list[str]] = defaultdict(list)
+    license_counts: Counter[str] = Counter()
+    mime_counts: Counter[str] = Counter()
+    tractate_counts: Counter[str] = Counter()
+    status_counts: Counter[str] = Counter()
+    for row in rows:
+        sha1 = row.get("sha1")
+        if sha1:
+            sha_groups[str(sha1)].append(row["commons_file_title"])
+        license_counts[row.get("license_short_name_raw") or "missing"] += 1
+        mime_counts[row.get("mime_type") or "missing"] += 1
+        tractate_counts[row.get("tractate_hint_from_filename") or "not_parsed"] += 1
+        status_counts[row.get("classification_status", "unknown")] += 1
+
+    duplicates = [
+        {"sha1": sha, "file_titles": sorted(titles)}
+        for sha, titles in sorted(sha_groups.items())
+        if len(titles) > 1
+    ]
+    audio_rows = [row for row in rows if row.get("is_audio")]
+    candidate_rows = [row for row in rows if row.get("is_tosafot_filename_candidate")]
+    cc0_candidates = [
+        row for row in candidate_rows
+        if (row.get("license_short_name_raw") or "").strip().lower() in {"cc0", "cc0 1.0", "cc-zero"}
+    ]
+    return {
+        "status": "metadata_only_candidate_inventory",
+        "uploader_filter": USER_NAME,
+        "uploader_filter_semantics": (
+            "MediaWiki allimages aiuser returns files whose latest version was uploaded by this user; "
+            "this is not a complete historical contribution log if another user later uploaded a new version."
+        ),
+        "listed_file_count": len(rows),
+        "audio_file_count": len(audio_rows),
+        "tosafot_filename_audio_candidate_count": len(candidate_rows),
+        "candidate_count_with_cc0_metadata_label": len(cc0_candidates),
+        "unique_sha1_count": len(sha_groups),
+        "duplicate_sha1_group_count": len(duplicates),
+        "duplicate_sha1_groups": duplicates,
+        "license_metadata_distribution_raw": dict(sorted(license_counts.items())),
+        "mime_type_distribution": dict(sorted(mime_counts.items())),
+        "tractate_hints_from_filenames": dict(sorted(tractate_counts.items())),
+        "classification_distribution": dict(sorted(status_counts.items())),
+        "imageinfo_missing_count": sum(
+            1 for row in rows if row.get("commons_metadata_status") != "metadata_found"
+        ),
+        "rights_approved_count": 0,
+        "training_approved_count": 0,
+        "audio_payloads_downloaded": 0,
+        "local_sha256_computed_count": 0,
+        "scope_note": (
+            "Metadata labels are not legal clearance. A CC0 label on a file page does not automatically "
+            "license linked source text or annotations. Every file remains pending per-file review."
+        ),
+    }
+
+
+def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def build_inventory(output_dir: Path) -> dict[str, Any]:
+    uploader_rows = fetch_user_file_rows()
+    titles = [row["title"] for row in uploader_rows]
+    metadata = fetch_imageinfo(titles, batch_size=10)
+    rows = assemble_rows(uploader_rows, metadata)
+    candidates = [row for row in rows if row["is_tosafot_filename_candidate"]]
+    write_jsonl(output_dir / "uploader_media_metadata.jsonl", rows)
+    write_jsonl(output_dir / "tosafot_audio_candidates.jsonl", candidates)
+    report = summarize(rows)
+    report["candidate_sample_titles"] = [
+        row["commons_file_title"] for row in candidates[:25]
+    ]
+    (output_dir / "inventory_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args()
+    report = build_inventory(args.output_dir)
+    print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
