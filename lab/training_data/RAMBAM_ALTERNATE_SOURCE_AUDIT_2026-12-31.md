@@ -709,3 +709,24 @@ Findings:
 - This was a four-line qualitative micro-test only; it is not a new CER/WER measurement, and it does not change the full-mask diagnostic ratios in section 23.
 
 Decision: retain line-level PSM 13 and the existing revision-2 geometry. Do not claim OCR quality improvement. The next meaningful comparison requires a locally accessible historical-print model or a separately curated, exact line-level reference set. No raw OCR or source text was exported, hashed, committed, or imported. No training, LoRA, weight update, blind access, main/production edit, or merge occurred.
+
+
+## 30. Search for matching Rambam pages in the public HeOCR line-pair dataset — 31 December 2026
+
+Reviewed the public dataset [HeOCR/hebrew-print-line-pairs](https://huggingface.co/datasets/HeOCR/hebrew-print-line-pairs), including its README, dataset schema, per-row provenance fields, and the `lines100_ia_commons` configuration (33,007 rows).
+
+The dataset README says this configuration contains public-domain Hebrew books from Internet Archive/Wikimedia Commons, with labels aligned to Hebrew Wikisource; each row carries source, edition, attribution, source URL, licence and a rights-evidence record. The released dataset and row labels are CC BY-SA 4.0; scan-image status and transcription status remain separate per row.
+
+Exact metadata filters returned:
+- `משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf`: **2,224 rows**. This is volume I, part 1 — not either current target page.
+- `משנה תורה דפוס ווארשא-ווילנא כרך שלישי.pdf`: **0 rows**.
+- `משנה תורה דפוס ווארשא-ווילנא כרך רביעי.pdf`: **0 rows**.
+- `משנה תורה דפוס ווארשא-ווילנא כרך ראשון 2.pdf`: **0 rows** in this configuration.
+
+The separate `lines100_vilna` configuration is explicitly the Vilna Romm Talmud (1880-1886), not the Warsaw–Vilna Mishneh Torah set. It is not a substitute for the Rambam pages and must not be mixed into their source record.
+
+### Decision
+
+No existing HeOCR line pair was located for the exact volume III / IV scan sources. Do not import or substitute the volume-I rows or Talmud rows into either target passage. They may be considered a separate, separately rights-reviewed source later, but the dataset's CC BY-SA 4.0 label and per-row provenance still require the project's own compatibility review before training.
+
+This search did not access any blind split or private evaluation material. No OCR/source text was downloaded or committed, no row imported, no source hash created, and no SFT/LoRA/weight update, main/production edit, or merge occurred. Both Rambam records remain `training_authorized=false`.
