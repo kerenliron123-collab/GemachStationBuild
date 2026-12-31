@@ -10,7 +10,7 @@
       "y_scale": 0.5,
       "formula": "review_image_coordinate = hocr_coordinate * scale"
     },
-    "selection_rule": "Include a word box when its center is inside the declared region and its hOCR word-box height is at least the declared minimum. Complete word boxes are retained even when their edges extend slightly beyond the region."
+    "selection_rule": "Include a word box when its center is inside the declared region and its hOCR word-box height is at least the declared minimum. Complete word boxes are retained even when their edges extend slightly beyond the region. For revision-2 passage masks, the included/excluded hOCR line-index lists are applied after the center-in-region and minimum-height filters."
   },
   "sources": [
     {
@@ -26,20 +26,73 @@
         "sha256": "154981379246042b08938a34714c52f4c87e06efbe5d6e0589dd06765d58eaa4"
       },
       "hocr": {
-        "page_bbox": [0, 0, 2840, 4248],
+        "page_bbox": [
+          0,
+          0,
+          2840,
+          4248
+        ],
         "file_sha256": "94317b23ec04a2b3fd98a0d6e8f98abd72aa8ab8c72ca427479760e779ed1b5a",
         "page_fragment_sha256": "42cd576260bfe22ce6517e43c7cf25a50e4a86e48863c7b54bf3d6b170458ac8",
         "page_index_sha256": "42b1dff63c6c6be3f0da00e8caf20805439a93b29c09d974824e1226db1ad65e"
       },
       "main_text_mask": {
-        "bbox_hocr": [900, 1370, 2120, 3360],
+        "bbox_hocr": [
+          900,
+          1370,
+          2120,
+          3360
+        ],
         "minimum_word_height_hocr_px": 35,
-        "candidate_word_box_count": 237,
-        "candidate_line_count": 33,
-        "candidate_word_bbox_union_hocr": [819, 1378, 2197, 3357],
+        "candidate_word_box_count": 112,
+        "candidate_line_count": 17,
+        "candidate_word_bbox_union_hocr": [
+          819,
+          1378,
+          2197,
+          2463
+        ],
         "visual_overlay_reviewed": true,
         "commentary_separation_fully_verified": false,
-        "mask_note": "The central main-text column is captured. The small inset Hasagot HaRa'avad note is not selected by the 35-pixel word-height filter in the reviewed overlay. Remaining word-level exclusions still require exact transcription and manual review."
+        "mask_note": "Revision 2 retains hOCR lines 75-85 and 102-107. Visual review identified and excluded the HaRaavad heading/note fragments on lines 95, 99 and 101, plus the following halakhah beginning on line 108 and continuing through the lower lines. The filtered geometry contains 112 word boxes across 17 lines. A reference-text comparison contains 118 tokens, so the mask still has a six-token coverage gap on that comparison; exact text coverage and deterministic commentary separation remain pending.",
+        "mask_revision": 2,
+        "included_hocr_line_indices": [
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "excluded_hocr_line_indices": [
+          95,
+          99,
+          101,
+          108,
+          109,
+          110,
+          111,
+          112,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121
+        ]
       },
       "source_review": {
         "edition_and_colophon_identified": false,
@@ -63,20 +116,55 @@
         "sha256": "3c3cc3984a1a4b06a547fbd2046c1e9fc9dc5178f928c93e89c08167c1c0f8d8"
       },
       "hocr": {
-        "page_bbox": [0, 0, 2886, 4165],
+        "page_bbox": [
+          0,
+          0,
+          2886,
+          4165
+        ],
         "file_sha256": "3f5b77a91f87b5e6d869f6c76375d0143cdc43f4f9a0eccf7cd48f5062ae3130",
         "page_fragment_sha256": "a53133c43ef4dbab3293724007582ba1e344c90f97124d564c3bf7f235a9e86b",
         "page_index_sha256": "9d8f58116993d0c4028aa7b2bcc693fbcd0d3137c8675ad4ee3a9e47baab047b"
       },
       "main_text_mask": {
-        "bbox_hocr": [860, 1150, 2045, 2190],
+        "bbox_hocr": [
+          860,
+          1150,
+          2045,
+          2190
+        ],
         "minimum_word_height_hocr_px": 35,
-        "candidate_word_box_count": 135,
-        "candidate_line_count": 15,
-        "candidate_word_bbox_union_hocr": [866, 1155, 2042, 2186],
+        "candidate_word_box_count": 126,
+        "candidate_line_count": 14,
+        "candidate_word_bbox_union_hocr": [
+          866,
+          1155,
+          2039,
+          2109
+        ],
         "visual_overlay_reviewed": true,
         "commentary_separation_fully_verified": false,
-        "mask_note": "The central main-text column of halakhah א is captured. The lower boundary is before the beginning of halakhah ב. The separate commentary columns remain outside the selected region."
+        "mask_note": "Revision 2 retains hOCR lines 38-51 and excludes line 52, which contains the beginning of the following halakhah ב. The filtered geometry contains 126 word boxes across 14 lines. The central body and adjacent commentary columns were visually reviewed, but exact character transcription and complete deterministic commentary separation remain pending.",
+        "mask_revision": 2,
+        "included_hocr_line_indices": [
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "excluded_hocr_line_indices": [
+          52
+        ]
       },
       "source_review": {
         "edition_and_colophon_identified": false,
