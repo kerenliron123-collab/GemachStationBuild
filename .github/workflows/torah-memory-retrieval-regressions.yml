@@ -69,7 +69,7 @@ jobs:
             lab/sentence_learning/analyze_source_fidelity_errors.py \
             lab/sentence_learning/validate_rambam_source_approval_packet.py \
             lab/sentence_learning/rambam_volume_iv_ocr_probe.py \
-            lab/sentence_learning/prepare_rambam_prompt_hashes.py
+            lab/sentence_learning/prepare_rambam_prompt_hashes.py \
             lab/sentence_learning/inspect_dictalm_openai_runtime.py
       - name: Verify approved runtime retrieval memory bundle
         working-directory: lab/sentence_learning
