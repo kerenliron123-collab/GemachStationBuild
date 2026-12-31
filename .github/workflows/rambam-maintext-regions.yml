@@ -1,0 +1,51 @@
+name: Map Rambam main-text line regions from page-specific hOCR
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/rambam-maintext-regions.yml
+      - lab/training_data/map_rambam_maintext_regions.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rambam-maintext-regions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  map-regions:
+    name: Map volume ${{ matrix.volume }} main text
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - item_id: sefermishnehtora038800
+            volume: III
+          - item_id: sefermishnehtora048800
+            volume: IV
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile region mapper
+        run: python -m py_compile lab/training_data/map_rambam_maintext_regions.py
+      - name: Retrieve only selected hOCR page byte range and map matching lines
+        run: |
+          python lab/training_data/map_rambam_maintext_regions.py \
+            --item-id '${{ matrix.item_id }}' \
+            --output 'build/rambam-maintext-regions-${{ matrix.volume }}.json'
+      - name: Upload geometry metadata only
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-maintext-regions-volume-${{ matrix.volume }}
+          path: build/rambam-maintext-regions-${{ matrix.volume }}.json
+          if-no-files-found: error
+          retention-days: 30
