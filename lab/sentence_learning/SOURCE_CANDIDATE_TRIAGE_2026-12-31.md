@@ -325,3 +325,40 @@
 **הצעד המדויק הבא:** לקבל JSON מפלט Search API לחיפוש לפי `system_number=990019360380205171`, לאשר אם `NNL_ALEPH21189607140005171` מופיע כ-Identifier, ואז להשתמש בערך שאומת בלבד ב-IIIF. אם לא ניתן להגיע ל-API מבחוץ, יש לבקש מהספרייה הלאומית את RecordId/Identifier או Manifest של הרשומה.
 
 **סטטוס:** זוהה מועמד DOCID, אך עדיין 0 דפים מאומתים מתוך הסריקה; אין תמלול, OCR, SHA חדש או הרשאה חדשה.
+
+
+## מיפוי קובצי העזר המדויקים בארכיון — 31 בדצמבר 2026
+
+דף הפריט הרשמי של Internet Archive נפתח ונבדק. הוא מזהה את הפריט `sefermishnehtora048800`, כרך ד׳, שנת 1900, ומפרט את הקישורים הבאים באזור DOWNLOAD OPTIONS:
+
+1. **FULL TEXT** — הקישור נפתח לכתובת:
+   `https://archive.org/stream/sefermishnehtora048800/sefermishnehtora048800_djvu.txt`
+2. **OCR SEARCH TEXT** — הקישור נפתח לכתובת:
+   `https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_hocr_searchtext.txt.gz`
+3. **PAGE NUMBERS JSON** — הקישור נפתח לכתובת:
+   `https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_page_numbers.json`
+4. **HOCR** — קובץ HOCR זמין גם כקישור הורדה נפרד בדף הפריט.
+5. **PDF** ועמודי JP2 מקוריים/מעובדים מוצגים כאפשרויות הורדה נפרדות.
+
+דף הפריט מדווח: 906 עמודים, OCR באמצעות ABBYY FineReader 11.0, ומספור שמתחדש בכל חלק. אין תוכן עניינים. הנתונים האלו מאומתים מן המטא־דאטה של דף הפריט; תוכן קובצי העזר עצמם לא התקבל בסשן הנוכחי.
+
+**ניסיונות גישה שבוצעו:** פתיחה דרך כלי הגלישה של שלוש כתובות הקבצים החזירה `not accessible`; הורדה דרך סביבת העבודה נכשלה. בדיקת DNS מקומית ל-`archive.org` ול-`api.archivelab.org` החזירה `Temporary failure in name resolution`. לכן לא נקראו קובצי OCR/JSON ולא ניתן לדווח על תוצאות חיפוש או מספרי עמוד.
+
+### API חלופי לאיתור טקסט ועמודים
+
+תיעוד IA מתאר:
+- `https://api.archivelab.org/books/sefermishnehtora048800/searchinside?q=...` — חיפוש טקסט עם page, קטע תואם וקואורדינטות.
+- `https://api.archivelab.org/books/sefermishnehtora048800/pages` — רשימת עמודים.
+- `https://api.archivelab.org/books/sefermishnehtora048800/pages/{page}` — תמונת עמוד.
+- BookReader JSON API יכול לספק את מפת הדפים, לאחר קבלת `server` ו-`itemPath` ממטא־דאטת הפריט.
+
+גם endpoint החיפוש של Archive Labs לא נפתח בכלי הגלישה; הרשת של סביבת העבודה לא פתרה DNS. אין לנסות לייצר מספרי עמוד או כתובות תמונה מתוך page index ללא קבלת המיפוי.
+
+**צעד אופרטיבי מדויק:** כאשר תתאפשר גישה לרשת או הורדת קבצים, למשוך קודם את `*_page_numbers.json` ואת `*_djvu.txt`/ `*_hocr_searchtext.txt.gz`; לאתר מופעים של כותרת הלכות עבדים וסעיפי א׳:א׳, א׳:ב׳, א׳:ד׳, א׳:ה׳, א׳:ו׳; למפות כל מופע ל-page index ולמספר הדפוס; לאחר מכן לפתוח את תמונת העמוד המתאימה ולוודא חזותית את הכותרת ואת גוף הסעיף. OCR משמש איתור בלבד ולא ראיית נוסח סופית.
+
+### מסקנת מצב
+
+- נמצאו ונרשמו קישורים מדויקים לקובצי העזר, אך הקבצים עצמם לא נמשכו.
+- לא בוצע OCR בסביבת העבודה, לא הופק תמלול חדש ולא נוצר SHA חדש.
+- מיקום עמודי הלכות עבדים נשאר pending.
+- 0/60 מקורות חדשים בעלי כל האישורים; אין inference, Blind, GPU או אימון.
