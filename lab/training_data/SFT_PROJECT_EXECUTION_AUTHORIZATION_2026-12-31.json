@@ -79,7 +79,17 @@
     "trainer_authorization_validation_run_id": 53003756091,
     "trainer_authorization_validation_conclusion": "success",
     "full_sentence_learning_validation_run_id": 53003756052,
-    "full_sentence_learning_validation_conclusion": "success"
+    "full_sentence_learning_validation_conclusion": "success",
+    "canonical_live_artifact_preflight_run_id": 53005183926,
+    "canonical_live_artifact_preflight_conclusion": "success",
+    "canonical_live_artifact_preflight_commit": "fa65a639219dafff77df5f62afa798d57c3836df",
+    "canonical_live_artifact_preflight_provenance_records_verified": 39774,
+    "canonical_live_artifact_preflight_train_examples": 33144,
+    "canonical_live_artifact_preflight_validation_examples": 6630,
+    "canonical_live_artifact_preflight_public_test_examples": 5300,
+    "canonical_live_artifact_preflight_public_test_parsed": false,
+    "canonical_live_artifact_preflight_training_started": false,
+    "canonical_live_artifact_preflight_model_weights_changed": false
   },
   "immutable_artifact_handling": {
     "preserve_embedded_manifest_and_provenance_flags": true,
@@ -92,7 +102,7 @@
     "model_weights_changed": false,
     "main_or_production_modified": false,
     "branch_merged": false,
-    "status": "PROJECT_AUTHORIZATION_RECORDED_AND_TRAINER_INTEGRATION_VALIDATED_EXECUTION_BLOCKED_BY_BLIND_QUALITY_GATE"
+    "status": "CANONICAL_DATASET_LIVE_PREFLIGHT_PASSED_EXECUTION_BLOCKED_BY_BLIND_QUALITY_GATE"
   },
   "runtime_evidence": {
     "branch": "torah-ws3-gpu-runtime-20261230",
