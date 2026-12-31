@@ -60,3 +60,21 @@
 ## גבולות שבוצעו
 
 לא נשלחה פנייה לבעלים או לספרייה; לא נבנה dataset; לא שונו Train/Validation/Test/Blind; לא הופעל SFT/LoRA ולא שונו משקולות.
+
+
+## עדכון Image API — גישה לתמונת כתב־היד, 31.12.2026
+
+ה־Presentation manifest של אותה רשומת NLI החזיר HTTP 403, אך בדיקה נפרדת דרך Image API הצליחה עבור מזהה התמונה `FL138572573`:
+
+- `info.json`: HTTP 200; מידות המקור המדווחות: 5247×7356.
+- תצוגה 576px: הורדה הצליחה, 147,896 bytes, SHA-256 `2fb7f20edb9352e3a0a5690ffc3fb95a23542bf7b4dcb7076610173c1b39cab9`.
+- תצוגה רחבה: `full/2400,/0/default.jpg`, HTTP 200, 2400×3365, 1,689,907 bytes, SHA-256 `ad3ab5d8e452ffee40a02ecb575756c518d9fb221f343b464d4487d6b37dddcb`.
+- הקובץ ברוחב 2400 נפתח ונבדק חזותית. נראים שני צדדי כתב־יד וסימוני עזר לטיניים דמויי מספרי עמודים; חלקים ניכרים מרוחים/פגועים. הסימונים נשמרים כרמזי איתור בלבד, לא כמיפוי מאומת.
+- שלושה מזהי תמונה נוספים שנבדקו באותה הרצה (`FL222593037`, `FL225568324`, `FL228883508`) החזירו HTTP 500 ב-`info.json`; אין להסיק מכך שהפריטים עצמם חסרי סריקה, אלא שהמזהים/השירות לא החזירו מידע במסלול זה.
+
+הרצות:
+- [IIIF image API preview probe 53024181313](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024181313) — success; artifact `18353728719`.
+- [Large preview probe 53024362991](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024362991) — success; artifact `18353388762`.
+- Artifact `18353388762` כולל דוח ועותק JPEG ברוחב 2400; אין בו טקסט מתומלל.
+
+העדכון משפר את מצב הגישה מ-`thumbnail_only` לתמונת עמוד אחת שהורדה ונבדקה חזותית, אך אינו סוגר את הסריקה המלאה או את מיפוי העלים. אין תעתיק, אין SHA-256 של קובץ מקור מלא, אין התאמה תו-לתו, ואין הרשאת אימון. הסטטוס נשאר `training_authorized=false`, `dataset_imported=false`, `model_weights_changed=false`.
