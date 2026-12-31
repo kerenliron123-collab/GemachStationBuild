@@ -535,3 +535,14 @@ A second visual pass inspected the selected word boxes themselves, rather than o
 - The earlier run [53026544157](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026544157) was cancelled during rapid sequential updates; it is superseded by the successful run above.
 - This validates the metadata, revision-2 line-index filters, counts/unions and false safety flags. It does not prove exact source transcription, commentary classification beyond the visual exclusions, edition identity, or rights.
 - No OCR/source text, dataset import, SFT/LoRA, weight change, blind data access, main/production edit, or merge occurred.
+
+
+## 22. Per-line geometry checks — 31 December 2026
+
+The geometry map now records a compact geometry-only summary for every retained hOCR line: line index, selected word-box count and the union of the selected word-box rectangles. No OCR text is present in these summaries.
+
+- Beit Habechirah 4:1: 17 retained lines; their individual word-box counts sum to **112**, and their per-line unions recompute the overall union [819,1378,2197,2463].
+- Avadim 1:1: 14 retained lines; their counts sum to **126**, and their per-line unions recompute [866,1155,2039,2109].
+- The validator now checks each line summary, validates its bbox, verifies that its center lies within the declared region, confirms exact line-index ordering, recomputes the total count, and recomputes the overall union.
+- The expanded validator CI [run 53027090100](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53027090100) completed successfully. Python compilation and the full map/gate validation both passed.
+- This is stronger internal consistency/reproducibility for the geometry map, not full transcription or rights approval. No source text was retained or imported; training/LoRA/weights, blind data, main, production and merge remain untouched.
