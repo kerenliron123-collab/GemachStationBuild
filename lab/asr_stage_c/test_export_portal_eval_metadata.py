@@ -99,6 +99,18 @@ class PortalEvalMetadataExportTests(unittest.TestCase):
         self.assertFalse(report["audio_column_read"])
         self.assertFalse(report["transcript_or_text_column_read"])
 
+    def test_report_preserves_requested_train_split(self):
+        report = build_report(
+            [], 8286, "default", "main-rev", "main-rev",
+            "parquet-rev", "parquet-rev", [], [],
+            "complete_metadata_export_no_audio_no_transcript",
+            split="train",
+        )
+        self.assertEqual(report["original_split"], "train")
+        self.assertEqual(report["expected_rows"], 8286)
+        self.assertFalse(report["audio_column_read"])
+        self.assertFalse(report["transcript_or_text_column_read"])
+
     def test_429_report_records_retry_after_without_retrying(self):
         exc = ExportBlocked("http_429_rate_limited", "rate limited", 429, "60")
         report = build_report([], 437, "default", "m", None, "p", None, [], [], "blocked", exc)
