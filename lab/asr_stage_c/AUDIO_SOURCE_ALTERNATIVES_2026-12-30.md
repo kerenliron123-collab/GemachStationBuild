@@ -333,3 +333,14 @@ Reference category pages:
 - Maaser Sheni: https://commons.wikimedia.org/wiki/Category:%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%9E%D7%99_%D7%9E%D7%90%D7%99%D7%A8/%D7%9E%D7%A2%D7%A9%D7%A8_%D7%A9%D7%A0%D7%99
 
 **Updated running queue:** 39/39 category counts; 1,686 raw category entries; complete Ogg lists explicitly confirmed for Eruvin (65) and Peah (71); six further category lists spot-checked; 9 same-daf/same-rounded-duration Peah candidate pairs; one different-duration Sheviit pair; one different-duration Terumot pair. Total CSV rows (excluding header): 11. Fourteen individual Ogg file pages inspected, with file-page SHA1 visible for selected pages only. No full 39-category metadata export, no complete deduplication, no local full-file SHA-256, no rights clearance, no aligned references and no blind-review admissions. No audio download, inference, training or weight modification.
+
+
+## Global Hebrew audio category cross-check — 31 December 2026
+
+The Commons parent still reports 39 tractate subcategories. A separate `Category:Audio files in Hebrew` listing (1,735 total files; first 200 displayed) contains many `ירושלמי מאיר` Ogg records with durations and sizes, including Bava Batra (34-file series), Bava Metzia (37), Bava Kamma (44), Beitzah, Challah and additional tractates. This is an independent category-index cross-check that the visible series files are audio, but it does not prove every one of the 1,686 parent-child category entries has a unique recording identity or a fully inspected Ogg MIME field.
+
+**Additional Challah daf-d variant:** The global audio-category listing contains `הירושלמי מאיר מסכת חלה דף ד.ogg` at 18:52 / 8.57 MB and `ירושלמי המאיר מסכת חלה דף ד.ogg` at 18:52 / 9.15 MB. Similar daf label and displayed duration with different file size; author/source/license fields for both exact file pages were not checked in this pass. Queue as `possible_variant_pending_file_page_review`; do not treat as a confirmed duplicate or assume the same rights holder.
+
+Source: https://commons.wikimedia.org/wiki/Category:Audio_files_in_Hebrew . The category is broader than this project and is an index only; use the exact Commons file page as the canonical record for metadata and licensing.
+
+**Updated pair queue:** 9 Peah same-daf/same-rounded-duration pairs; Sheviit daf א and Terumot daf נ different-duration variants; Challah daf ד possible same-duration variant with creator/license pending. Total: 12 pair/variant rows in CSV (excluding header). Full-file SHA-256, comprehensive SHA1 census, license clearance, exact text alignment and blind-review admission remain zero.
