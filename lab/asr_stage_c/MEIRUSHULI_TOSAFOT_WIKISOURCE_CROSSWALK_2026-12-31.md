@@ -79,3 +79,12 @@ This route is **candidate-only, not yet approved**. Before treating it as the tr
 Do not use Sefaria's separately listed English translation or other translation layer. The Public Domain label applies to the identified Vilna Edition text, not automatically to unrelated translations, annotations, modern paraphrases or the audio. This is a promising alternative to the Wikisource CC BY-SA layer; it is not a completed legal sign-off or a replacement for the audio listening gate.
 
 Evidence checked: [Sefaria Tosafot on Pesachim collection and Daf 49a index](https://www.sefaria.org/Tosafot_on_Pesachim); [Sefaria Tosafot on Pesachim segment metadata showing Vilna Edition / NLI / Public Domain](https://www.sefaria.org/Tosafot_on_Pesachim.3b.11.1?lang=en&with=About); [candidate Pesachim 49a:5:2 locator](https://torahlm.org/web/book/Tosafot%20on%20Pesachim/r/49a).
+
+
+## Four-tractate Sefaria Vilna license probe — 31 December 2026
+
+The Sefaria versions endpoint returned HTTP 200 for all four Hebrew Tosafot indexes — Shabbat, Eruvin, Pesachim and Berakhot. Each exposed the Hebrew `Vilna Edition`, source NLI catalogue record `NNL_ALEPH001300957`, license `Public Domain`. Workflow [53030122213](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53030122213), artifact `18356536942`. This verifies the version metadata only; exact candidate-to-segment mapping and full audio alignment remain pending except for the single Pesachim 49a:5 locator described in the technical-QA report.
+
+A bounded filename-to-Sefaria mapper and unit tests have been added as `map_meirushuli_candidates_to_sefaria.py` and `test_map_meirushuli_candidates_to_sefaria.py`. The associated workflow selects up to 25 transcript-marker candidates per tractate, requests the page-level Hebrew segments, and independently checks any proposed canonical segment. It persists only locators, license metadata, match status and hashes; no full text or audio is persisted. The result is not a training or evaluation manifest.
+
+Full rights-probe note: `MEIRUSHULI_SEFARIA_FOUR_TRACTATE_RIGHTS_PROBE_2026-12-31.md`.
