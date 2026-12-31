@@ -49,8 +49,8 @@ class ShortlistTests(unittest.TestCase):
                 sha=f"{len(mappings)+1:040x}"
                 mappings.append(mapped(t,i+1,sha,status="no_exact_incipit_match_pending"))
                 commons_rows.append(commons(sha))
-        selected=module.select_sample(mappings,commons_rows,1,60,180)
-        self.assertEqual(len(selected),0)
+        with self.assertRaisesRegex(ValueError, "only 0 eligible candidates"):
+            module.select_sample(mappings,commons_rows,1,60,180)
     def test_needs_unique_source_labels(self):
         mappings=[];commons_rows=[]
         for t in module.TRACTATES:
