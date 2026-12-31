@@ -8,8 +8,9 @@ Status: `CREATOR_METADATA_EXPORTED_437_OF_437; PER_RECORDING_RIGHTS_STILL_PENDIN
 
 The metadata-only Parquet exporter was extended to include `metadata.creator` in its explicit allowlist. No audio or transcript/text column was added.
 
-- Successful GitHub Actions export: [run 53007060105](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007060105).
-- Artifact: [portal-eval-identity-metadata-only](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007060105/artifacts/18346983578), ID `18346983578`.
+- Initial successful export: [run 53007060105](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007060105), artifact `18346983578`.
+- Repeat after contract-test update: [run 53007079414](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007079414), artifact [`18347102275`](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007079414/artifacts/18347102275), success.
+- The repeat export used the updated creator projection and test suite and independently reproduced the same 437/437-row result.
 - Rows: 437/437, unique indexes 437, missing rows 0.
 - Parquet projection: `metadata.creator`, `metadata.duration`, `metadata.entry_id`, `metadata.number_of_segments`, `metadata.quality_score`, `metadata.seek`, `metadata.source`.
 - Main dataset revision: `c2471a089ab8035a33201dfa607a88c6e36e7214`.
