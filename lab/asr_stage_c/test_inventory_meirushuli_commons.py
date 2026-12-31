@@ -62,6 +62,12 @@ class MeirushuliInventoryTests(unittest.TestCase):
             ["File:תוס פסחים א א.ogg", "File:תוס עירובין ב ב.oga"],
         )
 
+    def test_title_normalization_collapses_spacing(self):
+        self.assertEqual(
+            normalize_title_key("File:תוס_פסחים__א   א.ogg"),
+            "File:תוס פסחים א א.ogg",
+        )
+
     def test_allimages_rejects_invalid_limit(self):
         with self.assertRaises(ValueError):
             fetch_user_file_rows(api_request=FakeApi([]), page_limit=501)
