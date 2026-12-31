@@ -234,3 +234,12 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 - The region-map validator now enforces the revision-2 counts, unions and line-index lists. Previous 237/33 and 135/15 values are historical only.
 - This correction improves spatial exclusion but does not prove exact transcription, full commentary separation, edition/colophon, or rights. No source text was exported, no data imported, and no training/LoRA/weight change occurred.
 - Full audit: [section 20](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#20-revision-2-word-box-filtering--commentary-and-next-halakhah-exclusions).
+
+
+## Revision-2 Rambam validator — CI passed
+
+- GitHub Actions run [53026549396](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026549396) completed successfully. Job `validate-region-map`, Python compilation, and the metadata/safety-gate validation all passed.
+- The cancelled earlier run [53026544157](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026544157) was superseded by the successful run.
+- This confirms the revision-2 region-map metadata and the preserved false training/data/production controls only. It does not verify full source text, all commentary exclusions, edition/colophon, or rights.
+- No dataset import, SFT/LoRA, weight update, blind-data access, main/production change or merge.
+- Detail: [Rambam alternate-source audit, section 21](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#21-revision-2-validation-ci--31-december-2026).
