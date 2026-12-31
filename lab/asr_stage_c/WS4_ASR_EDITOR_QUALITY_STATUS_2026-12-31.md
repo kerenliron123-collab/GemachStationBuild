@@ -177,3 +177,19 @@ Detailed report: `lab/asr_stage_c/PORTAL_EVAL_PENDING_SOURCE_ALIAS_AUDIT_2026-12
 - Next decisive evidence is the source owner's authoritative SRT-to-audio registry/canonical IDs, or (only after per-recording rights approval) authorized audio plus SHA-256 comparison to the full old source-audio hash inventory.
 
 The report was committed to this research branch. No code or production file changed. No main update, merge or deployment.
+
+
+## Source-code SRT-to-original-audio crosswalk — 31 December 2026 continuation
+
+New report: `lab/asr_stage_c/PORTAL_EVAL_SOURCE_AUDIO_CROSSWALK_2026-12-31.md`.
+
+- Inspected the dataset-curator's public source repository `shaiengel/aligner`, current main commit `2d86702ef0a543570b588ae2369d87c872c9e9d2` (5 August 2025), read-only.
+- The preparation code pairs audio and SRT paths using the same index; stores the SRT filename as `source_id`; and computes `source_entry_id=uuid5(NAMESPACE_DNS, source_id)`. The dataset serialization stores `audio.path` as this source-entry ID, so it is not an audio-content hash.
+- Recomputed UUID5 from each exact SRT basename in the pending worklist: **121/121** source groups matched exactly, 0 mismatches.
+- Found explicit paired SRT/MP3 templates for five source series: `01_BR`, `02_SB`, `03_ER`, `04_PS`, `06_YM`. They cover **74 groups / 102 rows** and give expected original MP3 names and local repo_audio directories.
+- The other seven source series `07_SK`, `08_BZ`, `09_RH`, `10_TN`, `11_MG`, `12_MD`, `13_HG` cover **47 groups / 55 rows**; the inspected public generator does not give explicit audio directory/file templates for them. Their .mp3 basenames are candidate-only; no directories are inferred.
+- Original `repo_audio`/SRT folders are excluded by that repository's .gitignore and are not in the public repository. No original MP3 files or hashes were available.
+- This improves source lineage but does not clear the fresh-test gate: 0 source MP3s acquired, 0 new audio SHA-256s, 0 per-source rights approvals, 0 human-reviewed blind references, and 0 new independent recordings admitted. All 121 groups stay pending for content-hash identity and rights review.
+- Next decisive evidence: owner's canonical source registry and source-level reuse authorization; after rights approval, obtain originals through an authorized route and compute full-recording SHA-256 versus all 434 prior source-audio hashes.
+
+No audio or transcript bytes were fetched, and no inference, training, weights, main/production changes, merge or deployment occurred.
