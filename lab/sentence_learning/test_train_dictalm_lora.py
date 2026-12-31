@@ -115,14 +115,20 @@ class TrainDictalmLoraTests(unittest.TestCase):
         with gzip.open(provenance_path, "wt", encoding="utf-8") as handle:
             for row in provenance_rows:
                 handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        test_provenance_path = root / "provenance" / "test_provenance.jsonl.gz"
+        with gzip.open(test_provenance_path, "wt", encoding="utf-8") as handle:
+            handle.write("")
         dataset_file_sha256 = {
             f"{split}.jsonl": hashlib.sha256(
                 (root / f"{split}.jsonl").read_bytes()
             ).hexdigest()
-            for split in ("train", "validation")
+            for split in ("train", "validation", "test")
         }
-        dataset_file_sha256["train_validation_provenance.jsonl.gz"] = hashlib.sha256(
+        dataset_file_sha256["provenance/train_validation_provenance.jsonl.gz"] = hashlib.sha256(
             provenance_path.read_bytes()
+        ).hexdigest()
+        dataset_file_sha256["provenance/test_provenance.jsonl.gz"] = hashlib.sha256(
+            test_provenance_path.read_bytes()
         ).hexdigest()
         manifest = {
             "schema_version": "torah-sft-preflight-v1",
@@ -130,7 +136,12 @@ class TrainDictalmLoraTests(unittest.TestCase):
             "model_target": "dicta-il/DictaLM-3.0-1.7B-Instruct",
             "training_started": False,
             "test_split_reserved_for_final_evaluation": True,
-            "test_split_reserved_for_final_blind_evaluation": True,
+            "test_split_reserved_for_final_blind_evaluation": False,
+            "test_split_kind": "public_nonblind",
+            "test_split_is_blind": False,
+            "test_split_public": True,
+            "test_split_content_used_for_training": False,
+            "test_split_used_for_blind_quality_gate": False,
             "test_split_loaded_for_training": False,
             "test_split_read_for_training": False,
             "source_groups_are_disjoint": True,
@@ -186,6 +197,8 @@ class TrainDictalmLoraTests(unittest.TestCase):
                 )
             self.assertEqual(bundle["test_example_count"], 2)
             self.assertFalse(bundle["test_split_read_for_training"])
+            self.assertFalse(bundle["test_split_content_parsed"])
+            self.assertEqual(bundle["test_split_kind"], "public_nonblind")
             self.assertFalse(bundle["project_training_run_authorized"])
 
     def test_tanach_dataset_requires_exact_snapshot_and_publisher_permission(self):
