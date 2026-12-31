@@ -207,3 +207,19 @@ The Hugging Face alias `portal-daf-yomi/daf-yomi-talmud-whisper-training` redire
 The existing Stage-C import artifact was built from the `train` split: 8,286 source rows were inspected, 434 source recordings accepted and 694 aligned chunks generated. The previously inspected 73-clip test is inside that old Stage-C split and remains non-confirmatory. The separate 437-row `eval` split is a **candidate reserve**, not yet a fresh test: one bounded Viewer page returned 77 rows with `source` / `entry_id` metadata, but further paging was rate-limited (HTTP 429). No complete distinct-recording count, no old/new source crosswalk, and no recording-level overlap audit has been completed. Do not equate 437 rows with 437 independent recordings.
 
 No audio payload or complete transcript dataset was downloaded, and no row was imported. Before treating any part of `eval` as new test material, export metadata only, compare every `source` / `entry_id` against the full old import plus all three old splits, verify at least 20 distinct recording groups, and then obtain rights confirmation and human-review each selected reference with ASR suggestions hidden. The same dataset's declared CC-BY-4.0 label is not a substitute for checking the underlying source terms or the accuracy of machine-produced transcript segments.
+
+
+## Yerushalmi Meir Commons audio candidate — 31 December 2026 continuation
+
+New report: `lab/asr_stage_c/YERUSHALMI_MEIR_COMMONS_AUDIO_CANDIDATE_AUDIT_2026-12-31.md`.
+
+- Identified public Commons category `Category:ירושלמי מאיר`, with 39 tractate subcategories. Nineteen visible subcategory counts total **771 Commons file entries** (not deduplicated recording identities).
+- Individually checked 13 Ogg file pages across Berakhot, Shekalim, Kiddushin, Sanhedrin, Ketubot, Peah, Pesachim, Sheviit and Chagigah. All 13 name author `מאירושולי`, source Own work, and CC BY-SA 4.0.
+- Duration examples range from 4:57 to 28:25. A sample metadata CSV is available at `/mnt/data/yerushalmi-meir-sample.csv` for this conversation; it contains 13 file-page references and Commons checksums only where directly visible.
+- Commons file pages link to Hebrew Wikisource `ביאור:ירושלמי מאיר` subpages. These are marked `לא בדוק`; some include a Leiden text layout and a separate modern `באר משה` explanatory layer. Do not assume the whole page is the audio transcript; keep classical Yerushalmi text and commentary separate.
+- Correct lane: `gemara_reading`, not spontaneous `gemara_shiur`.
+- Creator metadata points to one author/uploader. Voice has not been acoustically reviewed; no speaker diversity or independent original recording hashes are claimed.
+- CC BY-SA 4.0 audio license and separate Wikisource text rights require project-specific review of model-weight/derivative implications. Rights-approved rows: 0; audio acquired: 0; local SHA-256: 0; human-reviewed labels: 0; training/inference: 0.
+- Next: complete all 39 subcategory file inventory, deduplicate by Commons SHA1, resolve CC BY-SA model-use/text rights, then only after clearance obtain originals and calculate full-file SHA256 against prior corpus material.
+
+No audio or transcript content was downloaded, no inference/training/weight edit occurred, and main/production remained untouched.
