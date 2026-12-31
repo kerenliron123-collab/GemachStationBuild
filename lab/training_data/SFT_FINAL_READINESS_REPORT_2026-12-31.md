@@ -200,7 +200,7 @@
 - ההרשאה אינה מעניקה זכויות למקורות הנוספים שנותרו pending; 15 הרשומות נשארות `training_authorized=false`.
 - היקף המקור היחיד שאושר מצד המפרסם הוא Tanach.us UXLC 2.6 build 27.7, ורק קובצי ה-XML העבריים הלא מסומנים שהוגדרו ברישום הזכויות.
 
-**ההבחנה החשובה:** הרשאת הפרויקט קיימת, אך אין עדיין הרשאה לבצע ריצה בפועל. שער האיכות העיוור עדיין `blind_quality_gate_passed=false`; מחיצת Test הציבורית אינה עיוורת ואינה יכולה להחליף אותו. לפיכך `execution_eligible_now=false`, `training_started=false`, `model_weights_changed=false`.
+**ההבחנה החשובה:** הרשאת הפרויקט קיימת ומשולבת במאמן, אך אין עדיין זכאות להפעלת ריצה בפועל. שער האיכות העיוור עדיין `blind_quality_gate_passed=false`; מחיצת Test הציבורית אינה עיוורת ואינה יכולה להחליף אותו. לפיכך `execution_eligible_now=false`, `training_started=false`, `model_weights_changed=false`.
 
 אין לשכתב את ה-manifest או את רשומות ה-provenance של הארטיפקט כדי לשנות בדיעבד את דגלי `training_execution_authorized=false` או `project_training_run_authorized=false` שהוטבעו בעת בנייתו. הרשומה החדשה היא אישור פרויקט נפרד, לא שינוי היסטורי בארטיפקט.
 
@@ -220,7 +220,7 @@
 - ריצת Kaggle המקורית [52832050601](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832050601) לא הסתיימה בזרימת איסוף הארטיפקט: ההליך בוטל בזמן הורדת תיקיית הפלט, שכללה גם את סביבת ה-venv. לכן אין ארטיפקט סופי של הרצת ה-GPU הזאת, אף שפלט הטעינה עצמה מופיע ביומנים.
 - ניסיון אחר [52828613272](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52828613272) נכשל בהקמת venv עקב `ensurepip`; ניסיונות נוספים סירבו לפתוח session נוסף כאשר ה-notebook הקיים דווח כ-`RUNNING`. ניסיון אחד נכשל קודם לכן ב-403 של Kaggle בעת רשימת notebooks.
 
-**מסקנה:** קיימת ראיה ממשית לכך ש-DictaLM נטען לקריאה בלבד על שני T4, ולכן התאמת checkpoint וזיכרון בסיסי הודגמו. עם זאת, אין עדיין ריצת אימון SFT/LoRA, מדידת throughput/steps-per-second, מדידת peak VRAM במהלך אימון או הוכחת יציבות לאורך epochs. אין לסמן `gpu_training_ready=true` על בסיס בדיקת טעינה בלבד. אימון נשאר חסום גם על ידי שער האיכות העיוור והרשאת המאמן הנפרדת.
+**מסקנה:** קיימת ראיה ממשית לכך ש-DictaLM נטען לקריאה בלבד על שני T4, ולכן התאמת checkpoint וזיכרון בסיסי הודגמו. עם זאת, אין עדיין ריצת אימון SFT/LoRA, מדידת throughput/steps-per-second, מדידת peak VRAM במהלך אימון או הוכחת יציבות לאורך epochs. אין לסמן `gpu_training_ready=true` על בסיס בדיקת טעינה בלבד. חיבור הרשאת הפרויקט למאמן כבר אומת בקדם־בדיקה מול הארטיפקט האמיתי; האימון נשאר חסום בשלב זה על ידי שער האיכות העיוור.
 
 ## 14. בדיקת סטטוס Kaggle לאחר השלמת הטעינה — 31.12.2026
 
