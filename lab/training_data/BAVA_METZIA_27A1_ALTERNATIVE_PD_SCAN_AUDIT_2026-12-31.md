@@ -156,3 +156,35 @@
 - `askdigital@duke.edu` נותר נמען בפנייה הראשונה; לא נצפה עבורו NDR.
 - טרם התקבלה תשובה מהותית. אין לראות בשליחה אישור זכויות.
 - המקור נשאר `pending`; `training_authorized=false`; ללא ייבוא או אימון.
+
+## כיוון חלופי חדש — מיפוי כתבי־יד ודפוסים דרך Sefaria — 31.12.2026
+
+נמצא כי Sefaria מפעילה שכבת Manuscripts עבור התלמוד הבבלי, הכוללת:
+- כתב־יד מינכן 95 (1342).
+- דפוס בומברג, ונציה (1523).
+- דפוס וילנא–ראם (1880–1886).
+
+הודעת Sefaria על השקת Manuscripts מציינת במפורש כי כתב־יד מינכן השלם ודפוסי בומברג/ראם זמינים, וכי מיפוי העמודים נעשה בסיוע metadata של הספרייה הלאומית. מדריך Sefaria מסביר שניתן לפתוח Resource Panel מכל קטע בבבלי ולבחור Manuscripts. תיעוד API רשמי מציין endpoint `GET /api/manuscripts/{tref}` המחזיר, בין היתר, `manuscript_slug`, `page_id`, `image_url` ו-`anchorRef`.
+
+### מה נמצא ומה עדיין חסר ל-27a
+- בדפי בדיקה אחרים במסכת (למשל 2a, 30b ו-62a) תוצאות Sefaria מציגות את שלושת מקורות התמונה, ובכתב־יד מינכן גם מזהה עמוד.
+- ניסיון לאמת את מיפוי כ״ז ע״א ישירות דרך עמוד/API של Sefaria לא החזיר את נתוני התמונה בממשק המחקר הנוכחי. לכן אין כרגע `page_id`, תמונה או מיקום עמוד מאומת ל-27a באחד משלושת העדים. אין לנחש מספר עמוד ממיפויים של דפים אחרים.
+- לכתב־יד מינכן: מקור התמונה הוא Bayerische Staatsbibliothek / MDZ (`digitale-sammlungen.de`). מדיניות BSB אומרת שכמעט כל הדיגיטציות זמינות להורדה, אך שימוש מסחרי תלוי בהודעת הזכויות של הפריט; תמונות המסומנות Public Domain ניתנות להורדה ושימוש חופשי. לא נבדקה עדיין הצהרת הזכויות של עמוד מינכן הספציפי.
+- דפוס בומברג מוצג כמקור NLI Rosetta, אך לא נמצאה עדיין התאמת פריט/סריקה/מזהה Rights חד-חד-ערכית לעמוד 27a; אין להשליך אוטומטית זכויות של רשומת NLI אחרת.
+- דפוס רומם ב-Sefaria אינו אותו דבר כהוכחת זכויות לפריט Duke/IA המסוים; נדרש מיפוי פריט נפרד.
+
+### החלטה
+זהו **כיוון איתור חשוב**, לא מקור מאושר. הוא עשוי לספק עדות עצמאית או חלופת סריקה ל-27a, אך אין לייצא ממנו טקסט או לייבא תמונה למאגר לפני:
+1. השגת מזהה תמונה/עמוד מדויק עבור Bava Metzia 27a;
+2. בדיקת צילום ישיר ומיפוי תחילת/סוף המקטע;
+3. בדיקת זכויות וייחוס ברמת אותו פריט/תמונה;
+4. קולציה תו-לתו מול המקטע הקיים.
+
+מקורות:
+- Sefaria, New Feature: Manuscripts: https://voices.sefaria.org/sheets/300725
+- Sefaria Help, How to View Images of Original Manuscripts: https://help.sefaria.org/hc/en-us/articles/20528541163804-How-to-View-Images-of-Original-Manuscripts
+- Sefaria API, Manuscripts: https://developers.sefaria.org/reference/get-manuscripts
+- BSB, Use and Service: https://www.bsb-muenchen.de/en/collections/images/use-and-service/
+- BSB, Download Options / MDZ: https://www.digitale-sammlungen.de/en/p/7455edd7-40d8-44ec-8314-6307884e71b2
+
+No source approval, rights change, text import, source replacement, split change, training or weight update.
