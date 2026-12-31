@@ -11,7 +11,9 @@ on:
       - lab/training_data/build_tanach_uxlc_browser_data.py
       - lab/training_data/test_build_tanach_uxlc_browser_data.py
       - lab/training_data/tanach_us_uxlc_authorization_2026-12-28.json
-      - lab/sentence_learning/WS4_HANDOFF_2026-12-30.md
+      - lab/sentence_learning/WS4_HANDOFF_2026-12-31.md
+      - lab/sentence_learning/editor_runtime_integration.js
+      - lab/sentence_learning/editor_runtime_integration.test.cjs
       - .github/workflows/approved-source-browser-extension.yml
   workflow_dispatch:
 permissions:
@@ -60,6 +62,15 @@ jobs:
             --tanach-data-dir dist/tanach-browser-data \
             --output-dir dist/approved-source-extension-test \
             --match-pattern "http://127.0.0.1/*"
+      - name: Download and verify pinned upstream editor snapshot (read-only)
+        run: |
+          mkdir -p dist/pinned-upstream-editor
+          curl --fail --location --silent --show-error \
+            https://raw.githubusercontent.com/netivdosIL/style-editor-models/5f6d0b6959994189b6cb6caf827240ccd3f4e120/editor/style-editor.html \
+            --output dist/pinned-upstream-editor/style-editor.html
+          actual="$(git hash-object dist/pinned-upstream-editor/style-editor.html)"
+          echo "Pinned editor blob: $actual"
+          test "$actual" = "4ebe8d793f52c0488b56e22bc1c6f63bf39ff871"
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save playwright
@@ -68,6 +79,11 @@ jobs:
         run: |
           xvfb-run -a node lab/sentence_learning/browser_extension/browser_extension_smoke_test.cjs \
             --extension-dir dist/approved-source-extension-test
+      - name: Run live E2E against the pinned read-only upstream editor
+        run: |
+          xvfb-run -a node lab/sentence_learning/browser_extension/live_editor_e2e_smoke_test.cjs \
+            --extension-dir dist/approved-source-extension-test \
+            --editor-html dist/pinned-upstream-editor/style-editor.html
       - uses: actions/upload-artifact@v4
         with:
           name: approved-source-editor-extension-private
