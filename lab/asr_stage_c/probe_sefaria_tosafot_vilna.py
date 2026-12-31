@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Metadata-only Sefaria probe for the Vilna Edition Tosafot on Pesachim.
+
+Fetches version metadata and candidate text refs only. It does not download
+Meirushuli audio, persist the queried Hebrew text, or approve any training row.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import time
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
+
+BASE = "https://www.sefaria.org/api"
+INDEX = "Tosafot_on_Pesachim"
+TARGET_REF = "ושורפו לפני הבירה"
+CANDIDATE_FILE = "File:תוס_פסחים_3_מט_א_ושורפו_לפני_הבירה.ogg"
+CANDIDATE_PAGE = "https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_3_%D7%9E%D7%98_%D7%90_%D7%95%D7%A9%D7%95%D7%A8%D7%A4%D7%95_%D7%9C%D7%A4%D7%A0%D7%99_%D7%94%D7%91%D7%99%D7%A8%D7%94.ogg"
+WIKISOURCE_PAGE = "https://he.wikisource.org/wiki/משתמש:מאירושולי/ביאור:הל%22מ_פסחים_מט_א"
+REFS = ["4", "5", "6", "10", "17"]
+USER_AGENT = (
+    "TorahEditorSefariaMetadataProbe/1.0 "
+    "(https://github.com/kerenliron123-collab/GemachStationBuild; metadata-only)"
+)
+
+
+def get_json(url: str, timeout: int = 45) -> tuple[int, object]:
+    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    try:
+        with urlopen(req, timeout=timeout) as response:
+            return response.status, json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        try:
+            body = exc.read().decode("utf-8", errors="replace")[:1000]
+        except Exception:
+            body = ""
+        return exc.code, {"error": "http_error", "body_excerpt": body}
+    except (URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return 0, {"error": type(exc).__name__, "message": str(exc)[:500]}
+
+
+def walk_strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from walk_strings(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from walk_strings(item)
+
+
+def metadata_fields(payload: object) -> dict:
+    if not isinstance(payload, dict):
+        return {}
+    fields = {}
+    for key in (
+        "ref", "title", "versionTitle", "versionSource", "license",
+        "language", "lang", "status", "versionUrl", "priority", "heVersionTitle",
+        "heVersionSource", "heLicense",
+    ):
+        if key in payload and isinstance(payload[key], (str, int, float, bool, type(None))):
+            fields[key] = payload[key]
+    return fields
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--sleep-seconds", type=float, default=0.5)
+    args = parser.parse_args()
+    if args.sleep_seconds < 0:
+        raise SystemExit("sleep-seconds must be >=0")
+
+    results = {
+        "candidate": {
+            "commons_file": CANDIDATE_FILE,
+            "commons_file_page": CANDIDATE_PAGE,
+            "commons_sha1_from_existing_inventory": "4946fb458b52ca7f3bc011f5fb11ff20fa54e1bc",
+            "duration_seconds_from_existing_inventory": 111.12,
+            "wikisource_page": WIKISOURCE_PAGE,
+            "exact_wikisource_transcript_marker_seen": True,
+        },
+        "sefaria_index": INDEX,
+        "version_endpoint": {},
+        "ref_probes": [],
+        "text_payload_persisted": False,
+        "audio_payload_downloaded": False,
+        "audio_rights_approved": False,
+        "text_rights_approved": False,
+        "training_approval": "not_approved",
+    }
+
+    versions_url = f"{BASE}/texts/versions/{quote(INDEX, safe='_')}"
+    status, payload = get_json(versions_url)
+    results["version_endpoint"] = {
+        "url": versions_url,
+        "http_status": status,
+        "payload_type": type(payload).__name__,
+    }
+    if isinstance(payload, list):
+        results["version_endpoint"]["versions"] = [
+            {
+                key: item.get(key)
+                for key in (
+                    "title", "versionTitle", "versionSource", "language",
+                    "status", "license", "versionUrl", "priority",
+                )
+                if isinstance(item, dict) and key in item
+            }
+            for item in payload
+            if isinstance(item, dict)
+        ]
+    elif isinstance(payload, dict):
+        results["version_endpoint"]["error"] = payload.get("error")
+        results["version_endpoint"]["body_excerpt"] = payload.get("body_excerpt")
+
+    if args.sleep_seconds:
+        time.sleep(args.sleep_seconds)
+
+    for section in REFS:
+        for notation in ("dot", "colon"):
+            if notation == "dot":
+                ref = f"{INDEX}.49a.{section}"
+            else:
+                ref = f"{INDEX}.49a:{section}"
+            path = quote(ref, safe="._:-")
+            query = urlencode({"context": "0", "pad": "0", "commentary": "0"})
+            url = f"{BASE}/texts/{path}?{query}"
+            http_status, data = get_json(url)
+            strings = list(walk_strings(data))
+            hebrew_text = "\n".join(s for s in strings if re.search(r"[\u0590-\u05FF]", s))
+            has_anchor = TARGET_REF in hebrew_text
+            result = {
+                "requested_ref": ref,
+                "notation": notation,
+                "url": url,
+                "http_status": http_status,
+                "payload_type": type(data).__name__,
+                "metadata": metadata_fields(data),
+                "candidate_anchor_found_in_returned_hebrew": has_anchor,
+                "returned_hebrew_sha256": (
+                    hashlib.sha256(hebrew_text.encode("utf-8")).hexdigest()
+                    if hebrew_text else None
+                ),
+                "returned_hebrew_chars": len(hebrew_text),
+                "payload_excerpt": (
+                    str(data)[:250] if http_status != 200 else None
+                ),
+            }
+            results["ref_probes"].append(result)
+            if args.sleep_seconds:
+                time.sleep(args.sleep_seconds)
+
+    successful = [r for r in results["ref_probes"] if r["http_status"] == 200]
+    matches = [r for r in successful if r["candidate_anchor_found_in_returned_hebrew"]]
+    results["summary"] = {
+        "successful_ref_probes": len(successful),
+        "candidate_anchor_matches": len(matches),
+        "matching_refs": [r["requested_ref"] for r in matches],
+        "status": (
+            "exact_candidate_ref_located"
+            if len(matches) == 1 else
+            "multiple_candidate_refs_need_review"
+            if len(matches) > 1 else
+            "no_exact_candidate_ref_located"
+        ),
+    }
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps(results["summary"], ensure_ascii=False, indent=2))
+    print(json.dumps(results["version_endpoint"], ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
