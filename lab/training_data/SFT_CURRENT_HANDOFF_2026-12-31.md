@@ -85,3 +85,10 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 ## Live canonical trainer preflight — completed
 
 [Run 53005183926](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53005183926) passed both trainer tests and live-artifact preflight against immutable artifact `18328721142`. Counts verified: 33,144 Train; 6,630 Validation; 5,300 public non-blind Test. The trainer verified 39,774 Train/Validation provenance rows and exact source permission flags. The public Test was not parsed or loaded into training. The separate project authorization was recognized, but the blind gate remained false; `training_started=false` and `model_weights_changed=false`. This closes the real-artifact/trainer compatibility check, not the general quality gate.
+
+## Rambam scan follow-up — title leaf and Talmud Torah 1:6
+
+- The Commons PDF page-1 thumbnail was visually inspected. It identifies Mishneh Torah/Yad ha-Hazakah and carries a HebrewBooks.org copy/printing notice. This corroborates the Commons note that volume I is a later mechanical reprint sourced from HebrewBooks, not the original IA volume-I scan. It does not supply a full historical colophon or conclusively identify the original printer/date.
+- PDF page 50 visibly starts Hilkhot Talmud Torah, chapter 1, but it does not confirm halakhah 1:6. The next page (PDF 51) is a Wikisource redlink and no independent image was obtained.
+- Yesodei HaTorah 5:1 retains visual page confirmation at PDF p.25 / printed p.10, while edition/layer audit remains open.
+- No full PDF download, full-file SHA, extracted passage hash, or deterministic commentary/base-text extraction was made. No Rambam text entered the dataset.
