@@ -126,7 +126,7 @@ def best_window_score(marker_tokens: list[str], page_tokens: list[str]) -> tuple
     if not marker_tokens or not page_tokens:
         return None
     n = len(marker_tokens)
-    lengths = sorted(set(max(1, n - 1), n, n + 1))
+    lengths = sorted({max(1, n - 1), n, n + 1})
     best: tuple[float, int, int, int] | None = None
     marker_text = " ".join(marker_tokens)
 
