@@ -7,6 +7,7 @@ on:
       - torah-blind-evaluation
       - torah-ws2-blind-evaluation-20261230
       - torah-ws2-blind-review-packet-20261231
+      - torah-ws2-scorecard-integrity-20261231
     paths:
       - lab/sentence_learning/prepare_blind_review.py
       - lab/sentence_learning/validate_blind_evaluation_permissions.py
