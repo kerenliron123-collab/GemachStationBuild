@@ -200,3 +200,14 @@ The connected mailbox was checked against the active source-rights queue and exi
 Exact thread references and the complete status are recorded in [RIGHTS_OUTREACH_EMAIL_STATUS_2026-12-27.md](RIGHTS_OUTREACH_EMAIL_STATUS_2026-12-27.md#בדיקת-דואר-מעודכנת--31-בדצמבר-2026).
 
 Current register remains **15 pending / 0 training-authorized**. The separate Tanach.us direct-source grant remains in scope only for UXLC 2.6 build 27.7 archive SHA-256 `423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3`. No pending record was promoted. No email was sent, no mailbox state changed, no data import, SFT/LoRA, weight update, blind-set access, production/main change or merge occurred.
+
+## Duke — פנייה רשמית נשלחה לבירור זכויות הסריקה — 31.12.2026
+
+- נשלחה פנייה לשתי כתובות הקשר הרשמיות שאומתו: `askdigital@duke.edu`, `cip@duke.edu`.
+- Gmail message/thread ID: `1a2cddc15e5d2695`.
+- הפנייה נוגעת לפריט המדויק `talmudbavliimkol161unse`, ARK `ark:/13960/s29j3xn1fnx`, barcode `D04479905`, call no. `BM499 1882`, כרך 16, דף כ״ז ע״א (BookReader leaf 61).
+- התבקש אישור בכתב לגבי זכויות Duke/תפקיד הסריקה/הסכמי תורם, מעמד הפריט, שימוש מסחרי ב-SFT/LoRA, עדכון/הפצת משקולות, ונוסח ייחוס מחייב.
+- הובהר שלא הוכנס טקסט סריקה לנתוני אימון ושלא בוצע אימון על המקור.
+- זו בקשת בירור בלבד, לא ניתנה התחייבות מצד המשתמש ולא התקבל עדיין אישור זכויות.
+
+**סטטוס המקור נשאר `pending`; `training_authorized=false`.**
