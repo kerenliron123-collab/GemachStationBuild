@@ -249,3 +249,35 @@ The page numbering distinction matters: **PDF page 50 is printed folio 35**, not
 - source_text_hash=not_created
 - No full PDF, scan hash, extracted base-text, or bounding-box extraction was produced.
 - No source record was promoted; no dataset, split, blind set, weights, or production branch was changed.
+
+## 13. Exact scan page found for Talmud Torah 1:6 — Hebrew Wikisource page record and page image — 31 December 2026
+
+### Discovery and mapping
+
+The earlier search treated the English Wikisource page 51 as unavailable and did not find the Hebrew Wikisource page record. A direct lookup on **he.wikisource.org** located the exact record:
+
+- Hebrew Wikisource page: https://he.wikisource.org/wiki/עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51
+- Its page transcription contains the sequence for Hilkhot Talmud Torah, chapter 1, halakhot 3–7, including halakhah **ו׳**.
+- The linked Commons scan image for PDF page 51 was opened and visually inspected: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/page51-500px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf.jpg
+- The scan image clearly displays printed folio **36** and the running header **מדע, הלכות תלמוד תורה פ״א**. Thus the physical-page mapping is **PDF page 51 / printed folio 36**.
+- The page record itself is marked **not proofread**. Its text therefore remains a locator/transcription aid, not a certified character-level transcript.
+
+### Corrected status and limits
+
+This supersedes the earlier note that PDF page 51 was an unavailable redlink. That limitation applied to the English Wikisource page record / earlier inspection route; the corresponding Hebrew Wikisource page record is accessible.
+
+- **Page location:** found — PDF p.51 / printed folio 36.
+- **Passage locator:** the Hebrew page transcription places Talmud Torah 1:6 on this page.
+- **Textual verification:** not yet closed. The page is not proofread, and a high-resolution side-by-side character check of the Rambam base-text column has not been completed.
+- **Layer separation:** not yet closed. The page visibly contains commentary material in separate areas; no geometric bounding boxes or extraction method have been prepared.
+- **Rights / edition identity:** still pending. The independent Warsaw 1881 / Orgelbrand catalogue lead does not yet prove HebrewBooks item 39979 is the identical copy or edition state.
+
+Use the cautious source status `scan_page_located_text_layer_unverified` for this individual locator. Do not mark the Rambam source approved or training-authorized.
+
+### Preserved controls
+
+- `training_authorized=false`
+- `dataset_imported=false`
+- `source_text_hash=not_created`
+- No text was extracted into the SFT corpus, no dataset split changed, and no blind file was accessed.
+- No training run or model-weight update occurred; no production or main-branch change occurred.
