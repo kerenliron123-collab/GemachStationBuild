@@ -117,3 +117,11 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - The Hebrew page is marked **not proofread**. Exact character fidelity, main-text/commentary separation, deterministic extraction, edition identity and source rights remain open. Per-locator status: `scan_page_located_text_layer_unverified`.
 - Evidence and limitations are documented in section 13 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
 - No Rambam text entered the dataset; no new source is training-authorized; no blind data accessed; no SFT/LoRA run or model-weight change.
+
+## Rambam page 51 — text variation and license-layer check — 31 December 2026
+
+- Hebrew Wikisource page 51 maps the Rambam passage to **PDF p.51 / printed folio 36**. Its transcription gives printed marker **ו** and is marked **not proofread**. The separate Wikisource chapter text labels the passage halakhah 6 and reproduces the same candidate wording. This is a locator, not proof of exact character fidelity.
+- The Mechon Mamre display labels the parallel passage **ז [ו]** and has different readings (among them the opening phrase and the rendering of the first Shema verse). Record this as a source/version difference; do not silently normalize or choose a reading from a digital transcript.
+- Rights layers differ: Commons marks the scan PDF Public Domain / PDM 1.0; the Hebrew Wikisource transcription is separately CC BY-SA 4.0 and not proofread. Do not import Wiki transcription. A corpus text must be independently extracted and checked from the scan, with commentary excluded.
+- Full comparison and decisions: section 14 in [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
+- No source authorized; no corpus or split change; no training or model-weight change.
