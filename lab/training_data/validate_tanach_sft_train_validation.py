@@ -9,7 +9,6 @@ from collections import Counter,defaultdict
 from pathlib import Path
 from typing import Any
 
-ARCHIVE_SHA="423469bdcc4bfe36cee5e0a6e6c0d5c47d6cbbcc6c0"  # replaced below by exact value
 ARCHIVE_SHA="423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e"
 ATTRIBUTION="Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026."
 EN_PREFIX="Return the exact original XML verse fragment for reference: "
