@@ -603,3 +603,53 @@ https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId
 
 **סטטוס:** זיהוי ביבליוגרפי ממוקד של החלק הנדרש הושלם; השגת הקובץ, זיהוי העותק, Rights Audit, מיפוי עמודים ובדיקת תמונות עדיין pending. אין מיפוי עמודי הלכות עבדים.
 
+
+
+## קטלוגים נוספים והפרדת Bragadin / Giustiniani 1550 — 31 בדצמבר 2026
+
+### 1. Wellcome Collection / Brill — עותק 1550 עם גישה למנויים בלבד
+
+רשומת Wellcome Collection:
+https://works.www.wellcomecollection.org/works/hddqg6dr
+
+הקטלוג מתאר:
+- משנה תורה, ונציה, 5310 [1550], בדפוס "Aloṿizi Bragadin".
+- כותרת פריט: Mishneh Torah ... Ḥeleḳ Rishon.
+- תיאור פיזי: שני כרכים, 768 עלים.
+- הסריקה האלקטרונית הופקה במיקרופיש שצולם מן העותק המקורי שבספרייה הבריטית, מדף BL 1918.e.2.
+- חסרים בדיגיטציה: שער כרך א׳ ועלים 34, 41, 443 ו-671.
+- תנאי גישה: Available to subscribers only; המהדורה האלקטרונית היא Brill, Leiden 2012, סדרת Maimonides, unparalleled editions MA-49.
+
+**מעמד:** עדות קטלוגית חשובה לקיומו של עותק Bragadin 1550 בשני כרכים ולמיפוי עלים חלקי, אך הגישה האלקטרונית מוגבלת למנויים. אין להשתמש בקובץ Brill או להעתיק ממנו תוכן למחקר/אימון בלי אישור מתאים. לא הושגה גישה לתוכן ואין מיפוי של הלכות עבדים מתוך העותק הזה.
+
+### 2. תיקון מזהה קטלוג Chabad Library 45926 — אינו Bragadin
+
+במסמך התערוכה הרשמי של Library of Agudas Chassidei Chabad מופיעים בנפרד:
+- פריט 30: Mishneh Torah, Venice 1550, Bragadin.
+- פריט 31: Mishneh Torah, Venice 1550, Giustiniani.
+- השורה "The description and photo of this book is Library catalog number 45926" מופיעה מיד לאחר תיאור פריט 31, כלומר מתייחסת ל-Giustiniani ולא ל-Bragadin.
+
+לכן **אין להשתמש בקטלוג 45926 כמזהה של עותק Bragadin**. גם אם יש בו צילום של הדפוס המתחרה, הוא שייך למסלול Giustiniani ויש להפרידו לחלוטין מן היעד הנוכחי.
+
+קישור: https://s3.wasabisys.com/chabadlibrary/pdf/EXHIBITIONS-E.pdf#page=96
+
+### 3. הצלבת עותק Bragadin 1550 המתאים
+
+Winner's Auctions פריט 34 ממשיך להיות העדות הביבליוגרפית המדויקת ביותר לחלק המבוקש:
+- Bragadin, Venice 1550.
+- ספר קנין, משפטים, שופטים וספר המצוות.
+- עלים 586–767 ועוד עלים נוספים.
+- חסר העלה האחרון של ספר המצוות.
+
+קישור: https://winners-auctions.com/en/items/rambams-mishneh-torah-venice-bragadin-press-1550/
+
+הקטלוג אינו נותן סריקה מלאה ואינו מוכיח זהות עם עותק Wellcome או עם קובץ HebrewBooks. יש להשתמש בטווח העלים כעזר ביבליוגרפי בלבד, לא כמספרי דפים של סריקה.
+
+### סטטוס מסלול Bragadin
+
+- המועמד המדויק ביותר נשאר קובץ חלק ד׳ קנין–שופטים של מכון הלכה ברורה (369 עמ׳ / 37MB), אך הקישור הישיר ל-HebrewBooks עדיין לא נחשף.
+- Wellcome 1550 הוא מסלול סגור למנויים, ולא ניתן להשתמש בו ללא הרשאה.
+- Chabad catalog 45926 שייך ל-Giustiniani, לא Bragadin; הוסר מהאפשרויות כמזהה.
+- Winner's lot 34 מאמת את קיום החלק המתאים בעותק Bragadin, אך אינו מקור דיגיטלי.
+- אין קובץ חדש שנמשך, אין מיפוי תמונות/דפי סריקה, ואין SHA חדש.
+- 0/60 מקורות חדשים עם מלוא האישורים; אין retrieval, inference, Blind, GPU או אימון.
