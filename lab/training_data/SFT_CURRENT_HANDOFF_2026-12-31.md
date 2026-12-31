@@ -470,3 +470,14 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - נדרשה תשובה כתובה על זכויות Duke או צד שלישי, מצב PD, הסכמי סריקה/תורם, commercial SFT/LoRA, עדכון/הפצת משקולות, וייחוס מדויק.
 - הודגש שלא נעשה שימוש בסריקה לאימון ולא הוכנס טקסט למאגר.
 - **ממתינים לתשובה; אין הרשאה משתמעת מעצם שליחת הפנייה.** המקור נשאר `pending`, `training_authorized=false`; אין ייבוא או אימון.
+
+
+## Maginei Eretz — Heidelberg exact-edition candidate discovered
+
+- SLUB Dresden catalog lists an online Heidelberg University Library digitization (2024) of **Sefer Magine erets, Orach Chaim, part I**, printed in **Lemberg by P. Balaban, 1893**. The record says DOI access, full text and free access.
+- The catalog separately lists part II as **Lemberg, David Balaban, 1904**. Do not merge the two editions/parts.
+- This is a stronger edition match than the Jerusalem reprint PDFs on Commons, but the exact DOI/object ID and direct viewer were not exposed in the opened catalog result. No page labels, METS/ALTO, or file hash yet.
+- No mapping yet from this exact digital source to Orach Chaim 117:4. No explicit reuse / commercial / AI-training licence was found: free access is not reuse permission.
+- Keep the candidate `catalogue_verified_direct_digitization_pending_doi_page_mapping_and_reuse_rights`; `training_authorized=false`, `dataset_imported=false`. The 25-commentary layer still needs separation.
+- Next action: obtain Heidelberg DOI/object ID, then inspect the page viewer, page labels and rights statement before trying siman mapping.
+- Details: [Shulchan Aruch exact-edition audit](SHULCHAN_ARUCH_PD_EXACT_EDITION_AUDIT_2026-12-27.md) and [source-rights audit](SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md#heidelberg-direct-digitization-lead-for-maginei-eretz--31122026).
