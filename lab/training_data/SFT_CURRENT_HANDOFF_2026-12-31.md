@@ -243,3 +243,14 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 - This confirms the revision-2 region-map metadata and the preserved false training/data/production controls only. It does not verify full source text, all commentary exclusions, edition/colophon, or rights.
 - No dataset import, SFT/LoRA, weight update, blind-data access, main/production change or merge.
 - Detail: [Rambam alternate-source audit, section 21](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#21-revision-2-validation-ci--31-december-2026).
+
+
+## Rambam mask geometry summaries and CI — latest
+
+- The region map now stores each retained line's index, word-box count and aggregate bbox (geometry only, no OCR text).
+- Beit Habechirah 4:1: 17 line summaries sum to **112** word boxes and recompute union [819,1378,2197,2463].
+- Avadim 1:1: 14 line summaries sum to **126** word boxes and recompute union [866,1155,2039,2109].
+- Validator now checks line-index order, bbox validity/center, total word-box counts and the recomputed overall union.
+- Expanded validation CI [run 53027090100](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53027090100) passed, including compile and map/safety-gate validation.
+- This still does not prove exact transcription, full commentary isolation, edition/colophon or rights. No data import, SFT/LoRA/weight update, blind access, main/production change or merge.
+- Details: [audit section 22](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#22-per-line-geometry-checks--31-december-2026).
