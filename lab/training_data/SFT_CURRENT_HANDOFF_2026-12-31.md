@@ -62,3 +62,11 @@ The artifact's historical manifest and provenance correctly retain their build-t
 1. Integrate the separate project-authorization file into the trainer as a distinct input; do not mutate the historical dataset manifest or per-row provenance flags. Add tests for scope restrictions and fail-closed behavior.
 2. Keep the blind-quality gate closed until the independent paired evaluation passes the stated sample-size and confidence-interval criteria.
 3. Continue the source-specific rights and scan-page audit; leave every unresolved source as `pending`.
+
+## DictaLM runtime / hardware evidence
+
+- Software and metadata preflight [52959256349](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52959256349) passed on a CPU-only GitHub runner; artifact `18327816877` explicitly reports zero CUDA devices and `gpu_training_ready=false`. This is not a GPU pass.
+- Kaggle notebook logs read by [diagnostic run 52832771568](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832771568) contain a real read-only checkpoint-load report for two Tesla T4 GPUs: ~15.64 GB each, ~3.44 GB model allocation per GPU, ~12.07 GB free per GPU after load, all checkpoint keys loaded. The report says `load_only=true`; no forward pass, training, or weight update occurred.
+- Do not treat artifact `18326769033` as independent hardware proof: it validates a committed report only. The actual Kaggle output was observed in notebook logs.
+- The original workflow [52832050601](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832050601) was cancelled during output collection because the notebook output included the entire venv. Another attempt failed at `ensurepip`; additional attempts correctly refused to submit while the existing notebook was `RUNNING`.
+- No training throughput, steps/sec, training peak VRAM, or multi-epoch stability has been measured. A load-only test is not a training-readiness pass. GPU training readiness remains unproven until a controlled, authorized SFT run can be performed after the independent blind gate passes.
