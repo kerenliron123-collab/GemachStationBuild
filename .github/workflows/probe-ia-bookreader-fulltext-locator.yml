@@ -1,0 +1,31 @@
+name: Locate Bava Metzia 27a with IA BookReader full-text search
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_ia_bookreader_fulltext_locator.py
+      - .github/workflows/probe-ia-bookreader-fulltext-locator.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  locate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Search page locator markers via BookReader API
+        run: python lab/training_data/probe_ia_bookreader_fulltext_locator.py
+      - name: Upload locator result
+        uses: actions/upload-artifact@v4
+        with:
+          name: ia-bookreader-fulltext-folio-locator
+          path: build/ia-bookreader-fulltext-locator/report.json
+          if-no-files-found: error
+          retention-days: 30
