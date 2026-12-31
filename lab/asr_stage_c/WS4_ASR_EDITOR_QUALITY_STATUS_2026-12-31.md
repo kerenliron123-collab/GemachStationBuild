@@ -193,3 +193,18 @@ New report: `lab/asr_stage_c/PORTAL_EVAL_SOURCE_AUDIO_CROSSWALK_2026-12-31.md`.
 - Next decisive evidence: owner's canonical source registry and source-level reuse authorization; after rights approval, obtain originals through an authorized route and compute full-recording SHA-256 versus all 434 prior source-audio hashes.
 
 No audio or transcript bytes were fetched, and no inference, training, weights, main/production changes, merge or deployment occurred.
+
+
+## Creator attribution metadata export — 31 December 2026 continuation
+
+Detailed report: `lab/asr_stage_c/PORTAL_EVAL_CREATOR_ATTRIBUTION_AUDIT_2026-12-31.md`.
+
+- Extended the Parquet metadata allowlist with `metadata.creator`; retained the explicit exclusion of audio and transcript/text.
+- Export run [53007060105](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007060105), artifact [18346983578](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007060105/artifacts/18346983578), succeeded.
+- 437/437 Eval rows, 437 unique row indexes, 0 missing. Projected seven metadata leaves only; no audio bytes or transcript/text read.
+- Creator value: `zisman` in 437/437 total Eval rows, including 157/157 rows and all 121 pending source groups.
+- `creator` is an attribution field, not a speaker ID, legal identity, rights grant or original audio fingerprint. This supports a focused source-owner rights/registry request but does not prove speaker identity or recording independence.
+- Pending decision unchanged: 280 old-overlap rows / 205 groups; 157 pending rows / 121 groups; 0 rights-cleared, 0 new original audio hashes, 0 human-reviewed blind references, 0 new independent recordings admitted.
+- Requested decisive evidence remains a canonical source registry, per-recording reuse permission and original MP3 SHA-256; compare those hashes with all 434 old source-audio hashes only after rights clearance.
+
+Exporter contract tests and current Stage-C / metadata-export CI are being validated on the latest branch head. No inference, training, weights, main/production edit, merge or deployment occurred.
