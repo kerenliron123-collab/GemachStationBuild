@@ -20,9 +20,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Probe NLI IIIF image identifiers and download 576px previews only
+      - name: Probe NLI IIIF image identifiers and download previews
         run: |
           python lab/training_data/probe_nli_iiif_image_api.py \
+            --image-id FL138572573 \
+            --image-id FL222593037 \
+            --image-id FL225568324 \
+            --image-id FL228883508 \
+            --large-width 5247 --output-dir build/nli-bavli-image-api
           python lab/training_data/probe_nli_iiif_image_api.py --image-id FL78498351 --large-width 2400 --output-dir build/nli-pd-bavli-record-image-api
       - name: Upload IIIF image API report and previews
         uses: actions/upload-artifact@v4
