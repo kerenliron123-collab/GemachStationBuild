@@ -54,7 +54,7 @@
         ],
         "visual_overlay_reviewed": true,
         "commentary_separation_fully_verified": false,
-        "mask_note": "Revision 2 retains hOCR lines 75-85 and 102-107. Visual review identified and excluded the HaRaavad heading/note fragments on lines 95, 99 and 101, plus the following halakhah beginning on line 108 and continuing through the lower lines. The filtered geometry contains 112 word boxes across 17 lines. A reference-text comparison contains 118 tokens, so the mask still has a six-token coverage gap on that comparison; exact text coverage and deterministic commentary separation remain pending.",
+        "mask_note": "Revision 2 retains hOCR lines 75-85 and 102-107. Visual review identified and excluded the HaRaavad heading/note fragments on lines 95, 99 and 101, plus the following halakhah beginning on line 108 and continuing through the lower lines. The filtered geometry contains 112 word boxes across 17 lines. A reference-text comparison contains 118 tokens, so the mask still has a six-token coverage gap on that comparison; exact text coverage and deterministic commentary separation remain pending. Boundary review cross-checks the end of halakhah א against the chapter text: retained lines 102-107 belong to the target halakhah; hOCR line 108 begins halakhah ב and is excluded with the following lines. The older local experimental selection retaining lines 109-121 is superseded and must not be used.",
         "mask_revision": 2,
         "included_hocr_line_indices": [
           75,
@@ -288,6 +288,14 @@
         "title_page_file_page_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf",
         "title_page_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf/page7-960px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf.jpg",
         "rights_status": "scan_level_pdm_only_pending_text_layer_review"
+      },
+      "halakhah_boundary_review": {
+        "target_halakhah": 1,
+        "visually_reviewed": true,
+        "cross_checked_against_chapter_text": true,
+        "next_halakhah_begins_at_hocr_line_index": 108,
+        "next_halakhah_lines_excluded": true,
+        "comparison_reference_url": "https://rambam.alhatorah.org/Full/Beit_HaBechirah/4.1"
       }
     },
     {
@@ -331,7 +339,7 @@
         ],
         "visual_overlay_reviewed": true,
         "commentary_separation_fully_verified": false,
-        "mask_note": "Revision 2 retains hOCR lines 38-51 and excludes line 52, which contains the beginning of the following halakhah ב. The filtered geometry contains 126 word boxes across 14 lines. The central body and adjacent commentary columns were visually reviewed, but exact character transcription and complete deterministic commentary separation remain pending.",
+        "mask_note": "Revision 2 retains hOCR lines 38-51 and excludes line 52, which contains the beginning of the following halakhah ב. The filtered geometry contains 126 word boxes across 14 lines. The central body and adjacent commentary columns were visually reviewed, but exact character transcription and complete deterministic commentary separation remain pending. Boundary review confirms hOCR line 52 is the beginning of halakhah ב and is excluded.",
         "mask_revision": 2,
         "included_hocr_line_indices": [
           38,
@@ -517,6 +525,14 @@
         "title_page_file_page_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf",
         "title_page_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf/page7-960px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf.jpg",
         "rights_status": "scan_level_pdm_only_pending_text_layer_review"
+      },
+      "halakhah_boundary_review": {
+        "target_halakhah": 1,
+        "visually_reviewed": true,
+        "cross_checked_against_chapter_text": true,
+        "next_halakhah_begins_at_hocr_line_index": 52,
+        "next_halakhah_lines_excluded": true,
+        "comparison_reference_url": "https://daat.ac.il/he-il/toshba/rambam/kinyan/avadim/avadim1.htm?printview=true"
       }
     }
   ],
