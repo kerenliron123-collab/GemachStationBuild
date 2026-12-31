@@ -243,7 +243,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     handle.write(json.dumps(row, ensure_ascii=False) + "\n")
             manifest_path = root / "manifest.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            manifest["dataset_file_sha256"]["train_validation_provenance.jsonl.gz"] = hashlib.sha256(
+            manifest["dataset_file_sha256"]["provenance/train_validation_provenance.jsonl.gz"] = hashlib.sha256(
                 provenance_path.read_bytes()
             ).hexdigest()
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
