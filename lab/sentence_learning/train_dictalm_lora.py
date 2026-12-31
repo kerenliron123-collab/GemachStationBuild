@@ -108,7 +108,8 @@ def _validate_tanach_train_validation_provenance(
     provenance_path = root / "provenance" / "train_validation_provenance.jsonl.gz"
     if not provenance_path.is_file():
         raise ValueError("Tanach.us train/validation provenance file is missing.")
-    declared_sha = (manifest.get("dataset_file_sha256") or {}).get(
+    file_hashes = manifest.get("dataset_file_sha256") or {}
+    declared_sha = file_hashes.get("provenance/train_validation_provenance.jsonl.gz") or file_hashes.get(
         "train_validation_provenance.jsonl.gz"
     )
     if not isinstance(declared_sha, str) or _sha256_file(provenance_path) != declared_sha:
@@ -219,7 +220,12 @@ def validate_dataset_bundle(
             "dataset_preparation_authorized_by_user": True,
             "dataset_prepared": True,
             "dataset_created": True,
-            "test_split_reserved_for_final_blind_evaluation": True,
+            "test_split_reserved_for_final_blind_evaluation": False,
+            "test_split_kind": "public_nonblind",
+            "test_split_is_blind": False,
+            "test_split_public": True,
+            "test_split_content_used_for_training": False,
+            "test_split_used_for_blind_quality_gate": False,
             "test_split_loaded_for_training": False,
             "test_split_read_for_training": False,
             "blind_quality_gate_passed": False,
@@ -279,8 +285,8 @@ def validate_dataset_bundle(
     for split in SPLITS:
         split_path = root / f"{split}.jsonl"
         if split == "test":
-            # The test partition is deliberately opaque to the training pipeline.
-            # Check only its presence and manifest-declared count; never open/read it.
+            # Public non-blind holdout: verify its raw digest, but never parse or load
+            # test examples for optimization. Blind quality evaluation remains separate.
             if not split_path.is_file():
                 raise ValueError("test.jsonl is missing; final evaluation data must be present but isolated.")
             test_count = split_examples.get("test")
@@ -288,6 +294,25 @@ def validate_dataset_bundle(
                 raise ValueError(
                     f"Invalid or insufficient manifest test example count: {test_count!r}."
                 )
+            if dataset_mode == "tanakh_only_publisher_authorized":
+                if manifest.get("test_split_kind") != "public_nonblind":
+                    raise ValueError("Tanach.us Test must be explicitly labelled public_nonblind.")
+                if manifest.get("test_split_is_blind") is not False or manifest.get("test_split_public") is not True:
+                    raise ValueError("Tanach.us Test visibility classification is invalid.")
+                if manifest.get("test_split_content_used_for_training") is not False:
+                    raise ValueError("Tanach.us Test must remain outside training data.")
+                if manifest.get("test_split_used_for_blind_quality_gate") is not False:
+                    raise ValueError("Public Test cannot substitute for the separate blind quality gate.")
+                hashes = manifest.get("dataset_file_sha256") or {}
+                expected_test_sha = hashes.get("test.jsonl")
+                if not isinstance(expected_test_sha, str) or _sha256_file(split_path) != expected_test_sha:
+                    raise ValueError("Raw public Test file SHA-256 mismatch.")
+                test_provenance = root / "provenance" / "test_provenance.jsonl.gz"
+                expected_provenance_sha = hashes.get("provenance/test_provenance.jsonl.gz")
+                if not test_provenance.is_file() or not isinstance(expected_provenance_sha, str):
+                    raise ValueError("Public Test provenance artifact is missing from the manifest.")
+                if _sha256_file(test_provenance) != expected_provenance_sha:
+                    raise ValueError("Public Test provenance SHA-256 mismatch.")
             continue
 
         rows = _read_split(split_path)
@@ -317,6 +342,8 @@ def validate_dataset_bundle(
         "test_example_count": test_count,
         "test_split_loaded_for_training": False,
         "test_split_read_for_training": False,
+        "test_split_content_parsed": False,
+        "test_split_kind": manifest.get("test_split_kind"),
         "project_training_run_authorized": manifest.get("project_training_run_authorized") is True,
         "tanach_provenance": tanach_provenance,
         "dataset_file_sha256_verified": dataset_mode == "tanakh_only_publisher_authorized",
@@ -642,6 +669,8 @@ def main() -> int:
             "test_examples_verified_but_not_trained": bundle["test_example_count"],
             "test_split_loaded_for_training": False,
             "test_split_read_for_training": False,
+            "test_split_content_parsed": False,
+            "test_split_kind": bundle["manifest"].get("test_split_kind"),
             "model_weights_changed": False,
             "training_started": False,
             "project_training_run_authorized": bundle["manifest"].get("project_training_run_authorized") is True,
