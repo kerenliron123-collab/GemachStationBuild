@@ -7,6 +7,7 @@ from inventory_meirushuli_commons import (
     fetch_user_file_rows,
     html_to_text,
     normalize_title_key,
+    retry_delay_seconds,
     summarize,
     select_candidate_titles,
 )
@@ -25,6 +26,13 @@ class FakeApi:
 
 
 class MeirushuliInventoryTests(unittest.TestCase):
+    def test_retry_after_seconds_honors_seconds_header(self):
+        self.assertEqual(retry_delay_seconds("12", 0), 12.0)
+
+    def test_retry_after_seconds_uses_minimum_exponential_fallback(self):
+        self.assertEqual(retry_delay_seconds(None, 0), 5.0)
+        self.assertEqual(retry_delay_seconds(None, 2), 20.0)
+
     def test_allimages_paginates_and_deduplicates_titles(self):
         api = FakeApi([
             {
