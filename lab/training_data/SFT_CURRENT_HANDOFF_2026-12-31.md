@@ -354,3 +354,12 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - The earlier leaves of vol IV include cover, UIUC bookplate, blank leaf, IA digitization slip, library date slip, blank leaf; printed title appears p.7.
 - **Not yet closed:** exact passage transcription, full deterministic commentary exclusion, the specific text-layer/source rights decision. Commons PDM 1.0 is scan-level evidence only. Both Rambam passages remain `training_authorized=false`; no data import, SFT/LoRA, weights, blind access, main/production change or merge.
 - Full review: [Rambam alternate-source audit, section 25](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#25-visual-title-page-confirmation-in-both-scanned-volumes--31-december-2026).
+
+
+## Rambam title-page metadata — structured and validated
+
+- The region map now records visual title-page evidence per passage: **PDF p.7**, `חלק ג׳` / `חלק ד׳`, title, Vilna, Rozenkrantz & Shriftzetser, **1900**, source-edition OCLC **77310533**, Commons file page and direct title-page image.
+- Rights state is explicitly separate: `scan_level_pdm_only_pending_text_layer_review`. The scan's Commons PDM marker is not treated as training authorization.
+- Validator requires all of those edition fields, both evidence URLs, visual-review=true, and the pending rights state. GitHub Actions [run 53029990754](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53029990754) passed compilation and the complete map/gate validation.
+- Exact text, complete commentary separation and source-layer rights remain unresolved. No dataset import, SFT/LoRA, weight change, blind access, main/production change or merge.
+- Full details: [Rambam alternate-source audit, section 26](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#26-structured-title-page-evidence-and-ci-guard--31-december-2026).
