@@ -43,7 +43,7 @@ jobs:
           python lab/asr_stage_c/map_meirushuli_candidates_to_sefaria.py \
             --input artifacts/wikisource/meirushuli_wikisource_text_crosswalk.jsonl \
             --output artifacts/sefaria/meirushuli_sefaria_segment_crosswalk.jsonl \
-            --per-tractate 25 \
+            --per-tractate 100 \
             --sleep-seconds 0.5
       - name: Upload metadata-only mapping
         uses: actions/upload-artifact@v4
