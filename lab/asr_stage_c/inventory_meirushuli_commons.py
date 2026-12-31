@@ -78,8 +78,20 @@ def request_json(url: str, params: dict[str, str]) -> dict[str, Any]:
     # maxlag makes this non-interactive metadata crawler yield when replicas lag.
     request_params = dict(params)
     request_params.setdefault("maxlag", "5")
-    full_url = url + "?" + urlencode(request_params)
-    request = Request(full_url, headers={"User-Agent": USER_AGENT})
+    encoded_params = urlencode(request_params)
+    full_url = url + "?" + encoded_params
+    headers = {"User-Agent": USER_AGENT}
+    # Commons returns HTTP 414 for large lists of Hebrew titles in a GET URL.
+    # Keep ordinary requests on GET; send oversized read-only queries as form POST.
+    if len(full_url) > 1800:
+        request = Request(
+            url,
+            data=encoded_params.encode("ascii"),
+            headers={**headers, "Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+    else:
+        request = Request(full_url, headers=headers)
     for attempt in range(6):
         try:
             with urlopen(request, timeout=45) as response:
