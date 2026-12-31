@@ -1,0 +1,107 @@
+name: Prepare Tanach.us DictaLM SFT candidate (Train Validation only)
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/prepare_tanach_sft_train_validation.py
+      - lab/training_data/validate_tanach_sft_train_validation.py
+      - lab/training_data/test_tanach_sft_train_validation.py
+      - .github/workflows/prepare-tanach-sft-train-validation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: tanach-sft-candidate-train-validation
+  cancel-in-progress: true
+
+jobs:
+  convert-and-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run fail-closed preflight tests
+        run: |
+          python -m unittest discover -s lab/training_data -p 'test_tanach_sft_train_validation.py' -v
+
+      - name: Download canonical Train Validation-only source artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tanach-us-uxlc-sft-corpus-train-validation-20261230
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52825568839
+          path: build/source
+
+      - name: Convert source corpus to DictaLM prompt completion format
+        run: |
+          python lab/training_data/prepare_tanach_sft_train_validation.py \
+            --corpus-dir build/source \
+            --output-dir build/tanach-sft-candidate
+
+      - name: Independently validate candidate (no test or blind content)
+        run: |
+          python lab/training_data/validate_tanach_sft_train_validation.py \
+            --dataset-dir build/tanach-sft-candidate \
+            --report build/tanach-sft-candidate/preflight_report.json
+
+      - name: Assert strict data and training boundaries
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/tanach-sft-candidate")
+          m = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          p = json.loads((root / "preflight_report.json").read_text(encoding="utf-8"))
+          assert m["split_examples"] == {"train": 38444, "validation": 6630}
+          assert m["total_examples"] == 45074
+          assert m["source_groups_are_disjoint"] is True
+          assert m["test_split_emitted"] is False
+          assert m["test_split_present"] is False
+          assert m["blind_test_text_opened"] is False
+          assert m["project_training_run_authorized"] is False
+          assert m["training_started"] is False
+          assert m["model_weights_changed"] is False
+          assert p["status"] == "PASS_TRAIN_VALIDATION_PREFLIGHT_ONLY"
+          assert p["provenance_records_verified"] == 45074
+          assert p["unique_source_verses"] == 22537
+          assert p["training_authorized"] is False
+          assert p["full_trainer_compatible"] is False
+          assert not (root / "test.jsonl").exists()
+          print("TANACH_SFT_TRAIN_VALIDATION_PREFLIGHT_PASS")
+          print("TRAIN=38444 VALIDATION=6630 TOTAL=45074")
+          print("PROVENANCE=45074 BILINGUAL_PAIR_FAILURES=0")
+          print("TEST_READ=false TRAINING_STARTED=false WEIGHTS_CHANGED=false")
+          PY
+
+      - name: Assemble public Train Validation-only SFT artifact
+        run: |
+          mkdir -p build/delivery/provenance
+          cp build/tanach-sft-candidate/train.jsonl build/delivery/
+          cp build/tanach-sft-candidate/validation.jsonl build/delivery/
+          cp build/tanach-sft-candidate/manifest.json build/delivery/
+          cp build/tanach-sft-candidate/conversion_audit.json build/delivery/
+          cp build/tanach-sft-candidate/preflight_report.json build/delivery/
+          cp build/tanach-sft-candidate/ATTRIBUTION.txt build/delivery/
+          cp build/tanach-sft-candidate/provenance/train_validation_provenance.jsonl.gz build/delivery/provenance/
+
+      - name: Upload candidate without test, blind questions or answer keys
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanach-us-uxlc-dictalm-sft-prompt-completion-train-validation-only
+          path: build/delivery/
+          if-no-files-found: error
+          retention-days: 90
