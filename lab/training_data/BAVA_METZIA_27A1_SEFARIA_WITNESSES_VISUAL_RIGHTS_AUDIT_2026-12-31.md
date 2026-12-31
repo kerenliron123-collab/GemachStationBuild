@@ -168,3 +168,24 @@
 - Hamburg manuscript cultures (Cod. hebr. 19, 1184, fols. 146v–147r): https://fiona.uni-hamburg.de/21507602/manuscript-cultures-06.pdf
 - Katz & Gershuni (2023), colophon / date 1184: https://www.degruyterbrill.com/document/doi/10.31826/9781463244019-005/html
 - Hachi Garsinan (2019), Hamburg 165 and conflicting year 1148: https://bavli.genizah.org/Content/pdfFile/Introductions_B/Introductions_Eng/Bbackground%20to%20complete%20mss%202019.pdf
+
+## בדיקת קריאה ידנית של צילום BSB — תוצאת הקולציה — 31.12.2026
+
+בוצעה בדיקה חזותית של תמונת המקור BSB canvas 598 ברזולוציה 3292×3972 וכן של חיתוכים מקומיים ברזולוציה המקורית:
+- ניתן לזהות בלוק טקסט צפוף, אזור טקסט צדדי/שולי והערות נוספות.
+- כתב היד קריא בחלקים, אך בבדיקה הנוכחית לא ניתן לקרוא בביטחון את כל המילים של מקטע בבא מציעא 27a:1.
+- לא הושג תיחום מהימן בין שורות גוף הגמרא להערות/גליונות.
+- לא נעשה שימוש ב-OCR; לא נוצר תמלול, לא הושוו תווים ולא נרשם "match" למקטע עצמו.
+- מיפוי Sefaria ל-`Bava Metzia 27a:1` ול-`Cod. hebr. 95 pg. 0598` נשאר ראיית locator/anchor בלבד. התאמת קובץ Sefaria לתמונת BSB מאמתת זהות צילום, לא את תוכן המקטע.
+
+**הכרעה:** זכויות הסריקה ומיפוי העמוד חיוביים; קולציה תו־לתו והפרדת גוף/שוליים עדיין חסרות. נדרשת בדיקה ידנית של מומחה פליאוגרפיה/קורא כתב־יד. עד אז: `training_authorized=false`, אין ייבוא ואין אימון.
+
+## אימות טווח מסכת בעדי כתבי־יד נוספים — Hachi Garsinan
+
+הטבלה `Complete manuscripts, by tractate` של Hachi Garsinan (2017/2019) מסווגת את בבא מציעא כולה בין העדים הבאים:
+- Hamburg, Cod. hebr. 19 (165), קטלוג 7106 — Entire tractate.
+- Florence, II.1.8, קטלוג 468 — Entire tractate.
+- Munich, Cod. hebr. 95, קטלוג 7204 — Entire tractate.
+
+זה מאמת נוכחות מסכת בבא מציעא בעדים אלה ברמת המסכת, אך **אינו** נותן מיקום עלה/עמוד ל-27a:1, צילום מדויק או רישיון שימוש לקובץ דיגיטלי. מקור הטבלה:
+https://bavli.genizah.org/Content/pdfFile/Introductions_B/Introductions_Eng/Complete%20Manuscripts%20-%20by%20tractate.pdf
