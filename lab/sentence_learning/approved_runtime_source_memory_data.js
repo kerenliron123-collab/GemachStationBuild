@@ -1333,7 +1333,372 @@
   "public_test_overlap": true,
   "private_blind_holdout_eligible": false,
   "blind_evaluation_allowed": false
-}
+},
+  {
+    "record_type": "approved_runtime_source_memory",
+    "usage_scope": "read_only_exact_source_retrieval",
+    "source_id": "rambam-blind-candidate-a0d544e383d1e2b6",
+    "approval_id": "human-source-preservation-source-preservation-rambam-a0d544e383d1e2b6",
+    "domain": "rambam",
+    "work": "Mishneh Torah, Foundations of the Torah",
+    "reference": "Mishneh Torah, Foundations of the Torah 1:1",
+    "reference_aliases": [],
+    "version_title": "Wikisource Mishneh Torah",
+    "license": "CC-BY-SA",
+    "source_url": "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+    "attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+    "source_text_sha256": "a0d544e383d1e2b6e274bcbdcac5dd8a6d66faa969a313f9d0022474f7a01316",
+    "source_text": "יסוד היסודות ועמוד החכמות לידע שיש שם מצוי ראשון והוא ממציא כל נמצא וכל הנמצאים משמים וארץ ומה שביניהם לא נמצאו אלא מאמתת המצאו.",
+    "approved_by": "user_explicit_chat_approval",
+    "approved_at": "2026-12-30",
+    "approval_scope": "exact_source_preservation_only",
+    "source_checks": {
+      "reference_checked": true,
+      "edition_checked": true,
+      "source_text_checked": true,
+      "license_checked": true,
+      "attribution_checked": true
+    },
+    "source_verification_provenance": {
+      "reviewer_type": "assistant_independent_source_audit",
+      "reviewer_id": "GPT-6",
+      "checked_at": "2026-12-30",
+      "source_text_sha256": "a0d544e383d1e2b6e274bcbdcac5dd8a6d66faa969a313f9d0022474f7a01316",
+      "canonical_attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+      "evidence_by_check": {
+        "reference_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/16&oldid=2863152"
+        ],
+        "edition_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/16&oldid=2863152"
+        ],
+        "source_text_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/16&oldid=2863152",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf"
+        ],
+        "license_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/16&oldid=2863152"
+        ],
+        "attribution_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/16&oldid=2863152"
+        ]
+      },
+      "limitations": "The exact segment is recorded from the pinned Sefaria export and visually compared with the proofread Wikisource print-scan page. The corresponding electronic chapter page remains marked unreviewed. Commons notes that the missing first-volume material is supplied from a later mechanical reprint scan; these pages are not represented as a direct scan of an original 1900 impression."
+    },
+    "runtime_retrieval_allowed": true,
+    "runtime_retrieval_approved_by": "user_explicit_chat_approval",
+    "runtime_retrieval_approved_at": "2026-12-31",
+    "runtime_retrieval_approval_evidence": "The user explicitly approved on 2026-12-31 the exact-source read-only retrieval permission for this one passage, solely to run its baseline/memory paired diagnostic and use it in the separately authorized private blind evaluation. No paraphrase, rewrite, SFT, LoRA, training, GPU training, or model-weight update is authorized.",
+    "sft_eligible": false,
+    "lora_eligible": false,
+    "model_rewrite_approved": false,
+    "model_weights_update_allowed": false,
+    "sft_training_excluded_by_user": true,
+    "public_test_overlap": false,
+    "private_blind_holdout_eligible": false,
+    "blind_evaluation_allowed": false
+  },
+  {
+    "record_type": "approved_runtime_source_memory",
+    "usage_scope": "read_only_exact_source_retrieval",
+    "source_id": "rambam-blind-candidate-43e36d5e6f303e1f",
+    "approval_id": "human-source-preservation-source-preservation-rambam-43e36d5e6f303e1f",
+    "domain": "rambam",
+    "work": "Mishneh Torah, Foundations of the Torah",
+    "reference": "Mishneh Torah, Foundations of the Torah 1:2",
+    "reference_aliases": [],
+    "version_title": "Wikisource Mishneh Torah",
+    "license": "CC-BY-SA",
+    "source_url": "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+    "attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+    "source_text_sha256": "43e36d5e6f303e1f77175101c4013fecb6ff41543c71c8d4d8b2907d71b33339",
+    "source_text": "ואם יעלה על הדעת שהוא אינו מצוי אין דבר אחר יכול להמצאות.",
+    "approved_by": "user_explicit_chat_approval",
+    "approved_at": "2026-12-30",
+    "approval_scope": "exact_source_preservation_only",
+    "source_checks": {
+      "reference_checked": true,
+      "edition_checked": true,
+      "source_text_checked": true,
+      "license_checked": true,
+      "attribution_checked": true
+    },
+    "source_verification_provenance": {
+      "reviewer_type": "assistant_independent_source_audit",
+      "reviewer_id": "GPT-6",
+      "checked_at": "2026-12-30",
+      "source_text_sha256": "43e36d5e6f303e1f77175101c4013fecb6ff41543c71c8d4d8b2907d71b33339",
+      "canonical_attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+      "evidence_by_check": {
+        "reference_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "edition_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "source_text_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf"
+        ],
+        "license_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "attribution_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ]
+      },
+      "limitations": "The exact segment is recorded from the pinned Sefaria export and visually compared with the proofread Wikisource print-scan page. The corresponding electronic chapter page remains marked unreviewed. Commons notes that the missing first-volume material is supplied from a later mechanical reprint scan; these pages are not represented as a direct scan of an original 1900 impression."
+    },
+    "runtime_retrieval_allowed": true,
+    "runtime_retrieval_approved_by": "user_explicit_chat_approval",
+    "runtime_retrieval_approved_at": "2026-12-31",
+    "runtime_retrieval_approval_evidence": "The user explicitly approved on 2026-12-31 the exact-source read-only retrieval permission for this one passage, solely to run its baseline/memory paired diagnostic and use it in the separately authorized private blind evaluation. No paraphrase, rewrite, SFT, LoRA, training, GPU training, or model-weight update is authorized.",
+    "sft_eligible": false,
+    "lora_eligible": false,
+    "model_rewrite_approved": false,
+    "model_weights_update_allowed": false,
+    "sft_training_excluded_by_user": true,
+    "public_test_overlap": false,
+    "private_blind_holdout_eligible": false,
+    "blind_evaluation_allowed": false
+  },
+  {
+    "record_type": "approved_runtime_source_memory",
+    "usage_scope": "read_only_exact_source_retrieval",
+    "source_id": "rambam-blind-candidate-083293f8be904467",
+    "approval_id": "human-source-preservation-source-preservation-rambam-083293f8be904467",
+    "domain": "rambam",
+    "work": "Mishneh Torah, Foundations of the Torah",
+    "reference": "Mishneh Torah, Foundations of the Torah 1:3",
+    "reference_aliases": [],
+    "version_title": "Wikisource Mishneh Torah",
+    "license": "CC-BY-SA",
+    "source_url": "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+    "attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+    "source_text_sha256": "083293f8be9044671cd285b3f49e0feedd51a93ee00c43eae1de00be74f8a91a",
+    "source_text": "ואם יעלה על הדעת שאין כל הנמצאים מלבדו מצויים הוא לבדו יהיה מצוי ולא יבטל הוא לבטולם שכל הנמצאים צריכין לו והוא ברוך הוא אינו צריך להם ולא לאחד מהם לפיכך אין אמתתו כאמתת אחד מהם.",
+    "approved_by": "user_explicit_chat_approval",
+    "approved_at": "2026-12-30",
+    "approval_scope": "exact_source_preservation_only",
+    "source_checks": {
+      "reference_checked": true,
+      "edition_checked": true,
+      "source_text_checked": true,
+      "license_checked": true,
+      "attribution_checked": true
+    },
+    "source_verification_provenance": {
+      "reviewer_type": "assistant_independent_source_audit",
+      "reviewer_id": "GPT-6",
+      "checked_at": "2026-12-30",
+      "source_text_sha256": "083293f8be9044671cd285b3f49e0feedd51a93ee00c43eae1de00be74f8a91a",
+      "canonical_attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+      "evidence_by_check": {
+        "reference_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "edition_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "source_text_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf"
+        ],
+        "license_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "attribution_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ]
+      },
+      "limitations": "The exact segment is recorded from the pinned Sefaria export and visually compared with the proofread Wikisource print-scan page. The corresponding electronic chapter page remains marked unreviewed. Commons notes that the missing first-volume material is supplied from a later mechanical reprint scan; these pages are not represented as a direct scan of an original 1900 impression."
+    },
+    "runtime_retrieval_allowed": true,
+    "runtime_retrieval_approved_by": "user_explicit_chat_approval",
+    "runtime_retrieval_approved_at": "2026-12-31",
+    "runtime_retrieval_approval_evidence": "The user explicitly approved on 2026-12-31 the exact-source read-only retrieval permission for this one passage, solely to run its baseline/memory paired diagnostic and use it in the separately authorized private blind evaluation. No paraphrase, rewrite, SFT, LoRA, training, GPU training, or model-weight update is authorized.",
+    "sft_eligible": false,
+    "lora_eligible": false,
+    "model_rewrite_approved": false,
+    "model_weights_update_allowed": false,
+    "sft_training_excluded_by_user": true,
+    "public_test_overlap": false,
+    "private_blind_holdout_eligible": false,
+    "blind_evaluation_allowed": false
+  },
+  {
+    "record_type": "approved_runtime_source_memory",
+    "usage_scope": "read_only_exact_source_retrieval",
+    "source_id": "rambam-blind-candidate-6fb399c862a6ae40",
+    "approval_id": "human-source-preservation-source-preservation-rambam-6fb399c862a6ae40",
+    "domain": "rambam",
+    "work": "Mishneh Torah, Foundations of the Torah",
+    "reference": "Mishneh Torah, Foundations of the Torah 1:4",
+    "reference_aliases": [],
+    "version_title": "Wikisource Mishneh Torah",
+    "license": "CC-BY-SA",
+    "source_url": "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+    "attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+    "source_text_sha256": "6fb399c862a6ae402b05801d1bff7fb1e75273c4121af10c10890686f2da890b",
+    "source_text": "הוא שהנביא אומר וה' אלהים אמת הוא לבדו האמת ואין לאחר אמת כאמתתו והוא שהתורה אומרת אין עוד מלבדו כלומר אין שם מצוי אמת מלבדו כמותו.",
+    "approved_by": "user_explicit_chat_approval",
+    "approved_at": "2026-12-30",
+    "approval_scope": "exact_source_preservation_only",
+    "source_checks": {
+      "reference_checked": true,
+      "edition_checked": true,
+      "source_text_checked": true,
+      "license_checked": true,
+      "attribution_checked": true
+    },
+    "source_verification_provenance": {
+      "reviewer_type": "assistant_independent_source_audit",
+      "reviewer_id": "GPT-6",
+      "checked_at": "2026-12-30",
+      "source_text_sha256": "6fb399c862a6ae402b05801d1bff7fb1e75273c4121af10c10890686f2da890b",
+      "canonical_attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+      "evidence_by_check": {
+        "reference_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "edition_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "source_text_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf"
+        ],
+        "license_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "attribution_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ]
+      },
+      "limitations": "The exact segment is recorded from the pinned Sefaria export and visually compared with the proofread Wikisource print-scan page. The corresponding electronic chapter page remains marked unreviewed. Commons notes that the missing first-volume material is supplied from a later mechanical reprint scan; these pages are not represented as a direct scan of an original 1900 impression."
+    },
+    "runtime_retrieval_allowed": true,
+    "runtime_retrieval_approved_by": "user_explicit_chat_approval",
+    "runtime_retrieval_approved_at": "2026-12-31",
+    "runtime_retrieval_approval_evidence": "The user explicitly approved on 2026-12-31 the exact-source read-only retrieval permission for this one passage, solely to run its baseline/memory paired diagnostic and use it in the separately authorized private blind evaluation. No paraphrase, rewrite, SFT, LoRA, training, GPU training, or model-weight update is authorized.",
+    "sft_eligible": false,
+    "lora_eligible": false,
+    "model_rewrite_approved": false,
+    "model_weights_update_allowed": false,
+    "sft_training_excluded_by_user": true,
+    "public_test_overlap": false,
+    "private_blind_holdout_eligible": false,
+    "blind_evaluation_allowed": false
+  },
+  {
+    "record_type": "approved_runtime_source_memory",
+    "usage_scope": "read_only_exact_source_retrieval",
+    "source_id": "rambam-blind-candidate-fa9192b3ab190f5f",
+    "approval_id": "human-source-preservation-source-preservation-rambam-fa9192b3ab190f5f",
+    "domain": "rambam",
+    "work": "Mishneh Torah, Foundations of the Torah",
+    "reference": "Mishneh Torah, Foundations of the Torah 1:5",
+    "reference_aliases": [],
+    "version_title": "Wikisource Mishneh Torah",
+    "license": "CC-BY-SA",
+    "source_url": "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+    "attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+    "source_text_sha256": "fa9192b3ab190f5f2dcee28823a195483bee458ec413764319c8435994643618",
+    "source_text": "המצוי הזה הוא אלהי העולם אדון כל הארץ והוא המנהיג הגלגל בכח שאין לו קץ ותכלית בכח שאין לו הפסק שהגלגל סובב תמיד ואי אפשר שיסוב בלא מסבב והוא ברוך הוא המסבב אותו בלא יד ובלא גוף.",
+    "approved_by": "user_explicit_chat_approval",
+    "approved_at": "2026-12-30",
+    "approval_scope": "exact_source_preservation_only",
+    "source_checks": {
+      "reference_checked": true,
+      "edition_checked": true,
+      "source_text_checked": true,
+      "license_checked": true,
+      "attribution_checked": true
+    },
+    "source_verification_provenance": {
+      "reviewer_type": "assistant_independent_source_audit",
+      "reviewer_id": "GPT-6",
+      "checked_at": "2026-12-30",
+      "source_text_sha256": "fa9192b3ab190f5f2dcee28823a195483bee458ec413764319c8435994643618",
+      "canonical_attribution_url": "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+      "evidence_by_check": {
+        "reference_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "edition_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "source_text_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf"
+        ],
+        "license_checked": [
+          "https://huggingface.co/Sefaria/database_export/resolve/bcae86630cee5a81feb9126d7e60142468188465/json/Halakhah/Mishneh%20Torah/Sefer%20Madda/Mishneh%20Torah%2C%20Foundations%20of%20the%20Torah/Hebrew/Wikisource%20Mishneh%20Torah.json",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ],
+        "attribution_checked": [
+          "https://he.wikisource.org/w/index.php?title=%D7%A8%D7%9E%D7%91%22%D7%9D_%D7%94%D7%9C%D7%9B%D7%95%D7%AA_%D7%99%D7%A1%D7%95%D7%93%D7%99_%D7%94%D7%AA%D7%95%D7%A8%D7%94_%D7%90&oldid=2984728",
+          "https://creativecommons.org/licenses/by-sa/4.0/",
+          "https://he.wikisource.org/w/index.php?title=עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/17&oldid=2867374"
+        ]
+      },
+      "limitations": "The exact segment is recorded from the pinned Sefaria export and visually compared with the proofread Wikisource print-scan page. The corresponding electronic chapter page remains marked unreviewed. Commons notes that the missing first-volume material is supplied from a later mechanical reprint scan; these pages are not represented as a direct scan of an original 1900 impression."
+    },
+    "runtime_retrieval_allowed": true,
+    "runtime_retrieval_approved_by": "user_explicit_chat_approval",
+    "runtime_retrieval_approved_at": "2026-12-31",
+    "runtime_retrieval_approval_evidence": "The user explicitly approved on 2026-12-31 the exact-source read-only retrieval permission for this one passage, solely to run its baseline/memory paired diagnostic and use it in the separately authorized private blind evaluation. No paraphrase, rewrite, SFT, LoRA, training, GPU training, or model-weight update is authorized.",
+    "sft_eligible": false,
+    "lora_eligible": false,
+    "model_rewrite_approved": false,
+    "model_weights_update_allowed": false,
+    "sft_training_excluded_by_user": true,
+    "public_test_overlap": false,
+    "private_blind_holdout_eligible": false,
+    "blind_evaluation_allowed": false
+  }
 ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = records;
   if (root) root.ApprovedRuntimeSourceMemory = records;
