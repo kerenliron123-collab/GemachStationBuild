@@ -78,3 +78,33 @@ Current status:
 ## Final decision
 
 Neither alternate route is ready to enter the training corpus. Mechon Mamre is blocked by conflicting and restrictive source terms. The Warsaw–Vilna scans are the next practical candidate because their old printed edition is marked public domain, but the project must first verify the precise edition and isolate the Rambam text from commentary layers. The existing four Torat Emet 363 samples remain pending and unchanged.
+
+
+## 8. Scan-page mapping pass — 31 December 2026
+
+This pass used the Commons metadata pages, the corresponding Wikisource chapter pages, and PDF text extraction where available. It did not read or use any blind material.
+
+### What can be mapped with current evidence
+
+| Exact passage | Volume route | Scan/page mapping | Evidence status |
+|---|---|---|---|
+| Yesodei HaTorah 5:1 | Vol. I, part 1 | In the Commons/Wikimedia PDF text extraction, the chapter heading and halakhah 1 occur adjacent to the printed page marker "עמוד 10"; the PDF is addressed with `#page=25`. | Text match found; visual page-image verification still pending. |
+| Talmud Torah 1:6 | Vol. I, part 1 | The PDF extraction reaches Hilkhot Talmud Torah, chapter 1, and shows printed page 36 material, but the exact target halakhah phrase was not found in the searchable extraction. | Volume route verified; exact page not verified. |
+| Beit Habechirah 4:1 | Vol. III | Vol. III description covers Sefer Zeraim through Sefer Tohorah and its book contents include the intervening Sefer Avodah, where Beit Habechirah belongs. | Volume route only; PDF full-text access/page verification unavailable. |
+| Avadim 1:1 | Vol. IV | Vol. IV description covers Sefer Nezikin through Sefer Shofetim, including Sefer Kinyan and Hilkhot Avadim. | Volume route only; PDF full-text access/page verification unavailable. |
+
+### False-positive guard
+
+A search for the Beit Habechirah 4:1 opening wording also returned a hit near the end of the Vol. I, part 1 PDF extraction. Context identifies it as a back-matter/commentary or cross-reference section, not the original Rambam body text for the target. That hit is explicitly **not** accepted as a source-page match. The same caution applies to any hit in marginalia, commentary, indices, or later editorial matter.
+
+### Technical and textual limitations
+
+- The browser text layer could parse the Vol. I, part 1 PDF, but exact target wording for Talmud Torah 1:6 did not appear in the extracted searchable text.
+- The original-file links for Vol. III and Vol. IV could be opened as Commons metadata pages, but the 80–96 MB PDF downloads were not accessible to the current inspection route; no OCR/text extraction or local hashing was therefore claimed.
+- The PDF screenshot attempt for the Vol. I file did not return an image, so page layout has not been visually verified. No claim is made that body text has already been geometrically separated from commentary columns.
+- The Wikisource chapter pages provide useful cross-checks for the chapter/halakhah references and expose the Warsaw–Vilna print layer, but their text is not a substitute for visual matching to the exact Commons scan.
+- The page index pages confirm volume/page availability but do not themselves map a particular Rambam passage to a scan page.
+
+### Decision
+
+Keep the four candidates in `candidate_scan_only_pending_text_mapping`. No page-level source bundle or source-text hash was created. No target passage was extracted into JSONL, and no Train/Validation/Test partition was changed. Before a source can advance, the precise scan page must be visually compared against the Rambam's base-text column; commentator columns, marginalia, headers, and later editorial layers must remain excluded. Rights clearance remains a separate gate.
