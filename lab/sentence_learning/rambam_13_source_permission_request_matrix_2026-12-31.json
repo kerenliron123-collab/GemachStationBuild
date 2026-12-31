@@ -172,7 +172,22 @@
       "print_scan_verification_status": "pending",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-e9ef9e9a9186d75e",
       "inference_execution_allowed": false,
-      "private_blind_holdout_eligible": false
+      "private_blind_holdout_eligible": false,
+      "volume_identity_review_status": "verified_volume_identity_only",
+      "volume_identity_review": {
+        "commons_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf",
+        "commons_page_oldid": "1123420531",
+        "commons_sha1": "9c312603581e9c95146c152a0f038348516ab94c",
+        "commons_pdf_pages": 904,
+        "commons_license": "Public Domain Mark 1.0",
+        "internet_archive_url": "https://archive.org/details/sefermishnehtora048800",
+        "archive_item_pages": 906,
+        "archive_ocr_engine": "ABBYY FineReader 11.0",
+        "page_mapping_status": "pending",
+        "scan_image_visually_compared": false,
+        "source_authority_review_status": "pending_unreviewed_source_page",
+        "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
+      }
     },
     {
       "source_id": "rambam-blind-candidate-b5528947317e3566",
@@ -203,7 +218,22 @@
       "print_scan_verification_status": "pending",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-b5528947317e3566",
       "inference_execution_allowed": false,
-      "private_blind_holdout_eligible": false
+      "private_blind_holdout_eligible": false,
+      "volume_identity_review_status": "verified_volume_identity_only",
+      "volume_identity_review": {
+        "commons_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf",
+        "commons_page_oldid": "1123420531",
+        "commons_sha1": "9c312603581e9c95146c152a0f038348516ab94c",
+        "commons_pdf_pages": 904,
+        "commons_license": "Public Domain Mark 1.0",
+        "internet_archive_url": "https://archive.org/details/sefermishnehtora048800",
+        "archive_item_pages": 906,
+        "archive_ocr_engine": "ABBYY FineReader 11.0",
+        "page_mapping_status": "pending",
+        "scan_image_visually_compared": false,
+        "source_authority_review_status": "pending_unreviewed_source_page",
+        "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
+      }
     },
     {
       "source_id": "rambam-blind-candidate-46bf6722d35983b6",
@@ -234,7 +264,22 @@
       "print_scan_verification_status": "pending",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-46bf6722d35983b6",
       "inference_execution_allowed": false,
-      "private_blind_holdout_eligible": false
+      "private_blind_holdout_eligible": false,
+      "volume_identity_review_status": "verified_volume_identity_only",
+      "volume_identity_review": {
+        "commons_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf",
+        "commons_page_oldid": "1123420531",
+        "commons_sha1": "9c312603581e9c95146c152a0f038348516ab94c",
+        "commons_pdf_pages": 904,
+        "commons_license": "Public Domain Mark 1.0",
+        "internet_archive_url": "https://archive.org/details/sefermishnehtora048800",
+        "archive_item_pages": 906,
+        "archive_ocr_engine": "ABBYY FineReader 11.0",
+        "page_mapping_status": "pending",
+        "scan_image_visually_compared": false,
+        "source_authority_review_status": "pending_unreviewed_source_page",
+        "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
+      }
     },
     {
       "source_id": "rambam-blind-candidate-3ebc46748be478c7",
@@ -265,7 +310,22 @@
       "print_scan_verification_status": "pending",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-3ebc46748be478c7",
       "inference_execution_allowed": false,
-      "private_blind_holdout_eligible": false
+      "private_blind_holdout_eligible": false,
+      "volume_identity_review_status": "verified_volume_identity_only",
+      "volume_identity_review": {
+        "commons_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf",
+        "commons_page_oldid": "1123420531",
+        "commons_sha1": "9c312603581e9c95146c152a0f038348516ab94c",
+        "commons_pdf_pages": 904,
+        "commons_license": "Public Domain Mark 1.0",
+        "internet_archive_url": "https://archive.org/details/sefermishnehtora048800",
+        "archive_item_pages": 906,
+        "archive_ocr_engine": "ABBYY FineReader 11.0",
+        "page_mapping_status": "pending",
+        "scan_image_visually_compared": false,
+        "source_authority_review_status": "pending_unreviewed_source_page",
+        "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
+      }
     },
     {
       "source_id": "rambam-blind-candidate-b2054f29d22df405",
@@ -296,7 +356,22 @@
       "print_scan_verification_status": "pending",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-b2054f29d22df405",
       "inference_execution_allowed": false,
-      "private_blind_holdout_eligible": false
+      "private_blind_holdout_eligible": false,
+      "volume_identity_review_status": "verified_volume_identity_only",
+      "volume_identity_review": {
+        "commons_file_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf",
+        "commons_page_oldid": "1123420531",
+        "commons_sha1": "9c312603581e9c95146c152a0f038348516ab94c",
+        "commons_pdf_pages": 904,
+        "commons_license": "Public Domain Mark 1.0",
+        "internet_archive_url": "https://archive.org/details/sefermishnehtora048800",
+        "archive_item_pages": 906,
+        "archive_ocr_engine": "ABBYY FineReader 11.0",
+        "page_mapping_status": "pending",
+        "scan_image_visually_compared": false,
+        "source_authority_review_status": "pending_unreviewed_source_page",
+        "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
+      }
     },
     {
       "source_id": "rambam-blind-candidate-e15feb184d7ec425",
@@ -1324,5 +1399,15 @@
       "lora_eligible": false,
       "model_weights_update_allowed": false
     }
-  ]
+  ],
+  "scan_evidence_review": {
+    "reviewed_at": "2026-12-31",
+    "volume_iv_identity_verified": true,
+    "exact_page_mappings_for_slaves_candidates": 0,
+    "slaves_candidates_requiring_page_mapping": 5,
+    "authority_status_remains_pending": true,
+    "page_count_discrepancy_preserved": true,
+    "source_count_with_partial_prior_visual_page_match": 8,
+    "note": "Four Torah Study candidates have prior visual page-location matches on volume I pages 50-51; four Prayer candidates have prior visual page-location matches on pages 156-157 with orthographic variants. Those page transcriptions remain unproofread. The five Slaves candidates have volume identity only and no exact page mapping."
+  }
 }

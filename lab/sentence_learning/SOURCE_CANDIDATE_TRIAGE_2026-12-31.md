@@ -756,3 +756,12 @@ Winner's Auctions פריט 34 ממשיך להיות העדות הביבליוג�
 המשתמש אישר את ארבעת היקפי השימוש עבור 13 המועמדים בנפרד. כל 13 בקשות שימור המקור הועברו מהתור הממתין למרשם המאושר, ובנוסף הופעלו 13 הרשאות `read_only_exact_source_retrieval` עם SHA-256 זהה למקור המאומת. בקשות ה-Blind עודכנו ל-`approved_by_user_pending_source_authority` ולא נשארו מסומנות כחסרות אישור משתמש.
 
 היקפי inference ו-private blind evaluation אושרו בידי המשתמש אך נשארו לא פעילים: לכל 13 המקורות `source_authority_review_status` עדיין `pending_unreviewed_source_page`; נדרשים השלמת בדיקת סמכות עמוד, נעילת מודל/prompt/פרמטרים ובדיקת split סופית. מרשם ה-Blind הפעיל לא שונה, ואין 13 הרשאות Blind פעילות חדשות. כל דגלי אימון/שינוי משקולות false.
+
+
+## ביקורת כרך ד׳ של דפוס ורשה־וילנה — 31 בדצמבר 2026
+
+הושלמה בדיקת זהות כרך ד׳ מול Wikimedia Commons ו-Internet Archive. הוכח שהקובץ המתועד הוא כרך ד׳ משנת 1900, בתחום ספר נזיקין עד ספר שופטים; Commons מדווח 904 עמודי PDF ו-SHA-1, והרישיון הוא Public Domain Mark 1.0. Internet Archive מזהה אותו כ-v.4 ומדווח 906 דפי סריקה, OCR של ABBYY FineReader 11.0 וסריקה מ-2017. פער 904/906 נשמר ולא נורמל.
+
+בדף המפתח של ויקיטקסט רשומים דפים 1–904. שני יעדים שנפתחו (1 ו-16) החזירו redlink/יעד בלתי זמין; לא נמצאו תמלול או תמונת עמוד שניתן לקשר לחמשת סעיפי הלכות עבדים. בהתאם לכך הוספנו ל-5 בקשות המקור תיעוד של אימות זהות כרך בלבד, אך השארנו `page_mapping_status=pending`, `image_visually_compared=false` ו-`source_authority_review_status=pending_unreviewed_source_page`.
+
+אין שינוי בהרשאות או בהפעלה. ההרשאות לשימור מדויק ולאחזור read-only פעילות; inference ו-private blind evaluation מאושרים אך חסומים עד לאימות סמכות מלא ולנעילת הניסוי.
