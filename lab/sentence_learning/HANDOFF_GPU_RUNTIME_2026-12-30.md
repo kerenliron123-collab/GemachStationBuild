@@ -69,3 +69,12 @@
 - נוסף מאמת סטטי `validate_dictalm_t4x2_readonly_evidence.py`, תשע בדיקות יחידה ו־workflow `.github/workflows/dictalm-t4x2-evidence-validation.yml`. workflow זה בודק את ה־JSON הקיים בלבד, ללא Kaggle וללא GPU.
 - workflow הוגדר כ־active, אך עדיין לא נצפתה ריצת Actions תואמת. תוצאת ה־CI הסטטית ממתינה ואינה מסומנת PASS.
 - אין צורך בהרצת GPU חוזרת. אימון נשאר NO-GO; לא שונו משקולות ולא בוצעה פעולה ב־main.
+
+
+## אימות סטטי הושלם — 31 בדצמבר 2026
+
+- [CI 52958415946](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52958415946) הסתיים SUCCESS: קומפילציה, תשע בדיקות יחידה ואימות עצמאי של דוח Kaggle השמור עברו. לא הופעל GPU ולא ניגשנו ל־Kaggle בהרצה זו.
+- ארטיפקט סיכום: [18326769033](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52958415946/artifacts/18326769033), SHA-256 `ca1ffae357bb869ce24ff958d8d2ea9dfc4fb11c974a7e26b57606ab30ea04c7`.
+- [בדיקת תוכנה/API 52958567278](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52958567278) הסתיימה SUCCESS. זו בדיקת CPU בלבד: חבילות, API ומודל דמה זעיר בזיכרון; לא הורדו משקולות DictaLM האמיתיות ולא נקרא `trainer.train()`.
+- ריצת האיסוף המקורית `52832050601` הסתיימה `cancelled` בשלב הורדת הדוח. היא לא יצרה ארטיפקט; הצלחת הטעינה עצמה מבוססת על דוח Kaggle שנשמר ונבדק.
+- המצב נשאר: GPU/read-only load PASS, software/API PASS, אימון NO-GO עד השלמת שער המקורות ושער האיכות העיוור. לא שונו משקולות או main.
