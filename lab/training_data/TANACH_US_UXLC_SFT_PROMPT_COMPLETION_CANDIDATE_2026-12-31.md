@@ -39,7 +39,7 @@
 
 ## אימות עצמאי
 ארטיפקט המקור שהורד: SHA-256 `9ef8f602e496361fcf955df17d32ef84ac3d7921bb01cdf3d948d24a6df3205a`.  
-בדיקת כל הרשומות, XML, גיבובים, צמדי עברית/אנגלית ו־provenance עברה ללא כשלים. חמש בדיקות יחידה עברו. בדיקת מבנה ה־prompt/completion וחוזה ה־provenance של Train/Validation עברה.
+בדיקת כל הרשומות, XML, גיבובים, צמדי עברית/אנגלית ו־provenance עברה ללא כשלים. שש בדיקות יחידה עברו. בדיקת מבנה ה־prompt/completion וחוזה ה־provenance של Train/Validation עברה.
 
 גיבובי קובצי ה־SFT:
 - `train.jsonl`: `f4b0f8f3cc50e92185fbb37256c966f9fb983fa5d6d13a75f5ef74b0a2293559`
@@ -57,3 +57,11 @@
 מאגר Stage C (100,909 Train ו־12,216 Validation) לא צורף: 20 המקורות המאושרים בו שמורים להערכה עיוורת ולא הוגדרו כחומר SFT. 14 רשומות שימור עם `training_authorized=false` ושני מקטעי חושן משפט הממתינים לאימות נשארו מחוץ למאגר.
 
 העדכון נשמר בענף המחקר בלבד. `main`, הייצור והעורך הפעיל לא שונו; לא בוצע merge.
+
+
+## אימות GitHub Actions וארטיפקט מרוחק — 31 בדצמבר 2026
+
+- [Run 52955284437](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52955284437) הסתיים בהצלחה על ענף `torah-ws1-sft-format-20261231`.
+- כל 10 שלבי העבודה העיקריים עברו, כולל בדיקות יחידה, הורדת מקור, המרה, preflight עצמאי, בדיקות הרשאות והעלאה.
+- [ארטיפקט 18325952133](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52955284437/artifacts/18325952133): `tanach-us-uxlc-dictalm-sft-prompt-completion-train-validation-only`, גודל 9,807,359 bytes, digest `sha256:6be00bf7937cdc1a44d34db8d0c9f207906ebfa4e50bbcbb76bdbc55b4c4b069`.
+- הארטיפקט המרוחק מכיל Train/Validation ו־provenance בלבד, ללא Test/Blind/answer key. אין בכך אישור לקדם אותו לאימון; שער האיכות העיוור והרשאת הרצת האימון נשארים false.
