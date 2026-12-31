@@ -395,3 +395,53 @@ Obtain the IA derivative files (especially the item-specific `*_hocr_searchtext.
 - No OCR text, derivative files, or scan pages were imported into the SFT corpus.
 - No full PDF or derivative hash was calculated; no page-number mismatch was resolved.
 - No source authorization, dataset split, blind file, training run, model weight, production branch, or main branch was changed.
+
+## 17. Visual confirmation of both remaining Rambam passages — volumes III and IV — 31 December 2026
+
+### A. Beit Habechirah 4:1 — visually matched
+
+- IA item: `sefermishnehtora038800` (volume III).
+- `scandata.xml` maps `leafNum=219` to printed page **9**, `pageType=Normal`, `addToAccessFormats=true`, `handSide=LEFT`.
+- The scan image visibly shows the running header **עבודה, הלכות בית הבחירה פ״ד**, the centered chapter heading **פרק רביעי**, and the beginning of the Rambam's main-text column marked **א** with the opening **אבן היתה בקדש הקדשים במערבו**.
+- The target is located in the main Rambam text area, not merely in a side commentary hit. The adjacent commentary columns remain visible and must still be excluded by a documented extraction recipe.
+- IA BookReader image (scale 2): https://ia601407.us.archive.org/BookReader/BookReaderImages.php?zip=/31/items/sefermishnehtora038800/sefermishnehtora038800_jp2.zip&file=sefermishnehtora038800_jp2/sefermishnehtora038800_0219.jp2&scale=2&rotate=0&id=sefermishnehtora038800
+- Downloaded review image: `rambam-volIII-leaf-0219-print-9.jpg`; 1,420 × 2,124 pixels; 723,049 bytes; SHA-256 `154981379246042b08938a34714c52f4c87e06efbe5d6e0589dd06765d58eaa4`.
+- Image was retrieved through the IA BookReader image endpoint and uploaded only as a temporary GitHub Actions artifact for visual review; no OCR text was exported.
+
+### B. Avadim 1:1 — visually matched
+
+- IA item: `sefermishnehtora048800` (volume IV).
+- `scandata.xml` maps `leafNum=341` to printed page **61**, `pageType=Normal`, `addToAccessFormats=true`, `handSide=LEFT`.
+- The scan image visibly shows the large heading **הלכות עבדים**, the chapter heading **פרק ראשון**, and the opening of the Rambam's main-text column marked **א**: **עבד עברי האמור בתורה זה ישראלי שמכרו אותו בית דין על כרחו**.
+- This confirms the target passage is present in the main-text column on the identified printed page; commentary and surrounding marginal material still need to be excluded by deterministic bounding boxes before any extraction.
+- IA BookReader image (scale 2): https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&scale=2&rotate=0&id=sefermishnehtora048800
+- Downloaded review image: `rambam-volIV-leaf-0341-print-61.jpg`; 1,443 × 2,083 pixels; 664,099 bytes; SHA-256 `3c3cc3984a1a4b06a547fbd2046c1e9fc9dc5178f928c93e89c08167c1c0f8d8`.
+- Image was retrieved through the IA BookReader image endpoint and uploaded only as a temporary GitHub Actions artifact for visual review; no OCR text was exported.
+
+### False-positive reconciliation
+
+- The earlier fuzzy candidates in volume III at printed pages 15 and 17 were visually inspected and rejected: their main-text areas are later chapters (chapters 7 and 8), not Beit Habechirah 4:1. Their token hits were caused by nearby/commentary text and must not be treated as passage locations.
+- The earlier volume-IV fuzzy candidate at printed page 183 was visually inspected and rejected: its running header and main text are in Hilkhot Melachim, not Hilkhot Avadim.
+- The separate multi-token ranking surfaced the correct surrounding sections, but the final passage location is accepted only because the exact scan images were visually checked against the printed header, chapter, halakhah marker and opening wording.
+
+### Technical mapping correction
+
+- The compressed hOCR page-index row count and `scandata.xml` leaf count match exactly for each relevant volume: volume III 858/858; volume IV 906/906.
+- The page-index row is zero-based and aligns with the same `leafNum` in `scandata.xml`; do **not** add one when resolving an hOCR row to an IA leaf.
+- The earlier fuzzy report's provisional `row_index + 1` leaf assumption was incorrect. This has been corrected in the interpretation of the scan results. The confirmed locations here use the official `scandata.xml` `leafNum` mapping.
+- IA physical leaf numbers are not PDF page numbers. The two confirmed keys for the audit are **IA leaf 219 / printed page 9** and **IA leaf 341 / printed page 61**. Do not infer a Commons PDF page index without a separate explicit page-index reconciliation.
+
+### Updated source-specific status
+
+| Passage | Scan location | Visual page match | Exact text extraction | Rights / edition clearance |
+|---|---|---|---|---|
+| Beit Habechirah 4:1 | Vol III, IA leaf 219 / printed p.9 | Confirmed | Pending | Pending |
+| Avadim 1:1 | Vol IV, IA leaf 341 / printed p.61 | Confirmed | Pending | Pending |
+
+These two sub-locators may now be marked `visual_page_match_confirmed`, but the source set remains `candidate_scan_only_pending_edition_and_layer_audit`. Neither passage is approved for corpus inclusion or training.
+
+### Preserved controls
+
+- `training_authorized=false`; `dataset_imported=false`; `source_text_hash=not_created`.
+- No OCR transcription, extracted passage, or source text was added to any dataset split.
+- No model training, LoRA execution, model-weight change, blind-data access, main/production edit, or merge occurred.
