@@ -445,3 +445,36 @@ These two sub-locators may now be marked `visual_page_match_confirmed`, but the 
 - `training_authorized=false`; `dataset_imported=false`; `source_text_hash=not_created`.
 - No OCR transcription, extracted passage, or source text was added to any dataset split.
 - No model training, LoRA execution, model-weight change, blind-data access, main/production edit, or merge occurred.
+
+## 18. Main-text spatial masks from page-specific hOCR — 31 December 2026
+
+Both visually confirmed page images now have proposed word-box masks derived from the IA hOCR geometry. The process downloads the full hOCR derivative into memory because IA rejects HTTP `Range` requests, slices only the page byte range selected by `_hocr_pageindex.json.gz`, and exports only line/word bounding boxes. No OCR/source words are included in the reports or artifacts.
+
+### A. Beit Habechirah 4:1 — volume III, leaf 219 / printed page 9
+
+- hOCR page bounds: `[0, 0, 2840, 4248]`; review image: 1420 × 2124 pixels (coordinate scale 2:1).
+- Proposed main-text region in hOCR coordinates: `[900, 1370, 2120, 3360]`.
+- Word-center inclusion rule: center of word bbox must lie within the region; minimum word-box height: **35 hOCR pixels**.
+- Selected geometry: **237 word boxes across 33 OCR lines**. Aggregate candidate word-box union: `[819, 1378, 2197, 3357]` (whole word boxes can extend slightly beyond the center-selection rectangle).
+- Visual review of the word-box overlay shows the selected boxes following the central Rambam text column. The small inset `Hasagot HaRa'avad` note is not selected by the large-word-height filter; side commentary columns remain outside the selected center region.
+- The right boundary was narrowed after reviewing an earlier overlay: the first wider rectangle included a few edge words from the adjacent commentary column. The final region ends at x=2120.
+- Geometry source digests: hOCR file SHA-256 `94317b23ec04a2b3fd98a0d6e8f98abd72aa8ab8c72ca427479760e779ed1b5a`; page fragment SHA-256 `42cd576260bfe22ce6517e43c7cf25a50e4a86e48863c7b54bf3d6b170458ac8`; page-index SHA-256 `42b1dff63c6c6be3f0da00e8caf20805439a93b29c09d974824e1226db1ad65e`.
+- Latest region mask artifact from run `53023755324`: artifact `18354187306`, ZIP SHA-256 `1c472e795ab3ee94ab84068da04da6069b882c8a28b040981b30caa406baa1d2`. The volume-III job completed successfully.
+
+### B. Avadim 1:1 — volume IV, leaf 341 / printed page 61
+
+- hOCR page bounds: `[0, 0, 2886, 4165]`; review image: 1443 × 2083 pixels (coordinate scale 2:1).
+- Proposed main-text region in hOCR coordinates: `[860, 1150, 2045, 2190]`.
+- Word-center inclusion rule: center of word bbox must lie within the region; minimum word-box height: **35 hOCR pixels**.
+- Selected geometry: **135 word boxes across 15 OCR lines**. Aggregate candidate word-box union: `[866, 1155, 2042, 2186]`.
+- Visual review of the word-box overlay shows the central Rambam text column beginning with halakhah א, without the left/right commentary columns. The bottom boundary lies before the following halakhah ב line.
+- Geometry source digests: hOCR file SHA-256 `3f5b77a91f87b5e6d869f6c76375d0143cdc43f4f9a0eccf7cd48f5062ae3130`; page fragment SHA-256 `a53133c43ef4dbab3293724007582ba1e344c90f97124d564c3bf7f235a9e86b`; page-index SHA-256 `9d8f58116993d0c4028aa7b2bcc693fbcd0d3137c8675ad4ee3a9e47baab047b`.
+- Completed geometry/line-layout artifact from run `53023368519`: artifact `18354336258`, ZIP SHA-256 `bc1cc5be38a76e179f555e38e54c6d428e313ebd9ec958d6238ad2fc4466a969`. It contains the identical volume-IV region definition, 135 selected word boxes and 15 selected OCR lines. A later re-run of the combined workflow remained active for this volume when this entry was written; the earlier artifact is the successful evidence used here.
+
+### Extraction readiness and limits
+
+- These are **candidate spatial masks**, not extracted text and not yet a source-approved transcription. They identify the large-print central text column using a fixed page bbox plus a word-height threshold; they are not a fully semantic OCR classifier.
+- The hOCR page word matching did not identify the expected opening words, even when testing both logical and visually reversed Hebrew token order. This is recorded as an OCR text-recognition limitation; it does not invalidate the visually confirmed page location or the spatial boxes.
+- The word-box overlays were visually checked against the scan images. The page-image/word-box coordinate scale is 2:1 for both pages.
+- Exact character transcription, deterministic treatment of any remaining interleaved notes, edition/colophon identity, and source-specific rights remain pending. Do not use these masks as permission to ingest the scanned page.
+- No OCR words, source text, or extracted passages were included in workflow artifacts, source manifests, or the SFT dataset. `training_authorized=false`; `dataset_imported=false`; `source_text_hash=not_created`.
