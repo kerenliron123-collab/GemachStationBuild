@@ -63,3 +63,12 @@ Then inspect the kernel status/logs and retrieve only the aggregate summary or e
 - Original-to-retry changed paths are exactly: top-level `approval_evidence`, `approved_at`, `authorization_id`; and each of the 20 records' `approval_id` and `approved_at`.
 - All source IDs, source and approved texts, text/XML/archive/index/book hashes, references, edition/version, attribution, license, source checks, model identity, scope, allowed-use list, explicit prohibitions, training/SFT/LoRA/weight-update flags, and source-level inference/blind-evaluation permissions are byte/value-identical.
 - All 20 retry approval IDs are distinct; all 20 source text hashes remain unchanged. The embedded runner passes Python AST syntax validation.
+
+
+## Reconciliation with WS4 handoff — 31 December 2026
+
+A later WS4 handoff records that private Kaggle kernel `kerenavigdor/blind-20/3` ended in `KernelWorkerStatus.ERROR` after approximately 2,320 seconds. The 310/310 DictaLM weight shards loaded; the visible failure was `ValueError`, and the underlying first per-source exception was not preserved. The emitted failure report stated `training_started=false` and `model_weights_changed=false`.
+
+A separate local-only diagnostic copy is named `blind20_fix.ipynb` in the WS4 handoff, while this WS3 status documents `blind20_retry.ipynb` and `run_blind20.ps1`. Treat these as two referenced private package versions until the owner compares their exact notebook hashes, manifest hashes and intended run authorization. Do not submit either automatically, do not commit either private notebook or manifest to GitHub, and do not launch a retry under the old one-time authorization. A retry requires explicit renewed authorization for the exact inference run.
+
+The prior GitHub read-only load wrapper remains cancelled during its download/validation step, but the independent two-GPU JSON evidence remains PASS. No training, LoRA, adapter, optimizer or weight update was performed.
