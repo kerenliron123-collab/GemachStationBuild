@@ -25,6 +25,8 @@ on:
       - lab/sentence_learning/blind_evaluation_source_permission_requests.jsonl
       - lab/sentence_learning/BLIND_EVALUATION_PERMISSION_PLAN_2026-12-29.md
       - lab/sentence_learning/test_blind_review.py
+      - lab/sentence_learning/validate_blind_ratings.py
+      - lab/sentence_learning/test_validate_blind_ratings.py
       - lab/sentence_learning/prepare_private_blind_page.py
       - lab/sentence_learning/test_prepare_private_blind_page.py
       - lab/sentence_learning/test_private_blind_webcrypto.py
@@ -65,7 +67,8 @@ jobs:
           python -m py_compile \
             lab/sentence_learning/prepare_blind_review.py \
             lab/sentence_learning/prepare_private_blind_page.py \
-            lab/sentence_learning/validate_blind_evaluation_permissions.py
+            lab/sentence_learning/validate_blind_evaluation_permissions.py \
+            lab/sentence_learning/validate_blind_ratings.py
       - name: Validate separate blind-evaluation source permissions
         run: python lab/sentence_learning/validate_blind_evaluation_permissions.py
       - name: Run blind-packet, permission and private-page unit tests
@@ -73,6 +76,7 @@ jobs:
         run: |
           python -m unittest -v \
             test_blind_review \
+            test_validate_blind_ratings \
             test_blind_evaluation_permissions \
             test_blind_evaluation_split_isolation \
             test_prepare_private_blind_page \
