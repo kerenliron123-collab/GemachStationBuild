@@ -28,7 +28,7 @@ jobs:
       - name: Upload candidate record identifiers
         uses: actions/upload-artifact@v4
         with:
-          name: nli-search-api-kt iv-record-lookup
+          name: nli-search-api-ktiv-record-lookup
           path: build/nli-search-api-lookup/report.json
           if-no-files-found: error
           retention-days: 30
