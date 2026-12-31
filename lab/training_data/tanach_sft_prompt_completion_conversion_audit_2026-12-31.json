@@ -95,5 +95,24 @@
     "This is reference-to-exact-XML SFT data, not audio/transcript pairs for ASR.",
     "The dataset-format conversion does not modify source text.",
     "No SFT/LoRA training or model-weight update was performed."
-  ]
+  ],
+  "github_actions_verification": {
+    "workflow_run_id": 52955284437,
+    "workflow_run_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52955284437",
+    "head_branch": "torah-ws1-sft-format-20261231",
+    "code_commit": "22abc2962c3770dfa96bb49f85bb7ffc71f8d8a8",
+    "conclusion": "success",
+    "all_conversion_preflight_steps_passed": true,
+    "artifact": {
+      "artifact_id": 18325952133,
+      "name": "tanach-us-uxlc-dictalm-sft-prompt-completion-train-validation-only",
+      "size_bytes": 9807359,
+      "github_zip_sha256": "6be00bf7937cdc1a44d34db8d0c9f207906ebfa4e50bbcbb76bdbc55b4c4b069",
+      "expires_at": "2027-03-31T11:20:06Z"
+    },
+    "blind_test_read": false,
+    "test_split_emitted": false,
+    "training_started": false,
+    "model_weights_changed": false
+  }
 }
