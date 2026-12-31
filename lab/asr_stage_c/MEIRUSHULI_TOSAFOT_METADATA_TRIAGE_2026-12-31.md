@@ -51,3 +51,17 @@ Keep this collection in `tosafot_reading`. It is one uploader/author series and 
 ## Next action
 
 Complete an automated page-level crosswalk for the 1,471 linked Wikisource page titles, checking whether each candidate filename maps to a distinct `תמלול` entry and recording the page revision and page-license notice. Continue to keep all rows pending; the result of that pass will be a review-priority queue, not an audio approval. Do not download any audio until the project-side rights gate is closed.
+
+
+## Completed Wikisource candidate crosswalk — 31 December 2026
+
+The metadata-only crosswalk subsequently completed in Actions run `53026174391` (artifact `18354509790`; SHA-256 `7990fdc725c348c3d032b700969b15e6042840456f2d6967c564bf294f8c7e89`). It fetched all 726 author subpages linked by 3,298 candidate rows.
+
+- 2,999 rows matched exact normalized filename stems plus a nearby `תמלול` marker.
+- 299 rows had the filename stem but no nearby `תמלול` marker.
+- 52 files had only public/other Wikisource usage; 107 had no Wikisource usage.
+- Exact-marker rows span 691 distinct pages and 2,998 source labels.
+- Wikisource site rights metadata states CC BY-SA 4.0, independently of Commons audio metadata CC0 1.0.
+- These are candidate text locators, not verified audio/transcript alignments. No audio or transcript payload was retrieved or saved; local SHA-256, human reviews and rights approvals remain zero.
+
+A balanced 100-row review-priority queue was generated (25 candidates per tractate for Shabbat, Eruvin, Pesachim and Berakhot; one per page/source label; listed duration 60–600 seconds). This is not a set of 100 proven independent recordings. The next action is to decide the paired audio/text rights path before any audio acquisition.
