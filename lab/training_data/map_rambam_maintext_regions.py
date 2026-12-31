@@ -223,11 +223,18 @@ def parse_page(item_id: str) -> dict:
         [normalize_word(term) for term in group]
         for group in config["expected_groups"]
     ]
+    expected_terms = {
+        (group_index, term_index): term
+        for group_index, group in enumerate(expected, 1)
+        for term_index, term in enumerate(group, 1)
+    }
 
     scored_lines = []
     column_lines: dict[int, list[dict]] = {}
     all_x = []
     all_y = []
+    hebrew_word_count = 0
+    reverse_expected_word_count = 0
     for line_index, line in enumerate(parser.lines):
         line_box = line.get("bbox")
         if not line_box:
@@ -243,15 +250,46 @@ def parse_page(item_id: str) -> dict:
 
         words = [word["normalized"] for word in line["words"] if word["normalized"]]
         word_set = set(words)
+        if any("\u0590" <= char <= "\u05ff" for word in words for char in word):
+            hebrew_word_count += len(words)
+
         group_hits = []
+        matched_word_boxes = []
         for group_index, terms in enumerate(expected, 1):
-            found_ids = [index + 1 for index, term in enumerate(terms) if term in word_set]
+            found_ids = []
+            for term_index, term in enumerate(terms, 1):
+                if term in word_set:
+                    found_ids.append(term_index)
+                elif term[::-1] in word_set:
+                    found_ids.append(term_index)
+                    reverse_expected_word_count += 1
             if found_ids:
                 group_hits.append({
                     "group_id": group_index,
                     "hit_count": len(found_ids),
                     "token_ids": found_ids,
                 })
+
+        if group_hits:
+            for word in line["words"]:
+                normalized = word["normalized"]
+                if not normalized or not word.get("bbox"):
+                    continue
+                for (group_index, term_index), term in expected_terms.items():
+                    direction = None
+                    if normalized == term:
+                        direction = "logical"
+                    elif normalized == term[::-1]:
+                        direction = "visual_reversed"
+                    if direction:
+                        matched_word_boxes.append({
+                            "group_id": group_index,
+                            "token_id": term_index,
+                            "direction": direction,
+                            "bbox": word["bbox"],
+                        })
+                        break
+
         score = sum(item["hit_count"] for item in group_hits)
         if score:
             scored_lines.append({
@@ -260,13 +298,7 @@ def parse_page(item_id: str) -> dict:
                 "word_count": len(words),
                 "matching_groups": group_hits,
                 "token_hit_count": score,
-                "word_boxes": [
-                    {"token_id": group["token_ids"][0], "bbox": word["bbox"]}
-                    for word in line["words"]
-                    if word.get("bbox") and word["normalized"] in {
-                        term for group in expected for term in group
-                    }
-                ],
+                "word_boxes": matched_word_boxes,
             })
 
     column_summary = []
@@ -299,6 +331,8 @@ def parse_page(item_id: str) -> dict:
         "page_bbox": parser.page_bbox,
         "ocr_line_count": len(parser.lines),
         "word_box_count": sum(len(line["words"]) for line in parser.lines),
+        "hebrew_word_count": hebrew_word_count,
+        "reverse_expected_word_count": reverse_expected_word_count,
         "page_text_bounds": [
             min(all_x) if all_x else None,
             min(all_y) if all_y else None,
