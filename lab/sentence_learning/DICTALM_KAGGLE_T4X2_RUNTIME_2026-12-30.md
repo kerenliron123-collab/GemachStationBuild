@@ -98,5 +98,12 @@ python lab/sentence_learning/dictalm_t4x2_load_smoke.py \
 - peak allocated: 3,441,689,600 bytes; free VRAM after load: 12,074,156,032 bytes.
 - read-only guards: train/validation/test/blind-test לא נטענו; Trainer/optimizer/adapter לא נוצרו; weights לא השתנו.
 - תוכנת ה־virtualenv: `pip check` החזיר `No broken requirements found`. אזהרת `sitecustomize` על `wrapt` הופיעה אך לא חסמה טעינה או בדיקה.
-- GitHub Actions run `52832050601` עדיין ממתין למעבר Kernel status ל־`COMPLETE` כדי להוריד ולוודא את קובץ הדוח באופן אוטומטי. הדוח המלא כבר אומת ונשמר בענף כמוצג למעלה.
+- GitHub Actions run `52832050601` הסתיים `cancelled` בשלב הורדת הדוח/האימות, ולכן לא העלה ארטיפקט. הדוח המלא נשמר בענף ומאמת את הטעינה; אין צורך בהרצת GPU חוזרת.
 - לא בוצע GPU preflight נוסף ולא התחיל אימון.
+
+
+## עדכון איסוף ראיות — 31 בדצמבר 2026
+
+- ריצת GitHub `52832050601` היא `cancelled`, לא `success`; שלב הורדת הדוח בוטל ולא נוצר ארטיפקט GitHub. תוצאת הטעינה נשארת PASS לפי קובץ ה־JSON המלא שנלכד מ־Kaggle והתחייב למאגר.
+- נוסף מאמת סטטי לדוח, תשע בדיקות יחידה ו־workflow פעיל `.github/workflows/dictalm-t4x2-evidence-validation.yml`. הוא לא מתחבר ל־Kaggle ולא מפעיל GPU.
+- עדיין לא נצפתה ריצת CI עבור ה־workflow החדש; אין לטעון שהוא עבר עד שתתקבל תוצאה מרוחקת.
