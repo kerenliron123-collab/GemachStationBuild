@@ -82,3 +82,17 @@ Thank you.
 - IA metadata `licenseurl` documentation: https://internetarchive.readthedocs.io/en/stable/metadata.html
 - Duke Permission & Attribution: https://library.duke.edu/about/reuse-attribution
 - Duke Rubenstein citations, permissions & copyright: https://library.duke.edu/rubenstein/research/citations-and-permissions
+
+## 9. כתובות קשר רשמיות שאומתו — לא נשלח
+
+מדריך Digital Humanities הרשמי של Duke, שעודכן ב-10 בספטמבר 2026, מפנה שאלות על זכויות יוצרים, רישיונות וקרדיט בחומרים דיגיטליים אל:
+- `askdigital@duke.edu` — כתובת ראשית מתאימה לבירור לגבי סריקה, טקסט דיגיטלי, עיבוד/קורפוסים.
+- `cip@duke.edu` — כתובת נוספת שמופיעה באותו מדריך בהקשר של Copyright, Permissions, Licensing, and Credit.
+
+כתובת `asklib@duke.edu` מופיעה בדף Ask a Librarian כנתיב כללי, אך עדיף להתחיל בכתובות הייעודיות לעיל. יש להפנות את הפנייה אל שתיהן יחד רק לאחר אישור מפורש לשליחה.
+
+מקורות:
+- https://guides.library.duke.edu/digital_humanities/finding_data (updated 10 Sep 2026; sections “Digitization Resources” and “Copyright, Permissions, Licensing, and Credit”).
+- https://library.duke.edu/research/ask (general Ask a Librarian contact).
+
+**סטטוס:** מסמך הכנה בלבד; לא נשלח מייל, לא נוצר קשר ולא ניתנה הרשאה.
