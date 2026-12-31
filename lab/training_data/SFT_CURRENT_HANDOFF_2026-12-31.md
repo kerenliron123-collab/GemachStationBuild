@@ -225,3 +225,12 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 - These are opening-sample agreement figures only, not full-page CER/WER and not proof of complete commentary separation. OCR output was not saved to the repository or added to the dataset.
 - Exact full-text verification, deterministic exclusion of every note/commentary word, edition/colophon identification, and rights clearance remain pending. Keep both records training_authorized=false; no data import, training, LoRA, or weight update.
 - Details and limitations: [Rambam alternate-source audit, section 19](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#19-read-only-hebrew-ocr-spot-check--31-december-2026).
+
+
+## Rambam masks — revision 2 supersedes earlier candidate counts
+
+- **Beit Habechirah 4:1, Vol III / p.9:** the old 237-box / 33-line mask included visible Raavad-note fragments and the next halakhah. Revision 2 excludes lines 95, 99, 101 and 108-112, 114-121; retains lines 75-85 and 102-107. New filtered result: **112 boxes / 17 lines**, union [819,1378,2197,2463]. Coverage remains incomplete relative to the 118-token print-text comparison.
+- **Avadim 1:1, Vol IV / p.61:** revision 2 excludes hOCR line 52, the beginning of halakhah ב. New filtered result: **126 boxes / 14 lines**, union [866,1155,2039,2109]; retained lines 38-51.
+- The region-map validator now enforces the revision-2 counts, unions and line-index lists. Previous 237/33 and 135/15 values are historical only.
+- This correction improves spatial exclusion but does not prove exact transcription, full commentary separation, edition/colophon, or rights. No source text was exported, no data imported, and no training/LoRA/weight change occurred.
+- Full audit: [section 20](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#20-revision-2-word-box-filtering--commentary-and-next-halakhah-exclusions).
