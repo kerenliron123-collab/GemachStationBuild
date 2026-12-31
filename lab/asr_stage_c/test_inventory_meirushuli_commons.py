@@ -3,6 +3,8 @@ import unittest
 from inventory_meirushuli_commons import (
     assemble_rows,
     classify_file,
+    enrich_globalusage,
+    fetch_globalusage,
     fetch_imageinfo,
     fetch_user_file_rows,
     html_to_text,
@@ -147,6 +149,74 @@ class MeirushuliInventoryTests(unittest.TestCase):
         self.assertEqual(row["license_short_name_raw"], "CC0 1.0")
         self.assertEqual(row["commons_metadata_status"], "metadata_found")
         self.assertEqual(row["mime_type"], "audio/ogg")
+
+
+    def test_globalusage_collects_wikisource_and_keeps_text_rights_pending(self):
+        title = "File:תוס_פסחים_מט_א.ogg"
+        api = FakeApi([{
+            "query": {"pages": [{
+                "title": "File:תוס פסחים מט א.ogg",
+                "globalusage": [
+                    {
+                        "wiki": "he.wikisource.org",
+                        "title": "משתמש:מאירושולי/ביאור:הל״מ פסחים מט א",
+                        "pageid": 456,
+                        "namespace": 2,
+                        "url": "https://he.wikisource.org/wiki/משתמש:מאירושולי/ביאור"
+                    },
+                    {
+                        "wiki": "en.wikipedia.org",
+                        "title": "Example",
+                        "pageid": 789,
+                        "namespace": 0,
+                        "url": "https://en.wikipedia.org/wiki/Example"
+                    }
+                ]
+            }]}
+        }])
+        usage = fetch_globalusage([title], api_request=api, sleep_seconds=0)
+        row = {
+            "commons_file_title": title,
+            "commons_file_page_url": "https://commons.wikimedia.org/wiki/File",
+            "sha1": "a" * 40,
+            "license_short_name_raw": "CC0",
+        }
+        enriched = enrich_globalusage([row], usage)[0]
+        self.assertEqual(len(enriched["commons_globalusage"]), 2)
+        self.assertEqual(len(enriched["wikisource_candidate_usages"]), 1)
+        self.assertEqual(
+            enriched["text_rights_review_status"],
+            "pending_separate_text_rights_review"
+        )
+        self.assertEqual(
+            enriched["audio_rights_review_status"],
+            "cc0_metadata_observed_pending_project_review"
+        )
+        self.assertIn("prop", api.calls[0][1])
+        self.assertEqual(api.calls[0][1]["prop"], "globalusage")
+        self.assertEqual(api.calls[0][1]["gulimit"], "max")
+
+    def test_globalusage_paginates_and_rejects_invalid_batch_size(self):
+        api = FakeApi([
+            {
+                "query": {"pages": [{
+                    "title": "File:תוס פסחים א א.ogg",
+                    "globalusage": [{"wiki": "he.wikisource.org", "title": "A", "url": "https://he.wikisource.org/wiki/A"}]
+                }]},
+                "continue": {"gucontinue": "next", "continue": "-||"}
+            },
+            {
+                "query": {"pages": [{
+                    "title": "File:תוס פסחים א א.ogg",
+                    "globalusage": [{"wiki": "he.wikisource.org", "title": "B", "url": "https://he.wikisource.org/wiki/B"}]
+                }]}
+            }
+        ])
+        usage = fetch_globalusage(["File:תוס_פסחים_א_א.ogg"], api_request=api, sleep_seconds=0)
+        self.assertEqual(len(usage["File:תוס פסחים א א.ogg"]), 2)
+        self.assertEqual(api.calls[1][1]["gucontinue"], "next")
+        with self.assertRaises(ValueError):
+            fetch_globalusage(["x"], api_request=FakeApi([]), batch_size=51, sleep_seconds=0)
 
     def test_classifies_audio_tosafot_and_other_files(self):
         self.assertEqual(
