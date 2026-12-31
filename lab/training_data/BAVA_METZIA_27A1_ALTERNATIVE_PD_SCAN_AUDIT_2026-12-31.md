@@ -207,6 +207,6 @@ No source approval, rights change, text import, source replacement, split change
 החלטה:
 - כתב־יד מינכן 95: `scan_level_pdm_verified`; `text_segment_collation_pending`; `training_authorized=false`.
 - בומברג: `image_anchor_verified`; `item_level_rights_pending`.
-- וילנא–ראם / NLI: `catalog_manifest_pd_verified`; `exact_s efaria_image_to_nli_canvas_match_unverified`.
+- וילנא–ראם / NLI: `catalog_manifest_pd_verified`; `exact_sefaria_image_to_nli_canvas_match_unverified`.
 - Duke/IA: `pending_item_specific_rights`.
 - לא נוצר תמלול, לא יובא נתון, לא הוחלף מקור ולא שונו weights/splits/Blind.
