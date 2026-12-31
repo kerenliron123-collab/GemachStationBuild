@@ -1,6 +1,10 @@
 import unittest
+from unittest.mock import patch
+from urllib.parse import parse_qs
 
 from inventory_meirushuli_commons import (
+    COMMONS_API,
+    request_json,
     assemble_rows,
     classify_file,
     enrich_globalusage,
@@ -28,6 +32,27 @@ class FakeApi:
 
 
 class MeirushuliInventoryTests(unittest.TestCase):
+    def test_request_json_uses_post_for_large_title_queries(self):
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return b'{"query":{"pages":[]}}'
+
+        titles = "|".join(["כותרת ארוכה " * 12 for _ in range(50)])
+        with patch("inventory_meirushuli_commons.urlopen", return_value=Response()) as opened:
+            payload = request_json(COMMONS_API, {"action": "query", "titles": titles})
+        request = opened.call_args.args[0]
+        self.assertEqual(request.get_method(), "POST")
+        self.assertIsNotNone(request.data)
+        body = parse_qs(request.data.decode("ascii"))
+        self.assertEqual(body["titles"], [titles])
+        self.assertEqual(payload, {"query": {"pages": []}})
+
     def test_retry_after_seconds_honors_seconds_header(self):
         self.assertEqual(retry_delay_seconds("12", 0), 12.0)
 
