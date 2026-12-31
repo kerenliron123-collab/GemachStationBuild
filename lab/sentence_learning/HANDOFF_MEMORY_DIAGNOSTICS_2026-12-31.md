@@ -146,3 +146,20 @@
 הצעד הבא מצומצם: לקבל Search API result עבור system_number 990019360380205171 ולאשר את RecordId/Identifier, או לקבל את הערכים/Manifest ישירות מ-NLI. אין צורך לחזור על ניסיונות עם מספרי המערכת וה-thumbnail בלבד.
 
 מעמד המקור נשאר pending, ו-0/60 מקורות חדשים בעלי מלוא ההרשאות. אין OCR, inference, אימון, GPU, תמלול או SHA חדש.
+
+
+## נתיבי קובצי עזר מדויקים לכרך ד׳ — 31 בדצמבר 2026
+
+דף הפריט של Internet Archive נפתח בהצלחה ומציג אפשרויות הורדה ישירות לקובצי הטקסט ומיפוי הדפים:
+
+- FULL TEXT: `https://archive.org/stream/sefermishnehtora048800/sefermishnehtora048800_djvu.txt`
+- OCR SEARCH TEXT: `https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_hocr_searchtext.txt.gz`
+- PAGE NUMBERS JSON: `https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_page_numbers.json`
+- HOCR: קובץ נפרד זמין בדף הפריט.
+- דף הפריט מדווח על 906 עמודים, ABBYY FineReader 11.0, מספור שמתחדש בכל חלק והיעדר תוכן עניינים.
+
+הקישורים נחשפו דרך קישורי ההורדה בדף הרשמי. פתיחתם דרך כלי הגלישה והורדתם בסביבת העבודה נכשלו; DNS בסביבת העבודה החזיר Temporary failure in name resolution עבור archive.org ו-api.archivelab.org. לכן הקבצים עצמם לא נבדקו והתוצאות לא אומתו.
+
+תיעוד IA מתאר Search Inside שמחזיר page, surrounding text וקואורדינטות, וכן API לרשימת עמודים ולתמונת עמוד. גם endpoint זה לא נגיש כעת. לאחר חזרת הגישה יש למשוך page_numbers JSON ו-OCR, לאתר את הלכות עבדים א׳:א׳/ב׳/ד׳/ה׳/ו׳, לתרגם את תוצאת החיפוש ל-page index ולמספר עמוד מודפס, ואז לאמת את תמונת הסריקה עצמה.
+
+**אין שינוי בסטטוס המקור:** מיפוי עמודים pending; 0/60 עם כל האישורים. לא הורצו OCR מקומי, inference, GPU או אימון, ולא נוצר SHA חדש.
