@@ -41,11 +41,11 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 
 - Mechon Mamre: blocked by conflicting source terms; Sefaria's Public Domain label does not override the source site's restrictive terms.
 - Torat Emet 363: four Rambam samples remain pending because Hebrew source-version and API license metadata conflict; no rights-holder permission for the requested training scope has been established.
-- Warsaw–Vilna scans: promising Public Domain scan candidates, but the four mapped passages remain pending:
-  - Yesodei HaTorah 5:1 — text-layer hit near printed page 10 / PDF page 25; visual page confirmation not completed.
-  - Talmud Torah 1:6 — exact page/phrase not located.
-  - Beit Habechirah 4:1 — volume route identified; exact page unavailable.
-  - Avadim 1:1 — volume route identified; exact page unavailable.
+- Warsaw–Vilna scans: promising scan candidates, but none is cleared for corpus use.
+  - Yesodei HaTorah 5:1 — visually matched to PDF page 25 / printed page 10. The Commons title-leaf thumbnail was also inspected and shows a HebrewBooks.org copy/printing notice; Commons explains that volume I is a later mechanical reprint. Exact historical imprint/colophon, full PDF hash, deterministic separation of the Rambam base text from commentaries, and extracted-text match remain pending.
+  - Talmud Torah 1:6 — PDF page 50 visually shows the start of Hilkhot Talmud Torah, chapter 1, but not the target halakhah. PDF page 51 is unavailable in the current Wikisource page record; exact page remains pending.
+  - Beit Habechirah 4:1 — volume III route identified; exact page unavailable.
+  - Avadim 1:1 — volume IV route identified; exact page unavailable.
 - No Rambam passage was extracted, hashed, or added to the dataset. The base Rambam text must be isolated from commentaries before any consideration for inclusion.
 - A separate Yerushalmi Bomberg 1523 scan check visually identified four excerpts at content level, but 0/4 were exact-character verified and 0/4 mapped fully to the printed folio/column. It is a separate source/edition and cannot inherit Guggenheimer approval.
 - Bava Metzia 27a:1 has a promising Vilna–Romm 1882 Duke/Internet Archive scan candidate, but its exact target folio has not been found or visually verified; no source-text hash or replacement was created.
@@ -59,11 +59,12 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - No blind data access or answer-key exposure.
 - No training execution or model-weight changes have occurred.
 
-## Next engineering steps
+## Next engineering steps — current authoritative status
 
-1. Integrate the separate project-authorization file into the trainer as a distinct input; do not mutate the historical dataset manifest or per-row provenance flags. Add tests for scope restrictions and fail-closed behavior.
-2. Keep the blind-quality gate closed until the independent paired evaluation passes the stated sample-size and confidence-interval criteria.
-3. Continue the source-specific rights and scan-page audit; leave every unresolved source as `pending`.
+1. **Do not repeat trainer integration or dataset construction.** The trainer now consumes the separate project-authorization record, and CI passed both its focused tests and a live preflight against immutable artifact `18328721142`. The preflight verified 39,774 Train/Validation provenance rows; the public Test was not parsed; no training or weight change occurred.
+2. **Keep the weight-training gate closed.** The general blind preference result is still 6 Memory wins, 2 Baseline wins and 12 ties; paired mean +0.20 with 95% CI [−0.05, +0.45]. The lower bound is not positive. The separate exact-copy result is a PASS only for literal copying; it does not substitute for general quality approval. Do not rerun the completed 20 pairs.
+3. **Continue source-specific rights and scan-page reconciliation.** The 15 additional training-rights records remain pending. For Rambam, keep the four Warsaw–Vilna candidates outside the dataset until edition, page, base-text layer, exact match, attribution and training rights are independently closed. Do not use any of the 20 blind-evaluation sources for SFT/LoRA; their permissions are read-only evaluation/retrieval only.
+4. **Execution remains prohibited** until a valid independent blind-quality decision is recorded as passed. Preserve the exact three-way dataset artifact and its hashes; never open the blind holdout or answer key to work around the gate.
 
 ## DictaLM runtime / hardware evidence
 
@@ -78,7 +79,7 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 ## Rambam scan-page update — Yesodei HaTorah 5:1
 
 - Visual page image for Warsaw–Vilna vol. I part 1 PDF page 25 shows printed page 10, the heading for Hilkhot Yesodei HaTorah, chapter five, and the beginning of halakhah 1.
-- This closes the exact page-mapping subtask only. Commons says vol. I is supplied from a later mechanical reprint (HebrewBooks item 39979); the title page/colophon and precise edition are still pending.
+- The Commons PDF page-1 image was also inspected and visibly carries a HebrewBooks.org reproduction/printing notice. Commons says vol. I is supplied from a later mechanical reprint (HebrewBooks item 39979). The complete historical imprint/colophon and exact edition identity remain pending.
 - No full PDF SHA-256, extracted text hash, or deterministic body/commentary bounding boxes exist. The scan's base Rambam text was not imported.
 - Status remains `candidate_scan_only_pending_edition_and_layer_audit`; `training_authorized=false`; no dataset/split/weight changes.
 
