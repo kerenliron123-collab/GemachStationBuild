@@ -249,3 +249,14 @@
 - https://halachabrura.org/library/library8a.htm
 
 אין קובץ סריקה חדש ואין מיפוי תמונות. סטטוס ההרשאות נשאר 0/60.
+
+
+## Wellcome/Brill 1550 והבהרת קטלוג Chabad 45926 — 31 בדצמבר 2026
+
+**Wellcome Collection** מתארת את Bragadin Venice 1550, "Ḥeleḳ Rishon", בשני כרכים ובהיקף 768 עלים. הסריקה האלקטרונית היא Brill 2012, שנוצרה ממיקרופיש של העותק ב-British Library (1918.e.2); חסרים שער כרך א׳ ועלים 34, 41, 443, 671. תנאי הגישה הם Subscribers Only. לכן זהו מקור ביבליוגרפי בלבד עד לרישיון/גישה מורשית; אין להשתמש בטקסט או בסריקה לאימון.
+
+**Chabad Library Exhibition PDF:** מספר הקטלוג 45926 מתייחס לפריט 31 — Giustiniani 1550 — ולא לפריט 30 Bragadin 1550. אין להשתמש בו כמזהה Bragadin. מסמך התערוכה מציג את Bragadin ו-Giustiniani בנפרד.
+
+Winner's Auctions lot 34 נשאר עדות מתאימה לתכולת Bragadin 1550: Kinyan, Mishpatim, Shoftim, Sefer HaMitzvot, leaves 586–767 plus leaves. לא קיימת סריקה דיגיטלית של הפריט.
+
+סטטוס: ה-PDF של Halacha Brura Part IV עדיין לא הושג; 0/60 מקורות מאושרים. אין OCR, extraction, hash או inference.
