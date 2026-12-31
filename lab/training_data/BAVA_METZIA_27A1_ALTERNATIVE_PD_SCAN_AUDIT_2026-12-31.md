@@ -146,3 +146,13 @@
 נשלחה בקשת בירור זכויות אל `askdigital@duke.edu` ואל `cip@duke.edu` לגבי פריט Duke/IA המדויק `talmudbavliimkol161unse` (ARK `ark:/13960/s29j3xn1fnx`; barcode `D04479905`; call no. `BM499 1882`). Gmail message ID/thread ID: `1a2cddc15e5d2695`.
 
 נשאלה שאלת בעלות/זכויות בסריקה והסכמי תורם, מעמד PD, רשות מפורשת ל-commercial SFT/LoRA, עדכון/הפצת משקולות, ונוסח ייחוס. צוין שלא נעשה ייבוא ולא בוצע אימון. עצם שליחת הפנייה אינה אישור זכויות; המקור נשאר `pending`.
+
+## תיקון נתיב הפנייה ל-Duke — הודעה נשלחה לכתובות CIP התקפות — 31.12.2026
+
+הודעת המייל הראשונה נשלחה ל-`askdigital@duke.edu` ול-`cip@duke.edu`. התקבלה הודעת כשל SMTP `550 5.1.1` עבור `cip@duke.edu` — הכתובת אינה קיימת. לאחר בדיקת דף Duke Libraries Copyright and Information Policy, נשלחה הודעת תיקון אל `copyright-questions@duke.edu` ובהעתק אל `library-cip@duke.edu`.
+
+- Gmail message ID: `1a2cde72443d8829`.
+- ההודעה אומתה בתיקיית Sent.
+- `askdigital@duke.edu` נותר נמען בפנייה הראשונה; לא נצפה עבורו NDR.
+- טרם התקבלה תשובה מהותית. אין לראות בשליחה אישור זכויות.
+- המקור נשאר `pending`; `training_authorized=false`; ללא ייבוא או אימון.
