@@ -183,3 +183,20 @@ Decision remains pending; training_authorized=false; no dataset import, source r
 - יש לבקש תשובה מפורשת לגבי commercial SFT/LoRA, עדכון משקולות והפצה/הפעלה של מודל נגזר, וכן נוסח ייחוס מחייב.
 - `training_authorized=false`; `dataset_imported=false`; `model_weights_changed=false`.
 - אין לייבא את המקור ואין להפעיל אימון עד לקבלת בסיס זכויות פרטני ותיעודו.
+
+
+## Mailbox recheck — 31 December 2026
+
+The connected mailbox was checked against the active source-rights queue and existing outreach threads. No new written training grant was received for the 15 additional-source records.
+
+| Source family | Latest evidence | Decision |
+|---|---|---|
+| Tanach.us direct UXLC 2.6 build 27.7 | Publisher's written reply on 28 Dec expressly confirms SFT/LoRA, weight updates, commercial model use and model/weight distribution, with the same source attribution. | Already authorized as a separate exact direct snapshot; does not authorize historical Sefaria/MAM versions. |
+| MAM Tanakh rows (5) | Exact direct UXLC alternatives are compared in each row; several have small niqqud/taamim differences. | Original MAM source records remain pending. Direct UXLC permission is not copied onto MAM source rows. |
+| Wikisource Talmud Bavli (5) | Wikimedia volunteer states the ancient base Talmud is public domain, but explicitly disclaims speaking for Wikimedia Foundation. Separate Koren segmentation/metadata inquiry has only an auto-acknowledgment. | Pending: contributor/source lineage and Koren segmentation rights unresolved; no official rights grant for model training. |
+| Guggenheimer Yerushalmi (4) | Sefaria's substantive reply says every text/edition has its own rights and directs users to the rightsholder. The Dec 30 page-vs-export corrections received only an auto-acknowledgment. De Gruyter has sent only its holiday auto-reply (limited availability through Jan 2, 2027). | Pending: no item/version-specific confirmation of the digital text layer or SFT/LoRA/weight scope. |
+| Maginei Eretz, Lemberg 1893 (1) | Sefaria source-file/scan request sent Dec 31; automatic receipt only. | Pending: primary scan, edition match and text-layer/source rights not established by the acknowledgment. |
+
+Exact thread references and the complete status are recorded in [RIGHTS_OUTREACH_EMAIL_STATUS_2026-12-27.md](RIGHTS_OUTREACH_EMAIL_STATUS_2026-12-27.md#בדיקת-דואר-מעודכנת--31-בדצמבר-2026).
+
+Current register remains **15 pending / 0 training-authorized**. The separate Tanach.us direct-source grant remains in scope only for UXLC 2.6 build 27.7 archive SHA-256 `423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3`. No pending record was promoted. No email was sent, no mailbox state changed, no data import, SFT/LoRA, weight update, blind-set access, production/main change or merge occurred.
