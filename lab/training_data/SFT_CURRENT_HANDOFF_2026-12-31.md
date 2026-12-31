@@ -489,3 +489,12 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - נשלחה הודעת תיקון אל `copyright-questions@duke.edu` ובהעתק אל `library-cip@duke.edu`; Gmail message ID `1a2cde72443d8829`; ההודעה אומתה ב-Sent.
 - `askdigital@duke.edu` נותר נמען בפנייה הראשונה ולא נצפה NDR עבורו. טרם התקבלה תשובה מהותית מאף גורם.
 - אין שינוי בהחלטת המקור: `pending`, `training_authorized=false`; לא נעשה ייבוא, אימון או שינוי משקולות.
+
+## כיוון מחקר נוסף — Sefaria Manuscripts לעדי בבלי — 31.12.2026
+
+- זוהה מסלול נוסף לבדיקת בבא מציעא כ״ז ע״א: שכבת Manuscripts של Sefaria מציגה עבור הבבלי את כתב־יד מינכן 95 (1342), דפוס בומברג (1523) ודפוס וילנא–ראם (1880–1886), עם מיפוי שנבנה בסיוע metadata של NLI.
+- Sefaria מתעדת API ייעודי `GET /api/manuscripts/{tref}` שמחזיר page_id, image_url ו-anchorRef. בדפי בדיקה אחרים בבבא מציעא הופיעו כל שלושת המקורות.
+- לעמוד 27a עצמו עדיין לא התקבל page_id או URL לתמונה; אין לנחש מיפוי לפי דפים אחרים. לכן זה נשאר lead בלבד.
+- מקור כתב־יד מינכן מקושר ל-Bayerische Staatsbibliothek/MDZ. תנאי BSB קובעים ששימוש מסחרי תלוי ב-rights statement של הפריט; קובץ המסומן Public Domain זמין לשימוש חופשי. לא נבדק עדיין הסימון הספציפי של 27a.
+- דפוס בומברג מקושר ל-NLI Rosetta, אך התאמת פריט/זכויות עבור 27a לא נסגרה.
+- אין ייבוא, אין תמלול חדש, אין החלפת מקור ואין הרשאת אימון. פרטי הבדיקה ב-`BAVA_METZIA_27A1_ALTERNATIVE_PD_SCAN_AUDIT_2026-12-31.md`.
