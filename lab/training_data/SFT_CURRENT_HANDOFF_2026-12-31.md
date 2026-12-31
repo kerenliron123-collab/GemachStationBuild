@@ -192,3 +192,26 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 - Three other candidate image IDs (`FL222593037`, `FL225568324`, `FL228883508`) returned HTTP 500 from `info.json`; treat as endpoint/identifier failures, not proof no scan exists.
 - Runs: [53023924991](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53023924991), [53024045938](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024045938), [53024181313](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024181313), [53024362991](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024362991). Artifacts include manifest status and image API JSON/JPEG outputs.
 - This improves the Rieti route from catalog-only/thumbnail to one visually inspected 2400px page image; it does not establish full-scan retrieval, source-text hash, folio alignment, exact transcription, or training rights for model use. Keep `training_authorized=false`; no dataset/split/Blind/weights changed.
+
+
+## רייטי — בדיקת רזולוציה מרבית ונתיבי NLI — עדכון 31.12.2026
+
+### ממצאים חדשים
+
+- `FL138572573` הושג ב-Image API ברוחב המרבי המדווח: **5247×7356**, JPEG בגודל **5,509,316 bytes**, SHA-256 `5f62bd1b10fd27598323c7e576c48b57b828fd3f590644f1bcd2c141451266ba`.
+- התמונה נבדקה חזותית. יש בה שני אזורי טקסט עיקריים וסימונים לטיניים עליונים הנראים בקירוב `PAG. 72B–73A` ו-`PAG 72A–72B`. הסימונים הם רמזים בלבד: אין מיפוי מאומת לכל עלה, כיוון קריאה או התאמת אזור לטווח הקטלוגי; חלקים מן הכתב פגועים/מרוחים.
+- זהו JPEG של Image API ברוחב המרבי, **לא** קובץ PDF מלא או רצף כתב־היד. אין SHA-256 של המקור המלא ואין ספירת עמודים.
+- ניסיון הורדת Rosetta stream עבור אותו PID החזיר HTTP 403 עם דף `Security Check`. לא הוחזרו bytes של סריקה. [Run 53024965247](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024965247), artifact `18354222582`.
+- לפי תיעוד NLI יש נתיב Presentation API ראשי לפי RecordId ונתיב משני לפי DOCID. נבדקו ארבע וריאציות HTTP/HTTPS: נתיב RecordId עם מזהה NNL הקטלוגי הנוכחי החזיר 404; נתיב DOCID החזיר 403. חשוב: מזהה RecordId נפרד ומאומת עדיין לא התקבל, ולכן ה-404 אינו שולל שהנתיב הראשי יעבוד עם RecordId נכון. [Run 53025320221](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53025320221), artifact `18353678025`.
+- ארבע שאילתות Search API עם מפתח guest ציבורי המופיע בתיעוד NLI החזירו 429, כך שלא התקבלו מזהי RecordId/PNX. אין לבצע ניסיונות חוזרים צפופים. [Run 53025487542](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53025487542), artifact `18354767916`.
+- הורדת תמונת IIIF המקסימלית עצמה עברה בהצלחה ברמת workflow: [Run 53025050287](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53025050287), artifact `18353872674`.
+
+### החלטה וגבולות
+
+- כתב־יד רייטי נשאר מועמד חיובי מבחינת מטא־נתוני זכויות והייחוס של NLI, אבל **pending** מבחינת גישה לרצף המלא, מיפוי עלים, תמלול/קולציה והחלטת מקור פרטנית.
+- אין תמלול או OCR, אין ייבוא ל-Train/Validation/Test, אין שינוי ב-15 החלטות הזכויות, אין גישה ל-Blind, ואין SFT/LoRA או שינוי משקולות.
+- שער האיכות העיוור הכללי נשאר סגור: 6 Memory wins, 2 Baseline wins, 12 ties; paired mean +0.20; 95% CI [−0.05, +0.45]. אין להריץ משקולות.
+
+### הצעד הבא היחיד למסלול רייטי
+
+להשיג את מזהה `RecordId` הדיגיטלי הנכון או את רצף הדפים דרך מציג Ktiv/הורדת הפריט הרשמית של NLI. אין להניח ש-`NNL_ALEPH990001072730205171` הוא RecordId; הוא DOCID/מזהה הקטלוג שבו השתמשנו עד כה. אם הנתיב הרשמי אינו זמין, יש לעבור למועמד בבלי אחר שמאפשר סריקה מלאה ומיפוי ישיר, ולא לבזבז עוד בקשות על אותם נתיבי NLI החסומים.
