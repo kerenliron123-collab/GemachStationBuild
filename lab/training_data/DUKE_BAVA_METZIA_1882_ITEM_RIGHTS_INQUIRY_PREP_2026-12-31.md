@@ -96,3 +96,18 @@ Thank you.
 - https://library.duke.edu/research/ask (general Ask a Librarian contact).
 
 **סטטוס:** מסמך הכנה בלבד; לא נשלח מייל, לא נוצר קשר ולא ניתנה הרשאה.
+
+## 10. פנייה נשלחה — 31 בדצמבר 2026
+
+**סטטוס:** נשלחה בהצלחה באמצעות Gmail, בהתאם לאישור המשתמש.
+
+- אל: `askdigital@duke.edu`, `cip@duke.edu`
+- נושא: Rights clarification for Duke scan of Talmud Bavli, Bava Metzia (Vilna, Romm 1882), IA item talmudbavliimkol161unse
+- Gmail message ID: `1a2cddc15e5d2695`
+- Gmail thread ID: `1a2cddc15e5d2695`
+- תאריך שליחה: 2026-12-31
+- תוכן: בקשת הכרעה פרטנית האם Duke מחזיקה בזכויות בסריקה או רק סיפקה דיגיטציה, האם חל מעמד Public Domain/No Known Copyright Restrictions, האם קיימים הסכם תורם/הפקדה או תנאים מיוחדים, והאם מותר שימוש ב-commercial SFT/LoRA, עדכון משקולות והפצת/הפעלת מודל נגזר. התבקשה גם לשון הייחוס המדויקת ונתיב לבעל הזכויות אם Duke אינה הגורם המוסמך.
+- הובהר במפורש שלא הוסף טקסט סריקה למאגר אימון ושלא בוצע אימון על הפריט.
+- לא צורפו קבצים ולא נמסרה התחייבות או קבלת תנאים.
+
+**ההודעה נשלחה; תשובה עדיין לא התקבלה/אומתה.** עד לקבלת מענה כתוב וניתוח תחולתו, המקור נשאר `pending` ו-`training_authorized=false`.
