@@ -88,3 +88,17 @@ The Sefaria versions endpoint returned HTTP 200 for all four Hebrew Tosafot inde
 A bounded filename-to-Sefaria mapper and unit tests have been added as `map_meirushuli_candidates_to_sefaria.py` and `test_map_meirushuli_candidates_to_sefaria.py`. The associated workflow selects up to 25 transcript-marker candidates per tractate, requests the page-level Hebrew segments, and independently checks any proposed canonical segment. It persists only locators, license metadata, match status and hashes; no full text or audio is persisted. The result is not a training or evaluation manifest.
 
 Full rights-probe note: `MEIRUSHULI_SEFARIA_FOUR_TRACTATE_RIGHTS_PROBE_2026-12-31.md`.
+
+
+### Completed 20-candidate exact segment crosswalk — 31 December 2026
+
+The bounded Sefaria workflow [53031775075](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53031775075) completed successfully and published artifact [18358065486](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53031775075/artifacts/18358065486), SHA-256 `cf530a8db59537a9f30555f68e0f539531d15af25095d2431d7e5e5fe74d3289`. Full findings and 18 canonical refs: `lab/asr_stage_c/MEIRUSHULI_SEFARIA_EXACT_SEGMENT_CROSSWALK_PILOT_2026-12-31.md`.
+
+- The input was 3,298 candidate rows; the deterministic sample used 20 distinct daf/side pages, five from each of Shabbat, Eruvin, Pesachim and Berakhot.
+- 18/20 filename incipits were found in exactly one canonical Sefaria Vilna segment. Each proposed segment was then fetched separately and independently returned Hebrew `Vilna Edition`, NLI source `NNL_ALEPH001300957`, and `Public Domain` metadata.
+- Per tractate: Shabbat 4/5; Eruvin 5/5; Pesachim 5/5; Berakhot 4/5.
+- Two rows remain `pending`: Shabbat 80b candidate `למימרא דשיעורא דר' יהודה נפיש`, and Berakhot 50a candidate `אבל אי אקדימו ואזמינו עלייהו בדוכתייהו`. No guessed ref is assigned.
+- The exact locator result is not a proof of full spoken alignment. Audio payloads downloaded/listened to by this mapper: 0/0; blind human alignment reviews: 0; project training approvals: 0; split admissions: 0; inference/training/weight changes: none.
+- Commons CC0/Own-work metadata is a separate layer; this run did not re-open each audio file page or grant project-side authorization. Distinct file hashes and daf pages do not prove distinct original recording sessions.
+
+The first 100-row attempt [53031331223] was cancelled when the workflow was narrowed to this pilot; it yielded no artifact and is not a result. The 20-row pilot has now passed. The next run expands the same method to 25 candidates per tractate, 100 total, while preserving all pending/rights/listening/training guardrails.
