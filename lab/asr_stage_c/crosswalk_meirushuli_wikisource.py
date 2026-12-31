@@ -107,15 +107,21 @@ def request_json(params: dict, retries: int = 5) -> dict:
     raise RuntimeError("wikisource_retries_exhausted")
 
 
+def extract_site_rights(payload: dict) -> dict:
+    query = payload.get("query", {})
+    general = query.get("general", {})
+    rightsinfo = query.get("rightsinfo", {})
+    return {
+        "site_rights": rightsinfo.get("text") or general.get("rights"),
+        "site_rights_url": rightsinfo.get("url") or general.get("rightsurl"),
+    }
+
+
 def fetch_site_rights() -> dict:
     payload = request_json({
         "action": "query", "meta": "siteinfo", "siprop": "general|rightsinfo"
     })
-    general = payload.get("query", {}).get("general", {})
-    return {
-        "site_rights": general.get("rights"),
-        "site_rights_url": general.get("rightsurl"),
-    }
+    return extract_site_rights(payload)
 
 
 def fetch_pages(
