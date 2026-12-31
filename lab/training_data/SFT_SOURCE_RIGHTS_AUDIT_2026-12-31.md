@@ -211,3 +211,14 @@ Current register remains **15 pending / 0 training-authorized**. The separate Ta
 - זו בקשת בירור בלבד, לא ניתנה התחייבות מצד המשתמש ולא התקבל עדיין אישור זכויות.
 
 **סטטוס המקור נשאר `pending`; `training_authorized=false`.**
+
+
+## Heidelberg direct-digitization lead for Maginei Eretz — 31.12.2026
+
+A SLUB Dresden catalogue listing was found for the exact first-part bibliographic record: *Sefer Magine erets: Shulḥan Arukh Oraḥ Ḥayim, ḥeleḳ rishon*, Lemberg, printed by P. Balaban, 1893; online digitization by Heidelberg University Library (2024). The catalogue describes access through a DOI with full text and free access. A separate part-II listing is dated Lemberg 1904 and must not be conflated with part I (1893).
+
+This is a stronger edition-level discovery than the Jerusalem 1958–1961 Commons reprint. However, the exact DOI/object URL and direct viewer were not retrievable from the catalogue page during this review. No scan-page mapping to Orach Chaim 117:4, page-label/METS/ALTO inspection, or digital-file download/hash was completed.
+
+**Rights distinction:** catalogue “free access” and “full text” do not establish a reuse licence, commercial reuse, or model-training permission. No explicit rights statement was recovered for the Heidelberg digital object. Therefore record this only as a catalogue-verified candidate; keep `training_authorized=false` and `dataset_imported=false`. The 25-commentary layer still requires a separate layout/text separation review.
+
+The next source-resolution action is to obtain the exact DOI/object identifier and inspect the viewer's metadata, page numbering, and rights statement. Until then, do not use its OCR or any substitute edition as a training source.
