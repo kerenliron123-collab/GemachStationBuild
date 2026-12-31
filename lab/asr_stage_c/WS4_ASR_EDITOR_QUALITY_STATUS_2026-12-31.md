@@ -1,42 +1,48 @@
 # WS4 ASR/editor — status checkpoint
 Date: 31 December 2026
 Active branch: `torah-ws4-asr-editor-quality-20261230`
-Latest verified pre-update commit: `c7856d875270defab975c801b377ab7861e15bc9`
+Meirushuli audit commit: `f0e83f599b445c52dd046e3dc385e2d125678000`
 
 ## Overall state
 
-The research branch remains the only active target. The latest verified Stage-C validation on the prior branch head succeeded (run 52851628833). The current source-discovery work remains separate from the Gemara shiur ASR benchmark.
+The research branch remains the only active target. The latest verified Stage-C validation before the documentation-only source audit was [run 52851628833](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851628833), success. No code or CI assertion is made for the later documentation-only commits.
 
-## Confirmed this checkpoint
+## New high-value Bavli reading candidate — Meirushuli
 
-- Rechecked the 67-file CC BY 2.5 inventory: 67 distinct Commons SHA-1 values, 69 mappings across 13 index pages, and 65/2 uploader distribution (`Nevuchadnezzar` / `Berlowitz`).
-- 29 of the 67 metadata records explicitly mark author/source as assumed from copyright claims. No one should treat these as cleared.
-- Only seven CC BY 2.5 mappings contain explicit spans. All are on the Bereshit page under one `Nahum` reader label. The page warns about minhag differences; its sixth span overlaps its fifth. Preserve verbatim and reconcile before use.
-- Live spot checks: the Nahum file page declares Own work/author Nevuchadnezzar and offers CC BY 2.5 among multiple license choices; the Berlowitz file page names Berlowitz as licensor and also offers CC BY 2.5 among alternatives.
-- Dovi Samuel inventory: ten distinct audio assets, Dovi/Own work in metadata, CC BY-SA 4.0; one live file-page spot-check confirmed Dovi, Own work and CC BY-SA 4.0. Keep the series isolated as one speaker/source lane; preserve multiple reference spans and leave chapter-only boundaries unresolved.
+A scan of eight consecutive pages in the Wikimedia Commons uploads of `מאירושולי` found at least **374 file-list entries** whose filenames identify Tosafot readings in Pesachim. This is a count of matching listing entries, not 374 deduplicated or independently verified recordings.
 
-Detailed source and rights review: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_LICENSE_AUDIT_2026-12-31.md`.
+- Four individual Commons file pages were spot-checked; all declare the uploader/author `מאירושולי`, Source = Own work, and CC0 1.0. Three of those samples are Pesachim files; the fourth is Berakhot.
+- One Pesachim 49a file links to a Wikisource page whose `תוספות` section contains a separate transcript-labelled entry matching the audio filename/incipit and the original Tosafot text. This is a promising crosswalk, but exact audio-to-text word match is not verified.
+- The Wikisource page is marked `לא בדוק` and declares CC BY-SA 4.0. The CC0 audio notice does not automatically license the Wikisource transcript, page annotations or other source text.
+- Some file-list names appear duplicated or variant (including leading-dot variants). Deduplicate by Commons SHA-1 and, after authorized acquisition, local SHA-256.
+- The author/uploader label is not yet an acoustically verified speaker ID. Keep all of this series in one source/reader group until full listening and recording-identity review.
+
+Detailed audit: `lab/asr_stage_c/MEIRUSHULI_BAVLI_TOSAFOT_AUDIO_AUDIT_2026-12-31.md`.
+
+**Decision:** promising candidate for a separate `gemara_reading` / `tosafot_reading` lane. It is not spontaneous shiur speech, does not replace the Gemara-shiur benchmark, and cannot itself prove speaker-generalization. No audio was downloaded or played; no references or labels approved; no model weights changed.
+
+## Tanakh source audits
+
+- CC BY 2.5: 67 distinct assets / 69 mappings / 13 index pages; 29/67 author/source metadata records are explicitly assumed from copyright claims. Only seven have explicit verse spans, all one Bereshit/Nahum series; one indexed span overlaps another. Keep all pending.
+- Dovi Samuel: ten files from one reader's sequential 1 Samuel series under CC BY-SA 4.0 metadata; some references are multi-span and some boundaries remain chapter-only. Share-alike/model-use review pending.
+- Prior CC0/Public Domain candidate queue: 13 file pages, all candidate-only; no project training approval.
+
+Detailed Tanakh rights audit: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_LICENSE_AUDIT_2026-12-31.md`.
 
 ## Remaining blockers
 
-1. Per-file page review and attribution for all 67 CC BY 2.5 files; resolve the 29 assumed author/source records.
-2. Project legal review of model-use/derivative terms; especially CC BY-SA 4.0 for Dovi and CC BY-SA alternatives on some multi-license pages.
-3. Audio download and full listen review only after rights clearance; local SHA-256, duration, codec, exact reference reconciliation against a pinned Tanakh edition.
-4. Fresh Gemara-domain data: Portal Parakeet/Evaluation still have no verified row-level access for the connected account. The old Stage-C 73-clip test remains non-confirmatory.
+1. Meirushuli: deterministic complete per-file metadata/license inventory; SHA-1 deduplication; individual file-page rights/author capture; then, only after rights clearance, audio-level inspection and exact Tosafot alignment against a pinned edition.
+2. Do not inherit CC0 status from the four spot checks to the remaining 370+ entries. Keep transcript-text rights separate from audio rights.
+3. Fresh Gemara shiur data: Portal Parakeet/Evaluation still have no verified row-level access for the connected account. The old Stage-C 73-clip test remains non-confirmatory.
+4. A fresh blind test still requires at least 20 clips and 20 distinct recording hashes, with complete recording-disjoint Train/Validation/Test splits.
 
 ## Hard guardrails
 
-- No training or evaluation use of these Tanakh candidate files yet.
-- Never mix Tanakh cantillation with spontaneous Gemara shiur ASR.
-- Never split variants/series across data partitions without source-identity checks; preserve distinct spans verbatim.
-- The blind test remains gated on at least 20 clips and 20 distinct recording hashes, with complete Train/Validation/Test recording separation.
-- No weight changes, no production integration, no main update and no merge.
+- Do not mix `tosafot_reading`, spontaneous `gemara_shiur`, or Tanakh cantillation lanes.
+- No candidate audio is training-approved; no human transcript labels have been approved by this source-discovery pass.
+- Never use blind-test data for training or threshold tuning.
+- No weight changes, production integration, main update or merge.
 
 ## Next practical action
 
-Continue per-file rights review only for candidate groups with sufficient reference metadata, then move to audio-level verification after rights clear. In parallel, prioritize the original Gemara source-access blocker rather than expanding unrelated general-Hebrew corpora.
-
-## Verified references
-
-- Prior Stage-C CI: [run 52851628833](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851628833) — success.
-- Source audit: [WIKIMEDIA_TORAH_CANTILLATION_LICENSE_AUDIT_2026-12-31.md](WIKIMEDIA_TORAH_CANTILLATION_LICENSE_AUDIT_2026-12-31.md).
+Prioritize a complete, reproducible Commons metadata export for the Meirushuli Pesachim series and per-file license classification. Keep the output metadata-only and fail-closed; no audio download or import until rights are cleared.
