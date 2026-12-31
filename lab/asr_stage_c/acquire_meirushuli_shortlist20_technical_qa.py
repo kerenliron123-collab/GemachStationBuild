@@ -5,6 +5,7 @@ import argparse, hashlib, importlib.util, json, shutil, subprocess, time
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 
 TRACTATES=("Shabbat","Eruvin","Pesachim","Berakhot")
 VERIFY_PATH=Path(__file__).with_name("verify_meirushuli_commons_file_rights.py")
@@ -79,19 +80,46 @@ def ffprobe(path,expected_duration):
         "bit_rate":int(stream["bit_rate"]) if stream.get("bit_rate") else None
     }
 
-def download_bytes(url):
+def retry_delay(exc, attempt):
+    """Use conservative exponential backoff, honoring numeric Retry-After when present."""
+    header = getattr(exc, "headers", None)
+    retry_after = 0.0
+    if header is not None:
+        try:
+            retry_after = max(0.0, float(header.get("Retry-After") or 0))
+        except (TypeError, ValueError):
+            retry_after = 0.0
+    code = getattr(exc, "code", None)
+    base = min(120.0, 15.0 * (2 ** attempt)) if code == 429 else min(45.0, 5.0 * (2 ** attempt))
+    return max(base, retry_after)
+
+
+def download_bytes(url, retries=5):
     request=Request(url,headers={"User-Agent":"TorahEditorBatchAudioTechnicalQA/1.0 (metadata and hashes only)"})
     last=None
-    for attempt in range(4):
+    for attempt in range(retries+1):
         try:
             with urlopen(request,timeout=120) as response:
                 return response.read()
-        except Exception as exc:
+        except HTTPError as exc:
             last=exc
-            if attempt<3: time.sleep(2**attempt)
+            if exc.code in (429,500,502,503,504) and attempt<retries:
+                delay=retry_delay(exc,attempt)
+                print(f"Wikimedia media HTTP {exc.code}; backing off {delay:.1f}s (attempt {attempt+1}/{retries+1})",flush=True)
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"audio_download_failed:HTTP_{exc.code}") from exc
+        except (URLError,TimeoutError,ConnectionError,OSError) as exc:
+            last=exc
+            if attempt<retries:
+                delay=min(45.0,5.0*(2**attempt))
+                print(f"Media request error {type(exc).__name__}; backing off {delay:.1f}s",flush=True)
+                time.sleep(delay)
+                continue
+            break
     raise RuntimeError(f"audio_download_failed:{type(last).__name__}") from last
 
-def run(shortlist_path,output_dir,pause):
+def run(shortlist_path,output_dir,pause,download_pause):
     rows=read_jsonl(shortlist_path)
     selection=validate_shortlist(rows)
 
@@ -147,6 +175,8 @@ def run(shortlist_path,output_dir,pause):
             })
             temp_path.unlink(missing_ok=True)
             print(f"Technical QA {i}/20: {row['tractate']} {row['daf_ref']} -> SHA-1/SHA-256/ffprobe PASS",flush=True)
+            if download_pause and i < len(rows):
+                time.sleep(download_pause)
     finally:
         shutil.rmtree(temp_dir,ignore_errors=True)
 
@@ -183,8 +213,9 @@ def main():
     p.add_argument("--shortlist",type=Path,required=True)
     p.add_argument("--output-dir",type=Path,required=True)
     p.add_argument("--sleep-seconds",type=float,default=.5)
+    p.add_argument("--download-sleep-seconds",type=float,default=5.0)
     a=p.parse_args()
-    if a.sleep_seconds<0:p.error("sleep-seconds must be >=0")
-    run(a.shortlist,a.output_dir,a.sleep_seconds)
+    if a.sleep_seconds<0 or a.download_sleep_seconds<0:p.error("sleep values must be >=0")
+    run(a.shortlist,a.output_dir,a.sleep_seconds,a.download_sleep_seconds)
 
 if __name__=="__main__":main()
