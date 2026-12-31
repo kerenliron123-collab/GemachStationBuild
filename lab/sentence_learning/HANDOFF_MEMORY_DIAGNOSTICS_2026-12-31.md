@@ -415,3 +415,17 @@ GitHub Actions run `53024752448` הסתיים ב-`success` על commit `92e5515c
 - `runtime_memory_permissions.jsonl` ו-`approved_runtime_source_memory_data.js` כוללים כעת 38 רשומות מאושרות. קובץ הגיבוב של JS registry ננעל בתוך הרשומות החדשות.
 - הרשאות SFT, LoRA, אימון GPU ושינוי משקולות לא ניתנו.
 - נוספו בדיקות CI לשלמות 13 ההרשאות, ולבדיקת runtime/blind permission registries. תוצאת הריצה תעודכן לאחר השלמתה.
+
+
+### תוצאת CI סופית לאחר רישום 13 האישורים — 31 בדצמבר 2026
+
+GitHub Actions run `53026136773` הסתיים ב-`success` על commit `8f454a622cb72b700fcec434d206c3e1f8bafdc4`:
+- Python compilation: PASS.
+- Node retrieval tests: PASS; מאגר השליפה מכיל 38 רשומות.
+- Runtime permission validator: PASS; 38 הרשאות קריאה בלבד תואמות למרשם המקור ולגיבוב Git blob העדכני.
+- Blind-permission validator: PASS; קיימות 22 הרשאות Blind קודמות, מהן 20 split-clean ו-2 חסומות. 13 בקשות הרמב״ם החדשות עדיין אינן הרשאות Blind פעילות ונרשמו כ-approved-by-user but source-authority gated.
+- Python regressions: **79 tests, OK**.
+- 13/13 מקורות הרמב״ם: שימור מקור מדויק ואחזור לקריאה בלבד פעילים; הרשאות inference ו-private blind evaluation מאושרות בידי המשתמש אך עדיין לא פעילות, עד להשלמת source-authority והגדרות המחקר.
+- לא הופעל inference, לא נוצר blind packet חדש, לא הופעל GPU training ולא שונו משקולות.
+
+הבהרה: ה-validator מדווח ש-20 המקורות שכבר היו מאושרים ומופיעים במניפסט ה-split הקיים מספיקים לשער ה-20 של אותו מערך. אין בכך אישור להכניס את 13 המועמדים החדשים ל-holdout; הם נשארים מחוץ למרשם Blind הפעיל עד לסגירת חסמי המקור וה-split.
