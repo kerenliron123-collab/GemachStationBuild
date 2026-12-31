@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from sentence_lab import (
     GENERATION_SYSTEM,
@@ -586,6 +587,61 @@ class SentenceLabTests(unittest.TestCase):
         )
         self.assertEqual(client.endpoint, "https://example.com/v1/chat/completions")
 
+
+
+class OpenAICompatibleClientMetadataTests(unittest.TestCase):
+    class FakeResponse:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return False
+
+        def read(self):
+            return json.dumps(self.payload, ensure_ascii=False).encode("utf-8")
+
+    def test_completion_metadata_preserves_finish_reason_usage_and_legacy_text_api(self):
+        content = json.dumps({"candidates": [], "cannot_rewrite": True}, ensure_ascii=False)
+        payload = {
+            "id": "chatcmpl-test-metadata",
+            "model": "dictalm-test-revision",
+            "choices": [{
+                "message": {"role": "assistant", "content": content},
+                "finish_reason": "length",
+            }],
+            "usage": {
+                "prompt_tokens": 321,
+                "completion_tokens": 1800,
+                "total_tokens": 2121,
+            },
+        }
+        client = OpenAICompatibleClient(
+            "http://127.0.0.1:8080/v1/chat/completions",
+            model="dictalm-test-revision",
+        )
+        with patch(
+            "sentence_lab.urllib.request.urlopen",
+            side_effect=[
+                self.FakeResponse(payload),
+                self.FakeResponse(payload),
+            ],
+        ):
+            result = client.complete_with_metadata("system", "user", temperature=0.45)
+            legacy_content = client.complete("system", "user", temperature=0.45)
+
+        self.assertEqual(result["content"], content)
+        self.assertEqual(result["metadata"]["finish_reason"], "length")
+        self.assertEqual(result["metadata"]["prompt_tokens"], 321)
+        self.assertEqual(result["metadata"]["completion_tokens"], 1800)
+        self.assertEqual(result["metadata"]["total_tokens"], 2121)
+        self.assertEqual(result["metadata"]["requested_max_tokens"], 1800)
+        self.assertEqual(result["metadata"]["response_character_count"], len(content))
+        self.assertEqual(result["metadata"]["response_id"], "chatcmpl-test-metadata")
+        self.assertEqual(result["metadata"]["response_model"], "dictalm-test-revision")
+        self.assertEqual(legacy_content, content)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -39,7 +39,7 @@ EXPERIMENT_CONTEXT = (
 
 
 class RecordingClient:
-    """Capture generation prompts while forwarding all requests to the model."""
+    """Capture generation prompts, exact responses, and available API metadata."""
 
     def __init__(self, inner: Any) -> None:
         self.inner = inner
@@ -47,16 +47,50 @@ class RecordingClient:
         self.generation_prompts: list[str] = []
         self.generation_temperatures: list[float] = []
         self.generation_responses: list[str] = []
+        self.generation_metadata: list[dict[str, Any]] = []
 
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
-        response = self.inner.complete(system, user, temperature)
+        try:
+            metadata_method = getattr(self.inner, "complete_with_metadata", None)
+            if callable(metadata_method):
+                result = metadata_method(system, user, temperature)
+                if not isinstance(result, dict) or "content" not in result:
+                    raise TypeError("complete_with_metadata must return a content field.")
+                response = str(result["content"])
+                metadata = result.get("metadata")
+                if not isinstance(metadata, dict):
+                    metadata = {
+                        "metadata_available": False,
+                        "metadata_unavailable_reason": "provider_returned_no_metadata_object",
+                    }
+                else:
+                    metadata = dict(metadata)
+                    metadata.setdefault("metadata_available", True)
+            else:
+                response = self.inner.complete(system, user, temperature)
+                metadata = {
+                    "metadata_available": False,
+                    "metadata_unavailable_reason": (
+                        "client_does_not_expose_complete_with_metadata"
+                    ),
+                }
+        except Exception as exc:
+            if system == GENERATION_SYSTEM:
+                self.generation_prompts.append(user)
+                self.generation_temperatures.append(float(temperature))
+                self.generation_metadata.append({
+                    "metadata_available": False,
+                    "metadata_capture_error": f"{type(exc).__name__}: {exc}",
+                })
+            raise
+
         if system == GENERATION_SYSTEM:
             self.generation_prompts.append(user)
             self.generation_temperatures.append(float(temperature))
-            # Preserve the exact model response before SentenceStore deduplicates
-            # candidates against already approved versions.
+            # Preserve the exact response before parsing, deduplication, or persistence.
             self.generation_responses.append(str(response))
-        return response
+            self.generation_metadata.append(metadata)
+        return str(response)
 
 
 def extract_model_generated_candidates(raw_response: str) -> list[dict[str, str]]:
@@ -344,6 +378,10 @@ def _run_arm(
             ),
             "generation_prompt_raw": captured_prompt,
             "model_generation_response_raw": captured_response,
+            "generation_response_metadata": (
+                client.generation_metadata[-1]
+                if client.generation_metadata else {"metadata_available": False}
+            ),
             "response_captured_before_parse_failure": captured_response is not None,
         }
         raise ExperimentArmError(
@@ -356,6 +394,18 @@ def _run_arm(
         )
 
     raw_generation_response = client.generation_responses[0]
+    generation_response_metadata = (
+        dict(client.generation_metadata[0])
+        if client.generation_metadata else {"metadata_available": False}
+    )
+    generation_response_metadata.setdefault(
+        "response_character_count", len(raw_generation_response)
+    )
+    finish_reason = generation_response_metadata.get("finish_reason")
+    generation_token_limit_reached = (
+        isinstance(finish_reason, str)
+        and finish_reason.casefold() in {"length", "max_tokens", "max_tokens_reached"}
+    )
     model_generated_candidates = extract_model_generated_candidates(
         raw_generation_response
     )
@@ -366,6 +416,16 @@ def _run_arm(
             "style": item["style"],
             **score_candidate_fidelity(
                 source_text, item["text"], list(approval["required_terms"])
+            ),
+            "candidate_character_count": len(item["text"]),
+            "is_strict_source_prefix": (
+                item["text"] != source_text and source_text.startswith(item["text"])
+            ),
+            "is_strict_source_suffix": (
+                item["text"] != source_text and source_text.endswith(item["text"])
+            ),
+            "candidate_to_source_length_ratio": round(
+                len(item["text"]) / max(1, len(source_text)), 4
             ),
         }
         for index, item in enumerate(model_generated_candidates)
@@ -472,6 +532,7 @@ def _run_arm(
         "proposal_status": result.get("status"),
         # Raw output is recorded separately from rows retained after deduplication.
         "model_generation_response_raw": raw_generation_response,
+        "generation_response_metadata": generation_response_metadata,
         "model_generated_candidate_count": len(model_generated_candidates),
         "model_generated_candidates": model_generated_candidates,
         "candidate_fidelity": candidate_fidelity,
@@ -485,6 +546,28 @@ def _run_arm(
             "mechanically_accepted_candidate_count": mechanically_accepted_candidate_count,
             "strict_fidelity_blocked_candidate_count": strict_fidelity_blocked_candidate_count,
             "duplicate_of_seeded_memory_candidate_count": duplicate_of_seeded_memory_count,
+            "source_character_count": len(source_text),
+            "candidate_character_counts": [
+                len(item["text"]) for item in model_generated_candidates
+            ],
+            "source_prefix_candidate_count": sum(
+                1 for item in candidate_fidelity
+                if item["is_strict_source_prefix"]
+            ),
+            "source_suffix_candidate_count": sum(
+                1 for item in candidate_fidelity
+                if item["is_strict_source_suffix"]
+            ),
+            "generation_response": {
+                "metadata_available": generation_response_metadata.get("metadata_available") is True,
+                "finish_reason": finish_reason,
+                "prompt_tokens": generation_response_metadata.get("prompt_tokens"),
+                "completion_tokens": generation_response_metadata.get("completion_tokens"),
+                "total_tokens": generation_response_metadata.get("total_tokens"),
+                "requested_max_tokens": generation_response_metadata.get("requested_max_tokens"),
+                "response_character_count": generation_response_metadata.get("response_character_count"),
+                "token_limit_reached": generation_token_limit_reached,
+            },
             "persistence_outcome": persistence_outcome,
         },
         "candidate_count": len(candidates),

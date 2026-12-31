@@ -438,5 +438,70 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
         self.assertFalse(result["all_mechanical_gates_passed"])
 
 
+
+class GenerationResponseMetadataTests(unittest.TestCase):
+    def test_finish_reason_and_token_usage_are_recorded_per_arm(self):
+        class LengthFinishClient(FakeDictaClient):
+            def complete_with_metadata(self, system, user, temperature=0.2):
+                content = self.complete(system, user, temperature)
+                return {
+                    "content": content,
+                    "metadata": {
+                        "metadata_available": True,
+                        "finish_reason": "length",
+                        "prompt_tokens": 321,
+                        "completion_tokens": 1800,
+                        "total_tokens": 2121,
+                        "requested_max_tokens": 1800,
+                        "response_character_count": len(content),
+                        "response_id": "fake-length-response",
+                        "response_model": self.model,
+                    },
+                }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = run_experiment(
+                approval_record(),
+                root / "baseline.sqlite3",
+                root / "memory.sqlite3",
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-dicta-model",
+                client_factory=LengthFinishClient,
+            )
+
+        for arm_name in ("baseline", "memory"):
+            arm = report[arm_name]
+            metadata = arm["generation_response_metadata"]
+            self.assertTrue(metadata["metadata_available"])
+            self.assertEqual(metadata["finish_reason"], "length")
+            self.assertEqual(metadata["completion_tokens"], 1800)
+            self.assertEqual(metadata["requested_max_tokens"], 1800)
+            generation = arm["strict_fidelity_diagnostics"]["generation_response"]
+            self.assertTrue(generation["token_limit_reached"])
+            self.assertEqual(generation["finish_reason"], "length")
+            self.assertEqual(
+                arm["strict_fidelity_diagnostics"]["source_character_count"],
+                len(SOURCE),
+            )
+
+    def test_legacy_clients_report_metadata_as_unavailable_not_as_no_truncation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = run_experiment(
+                approval_record(),
+                root / "baseline.sqlite3",
+                root / "memory.sqlite3",
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-dicta-model",
+                client_factory=FakeDictaClient,
+            )
+
+        metadata = report["baseline"]["generation_response_metadata"]
+        self.assertFalse(metadata["metadata_available"])
+        self.assertIsNone(
+            report["baseline"]["strict_fidelity_diagnostics"]["generation_response"]["finish_reason"]
+        )
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

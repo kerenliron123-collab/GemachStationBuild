@@ -118,8 +118,72 @@ def parse_json_object(raw: str) -> dict[str, Any]:
 class ChatClient(Protocol):
     model: str
 
+    def complete_with_metadata(
+        self, system: str, user: str, temperature: float = 0.2
+    ) -> dict[str, Any]:
+        """Return response text plus provider completion metadata for diagnostics."""
+        body = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "temperature": float(temperature),
+            "response_format": {"type": "json_object"},
+            "max_tokens": 1800,
+            "stream": False,
+        }
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        request = urllib.request.Request(
+            self.endpoint,
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:1000]
+            raise RuntimeError(f"Model endpoint returned HTTP {exc.code}: {detail}") from exc
+        except urllib.error.URLError as exc:
+            raise RuntimeError(
+                f"Cannot reach the local model endpoint at {self.endpoint}: {exc}"
+            ) from exc
+        try:
+            choice = payload["choices"][0]
+            content = choice["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise RuntimeError("Model endpoint returned an unexpected chat-completion response.") from exc
+        if isinstance(content, list):
+            content = "".join(
+                str(part.get("text", "")) if isinstance(part, dict) else str(part)
+                for part in content
+            )
+        if not str(content).strip():
+            raise RuntimeError("Model endpoint returned an empty response.")
+
+        usage_value = payload.get("usage", {}) if isinstance(payload, dict) else {}
+        usage = usage_value if isinstance(usage_value, dict) else {}
+        content_text = str(content)
+        metadata = {
+            "metadata_available": True,
+            "finish_reason": choice.get("finish_reason"),
+            "prompt_tokens": usage.get("prompt_tokens"),
+            "completion_tokens": usage.get("completion_tokens"),
+            "total_tokens": usage.get("total_tokens"),
+            "requested_max_tokens": body["max_tokens"],
+            "response_character_count": len(content_text),
+            "response_id": payload.get("id") if isinstance(payload, dict) else None,
+            "response_model": payload.get("model") if isinstance(payload, dict) else None,
+        }
+        return {"content": content_text, "metadata": metadata}
+
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
-        ...
+        """Backward-compatible text-only interface used by existing callers."""
+        return self.complete_with_metadata(system, user, temperature)["content"]
 
 
 class OpenAICompatibleClient:
