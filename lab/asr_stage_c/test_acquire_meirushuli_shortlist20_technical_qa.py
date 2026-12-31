@@ -39,7 +39,13 @@ class BatchTechnicalQATests(unittest.TestCase):
         self.assertEqual(counts, {tractate: 5 for tractate in qa.TRACTATES})
 
     def test_shortlist_rejects_unbalanced_sample(self):
-        rows = [row("Shabbat", number) for number in range(1, 6)]
+        rows = []
+        number = 1
+        counts = {"Shabbat": 6, "Eruvin": 4, "Pesachim": 5, "Berakhot": 5}
+        for tractate, count in counts.items():
+            for _ in range(count):
+                rows.append(row(tractate, number))
+                number += 1
         with self.assertRaisesRegex(ValueError, "sample_not_balanced"):
             qa.validate_shortlist(rows)
 
