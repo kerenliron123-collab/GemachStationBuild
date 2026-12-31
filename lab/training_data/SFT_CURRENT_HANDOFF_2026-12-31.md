@@ -391,3 +391,30 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - **Decision:** keep current line-level PSM 13; do not change OCR settings or claim a quality gain. Need a locally available historical Hebrew print model or exact human-reviewed line references for the next meaningful test.
 - Temporary OCR outputs stayed local; no text export/hash/import, training/LoRA/weight change, blind access, main/production change or merge.
 - Full detail: [Rambam alternate-source audit, section 29](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#29-focused-local-tesseract-preprocessingpsm-micro-test--31-december-2026).
+
+
+## Bava Metzia 27a:1 — alternate scan audit and exact rights request prepared — 31.12.2026
+
+### What is now closed
+
+- The exact 27a:1 text segment was visually matched against Duke/IA Vilna–Romm 1882, v.16, BookReader leaf 61; the source hash matches the existing 125-character reference segment.
+- Alternate scan paths were checked:
+  - NLI Salonika ca. 1780 Bava Metzia record: rights label Public Domain Free Use, but the 22 available page images are a late excerpt showing Chapter VI, not daf 27a.
+  - NLI Frankfurt/Kellner 1720–1722 multi-volume item: Public Domain Free Use, but high-resolution page 4 shows Berakhot Chapter I.
+  - IA talmudbavliimkol131unse: v.13 c.1 is Gittin, not Bava Metzia; Bava Metzia is v.16.
+  - HebrewBooks has a direct exact-daf “צורת הדף” link, but its terms found in this audit restrict use to personal/non-commercial purposes. No PDF was fetched.
+- The alternative-source outcomes are documented in [BAVA_METZIA_27A1_ALTERNATIVE_PD_SCAN_AUDIT_2026-12-31.md](BAVA_METZIA_27A1_ALTERNATIVE_PD_SCAN_AUDIT_2026-12-31.md).
+
+### The only remaining blocker for the Duke scan path
+
+- The exact Duke/IA item remains the only scanned witness located for the target page and segment. It is identified by IA talmudbavliimkol161unse, ARK ark:/13960/s29j3xn1fnx, barcode D04479905, call number BM499 1882.
+- The individual IA item does not expose an affirmative rights/license field. General Duke permission pages and parent-collection/NLI rights records are not treated as an item-specific license.
+- A precise rights inquiry prep document is ready: [DUKE_BAVA_METZIA_1882_ITEM_RIGHTS_INQUIRY_PREP_2026-12-31.md](DUKE_BAVA_METZIA_1882_ITEM_RIGHTS_INQUIRY_PREP_2026-12-31.md). **It has not been sent**; no email/outreach was made.
+
+### Decision and controls
+
+- Existing Wikisource source remains pending; CC-BY-SA/Koren segmentation questions persist.
+- Duke scan remains pending rights; no alternative PD scan has been shown to contain 27a.
+- training_authorized=false; dataset_imported=false; model_weights_changed=false.
+- No training/LoRA/weights, Blind/Test access, source replacement, split change, production/main update or merge.
+- The single next blocker is an item-specific rights statement or written permission for commercial AI training, model-weight updates/distribution, and required attribution for the exact Duke scan.
