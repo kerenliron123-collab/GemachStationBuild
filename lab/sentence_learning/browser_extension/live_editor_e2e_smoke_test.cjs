@@ -79,6 +79,16 @@ async function main() {
       () => window.DocStore && typeof window.DocStore.isReady === 'function' && window.DocStore.isReady(),
       null, { timeout: 20000 }
     );
+    // The pinned upstream editor intentionally shows its welcome dialog in a fresh profile.
+    // Dismiss it as a real first-time user would before exercising the source-retrieval controls.
+    const welcomeModal = page.locator('#welcome-modal');
+    await page.waitForFunction(() => {
+      const modal = document.querySelector('#welcome-modal');
+      return !!modal && !modal.hasAttribute('hidden');
+    }, null, { timeout: 10000 });
+    await page.locator('#welcome-start').click();
+    await welcomeModal.waitFor({ state: 'hidden', timeout: 5000 });
+    checks.welcomeDialogDismissed = true;
     await page.waitForFunction(() => typeof window.__torahEditorE2E?.showReview === 'function', null, { timeout: 10000 });
     checks.pinnedEditorLoaded = true;
     checks.indexedDbReady = true;
