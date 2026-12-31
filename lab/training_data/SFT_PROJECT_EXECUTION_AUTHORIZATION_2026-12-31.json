@@ -61,5 +61,43 @@
     "main_or_production_modified": false,
     "branch_merged": false,
     "status": "PROJECT_AUTHORIZATION_RECORDED_EXECUTION_BLOCKED_BY_BLIND_QUALITY_GATE"
+  },
+  "runtime_evidence": {
+    "branch": "torah-ws3-gpu-runtime-20261230",
+    "model_id": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+    "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+    "readonly_checkpoint_load": {
+      "evidence_source": "Kaggle notebook execution logs read by GitHub Actions diagnostics; not artifact 18326769033",
+      "load_report_seen": true,
+      "gpu_devices": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "total_vram_bytes_each": 15636037632,
+      "model_peak_allocated_bytes_each": 3441689600,
+      "free_vram_after_load_bytes_each": 12074156032,
+      "all_checkpoint_keys_loaded": true,
+      "all_parameters_on_target_gpu": true,
+      "forward_pass": false,
+      "training_started": false,
+      "model_weights_changed": false
+    },
+    "latest_kernel_status_check": {
+      "workflow_run_id": 52832771568,
+      "run_attempt": 2,
+      "job_id": 164112761196,
+      "conclusion": "success",
+      "kaggle_kernel_status": "KernelWorkerStatus.COMPLETE",
+      "active_session_remaining": false,
+      "checked_at_utc": "2026-12-31T16:49:37Z"
+    },
+    "training_benchmark": {
+      "throughput_measured": false,
+      "peak_vram_during_training_measured": false,
+      "multi_epoch_stability_verified": false,
+      "status": "not_measured_training_remains_blocked_by_quality_gate"
+    },
+    "software_preflight_artifact_id": "18327816877",
+    "software_preflight_gpu_status": "CPU-only runner; gpu_training_ready=false"
   }
 }
