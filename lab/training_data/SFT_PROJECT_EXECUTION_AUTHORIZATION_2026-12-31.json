@@ -69,7 +69,12 @@
       "provenance/test_provenance.jsonl.gz": "cfc8fe36419b14fa3cf3f2fc938f8c23a0a8c66c65d200887830b99b15175233",
       "ATTRIBUTION.txt": "f68c7d18faab15494537e2dceb31c18605a6adbfadbd1d2c6b0992e55ed8801e"
     },
-    "project_authorization_record_integration_complete": false
+    "project_authorization_record_integration_complete": false,
+    "dataset_fingerprints": {
+      "train": "e4815b4b69cf599f147000460f14700641689203c1c1b0f8b6cadf6b4508b445",
+      "validation": "76ee45e6fa77f3af638e5401c66c0bded3eeaca5bd49a8004f90a71a5242fbaa",
+      "test": "0d1a7677511cdbb25800b303817a912a91899e655b3e130a010fedb2705ea21e"
+    }
   },
   "immutable_artifact_handling": {
     "preserve_embedded_manifest_and_provenance_flags": true,
