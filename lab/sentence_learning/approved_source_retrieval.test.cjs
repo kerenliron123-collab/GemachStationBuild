@@ -11,11 +11,13 @@ async function makeRecord(overrides) {
   const digest = Array.from(new Uint8Array(await webcrypto.subtle.digest(
     'SHA-256', new TextEncoder().encode(sourceText)
   )), b => b.toString(16).padStart(2, '0')).join('');
+  const sourceId = (overrides && overrides.source_id) || 'shulchan_aruch-8b59fda9120fb9e9f49d';
+  const approvalId = (overrides && overrides.approval_id) || `fixture-approval-${sourceId}`;
   return Object.assign({
     record_type: 'approved_runtime_source_memory',
     usage_scope: 'read_only_exact_source_retrieval',
-    source_id: 'shulchan_aruch-8b59fda9120fb9e9f49d',
-    approval_id: 'human-source-preservation-source-preservation-shulchan_aruch-8b59fda9120fb9e9',
+    source_id: sourceId,
+    approval_id: approvalId,
     domain: 'shulchan_aruch',
     work: 'Shulchan Arukh, Orach Chayim',
     reference: 'Shulchan Arukh, Orach Chayim 117:4',
@@ -174,7 +176,7 @@ test('retrieved records are deeply immutable', async () => {
 test('committed browser memory contains only the verified approved source and is retrievable', async () => {
   const retriever = await retrieval.createRetriever(bundledMemory, webcrypto);
   const result = retriever.lookup('אורח חיים קי״ז:ד׳');
-  assert.equal(retriever.summary().verifiedRecordCount, 20);
+  assert.equal(retriever.summary().verifiedRecordCount, 25);
   assert.equal(result.found, true);
   assert.equal(result.record.reference, 'Shulchan Arukh, Orach Chayim 117:4');
   assert.equal(result.record.version_title, 'Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893');
