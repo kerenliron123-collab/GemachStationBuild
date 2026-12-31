@@ -133,3 +133,11 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - Commons marks both PDFs Public Domain / PDM 1.0, but that does not automatically clear an OCR/editorial layer. The two-page counts mismatch; don't infer exact PDF/print folio mappings until reconciled.
 - Beit Habechirah 4:1 (vol. III) and Avadim 1:1 (vol. IV) remain volume-route only; no page/folio/column claimed. Full technical findings are in section 15 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
 - No text or OCR entered the corpus; no source permission, dataset, split, weights or production state changed.
+
+## Rambam vols III/IV — IA BookReader metadata and OCR retrieval — 31 December 2026
+
+- IA vol. III `sefermishnehtora038800`: Vilna publisher field (Rozenkrantz u-Shriftzetser), 1900, University of Illinois, barcode 30112039363400, call no. Q. 296.02 M85m1900, OCLC 1084817754; ABBYY FineReader 11.0 OCR, `Page_number_confidence=100`, pagination restarts each section; IA says 852 pages vs Commons PDF 850. Notes no copyright leaf/TOC, narrow inner margins and some wavy pages.
+- IA vol. IV `sefermishnehtora048800`: same publisher/collection/call number/OCLC; barcode 30112042193539; ABBYY FineReader 11.0 OCR, `Page_number_confidence=100`, pagination restarts each section; IA says 906 pages vs Commons PDF 904. Notes no copyright leaf/TOC, narrow margins, skewed text and `Pdf_degraded=invalid-jp2-headers`.
+- Both IA detail pages list OCR search text, HOCR, OCR page index and Page Numbers JSON derivatives. The direct download and BookReader search endpoint could not be retrieved in this environment. The aggregate page-number confidence does not prove a target passage's page. No exact page mapping for Beit Habechirah 4:1 or Avadim 1:1 was made.
+- The two-page offsets and section-reset pagination must be resolved by recording both physical scan leaf and printed folio. Full details in section 16 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
+- No OCR/source text was imported; no source permission changed; no training/weights or production/main code changed.
