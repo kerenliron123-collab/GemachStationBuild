@@ -109,7 +109,7 @@ def request_json(params: dict, retries: int = 5) -> dict:
 
 def fetch_site_rights() -> dict:
     payload = request_json({
-        "action": "query", "meta": "siteinfo", "siprop": "general"
+        "action": "query", "meta": "siteinfo", "siprop": "general|rightsinfo"
     })
     general = payload.get("query", {}).get("general", {})
     return {
@@ -119,32 +119,31 @@ def fetch_site_rights() -> dict:
 
 
 def fetch_pages(
-    titles: list[str], batch_size: int, sleep_seconds: float
-) -> tuple[dict[str, dict], dict[str, str]]:
-    pages_by_title: dict[str, dict] = {}
-    redirects: dict[str, str] = {}
-    for start in range(0, len(titles), batch_size):
-        batch = titles[start:start + batch_size]
+    page_ids: list[str], batch_size: int, sleep_seconds: float
+) -> dict[int, dict]:
+    """Fetch revisions by authoritative page IDs supplied by Commons globalusage."""
+    pages_by_id: dict[int, dict] = {}
+    for start in range(0, len(page_ids), batch_size):
+        batch = page_ids[start:start + batch_size]
         payload = request_json({
             "action": "query",
-            "titles": "|".join(batch),
-            "redirects": "1",
+            "pageids": "|".join(batch),
             "prop": "info|revisions",
             "rvprop": "ids|timestamp|content",
             "rvslots": "main",
         })
         query = payload.get("query", {})
-        for redirect in query.get("redirects", []) or []:
-            redirects[redirect.get("from", "")] = redirect.get("to", "")
         for page in query.get("pages", []) or []:
-            pages_by_title[page.get("title", "")] = page
-        if sleep_seconds and start + batch_size < len(titles):
+            page_id = page.get("pageid")
+            if isinstance(page_id, int):
+                pages_by_id[page_id] = page
+        if sleep_seconds and start + batch_size < len(page_ids):
             time.sleep(sleep_seconds)
         print(
-            f"Fetched page metadata {min(start + batch_size, len(titles))}/{len(titles)}",
+            f"Fetched page metadata {min(start + batch_size, len(page_ids))}/{len(page_ids)}",
             flush=True,
         )
-    return pages_by_title, redirects
+    return pages_by_id
 
 
 def run(
@@ -159,30 +158,30 @@ def run(
         if line.strip()
     ]
     candidates = []
-    page_titles = set()
+    page_ids = set()
     for row in rows:
         usages = row.get("wikisource_candidate_usages") or []
         subpage = next(
             (
                 use for use in usages
                 if str(use.get("title", "")).startswith("משתמש:מאירושולי/")
+                and str(use.get("pageid", "")).isdigit()
             ),
             None,
         )
         if subpage:
             candidates.append({
                 "row": row,
+                "page_id": int(subpage.get("pageid")),
                 "page_title": subpage.get("title", ""),
                 "page_url": subpage.get("url", ""),
             })
-            page_titles.add(subpage.get("title", ""))
+            page_ids.add(str(subpage.get("pageid")))
 
     rights = fetch_site_rights()
-    pages, redirects = fetch_pages(
-        sorted(page_titles), batch_size=batch_size, sleep_seconds=sleep_seconds
+    pages = fetch_pages(
+        sorted(page_ids, key=int), batch_size=batch_size, sleep_seconds=sleep_seconds
     )
-    aliases = {title: title for title in pages}
-    aliases.update(redirects)
 
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "meirushuli_wikisource_text_crosswalk.jsonl"
@@ -192,8 +191,7 @@ def run(
         for item in candidates:
             row = item["row"]
             original_title = item["page_title"]
-            canonical_title = aliases.get(original_title, original_title)
-            page = pages.get(canonical_title) or pages.get(original_title) or {}
+            page = pages.get(item["page_id"]) or {}
             wikitext, revision_id, timestamp, returned_title = page_text(page)
             match = match_candidate(row, wikitext)
             status = (
@@ -208,7 +206,7 @@ def run(
                 "commons_file_page_url": row.get("commons_file_page_url"),
                 "wikisource_page_title": returned_title or canonical_title,
                 "wikisource_page_url": item["page_url"],
-                "wikisource_pageid": page.get("pageid"),
+                "wikisource_pageid": page.get("pageid") or item["page_id"],
                 "wikisource_revision_id": revision_id,
                 "wikisource_revision_timestamp": timestamp,
                 **rights,
@@ -227,9 +225,9 @@ def run(
     report = {
         "input_candidate_rows": len(rows),
         "candidate_rows_with_author_subpage": len(candidates),
-        "unique_author_subpages_requested": len(page_titles),
+        "unique_author_subpages_requested": len(page_ids),
         "pages_returned": len(pages),
-        "redirect_count": len(redirects),
+        "redirect_count": 0,
         "status_counts": counts,
         "site_rights": rights.get("site_rights"),
         "site_rights_url": rights.get("site_rights_url"),
