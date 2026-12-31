@@ -41,4 +41,23 @@ class MapperTests(unittest.TestCase):
         self.assertEqual({t:sum(x["tractate"]==t for x in selected) for t in ("Shabbat","Eruvin","Pesachim","Berakhot")},
             {"Shabbat":2,"Eruvin":2,"Pesachim":2,"Berakhot":2})
 
+    def test_choose_skips_previously_mapped_daf_pages(self):
+        rows = []
+        for tractate, heb in (("Shabbat","שבת"),("Eruvin","עירובין"),("Pesachim","פסחים"),("Berakhot","ברכות")):
+            for n, daf in enumerate(("א","ב","ג"), 1):
+                rows.append({
+                    "candidate_file_title": f"File:תוס_{heb}_{n}_{daf}_א_דיבור{n}.ogg",
+                    "commons_sha1": f"{n:040x}",
+                    "filename_stem_match": True,
+                    "transcript_marker_near_filename": True,
+                })
+        excluded = {"Tosafot_on_Shabbat.1a", "Tosafot_on_Eruvin.2a"}
+        chosen = mapper.choose(rows, 10, excluded)
+        self.assertEqual(len(chosen), 10)
+        self.assertFalse({x["daf_ref"] for x in chosen} & excluded)
+        self.assertEqual(
+            {t:sum(x["tractate"]==t for x in chosen) for t in ("Shabbat","Eruvin","Pesachim","Berakhot")},
+            {"Shabbat":2,"Eruvin":2,"Pesachim":3,"Berakhot":3},
+        )
+
 if __name__=="__main__": unittest.main()
