@@ -81,3 +81,21 @@ These are candidate-reference locators, not fully reviewed audio/text pairs and 
 ## Follow-on run
 
 A separate run [53036170110](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53036170110) was launched using an exclusion file from this run to map only the **302 remaining distinct pages**. Its unit tests/compile and both artifact downloads passed; its page/segment queries were still in progress at the last recorded status. Do not count any follow-on result until its artifact is available and inspected.
+
+
+## Joined Commons per-file metadata for the 390-row sample
+
+A local join by Commons SHA-1 was performed between all 390 Sefaria-mapped rows in artifact `18358920764` and the existing full Commons candidate metadata artifact `18328137625` (file `tosafot_audio_candidates.jsonl`). Exact join result: **390/390** rows matched one candidate metadata record; 0 missing SHA-1 joins.
+
+For all 390 joined candidate file records, the earlier individual Commons file-page metadata contained:
+- author as listed: `מאירושולי` (390/390);
+- credit: `Own work` (390/390);
+- license label: `CC0` (390/390);
+- individual Commons file-page URL: present (390/390);
+- local audio payload downloaded: false (390/390);
+- rights review: `pending_manual_per_file_review` (390/390);
+- project training approval: `not_approved` (390/390).
+
+This join links the existing per-file Commons metadata to the 390 Sefaria reference candidates. It does not re-open the 390 Commons pages in this pass, provide a project-side legal authorization, establish recording independence, or approve any file for training. The audio rights evidence remains separate from the Sefaria Public Domain text-layer metadata.
+
+The 55-row parser-recovery queue is documented in `lab/asr_stage_c/MEIRUSHULI_FILENAME_PARSE_RECOVERY_55_2026-12-31.md` (linked author-page distribution: Shabbat 32, Pesachim 9, Eruvin 7, Berakhot 7). No inferred daf/side was added.
