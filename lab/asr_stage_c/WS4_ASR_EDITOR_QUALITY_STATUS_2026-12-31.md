@@ -46,3 +46,12 @@ Detailed Tanakh rights audit: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_LICE
 ## Next practical action
 
 Prioritize a complete, reproducible Commons metadata export for the Meirushuli Pesachim series and per-file license classification. Keep the output metadata-only and fail-closed; no audio download or import until rights are cleared.
+
+
+## Meirushuli source expansion — 31 December 2026
+
+A separate search of Commons file pages found additional CC0/Own work examples by the same author, `מאירושולי`, in Shabbat, Berakhot and Eruvin, alongside the previously documented Pesachim run. Examples include Shabbat 119a / 45b / 11a / 72b, Berakhot 54b, and Eruvin 24b / 67b / 92a. The exact durations, dates and file links are in `MEIRUSHULI_BAVLI_TOSAFOT_AUDIO_AUDIT_2026-12-31.md`.
+
+Important count rule: **374 remains the minimum number of Pesachim filename entries on the eight inspected uploader-list pages only.** The further tractate examples are spot-checked file pages, not a full uploader inventory; do not add those examples to the 374 or infer the total number of unique audios.
+
+Decision remains candidate-only. This makes the source more interesting for a multi-tractate Tosafot reading lane, but the complete file list, every license page, deduplication, transcript correctness and speaker identity remain pending. No audio was downloaded or played; no training/benchmark data was imported.
