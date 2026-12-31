@@ -247,3 +247,19 @@ During creation of the full split leakage report, the GitHub create_file connect
 - Stage-C validation on that research-branch commit passed: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53009406097 (success; ASR tests/compileall and editor policy/runtime/bootstrap/source-bridge tests).
 
 Final state: the research branch contains the full-split report; main remains at its pre-task head. No production files, model weights, training, inference, merge or deployment were changed.
+
+
+## Yerushalmi Meir Commons audio candidate — 31 December 2026 continuation
+
+New report: `lab/asr_stage_c/YERUSHALMI_MEIR_COMMONS_AUDIO_CANDIDATE_AUDIT_2026-12-31.md`.
+
+- Identified public Commons category `Category:ירושלמי מאיר`, with 39 tractate subcategories. Nineteen visible subcategory counts total **771 Commons file entries** (not deduplicated recording identities).
+- Individually checked 13 Ogg file pages across Berakhot, Shekalim, Kiddushin, Sanhedrin, Ketubot, Peah, Pesachim, Sheviit and Chagigah. All 13 name author `מאירושולי`, source Own work, and CC BY-SA 4.0.
+- Duration examples range from 4:57 to 28:25. A sample metadata CSV is available at `/mnt/data/yerushalmi-meir-sample.csv` for this conversation; it contains 13 file-page references and Commons checksums only where directly visible.
+- Commons file pages link to Hebrew Wikisource `ביאור:ירושלמי מאיר` subpages. These are marked `לא בדוק`; some include a Leiden text layout and a separate modern `באר משה` explanatory layer. Do not assume the whole page is the audio transcript; keep classical Yerushalmi text and commentary separate.
+- Correct lane: `gemara_reading`, not spontaneous `gemara_shiur`.
+- Creator metadata points to one author/uploader. Voice has not been acoustically reviewed; no speaker diversity or independent original recording hashes are claimed.
+- CC BY-SA 4.0 audio license and separate Wikisource text rights require project-specific review of model-weight/derivative implications. Rights-approved rows: 0; audio acquired: 0; local SHA-256: 0; human-reviewed labels: 0; training/inference: 0.
+- Next: complete all 39 subcategory file inventory, deduplicate by Commons SHA1, resolve CC BY-SA model-use/text rights, then only after clearance obtain originals and calculate full-file SHA256 against prior corpus material.
+
+No audio or transcript content was downloaded, no inference/training/weight edit occurred, and main/production remained untouched.
