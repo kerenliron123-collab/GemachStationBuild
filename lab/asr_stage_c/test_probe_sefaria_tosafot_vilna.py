@@ -28,6 +28,32 @@ class ProbeHelpersTests(unittest.TestCase):
         self.assertIn("ושורפו לפני הבירה", list(probe.walk_strings(value)))
 
 
+
+    def test_vilna_pd_filter_rejects_translation_and_unknown_license(self):
+        payload = [
+            {
+                "versionTitle": "Vilna Edition",
+                "language": "he",
+                "versionSource": "https://www.nli.org.il/",
+                "license": "Public Domain",
+                "status": "locked",
+            },
+            {
+                "versionTitle": "Sefaria Community Translation",
+                "language": "en",
+                "license": "CC0",
+            },
+            {
+                "versionTitle": "Vilna Edition",
+                "language": "he",
+                "license": "unknown",
+            },
+        ]
+        result = probe.extract_vilna_pd_versions("Tosafot_on_Pesachim", payload)
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0]["rights_verified_as_public_domain"])
+        self.assertEqual(result[0]["versionTitle"], "Vilna Edition")
+
     def test_dot_and_colon_notation_collapse_to_one_canonical_ref(self):
         probes = [
             {
