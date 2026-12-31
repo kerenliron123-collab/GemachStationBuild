@@ -179,6 +179,8 @@ def search_pages(
             exact_pages = []
             fuzzy_candidates = []
 
+                    marker_set = set(marker_tokens)
+            minimum_exact = max(1, math.ceil(len(marker_tokens) / 3))
             for row_index, row in enumerate(page_index):
                 if not isinstance(row, list) or len(row) != 4:
                     continue
@@ -204,6 +206,9 @@ def search_pages(
                     continue
 
                 page_tokens = page_norm.split()
+                exact_overlap = len(marker_set.intersection(page_tokens))
+                if exact_overlap < minimum_exact:
+                    continue
                 score = best_window_score(marker_tokens, page_tokens)
                 if score is None:
                     continue
