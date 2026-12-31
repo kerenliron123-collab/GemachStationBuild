@@ -64,6 +64,15 @@ class HumanReviewGateTests(unittest.TestCase):
         path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
         return path
 
+    def test_tosafot_and_tanakh_are_distinct_supported_domains(self):
+        rows = self.valid_rows()
+        rows[0]["domain"] = "tosafot_reading"
+        rows[2]["domain"] = "tanakh_reading"
+        summary, audio_only, references = verify_manifest(self.write_manifest(rows))
+        self.assertEqual(summary["test_domains"], {"tanakh_reading": 1})
+        self.assertNotIn("reference", audio_only[0])
+        self.assertEqual(len(references), 1)
+
     def test_valid_manifest_separates_audio_from_references(self):
         summary, audio_only, references = verify_manifest(self.write_manifest(self.valid_rows()))
         self.assertEqual(summary["status"], "human_reviewed_test_gate_passed")
