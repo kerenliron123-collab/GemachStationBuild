@@ -451,6 +451,8 @@ def validate_project_training_authorization(
         raise ValueError("Training blocked: dataset split example counts do not match the authorization record.")
     if manifest.get("split_source_groups") != gates.get("dataset_split_source_groups"):
         raise ValueError("Training blocked: dataset source-group counts do not match the authorization record.")
+    if manifest.get("dataset_fingerprints") != gates.get("dataset_fingerprints"):
+        raise ValueError("Training blocked: dataset split fingerprints do not match the authorization record.")
     if manifest.get("project_training_run_authorized") is not False:
         raise ValueError("Training blocked: historical manifest authorization flags must remain unchanged.")
     if manifest.get("blind_quality_gate_passed") is not False:
