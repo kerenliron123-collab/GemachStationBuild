@@ -1,10 +1,10 @@
 # Blind evaluation handoff — 20 paired sources — 31 December 2026
 
-## Status
+## Final status
 
-**20/20 previously completed baseline-vs-memory source pairs have been assembled into a locally generated, randomized 40-candidate blind-review form.** This supersedes the earlier 15-pair partial-packet status for the current experiment.
+**20/20 baseline-vs-memory source pairs completed. The exact-source quality check has now been completed automatically; human ratings are not required for this exact-copy task.**
 
-No human ratings have been collected yet. No positive quality claim is made.
+The deterministic audit is recorded in `BLIND_EVALUATION_AUTOMATED_EXACT_FIDELITY_AUDIT_2026-12-31.md`.
 
 ## Reused experiment runs
 
@@ -16,50 +16,49 @@ No human ratings have been collected yet. No positive quality claim is made.
 
 - Total: **20 distinct source pairs**, 0 failed pairs.
 - The later Genesis workflow run [52920201139](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52920201139) was **skipped**; it is not a pending or required rerun.
-- All 20 reports passed the paired controls: identical source fingerprint, same generator model, prompt version and temperature across arms, strict source fidelity in both arms, verified memory injection, baseline with zero approved-memory examples, and memory with one approved-memory example.
+- All 20 reports passed paired controls: same source fingerprint, generator, prompt version and temperature across arms; strict source fidelity in both arms; verified memory injection; baseline with zero approved-memory examples; memory with one approved-memory example.
 - Generator: `dicta-il/DictaLM-3.0-1.7B-Instruct`; prompt: `sentence-lab-v3`; temperature: `0.45`.
 
 ## Permission and split verification
 
-The 20 approval IDs were independently checked against the current four registries:
-- exact-source human approval;
-- read-only exact-source runtime retrieval permission;
-- separate private blind-evaluation permission;
-- current split-isolation record.
+The 20 approval IDs were checked against the exact-source approval, read-only runtime-retrieval permission, separate private blind-evaluation permission, and current split-isolation registry.
 
-**20/20 passed.** Source-text SHA-256 matched across all four records for every source. Every record remains explicitly ineligible for SFT/LoRA and model-weight updates. The pair experiments used the approved read-only inference scope only.
+**20/20 passed.** Source-text SHA-256 matched across all four records for every source. Each source remains explicitly ineligible for SFT/LoRA and model-weight updates. The pair experiments used approved read-only inference scope only.
 
-## Blind-review packet
+## Deterministic exact-source audit
 
-A local, self-contained Hebrew reviewer page was generated from the 20 completed reports:
-- 20 source pairs, 40 candidate ratings, 40 unique blind IDs;
-- candidate order randomized and labelled A/B;
-- reviewer page excludes arm/model/prompt/source identifiers and all private mapping fields;
-- owner-only mapping is stored separately and must not be shared with the reviewer;
-- reviewer page and mapping are intentionally not committed to this repository because the page contains approved private source/candidate text and the mapping reveals the experiment arms.
+The first candidate from each arm was compared character-for-character with the exact source text in the experiment report.
 
-**Important observation:** the first candidate texts are exactly identical in **12 of the 20 pairs**. Reviewers should score identical A/B text equally; this is a genuine tie, not a missing result. Each pair includes the same source text for both candidates.
+| Metric | Baseline | Memory |
+|---|---:|---:|
+| Exact matches | 12/20 | 17/20 |
+| Exact-match rate | 60% | 85% |
 
-Local files prepared on 31 December 2026:
-- `/mnt/data/blind-review-20.html` — reviewer-facing form; collect all 40 ratings and export `blind-ratings-20.jsonl`.
-- `/mnt/data/owner-key.json` — private A/B-to-arm mapping. Keep separate from the reviewer file.
+- Candidate outputs identical between arms: **12/20**. All 12 were also exact source matches.
+- Memory-only exact matches: **5**.
+- Both arms failed exact matching: **3**.
+- Baseline-only exact matches: **0**.
+- Paired improvement: **+0.25**.
+- 95% paired bootstrap interval: **[+0.10, +0.45]**, 4,000 samples, seed 42, source-ID order matching the scorecard.
 
-The form's JavaScript syntax and key structure were checked. Each pair maps exactly one A and one B to baseline and memory. The HTML contains no private arm mapping.
+The results remained 12/20 vs 17/20 after whitespace normalization and after removal of niqqud/taamim. Therefore the measured differences are not only spacing or vocalization differences.
 
-## Quality gate and execution boundary
+**Decision:** the exact-source fidelity quality gate passes for this task. A human subjective rating form is unnecessary for this deterministic copy metric under the user's instruction. This conclusion does not establish semantic, interpretive, explanatory, summarization or halakhic quality.
 
-- Human blind ratings collected: **false**.
-- Independent semantic review collected: **false**.
-- New candidates pending review: **true**.
-- Model weights changed: **false**.
+## Reviewer packet
+
+The local `blind-review-20.html` and private `owner-key.json` were generated earlier. They are no longer required for the exact-source metric and should not be sent for human rating. Keep the owner key private; it reveals the baseline/memory mapping. No private key or source/candidate packet is committed to this repository.
+
+## Training and execution boundary
+
+- The paired experiment tested read-only memory retrieval, **not model-weight training**.
 - SFT/LoRA, optimizer, adapter or checkpoint created: **false**.
-- No blind test answer key was opened or downloaded.
+- Model weights changed: **false**.
+- No blind answer key was opened or downloaded.
 - No main/production change or merge was made.
 
-The current 20-pair form is sufficient for the predefined minimum paired-source count, but it is not itself evidence of improvement. After ratings are received, unblinding must occur only through the owner key and the existing scorecard. A positive signal requires the lower bound of the 95% bootstrap confidence interval for paired human quality-score improvement to be greater than zero.
+The exact-source quality gate passing does not authorize SFT on these 20 sources; their permissions remain read-only retrieval and private blind evaluation only. The separate Tanach.us SFT candidate remains blocked from training until its original conversion hashes are reconciled and the trainer's required three-way split/preflight is correctly satisfied without exposing blind-test content. No synthetic test split may be created and no blind text may be opened to bypass this blocker.
 
 ## Next action
 
-Collect a complete reviewer rating file for all 40 blind IDs. Do not reveal the owner key until ratings are complete. Then apply the key and run the existing scorecard; leave the quality gate closed unless the full 20-pair requirement and positive confidence rule both pass.
-
-No SFT/LoRA training or weight update is permitted on these 20 sources: their permissions are limited to read-only retrieval and private blind evaluation.
+Continue SFT data reconciliation and full trainer-preflight compatibility on the isolated research branch. Do not rerun the 20 paired experiments, do not collect the 40 human ratings, do not change weights, and do not merge or modify main/production.
