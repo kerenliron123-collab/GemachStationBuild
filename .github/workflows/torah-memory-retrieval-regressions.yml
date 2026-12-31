@@ -33,6 +33,7 @@ on:
       - lab/sentence_learning/rambam_13_source_permission_request_matrix_2026-12-31.json
       - lab/sentence_learning/rambam_13_inference_config_lock_2026-12-31.json
       - lab/sentence_learning/rambam_13_inference_permissions.json
+      - lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json
       - lab/sentence_learning/prepare_rambam_prompt_hashes.py
       - lab/sentence_learning/test_rambam_prompt_hashes.py
       - .github/workflows/torah-memory-retrieval-regressions.yml
