@@ -553,3 +553,12 @@ Artifact [18358920764](https://github.com/kerenliron123-collab/GemachStationBuil
 - The 2,999 exact filename+nearby-marker rows yield 2,944 parseable candidate rows and 692 distinct unique daf/side pages. 55 marker rows remain unparsed under the current rules. Thus after the 390-page pass, 302 distinct pages remain: 178 Shabbat, 100 Eruvin, 24 Pesachim, and 0 Berakhot.
 - Follow-on run [53036170110](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53036170110) is using the previous 390-page output as an exclusion list. At last poll, its tests/downloads passed and page/segment queries were still running; no follow-on result is claimed yet.
 - All audio/listening/human alignment/project training/split approvals remain 0. No inference/training/weight changes.
+
+
+### 390-row dual-layer rights metadata join
+
+The 390-row Sefaria crosswalk was joined by Commons SHA-1 against the full existing Commons candidate inventory: 390/390 matched; 0 missing. All 390 source file metadata rows report author `מאירושולי`, credit `Own work`, license label `CC0`, and an individual Commons file-page URL. All 390 remain `pending_manual_per_file_review` and `training_approval=not_approved`; no audio payloads were downloaded. This is file-page metadata evidence, not a project-side training authorization. The Sefaria Public Domain Hebrew Vilna reference is a separate text rights layer. See the appended audit in `MEIRUSHULI_SEFARIA_UNIQUE_PAGE_COVERAGE_2026-12-31.md`.
+
+### Filename parser recovery queue
+
+55 of the 2,999 exact filename+nearby-transcript-marker candidate rows remain unparsed under the current strict parser; linked Wikisource page distribution: Shabbat 32, Pesachim 9, Eruvin 7, Berakhot 7. They are documented separately in `MEIRUSHULI_FILENAME_PARSE_RECOVERY_55_2026-12-31.md`. Keep them pending; do not infer daf/side for malformed or incomplete names.
