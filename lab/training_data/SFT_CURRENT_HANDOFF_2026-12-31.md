@@ -26,7 +26,9 @@ The public Test is not blind. It must not be used as the independent blind quali
 - The independent blind quality gate has not passed. It requires at least 20 independently blind-rated paired sources, a measurable positive improvement, and a 95% confidence interval whose lower bound is greater than zero.
 - Therefore `execution_eligible_now=false`; no SFT/LoRA run has started and no model weights have changed.
 
-The artifact's historical manifest and provenance correctly retain their build-time false execution flags. Do not rewrite those flags. The current trainer still reads `project_training_run_authorized` from the artifact manifest and does not yet consume the separate project authorization JSON. Before any future execution, integrate that separate record into the trainer's authorization check and test it, while retaining the blind-quality gate as an independent mandatory check. Do not use `--execute` before both gates pass.
+The artifact's historical manifest and provenance correctly retain their build-time false execution flags. Do not rewrite those flags. The trainer now consumes the separate project authorization JSON via `--project-authorization` and requires an exact `--research-branch`. It verifies branch scope, Tanach.us source identity, artifact ID/ZIP hash, exact manifest SHA-256, split/provenance file hashes, split sizes and fingerprints; it cannot extend permission to pending sources. CI passed: [trainer authorization tests 53003756091](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53003756091) and [full sentence-learning validation 53003756052](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53003756052). The authorization record marks integration complete.
+
+The independent blind quality gate is still false and `execution_eligible_now=false`. No `--execute`, SFT/LoRA run, or model-weight update may occur until the separate blind evaluation passes and the execution gate is explicitly updated. The public Test split is not a blind substitute.
 
 ## Additional sources — not cleared for SFT
 
