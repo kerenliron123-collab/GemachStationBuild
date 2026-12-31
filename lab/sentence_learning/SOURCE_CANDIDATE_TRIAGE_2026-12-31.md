@@ -299,3 +299,29 @@
 - ירושלמי בומברג: עדיין pending RecordId/Manifest/Canvas mapping.
 - מקורות חדשים עם כל האישורים הדרושים: **0/60**.
 - לא הופעל inference, לא נוצר סט Blind, לא הורץ OCR, לא הורדו קובצי סריקה, לא חושב SHA חדש, ולא נוצרו הרשאות חדשות.
+
+
+## גילוי מזהה MARC נוסף לירושלמי בומברג — 31 בדצמבר 2026
+
+קישור ה-MARC בדף הקטלוג של NLI (תלמוד ירושלמי, מספר מערכת 990019360380205171) מפנה לכתובת Primo:
+`https://merhav.nli.org.il/primo-explore/sourceRecord?docId=NNL_ALEPH21189607140005171&vid=NLI`
+
+מכאן זוהה מועמד DOCID נוסף:
+`NNL_ALEPH21189607140005171`
+
+יש להבחין בין שלושת המזהים:
+- מספר המערכת שמופיע בדף הקטלוג: `990019360380205171`.
+- מזהה ה-thumbnail בקישור Rosetta: `FL221632857` (אין להסיק שהוא מזהה Canvas או עמוד).
+- מזהה ה-docId שבקישור MARC: `NNL_ALEPH21189607140005171` (מועמד DOCID; טרם אומת שהוא השדה Identifier שחוזר ב-Search API).
+
+לפי תיעוד NLI, ה-Manifest מקבל RecordId שחוזר מ-Search API, או DOCID אם הוא מופיע בפלט תחת Identifier. נעשו ניסיונות לגשת ל-Manifest בשלוש צורות: מספר המערכת, מחרוזת NNL_ALEPH של מספר המערכת, ומזהה ה-docId שנחשף בקישור MARC. כלי הגלישה החזיר חסימת גישה ל-host של IIIF בכל שלוש הצורות, ולכן אין לנו עדיין פלט Manifest או רשימת Canvas. גם Search API עצמו לא החזיר JSON דרך הכלים הזמינים. אין לקבוע שהמזהה נכשל; ה-endpoint לא נטען.
+
+מקורות:
+- דף הקטלוג והערות העותק הסרוק: https://www.nli.org.il/he/books/NNL_ALEPH990019360380205171/NLI
+- קישור MARC מתוך הדף, החושף את docId: https://merhav.nli.org.il/primo-explore/sourceRecord?docId=NNL_ALEPH21189607140005171&vid=NLI
+- תיעוד Search API: https://www.nli.org.il/en/research-and-teach/open-library/search-api
+- תיעוד Presentation API: https://www.nli.org.il/en/research-and-teach/open-library/presentation-api
+
+**הצעד המדויק הבא:** לקבל JSON מפלט Search API לחיפוש לפי `system_number=990019360380205171`, לאשר אם `NNL_ALEPH21189607140005171` מופיע כ-Identifier, ואז להשתמש בערך שאומת בלבד ב-IIIF. אם לא ניתן להגיע ל-API מבחוץ, יש לבקש מהספרייה הלאומית את RecordId/Identifier או Manifest של הרשומה.
+
+**סטטוס:** זוהה מועמד DOCID, אך עדיין 0 דפים מאומתים מתוך הסריקה; אין תמלול, OCR, SHA חדש או הרשאה חדשה.
