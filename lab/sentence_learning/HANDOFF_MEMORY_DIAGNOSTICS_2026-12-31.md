@@ -619,3 +619,27 @@ GitHub Actions run `53039117482` הסתיים ב-`success` על commit `16b0a607
 - 0 הרשאות Blind חדשות פעילות; שער 20 המקורות הקודם מתייחס ל-20 מקורות split-clean קיימים בלבד.
 - SFT/LoRA/GPU training/model weight updates אינם מורשים ולא הופעלו.
 - `main` נשאר ללא שינוי.
+
+
+### CI סופי לאחר הוספת Runtime preflight — 31 בדצמבר 2026
+
+GitHub Actions run `53038780847` הסתיים ב-`success` על commit `e1ce266008cc519c2b565709fa3e33d17e459546`:
+- Python compilation: PASS.
+- Node runtime retrieval tests: PASS.
+- Runtime read-only permission validator: PASS — 38 הרשאות ו-38 רשומות registry.
+- Private-blind permission validator: PASS — 22 הרשאות קיימות, 20 split-clean ו-2 חסומות; 13 מועמדי הרמב״ם החדשים אינם הרשאות Blind פעילות.
+- Read-only DictaLM runtime preflight: PASS. בלי `TORAH_EDITOR_INFERENCE_BASE_URL` הדוח הוא `pending_endpoint_not_provided`; לא נשלחה בקשת רשת.
+- Per-source prompt-hash preparation: PASS — 13 מקורות, baseline/memory hashes מוכנים; ללא inference.
+- Internet Archive OCR/image probe: PASS — נכסי OCR, מפתח עמודים ותמונות BookReader נבדקו.
+- Python regressions: **90 tests, OK**.
+- כל הרשאות inference נשארו `inference_execution_allowed=false`; לא הופעל inference, לא נוצר blind packet חדש, לא הופעל אימון ולא שונו משקולות.
+- `main` נשאר ללא שינוי.
+
+### מה עוד נדרש לפני inference
+
+1. לספק כתובת מפורשת של שירות OpenAI-compatible בסביבת ההרצה המיועדת, כדי שה-preflight הקריאה-בלבד יוכל לזהות engine/version, model ID/revision ויכולות OpenAPI.
+2. לקבע מדיניות sampling אפקטיבית — top_p/top_k/seed וקדימות generation_config — או לשלוח אותם במפורש בבקשת inference.
+3. להשלים הגהת תעתיק/בדיקת וריאנטים מול צילומי הדפוס לכל המקורות. מיפוי העמודים אומת, אך סמכות המקור המלאה נשארה pending.
+4. לבצע final split/overlap audit לפני הפעלת ההרשאות שכבר אושרו.
+
+ה-preflight אינו מנסה localhost אוטומטית ואינו שולח completion. אין לבצע inference עד סגירת ארבעת התנאים.
