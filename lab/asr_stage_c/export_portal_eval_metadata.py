@@ -68,23 +68,37 @@ def extract_record(item, dataset, revision, config, split):
     row_index = item.get("row_idx")
     if not isinstance(row_index, int):
         raise ExportBlocked("row_index_missing", "Dataset Viewer row index missing.")
-    return {
+
+    # Mirror identity fields at the top level and under metadata so the existing
+    # audit_portal_source_overlap.py can consume this JSONL without an adapter.
+    nested_identity = {
+        key: value for key, value in values.items()
+        if key != "lesson_id"
+    }
+    if "lesson_id" in values:
+        nested_identity["id"] = values["lesson_id"]
+    record = {
         "dataset": dataset,
         "dataset_revision": revision,
         "config": config,
         "original_split": split,
         "row_index": row_index,
+        "id": row_record_id,
         "row_record_id": row_record_id,
         "identity": values,
         "identity_field_names": sorted(values),
         "metadata_field_names": sorted(k for k in meta if k in set(IDENTITY_FIELDS) | {"id"}),
+        "metadata": nested_identity,
         "identity_status": (
             "identity_fields_present_pending_crosswalk"
             if any(values.get(k) for k in ("source", "source_id", "recording_id"))
             else "missing_source_recording_identity"
         ),
     }
-
+    for key, value in values.items():
+        if key != "lesson_id":
+            record[key] = value
+    return record
 
 def report_for(records, expected, config, rev_start, rev_end, status, error=None):
     idx = [r["row_index"] for r in records]
