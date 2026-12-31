@@ -6,6 +6,7 @@ on:
       - torah-lab-stage-c
       - torah-blind-evaluation
       - torah-ws2-blind-evaluation-20261230
+      - torah-ws2-blind-review-packet-20261231
     paths:
       - lab/sentence_learning/prepare_blind_review.py
       - lab/sentence_learning/validate_blind_evaluation_permissions.py
@@ -25,6 +26,9 @@ on:
       - lab/sentence_learning/blind_evaluation_source_permission_requests.jsonl
       - lab/sentence_learning/BLIND_EVALUATION_PERMISSION_PLAN_2026-12-29.md
       - lab/sentence_learning/test_blind_review.py
+      - lab/sentence_learning/apply_blind_reviews.py
+      - lab/sentence_learning/learning_scorecard.py
+      - lab/sentence_learning/test_learning_scorecard.py
       - lab/sentence_learning/prepare_private_blind_page.py
       - lab/sentence_learning/test_prepare_private_blind_page.py
       - lab/sentence_learning/test_private_blind_webcrypto.py
@@ -64,6 +68,8 @@ jobs:
         run: |
           python -m py_compile \
             lab/sentence_learning/prepare_blind_review.py \
+            lab/sentence_learning/apply_blind_reviews.py \
+            lab/sentence_learning/learning_scorecard.py \
             lab/sentence_learning/prepare_private_blind_page.py \
             lab/sentence_learning/validate_blind_evaluation_permissions.py
       - name: Validate separate blind-evaluation source permissions
@@ -73,6 +79,7 @@ jobs:
         run: |
           python -m unittest -v \
             test_blind_review \
+            test_learning_scorecard \
             test_blind_evaluation_permissions \
             test_blind_evaluation_split_isolation \
             test_prepare_private_blind_page \
