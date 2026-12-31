@@ -161,3 +161,25 @@ This closes the page-location subtask only. It does not close exact text identit
 - Detailed alternate scan review: [BAVA_METZIA_27A1_ALTERNATIVE_PD_SCAN_AUDIT_2026-12-31.md](BAVA_METZIA_27A1_ALTERNATIVE_PD_SCAN_AUDIT_2026-12-31.md).
 
 Decision remains pending; training_authorized=false; no dataset import, source replacement, SFT/LoRA, weight change, Blind/Test access, production changes or merge.
+
+## Duke — הבהרת תחולת מדיניות זכויות ונתיב פנייה רשמי — 31.12.2026
+
+נבדקה מדיניות Permission & Attribution הרשמית של Duke University Libraries:
+- המדיניות מציינת במפורש שהיא חלה על חומרים המופיעים **באתרי Duke University Libraries**.
+- לגבי חומרים שבתחולתה, שימוש לא-מסחרי למחקר/לימוד/עיון מותר בתנאים המפורטים; שימוש מסחרי מחייב פנייה מראש לקבלת רשות.
+- Duke מדגישה שכל רשות שהיא מעניקה נוגעת רק לזכויות של ספריות Duke, ושייתכן שלגורמים אחרים יש זכויות נפרדות.
+- **הסתייגות קריטית:** פריט הסריקה שאנו בודקים מתארח ב-Internet Archive. לא הוכח שהמדיניות הכללית של אתר Duke חלה עליו ישירות. לכן אין להסיק ממנה לא איסור פרטני ולא רישיון/הרשאה חיובית לסריקת IA. היא רק שוללת הסתמכות על "הרשאה כללית" ומבהירה שיש להפריד בין זכויות Duke לבין זכויות צדדים שלישיים.
+
+נתיב פנייה רשמי:
+- מדריך Digital Humanities של Duke מפנה שאלות על זכויות יוצרים, רישיונות וקרדיט בחומר דיגיטלי אל `askdigital@duke.edu` ואל `cip@duke.edu`.
+- אותו מדריך מציין ש-`askdigital@duke.edu` הוא גם נתיב פתיחה לשאלות על סריקה, עיבוד טקסט וקורפוסים.
+- דף Ask a Librarian מציג את `asklib@duke.edu` כנתיב כללי חלופי בלבד.
+- כתובות אלו תועדו כנתיבי קשר רשמיים; לא נשלחה אליהן הודעה ולא נוצר קשר.
+
+החלטה:
+- מקור: עדיין `pending`.
+- נדרשת תשובה פרטנית מהגורם המוסמך לגבי מזהה IA `talmudbavliimkol161unse`, ARK `ark:/13960/s29j3xn1fnx`, barcode `D04479905`, call number `BM499 1882`.
+- יש לבקש הבחנה בין בעלות Duke בסריקה, תפקיד Duke כספק דיגיטציה בלבד, הסכם תורם/הפקדה אם קיים, וכל זכות של צד שלישי.
+- יש לבקש תשובה מפורשת לגבי commercial SFT/LoRA, עדכון משקולות והפצה/הפעלה של מודל נגזר, וכן נוסח ייחוס מחייב.
+- `training_authorized=false`; `dataset_imported=false`; `model_weights_changed=false`.
+- אין לייבא את המקור ואין להפעיל אימון עד לקבלת בסיס זכויות פרטני ותיעודו.
