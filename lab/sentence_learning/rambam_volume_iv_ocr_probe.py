@@ -57,7 +57,7 @@ def parse_jsonp(raw: bytes) -> dict[str, Any]:
 
 
 def clean_query(text: str, max_words: int = 8) -> str:
-    text = re.sub(r"[\\"״׳'׳.,;:!?()\[\]{}־–—]", " ", text)
+    text = re.sub(r"""["״׳'.,;:!?()\[\]{}־–—]""", " ", text)
     words = [word for word in text.split() if len(word) > 1]
     return " ".join(words[:max_words])
 
@@ -204,7 +204,7 @@ def main() -> int:
     # source fragments and then a second, mid-passage fragment to reduce OCR variance.
     for candidate in requests:
         source = candidate["source_text"]
-        words = re.sub(r"[\\"״׳'׳.,;:!?()\[\]{}־–—]", " ", source).split()
+        words = re.sub(r"""["״׳'.,;:!?()\[\]{}־–—]""", " ", source).split()
         phrases = []
         if words:
             phrases.append(" ".join(words[:8]))
