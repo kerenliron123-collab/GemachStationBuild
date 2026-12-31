@@ -294,3 +294,18 @@ No free full scan was found. This is now the strongest exact copy identification
 **תיקון זהירות:** אין לקבוע שהקובץ של 1550 הוא בוודאות PDF של HebrewBooks רק על סמך תו הסמל שמופיע בתקציר החיפוש. יש לאמת את יעד הקישור או לקבל את מזהה הקובץ מן המכון. תיאור ארבעת החלקים, מספרי העמודים וגודלי הקבצים עדיין מופיע בתקציר החיפוש; פורמט הקובץ ומקורו המדויק נשארים pending.
 
 טיוטת הפנייה למכון נוצרה בקובץ `HALACHA_BRURA_PART_IV_ACCESS_REQUEST_2026-12-31.md`; היא לא נשלחה.
+
+
+## פריצת דרך במיפוי עותק Bragadin 1550 — רשומת NLI ו-Sotheby's Lot 168 — 31 בדצמבר 2026
+
+Sotheby's Lot 168 מפנה במפורש לרשומת NLI `NNL_ALEPH990013343330205171` (קישור NLI מסתיים ב-`volumeItem=1`) ומתאר עותק בן שני כרכים:
+- Volume 1: Sefer Madda–Sefer Kedushah, 389 of 390 folios.
+- Volume 2: Sefer Hafla'ah–Sefer Shoftim, 376 folios.
+- בכרך 2 יש תיקוני צנזורה ופגמים בחלק מהעלים; יש לבדוק כל דף לפני שימוש.
+NLI מסמן את הרשומה Public Domain – Free Use, ומתיר כל שימוש בכפוף לדין החל. ה-thumbnail PID FL222862136 נפתח; הוא דף לדוגמה, אך לא אומת שהוא מכרך 2. ממשק ההורדה בדף NLI מציע מסמך שלם או עמוד נוכחי, PDF/JPEG-ZIP, אך ניסיון ה-stream ופתיחת volumeItem=2 נכשלו.
+
+נוצרה טיוטת פנייה ל-NLI לקבלת קישור/קובץ כרך 2, PID/Manifest/page map ואישור שה-PD terms חלים על הכרך:
+`NLI_BRAGADIN_1550_VOLUME2_SCAN_REQUEST_2026-12-31.md`
+הטיוטה לא נשלחה.
+
+הצעד הבא: להשיג כרך 2 בלבד או Manifest/page list, לזהות ספר קנין והלכות עבדים, לבדוק דפים פגומים/מצונזרים, להפריד גוף רמב"ם מהמפרשים ולחשב SHA. עד אז 0/60, ואין OCR חדש, inference, Blind, GPU או אימון.
