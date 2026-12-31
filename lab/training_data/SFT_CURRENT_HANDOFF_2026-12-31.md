@@ -292,3 +292,13 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 ### Single next source blocker
 
 Complete a tightly scoped visual/text collation of the 27a:1 excerpt against leaf 61 and independently close the digital-scan rights/attribution decision. Until both pass, the item remains pending and excluded from SFT.
+
+ 
+## Rambam OCR diagnostic update — section 23 of audit
+
+- Re-ran local Tesseract 5.5.0 / `heb` on each revision-2 selected line (3× crop, LSTM PSM 13). Geometry was used to create crops; OCR text remained local temporary diagnostics.
+- Hebrew-letter-only edit ratios against Daat's print transcriptions: Beit Habechirah 4:1 **56/483 = 11.6%**; Avadim 1:1 **59/480 = 12.3%**. These are diagnostic edit ratios, not certified CER/WER or exact transcription approval; marginal/line artefacts remain in the output.
+- Reviewed alternatives: HeOCR oldprint v1.2 (Apache-2.0, no current held-out score published); HeOCR R8b (Apache-2.0, square print, no whole-page accuracy measure and known small/dark scan weakness); HeOCR literature ONNX (Apache-2.0, no held-out score). Soncino_Mini was not used (OpenRAIL-M restrictions; Space sleeping, no MCP endpoint).
+- The oldprint v1.2 weight download failed because local runtime DNS could not resolve huggingface.co. No paid sandbox/GPU or remote inference was started.
+- Exact transcription, full commentary separation, edition/colophon and rights remain pending; no source text/hash or data import, no SFT/LoRA/weight change, no blind access or main/production/merge.
+- Full findings: [Rambam alternate-source audit, section 23](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#23-full-revision-2-line-crop-ocr-diagnostics-and-alternative-model-availability--31-december-2026).
