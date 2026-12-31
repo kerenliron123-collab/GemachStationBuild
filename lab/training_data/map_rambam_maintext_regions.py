@@ -75,7 +75,7 @@ def request_bytes(url: str, *, limit: int, headers: dict[str, str] | None = None
             last_error = exc
         if attempt < 2:
             time.sleep(1 + attempt)
-    raise RuntimeError(f"request failed: {last_error}") from last_error
+    raise RuntimeError(f"request failed for {url}: {last_error}") from last_error
 
 
 def normalize_word(value: str) -> str:
