@@ -52,12 +52,12 @@
 
 ## CI ובדיקות
 
-ה-workflow החדש מוגבל לבדיקות מקומיות:
+ה-workflow מוגבל לבדיקות מקומיות:
 - Node test ל-retriever ולמאגר הזיכרון המאושר;
 - Python fake-client tests לבחירת מקורות, strict fidelity, abstention ודוחות;
-- py_compile למודולים הרלוונטיים.
+- `py_compile` למודולים הרלוונטיים.
 
-סטטוס GitHub Actions יתווסף לאחר קבלת תוצאת ה-run. עצם יצירת workflow או commit אינה הוכחת מעבר בדיקות.
+**אומת:** GitHub Actions run `53002980116` הסתיים בהצלחה. כל שלבי ה-job עברו; בדיקות Node עברו, קומפילציית Python עברה ו-72 בדיקות Python הסתיימו ב-`OK`. ההרצה הראשונה (`53002606105`) נכשלה בבדיקות Node עקב fixtures עם מזהי אישור כפולים וציפייה ישנה ל-20 רשומות; תוקנו fixtures והציפייה ל-25 רשומות, ולאחר מכן ריצת CI עברה. לא בוצעו inference או GPU.
 
 ## חסמים
 
