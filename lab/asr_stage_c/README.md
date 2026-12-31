@@ -10,7 +10,7 @@ The command below validates a local, authorized JSONL audio/transcript manifest 
 
 Each record must contain:
 - audio_path, transcript, duration_seconds
-- domain: gemara_shiur, gemara_reading, or torah_reading
+- domain: gemara_shiur, gemara_reading, tosafot_reading, tanakh_reading, or legacy torah_reading
 - dataset, license, rights_confirmed=true
 - a stable original recording_id (mandatory), plus speaker_id when using the strict speaker_recording split
 
@@ -274,7 +274,7 @@ The corrected inventory found 67 CC BY 2.5 assets (67 distinct SHA-1s, 69 mappin
 
 ### Meirushuli Bavli/Tosafot candidate inventory — metadata only
 
-A new Commons candidate lane is tracked in `MEIRUSHULI_BAVLI_TOSAFOT_AUDIO_AUDIT_2026-12-31.md`. A manual scan found at least 374 Pesachim Tosafot filename entries across eight uploader-list pages; additional examples from Shabbat, Berakhot and Eruvin were individually surfaced. This is a candidate source for a separate `gemara_reading` / `tosafot_reading` lane, not spontaneous `gemara_shiur` audio. Some Wikisource user subpages have per-passage `תמלול` markers whose titles match Commons audio filenames, but the pages are unreviewed and CC BY-SA 4.0; exact spoken alignment and text rights remain pending.
+A new Commons candidate lane is tracked in `MEIRUSHULI_BAVLI_TOSAFOT_AUDIO_AUDIT_2026-12-31.md`. New imports should classify it as `tosafot_reading`, distinct from spontaneous `gemara_shiur`, other `gemara_reading`, and `tanakh_reading`. Stage-C preparation and the fresh-test human-review gate support these as separate domain labels. Some Wikisource user subpages have per-passage `תמלול` markers whose titles match Commons audio filenames, but the pages are unreviewed and CC BY-SA 4.0; exact spoken alignment and text rights remain pending.
 
 The reproducible metadata-only crawler is:
 - `inventory_meirushuli_commons.py`
