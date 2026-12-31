@@ -478,3 +478,22 @@ Both visually confirmed page images now have proposed word-box masks derived fro
 - The word-box overlays were visually checked against the scan images. The page-image/word-box coordinate scale is 2:1 for both pages.
 - Exact character transcription, deterministic treatment of any remaining interleaved notes, edition/colophon identity, and source-specific rights remain pending. Do not use these masks as permission to ingest the scanned page.
 - No OCR words, source text, or extracted passages were included in workflow artifacts, source manifests, or the SFT dataset. `training_authorized=false`; `dataset_imported=false`; `source_text_hash=not_created`.
+
+
+## 19. Read-only Hebrew OCR spot-check — 31 December 2026
+
+A local OCR engine was tested as an alternative to the Internet Archive hOCR text layer. Tesseract **5.5.0** is installed in the research runtime with the Hebrew (heb) traineddata. The test used enlarged, contrast-adjusted crops from the two already-reviewed scan images. It did not create a source transcript, OCR artifact, source-text hash, or dataset input.
+
+| Passage | Printed reference used for spot-check | Compared OCR tokens | Same token positions | Exact matching prefix | Result |
+|---|---|---:|---:|---:|---|
+| Beit Habechirah 4:1, Vol III / p.9 | Wikisource page's **print** text (the page itself is marked unreviewed) | 46 | 43/46 (93.5%) | 29 tokens | Strong opening-sequence corroboration; later OCR errors remain |
+| Avadim 1:1, Vol IV / p.61 | Wikisource page's **print** text; additionally cross-checked against the Daat transcription | 50 | 49/50 (98.0%) | 1 token before the single OCR misread | Strong opening-sequence corroboration; visual scan review resolves the one OCR misread |
+
+Important interpretation:
+- These percentages are positional token-agreement in the limited opening samples after punctuation/marker normalization. They are **not** full-page accuracy, character error rate, word error rate, or proof that all 237 / 135 candidate boxes are correctly classified.
+- On Vol IV, Tesseract misread one word in the opening phrase; enlargement of the original scan visibly confirms the printed reading. This is an OCR correction by image inspection, not permission to substitute OCR text for the scan.
+- The Vol III test shows a coherent beginning and high agreement, but the later OCR output is noisier. Exact character-by-character transcription of the complete halakhah and all word-level exclusions remain pending.
+- The diagnostic OCR was run on rectangular crops. It therefore does not validate the candidate word-mask as a semantic classifier, and it does not establish deterministic exclusion of every interleaved commentary note.
+- The Wikisource page for Beit Habechirah is explicitly marked unreviewed. The Avadim opening also agrees with the separate Daat text. These are textual comparison aids only; no source license or training permission is inferred from their availability.
+
+Controls remain unchanged: no OCR text or source text was exported or committed; no source-text hash was created; no source entered the dataset; no training, LoRA, weight change, blind-set access, main/production edit, or merge occurred. Both passages remain exact_character_transcription_verified=false, commentary_separation_fully_verified=false, and training_authorized=false.
