@@ -363,3 +363,14 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - Validator requires all of those edition fields, both evidence URLs, visual-review=true, and the pending rights state. GitHub Actions [run 53029990754](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53029990754) passed compilation and the complete map/gate validation.
 - Exact text, complete commentary separation and source-layer rights remain unresolved. No dataset import, SFT/LoRA, weight change, blind access, main/production change or merge.
 - Full details: [Rambam alternate-source audit, section 26](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#26-structured-title-page-evidence-and-ci-guard--31-december-2026).
+
+
+## Rambam mask boundary review — important correction to stale local experiment
+
+- Rechecked the line selection against the chapter text and the scanned layout. For Beit Habechirah 4:1, lines **102-107** are the end of halakhah א; line **108** begins halakhah ב. Revision 2 correctly retains 75-85 and 102-107 and excludes 108 onward. Current mask: **112 boxes / 17 lines**.
+- A stale local-only experiment (`refine_masks.py`, output `III-refined-selected.png`) instead excluded 102-108 and retained 109-121, thereby including the next halakhah. It is superseded and must not be used.
+- For Avadim 1:1, line **52** begins halakhah ב; lines 38-51 remain the correct candidate for halakhah א (**126 boxes / 14 lines**).
+- Region map and validator now include structured boundary evidence and require exact boundary line indexes. CI run is being checked for this update.
+- Boundary cross-check reference: [Rambam, Beit Habechirah 4](https://rambam.alhatorah.org/Full/Beit_HaBechirah/4.1). This is not a training source.
+- Exact character transcription, full commentary separation and rights remain pending; both sources remain `training_authorized=false`.
+- Detail: [Rambam alternate-source audit, section 27](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#27-independent-halakhah-boundary-cross-check--31-december-2026).
