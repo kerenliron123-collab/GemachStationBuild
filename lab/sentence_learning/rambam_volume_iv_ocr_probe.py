@@ -7,6 +7,7 @@ search endpoint. It never changes source permissions or candidate status.
 from __future__ import annotations
 import argparse
 import hashlib
+import gzip
 import json
 import re
 import sys
@@ -190,11 +191,43 @@ def main() -> int:
 
     # Fetch the page-number map and scandata. The OCR text is fetched only as a fallback.
     files_base = f"https://archive.org/download/{IDENTIFIER}/"
-    for filename in (IDENTIFIER + "_page_numbers.json", IDENTIFIER + "_scandata.xml"):
+    for filename in (
+        IDENTIFIER + "_page_numbers.json",
+        IDENTIFIER + "_scandata.xml",
+        IDENTIFIER + "_hocr_pageindex.json.gz",
+        IDENTIFIER + "_hocr_searchtext.txt.gz",
+    ):
         try:
             raw = fetch(files_base + urllib.parse.quote(filename))
             (out / filename).write_bytes(raw)
             report.setdefault("downloaded_assets", []).append({"name": filename, "bytes": len(raw)})
+            if filename.endswith(".json.gz"):
+                decoded = gzip.decompress(raw)
+                decoded_path = out / filename.removesuffix(".gz")
+                decoded_path.write_bytes(decoded)
+                obj = json.loads(decoded.decode("utf-8-sig"))
+                report["hocr_page_index"] = {
+                    "decoded_bytes": len(decoded),
+                    "type": type(obj).__name__,
+                    "keys": list(obj.keys())[:20] if isinstance(obj, dict) else None,
+                    "sample": obj[:5] if isinstance(obj, list) else {
+                        key: value[:5] if isinstance(value, list) else value
+                        for key, value in obj.items()
+                    } if isinstance(obj, dict) else str(obj)[:1000],
+                }
+            elif filename.endswith("_hocr_searchtext.txt.gz"):
+                decoded = gzip.decompress(raw)
+                decoded_path = out / filename.removesuffix(".gz")
+                decoded_path.write_bytes(decoded)
+                text_preview = decoded.decode("utf-8-sig", errors="replace")
+                report["hocr_search_text"] = {
+                    "decoded_bytes": len(decoded),
+                    "characters": len(text_preview),
+                    "form_feed_count": text_preview.count("\\f"),
+                    "line_count": text_preview.count("\\n") + 1,
+                    "head": text_preview[:2500],
+                    "tail": text_preview[-1200:],
+                }
         except Exception as exc:
             report["errors"].append({"stage": "download_index", "file": filename, "error": str(exc)})
 
@@ -309,6 +342,33 @@ def main() -> int:
             except Exception as exc:
                 entry["queries"].append({"phrase": phrase, "url": url, "error": str(exc), "match_count": 0})
         report["targets"].append(entry)
+
+    # Also try exact/normalized token snippets against the page-indexed hOCR search text.
+    hocr_search_path = out / (IDENTIFIER + "_hocr_searchtext.txt")
+    if hocr_search_path.exists():
+        hocr_text = hocr_search_path.read_text(encoding="utf-8-sig", errors="replace")
+        report["hocr_candidate_snippets"] = []
+        for candidate in requests:
+            phrase = clean_query(candidate["source_text"], 10)
+            tokens = phrase.split()
+            # Keep uncommon multi-word sequences; do not claim this fuzzy search is proof.
+            searches = [phrase]
+            if len(tokens) >= 6:
+                searches.extend([" ".join(tokens[:6]), " ".join(tokens[len(tokens)//2:len(tokens)//2 + 6])])
+            rows = []
+            for query_text in searches:
+                found = hocr_text.find(query_text)
+                rows.append({
+                    "query": query_text,
+                    "found": found >= 0,
+                    "offset": found if found >= 0 else None,
+                    "context": hocr_text[max(0, found - 200):found + 500] if found >= 0 else None,
+                })
+            report["hocr_candidate_snippets"].append({
+                "reference": candidate["reference"],
+                "source_text_sha256": candidate["source_text_sha256"],
+                "searches": rows,
+            })
 
     # Attempt to obtain OCR text as a secondary diagnostic, if search returned nothing.
     if not any(q.get("match_count", 0) for item in report["targets"] for q in item["queries"]):
