@@ -131,3 +131,27 @@ A page-level visual check was completed through the page image linked from the C
 ### Decision
 
 Upgrade only the page-mapping sub-status for Yesodei HaTorah 5:1 to `visual_page_match_confirmed`. Keep source status `candidate_scan_only_pending_edition_and_layer_audit`; keep `training_authorized=false`, `dataset_imported=false`, and `source_text_hash=not_created`. No training data, hashes, partition membership or model weights were changed.
+
+## 10. Title-leaf inspection and next-page mapping attempt — 31 December 2026
+
+### Title leaf (PDF page 1)
+
+The Commons thumbnail for PDF page 1 was inspected visually:
+- Image: [Commons page-1 preview](https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_1.pdf/page1-500px-%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%Aשׁוֹן_1.pdf.jpg).
+- The leaf identifies the work as Mishneh Torah / Yad ha-Hazakah by Rambam and visibly carries a HebrewBooks.org reproduction/printing notice at its top and bottom.
+- This supports the Commons description that the missing first volume is supplied from a later mechanical reprint sourced from HebrewBooks, rather than from the original Internet Archive Warsaw–Vilna set.
+- The viewed leaf does **not** establish the original historical edition's complete printer/date/colophon details. It must not be treated as an original 1900 printer's title page or as proof of a particular edition. Commons' PDM 1.0 label remains a scan-level rights indication, not proof that all later digital/editorial layers are cleared.
+
+### Talmud Torah 1:6 — scan location
+
+- [PDF page 50 image](https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%Aשׁוֹן_1.pdf/page50-500px-%D7%9E%D7%Aשׁנָה_%D7%תּוֹרָה_%D7%דְּפוּס_%D7%וָארְשָׁא-%D7%וִילְנָא_%D7%כֶּרֶךְ_%D7%A8%D7%90%D7%Aשׁוֹן_1.pdf.jpg) was inspected visually.
+- It opens Hilkhot Talmud Torah, chapter one, after the preceding end matter of Hilkhot De'ot. The page provides a reliable chapter-start locator, but not a page-level match for halakhah 1:6.
+- The next Wikisource page record (PDF page 51) is a redlink/unavailable page, and no independently inspectable page image for that page was obtained. Therefore the exact page/column containing Talmud Torah 1:6 remains unverified.
+
+### Decision
+
+- Yesodei HaTorah 5:1 remains the only one of the four candidates with a visually confirmed target passage on a specific page (PDF p.25 / printed p.10).
+- Talmud Torah 1:6 remains `volume_route_confirmed_page_pending`.
+- Beit Habechirah 4:1 and Avadim 1:1 remain volume-route-only.
+- The title-leaf inspection confirms the HebrewBooks reproduction route but does not close the exact printed edition/colophon identity.
+- No full PDF was downloaded; no full-file SHA-256, extracted text hash, or bounding-box extraction was created. No passage was imported, no dataset split changed, and no source received SFT/LoRA authorization.
