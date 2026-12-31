@@ -374,3 +374,10 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - Boundary cross-check reference: [Rambam, Beit Habechirah 4](https://rambam.alhatorah.org/Full/Beit_HaBechirah/4.1). This is not a training source.
 - Exact character transcription, full commentary separation and rights remain pending; both sources remain `training_authorized=false`.
 - Detail: [Rambam alternate-source audit, section 27](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#27-independent-halakhah-boundary-cross-check--31-december-2026).
+
+
+## Rambam boundary-aware CI — passed
+
+- GitHub Actions [run 53030764844](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53030764844) passed: compile, title-page metadata, halakhah-boundary indexes, per-line geometry, and all preserved safety flags.
+- This is a metadata/validator pass only; exact transcription and rights are still pending, and both records remain `training_authorized=false`.
+- Full details: [audit section 28](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#28-boundary-aware-region-map-ci--passed).
