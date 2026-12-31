@@ -13,12 +13,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: rambam-archive-scan-locator-\${{ github.ref }}
+  group: rambam-archive-scan-locator-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   locate:
-    name: Locate \${{ matrix.volume }}
+    name: Locate ${{ matrix.volume }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -40,12 +40,12 @@ jobs:
       - name: Download only OCR text and printed-page metadata; locate target fragments
         run: |
           python lab/training_data/locate_rambam_ia_scan_pages.py \
-            --item-id '\${{ matrix.item_id }}' \
-            --output 'build/rambam-ia-locator-\${{ matrix.volume }}.json'
+            --item-id '${{ matrix.item_id }}' \
+            --output 'build/rambam-ia-locator-${{ matrix.volume }}.json'
       - name: Upload locator metadata only (never upload OCR text)
         uses: actions/upload-artifact@v4
         with:
-          name: rambam-ia-page-locator-volume-\${{ matrix.volume }}
-          path: build/rambam-ia-locator-\${{ matrix.volume }}.json
+          name: rambam-ia-page-locator-volume-${{ matrix.volume }}
+          path: build/rambam-ia-locator-${{ matrix.volume }}.json
           if-no-files-found: error
           retention-days: 30
