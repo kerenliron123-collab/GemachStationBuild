@@ -461,3 +461,12 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - Koren's Dec 30 reply is auto-acknowledgment only. Sefaria's Wikisource Bavli metadata and Maginei Eretz scan requests also received only automated receipts.
 - No new emails were sent and no mailbox labels/messages were changed. No pending source promoted, no data import, training, LoRA, weight change, blind access, main/production edit or merge.
 - Detailed record: [SFT source-rights audit](SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md#mailbox-recheck--31-december-2026) and [outreach email status](RIGHTS_OUTREACH_EMAIL_STATUS_2026-12-27.md#בדיקת-דואר-מעודכנת--31-בדצמבר-2026).
+
+## עדכון אחרון — בקשת זכויות נשלחה ל-Duke — 31.12.2026
+
+- בהתאם לאישור המשתמש, נשלחה הודעת בירור זכויות לשתי הכתובות הרשמיות: `askdigital@duke.edu` ו-`cip@duke.edu`.
+- Gmail message/thread ID: `1a2cddc15e5d2695`; תאריך: 2026-12-31.
+- הנושא: סריקת תלמוד בבלי, בבא מציעא, וילנא–ראם 1882, פריט IA `talmudbavliimkol161unse`, מזהי ARK/barcode/call number.
+- נדרשה תשובה כתובה על זכויות Duke או צד שלישי, מצב PD, הסכמי סריקה/תורם, commercial SFT/LoRA, עדכון/הפצת משקולות, וייחוס מדויק.
+- הודגש שלא נעשה שימוש בסריקה לאימון ולא הוכנס טקסט למאגר.
+- **ממתינים לתשובה; אין הרשאה משתמעת מעצם שליחת הפנייה.** המקור נשאר `pending`, `training_authorized=false`; אין ייבוא או אימון.
