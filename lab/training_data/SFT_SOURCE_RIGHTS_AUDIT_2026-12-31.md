@@ -146,3 +146,18 @@ This closes the page-location subtask only. It does not close exact text identit
 - Consequently, the scan's rights and attribution remain pending; no written commercial AI-training permission or item-level public-domain rights assertion has been obtained. The 1882 publication date and the separate NLI/parent-collection metadata are not substituted for that missing evidence.
 - The original Wikisource decision remains pending, `training_authorized=false`; the alternate Duke scan remains pending rights. No dataset import, source replacement, SFT/LoRA, weight change, Blind/Test access, production change or merge.
 - Detail: [BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md](BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md#7-exact-27a1-text-anchor--visually-matched--31-december-2026).
+
+
+## Bava Metzia 27a:1 — alternate scan audit complete; exact Duke item rights still pending — 31.12.2026
+
+- The exact text/page match remains confirmed on Duke/IA Vilna–Romm 1882, item talmudbavliimkol161unse, BookReader leaf 61. The 125-character comparison string matches the already stored SHA-256.
+- Four alternatives were classified:
+  - NLI catalogued Bava Metzia, Salonika ca. 1780, Public Domain Free Use, 22 IIIF images: the visible scan excerpt includes Chapter VI (“השוכר את האומנין”), not daf 27a; not a replacement for this segment.
+  - NLI Frankfurt/Kellner multi-volume Talmud, 1720–1722, 193 IIIF pages and NLI PDM rights: the high-resolution opening page is Berakhot, Chapter I; not Bava Metzia.
+  - IA talmudbavliimkol131unse is v.13 c.1 / Gittin. The series description places Bava Metzia at v.16; Vol.13 is a false lead.
+  - HebrewBooks gives a direct “צורת הדף” link to daf 27, but its terms are personal/non-commercial; it is not suitable for commercial SFT without separate permission. No PDF was downloaded.
+- No new source was approved. Only Duke/IA v.16 has the exact target leaf and visual segment match, but that individual IA item still has no affirmative per-item rights/license field.
+- A factual item-specific inquiry package has been prepared at [DUKE_BAVA_METZIA_1882_ITEM_RIGHTS_INQUIRY_PREP_2026-12-31.md](DUKE_BAVA_METZIA_1882_ITEM_RIGHTS_INQUIRY_PREP_2026-12-31.md). It has **not been sent** and includes the exact IA identifier, ARK, barcode, call number, daf/leaf, proposed commercial SFT/LoRA/weight-update scope, and requested attribution/permission clarifications.
+- Detailed alternate scan review: [BAVA_METZIA_27A1_ALTERNATIVE_PD_SCAN_AUDIT_2026-12-31.md](BAVA_METZIA_27A1_ALTERNATIVE_PD_SCAN_AUDIT_2026-12-31.md).
+
+Decision remains pending; training_authorized=false; no dataset import, source replacement, SFT/LoRA, weight change, Blind/Test access, production changes or merge.
