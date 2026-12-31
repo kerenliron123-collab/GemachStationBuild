@@ -635,3 +635,22 @@ This visually confirms the edition-level MARC identification in section 24 for b
 - The scan's Commons Public Domain / PDM 1.0 designation remains scan-level evidence. The actual extract considered for use must still be limited to Rambam's base text; all commentaries, marginalia, editorial additions and independently licensed layers remain excluded or pending.
 - Revision-2 page masks remain candidates only: Beit Habechirah 4:1 = 112 boxes / 17 lines; Avadim 1:1 = 126 boxes / 14 lines. Exact transcription and deterministic commentary separation are still not approved.
 - Both passage records remain `training_authorized=false`; no dataset import, OCR/source text export, source-text hash, training, LoRA, weight update, blind-data access, main/production change or merge occurred.
+
+
+## 26. Structured title-page evidence and CI guard — 31 December 2026
+
+The geometry-only region map now stores structured edition evidence for each passage record:
+- title page PDF page number (7);
+- title/author identity and the relevant part designation (III / IV);
+- Vilna, Rozenkrantz & Shriftzetser, 1900;
+- source-edition OCLC 77310533;
+- direct links to the Commons file page and the visually inspected title-page image;
+- separate rights state `scan_level_pdm_only_pending_text_layer_review`.
+
+The validator now requires the title-page visual-review flag, page number, part designation, identical bibliographic imprint, source-edition OCLC, HTTPS evidence links, and the still-pending text-layer rights status. This guards against silently regressing the edition state or accidentally treating scan-level PDM as a general training authorization.
+
+GitHub Actions run [53029990754](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53029990754) completed successfully:
+- Python validator compilation: success.
+- Structured title-page evidence and preserved training-gate validation: success.
+
+The run validates metadata consistency and safety-control values; it does not prove exact passage transcription, full commentary exclusion, or separate digital-layer rights. Both passage records remain `training_authorized=false`; no text or OCR was exported, hashed, imported, or trained on. No LoRA or weight change, blind-set access, main/production edit, or merge occurred.
