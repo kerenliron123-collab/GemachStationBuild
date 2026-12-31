@@ -111,3 +111,25 @@ Thank you.
 - לא צורפו קבצים ולא נמסרה התחייבות או קבלת תנאים.
 
 **ההודעה נשלחה; תשובה עדיין לא התקבלה/אומתה.** עד לקבלת מענה כתוב וניתוח תחולתו, המקור נשאר `pending` ו-`training_authorized=false`.
+
+## 11. תיקון מסירה — כתובת CIP הקודמת נכשלה; נשלח לכתובות העדכניות — 31.12.2026
+
+### מסירה ראשונה
+- הודעה ראשונה: `1a2cddc15e5d2695`.
+- אל: `askdigital@duke.edu`, `cip@duke.edu`.
+- התקבלה הודעת כשל מסירה עבור `cip@duke.edu`: קוד SMTP `550 5.1.1`, הנמען לא קיים. אין להתייחס לכתובת זו ככתובת תקפה.
+- אין כשל מסירה שנצפה עבור `askdigital@duke.edu`, אך אין בכך אישור תוכן או תשובה מהותית.
+
+### בירור מתוקן
+דף Duke Libraries הרשמי Copyright and Information Policy מציג את:
+- `copyright-questions@duke.edu` — כתובת לשאלות זכויות יוצרים.
+- `library-cip@duke.edu` — כתובת צוות Copyright and Information Policy.
+
+בהתאם לכך נשלחה הודעת תיקון/העברה:
+- אל: `copyright-questions@duke.edu`
+- העתק: `library-cip@duke.edu`
+- Gmail message ID/thread ID: `1a2cde72443d8829`
+- תאריך: 31 בדצמבר 2026, 21:00:07 UTC.
+- ההודעה מציינת במפורש שהכתובת הקודמת `cip@duke.edu` נכשלה, ומבקשת את אותה הכרעה פרטנית על הסריקה ועל מסגרת SFT/LoRA/עדכון והפצת משקולות.
+
+**ההודעה המתוקנת מאומתת בתיקיית Sent.** טרם התקבלה תשובה מהותית או הכרעת זכויות. סטטוס הפריט נשאר `pending`; `training_authorized=false`.
