@@ -92,7 +92,180 @@
           119,
           120,
           121
-        ]
+        ],
+        "selected_line_summaries": [
+          {
+            "hocr_line_index": 75,
+            "word_box_count": 8,
+            "bbox_union_hocr": [
+              904,
+              1378,
+              2092,
+              1454
+            ]
+          },
+          {
+            "hocr_line_index": 76,
+            "word_box_count": 8,
+            "bbox_union_hocr": [
+              932,
+              1446,
+              1773,
+              1531
+            ]
+          },
+          {
+            "hocr_line_index": 77,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              937,
+              1513,
+              2170,
+              1583
+            ]
+          },
+          {
+            "hocr_line_index": 78,
+            "word_box_count": 7,
+            "bbox_union_hocr": [
+              955,
+              1579,
+              2065,
+              1665
+            ]
+          },
+          {
+            "hocr_line_index": 79,
+            "word_box_count": 5,
+            "bbox_union_hocr": [
+              907,
+              1643,
+              2197,
+              1729
+            ]
+          },
+          {
+            "hocr_line_index": 80,
+            "word_box_count": 7,
+            "bbox_union_hocr": [
+              935,
+              1717,
+              2181,
+              1799
+            ]
+          },
+          {
+            "hocr_line_index": 81,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              937,
+              1793,
+              2041,
+              1857
+            ]
+          },
+          {
+            "hocr_line_index": 82,
+            "word_box_count": 10,
+            "bbox_union_hocr": [
+              923,
+              1849,
+              2179,
+              1935
+            ]
+          },
+          {
+            "hocr_line_index": 83,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              941,
+              1919,
+              2181,
+              2005
+            ]
+          },
+          {
+            "hocr_line_index": 84,
+            "word_box_count": 5,
+            "bbox_union_hocr": [
+              1527,
+              1987,
+              2053,
+              2051
+            ]
+          },
+          {
+            "hocr_line_index": 85,
+            "word_box_count": 3,
+            "bbox_union_hocr": [
+              819,
+              2033,
+              2193,
+              2095
+            ]
+          },
+          {
+            "hocr_line_index": 102,
+            "word_box_count": 5,
+            "bbox_union_hocr": [
+              1365,
+              2062,
+              2020,
+              2140
+            ]
+          },
+          {
+            "hocr_line_index": 103,
+            "word_box_count": 6,
+            "bbox_union_hocr": [
+              1368,
+              2130,
+              2022,
+              2206
+            ]
+          },
+          {
+            "hocr_line_index": 104,
+            "word_box_count": 5,
+            "bbox_union_hocr": [
+              1370,
+              2209,
+              2037,
+              2277
+            ]
+          },
+          {
+            "hocr_line_index": 105,
+            "word_box_count": 6,
+            "bbox_union_hocr": [
+              1372,
+              2267,
+              1983,
+              2342
+            ]
+          },
+          {
+            "hocr_line_index": 106,
+            "word_box_count": 5,
+            "bbox_union_hocr": [
+              1374,
+              2331,
+              2044,
+              2411
+            ]
+          },
+          {
+            "hocr_line_index": 107,
+            "word_box_count": 5,
+            "bbox_union_hocr": [
+              1374,
+              2399,
+              2033,
+              2463
+            ]
+          }
+        ],
+        "geometry_provenance": "Line-level counts and bounding unions were recomputed from the geometry-only candidate_word_boxes selected by the revision-2 include/exclude line lists; no OCR text was retained."
       },
       "source_review": {
         "edition_and_colophon_identified": false,
@@ -164,7 +337,150 @@
         ],
         "excluded_hocr_line_indices": [
           52
-        ]
+        ],
+        "selected_line_summaries": [
+          {
+            "hocr_line_index": 38,
+            "word_box_count": 7,
+            "bbox_union_hocr": [
+              870,
+              1155,
+              2039,
+              1212
+            ]
+          },
+          {
+            "hocr_line_index": 39,
+            "word_box_count": 7,
+            "bbox_union_hocr": [
+              884,
+              1222,
+              1723,
+              1284
+            ]
+          },
+          {
+            "hocr_line_index": 40,
+            "word_box_count": 10,
+            "bbox_union_hocr": [
+              868,
+              1287,
+              1961,
+              1363
+            ]
+          },
+          {
+            "hocr_line_index": 41,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              869,
+              1355,
+              1981,
+              1429
+            ]
+          },
+          {
+            "hocr_line_index": 42,
+            "word_box_count": 10,
+            "bbox_union_hocr": [
+              870,
+              1426,
+              1878,
+              1495
+            ]
+          },
+          {
+            "hocr_line_index": 43,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              870,
+              1499,
+              1862,
+              1564
+            ]
+          },
+          {
+            "hocr_line_index": 44,
+            "word_box_count": 8,
+            "bbox_union_hocr": [
+              913,
+              1565,
+              1990,
+              1635
+            ]
+          },
+          {
+            "hocr_line_index": 45,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              867,
+              1632,
+              1962,
+              1693
+            ]
+          },
+          {
+            "hocr_line_index": 46,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              868,
+              1699,
+              1959,
+              1775
+            ]
+          },
+          {
+            "hocr_line_index": 47,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              867,
+              1765,
+              1977,
+              1836
+            ]
+          },
+          {
+            "hocr_line_index": 48,
+            "word_box_count": 10,
+            "bbox_union_hocr": [
+              866,
+              1835,
+              2009,
+              1904
+            ]
+          },
+          {
+            "hocr_line_index": 49,
+            "word_box_count": 9,
+            "bbox_union_hocr": [
+              868,
+              1900,
+              1953,
+              1981
+            ]
+          },
+          {
+            "hocr_line_index": 50,
+            "word_box_count": 10,
+            "bbox_union_hocr": [
+              867,
+              1971,
+              1981,
+              2036
+            ]
+          },
+          {
+            "hocr_line_index": 51,
+            "word_box_count": 10,
+            "bbox_union_hocr": [
+              866,
+              2040,
+              1922,
+              2109
+            ]
+          }
+        ],
+        "geometry_provenance": "Line-level counts and bounding unions were recomputed from the geometry-only candidate_word_boxes selected by the revision-2 include/exclude line lists; no OCR text was retained."
       },
       "source_review": {
         "edition_and_colophon_identified": false,
