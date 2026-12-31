@@ -384,3 +384,21 @@ The Commons parent still reports 39 tractate subcategories. A separate `Category
 Source: https://commons.wikimedia.org/wiki/Category:Audio_files_in_Hebrew . The category is broader than this project and is an index only; use the exact Commons file page as the canonical record for metadata and licensing.
 
 **Updated pair queue:** 9 Peah same-daf/same-rounded-duration pairs; Sheviit daf א and Terumot daf נ different-duration variants; Challah daf ד possible same-duration variant with creator/license pending. Total: 12 pair/variant rows in CSV (excluding header). Full-file SHA-256, comprehensive SHA1 census, license clearance, exact text alignment and blind-review admission remain zero.
+
+
+## Meirushuli Tosafot metadata triage — 31 December 2026
+
+Report: `lab/asr_stage_c/MEIRUSHULI_TOSAFOT_METADATA_TRIAGE_2026-12-31.md`. Derived from the complete metadata artifact of Actions run 52961133668 (artifact 18328137625; SHA-256 `bdded40d25e2d7181e9d0ede32bafcb3fa68e0ade546b629e6626ebb96df9993`).
+
+- Parsed all 3,457 Tosafot audio candidates from the existing metadata artifact. All 3,457 rows have Commons CC0 metadata, author `מאירושולי`, credit `Own work`, distinct Commons file pages and distinct Commons SHA-1 values.
+- 3,350 candidate files have Hebrew Wikisource global-usage mappings; 3,298 link to the author's user subpage. These map to 1,471 unique Wikisource page titles and 6,665 usage rows. 107 candidates have no usage mapping.
+- Found 3,424 unique `source_as_listed` labels and 33 repeated-label groups (33 extra file entries). These are variant-review candidates, not confirmed duplicates. Different Commons SHA-1 values do not prove independent original recording sessions.
+- 3,056 files list durations between 60 and 600 seconds. This is metadata only; no audio has been downloaded, hashed locally, played or acoustically compared.
+- Rights/training approvals remain 0; text-layer approvals remain 0. No candidate is admitted to Train, Validation or Test. Keep the collection in `tosafot_reading`, separate from spontaneous Gemara shiur, Portal Daf Yomi and Tanakh recitation.
+- Two companion metadata CSVs were generated for this session (full 3,457-row review queue and repeated-source-label variant queue); they are attached to the conversation, not committed as Stage-C manifests.
+
+Portal Eval remains rejected: full official Train/Eval comparison found 437/437 Eval rows sharing exact source/entry identities with the official Train split. No new independent recordings, hashes, human-reviewed references, inference, WER/CER, S/D/I or latency results are available.
+
+No audio/transcript content was acquired, no inference/training/weights changed, and no production/main change or merge occurred.
+
+**Next action:** build a metadata-only, revision-pinned crosswalk across the 1,471 Wikisource pages to determine which exact filenames have a distinct `תמלול` entry and record each page's license notice. All rows remain pending; no audio acquisition before the project rights gate closes.
