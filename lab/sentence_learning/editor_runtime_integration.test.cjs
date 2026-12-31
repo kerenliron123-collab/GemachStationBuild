@@ -273,14 +273,38 @@ test('mixed mode blocks undo/redo because browser history cannot be scoped to au
   assert.equal(shortcut.defaultPrevented, true);
 });
 
-test('mixed mode blocks accepting proof suggestions until per-range review support exists', async () => {
+test('mixed mode blocks accepting proof suggestions but allows rejection without changing source', async () => {
   const env = makeEnv('draft SOURCE end');
   const start = env.ed.innerText.indexOf('SOURCE');
   env.win.setSelection({ start, end: start + 6 });
   await env.adapter.lockSelection();
   const accept = new FakeElement('', ['proof-rv-accept']);
+  const acceptEvent = env.doc.dispatch('click', accept);
+  assert.equal(acceptEvent.defaultPrevented, true);
+  const reject = new FakeElement('', ['proof-rv-reject']);
+  const rejectEvent = env.doc.dispatch('click', reject);
+  assert.equal(rejectEvent.defaultPrevented, false);
+  assert.equal(env.ed.innerText, 'draft SOURCE end');
+});
+
+test('locked source blocks approval while rejecting a proposal does not mutate text', () => {
+  const env = makeEnv('immutable source text');
+  env.adapter.setSourceMode('locked');
+  const accept = new FakeElement('', ['proof-rv-accept']);
+  const acceptEvent = env.doc.dispatch('click', accept);
+  assert.equal(acceptEvent.defaultPrevented, true);
+  const reject = new FakeElement('', ['proof-rv-reject']);
+  const rejectEvent = env.doc.dispatch('click', reject);
+  assert.equal(rejectEvent.defaultPrevented, false);
+  assert.equal(env.ed.innerText, 'immutable source text');
+});
+
+test('editable mode leaves explicit correction approval to the editor review control', () => {
+  const env = makeEnv('editable user text');
+  const accept = new FakeElement('', ['proof-rv-accept']);
   const event = env.doc.dispatch('click', accept);
-  assert.equal(event.defaultPrevented, true);
+  assert.equal(event.defaultPrevented, false);
+  assert.equal(env.ed.innerText, 'editable user text');
 });
 
 test('mixed source anchors shift after valid edits outside the protected range', async () => {
