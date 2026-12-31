@@ -25,9 +25,10 @@ jobs:
       - name: Fetch all 193 small IIIF page previews and make visual contact sheets
         run: python lab/training_data/probe_nli_romm_multivolume_page_previews.py
       - name: Upload low-resolution previews and contact sheets
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nli-romm-multivolume-193-page-contact-sheets
           path: build/nli-romm-multivolume-previews/
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 30
