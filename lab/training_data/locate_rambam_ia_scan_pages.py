@@ -23,7 +23,8 @@ from urllib.request import Request, urlopen
 
 MAX_TEXT_BYTES = 50 * 1024 * 1024
 MAX_JSON_BYTES = 4 * 1024 * 1024
-USER_AGENT = "TorahEditorResearchScanLocator/1.0 (read-only public scan audit)"
+LOCATOR_VERSION = "1.0.1"
+USER_AGENT = f"TorahEditorResearchScanLocator/{LOCATOR_VERSION} (read-only public scan audit)"
 
 TARGETS: dict[str, tuple[str, ...]] = {
     "beit_habechirah_4_1": (
