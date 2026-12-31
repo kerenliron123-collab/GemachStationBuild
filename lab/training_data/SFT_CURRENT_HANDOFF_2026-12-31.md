@@ -418,3 +418,13 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - training_authorized=false; dataset_imported=false; model_weights_changed=false.
 - No training/LoRA/weights, Blind/Test access, source replacement, split change, production/main update or merge.
 - The single next blocker is an item-specific rights statement or written permission for commercial AI training, model-weight updates/distribution, and required attribution for the exact Duke scan.
+
+
+## Search for reusable Rambam line pairs — exact volume match not found
+
+- Reviewed [HeOCR Hebrew print line pairs](https://huggingface.co/datasets/HeOCR/hebrew-print-line-pairs), config `lines100_ia_commons` (33,007 rows; row-level source/edition/credit/licence/rights-evidence fields; CC BY-SA 4.0 labels).
+- Exact filter results: Warsaw–Vilna Mishneh Torah volume I part 1 = **2,224 rows**; volume III = **0**; volume IV = **0**; volume I part 2 = **0**.
+- The separate `lines100_vilna` configuration is Vilna Romm Talmud 1880-1886, not Rambam; it cannot be substituted for these source pages.
+- Decision: no rows imported; do not substitute another volume or work. CC BY-SA 4.0 and source-specific image/text rights still require compatibility review before any separate use.
+- No blind split access, source/text export/hash, dataset import, SFT/LoRA/weight change, or main/production/merge action.
+- Full detail: [Rambam alternate-source audit, section 30](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#30-search-for-matching-rambam-pages-in-the-public-heocr-line-pair-dataset--31-december-2026).
