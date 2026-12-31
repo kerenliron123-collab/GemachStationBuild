@@ -176,7 +176,7 @@ test('retrieved records are deeply immutable', async () => {
 test('committed browser memory contains only the verified approved source and is retrievable', async () => {
   const retriever = await retrieval.createRetriever(bundledMemory, webcrypto);
   const result = retriever.lookup('אורח חיים קי״ז:ד׳');
-  assert.equal(retriever.summary().verifiedRecordCount, 25);
+  assert.equal(retriever.summary().verifiedRecordCount, 38);
   assert.equal(result.found, true);
   assert.equal(result.record.reference, 'Shulchan Arukh, Orach Chayim 117:4');
   assert.equal(result.record.version_title, 'Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893');
@@ -195,6 +195,23 @@ test('committed browser memory contains only the verified approved source and is
   assert.equal(bava.record.sft_eligible, false);
   assert.equal(bava.record.lora_eligible, false);
   assert.equal(bava.record.model_weights_update_allowed, false);
+  const torahStudy = retriever.lookup('Mishneh Torah, Torah Study 1:1');
+  assert.equal(torahStudy.found, true);
+  assert.equal(torahStudy.record.source_text_sha256, '77f5453bbd23cdbb6ffdd872ba6100776111f7d843e3fe659f5bd119dbf02891');
+  assert.equal(torahStudy.record.runtime_retrieval_allowed, true);
+  assert.equal(torahStudy.record.private_blind_holdout_eligible, false);
+  assert.equal(torahStudy.record.blind_evaluation_allowed, false);
+  assert.equal(torahStudy.record.sft_eligible, false);
+  assert.equal(torahStudy.record.lora_eligible, false);
+  assert.equal(torahStudy.record.model_weights_update_allowed, false);
+  const slaves = retriever.lookup('Mishneh Torah, Slaves 1:1');
+  assert.equal(slaves.found, true);
+  assert.equal(slaves.record.runtime_retrieval_allowed, true);
+  assert.equal(slaves.record.private_blind_holdout_eligible, false);
+  const prayer = retriever.lookup('Mishneh Torah, Prayer and the Priestly Blessing 1:1');
+  assert.equal(prayer.found, true);
+  assert.equal(prayer.record.runtime_retrieval_allowed, true);
+  assert.equal(prayer.record.blind_evaluation_allowed, false);
   const yoma = retriever.lookup('Yoma 38a:6');
   assert.equal(yoma.found, true);
   assert.equal(yoma.record.license, 'CC-BY-SA');
