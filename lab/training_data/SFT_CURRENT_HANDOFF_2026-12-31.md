@@ -175,3 +175,12 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 - The NLI page exposes a full-document download control and a Rosetta image preview (`FL138572573`); the preview was visually inspected. The full scan could not be retrieved in this pass, so no page count, file hash, or folio-to-image map is claimed.
 - Status: `metadata_verified_pending_full_scan_download_and_folio_text_mapping`; `training_authorized=false`; `dataset_imported=false`. This is a manuscript witness for 72a–74a, not a printed Vilna/Koren edition and not a replacement for active Bava Metzia 27a:1.
 - No text transcription, dataset change, email outreach, Blind access, SFT/LoRA, or weight update occurred.
+
+## Latest main-text spatial masks — 31 December 2026
+
+- **Beit Habechirah 4:1:** volume III, IA leaf 219 / printed p.9; hOCR bbox `[900,1370,2120,3360]`, min word height 35, **237 word boxes / 33 lines**. Visual mask follows the central body column; a small inset Hasagot note falls below the size filter. Right boundary was narrowed to avoid adjacent commentary.
+- **Avadim 1:1:** volume IV, IA leaf 341 / printed p.61; hOCR bbox `[860,1150,2045,2190]`, min word height 35, **135 word boxes / 15 lines**. Visual mask covers the central opening halakhah and ends before the next halakhah marker.
+- Both scans are 2:1 between hOCR coordinates and reviewed JPEG pixels. Full hOCR SHA, fragment SHA, page-index SHA, bbox unions and artifact IDs are documented in section 18 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
+- Masks are candidate geometry only. The hOCR word layer did not recognize the exact Hebrew opening terms in either normal or reversed word order. No OCR/source text has been exported or ingested; character-level transcription, any interleaved-note cleanup, edition identification and rights remain pending.
+- Latest combined region run `53023755324`: volume III completed successfully and uploaded artifact `18354187306` (237 word boxes / 33 lines); volume IV has a prior successful geometry artifact from run `53023368519`, `18354336258` (135 word boxes / 15 lines).
+- No training, LoRA, weight update, blind-set access, dataset split change, main/production change or merge occurred.
