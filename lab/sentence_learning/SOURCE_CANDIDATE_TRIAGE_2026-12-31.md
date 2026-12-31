@@ -694,3 +694,34 @@ Winner's Auctions פריט 34 ממשיך להיות העדות הביבליוג�
 **תיקון זהירות:** אין לקבוע שהקובץ של 1550 הוא בוודאות PDF של HebrewBooks רק על סמך תו הסמל שמופיע בתקציר החיפוש. יש לאמת את יעד הקישור או לקבל את מזהה הקובץ מן המכון. תיאור ארבעת החלקים, מספרי העמודים וגודלי הקבצים עדיין מופיע בתקציר החיפוש; פורמט הקובץ ומקורו המדויק נשארים pending.
 
 טיוטת הפנייה למכון נוצרה בקובץ `HALACHA_BRURA_PART_IV_ACCESS_REQUEST_2026-12-31.md`; היא לא נשלחה.
+
+
+## מסלול NLI מחודש — עותק Bragadin 1550 וכרך ב׳ — 31 בדצמבר 2026
+
+נמצא חיבור ישיר בין רשומת NLI לבין קטלוג Sotheby's:
+- רשומת NLI: `NNL_ALEPH990013343330205171`, משנה תורה, מדפיס Alvise Bragadin, ונציה 1550.
+- קישור MARC ברשומה מציג DOCID: `NNL_ALEPH21225715280005171`.
+- Sotheby's Lot 168 מפנה במפורש לאותה רשומת NLI עם `volumeItem=1` ומתאר את העותק בשני כרכים:
+  - כרך א׳, ספר מדע–ספר קדושה: 389 מתוך 390 עלים; חסר העלה האחרון.
+  - כרך ב׳, ספר הפלאה–ספר שופטים: 376 עלים.
+  - בכרך ב׳ מתועדים תיקוני צנזורה/פגמים בחלק מן העלים.
+- כרך ב׳, הפלאה–שופטים, מכיל את רצף ספרי ההלכה שבו נמצא גם ספר קנין; זהו מועמד מדויק בהרבה מן ה-thumbnail בלבד.
+
+בדף NLI:
+- תנאי השימוש מוצגים כ-Public Domain – Free Use, וכל שימוש מותר בכפוף לדין החל, לרבות שימוש מסחרי.
+- ממשק ההורדה מציע מסמך שלם או עמוד נוכחי, PDF או JPEG/ZIP.
+- thumbnail PID `FL222862136` נפתח בפועל, אך אין עדיין הוכחה שהוא מייצג את כרך ב׳.
+- ניסיון לפתוח את ה-stream המלא או את `volumeItem=2` לא החזיר קובץ/דף קריא.
+
+קישורים:
+- NLI item: https://www.nli.org.il/en/books/NNL_ALEPH990013343330205171/NLI
+- NLI MARC: https://merhav.nli.org.il/primo-explore/sourceRecord?docId=NNL_ALEPH21225715280005171&vid=NLI
+- Sotheby's Lot 168: https://www.sothebys.com/en/buy/auction/2023/the-halpern-judaica-collection-tradition-and-treasure-part-iii/mishneh-torah-halakhic-code-rabbi-moses-maimonides
+
+### צעד תפעולי מוכן
+
+נוצרה טיוטת בירור ל-NLI לקבלת `volumeItem=2`, PID/Manifest/page list של הכרך השני, ואישור שה-Public Domain terms חלים על כל תמונות הכרך. הקובץ:
+`NLI_BRAGADIN_1550_VOLUME2_SCAN_REQUEST_2026-12-31.md`
+הפנייה לא נשלחה.
+
+**סטטוס:** מועמד חזק לכרך ב׳ קנין–שופטים, אך הקובץ עצמו ומיפוי דפים לא התקבלו. 0/60 מקורות חדשים עם כל האישורים; אין SHA חדש, OCR, retrieval, inference, Blind, GPU או אימון.
