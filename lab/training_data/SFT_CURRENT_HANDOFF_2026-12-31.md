@@ -450,3 +450,14 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - CI [run 53033517739](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53033517739) passed; the workflow compiles the new generator and validates the canonical map.
 - Runtime dependency: Pillow. Usage documented in audit [section 31](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#31-deterministic-geometry-only-review-crop-generator--31-december-2026).
 - No source text, dataset import, SFT/LoRA, weight update, blind data access, main/production edit or merge. The passages remain unauthorized for training.
+
+
+## Rights mailbox recheck — 31 Dec 2026
+
+- Checked the connected mailbox and current 15-row additional-source register. No new training grant was received for pending sources; **15 pending / 0 authorized** remains unchanged.
+- Tanach.us publisher's 28 Dec written reply already confirms SFT/LoRA, weight updates, commercial model use and model/weight distribution with the same required attribution. This is already encoded in `tanach_us_uxlc_authorization_2026-12-28.json` and applies only to the exact direct UXLC 2.6 build 27.7 archive; it does not authorize the MAM source rows or historical Sefaria versions.
+- Wikimedia volunteer's Bavli answer says the ancient Talmud text is public domain but expressly disclaims being an official Wikimedia Foundation statement; Koren segmentation rights remain open.
+- Sefaria's Guggenheimer response says each text/edition has its own rights and directs users to the rightsholder. The Dec 30 text corrections got only an automated acknowledgment. De Gruyter's only reply remains its holiday auto-response through Jan 2, 2027.
+- Koren's Dec 30 reply is auto-acknowledgment only. Sefaria's Wikisource Bavli metadata and Maginei Eretz scan requests also received only automated receipts.
+- No new emails were sent and no mailbox labels/messages were changed. No pending source promoted, no data import, training, LoRA, weight change, blind access, main/production edit or merge.
+- Detailed record: [SFT source-rights audit](SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md#mailbox-recheck--31-december-2026) and [outreach email status](RIGHTS_OUTREACH_EMAIL_STATUS_2026-12-27.md#בדיקת-דואר-מעודכנת--31-בדצמבר-2026).
