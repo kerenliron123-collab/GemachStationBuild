@@ -73,11 +73,19 @@ def select_approved_records(
     seen_ids: set[str] = set()
     seen_sources: set[str] = set()
     approved: list[dict[str, Any]] = []
-    by_id = {
-        str(row.get("approval_id", "")): row
-        for row in rows
-        if isinstance(row, dict) and str(row.get("approval_id", "")).strip()
-    }
+    by_id: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        approval_id = str(row.get("approval_id", "")).strip()
+        if not approval_id:
+            continue
+        if approval_id in by_id:
+            raise ValueError(
+                f"Duplicate source approval record for {approval_id}; refusing ambiguous selection."
+            )
+        by_id[approval_id] = row
+
     permission_by_id: dict[str, dict[str, Any]] = {}
     for permission in runtime_permissions:
         if not isinstance(permission, dict):
