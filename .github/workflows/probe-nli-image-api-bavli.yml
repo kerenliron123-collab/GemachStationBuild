@@ -27,7 +27,7 @@ jobs:
             --image-id FL222593037 \
             --image-id FL225568324 \
             --image-id FL228883508 \
-            --large-width 2400 --output-dir build/nli-bavli-image-api
+            --large-width 5247 --output-dir build/nli-bavli-image-api
       - name: Upload IIIF image API report and previews
         uses: actions/upload-artifact@v4
         with:
