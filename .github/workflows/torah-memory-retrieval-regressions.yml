@@ -104,5 +104,5 @@ jobs:
             test_multi_source_memory_experiment \
             test_sentence_lab \
             test_analyze_source_fidelity_errors \
-            test_rambam_source_approval_packet
+            test_rambam_source_approval_packet \
             test_rambam_prompt_hashes
