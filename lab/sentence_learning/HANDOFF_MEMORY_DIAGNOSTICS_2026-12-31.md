@@ -271,3 +271,14 @@ Winner's Auctions lot 34 נשאר עדות מתאימה לתכולת Bragadin 15
 
 No free full scan was found. This is now the strongest exact copy identification, but the known digital surrogate is restricted. The public route remains the Halacha Brura/HebrewBooks Part IV, Kinyan–Shoftim, 369 pp/37MB, whose link target is not exposed by the search index. Do not use restricted Brill content without rights permission.
 
+
+
+## טיוטת פנייה מוכנה למכון הלכה ברורה — 31 בדצמבר 2026
+
+נוצרה טיוטת בירור ממוקדת לקבלת הקישור הישיר או מזהה HebrewBooks של חלק ד׳ קנין–שופטים במהדורת ונציה שי (1550), 369 עמ׳/37MB. הבקשה כוללת אימות מהדורה וכיסוי הלכות עבדים, שלמות העותק, פרטי סריקה ורישוי נפרד לשימור, OCR/איתור, אחזור, inference, Blind ואימון.
+
+קובץ: `HALACHA_BRURA_PART_IV_ACCESS_REQUEST_2026-12-31.md`
+
+כתובת דוא"ל וטלפון רשמיים שנמצאו: hb@netvision.net.il; 02-6521259. **לא נשלחה פנייה** ולא בוצעה פעולה חיצונית.
+
+עד קבלת מענה, הקובץ אינו מקור מאושר; אין retrieval/inference, Blind או אימון. המוכנות נשארת 0/60.
