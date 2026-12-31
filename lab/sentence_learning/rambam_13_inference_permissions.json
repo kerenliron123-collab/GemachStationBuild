@@ -1,0 +1,900 @@
+{
+  "schema_version": 1,
+  "study_id": "torah-rambam-confirmatory-blind-2026-12",
+  "status": "user_approved_activation_blocked",
+  "scope": "inference_for_new_blind_study_only",
+  "approved_by": "user_explicit_chat_approval",
+  "approved_at": "2026-12-31",
+  "source_count": 13,
+  "approved_by_user_count": 13,
+  "execution_allowed_count": 0,
+  "model_id": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+  "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+  "model_revision_hash_algorithm": "sha1",
+  "prompt_version": "sentence-lab-v3",
+  "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+  "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+  "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+  "prompt_sha256": null,
+  "temperature": 0.45,
+  "max_tokens": 1800,
+  "response_format": "json_object",
+  "stream": false,
+  "top_p": null,
+  "top_k": null,
+  "seed": null,
+  "runtime_engine_version": null,
+  "activation_requirements": [
+    "source_authority_review_complete_for_each_included_source",
+    "source_specific_baseline_and_memory_prompt_payload_sha256_computed_and_frozen",
+    "runtime_engine_name_and_version_recorded",
+    "effective_generation_config_policy_confirmed",
+    "top_p_top_k_and_seed_explicitly_fixed_or_verified",
+    "final_split_manifest_and_overlap_audit_locked",
+    "active_private_blind_permission_record_created_only_after_source_and_split_gates"
+  ],
+  "training_authorized": false,
+  "sft_eligible": false,
+  "lora_eligible": false,
+  "model_weights_update_allowed": false,
+  "permissions": [
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-77f5453bbd23cdbb",
+      "source_id": "rambam-blind-candidate-77f5453bbd23cdbb",
+      "reference": "Mishneh Torah, Torah Study 1:1",
+      "source_text_sha256": "77f5453bbd23cdbb6ffdd872ba6100776111f7d843e3fe659f5bd119dbf02891",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-b0963318b0f0d4ba",
+      "source_id": "rambam-blind-candidate-b0963318b0f0d4ba",
+      "reference": "Mishneh Torah, Torah Study 1:3",
+      "source_text_sha256": "b0963318b0f0d4ba38781103f3d8e8f6287147ac81e4238cc8a70852e9824f91",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-152614424a12b51c",
+      "source_id": "rambam-blind-candidate-152614424a12b51c",
+      "reference": "Mishneh Torah, Torah Study 1:4",
+      "source_text_sha256": "152614424a12b51ce5f136ba375424639e83128537ce9ee9eefd30066e08024c",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-cc5f6e74eb8cf21f",
+      "source_id": "rambam-blind-candidate-cc5f6e74eb8cf21f",
+      "reference": "Mishneh Torah, Torah Study 1:6",
+      "source_text_sha256": "cc5f6e74eb8cf21fe14902a591317bbacb333643f2e152434cd87a45d78f301f",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-e9ef9e9a9186d75e",
+      "source_id": "rambam-blind-candidate-e9ef9e9a9186d75e",
+      "reference": "Mishneh Torah, Slaves 1:1",
+      "source_text_sha256": "e9ef9e9a9186d75e5b233d15830bb1e5f4a5b3a818b7ab69c99bb687b349d1d7",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-b5528947317e3566",
+      "source_id": "rambam-blind-candidate-b5528947317e3566",
+      "reference": "Mishneh Torah, Slaves 1:2",
+      "source_text_sha256": "b5528947317e35668f512f9ac5a47530dca569f124910ae71ad6573db4d86c07",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-46bf6722d35983b6",
+      "source_id": "rambam-blind-candidate-46bf6722d35983b6",
+      "reference": "Mishneh Torah, Slaves 1:4",
+      "source_text_sha256": "46bf6722d35983b63e2cbba75402bb7cbb4c71ac343b75164a68f30ce6927159",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-3ebc46748be478c7",
+      "source_id": "rambam-blind-candidate-3ebc46748be478c7",
+      "reference": "Mishneh Torah, Slaves 1:5",
+      "source_text_sha256": "3ebc46748be478c7bb7cfa49fab7457ef6e6a7a454d45ee11fac32e23091f597",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-b2054f29d22df405",
+      "source_id": "rambam-blind-candidate-b2054f29d22df405",
+      "reference": "Mishneh Torah, Slaves 1:6",
+      "source_text_sha256": "898732928ef72dc0f130e6dfad2ca9a08081cea2677406c8811e13f1c963a8ab",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-e15feb184d7ec425",
+      "source_id": "rambam-blind-candidate-e15feb184d7ec425",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:1",
+      "source_text_sha256": "e15feb184d7ec425655a2067843780e8a260ad5ee61b177cf5e6afaa84d12d5d",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-57fc533d0905b581",
+      "source_id": "rambam-blind-candidate-57fc533d0905b581",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:2",
+      "source_text_sha256": "57fc533d0905b5817e692e18c6a2c3f883e0ae53dd93bea6d8a09e233146c810",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-4c9218e9a89c8565",
+      "source_id": "rambam-blind-candidate-4c9218e9a89c8565",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:3",
+      "source_text_sha256": "4c9218e9a89c8565c469208e7fc3a85e837d3eeedce8f74ecc800f6131b79198",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "inference_permission_id": "inference-rambam-rambam-blind-candidate-cc08f3290c71dd17",
+      "source_id": "rambam-blind-candidate-cc08f3290c71dd17",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:5",
+      "source_text_sha256": "cc08f3290c71dd177dc42163cf82a2c72c3bb24fba5de27b40cc6898d538037f",
+      "user_approval_status": "approved",
+      "approved_by": "user_explicit_chat_approval",
+      "approved_at": "2026-12-31",
+      "scope": "inference_for_new_blind_study_only",
+      "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+      "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+      "model_revision_pinned": true,
+      "prompt_version": "sentence-lab-v3",
+      "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+      "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+      "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+      "prompt_payload_sha256": null,
+      "request_parameters": {
+        "api_protocol": "openai_compatible_chat_completions",
+        "endpoint_default": "http://127.0.0.1:8080/v1/chat/completions",
+        "endpoint_runtime_value": "must_be_recorded_at_execution",
+        "temperature": 0.45,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": false,
+        "requested_variant_count": 2,
+        "top_p": null,
+        "top_k": null,
+        "seed": null,
+        "explicit_parameters_sent_by_current_client": [
+          "temperature",
+          "max_tokens",
+          "response_format",
+          "stream"
+        ],
+        "not_explicitly_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "model_config_defaults_not_guaranteed_without_runtime_confirmation": {
+          "top_p": 0.95,
+          "top_k": 20,
+          "do_sample": true,
+          "temperature": 0.6
+        },
+        "parameter_resolution": "temperature=0.45 overrides the model generation_config temperature=0.6. top_p/top_k/seed are not explicitly sent by the current OpenAI-compatible client; the effective values depend on the serving engine's generation-config policy and are not yet pinned.",
+        "client_model_default": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+        "client_source_path": "lab/sentence_learning/sentence_lab.py",
+        "client_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c"
+      },
+      "inference_execution_allowed": false,
+      "activation_status": "approved_by_user_blocked_pending_source_authority_final_split_and_runtime_sampling_policy_lock",
+      "blocking_reasons": [
+        "source_authority_review_not_complete_for_this_source",
+        "source_specific_prompt_payload_sha256_not_computed_and_frozen",
+        "runtime_engine_version_and_effective_top_p_top_k_seed_policy_not_pinned",
+        "final_blind_split_manifest_not_locked"
+      ],
+      "training_authorized": false,
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    }
+  ]
+}

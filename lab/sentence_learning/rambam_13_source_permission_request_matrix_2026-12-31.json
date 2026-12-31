@@ -648,10 +648,25 @@
   "active_new_study_inference_permissions": 0,
   "inference_parameters": {
     "model_id": "dicta-il/DictaLM-3.0-1.7B-Instruct",
-    "model_revision": null,
+    "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+    "model_revision_pinned": true,
+    "model_revision_hash_algorithm": "sha1",
+    "prompt_version": "sentence-lab-v3",
+    "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+    "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+    "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
     "prompt_sha256": null,
-    "temperature": null,
-    "max_new_tokens": null
+    "prompt_payload_hashing_required_before_inference": true,
+    "temperature": 0.45,
+    "max_new_tokens": 1800,
+    "response_format": "json_object",
+    "stream": false,
+    "top_p": null,
+    "top_k": null,
+    "seed": null,
+    "runtime_engine_version": null,
+    "effective_generation_config_policy": null,
+    "activation_ready": false
   },
   "scope_decisions": [
     {
@@ -1597,5 +1612,6 @@
     "transcription_proofread": false,
     "character_for_character_identity_claimed": false,
     "note": "Page location is supported by BookReader page images plus the page-number index and visible printed folios. OCR search produced no exact hits; hOCR indexing was used only to guide inspection and is not authoritative for the leaf/page alignment."
-  }
+  },
+  "inference_lock_status": "model_revision_and_prompt_template_pinned; runtime_sampling_and_per_source_prompt_hashes_pending"
 }

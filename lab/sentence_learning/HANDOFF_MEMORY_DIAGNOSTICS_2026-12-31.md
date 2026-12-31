@@ -505,3 +505,21 @@ GitHub Actions run `53033853264` הסתיים בהצלחה על commit `5589ffe8
 - חמשת מועמדי הלכות עבדים מסונכרנים כעת גם במניפסט המועמדים הקנוני וגם בבקשות ההרשאה. המיפוי החזותי מאומת; התעתיק אינו מוגה ולכן source authority נשאר pending.
 - 13 הרשאות שימור מדויק ו-13 הרשאות אחזור read-only פעילות. 13 הרשאות inference ו-13 private blind נשארות מאושרות אך לא פעילות. לא הופעל inference, לא נוצר blind packet ולא שונו משקולות.
 - `main` נשאר ללא שינוי.
+
+
+## נעילת גרסת DictaLM והכנת פרמטרי inference — 31 בדצמבר 2026
+
+נבדק Hugging Face Hub וננעלה גרסה בלתי משתנה של המודל שנבחר מראש:
+- Repo: `dicta-il/DictaLM-3.0-1.7B-Instruct`
+- Commit: `5add44d6941d6ffb9eb6cc6b516f9fb4fd472494` (Git SHA-1).
+- Public, ungated, Apache-2.0; Qwen3ForCausalLM, BF16, כ-1.72B parameters.
+- ננעלו OIDs של `config.json`, `generation_config.json`, `chat_template.jinja`, `tokenizer_config.json`, `tokenizer.json` ו-`model.safetensors`.
+- תבנית הפרומפט ננעלה לקוד `sentence-lab-v3`, קובץ `sentence_lab.py` blob `fa367a1c5c70e950ce4951f39f41676bd7994a6c`; SHA-256 של system prompt ושל experiment context נרשמו במניפסט.
+- הגדרות הבקשה הנוכחיות בקוד: temperature 0.45, max_tokens 1800, response_format JSON, stream=false; שני מועמדים בכל זרוע ו-strict source-fidelity.
+- בקובץ generation_config של המודל ברירות המחדל הן temperature 0.6, top_k=20, top_p=0.95, do_sample=true. קוד העורך עוקף temperature ל-0.45, אך אינו שולח top_p/top_k/seed במפורש. לכן אין להניח שהשרת המקומי משתמש בערכים אלה בלי בדיקה; גרסת שרת, מדיניות generation_config וערכי sampling אפקטיביים נשארו pending.
+- ה-SHA של payload הפרומפט המלא תלוי במקור ובזרוע (baseline לעומת memory) וטרם חושב/ננעל; יש לחשב אותו לכל זוג לפני inference.
+- 13 הרשאות inference עדיין approved-but-blocked; לא בוצע inference, לא נוצר blind packet, ולא שונו משקולות. Source authority וה-split הסופי עדיין חסומים.
+
+קובצי הנעילה:
+- `rambam_13_inference_config_lock_2026-12-31.json`
+- `rambam_13_inference_permissions.json`
