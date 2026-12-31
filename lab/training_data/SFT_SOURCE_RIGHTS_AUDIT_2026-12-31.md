@@ -231,3 +231,20 @@ The next source-resolution action is to obtain the exact DOI/object identifier a
 - ההודעה החדשה מופיעה בתיקיית Sent; טרם התקבלה תשובה מהותית.
 - `askdigital@duke.edu` נותר נמען בפנייה הראשונה, ולא התקבלה לגביו הודעת כשל בתיבת הדואר שנבדקה.
 - מסקנת הזכויות אינה משתנה: אין רישיון פריט מפורש או הרשאת SFT/LoRA/מסחרי שהתקבלו; מקור Duke/IA נשאר `pending`, `training_authorized=false`.
+
+## עדכון — חלופת כתב־יד PD ממופת לבבא מציעא 27a:1 — 31.12.2026
+
+נוסף עד כתב־יד מינכן 95, 1342 (BSB Cod.hebr.95, `bsb00003409`) כחלופה בעלת זכויות סריקה חיוביות:
+- BSB IIIF manifest הפרטני מציג PDM 1.0, מזהה את הספרייה הבווארית כמחזיקה וכמבצעת הדיגיטציה, ומכיל 1,165 canvases.
+- Sefaria page ID `Cod. hebr. 95 pg. 0598` תואם ל-BSB canvas 598 / label `297v (0598)`. Sefaria Manuscripts API מציין שהעמוד מכסה את 27a:1.
+- השוואת תמונה בין Sefaria ל-BSB: 1,433 התאמות SIFT; 1,400 RANSAC inliers — התאמה חזקה של אותה תמונת עמוד.
+- תנאי BSB מתירים שימוש חופשי בתמונות המסומנות PDM. זהו בסיס זכויות חיובי בשכבת הסריקה בלבד.
+
+עדיין אין לאשר SFT:
+- אין תמלול עצמאי או קולציה תו־לתו של מקטע 27a:1 מתוך כתב־היד.
+- נדרשת הפרדה מתועדת בין טקסט גוף הגמרא לבין הערות/שוליים.
+- אין להחליף את מקור Wikisource או להעתיק את ההרשאה ל-Bomberg/Romm.
+- בומברג: זכויות תמונה פרטניות pending.
+- וילנא–ראם: NLI manifest PD Free Use אותר אך עמודי canvas שנבדקו אינם תואמים לתמונת Sefaria Romm; קשר חד-חד-ערכי טרם הוכח.
+
+סטטוס המקור הקיים נשאר `pending`; `training_authorized=false`, `dataset_created=false`, `model_weights_changed=false`.
