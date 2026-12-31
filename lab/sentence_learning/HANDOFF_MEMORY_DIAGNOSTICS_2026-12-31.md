@@ -583,3 +583,39 @@ GitHub Actions run `53037074529` הסתיים ב-`success` על commit `5c65838a
 - עבור עלה 51 בתלמוד תורה (1:3/1:4/1:6) ועלה 157 בתפילה (1:5), מיפוי העלה והראיות החזותיות הקודמות נשמרים, אך מספר הפוליו המודפס לא אומת מחדש ולכן נשאר null.
 - עבדים נשאר: leaves 341–342, printed folios 61–62. Foundation of the Torah נשאר עם הראיות הקודמות.
 - התעתיקים נשארו unproofread; אין טענה לזהות תו-מול-תו. לא שונו SHA של המקורות, הרשאות או סטטוס אימון.
+
+
+## CI סופי לאחר תיקון workflow ומספור עלים/פוליו — 31 בדצמבר 2026
+
+GitHub Actions run `53039117482` הסתיים ב-`success` על commit `16b0a607500e8f8d2ded1b2d94fd4f775bc4ccab`:
+- Python compilation: PASS.
+- Node approved-retrieval suite: PASS (11 tests).
+- Runtime permission validator: PASS — 38/38 הרשאות read-only ומרשם מקור תואם; 0 הרשאות אימון; weights unchanged.
+- Private-blind validator: PASS — 22 הרשאות קיימות, 20 split-clean, 2 חסומות; 13 מועמדי המחקר החדשים עדיין pending activation ואינם במרשם Blind הפעיל.
+- Runtime endpoint preflight: `pending_endpoint_not_provided`; הבדיקה ביצעה GET בלבד. לא נשלחה בקשת generation ולא בוצע inference.
+- Per-source prompt hashes: PASS; שתי הזרועות לכל 13 המקורות הוכנו לשחזור ללא inference.
+- Internet Archive OCR/page-image probe: PASS תפעולי; artifact `rambam-volume-iv-ocr-probe` ID `18360900488` (17,712,632 bytes). חיפוש OCR החזיר אפס התאמות מילוליות לכל חמשת הנוסחים (`completed_no_search_matches`); אין להשתמש בו כראיית מיקום. תמונות leaves 341–343 וה-page_numbers/scandata נשמרו בארטיפקט.
+- Python regressions: **85 tests, OK**.
+- Read-only runtime inspector: **5 tests, OK**.
+- Workflow shell fix: בדיקות `test_inspect_dictalm_openai_runtime` הופרדו לשלב משלהן; הריצה עברה.
+
+### מצב הפרדת מספור בסריקות כרך א׳
+
+נשמרו שדות נפרדים ל-scan leaf ול-printed folio:
+- תלמוד תורה א׳:א׳ — leaf 50, printed folio 35 מאומת חזותית.
+- תפילה א׳:א׳–א׳:ג׳ — leaf 156, printed folio 21 מאומת חזותית.
+- עבדים א׳:א׳/א׳:ב׳/א׳:ד׳/א׳:ה׳ — leaf 341, printed folio 61.
+- עבדים א׳:ו׳ — leaves 341–342, printed folios 61–62.
+- תלמוד תורה א׳:ג׳/א׳:ד׳/א׳:ו׳ (leaf 51) ותפילה א׳:ה׳ (leaf 157): printed folio remains null עד פתיחה חזותית של צילום תואם. אין להסיק מספר פוליו ממספר leaf.
+
+בסך הכול 9/13 מקורות עברו אימות של מספר הפוליו המודפס; בארבעת הנותרים עלה הסריקה ידוע אך מספר הפוליו לא אומת מחדש. כל 13 תעתיקי המקור נשארים unproofread / `source_authority_review_status=pending_unreviewed_source_page`; אין טענה לזהות תו-מול-תו.
+
+### הרשאות וסטטוס הפעלה — ללא שינוי
+
+- 13 exact-source preservation פעילים.
+- 13 read-only exact-source retrieval פעילים.
+- 13 inference scopes מאושרים בידי המשתמש אך אינם פעילים.
+- 13 private-blind evaluation scopes מאושרים בידי המשתמש אך אינם פעילים.
+- 0 הרשאות Blind חדשות פעילות; שער 20 המקורות הקודם מתייחס ל-20 מקורות split-clean קיימים בלבד.
+- SFT/LoRA/GPU training/model weight updates אינם מורשים ולא הופעלו.
+- `main` נשאר ללא שינוי.
