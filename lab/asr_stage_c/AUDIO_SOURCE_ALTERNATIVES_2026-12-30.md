@@ -198,3 +198,12 @@ A corrected parser now separates explicit verse spans from chapter labels, bound
 - **Dovi Samuel:** 10 audio files for daily readings from Samuel, with one or more explicit verse spans in the index details. Commons metadata reports CC BY-SA 4.0. They are one reader/book series, not an independent 20-recording test, and model-weight share-alike implications remain pending.
 
 Neither track has been imported or approved. The corrected report records all fields; do not treat index labels as ground-truth transcript or speaker verification.
+
+
+## Portal Whisper evaluation split recheck — 31 December 2026
+
+The Hugging Face alias `portal-daf-yomi/daf-yomi-talmud-whisper-training` redirects to the already-known `portal-daf-yomi/daf-yomi-whisper-talmud-reading-1`; it is not a new source. The connected Hugging Face dataset tools confirmed the dataset card's declared CC-BY-4.0 license and this schema: audio, transcript, and metadata including `source`, `entry_id`, `seek`, `duration`, `creator`, quality and segment flags. Dataset Viewer structure reports 8,286 `train` rows and 437 `eval` rows.
+
+The existing Stage-C import artifact was built from the `train` split: 8,286 source rows were inspected, 434 source recordings accepted and 694 aligned chunks generated. The previously inspected 73-clip test is inside that old Stage-C split and remains non-confirmatory. The separate 437-row `eval` split is a **candidate reserve**, not yet a fresh test: one bounded Viewer page returned 77 rows with `source` / `entry_id` metadata, but further paging was rate-limited (HTTP 429). No complete distinct-recording count, no old/new source crosswalk, and no recording-level overlap audit has been completed. Do not equate 437 rows with 437 independent recordings.
+
+No audio payload or complete transcript dataset was downloaded, and no row was imported. Before treating any part of `eval` as new test material, export metadata only, compare every `source` / `entry_id` against the full old import plus all three old splits, verify at least 20 distinct recording groups, and then obtain rights confirmation and human-review each selected reference with ASR suggestions hidden. The same dataset's declared CC-BY-4.0 label is not a substitute for checking the underlying source terms or the accuracy of machine-produced transcript segments.
