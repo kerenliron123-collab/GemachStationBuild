@@ -54,6 +54,13 @@ def html_to_text(value: Any) -> str:
     return re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
 
 
+def normalize_title_key(title: str) -> str:
+    """Normalize MediaWiki file titles so underscore/space variants join."""
+    value = title.replace("_", " ")
+    value = re.sub(r"\\s+", " ", value).strip()
+    return value
+
+
 def request_json(url: str, params: dict[str, str]) -> dict[str, Any]:
     full_url = url + "?" + urlencode(params)
     request = Request(full_url, headers={"User-Agent": USER_AGENT})
@@ -168,7 +175,7 @@ def fetch_imageinfo(
                     return html_to_text(item.get("value", ""))
                 return ""
 
-            output[title] = {
+            output[normalize_title_key(title)] = {
                 "commons_metadata_status": "metadata_found",
                 "commons_pageid": page.get("pageid"),
                 "commons_revision_timestamp": info.get("timestamp"),
@@ -221,9 +228,21 @@ def assemble_rows(
     result: list[dict[str, Any]] = []
     for item in uploader_rows:
         title = item["title"]
-        meta = image_metadata.get(title, {"commons_metadata_status": "imageinfo_not_returned"})
+        meta = image_metadata.get(
+            normalize_title_key(title),
+            {"commons_metadata_status": "imageinfo_not_returned"},
+        )
         combined = {**item, **meta}
-        combined.update(classify_file(title, combined.get("mime_type") or item.get("mime")))
+        combined["mime_type"] = combined.get("mime_type") or item.get("mime")
+        combined["size_bytes"] = combined.get("size_bytes") or item.get("size")
+        combined["sha1"] = combined.get("sha1") or item.get("sha1")
+        combined["commons_revision_timestamp"] = (
+            combined.get("commons_revision_timestamp") or item.get("timestamp")
+        )
+        combined["commons_revision_uploader"] = (
+            combined.get("commons_revision_uploader") or item.get("user")
+        )
+        combined.update(classify_file(title, combined.get("mime_type")))
         combined["commons_file_title"] = title
         combined["commons_file_page_url"] = (
             "https://commons.wikimedia.org/wiki/" + quote(title.replace(" ", "_"), safe=":")
@@ -247,8 +266,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         sha1 = row.get("sha1")
         if sha1:
             sha_groups[str(sha1)].append(row["commons_file_title"])
-        license_counts[row.get("license_short_name_raw") or "missing"] += 1
-        mime_counts[row.get("mime_type") or "missing"] += 1
+        mime_counts[row.get("mime_type") or row.get("mime") or "missing"] += 1
         tractate_counts[row.get("tractate_hint_from_filename") or "not_parsed"] += 1
         status_counts[row.get("classification_status", "unknown")] += 1
 
@@ -263,6 +281,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         row for row in candidate_rows
         if (row.get("license_short_name_raw") or "").strip().lower() in {"cc0", "cc0 1.0", "cc-zero"}
     ]
+    for row in candidate_rows:
+        license_counts[row.get("license_short_name_raw") or "missing"] += 1
     return {
         "status": "metadata_only_candidate_inventory",
         "uploader_filter": USER_NAME,
@@ -277,7 +297,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "unique_sha1_count": len(sha_groups),
         "duplicate_sha1_group_count": len(duplicates),
         "duplicate_sha1_groups": duplicates,
-        "license_metadata_distribution_raw": dict(sorted(license_counts.items())),
+        "candidate_license_metadata_distribution_raw": dict(sorted(license_counts.items())),
         "mime_type_distribution": dict(sorted(mime_counts.items())),
         "tractate_hints_from_filenames": dict(sorted(tractate_counts.items())),
         "classification_distribution": dict(sorted(status_counts.items())),
