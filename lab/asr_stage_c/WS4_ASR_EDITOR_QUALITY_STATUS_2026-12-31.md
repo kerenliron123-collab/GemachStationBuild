@@ -411,3 +411,20 @@ No audio/transcript content was acquired, no inference/training/weights changed,
 The separately named `portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset` is a different, manually gated repository. The existing access-probe ledger reports that the connected account/token was not authorized for that dataset at the last actual row-access checks. No new grant evidence was supplied in this continuation, so no repeat access attempt was made. Its metadata export, current authorization, split counts and overlap with the old 694-row import remain **unverified / pending access**. Do not describe the Whisper 437-row audit as a completed Parakeet audit.
 
 The exact distinction is retained for future continuation: Whisper Eval = fully exported and rejected due to full Train overlap; Parakeet = separate gated candidate with prior access denial and no completed export.
+
+
+## Meirushuli Wikisource crosswalk completed — 31 December 2026
+
+Report: `lab/asr_stage_c/MEIRUSHULI_TOSAFOT_WIKISOURCE_CROSSWALK_2026-12-31.md`. Actions run [53026174391](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026174391) succeeded; artifact `18354509790`, SHA-256 `7990fdc725c348c3d032b700969b15e6042840456f2d6967c564bf294f8c7e89`.
+
+- From 3,457 Meirushuli Tosafot audio candidates, 3,298 link to an author Wikisource subpage. The corrected page-ID-based crawler fetched all 726 unique author subpages.
+- 2,999 candidate rows have an exact filename-stem match followed by a nearby `תמלול` marker; 299 have the filename but no nearby marker. These are candidate locators only, not verified spoken transcripts.
+- The 159 rows without an author subpage break down into 52 with another/public Wikisource usage and 107 with no Wikisource usage.
+- Exact-marker candidates map to 691 distinct Wikisource page IDs and 2,998 distinct source-label strings.
+- Wikisource `rightsinfo` reports CC BY-SA 4.0 for the text layer. Commons audio file metadata reports CC0 1.0 separately. Neither layer has project approval; no audio/transcript payloads or text contents were saved.
+- Three unique pages (20 candidate rows) explicitly carried `לא בדוק`; absence of this marker elsewhere does not establish human review. No full audio was listened to or aligned.
+- A 100-row review-priority queue was generated (25 each from Shabbat, Eruvin, Pesachim and Berakhot, 60–600 second listed duration, one per page/source label); this is not a set of 100 independently verified recordings.
+
+Current approvals remain: local audio SHA-256 = 0; independent recording hashes approved = 0; rights-cleared pairs = 0; human-reviewed references = 0; training approvals = 0. Fresh WER/CER/S/D/I/latency remain unavailable. Portal Whisper Eval is still rejected due to 437/437 row overlap with official Train; Parakeet remains a separate gated dataset with access unverified/no grant change. Gimmel stays disabled because Validation CER regressed.
+
+Next gate: approve the paired rights route (CC0 audio plus independently pinned public-domain Tosafot text, or explicit approval of Wikisource CC BY-SA 4.0 and ShareAlike implications). Only after this, acquire a bounded candidate sample, compute local full-file SHA-256, listen to full recordings and conduct blinded human text review.
