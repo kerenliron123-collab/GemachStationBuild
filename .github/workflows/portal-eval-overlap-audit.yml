@@ -1,4 +1,4 @@
-name: Portal Eval full recording overlap audit
+# Reproducible research-only audit; the workflow is intentionally limited to this research branch.\nname: Portal Eval full recording overlap audit
 on:
   push:
     branches:

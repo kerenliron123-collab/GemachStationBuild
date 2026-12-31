@@ -140,3 +140,16 @@ The CTC beam results are from the same historical split and are not a new indepe
 - Fresh benchmark: **BLOCKED**. No new WER/CER/S/D/I or latency values; do not reuse historical 73-clip scores.
 - Gimmel: still disabled because its Validation CER regressed despite a WER gain (80.44% → 77.06% WER; 32.81% → 32.98% CER). Both metrics must be non-regressing.
 - Model choices and four separate domain labels remain unchanged. No audio download, inference, training, weight update, main/production edit, merge or deployment occurred in this continuation.
+
+
+## WS4 Portal Eval result — complete metadata export and old-corpus overlap (31 December 2026 evening)
+
+See `PORTAL_EVAL_RECORDING_OVERLAP_REPORT_2026-12-31.md`.
+
+- Export: 437/437 Eval rows, 0 missing/duplicate row indexes. Parquet column projection read only six identity metadata leaves; audio/transcript/text columns were not read. Range support and stable main/Parquet revisions verified. Workflow [53003897774](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53003897774), artifact [18346001176](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53003897774/artifacts/18346001176).
+- Old baseline: full original import 694; Train 549, Validation 72, Test 73. Old full import contains 434 unique sources, recording IDs, entry IDs and source-audio hashes.
+- Exact overlap: 280 rows / 205 source groups; old split distribution Train 225, Validation 25, Test 30. The same 280 rows match both exact source and entry IDs.
+- Pending: 157 rows / 121 source groups not matched to old import. These remain pending, not independently verified. No audio hashes or source_id/recording_id in Eval metadata.
+- Rights-approved rows: 0; human-reviewed labels: 0; fresh ASR inference and metrics: blocked. No fresh Test admitted.
+- Stage-C [53003897775](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53003897775): success. 110 Python tests, 88 Node tests and compileall passed.
+- Existing Gimmel gate remains blocked by CER regression despite WER improvement.
