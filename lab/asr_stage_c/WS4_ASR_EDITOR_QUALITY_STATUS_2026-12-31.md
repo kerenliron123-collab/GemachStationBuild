@@ -450,3 +450,22 @@ Updated branch head before these reports: `8315334dc6ba1104bc64aae1d0b1eb9ae6674
 - Workflow artifact: `approved-source-editor-extension-private`, ID `18355083813`, SHA-256 `5e30867eb80215997190e3a960bac41a1d1aa5018b4d50badb5c18c2c8eb6e18`.
 
 These are research/isolated browser tests, not production deployment or ASR accuracy evidence. No model inference or weights changed. The current benchmark remains blocked: 0 approved independent recording hashes, 0 fresh human-reviewed test references, and no fresh WER/CER/S/D/I/latency. Historical Gimmel Validation still regresses CER and remains disabled.
+
+
+## One Meirushuli candidate rights-screened, reference-located and integrity-verified — 31 December 2026
+
+Detailed record: `lab/asr_stage_c/MEIRUSHULI_PESACHIM_49A_5_SOURCE_RECORD_2026-12-31.json`; technical report: `lab/asr_stage_c/MEIRUSHULI_PESACHIM_49A_5_TECHNICAL_QA_2026-12-31.md`.
+
+A single audio file, `תוס_פסחים_3_מט_א_ושורפו_לפני_הבירה.ogg`, passed individual page-level rights screening: its Commons page identifies `מאירושולי`, `Own work`, CC0 1.0, 830,468 bytes and 1:51 duration. The linked Wikisource page contains the exact `תמלול` locator; its CC BY-SA 4.0 page layer is **not** being used as the reference text.
+
+Sefaria API verification identified the exact canonical reference `Tosafot on Pesachim 49a:5`. The selected Hebrew version is `Vilna Edition`, source NLI catalogue `NNL_ALEPH001300957`, license Public Domain. The API response for the canonical segment states `heVersionTitle=Vilna Edition`, `heLicense=Public Domain` and contains the candidate anchor. Both dot and colon URL notations resolve to the same canonical ref and same payload hash.
+
+Single-file technical QA [run 53029724192](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53029724192) succeeded:
+- Commons SHA-1 verified: `4946fb458b52ca7f3bc011f5fb11ff20fa54e1bc`.
+- Local SHA-256: `167b51dc52ef1a4bf2262591d288bed528d1d8d370ec2350f086ca243336157b`.
+- Ogg/Vorbis, 48 kHz, stereo, 111.12 seconds.
+- Artifact ID `18355897276`, SHA-256 `13ea7c3e35cb3b415ebe4eb4895974a3e0958520a8f583c30f28ac3dfe6ff167`.
+
+Boundary: this is **one** candidate in `tosafot_reading`, not a spontaneous shiur, not an independently approved test item and not training-approved. Full audio listening and human alignment against the pinned Vilna text with all ASR predictions hidden have not started. No ASR inference, WER/CER/S/D/I, latency or weight training occurred. Project training approval remains false; Test admission remains false. Do not count this item toward the 20-recording gate until the full listening, text review and split-leakage checks pass.
+
+The broader benchmark remains at 0 approved independent recording hashes and 0 fresh human-reviewed Test references. Portal Whisper Eval remains rejected due to 437/437 overlap with official Train; Portal Parakeet remains separately gated with access not newly granted. Gimmel remains disabled due to the prior CER regression.
