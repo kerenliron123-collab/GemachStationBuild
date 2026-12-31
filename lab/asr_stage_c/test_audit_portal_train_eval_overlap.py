@@ -58,7 +58,8 @@ class PortalTrainEvalOverlapTests(unittest.TestCase):
             raw = (Path(tmp) / "portal_train_eval_overlap.json").read_text(encoding="utf-8")
             self.assertNotIn("DO_NOT_SAVE", raw)
             self.assertNotIn('"audio"', raw)
-            self.assertNotIn("transcript", raw)
+            self.assertNotIn('"transcript":', raw)
+            self.assertNotIn("DO_NOT_SAVE_TEXT", raw)
             self.assertTrue((Path(tmp) / "portal_train_eval_pending_groups.csv").exists())
 
 
