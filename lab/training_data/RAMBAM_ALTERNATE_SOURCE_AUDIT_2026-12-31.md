@@ -497,3 +497,32 @@ Important interpretation:
 - The Wikisource page for Beit Habechirah is explicitly marked unreviewed. The Avadim opening also agrees with the separate Daat text. These are textual comparison aids only; no source license or training permission is inferred from their availability.
 
 Controls remain unchanged: no OCR text or source text was exported or committed; no source-text hash was created; no source entered the dataset; no training, LoRA, weight change, blind-set access, main/production edit, or merge occurred. Both passages remain exact_character_transcription_verified=false, commentary_separation_fully_verified=false, and training_authorized=false.
+
+
+## 20. Revision-2 word-box filtering — commentary and next-halakhah exclusions
+
+A second visual pass inspected the selected word boxes themselves, rather than only the enclosing rectangular crop. It found contamination in the first geometry masks and produced revision-2 filtered line selections.
+
+### A. Beit Habechirah 4:1 — volume III / printed p.9
+
+- Original candidate: 237 boxes / 33 hOCR lines.
+- Visual review identified the HaRaavad heading/note fragments on hOCR lines **95, 99 and 101**. These are now excluded.
+- The following halakhah begins at hOCR line **108** and continues through the lower selected lines; lines **108-112 and 114-121** are excluded from this halakhah-א mask.
+- Retained lines: **75-85 and 102-107**.
+- Revision-2 geometry: **112 word boxes / 17 lines**, filtered union [819,1378,2197,2463].
+- The remaining word-box count is below the 118 tokens in the comparison print transcription. This is a coverage gap, not a claim that exactly six particular words are missing; tokenization and hOCR word segmentation can differ. The passage therefore remains incomplete and not exact-transcription-verified.
+
+### B. Avadim 1:1 — volume IV / printed p.61
+
+- Original candidate: 135 boxes / 15 hOCR lines.
+- hOCR line **52** contains the start of the following halakhah ב and is now excluded.
+- Retained lines: **38-51**.
+- Revision-2 geometry: **126 word boxes / 14 lines**, filtered union [866,1155,2039,2109].
+- The new overlay ends before the following halakhah. Exact full-text transcription and rights/edition checks remain pending.
+
+### Validation and limits
+
+- The canonical region map and validator now require these revision-2 counts, unions, included line indexes and excluded line indexes. The previous 237/33 and 135/15 figures are historical, superseded candidate masks and must not be treated as the active filtered result.
+- The exclusions are based on visual review of the scan/overlay. They reduce known contamination but do not establish complete semantic classification or full exact transcription.
+- OCR remains a diagnostic only. No raw OCR or source text has been committed, hashed, or imported.
+- All controls remain unchanged: no dataset import, training, LoRA, weight change, blind data access, main/production edit, or merge. Both passages remain pending rights/edition and exact-text gates.
