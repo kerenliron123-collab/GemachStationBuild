@@ -166,3 +166,12 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 - Rights decision CI [52624516651](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52624516651) passed: 15 decisions covered, 15 pending, 0 invalid, 0 training-authorized.
 - No dataset rebuild, source-text import, Train/Validation/Test change, Blind read, email send, SFT/LoRA run, or weight update occurred. Canonical Tanach.us Artifact `18328721142` remains unchanged.
 - The independent blind quality gate remains false; `execution_eligible_now=false`. Previous result remains 6 Memory wins, 2 Baseline wins, 12 ties; paired mean +0.20, 95% CI [−0.05, +0.45]. No execution is permitted.
+
+
+## Additional Bavli PD candidate — NLI Rieti manuscript, 31 Dec 2026
+
+- New review: [BAVA_METZIA_NLI_RIETI_MANUSCRIPT_REVIEW_2026-12-31.md](BAVA_METZIA_NLI_RIETI_MANUSCRIPT_REVIEW_2026-12-31.md).
+- NLI record `NNL_ALEPH990001072730205171` is a manuscript of Bava Metzia 72a–74a from the State Archives of Rieti. NLI states Public Domain Free Use, including commercial use, and supplies exact required credit: `State Archives of Rieti, The National Library of Israel. "Ktiv" Project, The National Library of Israel.`
+- The NLI page exposes a full-document download control and a Rosetta image preview (`FL138572573`); the preview was visually inspected. The full scan could not be retrieved in this pass, so no page count, file hash, or folio-to-image map is claimed.
+- Status: `metadata_verified_pending_full_scan_download_and_folio_text_mapping`; `training_authorized=false`; `dataset_imported=false`. This is a manuscript witness for 72a–74a, not a printed Vilna/Koren edition and not a replacement for active Bava Metzia 27a:1.
+- No text transcription, dataset change, email outreach, Blind access, SFT/LoRA, or weight update occurred.
