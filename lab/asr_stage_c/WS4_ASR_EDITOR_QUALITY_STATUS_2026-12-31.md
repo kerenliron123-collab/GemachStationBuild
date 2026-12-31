@@ -540,3 +540,16 @@ The previous 20-row pilot overlaps this sample and is superseded for aggregate c
 After the successful 100-row result, the workflow sample was expanded to `--per-tractate 100` (up to 400 total, 100 per tractate, unique daf/side page). Dedicated run [53033294039](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53033294039) is queued on current branch head `e36fd3b3af338d282b3854ae33f8cf365cd50876`. It has not started yet, so no new 400-row result is available.
 
 The Stage-C test suite passed on the immediately preceding code/documentation head in run [53033282793](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53033282793). The crosswalk change only alters the per-tractate metadata sample size; no source code, model or editor runtime changed. Do not count the 400-row run as complete until its artifact is published and inspected. All audio/listening/training/split approvals remain zero.
+
+
+## Full Meirushuli Sefaria crosswalk audit — 390 unique daf pages
+
+Artifact [18358920764](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53033294039/artifacts/18358920764), run [53033294039](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53033294039), SHA-256 `6065701cc6b1d9ac10ff3a2003bca51de35a69ef26309d9920ba48678b5063de`. Full pending-row list and coverage analysis: `lab/asr_stage_c/MEIRUSHULI_SEFARIA_UNIQUE_PAGE_COVERAGE_2026-12-31.md`.
+
+- Actual output was 390 rows, not 400: Shabbat 100, Eruvin 100, Pesachim 100, Berakhot 90. The filtered Berakhot pool contains only 90 unique parseable daf/side pages under the current filename parser.
+- 360/390 exact unique segment locators, each separately fetched and verified as Hebrew Vilna Edition, NLI `NNL_ALEPH001300957`, Public Domain. Pending: 23 no exact incipit hit, 7 multiple-segment ambiguity.
+- Per tractate exact: Shabbat 92/100; Eruvin 95/100; Pesachim 98/100; Berakhot 75/90.
+- Independent output checks: 390 unique Commons SHA-1s/file titles/daf refs; no duplicate canonical ref among the 360 successes; no success with missing segment hash or wrong/missing segment rights metadata.
+- The 2,999 exact filename+nearby-marker rows yield 2,944 parseable candidate rows and 692 distinct unique daf/side pages. 55 marker rows remain unparsed under the current rules. Thus after the 390-page pass, 302 distinct pages remain: 178 Shabbat, 100 Eruvin, 24 Pesachim, and 0 Berakhot.
+- Follow-on run [53036170110](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53036170110) is using the previous 390-page output as an exclusion list. At last poll, its tests/downloads passed and page/segment queries were still running; no follow-on result is claimed yet.
+- All audio/listening/human alignment/project training/split approvals remain 0. No inference/training/weight changes.
