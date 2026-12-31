@@ -215,3 +215,13 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 ### הצעד הבא היחיד למסלול רייטי
 
 להשיג את מזהה `RecordId` הדיגיטלי הנכון או את רצף הדפים דרך מציג Ktiv/הורדת הפריט הרשמית של NLI. אין להניח ש-`NNL_ALEPH990001072730205171` הוא RecordId; הוא DOCID/מזהה הקטלוג שבו השתמשנו עד כה. אם הנתיב הרשמי אינו זמין, יש לעבור למועמד בבלי אחר שמאפשר סריקה מלאה ומיפוי ישיר, ולא לבזבז עוד בקשות על אותם נתיבי NLI החסומים.
+
+
+## Rambam Hebrew OCR pilot — 31 December 2026
+
+- Tesseract 5.5.0 with Hebrew support (heb) was tested on enlarged crops of the two visually confirmed scans.
+- Beit Habechirah 4:1 (Vol III, p.9): 43/46 opening tokens aligned with the Wikisource **print** text; the first 29 tokens were an exact prefix. The reference page is marked unreviewed; this is corroboration, not full transcription approval.
+- Avadim 1:1 (Vol IV, p.61): 49/50 opening tokens aligned with Wikisource **print** text; the single OCR confusion is visually resolved from the scan. The opening also agrees with Daat's transcription.
+- These are opening-sample agreement figures only, not full-page CER/WER and not proof of complete commentary separation. OCR output was not saved to the repository or added to the dataset.
+- Exact full-text verification, deterministic exclusion of every note/commentary word, edition/colophon identification, and rights clearance remain pending. Keep both records training_authorized=false; no data import, training, LoRA, or weight update.
+- Details and limitations: [Rambam alternate-source audit, section 19](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#19-read-only-hebrew-ocr-spot-check--31-december-2026).
