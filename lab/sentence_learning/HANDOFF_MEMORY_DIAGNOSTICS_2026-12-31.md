@@ -309,3 +309,13 @@ NLI מסמן את הרשומה Public Domain – Free Use, ומתיר כל שי�
 הטיוטה לא נשלחה.
 
 הצעד הבא: להשיג כרך 2 בלבד או Manifest/page list, לזהות ספר קנין והלכות עבדים, לבדוק דפים פגומים/מצונזרים, להפריד גוף רמב"ם מהמפרשים ולחשב SHA. עד אז 0/60, ואין OCR חדש, inference, Blind, GPU או אימון.
+
+
+## רמזי עלים מודפסים לכרך Bragadin 1550 — 31 בדצמבר 2026
+
+קטלוגים נותנים רמזי מיפוי:
+- Winner's Auctions Lot 34: החלק הכולל Kinyan, Mishpatim, Shoftim ו-Sefer HaMitzvot מתואר בעלים 586–767, ולאחריהם [1] 2–41.
+- Sotheby's Lot 168, המקושר לרשומת NLI, מתאר Volume II כ-Hafla'ah–Shoftim, 376 folios, [393]–[768].
+- Sotheby's lists censoring/repair issues at folios 395, 491, 512, 541, 564, 579–580, 582–583, 642, 648–649, 672, 713, 728, 746, 750 and 762–763.
+
+אלה רמזי מיקום מודפסים בלבד; אין להמיר אותם ל-PDF indices בלי page map של הסריקה. לאחר קבלת volume II יש למפות את המעבר Nezikin→Kinyan, לאתר Hilchot Avadim, לתעד front/back לכל folio ולבדוק את כל הפגמים הרשומים לפני קביעת דיוק הטקסט.
