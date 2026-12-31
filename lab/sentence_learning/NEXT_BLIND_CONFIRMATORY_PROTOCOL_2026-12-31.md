@@ -234,3 +234,15 @@ No source has full permissions; **0/60**. No PDF retrieved, scan page mapped, OC
 - Halacha Brura Part IV (369 pp/37MB) נשאר יעד ההשגה הראשי; link target/HebrewBooks ID and rights audit still pending.
 
 No source added to train or blind set. 0/60 fully permitted; no OCR, extraction, SHA, retrieval, inference, blind, GPU or training.
+
+
+## Exact Bragadin 1550 copy identification — BL 1918.e.2 — 31 December 2026
+
+Three catalog/research records converge on the same Bragadin copy:
+- Wellcome record hddqg6dr: Bragadin, Venice 1550, 2 volumes / 768 leaves, digitized by Brill from microfiche of British Library original BL 1918.e.2; subscriber-only; missing title page vol. I and leaves 34, 41, 443, 671.
+- Bibliographic title list: BL 1918.e.2, 26 microfiches, order MA-49.
+- Typographic study identifies BL 1918e2 as Bragadin 1550 and describes a specimen leaf from Hilchot Yesodei Torah, not Kinyan.
+
+This identifies the exact historical copy but not its public availability. The Brill surrogate is subscriber-restricted; do not extract or use it in train/blind without appropriate rights. Target a public HebrewBooks PDF of Part IV Kinyan–Shoftim through Halacha Brura; link ID remains undiscovered. 
+
+No scan/page mapping or permission is gained; 0/60 new sources remain fully authorized.
