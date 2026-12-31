@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-DOMAINS = {"gemara_shiur", "gemara_reading", "torah_reading"}
+DOMAINS = {"gemara_shiur", "gemara_reading", "tosafot_reading", "tanakh_reading", "torah_reading"}
 SPLITS = {"train", "validation", "test"}
 REVIEW_METHODS = {"listen_and_correct", "listen_verified_verbatim", "double_review_adjudicated"}
 
