@@ -1,4 +1,4 @@
-name: Probe NLI IIIF manifest routes for Romm multivolume Talmud set
+name: Export NLI Romm Talmud IIIF manifest page map
 on:
   push:
     branches:
@@ -10,9 +10,9 @@ on:
 permissions:
   contents: read
 jobs:
-  probe:
+  map:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,12 +20,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Probe NLI record-path and DOCID-path routes
+      - name: Fetch full NLI IIIF manifest and derive page map
         run: python lab/training_data/probe_nli_presentation_routes.py
-      - name: Upload NLI manifest route report
+      - name: Upload manifest and 193-page locator map
         uses: actions/upload-artifact@v4
         with:
-          name: nli-romm-multivolume-presentation-routes
-          path: build/nli-romm-presentation-routes/report.json
+          name: nli-romm-iiif-manifest-page-map
+          path: build/nli-romm-manifest-page-map/
           if-no-files-found: error
           retention-days: 30
