@@ -38,12 +38,21 @@ jobs:
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           path: artifacts/wikisource
-      - name: Map a balanced candidate sample to canonical Vilna segments
+      - name: Download previous 390-page Sefaria mapping for exclusion
+        uses: actions/download-artifact@v4
+        with:
+          name: meirushuli-sefaria-candidate-crosswalk-53033294039
+          run-id: 53033294039
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: artifacts/previous
+      - name: Map only remaining unique daf pages to canonical Vilna segments
         run: |
           python lab/asr_stage_c/map_meirushuli_candidates_to_sefaria.py \
             --input artifacts/wikisource/meirushuli_wikisource_text_crosswalk.jsonl \
             --output artifacts/sefaria/meirushuli_sefaria_segment_crosswalk.jsonl \
-            --per-tractate 100 \
+            --per-tractate 500 \
+            --exclude-existing artifacts/previous/meirushuli_sefaria_segment_crosswalk.jsonl \
             --sleep-seconds 0.5
       - name: Upload metadata-only mapping
         uses: actions/upload-artifact@v4
