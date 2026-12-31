@@ -1,0 +1,31 @@
+name: Probe documented NLI Presentation routes for Rieti manuscript
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_nli_presentation_routes.py
+      - .github/workflows/probe-nli-presentation-routes.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test all documented NLI manifest route variants
+        run: python lab/training_data/probe_nli_presentation_routes.py
+      - name: Upload route probe report
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-presentation-route-probe-rieti
+          path: build/nli-presentation-route-probe/report.json
+          if-no-files-found: error
+          retention-days: 30
