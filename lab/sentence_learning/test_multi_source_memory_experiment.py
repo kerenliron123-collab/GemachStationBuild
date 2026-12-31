@@ -300,6 +300,12 @@ class MultiSourceMemoryTests(unittest.TestCase):
             )
             self.assertTrue((Path(tmp) / "db" / "reports").exists())
 
+    def test_duplicate_approval_ids_are_rejected_before_lookup_map_overwrite(self):
+        first = self.rows()[0]
+        duplicate = dict(first)
+        with self.assertRaisesRegex(ValueError, "Duplicate source approval record"):
+            select_approved_records([first, duplicate], self.permissions([first]))
+
     def test_duplicate_source_approvals_are_rejected(self):
         first = self.rows()[0]
         duplicate = dict(first, approval_id="approval-a-duplicate")
