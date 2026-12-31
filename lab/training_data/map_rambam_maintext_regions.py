@@ -194,20 +194,23 @@ def parse_page(item_id: str) -> dict:
     server, directory = get_archive_paths(item_id)
     html_start, html_end, index_raw, index_gzip = get_page_html_range(item_id, leaf)
 
-    hocr_url = f"https://{server}{directory}/{item_id}_hocr.html"
-    headers = {"Range": f"bytes={html_start}-{html_end - 1}"}
-    fragment, status, response_headers = request_bytes(
+    # IA's file servers reject HTTP Range for the large hOCR derivative.
+    # Download it once into memory, then retain only the selected page slice.
+    # The full OCR file is never written to disk or uploaded as an artifact.
+    hocr_url = f"https://archive.org/download/{item_id}/{item_id}_hocr.html"
+    full_hocr, status, response_headers = request_bytes(
         hocr_url,
-        limit=(html_end - html_start) + 4096,
-        headers=headers,
+        limit=300 * 1024 * 1024,
     )
-
-    content_range = response_headers.get("content-range")
-    if status != 206 or not content_range:
+    if html_end > len(full_hocr):
         raise RuntimeError(
-            f"server did not honor page-specific Range request (status={status}, "
-            f"Content-Range={content_range!r}); refusing to download full hOCR"
+            f"page byte range ends at {html_end}, but hOCR file contains only {len(full_hocr)} bytes"
         )
+    fragment = full_hocr[html_start:html_end]
+    if not fragment:
+        raise RuntimeError("selected page-specific hOCR slice is empty")
+    content_range = f"bytes {html_start}-{html_end - 1}/{len(full_hocr)}"
+
 
     parser = PageLineParser()
     parser.feed(fragment.decode("utf-8", errors="replace"))
@@ -286,11 +289,13 @@ def parse_page(item_id: str) -> dict:
         "ia_leafNum": leaf,
         "printed_page": config["printed_page"],
         "hocr_html_byte_range": [html_start, html_end],
+        "hocr_file_bytes": len(full_hocr),
+        "hocr_file_sha256": hashlib.sha256(full_hocr).hexdigest(),
         "hocr_fragment_bytes": len(fragment),
         "hocr_fragment_sha256": hashlib.sha256(fragment).hexdigest(),
         "page_index_sha256": hashlib.sha256(index_raw).hexdigest(),
         "hocr_http_status": status,
-        "hocr_content_range": content_range,
+        "hocr_page_slice_range": content_range,
         "page_bbox": parser.page_bbox,
         "ocr_line_count": len(parser.lines),
         "word_box_count": sum(len(line["words"]) for line in parser.lines),
