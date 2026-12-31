@@ -428,3 +428,12 @@ Report: `lab/asr_stage_c/MEIRUSHULI_TOSAFOT_WIKISOURCE_CROSSWALK_2026-12-31.md`.
 Current approvals remain: local audio SHA-256 = 0; independent recording hashes approved = 0; rights-cleared pairs = 0; human-reviewed references = 0; training approvals = 0. Fresh WER/CER/S/D/I/latency remain unavailable. Portal Whisper Eval is still rejected due to 437/437 row overlap with official Train; Parakeet remains a separate gated dataset with access unverified/no grant change. Gimmel stays disabled because Validation CER regressed.
 
 Next gate: approve the paired rights route (CC0 audio plus independently pinned public-domain Tosafot text, or explicit approval of Wikisource CC BY-SA 4.0 and ShareAlike implications). Only after this, acquire a bounded candidate sample, compute local full-file SHA-256, listen to full recordings and conduct blinded human text review.
+
+
+## Sefaria Vilna Edition — potential public-domain Tosafot reference route (31 December 2026)
+
+A promising alternative to the Wikisource text layer was identified. The Sefaria `Tosafot on Pesachim` collection lists the Daf 49a Tosafot entries (4, 5, 6, 10, 17); its metadata for the Vilna Edition names NLI as source, Sefaria as digitizer, and labels that Hebrew version Public Domain. The Meirushuli sample filename referring to `ושורפו לפני הבירה` appears to locate the passage under Pesachim 49a:5, with a secondary catalogue identifying the second comment as 49a:5:2.
+
+This is **not yet an approved reference source**: the exact canonical Sefaria segment/page and its version metadata still need to be recorded for each chosen file; exact audio-to-text alignment also remains unverified. Exclude English translations and modern annotations. If the precise Vilna segment is confirmed, the preferred rights path may be CC0 Commons audio paired with the Public Domain classical Hebrew text, avoiding the Wikisource CC BY-SA 4.0 text layer.
+
+No audio was downloaded or listened to; no local audio hashes or human reviews were created. Rights/training approvals remain 0; no new test/metrics. The next gate is a source-level rights/reference choice, then a small human-reviewed sample only after that choice is closed.
