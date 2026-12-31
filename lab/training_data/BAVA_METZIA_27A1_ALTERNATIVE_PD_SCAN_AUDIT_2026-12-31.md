@@ -188,3 +188,25 @@
 - BSB, Download Options / MDZ: https://www.digitale-sammlungen.de/en/p/7455edd7-40d8-44ec-8314-6307884e71b2
 
 No source approval, rights change, text import, source replacement, split change, training or weight update.
+
+## תיקון והרחבת חלופות בבא מציעא כ״ז ע״א:א׳ — כתב־יד מינכן 95 עם PDM פרטני — 31.12.2026
+
+העדכון מוסיף עד כתב־יד שמופה ישירות לדף 27a:1:
+- Sefaria Manuscripts API מחזיר עבור `Bava_Metzia.27a.1` שלושה עדים, ובכולם `anchorRefExpanded` כולל את המקטע.
+- כתב־יד מינכן 95, שנת 1342, מזוהה ברישום הרשמי של Bayerische Staatsbibliothek כ-`bsb00003409`, סימול `Cod.hebr. 95`.
+- Sefaria page ID `Cod. hebr. 95 pg. 0598` תואם ל-BSB IIIF canvas 598, תווית `297v (0598)`; מזהה העמוד: `https://api.digitale-sammlungen.de/iiif/presentation/v3/bsb00003409/canvas/598`.
+- מניפסט BSB הפרטני מציג PDM 1.0. הצהרת הייחוס במניפסט מזהה את Bayerische Staatsbibliothek כמחזיקה וכמבצעת הדיגיטציה. תנאי BSB מבהירים כי תמונות המסומנות PDM ניתנות להורדה ולשימוש חופשי.
+- קובץ BSB המקורי נבדק והושווה לקובץ Sefaria: 1,433 התאמות SIFT שעברו ratio test, מהן 1,400 inliers ב-RANSAC; התאמה זו מאמתת כי אלו עיבודים של אותו צילום עמוד. אין בכך קולציה תו־לתו של טקסט המקטע מתוך כתב־היד.
+- לכן כתב־יד מינכן 95 הוא כעת **המועמד המועדף מבחינת זכויות שכבת הסריקה** עבור עיון וקולציה עצמאיים של 27a:1. הוא עדיין אינו מקור מאושר ל-SFT: חסרה קולציה ידנית/עצמאית של המקטע המדויק, איתור מדויק של גבולות גוף הטקסט והפרדת שוליים/גליונות, ואישור תעתיק.
+
+עדכוני חלופות נוספים:
+- Sefaria ממפה גם את דפוס בומברג ונציה 1523 ואת דפוס וילנא–ראם 1880–1886. תמונותיהם ב-Sefaria נבדקו חזותית ומציגות את דף כ״ז ע״א ואת תחילת המקטע. עם זאת, לבומברג עדיין אין חיבור חד-חד-ערכי של תמונת Sefaria לרשומת NLI/Rosetta בעלת זכויות פרטניות.
+- מניפסט IIIF של NLI לרשומה המאוחדת `NNL_ALEPH21215750050005171` מחזיר Public Domain Free Use וייחוס `מאוסף הספרייה הלאומית`, ומזהה דפוס וילנא–ראם, 1880–1886. אבל שלוש תמונות NLI שנבדקו תחת תוויות `0027_M`, `0127_M`, `0227_M` לא תואמות חזותית לתמונת Sefaria Romm של 27a; לכן לא קבענו שהן אותו עותק/אותו עמוד. הרישיון של המניפסט אינו מועתק אוטומטית לתמונת Sefaria.
+- סריקת Duke/IA נשארת pending, ותשובת Duke עדיין לא התקבלה.
+
+החלטה:
+- כתב־יד מינכן 95: `scan_level_pdm_verified`; `text_segment_collation_pending`; `training_authorized=false`.
+- בומברג: `image_anchor_verified`; `item_level_rights_pending`.
+- וילנא–ראם / NLI: `catalog_manifest_pd_verified`; `exact_s efaria_image_to_nli_canvas_match_unverified`.
+- Duke/IA: `pending_item_specific_rights`.
+- לא נוצר תמלול, לא יובא נתון, לא הוחלף מקור ולא שונו weights/splits/Blind.
