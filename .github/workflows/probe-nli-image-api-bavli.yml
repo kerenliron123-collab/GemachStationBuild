@@ -29,7 +29,7 @@ jobs:
             --image-id FL228883508 \
             --large-width 5247 --output-dir build/nli-bavli-image-api
           python lab/training_data/probe_nli_iiif_image_api.py \\
-            --image-id FL78498351 \\
+            --image-id FL78498351 \
             --large-width 2400 --output-dir build/nli-pd-bavli-record-image-api
       - name: Upload IIIF image API report and previews
         uses: actions/upload-artifact@v4
