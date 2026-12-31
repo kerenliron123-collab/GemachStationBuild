@@ -161,3 +161,19 @@ See `PORTAL_EVAL_RECORDING_OVERLAP_REPORT_2026-12-31.md`.
 - Official result: 437 rows / 326 source groups; 280 overlapping rows / 205 groups; 157 pending rows / 121 groups. `no_overlap_claimed=false`, `ready_for_human_review=false`.
 - Latest checked Stage-C run [53004622574](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53004622574) passed on branch head `763caad1ac56315365dff9bba4e6dea2cec423dd`. The validation job's ASR test/compileall step and editor Node step both passed.
 - Do not treat 121 pending source groups as independent recordings. No recording hashes, per-recording rights, blind human labels, new inference metrics or latency are available. Gimmel remains gated by CER regression.
+
+
+## Pending-source alias audit — 31 December 2026 late update
+
+Detailed report: `lab/asr_stage_c/PORTAL_EVAL_PENDING_SOURCE_ALIAS_AUDIT_2026-12-31.md`.
+
+- Compared all 121 pending Eval source filenames with all 434 old source filenames from the complete 694-row old import.
+- In addition to the auditor's exact match check, applied deterministic Unicode NFKC/casefold, path-basename, punctuation/separator normalization, and extension-stripped stem checks.
+- No additional alias matches were found: 0 normalized-basename matches and 0 stem matches.
+- The pending groups contain 157 Eval rows. 31 groups contain multiple Eval rows (67 rows total; maximum 4 rows in a group); the other 90 groups are single-row groups. Therefore the 157 rows are not 157 independent recordings.
+- The pending filenames span 12 source-code families. This is a metadata observation only; it does not verify recording, speaker, rights, or independence.
+- Eval still lacks explicit `source_id`, `recording_id`, recording/audio hash and source-audio SHA-256. Different filenames can still alias the same underlying audio.
+- Decision unchanged: 280 rows / 205 groups are known overlap; 157 rows / 121 groups stay `pending_crosswalk_required`; 0 new independent recordings are approved. No review queue, audio, rights approval, inference, training, or weight changes.
+- Next decisive evidence is the source owner's authoritative SRT-to-audio registry/canonical IDs, or (only after per-recording rights approval) authorized audio plus SHA-256 comparison to the full old source-audio hash inventory.
+
+The report was committed to this research branch. No code or production file changed. No main update, merge or deployment.
