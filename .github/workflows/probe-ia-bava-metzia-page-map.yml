@@ -1,0 +1,31 @@
+name: Inspect IA page-number map for Duke Bava Metzia v16
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_ia_bava_metzia_page_map.py
+      - .github/workflows/probe-ia-bava-metzia-page-map.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch small page-number map and identify daf 27
+        run: python lab/training_data/probe_ia_bava_metzia_page_map.py
+      - name: Upload page map and targeted report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ia-duke-bava-metzia-v16-page-map
+          path: build/ia-duke-bava-metzia-page-map/
+          if-no-files-found: error
+          retention-days: 30
