@@ -1,0 +1,51 @@
+name: Locate Rambam passages in Internet Archive scan OCR
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/rambam-archive-scan-locator.yml
+      - lab/training_data/locate_rambam_ia_scan_pages.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rambam-archive-scan-locator-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  locate:
+    name: Locate \${{ matrix.volume }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - item_id: sefermishnehtora038800
+            volume: III
+          - item_id: sefermishnehtora048800
+            volume: IV
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile locator
+        run: python -m py_compile lab/training_data/locate_rambam_ia_scan_pages.py
+      - name: Download only OCR text and printed-page metadata; locate target fragments
+        run: |
+          python lab/training_data/locate_rambam_ia_scan_pages.py \
+            --item-id '\${{ matrix.item_id }}' \
+            --output 'build/rambam-ia-locator-\${{ matrix.volume }}.json'
+      - name: Upload locator metadata only (never upload OCR text)
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-ia-page-locator-volume-\${{ matrix.volume }}
+          path: build/rambam-ia-locator-\${{ matrix.volume }}.json
+          if-no-files-found: error
+          retention-days: 30
