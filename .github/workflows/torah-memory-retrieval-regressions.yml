@@ -31,6 +31,10 @@ on:
       - lab/sentence_learning/blind_evaluation_split_clean_candidates.json
       - lab/sentence_learning/blind_evaluation_split_clean_candidate_requests.jsonl
       - lab/sentence_learning/rambam_13_source_permission_request_matrix_2026-12-31.json
+      - lab/sentence_learning/rambam_13_inference_config_lock_2026-12-31.json
+      - lab/sentence_learning/rambam_13_inference_permissions.json
+      - lab/sentence_learning/prepare_rambam_prompt_hashes.py
+      - lab/sentence_learning/test_rambam_prompt_hashes.py
       - .github/workflows/torah-memory-retrieval-regressions.yml
   workflow_dispatch:
 
@@ -62,6 +66,7 @@ jobs:
             lab/sentence_learning/analyze_source_fidelity_errors.py \
             lab/sentence_learning/validate_rambam_source_approval_packet.py \
             lab/sentence_learning/rambam_volume_iv_ocr_probe.py
+            lab/sentence_learning/prepare_rambam_prompt_hashes.py
       - name: Verify approved runtime retrieval memory bundle
         working-directory: lab/sentence_learning
         run: node --test approved_source_retrieval.test.cjs
@@ -69,6 +74,17 @@ jobs:
         run: |
           python lab/sentence_learning/validate_runtime_memory_permissions.py
           python lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - name: Prepare per-source baseline and memory prompt hashes (no inference)
+        run: |
+          python lab/sentence_learning/prepare_rambam_prompt_hashes.py --output artifacts/rambam-prompt-hashes/rambam_13_prompt_hashes.json
+      - name: Upload reproducibility prompt-hash manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-13-prompt-hashes
+          path: artifacts/rambam-prompt-hashes/
+          if-no-files-found: error
+          retention-days: 30
       - name: Probe Internet Archive OCR and page images for five Slaves excerpts
         run: |
           python lab/sentence_learning/rambam_volume_iv_ocr_probe.py --output-dir artifacts/rambam-volume-iv-ocr-probe
@@ -89,3 +105,4 @@ jobs:
             test_sentence_lab \
             test_analyze_source_fidelity_errors \
             test_rambam_source_approval_packet
+            test_rambam_prompt_hashes
