@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from export_portal_eval_metadata import ExportBlocked, extract_record, report_for, write_outputs
+from audit_portal_source_overlap import inspect_new_row
 
 
 class PortalEvalMetadataExportTests(unittest.TestCase):
@@ -48,6 +49,26 @@ class PortalEvalMetadataExportTests(unittest.TestCase):
         self.assertEqual(rec["identity"]["source_id"], "s-0")
         self.assertEqual(rec["identity"]["entry_id"], "e-0")
         self.assertEqual(rec["identity"]["recording_id"], "r-0")
+
+
+    def test_export_record_is_compatible_with_existing_overlap_auditor(self):
+        rec = extract_record({"row_idx": 7, "row": {
+            "id": "portal-row-7",
+            "metadata": {
+                "source": "lesson-a.srt", "source_id": "lesson-a",
+                "entry_id": "entry-a-7", "id": "lesson-a",
+            },
+        }}, "owner/dataset", "rev", "default", "eval")
+        old = {
+            "sources": set(), "recording_ids": set(), "recording_hashes": set(),
+            "entry_ids": set(), "audio_hashes": set(), "source_audio_hashes": set(),
+        }
+        checked = inspect_new_row(rec, old)
+        self.assertEqual(checked["source"], "lesson-a.srt")
+        self.assertEqual(checked["source_id"], "lesson-a")
+        self.assertEqual(checked["entry_id"], "entry-a-7")
+        self.assertEqual(checked["lesson_id"], "lesson-a")
+        self.assertEqual(checked["overlap_status"], "pending_crosswalk_required")
 
     def test_missing_identity_is_explicit(self):
         rec = extract_record({"row_idx": 2, "row": {"metadata": {"quality_score": 0.9}}},
