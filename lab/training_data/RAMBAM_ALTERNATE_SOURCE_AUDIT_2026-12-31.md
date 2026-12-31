@@ -607,3 +607,31 @@ This is materially stronger than the generic Commons file date: it is a catalogu
 - **Text and layout:** no change; the two passage masks remain revision 2 and exact transcription/commentary separation are still pending.
 
 Accordingly, update the edition field to `catalogue_identified_title_page_unverified`, not `edition_unknown` and not `title_page_verified`. Keep `training_authorized=false` and `dataset_imported=false`. No source text or OCR was imported, no source-text hash created, and no training/LoRA/weight update, blind access, main/production edit or merge occurred.
+
+
+## 25. Visual title-page confirmation in both scanned volumes — 31 December 2026
+
+The first leaves of the two Commons PDFs were inspected as page images, not inferred from the catalog record. Both volumes contain the printed title page at **PDF page 7**.
+
+### Volume III — `sefermishnehtora038800`
+- Commons file: [Warsaw–Vilna Mishneh Torah, volume III](https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf)
+- Page image: [PDF page 7](https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf/page7-960px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf.jpg)
+- The image visibly presents the Hebrew title `משנה תורה`, `היד החזקה`, the author attribution to רבינו משה בר מימון ז״ל, and **חלק ג׳**. The lower imprint is bilingual and identifies **Wilna / וילנא**, the Rozenkrantz–Shriftzetser printing house, and **1900**.
+
+### Volume IV — `sefermishnehtora048800`
+- Commons file: [Warsaw–Vilna Mishneh Torah, volume IV](https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf)
+- Page image: [PDF page 7](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf/page7-960px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf.jpg)
+- The image visibly presents the same title and author attribution, **חלק ד׳**, and the same Vilna / Rozenkrantz–Shriftzetser imprint with **1900**.
+
+### First-leaf sequence and reconciliation
+
+For volume IV, the preceding scanned leaves inspected were: the bound cover (PDF p.1), University of Illinois bookplate (p.2), blank leaf (p.3), Internet Archive digitization sheet (p.4), library date slip (p.5), blank leaf (p.6), and the printed title page (p.7). Volume III's inspected sequence likewise places the printed title page at p.7; its preceding pages include the binding/ownership and digitization leaves, not a competing imprint.
+
+This visually confirms the edition-level MARC identification in section 24 for both exact scanned volumes. The prior edition state `catalogue_identified_title_page_unverified` is superseded by **`edition_and_title_page_visually_confirmed`** for volumes III and IV. The imprint is consistent with the MARC 260 field: Vilna, Rozenkrants and Shriftzetser, 1900; the source-edition OCLC remains 77310533.
+
+### Remaining separate gates
+
+- Title-page and bibliographic identity are now closed for these two scanned volumes; this does not certify every textual page or resolve the exact text transcription.
+- The scan's Commons Public Domain / PDM 1.0 designation remains scan-level evidence. The actual extract considered for use must still be limited to Rambam's base text; all commentaries, marginalia, editorial additions and independently licensed layers remain excluded or pending.
+- Revision-2 page masks remain candidates only: Beit Habechirah 4:1 = 112 boxes / 17 lines; Avadim 1:1 = 126 boxes / 14 lines. Exact transcription and deterministic commentary separation are still not approved.
+- Both passage records remain `training_authorized=false`; no dataset import, OCR/source text export, source-text hash, training, LoRA, weight update, blind-data access, main/production change or merge occurred.
