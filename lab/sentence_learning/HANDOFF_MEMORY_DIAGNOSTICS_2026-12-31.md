@@ -537,3 +537,30 @@ GitHub Actions run `53033853264` הסתיים בהצלחה על commit `5589ffe8
 המניפסט נשמר ב-`lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json`, Git blob SHA-1 `34a9e7f6d9bbdad07e96e504ea173670c14b9e21`. החישוב התבצע ללא network calls, ללא inference וללא יצירת blind packet. כל הגיבובים משולבים כעת במנעול המודל, במטריצה וב-13 רשומות ההרשאה.
 
 **מה עדיין חוסם inference:** source authority מלא (התעתיקים עדיין אינם מוגהים), גרסת שרת ההרצה ומדיניות generation_config האפקטיבית, קיבוע top_p/top_k/seed, ובדיקת split סופית. הלקוח הנוכחי שולח temperature=0.45 ו-max_tokens=1800 אך אינו שולח top_p/top_k/seed. לכן הגיבובים מוכנים לשחזור, אך inference נשאר לא פעיל.
+
+
+## אימות ריצה עדכנית, תיקון חבילת המקור וניקוי מסלול OCR כפול — 31 בדצמבר 2026
+
+GitHub Actions run `53037074529` הסתיים ב-`success` על commit `5c65838a3d27af39908773f2a0ef4bd592dff7b0`:
+- קומפילציית Python: PASS.
+- בדיקות Node למאגר השליפה: PASS.
+- מאמת הרשאות runtime: PASS — 38 הרשאות read-only ו-38 רשומות מקור תואמות; אפס הרשאות אימון; לא שונו משקולות.
+- מאמת הרשאות Blind: PASS — 22 הרשאות קיימות, 20 מקורות split-clean, שניים חסומים. שער 20 המקורות הקיים עבר, אך 13 מועמדי הרמב״ם נשארו requests ולא נכנסו למרשם Blind פעיל.
+- הכנת גיבובי prompts: PASS, מצב `source_specific_prompt_hashes_prepared_no_inference`; לא נשלחה בקשת inference.
+- OCR/image probe: PASS תפעולי. הארטיפקט `rambam-volume-iv-ocr-probe` (17.7 MB; artifact ID `18359431955`) מכיל תמונות leaves 341–343, page-number map, scandata ו-report. חיפוש OCR מילולי החזיר אפס התאמות, ולכן אין להציג את תוצאות החיפוש כראיה; המיפוי נשען על `page_numbers.json` והצילום עצמו.
+- בדיקות Python: **85 tests, OK**.
+
+עמוד 63 (leaf 343) נבדק כגבול פרק: המספר 63 וכותרת פרק שני נראים בצילום; לכן סוף א׳:ו׳ נמצא לפני תחילת הפרק הבא בעמוד 62. SHA-256 של תמונת leaf 343: `34f3dd21a1dcd2e17b475c050a9b29ae131a264c006b2b95c0b3942e66f9768b`.
+
+טבלת המקורות ב-`RAMBAM_13_SOURCE_APPROVAL_PACKET_2026-12-31.md` תוקנה כך שלא תציג עוד את חמשת סעיפי עבדים כ-pending page-map:
+- א׳:א׳, א׳:ב׳, א׳:ד׳, א׳:ה׳ — עמוד מודפס 61 / leaf 341.
+- א׳:ו׳ — עמודים 61–62 / leaves 341–342.
+
+**הגבלה שלא השתנתה:** זהו מיפוי חזותי בלבד. תעתיק ויקיטקסט אינו מוגה; אין טענה לזהות תו-מול-תו. לכן 13 היקפי inference ו-13 היקפי private blind evaluation עדיין מאושרים בידי המשתמש אך אינם פעילים; אין inference, blind packet, SFT/LoRA, GPU training או שינוי משקולות.
+
+נמחקו מהענף שני קבצים כפולים של locator פשוט שלא החזיר התאמות OCR:
+- `lab/sentence_learning/map_rambam_volume_iv_ocr_pages.py`
+- `.github/workflows/rambam-volume-iv-ocr-page-map.yml`
+המסלול היחיד שנשאר הוא `rambam_volume_iv_ocr_probe.py` וה-workflow הקיים שלו, שמפיק תמונות ודוח מלא.
+
+`main` נשאר ללא שינוי.
