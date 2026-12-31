@@ -1,0 +1,884 @@
+{
+  "schema_version": 1,
+  "study_id": "torah-rambam-confirmatory-blind-2026-12",
+  "status": "source_specific_prompt_hashes_prepared_no_inference",
+  "created_at_utc": "2026-12-31T20:48:17+00:00",
+  "source_count": 13,
+  "model_id": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+  "model_revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+  "model_revision_pinned": true,
+  "prompt_version": "sentence-lab-v3",
+  "sentence_lab_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+  "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+  "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+  "temperature": 0.45,
+  "max_tokens": 1800,
+  "response_format": {
+    "type": "json_object"
+  },
+  "stream": false,
+  "top_p": null,
+  "top_k": null,
+  "seed": null,
+  "runtime_engine_version": null,
+  "effective_generation_config_policy": null,
+  "source_reports": [
+    {
+      "source_id": "rambam-blind-candidate-152614424a12b51c",
+      "work": "Mishneh Torah, Torah Study",
+      "reference": "Mishneh Torah, Torah Study 1:4",
+      "source_text_sha256": "152614424a12b51ce5f136ba375424639e83128537ce9ee9eefd30066e08024c",
+      "source_text_length": 201,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1903,
+        "user_prompt_sha256": "a35724283c3081a977c1769634bc2c22d12a4460b060f1a548ffa9ee2c121694",
+        "messages_sha256": "9ee8a943b9b253e281308934e53c7dd5af2258582f74ec18aaf78dd420439898",
+        "request_body_utf8_bytes": 4696,
+        "request_body_sha256": "ae323f5bf52c0d0dc7bc775dc0f66a83ac5366f34d8cb8db2dc838ae49163451",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "152614424a12b51ce5f136ba375424639e83128537ce9ee9eefd30066e08024c",
+        "user_prompt_utf8_bytes": 2355,
+        "user_prompt_sha256": "4bbaf0594c4c8d72ad388f8a97040e24b6314bd2ecbb5be1cb64d6939e2edf18",
+        "messages_sha256": "9828cd38de8b8574566be20f7034375f553e33fddb73cacd86c9c29ad0f8f252",
+        "request_body_utf8_bytes": 5152,
+        "request_body_sha256": "d3a8939aab538e41d8de33dbe361bc95e5fd4eb8030724a4042bc5552ff8042a",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-3ebc46748be478c7",
+      "work": "Mishneh Torah, Slaves",
+      "reference": "Mishneh Torah, Slaves 1:5",
+      "source_text_sha256": "3ebc46748be478c7bb7cfa49fab7457ef6e6a7a454d45ee11fac32e23091f597",
+      "source_text_length": 149,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1814,
+        "user_prompt_sha256": "86146a8a13cf524519383af72cff0f30601197b165c3b2faa987130a825caf1b",
+        "messages_sha256": "58861023abf72870501440db9a6552ccf38c641e007ec7a0d7fb754be91d30b4",
+        "request_body_utf8_bytes": 4609,
+        "request_body_sha256": "2f11a6a39f3ca940922c534030a5674fd52f40e5821f92ac121a8c52cd67e6f1",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "3ebc46748be478c7bb7cfa49fab7457ef6e6a7a454d45ee11fac32e23091f597",
+        "user_prompt_utf8_bytes": 2177,
+        "user_prompt_sha256": "ed0ed4dc3b4dadb4c70635a8426d0786ff7146209aa1a1d5cf43ad0891cc0203",
+        "messages_sha256": "3f2264fa1b564d4c6132eca3ea9ef9cde6d3639866d979ee478a7be7caa6cbec",
+        "request_body_utf8_bytes": 4978,
+        "request_body_sha256": "410dd389f4afdae47fc11368ffe0b9f49225eb8a1f8be7c48fadeec3c0c26512",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-46bf6722d35983b6",
+      "work": "Mishneh Torah, Slaves",
+      "reference": "Mishneh Torah, Slaves 1:4",
+      "source_text_sha256": "46bf6722d35983b63e2cbba75402bb7cbb4c71ac343b75164a68f30ce6927159",
+      "source_text_length": 161,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1834,
+        "user_prompt_sha256": "e852184a7453c62ea18a59540826c33ec39d9cb1980c4ae85bb51411b1e7deba",
+        "messages_sha256": "0730d2f2923c118f561bb67f13cd443bd48687a0936ccfe60ae98dcba5c93e92",
+        "request_body_utf8_bytes": 4633,
+        "request_body_sha256": "4ec3360b7d42ed6161f70b535eebf42460fc3936b86dc7b2d3daac6e2467ec9e",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "46bf6722d35983b63e2cbba75402bb7cbb4c71ac343b75164a68f30ce6927159",
+        "user_prompt_utf8_bytes": 2217,
+        "user_prompt_sha256": "b84307beafa20d5f0242250c35d860d1221742e2578ea51faae39c1023ecbf71",
+        "messages_sha256": "1caa6160e9d3b30cdc82dfbb4c4c07722670d464389155e4d7298640f4f98bfc",
+        "request_body_utf8_bytes": 5026,
+        "request_body_sha256": "c9bba0f0ef32b8f47607809605eb2ce1c807446455a5907004dd57216c3132ec",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-4c9218e9a89c8565",
+      "work": "Mishneh Torah, Prayer and the Priestly Blessing",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:3",
+      "source_text_sha256": "4c9218e9a89c8565c469208e7fc3a85e837d3eeedce8f74ecc800f6131b79198",
+      "source_text_length": 231,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1960,
+        "user_prompt_sha256": "9c8bdacb96799da5e1afb52fbfa4f1bd94487b8b4fc1962e82d61777f3884efd",
+        "messages_sha256": "eac648ec56bd4636775fae03f1ef95ed9b177d9b42430608594d3fbe5bed1063",
+        "request_body_utf8_bytes": 4755,
+        "request_body_sha256": "cc4d8d5805e4c31070a4adad4234673a3e8d84bc7aac07053730435dfa8c20df",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "4c9218e9a89c8565c469208e7fc3a85e837d3eeedce8f74ecc800f6131b79198",
+        "user_prompt_utf8_bytes": 2469,
+        "user_prompt_sha256": "114d1b9257e302b0610c7eb0b6394e644f2dedd4e7003e059644e4a1f88c0e90",
+        "messages_sha256": "23917bd676a2ab31f585446b16401c1ce2431dbd1c5fbd742401859e9f4731dc",
+        "request_body_utf8_bytes": 5270,
+        "request_body_sha256": "30b2c30af5fd2d0962726ebbe714c2e7a7b3985d01aaad8263279cb5c175e3c3",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-57fc533d0905b581",
+      "work": "Mishneh Torah, Prayer and the Priestly Blessing",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:2",
+      "source_text_sha256": "57fc533d0905b5817e692e18c6a2c3f883e0ae53dd93bea6d8a09e233146c810",
+      "source_text_length": 253,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1998,
+        "user_prompt_sha256": "9ace6eddf26d337025664d479f05b4c07fd822944091c386778e998cb3b17b4b",
+        "messages_sha256": "53e27aa7c94399473c741c4e2548dafec95d3909e53cc769045c5c9f37652544",
+        "request_body_utf8_bytes": 4793,
+        "request_body_sha256": "1a5a1a15d9e4f625c75090e88a84841e13d06e0256980c60942c40fef585a224",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "57fc533d0905b5817e692e18c6a2c3f883e0ae53dd93bea6d8a09e233146c810",
+        "user_prompt_utf8_bytes": 2545,
+        "user_prompt_sha256": "48f6df4b668de622a7c3da248b02b45fb504e908374654e2a7f2f91b70780447",
+        "messages_sha256": "4861cc1e46643ca125cebbdf79ec9fa1ad6a4432f913d5359fb3b5c4c4300067",
+        "request_body_utf8_bytes": 5346,
+        "request_body_sha256": "359c766275133f3130f87dfaac4174441b06bcb8f19fb60b7e51bd31dc73aa9e",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-77f5453bbd23cdbb",
+      "work": "Mishneh Torah, Torah Study",
+      "reference": "Mishneh Torah, Torah Study 1:1",
+      "source_text_sha256": "77f5453bbd23cdbb6ffdd872ba6100776111f7d843e3fe659f5bd119dbf02891",
+      "source_text_length": 156,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1827,
+        "user_prompt_sha256": "f6a586be63db89d82db91c0665570d59e586507aa574f449b3154f66751470af",
+        "messages_sha256": "2605d57d58e216ddf5a1bd3d6a43a5d8c01dca292b594a94685a86c595b4f3a8",
+        "request_body_utf8_bytes": 4620,
+        "request_body_sha256": "5b3017d2298e26be83906bd1dfefd38c774d8c995c69c1ebbebc96284f3b7a88",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "77f5453bbd23cdbb6ffdd872ba6100776111f7d843e3fe659f5bd119dbf02891",
+        "user_prompt_utf8_bytes": 2203,
+        "user_prompt_sha256": "3b70b3d7745a6c20e4b906ee66a82a11dcd26e618d03003f7950cbce593ac1a3",
+        "messages_sha256": "a23c0a30c41e1b131cd75bb526f91fc1014794d3d8b8e39e21977d0627019a04",
+        "request_body_utf8_bytes": 5000,
+        "request_body_sha256": "24ec55ad1cce2ce44094527055685299e30b62360055a2b67632d9c98b489000",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-b0963318b0f0d4ba",
+      "work": "Mishneh Torah, Torah Study",
+      "reference": "Mishneh Torah, Torah Study 1:3",
+      "source_text_sha256": "b0963318b0f0d4ba38781103f3d8e8f6287147ac81e4238cc8a70852e9824f91",
+      "source_text_length": 232,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1965,
+        "user_prompt_sha256": "0b8c03ee6c2ed5917ea29aa02d6cd84f583eba438bd109ca81ad461ef8a369b6",
+        "messages_sha256": "13e6da5a5ef8c91c94bab5e5178550167e298c13e2466763f72496245fe699d9",
+        "request_body_utf8_bytes": 4758,
+        "request_body_sha256": "bb5225c2cefc322a6bd9b8ed63b284ba352ea05ec7c03515c1e7ecd57d67ae4d",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "b0963318b0f0d4ba38781103f3d8e8f6287147ac81e4238cc8a70852e9824f91",
+        "user_prompt_utf8_bytes": 2479,
+        "user_prompt_sha256": "995c1d6700e35c39c8ebfd71fe16aa72ec2e3515a828e61e8b7a461ebcfc55bd",
+        "messages_sha256": "abe082fdb955b2514478b96240653c6b65f3462e417f5a252daaac2934efe0fb",
+        "request_body_utf8_bytes": 5276,
+        "request_body_sha256": "36a0c73d80bbcb32f44d6840e0fd0a066bdd2c6879f7239aade7ab66436de1ff",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-b2054f29d22df405",
+      "work": "Mishneh Torah, Slaves",
+      "reference": "Mishneh Torah, Slaves 1:6",
+      "source_text_sha256": "898732928ef72dc0f130e6dfad2ca9a08081cea2677406c8811e13f1c963a8ab",
+      "source_text_length": 645,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 2700,
+        "user_prompt_sha256": "3db5e63ea5f1a9cb590d61d757561f343cbaf4be0398b6577f593a6988b4e79d",
+        "messages_sha256": "fc1233d6f3826464ae194dd6d8fb21a3a5d1ed63ee2c03e3e1fc413ffc45f417",
+        "request_body_utf8_bytes": 5497,
+        "request_body_sha256": "cf537d95ad2eaa488ee12abac57de02349dd210fd221f6208aa0fd43722a8525",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "898732928ef72dc0f130e6dfad2ca9a08081cea2677406c8811e13f1c963a8ab",
+        "user_prompt_utf8_bytes": 3949,
+        "user_prompt_sha256": "8ae9baf53a56595f137713c669e7307eb7cce8f9f86b2ff1d6a9baa7364045e3",
+        "messages_sha256": "bb4522fab0809123c4aa385b5971e7d988b038169dca9b1c2a13d5eed76db1df",
+        "request_body_utf8_bytes": 6754,
+        "request_body_sha256": "ac9440cc5a0f12943d5f5ba817eadab18bf10c06d236090e15295b8de0eb3be2",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-b5528947317e3566",
+      "work": "Mishneh Torah, Slaves",
+      "reference": "Mishneh Torah, Slaves 1:2",
+      "source_text_sha256": "b5528947317e35668f512f9ac5a47530dca569f124910ae71ad6573db4d86c07",
+      "source_text_length": 165,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1841,
+        "user_prompt_sha256": "81deb5b6e39af9efc76f9e9599a0311b238f10cb9e8ccc345bdc64a9b58d6586",
+        "messages_sha256": "3c207d00906897b948077ad19b7355412c66687dbe3e9d6179eec8f3f4e042a3",
+        "request_body_utf8_bytes": 4634,
+        "request_body_sha256": "625217546ebc82f32be396ff5d39a736abb77e3133c5d747005f436aa7ccac15",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "b5528947317e35668f512f9ac5a47530dca569f124910ae71ad6573db4d86c07",
+        "user_prompt_utf8_bytes": 2231,
+        "user_prompt_sha256": "d09c3df31361f61fd1435683839438ff2ad9e3c5a8ada568b0beb31234cf837e",
+        "messages_sha256": "5158a1566d206bfeaaff9655b743271d903a932e13e045b4fc50ec0da827f0a7",
+        "request_body_utf8_bytes": 5028,
+        "request_body_sha256": "4f5f24a2b69c50f34d09c2cb90649d8adf80185e82e10c324b090158ef9ce7d7",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-cc08f3290c71dd17",
+      "work": "Mishneh Torah, Prayer and the Priestly Blessing",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:5",
+      "source_text_sha256": "cc08f3290c71dd177dc42163cf82a2c72c3bb24fba5de27b40cc6898d538037f",
+      "source_text_length": 275,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 2042,
+        "user_prompt_sha256": "9aa32594df4668bbac6d2490bbe87ee5cf18752b8589c4c9479cae401cb6ff4e",
+        "messages_sha256": "8785c39c95129483ffee452f22891e242b31765645c7dac21c19da563a5b9715",
+        "request_body_utf8_bytes": 4835,
+        "request_body_sha256": "01c676af70c0d1beed0451401abe74ed761badb5f67126d69fb921bb68687379",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "cc08f3290c71dd177dc42163cf82a2c72c3bb24fba5de27b40cc6898d538037f",
+        "user_prompt_utf8_bytes": 2633,
+        "user_prompt_sha256": "53858d12107919a7b5fa6e92fb328d5b6b3e9b9220daa2fd3c2c5c83132cdc31",
+        "messages_sha256": "1bbb7c4fc7d01163a323aab501af4324d4334bec31685602a171fcc48200a73b",
+        "request_body_utf8_bytes": 5430,
+        "request_body_sha256": "4d8d753a48c6f1da013b0b535fcb592a11a9e9f9184fedc87452ead542f2b269",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-cc5f6e74eb8cf21f",
+      "work": "Mishneh Torah, Torah Study",
+      "reference": "Mishneh Torah, Torah Study 1:6",
+      "source_text_sha256": "cc5f6e74eb8cf21fe14902a591317bbacb333643f2e152434cd87a45d78f301f",
+      "source_text_length": 174,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1859,
+        "user_prompt_sha256": "e5e4f02daeb5ca919f16a6d5c67d529322f471d169d45d348d16e2bd721e17ae",
+        "messages_sha256": "82e6d4ee01060acba25a73f44432301ff740942e015508a63ded65b53625b142",
+        "request_body_utf8_bytes": 4654,
+        "request_body_sha256": "945b53e49ce67f6faa24fa1a12e0a2257cbd45aaea537a954407000eacdf94e0",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "cc5f6e74eb8cf21fe14902a591317bbacb333643f2e152434cd87a45d78f301f",
+        "user_prompt_utf8_bytes": 2267,
+        "user_prompt_sha256": "189ef807fe8d924b92d7f20274f586ece8f855b483c75347d8e71845a07dc385",
+        "messages_sha256": "fd5055c338053155d3a83e00aa0a695b03088ad6d300d27068a7d45da0c1f1ff",
+        "request_body_utf8_bytes": 5068,
+        "request_body_sha256": "a01723d9fca1f861dfe6af9c07b9d87f8ce95529ef0c23479a0b5ab0c5badec3",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-e15feb184d7ec425",
+      "work": "Mishneh Torah, Prayer and the Priestly Blessing",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:1",
+      "source_text_sha256": "e15feb184d7ec425655a2067843780e8a260ad5ee61b177cf5e6afaa84d12d5d",
+      "source_text_length": 233,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 1963,
+        "user_prompt_sha256": "32ba79cbc2f60dc138142acf1d3e2f9ecfbb1ab8abdb150b00217073bcae473a",
+        "messages_sha256": "73aad3c0a276374fc229293dc412fed1134bc496ea03d3f68261634c3c274280",
+        "request_body_utf8_bytes": 4756,
+        "request_body_sha256": "07d27f297cab87a026b9bacb92508eda11dae8a0562a6373c3e7e7c5c7908f83",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "e15feb184d7ec425655a2067843780e8a260ad5ee61b177cf5e6afaa84d12d5d",
+        "user_prompt_utf8_bytes": 2475,
+        "user_prompt_sha256": "79447d05cd608df74cd3f4bc1ec293598bf94864c3cfe0e9997520bdbed8daa7",
+        "messages_sha256": "64df0f3cd7afa93818d24c039398ee013be39ea2b645d5e6b51c39d82ee412a9",
+        "request_body_utf8_bytes": 5272,
+        "request_body_sha256": "990a6f50fbdc0a75e62445692ca924a446c390b11fae488361eebf4d33c1fe4b",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    },
+    {
+      "source_id": "rambam-blind-candidate-e9ef9e9a9186d75e",
+      "work": "Mishneh Torah, Slaves",
+      "reference": "Mishneh Torah, Slaves 1:1",
+      "source_text_sha256": "e9ef9e9a9186d75e5b233d15830bb1e5f4a5b3a818b7ab69c99bb687b349d1d7",
+      "source_text_length": 590,
+      "prompt_version": "sentence-lab-v3",
+      "strict_source_fidelity": true,
+      "baseline": {
+        "arm": "baseline",
+        "approved_memory_examples": 0,
+        "memory_example_source_sha256": null,
+        "user_prompt_utf8_bytes": 2602,
+        "user_prompt_sha256": "c96444eabd2789da6733bde816e0fe0105c05bbe588e185327cd3274851233c9",
+        "messages_sha256": "c501e94f077c8c0b016becbde2499262b67ce69438bdc2466e0bf0596c6ccfb4",
+        "request_body_utf8_bytes": 5405,
+        "request_body_sha256": "ea674e9625973c4e091849327ec57e1302d7ae4986ca7f1962755bc18f76704c",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      },
+      "memory": {
+        "arm": "memory",
+        "approved_memory_examples": 1,
+        "memory_example_source_sha256": "e9ef9e9a9186d75e5b233d15830bb1e5f4a5b3a818b7ab69c99bb687b349d1d7",
+        "user_prompt_utf8_bytes": 3753,
+        "user_prompt_sha256": "690b6309235bc94a9f53a63781aedce9d87fa3cc9a5816f6ab26f78d04191224",
+        "messages_sha256": "3a66a4bf328c6f8a487687144bde75d29ddb44586d48712961251e3eade4a893",
+        "request_body_utf8_bytes": 6570,
+        "request_body_sha256": "1ccbb695e3454b0980513d3411a5cff36e22c147fadf047667d3f594b64f8108",
+        "request_parameters": {
+          "model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+          "temperature": 0.45,
+          "max_tokens": 1800,
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "top_p": null,
+          "top_k": null,
+          "seed": null
+        },
+        "not_sent_by_current_client": [
+          "top_p",
+          "top_k",
+          "seed"
+        ],
+        "network_request_made": false
+      }
+    }
+  ],
+  "inference_started": false,
+  "blind_packet_created": false,
+  "training_started": false,
+  "sft_eligible": false,
+  "lora_eligible": false,
+  "model_weights_update_allowed": false,
+  "model_weights_changed": false,
+  "note": "Hashes are computed from the actual sentence-lab prompt builder and current API request body. This prepares reproducibility metadata only; it does not contact a model endpoint. top_p/top_k/seed and runtime engine version remain unresolved and block inference.",
+  "workflow_run_id": 53035971019,
+  "workflow_run_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53035971019",
+  "prepared_at_commit": "29113bb895db7e75039e0e1a793d8ea1990066b8",
+  "network_requests_made": 0
+}

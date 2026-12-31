@@ -523,3 +523,17 @@ GitHub Actions run `53033853264` הסתיים בהצלחה על commit `5589ffe8
 קובצי הנעילה:
 - `rambam_13_inference_config_lock_2026-12-31.json`
 - `rambam_13_inference_permissions.json`
+
+
+## גיבובי פרומפטים מקוריים לכל מקור וזרוע — 31 בדצמבר 2026
+
+הרצת `prepare_rambam_prompt_hashes.py` עברה ב-GitHub Actions run `53035971019` (84 בדיקות Python עברו). הכלי ייבא והפעיל מקומית את `build_generation_prompt` המקורי ואת מבנה בקשת `OpenAICompatibleClient` עבור 13 מקורות, בזרוע baseline ובזרוע memory:
+- 26 גיבובי SHA-256 להודעות המשתמש.
+- 26 גיבובי SHA-256 למערך ההודעות system+user.
+- 26 גיבובי SHA-256 לגופי בקשת ה-API המלאים.
+- baseline: 0 דוגמאות זיכרון; memory: עותק מקור מאושר אחד בלבד בכל מקור.
+- ה-SHA של טקסט המקור הוצלב מול מרשם האישורים, מניפסט המועמדים והרשאות inference.
+
+המניפסט נשמר ב-`lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json`, Git blob SHA-1 `34a9e7f6d9bbdad07e96e504ea173670c14b9e21`. החישוב התבצע ללא network calls, ללא inference וללא יצירת blind packet. כל הגיבובים משולבים כעת במנעול המודל, במטריצה וב-13 רשומות ההרשאה.
+
+**מה עדיין חוסם inference:** source authority מלא (התעתיקים עדיין אינם מוגהים), גרסת שרת ההרצה ומדיניות generation_config האפקטיבית, קיבוע top_p/top_k/seed, ובדיקת split סופית. הלקוח הנוכחי שולח temperature=0.45 ו-max_tokens=1800 אך אינו שולח top_p/top_k/seed. לכן הגיבובים מוכנים לשחזור, אך inference נשאר לא פעיל.
