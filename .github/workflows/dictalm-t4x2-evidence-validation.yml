@@ -1,0 +1,57 @@
+name: Validate committed DictaLM T4x2 read-only evidence
+run-name: DictaLM read-only evidence validation — ${{ github.ref_name }}
+
+on:
+  push:
+    branches:
+      - torah-ws3-gpu-runtime-20261230
+    paths:
+      - lab/sentence_learning/evidence/dictalm-t4x2-readonly-load-2026-12-30.json
+      - lab/sentence_learning/validate_dictalm_t4x2_readonly_evidence.py
+      - lab/sentence_learning/test_validate_dictalm_t4x2_readonly_evidence.py
+      - .github/workflows/dictalm-t4x2-evidence-validation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dictalm-readonly-evidence-validation
+  cancel-in-progress: false
+
+jobs:
+  validate-committed-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout isolated WS3 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-ws3-gpu-runtime-20261230
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile validator and run unit tests
+        run: |
+          python -m py_compile \
+            lab/sentence_learning/validate_dictalm_t4x2_readonly_evidence.py \
+            lab/sentence_learning/test_validate_dictalm_t4x2_readonly_evidence.py
+          python -m unittest discover \
+            -s lab/sentence_learning \
+            -p 'test_validate_dictalm_t4x2_readonly_evidence.py' -v
+
+      - name: Validate the committed Kaggle read-only report (no GPU)
+        run: |
+          python lab/sentence_learning/validate_dictalm_t4x2_readonly_evidence.py \
+            --report lab/sentence_learning/evidence/dictalm-t4x2-readonly-load-2026-12-30.json \
+            --output "${{ runner.temp }}/dictalm-readonly-evidence-validation.json"
+
+      - name: Upload non-sensitive static validation summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: dictalm-t4x2-readonly-evidence-validation
+          path: ${{ runner.temp }}/dictalm-readonly-evidence-validation.json
+          if-no-files-found: error
+          retention-days: 30
