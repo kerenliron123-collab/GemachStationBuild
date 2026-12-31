@@ -81,3 +81,7 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - This closes the exact page-mapping subtask only. Commons says vol. I is supplied from a later mechanical reprint (HebrewBooks item 39979); the title page/colophon and precise edition are still pending.
 - No full PDF SHA-256, extracted text hash, or deterministic body/commentary bounding boxes exist. The scan's base Rambam text was not imported.
 - Status remains `candidate_scan_only_pending_edition_and_layer_audit`; `training_authorized=false`; no dataset/split/weight changes.
+
+## Live canonical trainer preflight — completed
+
+[Run 53005183926](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53005183926) passed both trainer tests and live-artifact preflight against immutable artifact `18328721142`. Counts verified: 33,144 Train; 6,630 Validation; 5,300 public non-blind Test. The trainer verified 39,774 Train/Validation provenance rows and exact source permission flags. The public Test was not parsed or loaded into training. The separate project authorization was recognized, but the blind gate remained false; `training_started=false` and `model_weights_changed=false`. This closes the real-artifact/trainer compatibility check, not the general quality gate.
