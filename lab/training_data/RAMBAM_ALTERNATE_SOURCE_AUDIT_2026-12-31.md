@@ -356,3 +356,42 @@ Metadata retrieved from the Internet Archive item page:
 - No PDF was downloaded locally; no scan SHA-256 or extracted-text hash was calculated.
 - No OCR text was incorporated, no source text was added to JSONL, and no dataset split was changed.
 - Both passages remain unauthorized for SFT/LoRA. No training run, weight update, blind access, main/production edit, or merge occurred.
+
+## 16. Internet Archive BookReader metadata and OCR-access route — volumes III and IV — 31 December 2026
+
+### Additional item-level metadata verified from the live IA detail pages
+
+Volume III item: https://archive.org/details/sefermishnehtora038800
+- The IA record identifies volume 3, publication date 1900, publisher field **Vilna: Bi-defus ve-hotsa'at Rozenkrants u-Shriftzetser**, collection University of Illinois Urbana-Champaign, barcode **30112039363400**, call number **Q. 296.02 M85m1900**, OCLC **1084817754**, and IA identifier `sefermishnehtora038800`.
+- It records ABBYY FineReader 11.0 OCR and `Page_number_confidence=100`; physical pagination restarts with each section. The IA item counts **852** pages, while the Commons PDF has **850** pages.
+- IA notes: no copyright page and no table of contents were found; some content is affected by narrow inner margins and some physical pages are wavy.
+
+Volume IV item: https://archive.org/details/sefermishnehtora048800
+- The IA record identifies volume 4, publication date 1900, the same publisher field, University of Illinois collection, barcode **30112042193539**, call number **Q. 296.02 M85m1900**, OCLC **1084817754**, and IA identifier `sefermishnehtora048800`.
+- It records ABBYY FineReader 11.0 OCR and `Page_number_confidence=100`; physical pagination restarts with each section. IA counts **906** pages, while the Commons PDF has **904** pages.
+- IA notes: no copyright page and no table of contents were found; some content has narrow inner margins, some text is skewed, and the IA record includes `Pdf_degraded=invalid-jp2-headers`.
+
+### Available machine-readable route, and current retrieval result
+
+The live IA detail pages list the following per-item derivatives: ABBYY GZ, CHOCR, HOCR, Full Text, OCR Page Index, OCR Search Text, and Page Numbers JSON. The BookReader page also exposes an experimental book-search API documented at https://doc-tools.readthedocs.io/en/ia-test-gsod/experimental-book-apis.html; it is designed to return page hits, matching snippets, and physical coordinates, while the page-image API can return a scan leaf.
+
+Direct access to the OCR Search Text, Page Numbers JSON, the BookReader search endpoint, and the original Commons PDFs failed in the current inspection environment. Consequently, this pass did **not** obtain or parse the OCR, the page-number JSON, the page coordinates, or any page images from volumes III/IV. The IA `Page_number_confidence=100` field is an aggregate metadata signal; it is not a page-level proof for either target passage.
+
+The Hebrew Wikisource index pages for volumes III and IV list page links, but sampled early page links (PDF pages 1, 7 and 21) resolve as redlinks rather than usable transcribed scan pages. No page-level OCR from those indices was used.
+
+### Exact mapping outcome — unchanged
+
+- **Beit Habechirah 4:1 (volume III):** remains volume-route only; no PDF leaf, printed folio, or text-column coordinates assigned.
+- **Avadim 1:1 (volume IV):** remains volume-route only; no PDF leaf, printed folio, or text-column coordinates assigned.
+- The two-page discrepancy between the IA page counts and Commons PDF page counts must be reconciled before transferring any IA leaf number to a Commons PDF page index.
+- Because both IA records say the printed pagination restarts by section, an OCR result must be recorded with both the physical scan leaf and printed folio/section context; printed folio alone is not a unique page key.
+
+### Next retrieval step
+
+Obtain the IA derivative files (especially the item-specific `*_hocr_searchtext.txt.gz` / `*_hocr.html` and `*_page_numbers.json`) from a network route that can access the Archive downloads, then run text search only as a locator. Every hit still requires visual comparison against a high-resolution scan page and explicit separation of the Rambam body text from commentary and marginalia. Until then, do not infer or populate page numbers.
+
+### Preserved controls
+
+- No OCR text, derivative files, or scan pages were imported into the SFT corpus.
+- No full PDF or derivative hash was calculated; no page-number mismatch was resolved.
+- No source authorization, dataset split, blind file, training run, model weight, production branch, or main branch was changed.
