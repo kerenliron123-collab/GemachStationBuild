@@ -198,6 +198,8 @@ def main() -> int:
     except Exception as exc:
         report["errors"].append({"stage": "bookreader_jsia", "error": str(exc)})
 
+    downloaded_page_images: set[int] = set()
+
     # Query Archive's documented fulltext/inside.php endpoint. Query using leading
     # source fragments and then a second, mid-passage fragment to reduce OCR variance.
     for candidate in requests:
@@ -244,13 +246,14 @@ def main() -> int:
                         if leaf not in page_records:
                             continue
                         image_uri = page_records[leaf].get("uri")
-                        if image_uri:
+                        if image_uri and leaf not in downloaded_page_images and len(downloaded_page_images) < 15:
                             image_url = archive_url(server, image_uri)
                             image_name = f"{candidate['source_id']}-leaf-{leaf}.jpg"
                             try:
                                 image_bytes = fetch(image_url, timeout=90, retries=2)
                                 (out / image_name).write_bytes(image_bytes)
                                 page_records[leaf]["downloaded_image"] = image_name
+                                downloaded_page_images.add(leaf)
                             except Exception as image_exc:
                                 report["errors"].append({"stage": "page_image", "leaf": leaf, "error": str(image_exc)})
                     match_info.append({
