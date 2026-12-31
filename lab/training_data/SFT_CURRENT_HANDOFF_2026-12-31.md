@@ -428,3 +428,13 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - Decision: no rows imported; do not substitute another volume or work. CC BY-SA 4.0 and source-specific image/text rights still require compatibility review before any separate use.
 - No blind split access, source/text export/hash, dataset import, SFT/LoRA/weight change, or main/production/merge action.
 - Full detail: [Rambam alternate-source audit, section 30](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#30-search-for-matching-rambam-pages-in-the-public-heocr-line-pair-dataset--31-december-2026).
+
+## עדכון אחרון — Duke: מדיניות רשמית ונתיב בירור זכויות — 31.12.2026
+
+- נבדקה מדיניות Permission & Attribution הרשמית של Duke. תחולתה המוצהרת היא על חומרים באתרי Duke University Libraries; היא מאפשרת שימוש לא-מסחרי בחומרים שבתחולתה ומחייבת פנייה מראש לשימוש מסחרי. Duke מגבילה כל רשות לזכויותיה בלבד ומציינת שייתכנו זכויות של צדדים שלישיים.
+- הסריקה הנבדקת מתארחת ב-Internet Archive. לא הוכח שהמדיניות הכללית של אתר Duke חלה עליה ישירות, ולכן אין לראות במדיניות רישיון או איסור פרטני ל-IA item. היא מחזקת שאין בסיס להסתמך על הרשאה כללית.
+- נתיב הפנייה הרשמי המתאים שאומת במדריך Digital Humanities: `askdigital@duke.edu` ו-`cip@duke.edu`. כתובת כללית חלופית: `asklib@duke.edu`.
+- מסמך הבירור עודכן עם הכתובות והבקשות המדויקות; **לא נשלח מייל ולא נעשתה פנייה**.
+- Duke/IA item `talmudbavliimkol161unse` — ARK `ark:/13960/s29j3xn1fnx`, barcode `D04479905`, call no. `BM499 1882` — נשאר `pending`; `training_authorized=false`.
+- אין ייבוא, שינוי split, SFT/LoRA, עדכון משקולות, גישה ל-Blind/Test, שינוי production/main או merge.
+- המקור החיצוני עדיין נדרש: תשובה כתובה פרטנית שמפרטת את זכויות Duke/צד שלישי ואת הרשאת השימוש המדויקת לאימון מסחרי ולעדכון/הפצת משקולות.
