@@ -1,0 +1,51 @@
+name: Rank Rambam scan pages using multi-token OCR markers
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/rambam-multiterm-page-ranker.yml
+      - lab/training_data/rank_rambam_page_candidates.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rambam-multiterm-page-ranker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rank:
+    name: Rank volume ${{ matrix.volume }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - item_id: sefermishnehtora038800
+            volume: III
+          - item_id: sefermishnehtora048800
+            volume: IV
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile page ranker
+        run: python -m py_compile lab/training_data/rank_rambam_page_candidates.py
+      - name: Rank OCR marker co-occurrences page by page
+        run: |
+          python lab/training_data/rank_rambam_page_candidates.py \
+            --item-id '${{ matrix.item_id }}' \
+            --output 'build/rambam-page-ranks-${{ matrix.volume }}.json'
+      - name: Upload page locator metadata only
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-multiterm-page-ranks-volume-${{ matrix.volume }}
+          path: build/rambam-page-ranks-${{ matrix.volume }}.json
+          if-no-files-found: error
+          retention-days: 30
