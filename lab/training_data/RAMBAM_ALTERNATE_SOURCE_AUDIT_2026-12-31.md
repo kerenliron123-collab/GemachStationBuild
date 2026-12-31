@@ -281,3 +281,37 @@ Use the cautious source status `scan_page_located_text_layer_unverified` for thi
 - `source_text_hash=not_created`
 - No text was extracted into the SFT corpus, no dataset split changed, and no blind file was accessed.
 - No training run or model-weight update occurred; no production or main-branch change occurred.
+
+## 14. Transcription-to-edition comparison and separate license layers — Talmud Torah 1:6 — 31 December 2026
+
+### Page 51 / printed folio 36: located, with a transcription caveat
+
+The Hebrew Wikisource page record for PDF page 51 is now directly accessible:
+- Page record: https://he.wikisource.org/wiki/עמוד:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/51
+- Scan image: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/page51-500px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf.jpg
+- The image shows printed page **36** and the heading **מדע, הלכות תלמוד תורה פ״א**.
+- The page transcription has an explicit line headed with **ו** and the passage beginning **מאימתי אביו חייב ללמדו תורה**. The same page record continues with the next halakhah.
+- The separate Wikisource chapter transcription labels the corresponding passage **הלכה ו** and reproduces the same wording as the page transcription: https://he.wikisource.org/wiki/רמב%22ם_הלכות_תלמוד_תורה_א_ו
+- The page-level transcription is explicitly marked **לא עבר הגהה**. Therefore it confirms a useful locator and a candidate reading, but it is not a verified diplomatic transcription of the scan.
+
+### Textual and numbering variation against another digital text
+
+The Mechon Mamre presentation gives a different reading and numbering for the parallel passage: it labels the paragraph **ז [ו]** and begins **מאימתיי מתחיל אביו ללמדו תורה**; it also renders the next words as **ופסוק ראשון מפרשת שמע**, rather than the Warsaw-page transcription's **ושמע ישראל**. The Mechon Mamre chapter view is here: https://new.mechon-mamre.org/i/1301.htm
+
+This is recorded as a real source/version discrepancy, not silently normalized. The exact difference may reflect version, edition, or numbering conventions; the present evidence does not establish which reading is original to a particular manuscript tradition. The Warsaw page's own printed numbering is **ו**, and its wording is retained only as a candidate pending direct character-level verification from the page image.
+
+### Separate digital-text and scan rights layers
+
+- Commons identifies the underlying PDF scan as Public Domain / Public Domain Mark 1.0 and describes the first-volume file as a later mechanical reprint sourced from HebrewBooks item 39979. See: https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf
+- The Hebrew Wikisource page transcription is separately marked Creative Commons Attribution-ShareAlike 4.0 and is not proofread. That transcription license must not be conflated with the Commons scan's PDM mark.
+- For any future corpus candidate, do not copy the Wikisource transcription into the training dataset. The base text would have to be independently and deterministically transcribed from the scan, checked against the printed page, and geometrically separated from commentary columns. The underlying scan/edition rights and source provenance still require their own clearance.
+
+### Current decision
+
+- Exact locator: **found** — PDF page 51 / printed folio 36.
+- Edition-level text status: **not yet exact-character verified**; unproofread OCR/transcription cannot close this gate.
+- Main-text/commentary separation: **pending**; the image includes multiple text regions and no bounding boxes have been set.
+- Edition identity: Warsaw 1881 / Orgelbrand is supported by independent catalogue evidence, but HebrewBooks item 39979 has not been visually matched to that institutional title page.
+- Rights: Commons scan-level PDM is a positive indication, not a substitute for exact edition and layer provenance; the Wiki transcription's CC BY-SA license remains a separate layer.
+- `training_authorized=false`; `dataset_imported=false`; `source_text_hash=not_created`.
+- No training execution, weight update, blind-file access, data-split change, main/production edit, or merge occurred.
