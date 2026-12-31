@@ -23,7 +23,7 @@ PARQUET_BRANCH = "refs/convert/parquet"
 IDENTITY_FIELDS = (
     "source", "source_id", "entry_id", "source_entry_id", "recording_id",
     "recording_hash", "source_audio_sha256", "audio_sha256", "lesson_id",
-    "daf", "seek", "duration", "quality_score", "number_of_segments",
+    "daf", "creator", "seek", "duration", "quality_score", "number_of_segments",
 )
 META_FIELDS = IDENTITY_FIELDS + ("id",)
 FORBIDDEN_COLUMNS = {"audio", "transcript", "text", "transcription"}
@@ -200,6 +200,7 @@ def build_report(records, expected_rows, config, main_start, main_end, parquet_s
     missing = sorted(set(range(expected_rows)) - unique)
     duplicates = sorted(key for key, count in Counter(indexes).items() if count > 1)
     groups, group_basis, no_identity = set(), Counter(), 0
+    creator_counts = Counter()
     for record in records:
         group = identity_group(record)
         if group is None:
@@ -207,6 +208,9 @@ def build_report(records, expected_rows, config, main_start, main_end, parquet_s
         else:
             groups.add(group)
             group_basis[group[0]] += 1
+        creator = record.get("identity", {}).get("creator")
+        if isinstance(creator, (str, int, float)) and str(creator).strip():
+            creator_counts[str(creator).strip()] += 1
     report = {
         "status": status,
         "dataset": DEFAULT_DATASET,
@@ -230,6 +234,7 @@ def build_report(records, expected_rows, config, main_start, main_end, parquet_s
         "parquet_columns_projected": selected_columns,
         "provisional_identity_group_count": len(groups),
         "provisional_identity_group_basis_counts": dict(group_basis),
+        "creator_value_counts": dict(sorted(creator_counts.items())),
         "rows_without_identity_fields": no_identity,
         "metadata_only_manifest": True,
         "audio_column_read": False,
