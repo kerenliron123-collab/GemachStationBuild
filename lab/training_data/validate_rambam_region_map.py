@@ -170,6 +170,40 @@ def validate_map(data: dict[str, Any]) -> list[str]:
             fail(f"{passage_key}: unexpected excluded hOCR line indices")
         if mask.get("mask_revision") != 2:
             fail(f"{passage_key}: expected revision-2 filtered mask")
+        line_summaries = mask.get("selected_line_summaries")
+        if not isinstance(line_summaries, list) or len(line_summaries) != expected["line_count"]:
+            fail(f"{passage_key}: selected_line_summaries must cover every retained line")
+        line_indices = []
+        aggregate_count = 0
+        union_parts = []
+        for line in line_summaries:
+            if not isinstance(line, dict):
+                fail(f"{passage_key}: each line summary must be an object")
+            index = line.get("hocr_line_index")
+            count = line.get("word_box_count")
+            bbox = line.get("bbox_union_hocr")
+            if not isinstance(index, int) or not isinstance(count, int) or count <= 0:
+                fail(f"{passage_key}: invalid line index or word-box count")
+            validate_bbox(bbox, page_bbox, f"{passage_key}.line_{index}")
+            x0, y0, x1, y1 = bbox
+            rx0, ry0, rx1, ry1 = mask["bbox_hocr"]
+            if not (rx0 <= (x0 + x1) / 2 <= rx1 and ry0 <= (y0 + y1) / 2 <= ry1):
+                fail(f"{passage_key}: line {index} center falls outside mask region")
+            line_indices.append(index)
+            aggregate_count += count
+            union_parts.append(bbox)
+        if line_indices != expected["included_line_indices"]:
+            fail(f"{passage_key}: line summaries do not match included line indexes")
+        if aggregate_count != expected["word_count"]:
+            fail(f"{passage_key}: line word-box counts do not sum to candidate_word_box_count")
+        computed_union = [
+            min(b[0] for b in union_parts),
+            min(b[1] for b in union_parts),
+            max(b[2] for b in union_parts),
+            max(b[3] for b in union_parts),
+        ]
+        if computed_union != expected["bbox_union"]:
+            fail(f"{passage_key}: line-level geometry unions do not match candidate union")
         if mask.get("visual_overlay_reviewed") is not True:
             fail(f"{passage_key}: visual overlay is not marked reviewed")
 
