@@ -179,6 +179,53 @@ class TrainDictalmLoraTests(unittest.TestCase):
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
+    def _project_authorization_for_bundle(
+        self, bundle, *, blind_gate_passed=False, execution_eligible=False
+    ):
+        return {
+            "schema_version": "torah-sft-project-execution-authorization-v1",
+            "project_authorization": {
+                "sft": True,
+                "lora": True,
+                "model_weight_updates": True,
+                "authorized_branch": "torah-ws1-sft-format-20261231",
+                "main_branch_changes_authorized": False,
+                "production_changes_authorized": False,
+                "merge_authorized": False,
+            },
+            "eligible_source_scope": {
+                "source_provider": "Tanach.us Inc.",
+                "source_version": "UXLC 2.6",
+                "source_build": "27.7",
+                "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+                "included_material": "39 canonical unmarked biblical Hebrew XML book files only",
+                "excluded_material": [
+                    "DH-marked files",
+                    "third-party fonts",
+                    "website design and site files",
+                    "all sources without separate verified training authorization",
+                ],
+                "source_publisher_permission_for_sft_lora_weight_updates_commercial_use_and_weight_distribution": True,
+                "user_dataset_preparation_approval": True,
+            },
+            "additional_source_rights": {
+                "active_pending_records": 15,
+                "training_authorized_records": 0,
+                "pending_records_authorized_by_this_record": False,
+            },
+            "execution_gates": {
+                "dataset_artifact_id": "18328721142",
+                "dataset_artifact_sha256": "2f19fa17ccd60c5ae517ba664a318aeb06c53da7e3187f6464c74e95dd693cc1",
+                "dataset_manifest_sha256": bundle["manifest_sha256"],
+                "dataset_file_sha256": bundle["manifest"]["dataset_file_sha256"],
+                "dataset_split_examples": bundle["manifest"]["split_examples"],
+                "dataset_split_source_groups": bundle["manifest"]["split_source_groups"],
+                "blind_quality_gate_passed": blind_gate_passed,
+                "execution_eligible_now": execution_eligible,
+                "project_authorization_record_integration_complete": True,
+            },
+        }
+
     def test_tanach_only_publisher_authorized_bundle_passes_preflight_without_opening_test(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "tanakh-data"
@@ -214,10 +261,67 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
                 )
 
-    def test_tanach_training_execution_remains_blocked_without_separate_project_approval(self):
-        with self.assertRaisesRegex(ValueError, "separate project_training_run_authorized=true"):
-            validate_project_training_authorization({"project_training_run_authorized": False})
-        validate_project_training_authorization({"project_training_run_authorized": True})
+    def test_project_authorization_is_separate_and_fail_closed_until_blind_gate_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            bundle = validate_dataset_bundle(
+                root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+            )
+            authorization = self._project_authorization_for_bundle(bundle)
+            with self.assertRaisesRegex(ValueError, "blind quality gate has not passed"):
+                validate_project_training_authorization(
+                    authorization, bundle, "torah-ws1-sft-format-20261231"
+                )
+
+            authorization["execution_gates"]["blind_quality_gate_passed"] = True
+            authorization["execution_gates"]["execution_eligible_now"] = True
+            validated = validate_project_training_authorization(
+                authorization, bundle, "torah-ws1-sft-format-20261231"
+            )
+            self.assertTrue(validated["project_authorization_valid"])
+            self.assertEqual(
+                bundle["manifest"]["project_training_run_authorized"], False,
+                "The separate project approval must not rewrite the historical dataset manifest.",
+            )
+            self.assertFalse(bundle["manifest"]["blind_quality_gate_passed"])
+
+    def test_project_authorization_rejects_wrong_branch_and_pending_source_expansion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            bundle = validate_dataset_bundle(
+                root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+            )
+            authorization = self._project_authorization_for_bundle(
+                bundle, blind_gate_passed=True, execution_eligible=True
+            )
+            with self.assertRaisesRegex(ValueError, "current research branch"):
+                validate_project_training_authorization(
+                    authorization, bundle, "main"
+                )
+
+            authorization["additional_source_rights"]["training_authorized_records"] = 1
+            with self.assertRaisesRegex(ValueError, "cannot clear pending sources"):
+                validate_project_training_authorization(
+                    authorization, bundle, "torah-ws1-sft-format-20261231"
+                )
+
+    def test_project_authorization_rejects_dataset_or_source_hash_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            bundle = validate_dataset_bundle(
+                root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+            )
+            authorization = self._project_authorization_for_bundle(
+                bundle, blind_gate_passed=True, execution_eligible=True
+            )
+            authorization["execution_gates"]["dataset_manifest_sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "manifest SHA-256"):
+                validate_project_training_authorization(
+                    authorization, bundle, "torah-ws1-sft-format-20261231"
+                )
 
     def test_tanach_preflight_checks_raw_file_sha_even_when_parsed_rows_are_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -254,6 +358,11 @@ class TrainDictalmLoraTests(unittest.TestCase):
 
     def test_direct_lora_entrypoint_enforces_project_and_quality_gates(self):
         with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            bundle = validate_dataset_bundle(
+                root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+            )
             output = Path(tmp) / "adapter-output"
             positive_gate = {
                 "evidence_status": "positive_quality_signal",
@@ -265,28 +374,23 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     }
                 },
             }
-            with self.assertRaisesRegex(ValueError, "separate project_training_run_authorized=true"):
+            with self.assertRaisesRegex(ValueError, "project authorization JSON is missing"):
                 run_lora_training(
-                    {"manifest": {"project_training_run_authorized": False}},
-                    output, model_revision="a" * 40, quality_gate_report=positive_gate
+                    bundle, output, model_revision="a" * 40,
+                    quality_gate_report=positive_gate,
+                    project_authorization_record=None,
+                    research_branch="torah-ws1-sft-format-20261231",
                 )
-            validated_bundle = {
-                "manifest": {
-                    "project_training_run_authorized": True,
-                    "dataset_mode": "tanakh_only_publisher_authorized",
-                },
-                "dataset_integrity_verified": True,
-                "tanach_provenance": {
-                    "provenance_records_match_train_validation_rows": True,
-                    "attribution_verified": True,
-                    "publisher_permission_flags_verified": True,
-                    "training_execution_permission_remains_false": True,
-                },
-            }
+
+            authorization = self._project_authorization_for_bundle(
+                bundle, blind_gate_passed=True, execution_eligible=True
+            )
             with self.assertRaisesRegex(ValueError, "blind quality scorecard is required"):
                 run_lora_training(
-                    validated_bundle,
-                    output, model_revision="a" * 40, quality_gate_report=None
+                    bundle, output, model_revision="a" * 40,
+                    quality_gate_report=None,
+                    project_authorization_record=authorization,
+                    research_branch="torah-ws1-sft-format-20261231",
                 )
 
     def test_training_state_json_is_written_atomically(self):
