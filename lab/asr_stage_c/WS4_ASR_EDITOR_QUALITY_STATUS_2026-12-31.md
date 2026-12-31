@@ -5,7 +5,7 @@ Meirushuli audit commit: `f0e83f599b445c52dd046e3dc385e2d125678000`
 
 ## Overall state
 
-The research branch remains the only active target. The latest verified Stage-C validation before the documentation-only source audit was [run 52851628833](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851628833), success. No code or CI assertion is made for the later documentation-only commits.
+The research branch remains the only active target. Latest final Stage-C validation on this branch is [run 53000499826](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53000499826), success: 110 Python tests, 88 Node tests, and Python compileall. Latest browser/editor workflow is [run 53000493810](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53000493810), success, including the live pinned-editor E2E. No main, merge, or production changes were made.
 
 ## New high-value Bavli reading candidate — Meirushuli
 
@@ -100,3 +100,31 @@ Live E2E run [52999347949](https://github.com/kerenliron123-collab/GemachStation
 The last pre-domain-expansion Stage-C run [52961133608](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52961133608) passed 108 Python unit tests, 88 Node tests and compileall. Domain changes require a new CI run, triggered by this updated branch. There is still no new WER/CER result, no new latency result, and no confirmed 20-recording human-reviewed test. Historical 73-clip scores remain non-confirmatory.
 
 No model selection change, training, model-weight edit, main update, merge or production change was made.
+
+
+## Historical ASR metric reconciliation — all results remain old-test pilots
+
+Every score below uses the previously exposed 73-clip Stage-C Gemara test, or the associated 72-row Validation split. None is a new confirmatory benchmark.
+
+| Experiment | WER | CER (no spaces) | Interpretation |
+|---|---:|---:|---|
+| Base GigaAM-He, 73-clip test | 79.6721% | 32.7237% | Original acoustic baseline |
+| Adapted GigaAM-He, 80-step CPU pilot | 58.2295% | 21.5056% | Both metrics improved on the same exposed test; Validation WER at step 80 was 59.94% |
+| CTC prefix beam + transcript LM | 49.1148% | 19.6604% | Decoder-only; no acoustic weight change |
+| CTC beam + expanded canonical text corpus | 47.4754% | 18.7622% | Decoder-only; same old test; canonical text is not speech labels |
+| Gimmel, non-editor-equivalent mean scoring | 84.20% at margin 0.00; 83.80% at 0.25 | Not recorded in the retained comparison | Diagnostic only; scoring method did not match the editor |
+| Gimmel, editor-equivalent score-sum, Validation | 80.44% raw → 77.06% at selected margin 4.0 | 32.81% → 32.98% | WER better, CER regressed; blocked by dual-metric gate |
+| GigaAM + Gimmel, locked 73-clip test | 79.6721% → 75.8033% | 32.7237% → 33.0666% | 59 fewer word errors but 21 more character errors; not approved |
+
+The 80-step adaptation completed successfully in run [51302813354](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/51302813354). It used 549 Train chunks (1.7852 hours), 72 Validation chunks (0.2341 hours), 73 test chunks (0.2333 hours); total old pilot material was 2.2526 hours. The 73 test clips had already been inspected and labels were not fully re-audited by a human.
+
+The CTC beam results are from the same historical split and are not a new independent sample. The Gimmel gate is correctly fail-closed because every candidate margin either worsened WER, worsened CER, or failed the dual-metric non-regression condition. Do not use Gimmel on held-out test data to tune a threshold.
+
+**Latency caveat:** the older pilot reports do not provide a consistent paired per-clip latency table/p50/p95 for each model path. The new human-reviewed scorer records p50/p95, but it has not been run because no new test has passed rights, overlap and human-review gates. No fresh WER/CER or latency measurement exists yet.
+
+## Final CI refresh — 31 December 2026
+
+- [Stage-C validation run 53000499826](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53000499826): success; 110 Python unit tests passed; 88 Node tests passed; Python compileall passed. Includes the explicit `tosafot_reading` and `tanakh_reading` domain tests.
+- [Editor/browser workflow run 53000493810](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53000493810): success. Isolated Chromium extension checks passed, then live E2E against pinned upstream editor commit `5f6d0b6959994189b6cb6caf827240ccd3f4e120`; exact source lookup/copy, no user-text mutation, rejection without change, explicit approval before apply, stale-suggestion rejection, save/version/restore/undo/redo/re-save all passed.
+- The live E2E was not a production installation; logs confirm `production_files_modified=false` and `model_inference=false`.
+

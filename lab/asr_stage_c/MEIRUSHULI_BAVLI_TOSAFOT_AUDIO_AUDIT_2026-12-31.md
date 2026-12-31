@@ -259,3 +259,34 @@ All 3,457 filename candidates carry a Commons page metadata label of CC0; the in
 The global-usage map is useful: 3,350 candidate files point to Hebrew Wikisource pages, with 6,665 use rows across 1,471 distinct page URLs. It is a candidate crosswalk only. It does **not** prove that a page's transcription is the spoken text, that the passage begins/ends at the displayed boundaries, or that modern explanations and translations are absent. The page text has a separate rights status; all candidate text pages remain `pending_separate_text_rights_review`. The audio status remains `cc0_metadata_observed_pending_project_review`, not project training approval.
 
 **Decision remains fail-closed:** do not download/import/train on these items yet. Review the mapped text pages and chosen classical edition separately; then, only after rights clearance, listen to candidate audio, verify exact alignment, and compute local audio SHA-256 values. This is a `tosafot_reading` collection, not spontaneous `gemara_shiur` audio and not Tanakh reading.
+
+
+## Filename tractate-hint breakdown — latest complete metadata report
+
+The latest artifact's filename parser returned the following hints among the 3,457 Tosafot audio candidates. These are **filename-derived hints**, not independently verified tractate/text classifications:
+
+| Filename hint | Candidate count |
+|---|---:|
+| Shabbat | 1,784 |
+| Eruvin | 977 |
+| Pesachim | 701 |
+| Berakhot | 402 |
+| Gittin | 63 |
+| Yevamot | 101 |
+| Ketubot | 86 |
+| Megillah | 39 |
+| Makkot | 12 |
+| Nedarim | 52 |
+| Nazir | 57 |
+| Sotah | 57 |
+| Sukkah | 32 |
+| Sanhedrin | 69 |
+| Shevuot | 53 |
+| Beitzah | 28 |
+| Chagigah | 26 |
+| Horayot | 23 |
+| Ta'anit | 31 |
+| Kiddushin | 53 |
+| Unparsed / ambiguous | 1,060 |
+
+The candidate set crosses several tractates, not only Pesachim. The earlier manual count of 374 was limited to eight inspected Pesachim uploader-list pages and is superseded as a broad inventory count; it remains a historical minimum from that bounded scan only. The parser's tractate hints must be verified against individual file pages and audio before use.
