@@ -222,3 +222,12 @@ This is a stronger edition-level discovery than the Jerusalem 1958–1961 Common
 **Rights distinction:** catalogue “free access” and “full text” do not establish a reuse licence, commercial reuse, or model-training permission. No explicit rights statement was recovered for the Heidelberg digital object. Therefore record this only as a catalogue-verified candidate; keep `training_authorized=false` and `dataset_imported=false`. The 25-commentary layer still requires a separate layout/text separation review.
 
 The next source-resolution action is to obtain the exact DOI/object identifier and inspect the viewer's metadata, page numbering, and rights statement. Until then, do not use its OCR or any substitute edition as a training source.
+
+## תיקון כתובות הפנייה ל-Duke — 31.12.2026
+
+- הפנייה הראשונה נשלחה אל `askdigital@duke.edu` ו-`cip@duke.edu`; הודעת כשל מסירה SMTP `550 5.1.1` התקבלה עבור `cip@duke.edu` (כתובת לא קיימת).
+- בדף הרשמי של Duke Libraries Copyright and Information Policy מופיעות הכתובות `copyright-questions@duke.edu` ו-`library-cip@duke.edu`.
+- נשלחה הודעת תיקון לבירור הזכויות אל `copyright-questions@duke.edu`, עם העתק ל-`library-cip@duke.edu`. Gmail message ID: `1a2cde72443d8829`.
+- ההודעה החדשה מופיעה בתיקיית Sent; טרם התקבלה תשובה מהותית.
+- `askdigital@duke.edu` נותר נמען בפנייה הראשונה, ולא התקבלה לגביו הודעת כשל בתיבת הדואר שנבדקה.
+- מסקנת הזכויות אינה משתנה: אין רישיון פריט מפורש או הרשאת SFT/LoRA/מסחרי שהתקבלו; מקור Duke/IA נשאר `pending`, `training_authorized=false`.
