@@ -381,3 +381,13 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - GitHub Actions [run 53030764844](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53030764844) passed: compile, title-page metadata, halakhah-boundary indexes, per-line geometry, and all preserved safety flags.
 - This is a metadata/validator pass only; exact transcription and rights are still pending, and both records remain `training_authorized=false`.
 - Full details: [audit section 28](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#28-boundary-aware-region-map-ci--passed).
+
+
+## OCR settings micro-test — no improvement found
+
+- A reduced four-line test (Vol III lines 76/83; Vol IV lines 39/45) compared Tesseract 5.5.0 PSM 6/11/13 on grayscale and Otsu-thresholded crops.
+- Vol III: PSM 13 was visibly cleaner; PSM 6/11 introduced adjacent fragments or split lines. Vol IV: all three modes were nearly identical. Otsu had no consistent gain.
+- The full 186-job matrix exceeded the local timeout; the reduced test completed in about 9.4 seconds. No metric/accuracy claim is made.
+- **Decision:** keep current line-level PSM 13; do not change OCR settings or claim a quality gain. Need a locally available historical Hebrew print model or exact human-reviewed line references for the next meaningful test.
+- Temporary OCR outputs stayed local; no text export/hash/import, training/LoRA/weight change, blind access, main/production change or merge.
+- Full detail: [Rambam alternate-source audit, section 29](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#29-focused-local-tesseract-preprocessingpsm-micro-test--31-december-2026).
