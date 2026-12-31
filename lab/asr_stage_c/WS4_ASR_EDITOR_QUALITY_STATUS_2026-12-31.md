@@ -31,10 +31,11 @@ Detailed Tanakh rights audit: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_LICE
 
 ## Remaining blockers
 
-1. Meirushuli: deterministic complete per-file metadata/license inventory; SHA-1 deduplication; individual file-page rights/author capture; then, only after rights clearance, audio-level inspection and exact Tosafot alignment against a pinned edition.
-2. Do not inherit CC0 status from the four spot checks to the remaining 370+ entries. Keep transcript-text rights separate from audio rights.
-3. Fresh Gemara shiur data: Portal Parakeet/Evaluation still have no verified row-level access for the connected account. The old Stage-C 73-clip test remains non-confirmatory.
-4. A fresh blind test still requires at least 20 clips and 20 distinct recording hashes, with complete recording-disjoint Train/Validation/Test splits.
+1. **Fresh ASR blind test:** no new set has yet passed the recording-level overlap and human-review gates. The old 73-clip test is exposed and remains non-confirmatory. The same Portal dataset has a distinct 437-row `eval` split, but only 77 rows were inspected before Dataset Viewer paging returned HTTP 429. A complete source/entry-ID export and overlap audit against all old Train/Validation/Test and the full 694-row import are still required; 437 rows are not 437 proven independent recordings.
+2. **At least 20 independent recordings:** no new group of 20 distinct, hash-verified, rights-cleared and human-reviewed recordings is ready. Until the Portal Eval crosswalk is complete and every chosen transcript is reviewed with ASR output hidden, do not add those rows to Train, Validation or Test.
+3. **Meirushuli:** the metadata-only candidate inventory and Commons global-usage crosswalk are complete (3,457 candidate files, 3,350 with Hebrew Wikisource usage, 1,471 distinct page URLs), but audio payloads and text pages have not been reviewed for exact spoken alignment. Commons CC0 audio-page metadata is not project training approval; linked text remains separately pending its page-specific rights review.
+4. **Other sources:** `shiur-clips-flac` has no declared license/provenance; Dafyomi.org's public free-download terms do not explicitly grant ML/training rights; HUJI's participant consent is for academic research; FLEURS is general read Hebrew rather than Gemara/Tosafot/Tanakh; Tanakh cantillation assets have per-file license and verse-alignment gates. None is approved as this project's new Torah-domain blind set.
+5. **Gimmel:** the dual-metric Validation safety gate still blocks post-processing; do not apply Gimmel to a test or relax the gate.
 
 ## Hard guardrails
 
@@ -45,8 +46,10 @@ Detailed Tanakh rights audit: `lab/asr_stage_c/WIKIMEDIA_TORAH_CANTILLATION_LICE
 
 ## Next practical action
 
-Prioritize a complete, reproducible Commons metadata export for the Meirushuli Pesachim series and per-file license classification. Keep the output metadata-only and fail-closed; no audio download or import until rights are cleared.
-
+1. Export the Portal `eval` split as metadata only, compare all `source` / `entry_id` values with the full old import and old Train/Validation/Test, and report the number of distinct candidate recording groups. Keep unmatched identities pending until the same-source mapping is proven.
+2. Obtain source-specific permission where the dataset card is insufficient, then human-review at least 20 independent selected clips with ASR suggestions hidden and bind each review to the exact audio/reference hashes.
+3. Run the existing reference-free GigaAM comparison, freeze predictions, then calculate WER/CER/S/D/I and p50/p95 latency. Gimmel stays disabled unless it passes both WER and CER on Validation.
+4. Keep Tosafot and Tanakh in their new separate domain labels; no main/production changes.
 
 ## Meirushuli source expansion — 31 December 2026
 
@@ -65,18 +68,35 @@ Two further user subpages now show the same pattern:
 Both user pages are marked unreviewed and declare CC BY-SA 4.0; they also contain modern Hebrew explanatory text. This supports an automated audio-filename-to-text-page candidate crosswalk, but not verified speech/text alignment or reuse rights for the text. See the expanded Meirushuli audit for exact links and details.
 
 
-## Full Meirushuli Commons inventory — 31 December 2026
+## Full Meirushuli Commons inventory — latest run 31 December 2026
 
-Successful corrected run: [52922720369](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52922720369). Metadata artifact ID `18313180025`, SHA-256 `5036a1b185f176d5ee4396a5e2efd381a84a6de99db543444ad011e4a8e2d76b`.
+Latest successful full metadata/globalusage run: [52961133668](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52961133668), artifact ID `18328137625`, SHA-256 `bdded40d25e2d7181e9d0ede32bafcb3fa68e0ade546b629e6626ebb96df9993`.
 
-- 5,706 files returned by Commons `allimages aiuser` (latest-version uploader filter); 5,300 media items classified as audio.
-- 3,457 audio filename candidates contain a Tosafot marker. All 3,457 individual candidate file pages returned metadata, and all show `LicenseShortName=CC0`, the CC0 1.0 license URL, author `מאירושולי`, credit `Own work`, and `AttributionRequired=false`.
-- No missing candidate page metadata; no duplicate Commons SHA-1 among the 5,706 listing entries; candidate total listed size is about 7.54 GB.
-- Filename tractate hints: Shabbat 1,610; Eruvin 898; Pesachim 618; Berakhot 322; 9 filenames remain unparsed/ambiguous.
-- This is strong per-file Commons license metadata, not a final project approval. Audio remains unlistened and not downloaded; Wikisource transcript pages are separately CC BY-SA 4.0 and unreviewed; source-text correctness and exact spoken alignment remain pending.
-- Query scope is latest-version uploader only; it may omit historical files whose latest version was uploaded by another user.
-- Earlier run 52921778651 is superseded for license counts because of an underscore/space title-join issue. Use only the corrected run 52922720369.
+- 5,706 latest-uploader files; 5,300 audio files; 3,457 Tosafot filename/audio candidates.
+- Imageinfo metadata present for all 3,457 candidates; all 3,457 candidate pages show CC0 metadata, author `מאירושולי`, credit `Own work`.
+- 3,350 candidates have Hebrew Wikisource globalusage; mapped to 1,471 unique page URLs with 6,665 usage rows.
+- Zero duplicate Commons SHA-1 groups across the 5,706 listed files; zero local audio SHA-256 hashes because no audio payload was downloaded.
+- Rights approvals: 0; training approvals: 0; text rights pending for all mapped candidate pages.
 
-Detailed report: `MEIRUSHULI_BAVLI_TOSAFOT_AUDIO_AUDIT_2026-12-31.md`.
+This metadata-only audit supersedes counts from run 52922720369. It does not certify exact audio/text alignment, the rights status of Wikisource text, or project training permission. Full detail: `MEIRUSHULI_BAVLI_TOSAFOT_AUDIO_AUDIT_2026-12-31.md`.
 
-Next gate: use Commons globalusage/file-use metadata to map candidate files to the author's Wikisource subpages, then verify a small cross-tractate audio sample against a pinned classical Tosafot text. Keep the CC BY-SA page transcription layer separate; no training until the exact source text and audio alignment are resolved.
+
+## Latest execution refresh — 31 December 2026, evening
+
+### Fixed domain partitioning
+
+The data schema now explicitly supports four separate lanes: `gemara_shiur`, `gemara_reading`, `tosafot_reading`, and `tanakh_reading`. The legacy `torah_reading` label remains accepted for compatibility, but new Tanakh recitation candidates should use `tanakh_reading`. The importer, Stage-C manifest validator and fresh-test human-review gate accept the new labels; unit tests exercise both. These changes do not alter selected models or model weights.
+
+### Portal Eval split candidate — not admitted to corpus
+
+The alias `daf-yomi-talmud-whisper-training` redirects to the already-known `daf-yomi-whisper-talmud-reading-1`; this is not a new source. Its declared CC-BY-4.0 card and Viewer structure show 8,286 Train rows and 437 Eval rows. The old Stage-C 694-row import came from the 8,286-row Train split; its 73-clip Test is exposed and invalid as new proof. One bounded request read 77 Eval rows and revealed `source` and `entry_id` fields, but subsequent paging was rate-limited (HTTP 429). No complete Eval recording count or train/eval recording-level overlap proof exists. No audio or complete transcripts were downloaded/imported. The 437 Eval rows are candidate reserve only.
+
+### Editor End-to-End
+
+Live E2E run [52999347949](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52999347949) passed in isolated Chromium against pinned editor commit `5f6d0b6959994189b6cb6caf827240ccd3f4e120`. It verified exact source lookup/display/copy, copy without document mutation, rejection without mutation, application only after explicit approval, stale-suggestion rejection, save/version snapshot, restore, undo/redo and re-save. The extension smoke test also passed. The initial E2E failure was a first-run welcome-dialog overlay; the research-branch test now dismisses it using the ordinary UI. Full report: `ASR_EDITOR_END_TO_END_REPORT_2026-12-31.md`. This was not production installation or deployment.
+
+### Validation and quality conclusion
+
+The last pre-domain-expansion Stage-C run [52961133608](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52961133608) passed 108 Python unit tests, 88 Node tests and compileall. Domain changes require a new CI run, triggered by this updated branch. There is still no new WER/CER result, no new latency result, and no confirmed 20-recording human-reviewed test. Historical 73-clip scores remain non-confirmatory.
+
+No model selection change, training, model-weight edit, main update, merge or production change was made.
