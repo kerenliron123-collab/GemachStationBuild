@@ -111,3 +111,36 @@ For all not-yet-reviewed files, keep:
 ## Decision
 
 **Promising new Gemara-domain candidate; not yet approved data.** Prioritize deterministic per-file metadata capture and reference/license analysis next. Do not download or train until the relevant file rights and reference-text rights are cleared and the selected audio is fully checked.
+
+
+## Expansion check — further tractates found on Commons
+
+A separate Commons-indexed search found additional files by the same uploader/author under three more tractates: Shabbat, Berakhot and Eruvin. Search-index excerpts of the individual file pages consistently report Source = Own work, Author = `מאירושולי`, and CC0 1.0. These are additional spot checks, not a complete rights audit and not part of the 374 Pesachim count.
+
+| Tractate / reference | Tosafot incipit | Duration | Commons metadata |
+|---|---|---:|---|
+| Shabbat 119a | בתליסר עיליתא דדינרי | 2:35 | Uploaded 3 Jan 2026; SHA-1 `b52cacf980467564192220440b5da5a4042268e7` |
+| Shabbat 45b | דאית ביה ביצת אפרוח | 3:09 | Uploaded 16 Sep 2025 |
+| Shabbat 11a | כגון רבי שמעון בן יוחי וחבריו | 5:54 | Uploaded 10 Aug 2025 |
+| Shabbat 72b | באומר מותר | 6:56 | Uploaded 14 Oct 2025 |
+| Berakhot 54b | ואימא בי עשרה ותרי רבנן | 2:21 | Uploaded 20 Jul 2025 |
+| Eruvin 92a | אף גג דקא דרסי לה רבים | 4:19 | Uploaded 2 May 2026 |
+| Eruvin 67b | ומאי טעמא דלמא אמרי רה״י גמורה היא | 5:13 | Uploaded 7 Apr 2026 |
+| Eruvin 24b | טלטולי ברחבה גופיה שרי | 4:50 | Uploaded 27 Feb 2026 |
+| Eruvin 7a | כגון שדרה וגולגולת | 9:19 | Uploaded 8 Feb 2026 |
+
+The uploader's corpus therefore spans at least four tractates in the inspected examples (Pesachim, Shabbat, Berakhot, Eruvin). Do not extrapolate this to a full corpus count or assume full coverage of any tractate. Search results are evidence of individual candidate pages only.
+
+### Additional individual file-page examples
+
+- [Shabbat 119a](https://commons.wikimedia.org/wiki/File:תוס_שבת_16_קיט_א_בתליסר_עיליתא_דדינרי.ogg) — file page exposes CC0, author, date, exact duration, and SHA-1.
+- [Shabbat 45b](https://commons.wikimedia.org/wiki/File:תוספות_שבת_3_מה_ב_דאית_ביה_ביצת_אפרוח.ogg) — file page exposes CC0, author and source.
+- [Shabbat 11a](https://commons.wikimedia.org/wiki/File:תוס_שבת_יא_א_כגון_רבי_שמעון_בן_יוחי_וחבריו.ogg) — CC0, author and source.
+- [Shabbat 72b](https://commons.wikimedia.org/wiki/File:תוס_שבת_7_עב_ב_באומר_מותר.ogg) — CC0, author and source.
+- [Berakhot 54b](https://commons.wikimedia.org/wiki/File:תוס_ברכות_נד_ב_ואימא_בי_עשרה_ותרי_רבנן.ogg) — CC0, author and source.
+- [Eruvin 92a](https://commons.wikimedia.org/wiki/File:תוס_עירובין_9_צב_א_אף_גג_דקא_דרסי_לה_רבים.ogg) — CC0, author and source.
+- [Eruvin 67b](https://commons.wikimedia.org/wiki/File:תוס_עירובין_6_סז_ב_ומאי_טעמא_דלמא_אמרי_רה%22י_גמורה_היא.ogg) — CC0, author and source.
+- [Eruvin 24b](https://commons.wikimedia.org/wiki/File:תוס_עירובין_2_כד_ב_טלטולי_ברחבה_גופיה_שרי.ogg) — CC0, author and source.
+- [Eruvin 7a](https://commons.wikimedia.org/wiki/File:תוס_עירובין_1_ז_א_כגון_שדרה_וגולגולת.ogg) — CC0, author and source.
+
+The prior Pesachim count remains **at least 374 matching upload-list entries from eight inspected list pages only**. It is deliberately not combined with these additional file pages. The next inventory should use a single metadata export over the uploader's full file list, then group by tractate, canonical daf, file-page title and SHA-1; do not add counts from web search results to the page-list count.
