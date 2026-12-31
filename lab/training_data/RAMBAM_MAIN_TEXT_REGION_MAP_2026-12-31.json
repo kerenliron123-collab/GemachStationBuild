@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "created_at": "2026-12-31",
   "status": "candidate_spatial_masks_visually_reviewed",
-  "purpose": "Geometry-only review map for two visually confirmed Rambam scan pages. This file is not a text corpus and does not authorize ingestion or training.",
+  "purpose": "Geometry-only region map for two visually confirmed Rambam scan pages, with separately recorded bibliographic/title-page evidence. It is not a text corpus and does not authorize ingestion or training.",
   "coordinate_convention": {
     "source": "Internet Archive hOCR page coordinates",
     "image_transform": {
@@ -274,6 +274,20 @@
         "rights_cleared": false,
         "training_authorized": false,
         "dataset_imported": false
+      },
+      "edition_evidence": {
+        "status": "edition_and_title_page_visually_confirmed",
+        "pdf_page_number": 7,
+        "title_page_visual_reviewed": true,
+        "part": "חלק ג׳",
+        "title": "משנה תורה — היד החזקה",
+        "place": "Vilna",
+        "publisher_printer": "Rozenkrantz & Shriftzetser",
+        "publication_year": 1900,
+        "source_edition_oclc": "77310533",
+        "title_page_file_page_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf",
+        "title_page_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf/page7-960px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf.jpg",
+        "rights_status": "scan_level_pdm_only_pending_text_layer_review"
       }
     },
     {
@@ -489,6 +503,20 @@
         "rights_cleared": false,
         "training_authorized": false,
         "dataset_imported": false
+      },
+      "edition_evidence": {
+        "status": "edition_and_title_page_visually_confirmed",
+        "pdf_page_number": 7,
+        "title_page_visual_reviewed": true,
+        "part": "חלק ד׳",
+        "title": "משנה תורה — היד החזקה",
+        "place": "Vilna",
+        "publisher_printer": "Rozenkrantz & Shriftzetser",
+        "publication_year": 1900,
+        "source_edition_oclc": "77310533",
+        "title_page_file_page_url": "https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf",
+        "title_page_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf/page7-960px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf.jpg",
+        "rights_status": "scan_level_pdm_only_pending_text_layer_review"
       }
     }
   ],
