@@ -1,0 +1,31 @@
+name: Fetch canonical IA BookReader manifest for Bava Metzia v16
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_ia_bookreader_manifest_bava_metzia.py
+      - .github/workflows/probe-ia-bookreader-manifest-bava-metzia.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch BookReader JSON/JS manifest
+        run: python lab/training_data/probe_ia_bookreader_manifest_bava_metzia.py
+      - name: Upload page mapping report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ia-bookreader-manifest-bava-metzia-v16
+          path: build/ia-bookreader-manifest-bava-metzia/report.json
+          if-no-files-found: error
+          retention-days: 30
