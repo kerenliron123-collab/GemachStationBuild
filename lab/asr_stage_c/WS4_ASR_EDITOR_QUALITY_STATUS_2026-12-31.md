@@ -402,3 +402,12 @@ Portal Eval remains rejected: full official Train/Eval comparison found 437/437 
 No audio/transcript content was acquired, no inference/training/weights changed, and no production/main change or merge occurred.
 
 **Next action:** build a metadata-only, revision-pinned crosswalk across the 1,471 Wikisource pages to determine which exact filenames have a distinct `תמלול` entry and record each page's license notice. All rows remain pending; no audio acquisition before the project rights gate closes.
+
+
+## Portal dataset identity correction — 31 December 2026
+
+**Do not conflate the two Portal repositories.** The complete 437-row Eval export and 8,286-row Train/Eval overlap audit were executed against `portal-daf-yomi/daf-yomi-whisper-talmud-reading-1` (the earlier Portal Whisper reading corpus), as hard-coded in `export_portal_eval_metadata.py` and the workflow `portal-eval-metadata-export.yml`. The 437/437 leakage result applies only to that repository and its exact Train/Eval revision.
+
+The separately named `portal-daf-yomi/portal-daf-yomi-parakeet-talmud-dataset` is a different, manually gated repository. The existing access-probe ledger reports that the connected account/token was not authorized for that dataset at the last actual row-access checks. No new grant evidence was supplied in this continuation, so no repeat access attempt was made. Its metadata export, current authorization, split counts and overlap with the old 694-row import remain **unverified / pending access**. Do not describe the Whisper 437-row audit as a completed Parakeet audit.
+
+The exact distinction is retained for future continuation: Whisper Eval = fully exported and rejected due to full Train overlap; Parakeet = separate gated candidate with prior access denial and no completed export.
