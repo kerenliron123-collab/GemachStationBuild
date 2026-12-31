@@ -775,3 +775,12 @@ https://he.wikisource.org/wiki/בבא_מציעא_כז_א
 - Creative Commons, [Understanding CC Licenses and AI Training: A Legal Primer](https://creativecommons.org/2025/05/15/understanding-cc-licenses-and-ai-training-a-legal-primer/) — הסבר על תחולת הרישיונות ועל המורכבות המשפטית של אימון AI.
 
 הערה זו היא תיעוד מדיניות מקור ורישוי לפרויקט, לא חוות דעת משפטית ולא הרשאה לשימוש באחד המקורות.
+
+
+## עדכון ממוקד — בבא מציעא כ״ז ע״א: איתור חזותי עבר, זכויות עדיין pending (31.12.2026)
+
+- סריקת Duke/Internet Archive בפריט `talmudbavliimkol161unse` הושלמה ב־[run 52820504019](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52820504019). ה־PDF הורד ונבדק: 334,825,475 bytes, 636 עמודים, SHA-256 `5b21b117fd55ae4becf2a66e548554163c38ed6f48c0629fad14685b3223a142`.
+- צילום PDF page 61 / IA leaf 60 נבדק חזותית ומציג `בבא מציעא`, סימון `כז` ואת הקטע המבוקש. OCR שימש לאיתור בלבד; ההכרעה נעשתה מול צילום הדף.
+- ארטיפקט הראיות: [18270621653](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52820504019/artifacts/18270621653), SHA-256 `731311d6d4ba6258b31f391bce394517f5248ca973754597af977af3e72ae7e6`.
+- **החלטת זכויות לא נפתחה:** רשומת NLI עם תווית Public Domain של דפוס ראם אינה קשורה עדיין בצורה חד־חד־ערכית לפריט Duke/IA המדויק. תווית אוסף הורה אינה מספיקה. לכן בבא מציעא נשארת `pending`, ו־`training_authorized=false`.
+- אין החלפת מקור, אין dataset, אין אימון ואין שינוי משקולות. דרוש קישור/מסמך זכויות שמזהה את פריט הסריקה המדויק או אישור כתוב נפרד.
