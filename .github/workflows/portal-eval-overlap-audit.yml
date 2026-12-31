@@ -1,0 +1,57 @@
+name: Portal Eval full recording overlap audit
+on:
+  push:
+    branches:
+      - torah-ws4-asr-editor-quality-20261230
+    paths:
+      - .github/workflows/portal-eval-overlap-audit.yml
+      - lab/asr_stage_c/audit_portal_source_overlap.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: portal-eval-overlap-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  full-overlap-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download complete old Stage-C source bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-gemara-stage-c-data
+          run-id: 51290229063
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: overlap_input/old
+      - name: Download complete Portal Eval metadata-only export
+        uses: actions/download-artifact@v4
+        with:
+          name: portal-eval-identity-metadata-only
+          run-id: 53003897774
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: overlap_input/eval
+      - name: Run the existing fail-closed old/new recording overlap auditor
+        run: |
+          python lab/asr_stage_c/audit_portal_source_overlap.py \
+            --old-train overlap_input/old/splits/train.tsv \
+            --old-validation overlap_input/old/splits/val.tsv \
+            --old-test overlap_input/old/splits/test.jsonl \
+            --old-import overlap_input/old/portal_gemara.jsonl \
+            --new-manifest overlap_input/eval/portal_eval_identity_metadata.jsonl \
+            --output overlap_output/portal_eval_overlap_report.json
+      - name: Upload full row and source-group overlap report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-eval-full-overlap-audit
+          path: overlap_output/
+          if-no-files-found: warn
+          retention-days: 30
