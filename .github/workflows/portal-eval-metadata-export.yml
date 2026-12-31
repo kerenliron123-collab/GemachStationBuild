@@ -1,4 +1,4 @@
-name: Portal Eval metadata-only Parquet export
+name: Portal Train and Eval metadata-only Parquet export
 on:
   push:
     branches:
@@ -17,7 +17,7 @@ jobs:
   metadata-export:
     runs-on: ubuntu-latest
     environment: HF_SC
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       HF_TOKEN: ${{ secrets.NF_ }}
     steps:
@@ -37,11 +37,21 @@ jobs:
             --expected-rows 437 \
             --timeout 45 \
             --output-dir portal_eval_metadata_export
-      - name: Upload metadata-only report and partial/full manifest
+      - name: Export full Portal Train identity metadata only
+        run: |
+          python lab/asr_stage_c/export_portal_eval_metadata.py \
+            --dataset portal-daf-yomi/daf-yomi-whisper-talmud-reading-1 \
+            --split train \
+            --expected-rows 8286 \
+            --timeout 45 \
+            --output-dir portal_train_metadata_export
+      - name: Upload Train and Eval metadata-only manifests
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: portal-eval-identity-metadata-only
-          path: portal_eval_metadata_export/
+          name: portal-train-eval-identity-metadata-only
+          path: |
+            portal_eval_metadata_export/
+            portal_train_metadata_export/
           if-no-files-found: warn
           retention-days: 30
