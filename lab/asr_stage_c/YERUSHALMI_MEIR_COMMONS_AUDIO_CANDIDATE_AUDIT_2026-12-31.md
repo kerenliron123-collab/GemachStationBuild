@@ -201,8 +201,8 @@ Creative Commons' 2025 guidance on using CC-licensed works for AI training says 
 
 Official references:
 - Commons Eruvin file list: https://commons.wikimedia.org/wiki/Category:%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%9E%D7%99_%D7%9E%D7%90%D7%99%D7%A8/%D7%A2%D7%99%D7%A8%D7%95%D7%91%D7%99%D7%9F
-- Commons Peah file list: https://commons.wikimedia.org/wiki/Category:%D7%99%D7%A8%D7%ו%D7%A9%D7%9C%D7%9E%D7%99_%D7%9E%D7%90%D7%99%D7%A8/%D7%A4%D7%90%D7%94
-- Commons Sheviit file list: https://commons.wikimedia.org/wiki/Category:%D7%99%D7%A8%D7%ו%D7%A9%D7%9C%D7%9E%D7%99_%D7%9E%D7%90%D7%99%D7%A8/%D7%A9%D7%91%D7%99%D7%A2%D7%99%D7%AA
+- Commons Peah file list: https://commons.wikimedia.org/wiki/Category:%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%9E%D7%99_%D7%9E%D7%90%D7%99%D7%A8/%D7%A4%D7%90%D7%94
+- Commons Sheviit file list: https://commons.wikimedia.org/wiki/Category:%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%9E%D7%99_%D7%9E%D7%90%D7%99%D7%A8/%D7%A9%D7%91%D7%99%D7%A2%D7%99%D7%AA
 - CC BY-SA 4.0 deed: https://creativecommons.org/licenses/by-sa/4.0/
 - Creative Commons AI training guidance: https://creativecommons.org/using-cc-licensed-works-for-ai-training-2/
 
