@@ -52,6 +52,19 @@ The local independent rebuild (`tanach-sft-candidate-rebuild-pending-reconciliat
 - The completed 20-source exact-copy evaluation showed 60% baseline versus 85% memory, paired 95% bootstrap CI [0.10, 0.45]. This supports the read-only memory/retrieval exact-source task. It is not evidence of SFT-after-weight-update improvement and must not be relabelled as such.
 - No SFT/LoRA, optimizer, adapter, checkpoint, or model-weight update has occurred.
 
+
+## Full provenance and permissions audit — 31 December 2026
+
+A second, record-level audit compared every official provenance record to the source corpus artifact, including 15 fields/checks. **All 15 checks passed on all 45,074 records; zero errors.**
+
+Verified per row: prompt/example ID, deterministic record ID, source ID, both reference citations, exact archive SHA, source-book path and SHA, exact XML SHA, required publisher attribution, publisher training permission, user dataset-preparation authorization, training execution still false, split identity, and Ketiv/Qere variant status.
+
+Counts: 22,537 Hebrew-reference rows; 22,537 English-reference rows; exactly 39 source-book XML files. 2,126 examples preserve Ketiv/Qere-marked verses; 42,948 contain no Ketiv/Qere elements.
+
+Permission interpretation: the source-specific publisher permission and the user's 28 December dataset-preparation approval are confirmed for every row. Every row correctly retains `training_execution_authorized=false`. The later, separate user approval for weight training must be represented by its own current execution-gate record; do not alter the original approval or provenance flags.
+
+Detailed report: `TANACH_SFT_PROVENANCE_DEEP_AUDIT_2026-12-31.md`.
+
 ## Next action
 
 Use only artifact `18325952133` as the canonical Train/Validation package. Next, resolve the private test-partition and full trainer-preflight requirement in a separate private process, preserving the 24 held-out chapter groups and 111 reserved XML targets. Do not publish or inspect holdout text, invent a Test split, or change the canonical data hashes. Before any execution, write a separate current authorization/gate record that reconciles the later user approval with the artifact's immutable false execution flags. Keep all work on the isolated research branch; no main/production changes and no merge.
