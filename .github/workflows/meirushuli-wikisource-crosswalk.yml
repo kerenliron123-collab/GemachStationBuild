@@ -1,0 +1,55 @@
+name: Meirushuli Wikisource transcript metadata crosswalk
+
+on:
+  push:
+    branches:
+      - torah-ws4-asr-editor-quality-20261230
+    paths:
+      - lab/asr_stage_c/crosswalk_meirushuli_wikisource.py
+      - lab/asr_stage_c/test_crosswalk_meirushuli_wikisource.py
+      - .github/workflows/meirushuli-wikisource-crosswalk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: meirushuli-wikisource-crosswalk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  crosswalk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test crosswalk logic
+        run: |
+          python -m unittest discover -s lab/asr_stage_c -p 'test_crosswalk_meirushuli_wikisource.py'
+          python -m compileall -q lab/asr_stage_c
+      - name: Download existing metadata-only artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: meirushuli-commons-metadata-52961133668
+          run-id: 52961133668
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: artifacts/meirushuli
+      - name: Match candidate filenames to transcript markers (metadata only)
+        run: |
+          python lab/asr_stage_c/crosswalk_meirushuli_wikisource.py \
+            --input artifacts/meirushuli/tosafot_audio_candidates.jsonl \
+            --output-dir artifacts/wikisource-crosswalk \
+            --batch-size 10 \
+            --sleep-seconds 1
+      - name: Upload crosswalk report
+        uses: actions/upload-artifact@v4
+        with:
+          name: meirushuli-wikisource-crosswalk-${{ github.run_id }}
+          path: artifacts/wikisource-crosswalk/
+          if-no-files-found: error
+          retention-days: 30
