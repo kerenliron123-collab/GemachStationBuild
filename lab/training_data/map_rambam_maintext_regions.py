@@ -33,6 +33,13 @@ ITEMS = {
             ["אבן", "היתה", "בקדש", "הקדשים", "במערבו"],
             ["אבן", "היתה", "בקדש"],
         ],
+        "main_text_region": {
+            "bbox": [900, 1370, 2220, 3360],
+            "min_word_height": 35,
+            "exclusion_bboxes": [
+                [900, 1370, 2220, 3360]
+            ],
+        },
     },
     "sefermishnehtora048800": {
         "volume": "IV",
@@ -43,6 +50,11 @@ ITEMS = {
             ["ישראלי", "מכרו", "אותו", "בית", "דין"],
             ["על", "כרחו"],
         ],
+        "main_text_region": {
+            "bbox": [860, 1150, 2045, 2190],
+            "min_word_height": 35,
+            "exclusion_bboxes": [],
+        },
     },
 }
 
@@ -332,6 +344,43 @@ def parse_page(item_id: str) -> dict:
             ] if boxes else None,
         })
 
+    region_cfg = config["main_text_region"]
+    region_bbox = region_cfg["bbox"]
+    min_word_height = int(region_cfg["min_word_height"])
+    rx0, ry0, rx1, ry1 = region_bbox
+    candidate_word_boxes = []
+    candidate_line_indices = set()
+    for line_index, line in enumerate(parser.lines):
+        for word in line["words"]:
+            box = word.get("bbox")
+            if not box:
+                continue
+            x0, y0, x1, y1 = box
+            center_x = (x0 + x1) / 2
+            center_y = (y0 + y1) / 2
+            word_height = y1 - y0
+            if (
+                rx0 <= center_x <= rx1
+                and ry0 <= center_y <= ry1
+                and word_height >= min_word_height
+            ):
+                candidate_line_indices.add(line_index)
+                candidate_word_boxes.append({
+                    "line_index": line_index,
+                    "bbox": box,
+                    "word_height": word_height,
+                })
+
+    candidate_union = None
+    if candidate_word_boxes:
+        boxes = [entry["bbox"] for entry in candidate_word_boxes]
+        candidate_union = [
+            min(box[0] for box in boxes),
+            min(box[1] for box in boxes),
+            max(box[2] for box in boxes),
+            max(box[3] for box in boxes),
+        ]
+
     return {
         "item_id": item_id,
         "volume": config["volume"],
@@ -358,6 +407,15 @@ def parse_page(item_id: str) -> dict:
         ],
         "column_layout": column_summary,
         "line_layout": line_layout,
+        "proposed_main_text_region": {
+            "bbox": region_bbox,
+            "min_word_height": min_word_height,
+            "candidate_word_count": len(candidate_word_boxes),
+            "candidate_line_count": len(candidate_line_indices),
+            "candidate_word_bbox_union": candidate_union,
+            "candidate_word_boxes": candidate_word_boxes,
+            "visual_confirmation_required": True,
+        },
         "matching_lines": scored_lines[:40],
         "ocr_text_exported": False,
         "source_text_exported": False,
