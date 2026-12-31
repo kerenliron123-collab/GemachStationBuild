@@ -184,3 +184,11 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 - Masks are candidate geometry only. The hOCR word layer did not recognize the exact Hebrew opening terms in either normal or reversed word order. No OCR/source text has been exported or ingested; character-level transcription, any interleaved-note cleanup, edition identification and rights remain pending.
 - Latest combined region run `53023755324`: volume III completed successfully and uploaded artifact `18354187306` (237 word boxes / 33 lines); volume IV has a prior successful geometry artifact from run `53023368519`, `18354336258` (135 word boxes / 15 lines).
 - No training, LoRA, weight update, blind-set access, dataset split change, main/production change or merge occurred.
+
+
+## NLI IIIF access follow-up — 31 December 2026
+
+- Rieti manuscript record `NNL_ALEPH990001072730205171`: Presentation manifest returns 403, but single-image IIIF endpoint `FL138572573` succeeds. A 2400×3365 JPEG preview was downloaded and visually inspected; SHA-256 `ad3ab5d8e452ffee40a02ecb575756c518d9fb221f343b464d4487d6b37dddcb`. It shows a two-page manuscript spread with locator-like notes, but no full leaf map or exact transcription.
+- Three other candidate image IDs (`FL222593037`, `FL225568324`, `FL228883508`) returned HTTP 500 from `info.json`; treat as endpoint/identifier failures, not proof no scan exists.
+- Runs: [53023924991](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53023924991), [53024045938](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024045938), [53024181313](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024181313), [53024362991](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024362991). Artifacts include manifest status and image API JSON/JPEG outputs.
+- This improves the Rieti route from catalog-only/thumbnail to one visually inspected 2400px page image; it does not establish full-scan retrieval, source-text hash, folio alignment, exact transcription, or training rights for model use. Keep `training_authorized=false`; no dataset/split/Blind/weights changed.
