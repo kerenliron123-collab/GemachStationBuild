@@ -348,6 +348,69 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
         self.assertFalse(report["evidence"]["model_weights_changed"])
 
 
+    def test_contradictory_abstention_with_candidate_is_reported_and_not_persisted(self):
+        class ContradictoryAbstentionClient(FakeDictaClient):
+            def complete(self, system, user, temperature=0.2):
+                if system == GENERATION_SYSTEM:
+                    return json.dumps({
+                        "candidates": [{"text": "משנה: ר", "style": "partial"}],
+                        "cannot_rewrite": True,
+                        "note": "contradictory test fixture",
+                    }, ensure_ascii=False)
+                return super().complete(system, user, temperature)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = run_experiment(
+                approval_record(),
+                root / "baseline.sqlite3",
+                root / "memory.sqlite3",
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-dicta-model",
+                client_factory=ContradictoryAbstentionClient,
+            )
+
+        diagnostic = report["baseline"]["strict_fidelity_diagnostics"]
+        self.assertTrue(diagnostic["model_declared_abstention"])
+        self.assertTrue(diagnostic["candidate_present_despite_abstention"])
+        self.assertEqual(diagnostic["strict_fidelity_blocked_candidate_count"], 1)
+        self.assertEqual(
+            diagnostic["persistence_outcome"],
+            "model_abstained_with_nonempty_candidate",
+        )
+        self.assertEqual(report["baseline"]["persisted_candidate_count"], 0)
+
+    def test_nonexact_candidate_is_blocked_by_strict_fidelity_and_reported(self):
+        class NonExactCandidateClient(FakeDictaClient):
+            def complete(self, system, user, temperature=0.2):
+                if system == GENERATION_SYSTEM:
+                    return json.dumps({
+                        "candidates": [{"text": "נוסח משובש", "style": "changed"}],
+                        "cannot_rewrite": False,
+                    }, ensure_ascii=False)
+                return super().complete(system, user, temperature)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = run_experiment(
+                approval_record(),
+                root / "baseline.sqlite3",
+                root / "memory.sqlite3",
+                endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                model="fake-dicta-model",
+                client_factory=NonExactCandidateClient,
+            )
+
+        for arm_name in ("baseline", "memory"):
+            diagnostic = report[arm_name]["strict_fidelity_diagnostics"]
+            self.assertFalse(diagnostic["model_declared_abstention"])
+            self.assertEqual(diagnostic["strict_fidelity_blocked_candidate_count"], 1)
+            self.assertEqual(
+                diagnostic["persistence_outcome"],
+                "strict_fidelity_blocked_all_candidates",
+            )
+            self.assertEqual(report[arm_name]["persisted_candidate_count"], 0)
+
     def test_exact_source_candidate_passes_all_mechanical_fidelity_gates(self):
         result = score_candidate_fidelity(SOURCE, SOURCE, approval_record()["required_terms"])
         self.assertTrue(result["all_mechanical_gates_passed"])
