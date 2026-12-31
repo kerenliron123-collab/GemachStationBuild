@@ -301,6 +301,23 @@ def parse_page(item_id: str) -> dict:
                 "word_boxes": matched_word_boxes,
             })
 
+    line_layout = []
+    for line_index, line in enumerate(parser.lines):
+        box = line.get("bbox")
+        if not box:
+            continue
+        word_boxes = [word.get("bbox") for word in line["words"] if word.get("bbox")]
+        heights = sorted((word_box[3] - word_box[1]) for word_box in word_boxes)
+        median_height = heights[len(heights) // 2] if heights else None
+        line_layout.append({
+            "line_index": line_index,
+            "bbox": box,
+            "word_count": len(line["words"]),
+            "median_word_height": median_height,
+            "center_x": round((box[0] + box[2]) / 2, 1),
+            "center_y": round((box[1] + box[3]) / 2, 1),
+        })
+
     column_summary = []
     for bucket, lines in sorted(column_lines.items()):
         boxes = [line.get("bbox") for line in lines if line.get("bbox")]
@@ -340,6 +357,7 @@ def parse_page(item_id: str) -> dict:
             max(all_y) if all_y else None,
         ],
         "column_layout": column_summary,
+        "line_layout": line_layout,
         "matching_lines": scored_lines[:40],
         "ocr_text_exported": False,
         "source_text_exported": False,
