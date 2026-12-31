@@ -127,6 +127,20 @@ def read_candidate_request_summary(
                 raise ValueError("Pending candidate must not claim an active blind permission.")
             if row.get("requires_separate_explicit_user_approval") is not True:
                 raise ValueError("Pending candidate must still require separate explicit approval.")
+        elif status == "approved_by_user_pending_source_authority":
+            pending_count += 1
+            if source_id in active_source_ids:
+                raise ValueError("A user-approved but source-blocked candidate cannot have an active blind permission.")
+            if row.get("source_authority_review_status") != "pending_unreviewed_source_page":
+                raise ValueError("Source-blocked user approval must preserve pending source-authority status.")
+            if row.get("separate_blind_permission_status") != "approved_by_user_activation_blocked_pending_source_authority":
+                raise ValueError("Source-blocked user approval status is inconsistent.")
+            if row.get("requires_separate_explicit_user_approval") is not False:
+                raise ValueError("The user decision has already been received; it must not be requested again.")
+            if row.get("user_approval_status") != "approved" or row.get("private_blind_holdout_eligible") is not False:
+                raise ValueError("Source-blocked approval must record consent without enabling holdout eligibility.")
+            if row.get("inference_execution_allowed") is not False or row.get("blind_evaluation_allowed") is not False:
+                raise ValueError("Source-blocked inference and evaluation must remain non-executable.")
         elif status == "approved_by_user":
             if source_id not in active_source_ids:
                 raise ValueError("Approved candidate is absent from the separate blind permission registry.")
@@ -139,10 +153,11 @@ def read_candidate_request_summary(
         else:
             raise ValueError("Candidate request has an unknown decision status.")
         if row.get("runtime_retrieval_allowed") is not False or row.get("sft_eligible") is not False or row.get("lora_eligible") is not False:
-            raise ValueError("Candidate approval must not grant runtime retrieval or training.")
+            raise ValueError("Candidate evaluation request must not itself grant runtime retrieval or training.")
         if row.get("model_rewrite_allowed") is not False or row.get("model_weights_update_allowed") is not False:
-            raise ValueError("Candidate approval must not allow rewriting or model-weight updates.")
+            raise ValueError("Candidate evaluation request must not allow rewriting or model-weight updates.")
     return {"split_clean_candidate_count": pending_count}
+
 
 def validate_blind_evaluation_permissions(permissions_path:Path=DEFAULT_PERMISSIONS,approvals_path:Path=DEFAULT_APPROVALS,source_registry_path:Path=DEFAULT_SOURCE_REGISTRY,split_isolation_path:Path=DEFAULT_SPLIT_ISOLATION,exclusions_path:Path=DEFAULT_EXCLUSIONS)->dict[str,Any]:
     permissions=read_permission_document(permissions_path)["permissions"]
