@@ -41,3 +41,18 @@ Even an individual Commons page match does not itself equal project-side trainin
 The dedicated workflow [53037984405](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53037984405) has passed its unit-test/compile step, downloaded all three source artifacts, and built the 20-row shortlist. Its individual Commons metadata requests are still running; no result count is claimed yet. The earlier Stage-C test run failed only because one new fail-closed unit test expected an empty shortlist instead of the documented exception. That test was corrected, and Stage-C run [53037984404](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53037984404) now passes 161 Python tests, 88 Node tests and compileall.
 
 No media was downloaded or played, no model inference/training ran, and no weight or production/main change was made.
+
+
+### 20-file technical audio QA attempt and Wikimedia rate limit — 31 December 2026
+
+First technical-QA run [53038622469](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53038622469) passed unit tests/compile and downloaded the 20-row rights-verified shortlist. Its live per-file preflight reopened all 20 Commons pages successfully (20/20). The first four temporary audio downloads also passed byte-size, Commons SHA-1, local SHA-256 and ffprobe. The fifth media request then received Wikimedia HTTP 429; the run failed closed and uploaded no partial artifact. Its cleanup path deletes the temporary audio directory on exception.
+
+The downloader was updated to:
+- honor numeric `Retry-After` headers;
+- use conservative exponential backoff (for HTTP 429, 15 seconds doubling up to 120 seconds; for transient 5xx, 5 seconds doubling up to 45 seconds);
+- wait 5 seconds between successful media downloads;
+- retain the existing one-file-at-a-time hash/ffprobe checks and unconditional temporary-directory cleanup.
+
+The revised unit tests check the rate-limit/backoff policy. Stage-C [run 53038999079](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53038999079) passed after this change. Revised technical-QA workflow [run 53039004002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53039004002) is currently running on script commit `010f3a9833a52da826865eb722efd9d4a2b08326` and workflow commit `eeacde103b2e96488fdfe4312ff6ed071aa73ef9`. It has passed install, unit tests/compile and shortlist artifact download; the metadata recheck/media technical-QA step remains in progress. No revised run result or artifact is available yet.
+
+No audio listening, transcription, ASR inference, model training, split assignment or weight change occurred. The 4 technical passes in the failed run are not counted as a complete 20-file batch result. Do not count the technical QA as complete until the revised run publishes a full report and confirms temporary audio deletion.
