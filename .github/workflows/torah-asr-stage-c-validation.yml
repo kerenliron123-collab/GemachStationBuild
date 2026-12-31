@@ -4,10 +4,17 @@ on:
     branches:
       - torah-lab-stage-c
       - torah-ws4-asr-editor-quality-20261230
-      - torah-ws4-asr-editor-quality-20261230
     paths:
       - lab/asr_stage_c/**
-      - lab/sentence_learning/WS4_HANDOFF_2026-12-30.md
+      - lab/sentence_learning/WS4_HANDOFF_2026-12-31.md
+      - lab/sentence_learning/editor_feature_integration.js
+      - lab/sentence_learning/editor_feature_integration.test.cjs
+      - lab/sentence_learning/editor_runtime_integration.js
+      - lab/sentence_learning/editor_runtime_integration.test.cjs
+      - lab/sentence_learning/editor_runtime_integration_bootstrap.js
+      - lab/sentence_learning/editor_runtime_integration_bootstrap.test.cjs
+      - lab/sentence_learning/editor_source_review_bridge.js
+      - lab/sentence_learning/editor_source_review_bridge.test.cjs
       - .github/workflows/torah-asr-stage-c-validation.yml
   workflow_dispatch:
 permissions:
@@ -24,7 +31,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Run ASR tests and compile all stage modules
         run: |
           python -m unittest discover -s lab/asr_stage_c -p 'test_*.py'
           python -m compileall -q lab/asr_stage_c
+      - name: Run editor policy, runtime, bootstrap and source-bridge tests
+        run: |
+          node --test \
+            lab/sentence_learning/editor_feature_integration.test.cjs \
+            lab/sentence_learning/editor_runtime_integration.test.cjs \
+            lab/sentence_learning/editor_runtime_integration_bootstrap.test.cjs \
+            lab/sentence_learning/editor_source_review_bridge.test.cjs
