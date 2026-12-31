@@ -680,3 +680,15 @@ Reference used for this boundary comparison: [Rambam, Beit Habechirah 4](https:/
 The region map now records `halakhah_boundary_review` separately for both sources, including target halakhah number, visual/cross-text review flags, next-halakhah starting line, exclusion state, and comparison reference URL. The validator requires these fields and exact boundary line numbers. This does not certify exact text or commentary separation outside the reviewed boundary.
 
 No source/OCR text was exported, hashed or imported. Both sources remain `training_authorized=false`; no SFT/LoRA/weight update, blind-data access, main/production edit or merge occurred.
+
+
+## 28. Boundary-aware region-map CI — passed
+
+The boundary-aware map and validator completed GitHub Actions run [53030764844](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53030764844) successfully:
+- validator Python compilation — success;
+- title-page/edition evidence validation — success;
+- both boundary-review records and next-halakhah start indexes — success;
+- geometry totals, per-line unions and included/excluded line indexes — success;
+- training/data/weights/blind/main/production/merge safety flags remained false — success.
+
+The successful workflow validates the map's declared metadata and safety constraints. It is not an exact-text acceptance result or a source-rights approval.
