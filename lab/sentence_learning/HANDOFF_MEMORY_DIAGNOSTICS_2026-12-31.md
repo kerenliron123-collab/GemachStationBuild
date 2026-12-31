@@ -260,3 +260,14 @@
 Winner's Auctions lot 34 נשאר עדות מתאימה לתכולת Bragadin 1550: Kinyan, Mishpatim, Shoftim, Sefer HaMitzvot, leaves 586–767 plus leaves. לא קיימת סריקה דיגיטלית של הפריט.
 
 סטטוס: ה-PDF של Halacha Brura Part IV עדיין לא הושג; 0/60 מקורות מאושרים. אין OCR, extraction, hash או inference.
+
+
+## מזהה העותק של Bragadin 1550 בספרייה הבריטית — 31 בדצמבר 2026
+
+הצלבה בין Wellcome Collection, רשימת Maimonides Editions and Correspondence ומחקר טיפוגרפי מזהה את עותק Bragadin 1550 כ-**British Library shelfmark 1918.e.2**:
+- Wellcome: שני כרכים, 768 עלים; Brill 2012 digitization from microfiche of the BL original; subscribers only; missing title page volume I and leaves 34, 41, 443, 671.
+- Bibliographic list: BL 1918.e.2, 26 microfiches, order MA-49.
+- Typographic study: BL 1918e2 identified as Bragadin 1550 and one specimen page from Hilchot Yesodei Torah is described; this does not map Kinyan pages.
+
+No free full scan was found. This is now the strongest exact copy identification, but the known digital surrogate is restricted. The public route remains the Halacha Brura/HebrewBooks Part IV, Kinyan–Shoftim, 369 pp/37MB, whose link target is not exposed by the search index. Do not use restricted Brill content without rights permission.
+
