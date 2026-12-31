@@ -155,3 +155,44 @@ The Commons thumbnail for PDF page 1 was inspected visually:
 - Beit Habechirah 4:1 and Avadim 1:1 remain volume-route-only.
 - The title-leaf inspection confirms the HebrewBooks reproduction route but does not close the exact printed edition/colophon identity.
 - No full PDF was downloaded; no full-file SHA-256, extracted text hash, or bounding-box extraction was created. No passage was imported, no dataset split changed, and no source received SFT/LoRA authorization.
+
+## 11. Bibliographic metadata cross-check — volume I, part 1 — 31 December 2026
+
+### New evidence
+
+The Commons file record for HebrewBooks item 39979 provides several distinct fields that must not be conflated:
+
+- Its visible file-description date is **1900**.
+- The same record describes volume I as a later mechanical reprint sourced from HebrewBooks because the original Internet Archive Warsaw–Vilna scan lacks volume I.
+- The embedded PDF metadata reports short title **"משנה תורה - מדע - אהבה"**, image title **"ID 39979 - Available for FREE at www.hebrewbooks.org"**, and keywords **"ורשה"** and **"תרמא"**.
+- An independent shared Jewish-books bibliography lists **"מדע אהבה (ורשה תרמ״א)"** among Mishneh Torah editions, while also listing a separate **"מדע אהבה זמנים (ורשה תרמ״א)"** entry. The scan's own short title aligns with the former catalog wording, but this is a bibliographic lead, not a verified colophon match.
+
+Evidence links:
+- Commons file record and source/reprint description: https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf
+- Shared Jewish-books bibliography, "משנה תורה להרמב״ם": https://wiki.jewishbooks.org.il/mediawiki/wiki/משנה_תורה_להרמב%22ם
+
+### Assessment
+
+The metadata supplies a plausible lead that the underlying Warsaw print represented by HebrewBooks item 39979 may be the **מדע ואהבה, ורשה תרמ״א** edition. It does not yet prove that identification: Commons' file-description date (1900) and embedded keyword (תרמ״א) are not equivalent evidence, and the viewed HebrewBooks reproduction leaf does not provide a complete original printer's colophon. The HebrewBooks page itself remains inaccessible to this inspection route, and the full PDF could not be downloaded.
+
+**Decision:** update only the bibliographic lead; keep exact edition identity pending. Do not label the edition verified, do not infer that a 1900 reprint itself is the original Warsaw 1881 impression, and do not clear any digital/editorial layer or training right based on this metadata.
+
+### Talmud Torah 1:6 — narrower, but still incomplete, page bracket
+
+- Wikisource's page record for PDF page 50 identifies the beginning of Hilkhot Talmud Torah, chapter 1.
+- The page record for PDF page 70 identifies Hilkhot Talmud Torah, chapter 7, followed by Hilkhot Avodah Zarah.
+- The expected passage therefore lies within the intervening portion of this volume, but these two endpoints do not identify its exact scan page. PDF page 51 remains a redlink in the current Wikisource index, and the direct page/image route did not yield an independently inspectable page image.
+- No specific page or column is assigned to Talmud Torah 1:6. The status remains `volume_route_confirmed_page_pending`.
+
+Evidence links:
+- Wikisource PDF page 50: https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/50
+- Wikisource PDF page 70: https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/70
+- Wikisource index: https://en.wikisource.org/wiki/Index:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf
+
+### Status preserved
+
+- `training_authorized=false`
+- `dataset_imported=false`
+- `source_text_hash=not_created`
+- No scan PDF SHA-256, extracted-text hash, page/column bounding boxes, or source-text bundle was created.
+- No dataset split, blind set, model weights, or production branch was changed.
