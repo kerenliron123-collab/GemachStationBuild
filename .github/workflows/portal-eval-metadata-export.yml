@@ -1,4 +1,4 @@
-name: Portal Eval metadata-only export
+name: Portal Eval metadata-only Parquet export
 on:
   push:
     branches:
@@ -17,7 +17,7 @@ jobs:
   metadata-export:
     runs-on: ubuntu-latest
     environment: HF_SC
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       HF_TOKEN: ${{ secrets.NF_ }}
     steps:
@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install Parquet range-read dependencies
+        run: python -m pip install --disable-pip-version-check "pyarrow==19.0.1" "fsspec[http]==2025.3.0"
       - name: Run offline metadata-export contract tests
         run: python -m unittest discover -s lab/asr_stage_c -p 'test_export_portal_eval_metadata.py' -v
       - name: Export Portal Eval identity metadata only
@@ -33,7 +35,6 @@ jobs:
             --dataset portal-daf-yomi/daf-yomi-whisper-talmud-reading-1 \
             --split eval \
             --expected-rows 437 \
-            --page-delay-seconds 3 \
             --timeout 45 \
             --output-dir portal_eval_metadata_export
       - name: Upload metadata-only report and partial/full manifest
