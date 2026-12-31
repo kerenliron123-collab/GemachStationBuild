@@ -40,6 +40,36 @@ class RambamPromptHashPreparationTests(unittest.TestCase):
             self.assertIsNone(row["request_parameters"]["top_k"])
             self.assertIsNone(row["request_parameters"]["seed"])
 
+    def test_committed_manifest_matches_fresh_prompt_builder_hashes_and_blocked_permissions(self):
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parent
+        stored = json.loads((root / "rambam_13_prompt_hashes_2026-12-31.json").read_text(encoding="utf-8"))
+        fresh = build_report()
+        self.assertEqual(stored["model_revision"], fresh["model_revision"])
+        self.assertEqual(stored["prompt_version"], fresh["prompt_version"])
+        self.assertEqual(stored["generation_system_sha256"], fresh["generation_system_sha256"])
+        self.assertEqual(stored["experiment_context_sha256"], fresh["experiment_context_sha256"])
+        self.assertEqual(stored["source_reports"], fresh["source_reports"])
+        self.assertFalse(stored["inference_started"])
+        self.assertFalse(stored["blind_packet_created"])
+        self.assertFalse(stored["model_weights_changed"])
+        permissions = json.loads((root / "rambam_13_inference_permissions.json").read_text(encoding="utf-8"))
+        by_source = {row["source_id"]: row for row in permissions["permissions"]}
+        self.assertEqual(len(by_source), 13)
+        for source in stored["source_reports"]:
+            permission = by_source[source["source_id"]]
+            self.assertEqual(permission["source_text_sha256"], source["source_text_sha256"])
+            self.assertEqual(permission["prompt_payload_sha256_by_arm"]["baseline"], source["baseline"]["user_prompt_sha256"])
+            self.assertEqual(permission["prompt_payload_sha256_by_arm"]["memory"], source["memory"]["user_prompt_sha256"])
+            self.assertEqual(permission["request_body_sha256_by_arm"]["baseline"], source["baseline"]["request_body_sha256"])
+            self.assertEqual(permission["request_body_sha256_by_arm"]["memory"], source["memory"]["request_body_sha256"])
+            self.assertFalse(permission["inference_execution_allowed"])
+            self.assertFalse(permission["sft_eligible"])
+            self.assertFalse(permission["lora_eligible"])
+            self.assertFalse(permission["model_weights_update_allowed"])
+
     def test_memory_arm_uses_only_the_exact_approved_source_copy(self):
         _, approvals = load_inputs()
         approval = approvals[0]
