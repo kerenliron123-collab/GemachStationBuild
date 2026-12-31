@@ -526,3 +526,12 @@ A second visual pass inspected the selected word boxes themselves, rather than o
 - The exclusions are based on visual review of the scan/overlay. They reduce known contamination but do not establish complete semantic classification or full exact transcription.
 - OCR remains a diagnostic only. No raw OCR or source text has been committed, hashed, or imported.
 - All controls remain unchanged: no dataset import, training, LoRA, weight change, blind data access, main/production edit, or merge. Both passages remain pending rights/edition and exact-text gates.
+
+
+## 21. Revision-2 validation CI — 31 December 2026
+
+- The revision-2 region map and validator were pushed on the research branch. The validation workflow run [53026549396](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026549396) completed successfully.
+- Job `validate-region-map`: success. Both Python compilation and the step “Validate region map and preservation of training gates” passed.
+- The earlier run [53026544157](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026544157) was cancelled during rapid sequential updates; it is superseded by the successful run above.
+- This validates the metadata, revision-2 line-index filters, counts/unions and false safety flags. It does not prove exact source transcription, commentary classification beyond the visual exclusions, edition identity, or rights.
+- No OCR/source text, dataset import, SFT/LoRA, weight change, blind data access, main/production edit, or merge occurred.
