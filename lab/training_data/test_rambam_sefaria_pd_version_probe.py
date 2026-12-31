@@ -1,6 +1,6 @@
 import hashlib,json,unittest
 from rambam_sefaria_pd_version_probe import probe_candidate,run_probe
-SPEC={"candidate_id":"rambam-test","work":"משנה תורה — בדיקה","index_title":"Mishneh Torah, Foundations of the Torah","reference":"Mishneh Torah, Foundations of the Torah 5:1","about_url":"https://www.sefaria.org/example"}
+SPEC={"candidate_id":"rambam-test","work":"משנה תורה — בדיקה","index_title":"Mishneh Torah, Foundations of the Torah","reference":"Mishneh Torah, Foundations of the Torah 5:1","about_url":"https://www.sefaria.org/example","about_page_license":"Public Domain","about_page_license_layer":"Hebrew source version Torat Emet 363","about_page_translation_title":"Separate Touger translation","about_page_translation_license":"CC-BY-NC","translation_license_is_separate_from_source":True}
 class Response:
  status=200
  def __init__(self,data): self.data=json.dumps(data).encode()
@@ -18,12 +18,32 @@ class ProbeTests(unittest.TestCase):
  def test_detects_about_vs_api_conflict(self):
   r=probe_candidate(SPEC,opener_for(text_payload(),versions_payload()))
   self.assertEqual(r["about_page_license"],"Public Domain")
+  self.assertEqual(r["about_page_license_layer"],"Hebrew source version Torat Emet 363")
+  self.assertEqual(r["about_page_license_review_method"],"manual_review_of_exact_about_page_not_live_scraped")
+  self.assertEqual(r["about_page_translation_license"],"CC-BY-NC")
+  self.assertTrue(r["translation_license_is_separate_from_source"])
   self.assertEqual(r["texts_v3_license"],"CC-BY-NC")
   self.assertEqual(r["versions_api_license"],"CC-BY-NC")
   self.assertTrue(r["api_endpoints_agree"]); self.assertTrue(r["license_metadata_conflict"])
   self.assertFalse(r["eligible_for_current_commercial_training_scope"])
   self.assertEqual(r["source_text_sha256"],hashlib.sha256("הלכה א".encode()).hexdigest())
   self.assertFalse(r["source_text_exported"]); self.assertFalse(r["training_authorized"])
+ def test_separate_translation_nc_license_does_not_override_source_about_license(self):
+  d=text_payload()
+  d["versions"][0]["license"]="Public Domain"
+  r=probe_candidate(SPEC,opener_for(d,versions_payload("Public Domain")))
+  self.assertEqual(r["about_page_license"],"Public Domain")
+  self.assertEqual(r["about_page_translation_license"],"CC-BY-NC")
+  self.assertTrue(r["translation_license_is_separate_from_source"])
+  self.assertFalse(r["license_metadata_conflict"])
+  self.assertEqual(r["status"],"pending_independent_rights_review")
+  self.assertFalse(r["training_authorized"])
+
+ def test_missing_manual_about_license_evidence_is_rejected(self):
+  spec=dict(SPEC); spec.pop("about_page_license")
+  with self.assertRaisesRegex(ValueError,"About-page license and layer are required"):
+   probe_candidate(spec,opener_for(text_payload(),versions_payload()))
+
  def test_api_license_disagreement_fails_closed(self):
   with self.assertRaisesRegex(ValueError,"API license endpoints disagree"):
    probe_candidate(SPEC,opener_for(text_payload(),versions_payload("Public Domain")))
