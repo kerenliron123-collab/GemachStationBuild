@@ -1,0 +1,34 @@
+name: Probe NLI Rieti Bava Metzia IIIF manifest
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_nli_iiif_manifest.py
+      - .github/workflows/probe-nli-rieti-bava-metzia.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch exact NLI IIIF manifest
+        run: |
+          python lab/training_data/probe_nli_iiif_manifest.py \
+            --docid 'NNL_ALEPH990001072730205171' \
+            --output 'build/nli-manifest-NNL_ALEPH990001072730205171.json'
+      - name: Upload manifest metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-iiif-manifest-NNL_ALEPH990001072730205171
+          path: build/nli-manifest-NNL_ALEPH990001072730205171.json
+          if-no-files-found: error
+          retention-days: 30
