@@ -10,7 +10,7 @@ Scope: research branches only. No merge to main and no production-code change au
 - Blind paired diagnostic: 20 unique source pairs / 40 candidates; sample-size gate met.
 - Reviewer packet is ready; validator and ten unit tests are committed. CI passed on runs [52955183868](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52955183868) and [52955281068](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52955281068).
 - Human review is the only active blocker: at least two independent complete 40-row rating files are still required. No key mapping, scorecard, quality claim, SFT/LoRA run or weight update has occurred.
-- WS2 branch: `torah-ws2-blind-evaluation-20261230`, checkpoint head `fbec6c7f281f74fa0f192efb378a48e9ac8afa35`. `main` remains unchanged at `cb0f63a315cb84e7dcf00e2a3c45401c58791b66`.
+- WS2 branch: `torah-ws2-blind-evaluation-20261230`, code/test checkpoint `fbec6c7f281f74fa0f192efb378a48e9ac8afa35`. `main` remains unchanged at `cb0f63a315cb84e7dcf00e2a3c45401c58791b66`.
 - The earlier WS2 figures and source-closure steps retained below are historical checkpoints; use the current WS2 handoff as the operational next-step reference.
 
 
