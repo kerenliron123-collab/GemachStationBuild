@@ -438,3 +438,15 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - Duke/IA item `talmudbavliimkol161unse` — ARK `ark:/13960/s29j3xn1fnx`, barcode `D04479905`, call no. `BM499 1882` — נשאר `pending`; `training_authorized=false`.
 - אין ייבוא, שינוי split, SFT/LoRA, עדכון משקולות, גישה ל-Blind/Test, שינוי production/main או merge.
 - המקור החיצוני עדיין נדרש: תשובה כתובה פרטנית שמפרטת את זכויות Duke/צד שלישי ואת הרשאת השימוש המדויקת לאימון מסחרי ולעדכון/הפצת משקולות.
+
+
+## Deterministic Rambam review-crop tool added
+
+- New script: `lab/training_data/generate_rambam_review_crops.py`.
+- Input: canonical region map + reports from `map_rambam_maintext_regions.py` + exact source scan images.
+- It verifies image and hOCR hashes, dimensions, source/page identity, false rights/training/global gates, included-line order, all per-line counts/unions and overall mask geometry before cropping.
+- Local smoke test using actual scan images and hOCR reports plus a minimal fixture of canonical map metadata succeeded: Beit Habechirah **112 boxes / 17 crops**, Avadim **126 boxes / 14 crops**. No OCR/source text output; manifest gates stayed false.
+- Note: the canonical map was not mounted as a local file for this smoke test; the fixture reproduced the relevant map fields/line summaries. The script is intended to consume the canonical GitHub map itself.
+- CI [run 53033517739](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53033517739) passed; the workflow compiles the new generator and validates the canonical map.
+- Runtime dependency: Pillow. Usage documented in audit [section 31](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#31-deterministic-geometry-only-review-crop-generator--31-december-2026).
+- No source text, dataset import, SFT/LoRA, weight update, blind data access, main/production edit or merge. The passages remain unauthorized for training.
