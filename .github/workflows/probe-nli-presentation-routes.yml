@@ -1,4 +1,4 @@
-name: Probe documented NLI Presentation routes for Rieti manuscript
+name: Probe NLI IIIF manifest routes for Romm multivolume Talmud set
 on:
   push:
     branches:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,12 +20,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Test all documented NLI manifest route variants
+      - name: Probe NLI record-path and DOCID-path routes
         run: python lab/training_data/probe_nli_presentation_routes.py
-      - name: Upload route probe report
+      - name: Upload NLI manifest route report
         uses: actions/upload-artifact@v4
         with:
-          name: nli-presentation-route-probe-rieti
-          path: build/nli-presentation-route-probe/report.json
+          name: nli-romm-multivolume-presentation-routes
+          path: build/nli-romm-presentation-routes/report.json
           if-no-files-found: error
           retention-days: 30
