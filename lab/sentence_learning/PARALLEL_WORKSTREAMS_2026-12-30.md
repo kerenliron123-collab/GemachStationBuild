@@ -287,3 +287,15 @@ Build a new Train/Validation-only data artifact from the pinned Stage C corpus w
 
 Detailed audit: `COMBINED_STAGEC_RAMBAM_SPLIT_ISOLATION_RESULT_2026-12-30.md`.  
 Rambam details: `RAMBAM_TRAIN_VALIDATION_ONLY_RESULT_2026-12-30.md` on branch `torah-ws2-rambam-holdout-20261230`.
+
+
+## Explicit read-only permission for five Foundations of the Torah sources — 31 December 2026
+
+- The user explicitly approved separate exact-source read-only retrieval permission for Mishneh Torah, Foundations of the Torah 1:1–1:5 on 2026-12-31, solely to run the five-source baseline/memory paired diagnostic and use the passages in the separately authorized private blind evaluation.
+- Added exactly five records to `runtime_memory_permissions.jsonl` and `approved_runtime_source_memory_data.js`. Each record's source-text SHA-256 matches the independently approved exact-source record, the separate blind permission record, and the current split-isolation entry. All five are `split_clean=true` and `independent_metric_eligible=true`.
+- Permission scope: `read_only_exact_source_retrieval`. Explicitly false for SFT, LoRA, model rewrite, and model-weight update. The runtime records do not grant blind permission; the separate private-blind permission remains the only authority for that scope. No other source was added or loaded.
+- The 14-source diagnostic [run 52851396279](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52851396279) completed successfully: 14 selected, attempted, and completed; zero failures. Baseline and memory arms both passed strict source fidelity for all 14; memory injection was verified in all pairs. Outputs remain pending; no human ratings, semantic review, training, or weight changes occurred.
+- The new isolated five-source workflow [run 52920007900](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52920007900) passed its 5/5 authorization preflight and pinned llama.cpp checkout/build. At the latest checkpoint, it was downloading the already-selected DictaLM model; inference had not yet started and no artifact existed.
+- Combined paired-source count will reach 20 only if this five-source run completes and passes validation: Genesis 1:1 (1) + the 14-source run (14) + this five-source run (5). The overall quality claim remains unevaluated until the blinded human ratings and predefined scorecard are completed; no improvement claim is authorized.
+- The completed 14-source workflow is now manual-only to avoid accidental duplicate runs when runtime permission records change. The five-source workflow is isolated and is triggered only by the approved request-status document. This avoids rerunning the 14 prior pairs.
+- Research branch only. No production changes, `main` updates, or merges.
