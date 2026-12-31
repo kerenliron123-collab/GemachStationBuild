@@ -8,7 +8,7 @@ from PIL import Image, ImageOps, ImageDraw
 ITEM="talmudbavliimkol161unse"
 SERVER="ia800902.us.archive.org"
 ZIP=f"/3/items/{ITEM}/{ITEM}_jp2.zip"
-LEAVES=list(range(64,75))
+LEAVES=list(range(59,64))
 SCALE=2
 UA="TorahSourceAudit/1.0 (original scan page visual locator)"
 MAX_BYTES=18*1024*1024
