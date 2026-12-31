@@ -62,34 +62,77 @@ def identity_values(record: dict[str, Any]) -> tuple[str, str, str]:
     return source, entry, creator
 
 
+def interval_values(record: dict[str, Any]) -> tuple[float | None, float | None]:
+    identity = record.get("identity") if isinstance(record.get("identity"), dict) else {}
+    seek = identity.get("seek")
+    duration = identity.get("duration")
+    try:
+        start = float(seek)
+        span = float(duration)
+    except (TypeError, ValueError):
+        return None, None
+    if start < 0 or span <= 0:
+        return None, None
+    return start, span
+
+
+def merge_intervals(intervals: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    merged: list[list[float]] = []
+    for start, end in sorted(intervals):
+        if not merged or start > merged[-1][1] + 1e-6:
+            merged.append([start, end])
+        else:
+            merged[-1][1] = max(merged[-1][1], end)
+    return [(start, end) for start, end in merged]
+
+
+def interval_intersection_seconds(start: float, end: float,
+                                  intervals: list[tuple[float, float]]) -> float:
+    return sum(max(0.0, min(end, other_end) - max(start, other_start))
+               for other_start, other_end in intervals)
+
+
 def audit(train_rows: list[dict[str, Any]], eval_rows: list[dict[str, Any]]) -> dict[str, Any]:
     train_sources = set()
     train_entries = set()
     train_stems: dict[str, set[str]] = defaultdict(set)
-    train_rows_by_source: dict[str, int] = Counter()
-    train_rows_by_entry: dict[str, int] = Counter()
     train_creator_counts = Counter()
     train_missing_identity = 0
+    train_intervals_raw: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    train_windows = set()
 
     for row in train_rows:
         source, entry, creator = identity_values(row)
         if source:
             train_sources.add(source)
-            train_rows_by_source[source] += 1
             stem = normalized_stem(source)
             if stem:
                 train_stems[stem].add(source)
         if entry:
             train_entries.add(entry)
-            train_rows_by_entry[entry] += 1
         else:
             train_missing_identity += 1
         if creator:
             train_creator_counts[creator] += 1
+        start, duration = interval_values(row)
+        if source and start is not None and duration is not None:
+            train_intervals_raw[source].append((start, start + duration))
+            train_windows.add((source, round(start, 6), round(duration, 6)))
+
+    train_intervals = {
+        source: merge_intervals(intervals)
+        for source, intervals in train_intervals_raw.items()
+    }
 
     examined = []
     group_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     row_counts = Counter()
+    exact_window_rows = 0
+    temporal_overlap_rows = 0
+    temporally_disjoint_shared_source_rows = 0
+    total_eval_duration = 0.0
+    total_eval_temporal_overlap = 0.0
+
     for record in eval_rows:
         source, entry, creator = identity_values(record)
         reasons = []
@@ -100,16 +143,38 @@ def audit(train_rows: list[dict[str, Any]], eval_rows: list[dict[str, Any]]) -> 
         stem = normalized_stem(source)
         if stem and stem in train_stems and source not in train_sources:
             reasons.append("source_normalized_stem_match_train")
+
+        start, duration = interval_values(record)
+        overlap_seconds = 0.0
+        exact_window = False
+        if source and start is not None and duration is not None:
+            total_eval_duration += duration
+            overlap_seconds = min(
+                duration,
+                interval_intersection_seconds(start, start + duration, train_intervals.get(source, [])),
+            )
+            total_eval_temporal_overlap += overlap_seconds
+            exact_window = (source, round(start, 6), round(duration, 6)) in train_windows
+            if exact_window:
+                exact_window_rows += 1
+            if overlap_seconds > 1e-6:
+                temporal_overlap_rows += 1
+            elif source in train_sources:
+                temporally_disjoint_shared_source_rows += 1
+
         status = "overlap_detected" if reasons else (
             "pending_missing_source_identity" if not source else "pending_crosswalk_required"
         )
+        identity = record.get("identity") if isinstance(record.get("identity"), dict) else {}
         row = {
             "eval_row_index": record.get("row_index"),
             "source": source,
             "entry_id": entry,
             "creator": creator,
-            "seek": (record.get("identity") or {}).get("seek") if isinstance(record.get("identity"), dict) else None,
-            "duration": (record.get("identity") or {}).get("duration") if isinstance(record.get("identity"), dict) else None,
+            "seek": start,
+            "duration": duration,
+            "train_temporal_overlap_seconds": round(overlap_seconds, 6),
+            "exact_source_seek_duration_window_match": exact_window,
             "overlap_status": status,
             "match_reasons": sorted(set(reasons)),
         }
@@ -133,6 +198,8 @@ def audit(train_rows: list[dict[str, Any]], eval_rows: list[dict[str, Any]]) -> 
             "matched_rows": matched,
             "entry_ids": sorted({row["entry_id"] for row in rows if row["entry_id"]}),
             "match_reasons": sorted({reason for row in rows for reason in row["match_reasons"]}),
+            "temporal_overlap_rows": sum(row["train_temporal_overlap_seconds"] > 1e-6 for row in rows),
+            "temporal_overlap_seconds": round(sum(row["train_temporal_overlap_seconds"] for row in rows), 6),
         })
 
     group_counts = Counter(row["status"] for row in group_report)
@@ -151,7 +218,20 @@ def audit(train_rows: list[dict[str, Any]], eval_rows: list[dict[str, Any]]) -> 
         "eval_source_group_status_counts": dict(sorted(group_counts.items())),
         "exact_source_overlap_rows": sum("source_exact_match_train" in row["match_reasons"] for row in examined),
         "exact_entry_id_overlap_rows": sum("entry_id_exact_match_train" in row["match_reasons"] for row in examined),
+        "exact_source_and_entry_id_overlap_rows": sum(
+            "source_exact_match_train" in row["match_reasons"] and
+            "entry_id_exact_match_train" in row["match_reasons"] for row in examined
+        ),
         "additional_normalized_stem_overlap_rows": sum("source_normalized_stem_match_train" in row["match_reasons"] for row in examined),
+        "exact_source_seek_duration_window_overlap_rows": exact_window_rows,
+        "eval_temporally_overlapping_rows": temporal_overlap_rows,
+        "eval_temporally_disjoint_rows_with_shared_source": temporally_disjoint_shared_source_rows,
+        "eval_total_duration_seconds": round(total_eval_duration, 6),
+        "eval_duration_overlapping_train_seconds": round(total_eval_temporal_overlap, 6),
+        "eval_duration_overlap_fraction": (
+            round(total_eval_temporal_overlap / total_eval_duration, 8)
+            if total_eval_duration > 0 else None
+        ),
         "pending_group_count": len(pending_groups),
         "pending_row_count": sum(row["eval_rows"] for row in pending_groups),
         "groups": group_report,
@@ -160,10 +240,12 @@ def audit(train_rows: list[dict[str, Any]], eval_rows: list[dict[str, Any]]) -> 
         "ready_for_human_review": False,
         "note": (
             "This compares every official Portal Train row with every Eval row using source filenames, "
-            "derived entry IDs and a normalized filename-stem check. Exact matches prove shared source "
-            "lineage at the dataset-record level. Non-matches do not prove independent audio recordings: "
-            "aliases, reused audio under different names, and missing original-audio hashes remain unresolved. "
-            "No audio or transcript/text content is read."
+            "derived entry IDs, normalized filename stems, and source seek/duration intervals. "
+            "A shared source filename and derived entry ID establish shared source-recording lineage. "
+            "Temporal interval overlap quantifies reused time ranges; a non-overlapping interval is still "
+            "from the same recording and is not an independent recording. Different or unmatched filenames "
+            "do not prove independent recordings because audio hashes and an authoritative original-asset "
+            "registry are absent. No audio or transcript/text content is read."
         ),
     }
 
