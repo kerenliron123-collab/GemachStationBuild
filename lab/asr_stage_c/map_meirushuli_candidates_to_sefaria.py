@@ -78,7 +78,8 @@ def get_json(ref):
             return 0,{"error":type(exc).__name__}
     return 0,{"error":"retries_exhausted"}
 
-def choose(rows, per_tractate):
+def choose(rows, per_tractate, excluded_daf_refs=None):
+    excluded_daf_refs = set(excluded_daf_refs or ())
     grouped = defaultdict(list)
     for row in rows:
         if not row.get("filename_stem_match") or not row.get("transcript_marker_near_filename"): continue
@@ -89,14 +90,32 @@ def choose(rows, per_tractate):
         ordered = sorted(grouped[tractate],key=lambda r:(r.get("commons_sha1") or "",r.get("candidate_file_title") or ""))
         seen = set()
         for row in ordered:
-            if row["daf_ref"] in seen: continue
+            if row["daf_ref"] in seen or row["daf_ref"] in excluded_daf_refs: continue
             seen.add(row["daf_ref"]); chosen.append(row)
             if len(seen) == per_tractate: break
     return chosen
 
-def run(source, output, per_tractate, pause):
+def run(source, output, per_tractate, pause, exclude_existing=None):
     rows = [json.loads(x) for x in source.read_text(encoding="utf-8").splitlines() if x.strip()]
-    chosen = choose(rows,per_tractate)
+    excluded_refs = set()
+    if exclude_existing:
+        excluded_rows = [
+            json.loads(x) for x in exclude_existing.read_text(encoding="utf-8").splitlines()
+            if x.strip()
+        ]
+        excluded_refs = {r.get("daf_ref") for r in excluded_rows if r.get("daf_ref")}
+    chosen = choose(rows, per_tractate, excluded_refs)
+    parseable_by_tractate = defaultdict(set)
+    parseable_candidate_rows = 0
+    marker_candidate_rows = 0
+    for row in rows:
+        if not row.get("filename_stem_match") or not row.get("transcript_marker_near_filename"):
+            continue
+        marker_candidate_rows += 1
+        parsed = parse_title(row.get("candidate_file_title", ""))
+        if parsed:
+            parseable_candidate_rows += 1
+            parseable_by_tractate[parsed["tractate"]].add(parsed["daf_ref"])
     page_refs = sorted({x["daf_ref"] for x in chosen})
     cache = {}
     for i,ref in enumerate(page_refs):
@@ -145,7 +164,13 @@ def run(source, output, per_tractate, pause):
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text("".join(json.dumps(r,ensure_ascii=False)+"\n" for r in output_rows),encoding="utf-8")
     summary={
-        "input_rows":len(rows),"selected_rows":len(chosen),
+        "input_rows":len(rows),
+        "marker_candidate_rows":marker_candidate_rows,
+        "parseable_candidate_rows":parseable_candidate_rows,
+        "parseable_unique_daf_pages_per_tractate":{t:len(parseable_by_tractate[t]) for t in ("Shabbat","Eruvin","Pesachim","Berakhot")},
+        "parseable_unique_daf_pages_total":sum(len(v) for v in parseable_by_tractate.values()),
+        "excluded_existing_daf_pages":len(excluded_refs),
+        "selected_rows":len(chosen),
         "selected_per_tractate":{t:sum(r["tractate"]==t for r in chosen) for t in ("Shabbat","Eruvin","Pesachim","Berakhot")},
         "unique_daf_pages_queried":len(page_refs),
         "canonical_segment_requests":sum("segment_http_status" in r for r in output_rows),
@@ -162,7 +187,8 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",type=Path,required=True); p.add_argument("--output",type=Path,required=True)
     p.add_argument("--per-tractate",type=int,default=25); p.add_argument("--sleep-seconds",type=float,default=.5)
+    p.add_argument("--exclude-existing",type=Path,default=None)
     a=p.parse_args()
     if a.per_tractate<1 or a.sleep_seconds<0: p.error("limits must be non-negative and per-tractate >= 1")
-    run(a.input,a.output,a.per_tractate,a.sleep_seconds)
+    run(a.input,a.output,a.per_tractate,a.sleep_seconds,a.exclude_existing)
 if __name__=="__main__": main()
