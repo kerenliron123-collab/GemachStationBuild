@@ -176,3 +176,57 @@ It does **not** establish:
 - that CC0 audio licensing applies to the CC BY-SA 4.0 page text.
 
 The next alignment step, after legal review, should listen to a small sample of full recordings and align the spoken sequence against the separately identified classical text and explanatory text. Keep two candidate text tracks rather than silently merging them: `classical_tosafot_text` and `modern_explanation_or_translation`.
+
+
+## Full metadata-only Commons inventory — corrected run
+
+**Successful inventory run:** [GitHub Actions run 52922720369](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52922720369)  
+**Metadata artifact:** `meirushuli-commons-metadata-52922720369`, artifact ID `18313180025`, SHA-256 `5036a1b185f176d5ee4396a5e2efd381a84a6de99db543444ad011e4a8e2d76b`, size 1,206,542 bytes. Retention through 30 January 2027.
+
+The corrected full inventory reports:
+
+| Measure | Result |
+|---|---:|
+| Files whose latest version uploader is מאירושולי | 5,706 |
+| Audio media files | 5,300 |
+| Tosafot filename/audio candidates | 3,457 |
+| Candidate file pages with metadata returned | 3,457 / 3,457 |
+| Candidate pages with CC0 metadata | 3,457 / 3,457 |
+| Candidate pages author = מאירושולי | 3,457 / 3,457 |
+| Candidate pages credit = Own work | 3,457 / 3,457 |
+| Candidate pages AttributionRequired = false | 3,457 / 3,457 |
+| Candidate pages with missing metadata | 0 |
+| Unique Commons SHA-1 values across all 5,706 assets | 5,706 |
+| Duplicate SHA-1 groups | 0 |
+| Total listed size of Tosafot candidates | 7,538,529,010 bytes (~7.54 GB) |
+
+Candidate file MIME types: 3,454 `application/ogg`, 3 `audio/wav`. Commons `LicenseShortName` is `CC0` for every candidate; `LicenseUrl` points to CC0 1.0; `UsageTerms` is “Creative Commons Zero, Public Domain Dedication”. Every candidate page returned an author field `מאירושולי` and credit field `Own work`.
+
+### Candidate counts by explicit filename tractate hint
+
+| Tractate hint | Candidate files |
+|---|---:|
+| שבת | 1,610 |
+| עירובין | 898 |
+| פסחים | 618 |
+| ברכות | 322 |
+| Unparsed/typo/ambiguous | 9 |
+| **Total** | **3,457** |
+
+Nine filenames have apparent typographical or abbreviated tractate markers; do not assign them automatically:
+- `פבחים` (likely typo for פסחים);
+- `עירובחן` (2 files), `עירובי`, `עירוביו`;
+- `בת` (likely partial שבת);
+- one file has no tractate token;
+- `בראכות`, `נרכות` (likely misspellings around ברכות).
+They remain in an unparsed/needs-review group rather than being silently corrected.
+
+### Interpretation and limitations
+
+This is a full page-metadata pass for the 3,457 filename candidates, not a legal guarantee. Commons' structured fields consistently assert the same author, Own work and CC0 1.0 terms for every file. The project still records zero formally approved training assets until a bounded rights and audio/reference review is completed. In particular, the CC0 audio metadata does not license the distinct Wikisource transcript pages, which declare CC BY-SA 4.0.
+
+The `allimages aiuser` query returns files whose **latest version** was uploaded by this account. It is not a complete historical upload/contribution log and can omit files whose later version was uploaded by another user. Therefore, 5,706 is the complete result for that query scope, not a claim about every historical file ever uploaded by the account.
+
+The first artifact from run 52921778651 is superseded and must not be used for license counts: underscore/space title normalization caused the imageinfo data not to join with file-list entries. The corrected crawler normalizes MediaWiki titles, adds regression coverage for that case, and produced 0 missing candidate metadata records in run 52922720369.
+
+No audio payload was downloaded or listened to. No local SHA-256 was computed. No transcript/reference was approved. No training or benchmark import was done.
