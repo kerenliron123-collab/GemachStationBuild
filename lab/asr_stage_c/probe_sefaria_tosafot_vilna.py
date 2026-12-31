@@ -69,6 +69,29 @@ def metadata_fields(payload: object) -> dict:
     return fields
 
 
+def extract_vilna_pd_versions(index: str, payload: object) -> list[dict]:
+    if not isinstance(payload, list):
+        return []
+    matches = []
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        if item.get("language") != "he":
+            continue
+        if item.get("versionTitle") != "Vilna Edition":
+            continue
+        matches.append({
+            "index": index,
+            "versionTitle": item.get("versionTitle"),
+            "language": item.get("language"),
+            "versionSource": item.get("versionSource"),
+            "license": item.get("license"),
+            "status": item.get("status"),
+            "rights_verified_as_public_domain": item.get("license") == "Public Domain",
+        })
+    return matches
+
+
 def summarize_matches(probes: list[dict]) -> dict:
     """Collapse alternate URL notation when Sefaria returns the same canonical ref."""
     matches = [
@@ -132,32 +155,43 @@ def main() -> None:
         "training_approval": "not_approved",
     }
 
-    versions_url = f"{BASE}/texts/versions/{quote(INDEX, safe='_')}"
-    status, payload = get_json(versions_url)
-    results["version_endpoint"] = {
-        "url": versions_url,
-        "http_status": status,
-        "payload_type": type(payload).__name__,
-    }
-    if isinstance(payload, list):
-        results["version_endpoint"]["versions"] = [
-            {
-                key: item.get(key)
-                for key in (
-                    "title", "versionTitle", "versionSource", "language",
-                    "status", "license", "versionUrl", "priority",
-                )
-                if isinstance(item, dict) and key in item
+    results["tractate_version_licenses"] = {}
+    tractate_indexes = [
+        "Tosafot_on_Shabbat",
+        "Tosafot_on_Eruvin",
+        "Tosafot_on_Pesachim",
+        "Tosafot_on_Berakhot",
+    ]
+    for index in tractate_indexes:
+        versions_url = f"{BASE}/texts/versions/{quote(index, safe='_')}"
+        status, payload = get_json(versions_url)
+        entry = {
+            "url": versions_url,
+            "http_status": status,
+            "payload_type": type(payload).__name__,
+            "vilna_hebrew_versions": extract_vilna_pd_versions(index, payload),
+        }
+        if isinstance(payload, dict):
+            entry["error"] = payload.get("error")
+            entry["body_excerpt"] = payload.get("body_excerpt")
+        results["tractate_version_licenses"][index] = entry
+        if index == INDEX:
+            results["version_endpoint"] = {
+                **entry,
+                "versions": [
+                    {
+                        key: item.get(key)
+                        for key in (
+                            "title", "versionTitle", "versionSource", "language",
+                            "status", "license", "versionUrl", "priority",
+                        )
+                        if isinstance(item, dict) and key in item
+                    }
+                    for item in payload
+                ] if isinstance(payload, list) else [],
             }
-            for item in payload
-            if isinstance(item, dict)
-        ]
-    elif isinstance(payload, dict):
-        results["version_endpoint"]["error"] = payload.get("error")
-        results["version_endpoint"]["body_excerpt"] = payload.get("body_excerpt")
-
-    if args.sleep_seconds:
-        time.sleep(args.sleep_seconds)
+        if args.sleep_seconds:
+            time.sleep(args.sleep_seconds)
 
     for section in REFS:
         for notation in ("dot", "colon"):
