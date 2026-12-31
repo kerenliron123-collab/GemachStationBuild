@@ -6,6 +6,7 @@ from inventory_meirushuli_commons import (
     fetch_imageinfo,
     fetch_user_file_rows,
     html_to_text,
+    normalize_title_key,
     summarize,
     select_candidate_titles,
 )
@@ -102,6 +103,36 @@ class MeirushuliInventoryTests(unittest.TestCase):
         self.assertEqual(row["author_as_listed"], "מאירושולי")
         self.assertNotIn("original_audio_url", row)
         self.assertIn("extmetadata", api.calls[0][1]["iiprop"])
+
+    def test_imageinfo_title_normalization_joins_underscores_and_spaces(self):
+        api = FakeApi([{
+            "query": {"pages": [{
+                "title": "File:תוס פסחים א א.ogg",
+                "pageid": 321,
+                "imageinfo": [{
+                    "timestamp": "2026-06-01T00:00:00Z",
+                    "user": "מאירושולי",
+                    "mime": "audio/ogg",
+                    "mediatype": "AUDIO",
+                    "size": 1000,
+                    "sha1": "abc123",
+                    "extmetadata": {
+                        "Artist": {"value": "מאירושולי"},
+                        "LicenseShortName": {"value": "CC0 1.0"},
+                    },
+                }],
+            }]}
+        }])
+        requested = "File:תוס_פסחים_א_א.ogg"
+        result = fetch_imageinfo([requested], api_request=api, sleep_seconds=0)
+        self.assertIn(normalize_title_key(requested), result)
+        row = assemble_rows(
+            [{"title": requested, "mime": "audio/ogg", "sha1": "abc123", "size": 1000}],
+            result,
+        )[0]
+        self.assertEqual(row["license_short_name_raw"], "CC0 1.0")
+        self.assertEqual(row["commons_metadata_status"], "metadata_found")
+        self.assertEqual(row["mime_type"], "audio/ogg")
 
     def test_classifies_audio_tosafot_and_other_files(self):
         self.assertEqual(
