@@ -62,6 +62,21 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
+      },
+      "scan_leaf_index": 50,
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_number": 35,
+      "printed_folio_status": "verified_from_visible_folio_number",
+      "printed_folio_review_date": "2026-12-31",
+      "printed_folio_evidence": {
+        "page_image_page": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/50",
+        "visible_features": [
+          "Printed folio 35",
+          "הלכות תלמוד תורה",
+          "פרק ראשון",
+          "halakhah 1 marker"
+        ],
+        "verification_scope": "Printed folio and location were confirmed directly from the rendered page image. This is location-only confirmation, not proofreading or character-level identity."
       }
     },
     {
@@ -107,6 +122,15 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
+      },
+      "scan_leaf_index": 51,
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_number": null,
+      "printed_folio_status": "not_reconfirmed_in_current_visual_review",
+      "printed_folio_review_date": "2026-12-31",
+      "printed_folio_evidence": {
+        "status": "pending",
+        "note": "A scan/Page namespace index and prior location review exist, but the printed folio number was not independently re-confirmed from an accessible page image in this review. Do not infer it from the scan index."
       }
     },
     {
@@ -152,6 +176,15 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
+      },
+      "scan_leaf_index": 51,
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_number": null,
+      "printed_folio_status": "not_reconfirmed_in_current_visual_review",
+      "printed_folio_review_date": "2026-12-31",
+      "printed_folio_evidence": {
+        "status": "pending",
+        "note": "A scan/Page namespace index and prior location review exist, but the printed folio number was not independently re-confirmed from an accessible page image in this review. Do not infer it from the scan index."
       }
     },
     {
@@ -197,6 +230,15 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
+      },
+      "scan_leaf_index": 51,
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_number": null,
+      "printed_folio_status": "not_reconfirmed_in_current_visual_review",
+      "printed_folio_review_date": "2026-12-31",
+      "printed_folio_evidence": {
+        "status": "pending",
+        "note": "A scan/Page namespace index and prior location review exist, but the printed folio number was not independently re-confirmed from an accessible page image in this review. Do not infer it from the scan index."
       }
     },
     {
@@ -282,7 +324,16 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
-      }
+      },
+      "scan_leaf_indices": [
+        341
+      ],
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_numbers": [
+        61
+      ],
+      "printed_folio_status": "verified_from_page_numbers_and_visible_folio",
+      "printed_folio_review_date": "2026-12-31"
     },
     {
       "source_id": "rambam-blind-candidate-b5528947317e3566",
@@ -367,7 +418,16 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
-      }
+      },
+      "scan_leaf_indices": [
+        341
+      ],
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_numbers": [
+        61
+      ],
+      "printed_folio_status": "verified_from_page_numbers_and_visible_folio",
+      "printed_folio_review_date": "2026-12-31"
     },
     {
       "source_id": "rambam-blind-candidate-46bf6722d35983b6",
@@ -452,7 +512,16 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
-      }
+      },
+      "scan_leaf_indices": [
+        341
+      ],
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_numbers": [
+        61
+      ],
+      "printed_folio_status": "verified_from_page_numbers_and_visible_folio",
+      "printed_folio_review_date": "2026-12-31"
     },
     {
       "source_id": "rambam-blind-candidate-3ebc46748be478c7",
@@ -537,7 +606,16 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
-      }
+      },
+      "scan_leaf_indices": [
+        341
+      ],
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_numbers": [
+        61
+      ],
+      "printed_folio_status": "verified_from_page_numbers_and_visible_folio",
+      "printed_folio_review_date": "2026-12-31"
     },
     {
       "source_id": "rambam-blind-candidate-b2054f29d22df405",
@@ -636,7 +714,18 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
-      }
+      },
+      "scan_leaf_indices": [
+        341,
+        342
+      ],
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_numbers": [
+        61,
+        62
+      ],
+      "printed_folio_status": "verified_from_page_numbers_and_visible_folio",
+      "printed_folio_review_date": "2026-12-31"
     },
     {
       "source_id": "rambam-blind-candidate-e15feb184d7ec425",
@@ -681,6 +770,21 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
+      },
+      "scan_leaf_index": 156,
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_number": 21,
+      "printed_folio_status": "verified_from_visible_folio_number",
+      "printed_folio_review_date": "2026-12-31",
+      "printed_folio_evidence": {
+        "page_image_page": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156",
+        "visible_features": [
+          "Printed folio 21",
+          "הלכות תפלה וברכת כהנים",
+          "פרק ראשון",
+          "halakhot 1-3 markers"
+        ],
+        "verification_scope": "Printed folio and location were confirmed directly from the rendered page image. This is location-only confirmation, not proofreading or character-level identity."
       }
     },
     {
@@ -726,6 +830,20 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
+      },
+      "scan_leaf_index": 156,
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_number": 21,
+      "printed_folio_status": "verified_from_visible_folio_number",
+      "printed_folio_review_date": "2026-12-31",
+      "printed_folio_evidence": {
+        "page_image_page": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156",
+        "visible_features": [
+          "Printed folio 21",
+          "Chapter One heading",
+          "halakhah 2 marker"
+        ],
+        "verification_scope": "Printed folio and location were confirmed directly from the rendered page image. This is location-only confirmation, not proofreading or character-level identity."
       }
     },
     {
@@ -771,6 +889,20 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
+      },
+      "scan_leaf_index": 156,
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_number": 21,
+      "printed_folio_status": "verified_from_visible_folio_number",
+      "printed_folio_review_date": "2026-12-31",
+      "printed_folio_evidence": {
+        "page_image_page": "https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156",
+        "visible_features": [
+          "Printed folio 21",
+          "Chapter One heading",
+          "halakhah 3 marker"
+        ],
+        "verification_scope": "Printed folio and location were confirmed directly from the rendered page image. This is location-only confirmation, not proofreading or character-level identity."
       }
     },
     {
@@ -816,6 +948,15 @@
         "memory_approved_memory_examples": 1,
         "manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
         "manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21"
+      },
+      "scan_leaf_index": 157,
+      "scan_page_index_kind": "digital_scan_leaf_index_not_printed_folio",
+      "printed_folio_number": null,
+      "printed_folio_status": "not_reconfirmed_in_current_visual_review",
+      "printed_folio_review_date": "2026-12-31",
+      "printed_folio_evidence": {
+        "status": "pending",
+        "note": "A scan/Page namespace index and prior location review exist, but the printed folio number was not independently re-confirmed from an accessible page image in this review. Do not infer it from the scan index."
       }
     }
   ],
@@ -1958,5 +2099,69 @@
     "character_for_character_identity_claimed": false,
     "note": "Page location is supported by BookReader page images plus the page-number index and visible printed folios. OCR search produced no exact hits; hOCR indexing was used only to guide inspection and is not authoritative for the leaf/page alignment."
   },
-  "inference_lock_status": "model_revision_prompt_and_all_source_arm_hashes_pinned; runtime_engine_sampling_and_source_authority_pending"
+  "inference_lock_status": "model_revision_prompt_and_all_source_arm_hashes_pinned; runtime_engine_sampling_and_source_authority_pending",
+  "scan_numbering_review": {
+    "reviewed_at": "2026-12-31",
+    "distinction": "Wikisource Page namespace / scan_page_index is a digital scan leaf index, not automatically the printed folio visible on the scan.",
+    "visually_reconfirmed": [
+      {
+        "references": [
+          "Mishneh Torah, Torah Study 1:1"
+        ],
+        "scan_leaf": 50,
+        "printed_folio": 35
+      },
+      {
+        "references": [
+          "Mishneh Torah, Prayer and the Priestly Blessing 1:1",
+          "Mishneh Torah, Prayer and the Priestly Blessing 1:2",
+          "Mishneh Torah, Prayer and the Priestly Blessing 1:3"
+        ],
+        "scan_leaf": 156,
+        "printed_folio": 21
+      },
+      {
+        "references": [
+          "Mishneh Torah, Slaves 1:1",
+          "Mishneh Torah, Slaves 1:2",
+          "Mishneh Torah, Slaves 1:4",
+          "Mishneh Torah, Slaves 1:5"
+        ],
+        "scan_leaf": 341,
+        "printed_folio": 61
+      },
+      {
+        "references": [
+          "Mishneh Torah, Slaves 1:6"
+        ],
+        "scan_leaves": [
+          341,
+          342
+        ],
+        "printed_folios": [
+          61,
+          62
+        ]
+      }
+    ],
+    "not_reconfirmed": [
+      {
+        "references": [
+          "Mishneh Torah, Torah Study 1:3",
+          "Mishneh Torah, Torah Study 1:4",
+          "Mishneh Torah, Torah Study 1:6"
+        ],
+        "scan_leaf": 51
+      },
+      {
+        "references": [
+          "Mishneh Torah, Prayer and the Priestly Blessing 1:5"
+        ],
+        "scan_leaf": 157
+      }
+    ],
+    "page_transcription_review": "not_proofread",
+    "source_authority_status_remains_pending": true,
+    "character_level_identity_claimed": false
+  }
 }
