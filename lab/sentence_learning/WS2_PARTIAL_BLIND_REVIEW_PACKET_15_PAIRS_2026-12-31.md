@@ -58,3 +58,17 @@ The local review HTML is blind-review-15-pairs.html. It is intentionally not sto
 - GitHub Actions [run 52954630677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52954630677) completed **SUCCESS** on the isolated review branch. Compilation, permission validation, blind packet/private-page unit tests, scorecard tests, and isolated Stage C synthetic regression tests all passed.
 - No human ratings have been received yet. The 15-pair packet remains diagnostic only and cannot support a general positive quality claim before 20 complete paired sources and the predefined confidence rule.
 - No runtime retrieval was performed for the five pending Rambam passages. Their separate exact-source read-only retrieval permissions remain pending explicit approval. No SFT, LoRA, rewriting, training or weight updates occurred.
+
+
+## תיקון סטטוס — 31 בדצמבר 2026
+
+הפסקה לעיל שלפיה חמשת מקורות יסודי התורה א׳:א׳–א׳:ה׳ עדיין ממתינים להרשאת אחזור מתיישנת ומבוטלת על ידי הרישום המאוחר יותר ב-`RUNTIME_RETRIEVAL_PERMISSION_REQUESTS_2026-12-31.md` ועל ידי ריצת 5 המקורות.
+
+- אישור המשתמש לקריאה מדויקת בלבד עבור חמשת המקורות נרשם ב-`runtime_memory_permissions.jsonl` וב-`approved_runtime_source_memory_data.js` עם התאמת SHA-256.
+- Run [52920007900](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52920007900) הסתיים SUCCESS וביצע בדיוק 5 זוגות מאושרים; דוח WS4 מאשר שכל חמשת המקורות עברו את חיתוך source-preservation, runtime-retrieval, blind permission ו-clean-split.
+- יחד עם Genesis 1:1 ו-14 המקורות, קיימים 20 זוגות ניסוי שהושלמו (1+14+5). אין צורך בהרצת inference נוספת רק כדי להשלים את מספר 20.
+- Run [52954630677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52954630677) עבר את בדיקות הקוד והאבטחה של עמוד ההערכה, הרשאות, scorecard ורגרסיות סינתטיות.
+
+**ההבחנה שעדיין חשובה:** מסמך זה מתאר reviewer HTML של 15 זוגות. אין להסיק מכך ש-20 הזוגות כבר נמצאים בטופס. יש להרכיב טופס חדש של 20 זוגות/40 מועמדים מתוך שלושת הארטיפקטים, עם random A/B חדש ו-owner key נפרד. אין לשתף את המפתח ואין להעלות תוכן מקור/מיפוי פרטי למאגר הציבורי.
+
+נכון לעדכון זה, לא מתועדים בדוח זה דירוגים אנושיים מלאים עבור כל 40 המועמדים או ניתוח סטטיסטי סופי. אין לטעון לשיפור איכות עד שכל טופס הדירוג הושלם וה-scorecard/רווח הסמך עברו את הסף המקורי.
