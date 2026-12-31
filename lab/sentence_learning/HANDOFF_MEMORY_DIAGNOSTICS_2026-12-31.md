@@ -460,3 +460,18 @@ GitHub Actions run `53029569712` עבר בהצלחה על commit `1b3ef90fb8b7e8
 - קובצי OCR/מפתח העמודים עדיין לא נמשכו או פוענחו: הקישורים הישירים החזירו שגיאות גישה בכלים הזמינים. שרת ה-Archive/path עבור ה-API טרם זוהה. אין מיפוי עמודים שהושלם.
 - כל חמשת סעיפי עבדים נשארו pending. זהות הכרך וקיום ה-OCR assets אומתו ברמת קטלוג בלבד. אין שינוי בהרשאות; אין inference, blind packet או אימון.
 - קישורים: https://archive.org/download/sefermishnehtora048800/ ; https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073dda67885d3e6/src/plugins/search/plugin.search.js
+
+
+### CI לאחר גילוי נכסי OCR ב-Internet Archive — 31 בדצמבר 2026
+
+GitHub Actions run `53030260878` הסתיים ב-`success` על commit `b96ace630cf75cdda0c1c457b5cf76ba8cb7d463`:
+- Python compilation: PASS.
+- Node runtime retrieval tests: PASS.
+- Runtime permission registry validator: PASS.
+- Private-blind permission validator: PASS.
+- Local fake-client memory, selector and fidelity regressions: PASS.
+- הוספת metadata של קובצי OCR, מפתח עמודים ו-scandata לא שינתה את ה-SHA של טקסטי המקור או את הרשאותיהם.
+- כל 5 סעיפי עבדים עדיין ללא מיפוי עמוד; נכסי OCR קיימים ברשימת הקבצים אך לא הורדו/נותחו. לא הופעל inference, לא נוצר blind packet, ולא שונו משקולות.
+- `main` לא שונה.
+
+הצעד הטכני הבא הוא להשיג גישה לקובצי `djvu.txt` / `djvu.xml` / `page_numbers.json` דרך endpoint תקין או mirror, לבצע חיפוש OCR אחר כל אחד מחמשת המקטעים, למפות מזהי leaf לעמודי הסריקה דרך `scandata.xml`, ולבדוק כל התאמה חזותית לפני שינוי סטטוס מקור.
