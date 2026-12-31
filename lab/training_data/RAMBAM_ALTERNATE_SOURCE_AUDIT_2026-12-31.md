@@ -315,3 +315,44 @@ This is recorded as a real source/version discrepancy, not silently normalized. 
 - Rights: Commons scan-level PDM is a positive indication, not a substitute for exact edition and layer provenance; the Wiki transcription's CC BY-SA license remains a separate layer.
 - `training_authorized=false`; `dataset_imported=false`; `source_text_hash=not_created`.
 - No training execution, weight update, blind-file access, data-split change, main/production edit, or merge occurred.
+
+## 15. Internet Archive scan metadata audit — volumes III and IV — 31 December 2026
+
+### Volume III — Commons / Internet Archive item sefermishnehtora038800
+
+Commons file: https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf
+Internet Archive item: https://archive.org/details/sefermishnehtora038800
+
+Metadata retrieved from the Internet Archive item page:
+- Identifies the item as volume 3 (v.3), publication date 1900, Hebrew language, publisher field **Vilna: Bi-defus ve-hotsa'at Rozenkrantz u-Shriftzetser**.
+- Collection/contributor: University of Illinois Urbana-Champaign; call number **Q. 296.02 M85m1900**; OCLC record **1084817754**.
+- IA page count: **852**; Commons PDF page count: **850**. Treat the two-page offset as unresolved until page-index alignment is independently checked.
+- IA notes: **no copyright page found**, **no table-of-contents pages found**, and some content is affected by narrow inner margins; some physical pages are wavy.
+- IA indicates ABBYY FineReader 11.0 OCR at 350 ppi. Its OCR Search Text and Page Numbers JSON download links exist on the item page, but direct retrieval of those files was unavailable to this inspection route. No OCR content or page-number JSON was therefore used.
+- Commons marks the PDF Public Domain / Public Domain Mark 1.0. This is a scan-level declaration; it does not by itself clear a separately generated OCR file or editorial transcription layer.
+
+### Volume IV — Commons / Internet Archive item sefermishnehtora048800
+
+Commons file: https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf
+Internet Archive item: https://archive.org/details/sefermishnehtora048800
+
+Metadata retrieved from the Internet Archive item page:
+- Identifies the item as volume 4 (v.4), publication date 1900, Hebrew language, same publisher field **Vilna: Bi-defus ve-hotsa'at Rozenkrantz u-Shriftzetser**.
+- Collection/contributor: University of Illinois Urbana-Champaign; call number **Q. 296.02 M85m1900**; OCLC record **1084817754**.
+- IA page count: **906**; Commons PDF page count: **904**. Treat the two-page offset as unresolved until page-index alignment is independently checked.
+- IA notes: **no copyright page found**, **no table-of-contents pages found**, and some text is skewed in the physical copy. IA also records a PDF degradation flag (`invalid-jp2-headers`).
+- IA indicates ABBYY FineReader 11.0 OCR at 350 ppi. The OCR Search Text and Page Numbers JSON files are listed but could not be retrieved in the current inspection route. No OCR content or page-number JSON was used.
+- Commons marks the PDF Public Domain / Public Domain Mark 1.0. This remains a scan-level metadata indication, not independent clearance of a later OCR or editorial data layer.
+
+### Consequences for the two remaining passage candidates
+
+- Beit Habechirah 4:1 (volume III) remains **volume-route only**. No exact PDF page, printed folio, or text column is assigned.
+- Avadim 1:1 (volume IV) remains **volume-route only**. No exact PDF page, printed folio, or text column is assigned.
+- The Commons PDFs are large (81.28 MB and 95.8 MB) and have multiple classic commentaries. The IA metadata confirms physical-scan quality issues and missing bibliographic leaves/contents. Therefore the project must not infer a page by volume position, rely on OCR-only hits, or assume a simple one-to-one relationship between IA page indices and Commons PDF page numbers.
+- A viable next pass needs exact PDF page-index reconciliation, a visually inspected full page image for each target, and clear bounding boxes for the Rambam base text versus commentaries and marginalia. The relevant title page/colophon and a source-specific layer-rights record are also still required.
+
+### Preserved controls
+
+- No PDF was downloaded locally; no scan SHA-256 or extracted-text hash was calculated.
+- No OCR text was incorporated, no source text was added to JSONL, and no dataset split was changed.
+- Both passages remain unauthorized for SFT/LoRA. No training run, weight update, blind access, main/production edit, or merge occurred.
