@@ -235,3 +235,15 @@ Full report: `lab/asr_stage_c/PORTAL_EVAL_FULL_SPLIT_LEAKAGE_AUDIT_2026-12-31.md
 - Next path: obtain a separate rights-cleared source collection and canonical original recording identities/full-file hashes, then verify absence from all training material before human blind review.
 
 No audio/transcript content, inference, training, weights, main/production changes, merge or deployment occurred.
+
+## Repository ref safety closeout — 31 December 2026
+
+During creation of the full split leakage report, the GitHub create_file connector unexpectedly committed the standalone report file to the default main ref despite the research-branch argument. This was detected immediately.
+
+- The unintended commit contained only lab/asr_stage_c/PORTAL_EVAL_FULL_SPLIT_LEAKAGE_AUDIT_2026-12-31.md; it did not modify production code.
+- The main ref was restored with an expected-SHA lease to its exact prior head: cb0f63a315cb84e7dcf00e2a3c45401c58791b66.
+- Follow-up verification confirmed the current main head is still that exact SHA and the new report path is absent from main.
+- The report was then recreated through Git blob/tree/commit operations explicitly based on the research branch head and committed to this branch as 904bcfb57af3cd319d401bcdf32b568086396047.
+- Stage-C validation on that research-branch commit passed: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53009406097 (success; ASR tests/compileall and editor policy/runtime/bootstrap/source-bridge tests).
+
+Final state: the research branch contains the full-split report; main remains at its pre-task head. No production files, model weights, training, inference, merge or deployment were changed.
