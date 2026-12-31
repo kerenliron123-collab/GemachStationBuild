@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "packet_id": "rambam-13-source-approval-packet-2026-12-31",
+  "status": "pending_explicit_user_approval",
+  "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+  "source_count": 13,
+  "source_text_hashes_verified": 13,
+  "permissions_granted": 0,
+  "scope_requests": [
+    "exact_source_preservation_only",
+    "read_only_exact_source_retrieval",
+    "inference_for_new_blind_study_only",
+    "private_blind_evaluation_only"
+  ],
+  "training_permissions_requested": false,
+  "training_authorized": false,
+  "model_weights_update_allowed": false,
+  "intended_model": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+  "inference_parameters_must_be_pinned_before_any_inference": true,
+  "blind_study_protocol": "NEXT_BLIND_CONFIRMATORY_PROTOCOL_2026-12-31.md",
+  "sources": [
+    {
+      "source_id": "rambam-blind-candidate-77f5453bbd23cdbb",
+      "candidate_id": "blind-rambam-torah-study-1-1-77f5453b",
+      "reference": "Mishneh Torah, Torah Study 1:1",
+      "source_text_sha256": "77f5453bbd23cdbb6ffdd872ba6100776111f7d843e3fe659f5bd119dbf02891",
+      "source_text_length": 156,
+      "source_text_path": [
+        0,
+        0
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "d7c8be8ba70d6dd4a419cb2a919c9e176601d70f",
+      "scan_status": "verified",
+      "scan_page_index": 50,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-b0963318b0f0d4ba",
+      "candidate_id": "blind-rambam-torah-study-1-3-b0963318",
+      "reference": "Mishneh Torah, Torah Study 1:3",
+      "source_text_sha256": "b0963318b0f0d4ba38781103f3d8e8f6287147ac81e4238cc8a70852e9824f91",
+      "source_text_length": 232,
+      "source_text_path": [
+        0,
+        2
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "d7c8be8ba70d6dd4a419cb2a919c9e176601d70f",
+      "scan_status": "verified",
+      "scan_page_index": 51,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-152614424a12b51c",
+      "candidate_id": "blind-rambam-torah-study-1-4-15261442",
+      "reference": "Mishneh Torah, Torah Study 1:4",
+      "source_text_sha256": "152614424a12b51ce5f136ba375424639e83128537ce9ee9eefd30066e08024c",
+      "source_text_length": 201,
+      "source_text_path": [
+        0,
+        3
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "d7c8be8ba70d6dd4a419cb2a919c9e176601d70f",
+      "scan_status": "verified",
+      "scan_page_index": 51,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-cc5f6e74eb8cf21f",
+      "candidate_id": "blind-rambam-torah-study-1-6-cc5f6e74",
+      "reference": "Mishneh Torah, Torah Study 1:6",
+      "source_text_sha256": "cc5f6e74eb8cf21fe14902a591317bbacb333643f2e152434cd87a45d78f301f",
+      "source_text_length": 174,
+      "source_text_path": [
+        0,
+        5
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "d7c8be8ba70d6dd4a419cb2a919c9e176601d70f",
+      "scan_status": "verified",
+      "scan_page_index": 51,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-e9ef9e9a9186d75e",
+      "candidate_id": "blind-rambam-slaves-1-1-e9ef9e9a",
+      "reference": "Mishneh Torah, Slaves 1:1",
+      "source_text_sha256": "e9ef9e9a9186d75e5b233d15830bb1e5f4a5b3a818b7ab69c99bb687b349d1d7",
+      "source_text_length": 590,
+      "source_text_path": [
+        0,
+        0
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
+      "scan_status": "pending",
+      "scan_page_index": null,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-b5528947317e3566",
+      "candidate_id": "blind-rambam-slaves-1-2-b5528947",
+      "reference": "Mishneh Torah, Slaves 1:2",
+      "source_text_sha256": "b5528947317e35668f512f9ac5a47530dca569f124910ae71ad6573db4d86c07",
+      "source_text_length": 165,
+      "source_text_path": [
+        0,
+        1
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
+      "scan_status": "pending",
+      "scan_page_index": null,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-46bf6722d35983b6",
+      "candidate_id": "blind-rambam-slaves-1-4-46bf6722",
+      "reference": "Mishneh Torah, Slaves 1:4",
+      "source_text_sha256": "46bf6722d35983b63e2cbba75402bb7cbb4c71ac343b75164a68f30ce6927159",
+      "source_text_length": 161,
+      "source_text_path": [
+        0,
+        3
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
+      "scan_status": "pending",
+      "scan_page_index": null,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-3ebc46748be478c7",
+      "candidate_id": "blind-rambam-slaves-1-5-3ebc4674",
+      "reference": "Mishneh Torah, Slaves 1:5",
+      "source_text_sha256": "3ebc46748be478c7bb7cfa49fab7457ef6e6a7a454d45ee11fac32e23091f597",
+      "source_text_length": 149,
+      "source_text_path": [
+        0,
+        4
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
+      "scan_status": "pending",
+      "scan_page_index": null,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-b2054f29d22df405",
+      "candidate_id": "blind-rambam-slaves-1-6-b2054f29",
+      "reference": "Mishneh Torah, Slaves 1:6",
+      "source_text_sha256": "898732928ef72dc0f130e6dfad2ca9a08081cea2677406c8811e13f1c963a8ab",
+      "source_text_length": 645,
+      "source_text_path": [
+        0,
+        5
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
+      "scan_status": "pending",
+      "scan_page_index": null,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": "b2054f29d22df405d26209f31d2a52c061467168870989a0cb045e614893e01f",
+      "sha256_corrected": true,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-e15feb184d7ec425",
+      "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-1-e15feb18",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:1",
+      "source_text_sha256": "e15feb184d7ec425655a2067843780e8a260ad5ee61b177cf5e6afaa84d12d5d",
+      "source_text_length": 233,
+      "source_text_path": [
+        0,
+        0
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "2492492e17b05e4aa5048bd266a99151ee7efebd",
+      "scan_status": "verified_with_orthographic_variants",
+      "scan_page_index": 156,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-57fc533d0905b581",
+      "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-2-57fc533d",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:2",
+      "source_text_sha256": "57fc533d0905b5817e692e18c6a2c3f883e0ae53dd93bea6d8a09e233146c810",
+      "source_text_length": 253,
+      "source_text_path": [
+        0,
+        1
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "2492492e17b05e4aa5048bd266a99151ee7efebd",
+      "scan_status": "verified_with_orthographic_variants",
+      "scan_page_index": 156,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-4c9218e9a89c8565",
+      "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-3-4c9218e9",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:3",
+      "source_text_sha256": "4c9218e9a89c8565c469208e7fc3a85e837d3eeedce8f74ecc800f6131b79198",
+      "source_text_length": 231,
+      "source_text_path": [
+        0,
+        2
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "2492492e17b05e4aa5048bd266a99151ee7efebd",
+      "scan_status": "verified_with_orthographic_variants",
+      "scan_page_index": 156,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    },
+    {
+      "source_id": "rambam-blind-candidate-cc08f3290c71dd17",
+      "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-5-cc08f329",
+      "reference": "Mishneh Torah, Prayer and the Priestly Blessing 1:5",
+      "source_text_sha256": "cc08f3290c71dd177dc42163cf82a2c72c3bb24fba5de27b40cc6898d538037f",
+      "source_text_length": 275,
+      "source_text_path": [
+        0,
+        4
+      ],
+      "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
+      "source_file_oid": "2492492e17b05e4aa5048bd266a99151ee7efebd",
+      "scan_status": "verified_with_orthographic_variants",
+      "scan_page_index": 157,
+      "source_authority_review_status": "pending_unreviewed_source_page",
+      "previous_sha256": null,
+      "sha256_corrected": false,
+      "permissions": {
+        "exact_source_preservation_only": "pending_user_decision",
+        "read_only_exact_source_retrieval": "pending_user_decision",
+        "inference_for_new_blind_study_only": "pending_user_decision",
+        "private_blind_evaluation_only": "pending_user_decision"
+      },
+      "sft_eligible": false,
+      "lora_eligible": false,
+      "model_weights_update_allowed": false
+    }
+  ]
+}

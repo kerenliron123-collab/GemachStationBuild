@@ -969,7 +969,7 @@
       "reference": "Mishneh Torah, Slaves 1:6",
       "version_title": "Wikisource Mishneh Torah",
       "license": "CC-BY-SA",
-      "source_text_sha256": "b2054f29d22df405d26209f31d2a52c061467168870989a0cb045e614893e01f",
+      "source_text_sha256": "898732928ef72dc0f130e6dfad2ca9a08081cea2677406c8811e13f1c963a8ab",
       "source_text_length": 645,
       "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
       "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
@@ -1004,7 +1004,7 @@
       "source_text_imprint": "דפוס וורשא-ווילנא",
       "source_license_version": "CC BY-SA 4.0",
       "source_authority_review_status": "pending_unreviewed_source_page",
-      "sha256_correction_note": "Correct SHA-256 recomputed from exact source text using standard SHA-256 (validated against the published abc test vector); prior stored digest was incorrect.",
+      "sha256_correction_note": "Recomputed from exact UTF-8 text at text_path [0,5] in pinned Sefaria export revision bcae86630cee5a81feb9126d7e60142468188465; SHA-256 self-tested against standard abc vector. Previous stored digest was incorrect.",
       "primary_print_scan_evidence": {
         "status": "pending",
         "source_file": "משנה תורה דפוס ווארשא-ווילנא כרך רביעי.pdf",
@@ -1030,7 +1030,8 @@
         "reason": "The correct volume IV file has been identified as the relevant print witness for Sefer Kinyan / Hilkhot Avadim, but no exact printed page has been mapped to these five candidate segments. Do not treat volume identification or catalog metadata as page-level source verification."
       },
       "print_scan_verification_status": "pending",
-      "primary_print_scan_authority_status": "pending"
+      "primary_print_scan_authority_status": "pending",
+      "exact_text_hash_corrected": true
     },
     {
       "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-1-e15feb18",
