@@ -242,3 +242,60 @@
 - לא הופעל OCR, לא נעשתה הורדת סריקה מלאה, לא נוצר תמלול, לא חושב SHA חדש ולא בוצע inference.
 - אין הרשאת אימון, LoRA, שינוי משקולות, GPU, Blind חדש או שימוש runtime חדש.
 - הקבצים הקיימים ל-13 מועמדי הרמב״ם נשארים במעמד המועמדים המקורי; אין להעלות סטטוס רק משום שנמצא כרך אפשרי.
+
+
+## בדיקת ארכיון הסריקה כרך ד׳ — 31 בדצמבר 2026
+
+נבדקה רשומת Internet Archive של כרך ד׳ במהדורת וורשה–וילנה:
+
+- מזהה פריט: `sefermishnehtora048800`.
+- כותרת: `Sefer Mishneh Torah : hu ha-yad ha-hazakah`.
+- שנת פרסום: 1900; כרך: v.4; מוציא לאור: Vilna, בדפוס ובהוצאת ראזענקראנץ ושׁריפטזעצער.
+- הערות הקטלוג: לא נמצאו דפי זכויות יוצרים ולא נמצאו דפי תוכן עניינים; השדרה/השוליים הפנימיים צרים בחלק מהדפים, ובחלק מהעותק הטקסט נטוי; **המספור מתחדש בכל חלק**.
+- מטא־דאטת הארכיון מונה 906 דפי סריקה ומציינת שקיים OCR של ABBYY FineReader 11.0.
+- הקובץ המקביל ב-Wikimedia Commons מתואר כ-PDF בן 904 עמודים, שמקורו ב-Internet Archive, משנת 1900 ומסומן Public Domain. פער 906 לעומת 904 מחייב מיפוי נפרד בין page index של IA לבין אינדקס העמוד ב-PDF; אין להניח התאמה 1:1.
+
+קישורים:
+- Internet Archive item: https://archive.org/details/sefermishnehtora048800
+- Commons scan record: https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf
+- Index in Wikisource: https://he.wikisource.org/wiki/מפתח:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf
+
+### בדיקת אפשרויות חיפוש בתוך הסריקה
+
+בדף Internet Archive מופיעים קובצי OCR, קובץ page numbers וקובץ OCR search text. קישורי ההורדה הישירים של קבצים אלה לא נפתחו בכלי הגלישה בסשן זה. תיעוד Internet Archive/Open Library מתאר גם BookReader Search Inside שמחזיר את מספר העמוד, קטע טקסט וקואורדינטות של האזור בעמוד, וכן endpoint ניסיוני של Archive Labs:
+
+- API מתועד: `https://api.archivelab.org/books/sefermishnehtora048800/searchinside?q=...`
+- תיעוד: https://doc-tools.readthedocs.io/en/ia-test-gsod/experimental-book-apis.html
+- חיפוש OCR בתוך ספר: https://openlibrary.org/dev/docs/api/search_inside
+
+ניסיון הגישה ל-endpoint הניסיוני ולקבצי העזר לא צלח בכלי הגלישה. **לא בוצע OCR עצמאי, לא נשלפה תמונת עמוד, ולא נבדק חזותית אף עמוד מן הכרך.** תוצאות OCR, ככל שיושגו בהמשך, ישמשו לאיתור ראשוני בלבד; אישור מיקום/נוסח יצריך בדיקה חזותית מול עמוד הסריקה.
+
+### מיפוי הלכות עבדים — סטטוס
+
+הפרקים המתאימים בטקסט Wikisource הם:
+- הלכות עבדים א׳:א׳, א׳:ב׳, א׳:ד׳, א׳:ה׳, א׳:ו׳.
+
+דף Wikisource של הלכות עבדים פרק א׳ מציג את נוסח הדפוס לצד נוסח הגהה ומסומן במפורש כ״לא בדוק״. לא נמצא בדף קישור שמזהה עמוד סריקה של כרך ד׳. לכן אין להעלות את חמשת המועמדים לסטטוס `verified`; מראה המקום וה-SHA הקיימים בטבלת המועמדים אינם תחליף למיפוי דף המקור.
+
+קישור לטקסט הנוכחי: https://he.wikisource.org/wiki/רמב%22ם_הלכות_עבדים_א
+
+## חסם טכני במיפוי NLI IIIF — 31 בדצמבר 2026
+
+תיעוד NLI מאשר:
+- Presentation API מקבל `RecordId` המוחזר על ידי Search API, ומחזיר Manifest עם רצף דפים/תמונות.
+- ניתן להשתמש גם ב-DOCID ממערכת Primo, אם הוא מוחזר על ידי Search API.
+- Search API דורש מפתח API; דף NLI מפרסם מפתח אורח מוגבל.
+
+הניסיונות לגשת ל-Search API ול-Manifest של בומברג דרך כלי הגלישה והגישה הישירה בסביבת העבודה לא החזירו JSON קריא. מזהה הקטלוג ומזהה ה-thumbnail לבדם לא הספיקו. לכן אין כרגע RecordId מאומת ואין מיפוי Canvas/דפים של סריקת NLI.
+
+קישורים:
+- Search API: https://www.nli.org.il/he/research-and-teach/open-library/search-api
+- Presentation API: https://www.nli.org.il/he/research-and-teach/open-library/presentation-api
+- רשומת ירושלמי בומברג: https://www.nli.org.il/he/books/NNL_ALEPH990019360380205171/NLI
+
+### מסקנת מוכנות
+
+- מועמדי הרמב״ם להלכות עבדים: עדיין pending page mapping and visual source review.
+- ירושלמי בומברג: עדיין pending RecordId/Manifest/Canvas mapping.
+- מקורות חדשים עם כל האישורים הדרושים: **0/60**.
+- לא הופעל inference, לא נוצר סט Blind, לא הורץ OCR, לא הורדו קובצי סריקה, לא חושב SHA חדש, ולא נוצרו הרשאות חדשות.
