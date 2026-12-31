@@ -53,3 +53,74 @@ jobs:
           assert record["current_state"]["model_weights_changed"] is False
           print("Project authorization scope verified; blind gate remains closed; no training or weight update authorized.")
           PY
+
+  canonical-artifact-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download the immutable canonical three-way SFT artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tanach-us-uxlc-dictalm-sft-three-way-public-test-20261231
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52961826684
+          path: build/tanach-us-uxlc-sft
+      - name: Verify immutable manifest and split inventory
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("build/tanach-us-uxlc-sft")
+          manifest_path = root / "manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          assert hashlib.sha256(manifest_path.read_bytes()).hexdigest() == "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5"
+          assert manifest["split_examples"] == {"train": 33144, "validation": 6630, "test": 5300}
+          assert manifest["project_training_run_authorized"] is False
+          assert manifest["blind_quality_gate_passed"] is False
+          assert manifest["training_started"] is False
+          assert manifest["model_weights_changed"] is False
+          assert (root / "test.jsonl").is_file()
+          print("Canonical manifest SHA and three-way split inventory verified.")
+          PY
+      - name: Run the current DictaLM trainer against the real artifact (preflight only)
+        run: |
+          python lab/sentence_learning/train_dictalm_lora.py \
+            --dataset-dir build/tanach-us-uxlc-sft \
+            --output-dir build/canonical-preflight-output \
+            --research-branch torah-ws1-sft-format-20261231 \
+            | tee build/canonical-trainer-preflight.json
+      - name: Assert authorization scope, provenance and closed blind gate
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/canonical-trainer-preflight.json").read_text(encoding="utf-8"))
+          assert report["status"] == "sft_training_preflight_passed"
+          assert report["train_examples"] == 33144
+          assert report["validation_examples"] == 6630
+          assert report["test_examples_verified_but_not_trained"] == 5300
+          assert report["test_split_read_for_training"] is False
+          assert report["test_split_content_parsed"] is False
+          assert report["project_training_run_authorized"] is True
+          assert report["project_authorization_record_present"] is True
+          assert report["training_execution_blocked_pending_project_approval"] is False
+          assert report["blind_quality_gate_passed"] is False
+          assert report["training_execution_blocked_pending_blind_quality_gate"] is True
+          assert report["model_weights_changed"] is False
+          assert report["training_started"] is False
+          assert report["dataset_file_sha256_verified"] is True
+          assert report["manifest_sha256"] == "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5"
+          provenance = report["tanach_provenance"]
+          assert provenance["provenance_records_match_train_validation_rows"] is True
+          assert provenance["attribution_verified"] is True
+          assert provenance["publisher_permission_flags_verified"] is True
+          assert provenance["training_execution_permission_remains_false"] is True
+          print("LIVE CANONICAL ARTIFACT PREFLIGHT PASS; PUBLIC TEST NOT PARSED; BLIND GATE STILL CLOSED; NO TRAINING.")
+          PY
