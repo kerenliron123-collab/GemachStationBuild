@@ -1,0 +1,54 @@
+name: Fetch Rambam candidate scan page images for visual audit
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/rambam-candidate-page-images.yml
+      - lab/training_data/fetch_rambam_candidate_page_images.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rambam-candidate-page-images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fetch-pages:
+    name: Fetch volume ${{ matrix.volume }} page images
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - item_id: sefermishnehtora038800
+            volume: III
+          - item_id: sefermishnehtora048800
+            volume: IV
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile page fetcher
+        run: python -m py_compile lab/training_data/fetch_rambam_candidate_page_images.py
+      - name: Download only selected page images and printed-page metadata
+        run: |
+          python lab/training_data/fetch_rambam_candidate_page_images.py \
+            --item-id '${{ matrix.item_id }}' \
+            --output-dir 'build/rambam-pages-${{ matrix.volume }}' \
+            --manifest 'build/rambam-pages-${{ matrix.volume }}.json'
+      - name: Upload selected page images for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-candidate-pages-volume-${{ matrix.volume }}
+          path: |
+            build/rambam-pages-${{ matrix.volume }}/*
+            build/rambam-pages-${{ matrix.volume }}.json
+          if-no-files-found: error
+          retention-days: 30
