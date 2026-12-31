@@ -1,0 +1,39 @@
+name: Rambam volume IV OCR page-mapping probe
+
+on:
+  push:
+    branches:
+      - torah-ws2-memory-diagnostics-20261231
+    paths:
+      - lab/sentence_learning/rambam_volume_iv_ocr_probe.py
+      - lab/sentence_learning/blind_evaluation_split_clean_candidate_requests.jsonl
+      - .github/workflows/rambam-volume-iv-ocr-probe.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rambam-volume-iv-ocr-probe
+  cancel-in-progress: false
+
+jobs:
+  ocr-page-mapping-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe Archive metadata, BookReader OCR search and page mappings
+        run: |
+          python -m py_compile lab/sentence_learning/rambam_volume_iv_ocr_probe.py
+          python lab/sentence_learning/rambam_volume_iv_ocr_probe.py --output-dir artifacts/rambam-volume-iv-ocr-probe
+      - name: Upload compact OCR probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rambam-volume-iv-ocr-probe
+          path: artifacts/rambam-volume-iv-ocr-probe/
+          if-no-files-found: warn
+          retention-days: 7
