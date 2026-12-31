@@ -582,3 +582,28 @@ The v1.2 model file could not be downloaded to the local research runtime becaus
 The revision-2 geometry remains the active candidate map, with 112 boxes / 17 lines for Beit Habechirah and 126 boxes / 14 lines for Avadim. Exact character transcription, deterministic exclusion of all commentary fragments, edition/colophon identification, and source rights remain pending. Both passages remain `training_authorized=false`. No OCR/source text or source-text hash was committed; no dataset import, SFT/LoRA, weight change, blind data access, main/production edit, or merge occurred.
 
 The next efficient OCR test is to make the locally obtainable HeOCR historical-print weights available in the research runtime (or select another locally accessible model) and repeat the exact same line-crop comparison. Do not promote these pages to training until exact text, layout separation, edition and rights gates are independently closed.
+
+
+## 24. Edition-level MARC corroboration for volumes III and IV — 31 December 2026
+
+A direct MARC record was opened for both Internet Archive identifiers:
+- `ia:sefermishnehtora038800` (volume III): https://openlibrary.org/show-records/ia:sefermishnehtora038800
+- `ia:sefermishnehtora048800` (volume IV): https://openlibrary.org/show-records/ia:sefermishnehtora048800
+
+Both MARC pages expose the same edition-level bibliographic record:
+- 008: `900530s1900 li` — publication year 1900; place code `li`.
+- 035: `(OCoLC)ocm77310533` — source-edition OCLC **77310533**.
+- 245: *Sefer Mishneh Torah: hu ha-yad ha-hazakah*; the expanded title describes the work with its commentaries and references the earlier Vienna and Dihrenfurt printing and additional matter described in a second title page.
+- 260: Vilna; printed/published by Rozenkrants and Shriftzetser; 1900.
+- 300: **4 volumes, 35 cm**.
+
+This is materially stronger than the generic Commons file date: it is a catalogue record tied directly to each IA identifier and supplies the bibliographic imprint, four-volume extent and source-edition OCLC number. The IA item page itself also identifies volume IV as `v.4`, gives the same 1900 Vilna publisher, and links the source edition to OCLC 77310533. It separately lists `1084817754` under its `external-identifier` field; that identifier should not be confused with the MARC 035 source-edition number 77310533.
+
+### What is and is not closed
+
+- **Bibliographic edition identity:** corroborated at catalogue level for both IA volumes III and IV as the same four-volume Vilna 1900 Rozenkrants–Shriftzetser edition.
+- **Physical title page / colophon:** still not visually confirmed. The Commons first-page preview of volume IV shows the bound cover, not an imprint or colophon. The IA item notes say that no copyright page and no contents pages were found; they do not say that the title page itself is absent. The actual title/colophon leaf therefore remains to be located in the physical scan.
+- **Scan rights:** Commons records continue to mark the scan Public Domain / Public Domain Mark 1.0. This remains a scan-level status; it does not authorize use of separately produced OCR/editorial layers or prove that every commentary component is separable.
+- **Text and layout:** no change; the two passage masks remain revision 2 and exact transcription/commentary separation are still pending.
+
+Accordingly, update the edition field to `catalogue_identified_title_page_unverified`, not `edition_unknown` and not `title_page_verified`. Keep `training_authorized=false` and `dataset_imported=false`. No source text or OCR was imported, no source-text hash created, and no training/LoRA/weight update, blind access, main/production edit or merge occurred.
