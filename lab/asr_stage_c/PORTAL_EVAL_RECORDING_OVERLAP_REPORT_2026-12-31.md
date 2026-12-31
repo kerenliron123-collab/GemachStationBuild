@@ -133,3 +133,22 @@ The same export and old-corpus overlap were reproduced in GitHub Actions using t
 - Old baseline in the report: Train 549, Validation 72, Test 73, full import 694 with 434 sources, recording IDs, source-entry IDs and source-audio hashes.
 
 This authoritative workflow result supersedes any earlier local-only overlap calculations. No pending group is admitted to the human-review queue.
+
+
+## Superseding full official Train/Eval split audit — 31 December 2026
+
+**This section supersedes the prior interpretation of the 121 groups as possible fresh candidates.** The earlier audit compared Eval only against the 694-row old project import and its Train/Validation/Test manifests. The complete official Portal Train split contains 8,286 rows, so it was necessary to compare against that full upstream split as well.
+
+Full report: `lab/asr_stage_c/PORTAL_EVAL_FULL_SPLIT_LEAKAGE_AUDIT_2026-12-31.md`.
+
+- Metadata-only export and full Train/Eval audit: [Actions run 53008793450](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53008793450), success; artifact [18347996393](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53008793450/artifacts/18347996393).
+- Exported all 8,286 Train and 437 Eval rows, with 0 missing row indexes. Only seven metadata leaves were projected; no audio or transcript/text columns were read.
+- Train has 710 unique source SRT filenames and 710 source-entry IDs; Eval has 326 source groups.
+- **All 437/437 Eval rows** match an official Train row on exact `source` filename and exact derived `entry_id`; all 326/326 Eval groups are present in Train.
+- Window analysis: 375/437 Eval windows have temporal intersection with Train windows from the same source; the remaining 62 have no interval intersection but still share the same original source recording/entry ID. No exact same `source+seek+duration` window was found.
+- Eval covers 13,110 seconds of 30-second windows; 1,423.016197 seconds (10.854433%) intersect the union of Train time intervals. 292/326 groups have at least one intersecting Eval window; 34 groups have no temporal intersection but are still source-overlapping.
+- **Decision:** Portal Eval is not recording-disjoint from Train and is not eligible as a fresh held-out test. This invalidates all 121 groups as fresh-test candidates, even though they were absent from the previous 694-row project import.
+- Fresh independent recordings approved: 0. Rights-approved candidate rows: 0. Human-reviewed blind references: 0. No fresh inference or metrics.
+- Next path: obtain a separate rights-cleared source collection and canonical original recording identities/full-file hashes, then verify absence from all training material before human blind review.
+
+No audio/transcript content, inference, training, weights, main/production changes, merge or deployment occurred.
