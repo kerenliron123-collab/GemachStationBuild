@@ -158,3 +158,10 @@
 - https://www.nli.org.il/he/manuscripts/NNL_ALEPH990035071800205171/NLI
 
 אין בכך הרשאת שימוש חדש, אין תמלול או inference, וכל 60 הזוגות נשארים חסומים עד אישור נפרד לכל קטע ו-SHA.
+
+
+## עדכון חיפוש Manifest — מזהה MARC אפשרי לירושלמי בומברג — 31 בדצמבר 2026
+
+קישור MARC של רשומת NLI חושף את מזהה Primo `NNL_ALEPH21189607140005171` ב-query parameter בשם `docId`. זה מועמד DOCID נפרד ממספר המערכת `990019360380205171` ומ-thumbnail `FL221632857`. לפי תיעוד NLI, יש להשתמש ב-DOCID כנתיב משני רק אם הוא מופיע בפלט Search API תחת Identifier. בדיקת Search API ו-IIIF לא הצליחה לקבל פלט JSON בסשן הנוכחי; אין לכן אישור שהמועמד תואם ל-Identifier ואין Manifest.
+
+אין בכך הרשאת שימוש חדשה ואין לקדם אף מקטע. נדרשים Search API result/אישור NLI, Manifest, מיפוי Canvas, ביקורת דפים ותיעוד טקסט/SHA לפני בקשות ההרשאה הקיימות בפרוטוקול.
