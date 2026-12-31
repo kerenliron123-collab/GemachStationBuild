@@ -394,6 +394,24 @@ def _run_arm(
         ),
     }
 
+    response_payload = parse_json_object(raw_generation_response)
+    model_declared_abstention = response_payload.get("cannot_rewrite") is True
+    exact_source_candidate_count = sum(
+        1 for item in candidate_fidelity
+        if item["gates"]["exact_text"]["passed"] is True
+    )
+    mechanically_accepted_candidate_count = sum(
+        1 for item in candidate_fidelity
+        if item["all_mechanical_gates_passed"] is True
+    )
+    strict_fidelity_blocked_candidate_count = (
+        len(candidate_fidelity) - mechanically_accepted_candidate_count
+    )
+    duplicate_of_seeded_memory_count = sum(
+        1 for item in model_generated_candidates
+        if include_memory and item["text"] == source_text
+    )
+
     prompt_payload = json.loads(client.generation_prompts[0])
     strict_mode = prompt_payload.get("strict_source_fidelity_mode")
     if strict_mode is not True:
@@ -408,6 +426,22 @@ def _run_arm(
         )
 
     candidates = _candidate_rows(store, list(result.get("saved_ids", [])))
+    if model_declared_abstention:
+        persistence_outcome = (
+            "model_abstained_with_nonempty_candidate"
+            if model_generated_candidates else "model_abstained"
+        )
+    elif not model_generated_candidates:
+        persistence_outcome = "model_returned_empty_candidate_list"
+    elif strict_mode is True and mechanically_accepted_candidate_count == 0:
+        persistence_outcome = "strict_fidelity_blocked_all_candidates"
+    elif include_memory and duplicate_of_seeded_memory_count and not candidates:
+        persistence_outcome = "exact_copy_deduplicated_against_seeded_approved_memory"
+    elif candidates:
+        persistence_outcome = "candidate_saved_pending_human_review"
+    else:
+        persistence_outcome = "no_new_candidate_persisted"
+
     if any(row["status"] != "pending" for row in candidates):
         raise RuntimeError("A generated candidate was not left pending for human review.")
 
@@ -442,6 +476,17 @@ def _run_arm(
         "model_generated_candidates": model_generated_candidates,
         "candidate_fidelity": candidate_fidelity,
         "candidate_fidelity_summary": fidelity_summary,
+        "strict_fidelity_diagnostics": {
+            "model_declared_abstention": model_declared_abstention,
+            "candidate_present_despite_abstention": (
+                model_declared_abstention and bool(model_generated_candidates)
+            ),
+            "exact_source_candidate_count": exact_source_candidate_count,
+            "mechanically_accepted_candidate_count": mechanically_accepted_candidate_count,
+            "strict_fidelity_blocked_candidate_count": strict_fidelity_blocked_candidate_count,
+            "duplicate_of_seeded_memory_candidate_count": duplicate_of_seeded_memory_count,
+            "persistence_outcome": persistence_outcome,
+        },
         "candidate_count": len(candidates),
         "persisted_candidate_count": len(candidates),
         "candidates": candidates,
