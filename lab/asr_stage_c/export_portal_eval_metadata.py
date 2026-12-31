@@ -258,15 +258,17 @@ def build_report(records, expected_rows, config, main_start, main_end, parquet_s
 
 def write_outputs(outdir, records, report):
     outdir.mkdir(parents=True, exist_ok=True)
-    (outdir / "portal_eval_identity_metadata.jsonl").write_text(
-        "".join(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n" for record in records),
+    split = str(report.get("original_split") or "eval").strip().casefold()
+    if split not in {"train", "eval"}:
+        raise ValueError("unsupported split for metadata output filename")
+    (outdir / f"portal_{split}_identity_metadata.jsonl").write_text(
+        "".join(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n" for record in records),
         encoding="utf-8",
     )
-    (outdir / "portal_eval_export_report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+    (outdir / f"portal_{split}_export_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\\n",
         encoding="utf-8",
     )
-
 
 def read_parquet_metadata_rows(files, token, timeout, dataset, revision, config, split, expected_rows):
     try:
