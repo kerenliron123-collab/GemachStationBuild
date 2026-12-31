@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Fail-closed integrity checks for the pending 13-source Rambam approval packet."""
+"""Fail-closed validation for the approved-but-gated 13-source Rambam scope decisions."""
 from __future__ import annotations
+
 import hashlib
 import json
 from pathlib import Path
@@ -22,22 +23,49 @@ EXPECTED_REFERENCES = {
     "Mishneh Torah, Prayer and the Priestly Blessing 1:3",
     "Mishneh Torah, Prayer and the Priestly Blessing 1:5",
 }
-LOCKED_FALSE = (
-    "runtime_retrieval_allowed", "blind_evaluation_allowed",
-    "private_blind_holdout_eligible", "sft_eligible", "lora_eligible",
-    "model_weights_update_allowed",
-)
+ACTIVE_SCOPES = {"exact_source_preservation_only", "read_only_exact_source_retrieval"}
+BLOCKED_SCOPES = {"inference_for_new_blind_study_only", "private_blind_evaluation_only"}
+
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    rows = []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def parse_js_array(text: str) -> list[dict[str, Any]]:
+    marker = "Object.freeze("
+    marker_at = text.find(marker)
+    start = text.find("[", marker_at + len(marker)) if marker_at >= 0 else -1
+    if start < 0:
+        raise ValueError("Missing Object.freeze records array.")
+    depth = 0
+    in_string = escaped = False
+    end = -1
+    for index in range(start, len(text)):
+        ch = text[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
             continue
-        row = json.loads(line)
-        if not isinstance(row, dict):
-            raise ValueError(f"{path.name} line {number} is not an object.")
-        rows.append(row)
+        if ch == '"':
+            in_string = True
+        elif ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                end = index + 1
+                break
+    if end < 0:
+        raise ValueError("Unterminated JS records array.")
+    rows = json.loads(text[start:end])
+    if not isinstance(rows, list):
+        raise ValueError("JS registry is not an array.")
     return rows
+
 
 def validate_packet(root: Path = ROOT) -> dict[str, Any]:
     candidate_doc = json.loads((root / "blind_evaluation_split_clean_candidates.json").read_text(encoding="utf-8"))
@@ -49,85 +77,125 @@ def validate_packet(root: Path = ROOT) -> dict[str, Any]:
     if set(by_reference) != EXPECTED_REFERENCES:
         raise ValueError("Candidate manifest must contain exactly the 13 requested Rambam references.")
 
-    blind_rows = read_jsonl(root / "blind_evaluation_split_clean_candidate_requests.jsonl")
-    blind = {
-        row["source_id"]: row for row in blind_rows
+    approvals = read_jsonl(root / "human_approvals.jsonl")
+    approval_by_source = {
+        row.get("source_id"): row for row in approvals
         if row.get("domain") == "rambam" and row.get("reference") in EXPECTED_REFERENCES
     }
-    preservation_rows = read_jsonl(root / "pending_source_preservation_reviews.jsonl")
-    preservation = {
-        row["source_id"]: row for row in preservation_rows
+    preservation = parse_js_array((root / "approved_exact_source_preservation_data.js").read_text(encoding="utf-8"))
+    preservation_by_source = {
+        row.get("source_id"): row for row in preservation
         if row.get("domain") == "rambam" and row.get("reference") in EXPECTED_REFERENCES
     }
-    if len(blind) != 13 or len(preservation) != 13:
-        raise ValueError("Each candidate needs one pending Blind request and one preservation review.")
+    runtime = parse_js_array((root / "approved_runtime_source_memory_data.js").read_text(encoding="utf-8"))
+    runtime_by_source = {
+        row.get("source_id"): row for row in runtime
+        if row.get("domain") == "rambam" and row.get("reference") in EXPECTED_REFERENCES
+    }
+    runtime_permissions = read_jsonl(root / "runtime_memory_permissions.jsonl")
+    runtime_permission_by_source = {
+        row.get("source_id"): row for row in runtime_permissions
+        if row.get("source_id") in {candidate["source_id"] for candidate in candidates}
+    }
+    blind_requests = read_jsonl(root / "blind_evaluation_split_clean_candidate_requests.jsonl")
+    blind_request_by_source = {
+        row.get("source_id"): row for row in blind_requests
+        if row.get("domain") == "rambam" and row.get("reference") in EXPECTED_REFERENCES
+    }
+    pending_reviews = read_jsonl(root / "pending_source_preservation_reviews.jsonl")
+    pending_source_ids = {row.get("source_id") for row in pending_reviews}
+    active_blind_doc = json.loads((root / "blind_evaluation_source_permissions.json").read_text(encoding="utf-8"))
+    active_blind_ids = {row.get("source_id") for row in active_blind_doc.get("permissions", [])}
+    matrix = json.loads((root / "rambam_13_source_permission_request_matrix_2026-12-31.json").read_text(encoding="utf-8"))
 
-    active_doc = json.loads((root / "blind_evaluation_source_permissions.json").read_text(encoding="utf-8"))
-    active_ids = {str(row.get("source_id", "")) for row in active_doc.get("permissions", [])}
-    approved_rows = read_jsonl(root / "human_approvals.jsonl")
-    approved_ids = {str(row.get("source_id", "")) for row in approved_rows}
+    decisions = matrix.get("scope_decisions", [])
+    if len(decisions) != 52:
+        raise ValueError("The approval matrix must include all 52 source-specific scope decisions.")
 
     checked = []
     for reference, candidate in by_reference.items():
         source_id = candidate["source_id"]
-        blind_row = blind[source_id]
-        review = preservation[source_id]
-        text = review.get("source_text")
-        if not isinstance(text, str) or not text:
-            raise ValueError(f"{reference} has no exact source text in the preservation queue.")
-        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-        if not (digest == candidate.get("source_text_sha256") == blind_row.get("source_text_sha256") == review.get("source_text_sha256")):
-            raise ValueError(f"{reference} has a mismatched source SHA-256 across pending records.")
-        if len(text) != candidate.get("source_text_length"):
-            raise ValueError(f"{reference} source length does not match the candidate manifest.")
-        if review.get("proposed_text") != text:
-            raise ValueError(f"{reference} preservation candidate is not verbatim.")
-        if review.get("status") != "pending_human_review" or review.get("human_decision") is not None:
-            raise ValueError(f"{reference} preservation review must remain pending.")
-        if review.get("scope") != "exact_source_preservation_only" or review.get("model_rewrite_approval") is not False:
-            raise ValueError(f"{reference} preservation scope must remain exact-only.")
-        if blind_row.get("request_status") != "pending_user_decision" or blind_row.get("requires_separate_explicit_user_approval") is not True:
-            raise ValueError(f"{reference} Blind permission must remain pending.")
-        if blind_row.get("source_preservation_review_id") != review.get("review_id"):
-            raise ValueError(f"{reference} Blind request is not linked to the preservation review.")
-        if candidate.get("source_authority_review_status") != "pending_unreviewed_source_page":
-            raise ValueError(f"{reference} source authority status was incorrectly upgraded.")
-        for field in LOCKED_FALSE:
-            if review.get(field) is not False:
+        approval = approval_by_source.get(source_id)
+        preserved = preservation_by_source.get(source_id)
+        runtime_record = runtime_by_source.get(source_id)
+        runtime_permission = runtime_permission_by_source.get(source_id)
+        blind_request = blind_request_by_source.get(source_id)
+        if any(value is None for value in (approval, preserved, runtime_record, runtime_permission, blind_request)):
+            raise ValueError(f"{reference} is missing an approved record or permission.")
+
+        exact_text = approval.get("source_text")
+        if not isinstance(exact_text, str) or not exact_text:
+            raise ValueError(f"{reference} has no approved source text.")
+        digest = hashlib.sha256(exact_text.encode("utf-8")).hexdigest()
+        for row in (candidate, preserved, runtime_record, runtime_permission, blind_request):
+            if row.get("source_text_sha256") != digest:
+                raise ValueError(f"{reference} source SHA-256 mismatch across approved records.")
+        if approval.get("approved_text") != exact_text or preserved.get("source_text") != exact_text or runtime_record.get("source_text") != exact_text:
+            raise ValueError(f"{reference} is not preserved byte-for-byte across source registries.")
+        if approval.get("status") != "approved" or approval.get("approval_scope") != "exact_source_preservation_only":
+            raise ValueError(f"{reference} exact-source preservation approval is not active.")
+        consent = approval.get("user_consent", {})
+        if consent.get("received") is not True or consent.get("scope") != "exact_source_preservation_only" or consent.get("source_text_sha256") != digest:
+            raise ValueError(f"{reference} lacks a matching explicit source-preservation consent record.")
+        if runtime_permission.get("permission_status") != "approved" or runtime_permission.get("runtime_retrieval_allowed") is not True or runtime_permission.get("usage_scope") != "read_only_exact_source_retrieval":
+            raise ValueError(f"{reference} read-only retrieval permission is not active.")
+        if runtime_record.get("runtime_retrieval_allowed") is not True or runtime_record.get("usage_scope") != "read_only_exact_source_retrieval":
+            raise ValueError(f"{reference} runtime source registry has incorrect retrieval flags.")
+        for field in ("sft_eligible", "lora_eligible", "model_rewrite_approved", "model_weights_update_allowed"):
+            if runtime_record.get(field) is not False:
                 raise ValueError(f"{reference} must keep {field}=false.")
-        if source_id in active_ids or source_id in approved_ids:
-            raise ValueError(f"{reference} appears in an active permission registry before approval.")
+        if source_id in pending_source_ids:
+            raise ValueError(f"{reference} is still present in the pending source-preservation queue.")
+        if source_id in active_blind_ids:
+            raise ValueError(f"{reference} entered the active blind-permission registry before source-authority clearance.")
+        if candidate.get("source_authority_review_status") != "pending_unreviewed_source_page":
+            raise ValueError(f"{reference} source-authority status must remain honestly pending.")
+        if blind_request.get("request_status") != "approved_by_user_pending_source_authority":
+            raise ValueError(f"{reference} does not record the user's blind-scope decision.")
+        if blind_request.get("requires_separate_explicit_user_approval") is not False or blind_request.get("private_blind_holdout_eligible") is not False:
+            raise ValueError(f"{reference} blind scope must remain approved-but-not-active.")
+
+        per_source = [row for row in decisions if row.get("source_id") == source_id]
+        if len(per_source) != 4 or {row.get("scope") for row in per_source} != ACTIVE_SCOPES | BLOCKED_SCOPES:
+            raise ValueError(f"{reference} does not have exactly four separately scoped decisions.")
+        for row in per_source:
+            if row.get("decision") != "approved_by_user":
+                raise ValueError(f"{reference} is missing an explicit user approval decision.")
+            must_activate = row["scope"] in ACTIVE_SCOPES
+            if row.get("activated") is not must_activate:
+                raise ValueError(f"{reference} has incorrect activation state for {row['scope']}.")
+            if row.get("training_authorized") is not False or row.get("sft_eligible") is not False or row.get("lora_eligible") is not False or row.get("model_weights_update_allowed") is not False:
+                raise ValueError(f"{reference} scope decision improperly authorizes training.")
         checked.append({
-            "reference": reference,
-            "source_id": source_id,
+            "reference": reference, "source_id": source_id,
             "source_text_sha256": digest,
             "scan_status": candidate.get("print_scan_verification_status"),
         })
 
-    matrix = json.loads((root / "rambam_13_source_permission_request_matrix_2026-12-31.json").read_text(encoding="utf-8"))
-    if matrix.get("status") != "pending_explicit_user_approval" or matrix.get("permissions_granted") != 0:
-        raise ValueError("Permission matrix must remain pending with zero grants.")
-    if matrix.get("source_count") != 13 or matrix.get("source_text_hashes_verified") != 13 or len(matrix.get("sources", [])) != 13:
-        raise ValueError("Permission matrix counts are inconsistent.")
+    if matrix.get("status") != "user_approved_with_activation_gates":
+        raise ValueError("Approval matrix status is inconsistent.")
+    if matrix.get("user_approved_scope_count") != 52 or matrix.get("activated_scope_count") != 26 or matrix.get("activation_blocked_scope_count") != 26:
+        raise ValueError("Approval matrix counts are inconsistent.")
+    if matrix.get("permissions_granted") != 26 or matrix.get("active_new_blind_evaluation_permissions") != 0 or matrix.get("active_new_study_inference_permissions") != 0:
+        raise ValueError("Only source preservation and read-only retrieval may be active.")
     if matrix.get("training_authorized") is not False or matrix.get("model_weights_update_allowed") is not False:
-        raise ValueError("Permission packet must not authorize training or weight updates.")
-    for row in matrix["sources"]:
-        if set(row.get("permissions", {}).values()) != {"pending_user_decision"}:
-            raise ValueError(f"{row.get('source_id')} has a non-pending permission.")
-        for field in ("sft_eligible", "lora_eligible", "model_weights_update_allowed"):
-            if row.get(field) is not False:
-                raise ValueError(f"{row.get('source_id')} must keep {field}=false.")
+        raise ValueError("Training and model-weight updates must remain unauthorized.")
+
     return {
-        "status": "validated_pending_approval",
-        "rambam_sources": len(checked),
-        "source_hashes_verified": len(checked),
-        "preservation_reviews_pending": len(preservation),
-        "blind_requests_pending": len(blind),
-        "active_permissions_granted": 0,
+        "status": "validated_user_approved_with_activation_gates",
+        "sources": 13,
+        "user_approved_scope_decisions": 52,
+        "activated_scopes": 26,
+        "exact_source_preservation_approvals_active": 13,
+        "read_only_retrieval_permissions_active": 13,
+        "inference_permissions_approved_but_blocked": 13,
+        "blind_permissions_approved_but_blocked": 13,
+        "new_active_private_blind_permissions": 0,
         "training_authorized_sources": 0,
         "model_weights_changed": False,
-        "sources": checked,
+        "source_rows": checked,
     }
+
 
 if __name__ == "__main__":
     print(json.dumps(validate_packet(), ensure_ascii=False, indent=2))
