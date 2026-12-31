@@ -597,3 +597,12 @@ Stage-C [run 53036648072](https://github.com/kerenliron123-collab/GemachStationB
 3. Acquire only individually cleared files, record local SHA-256 and ffprobe metadata; no model inference yet.
 4. Full listening and blind human alignment to the pinned Sefaria segment remain necessary. A matching incipit is only a locator, not complete audio/text verification.
 5. Do not admit any candidate to Train/Validation/Test or change weights before these gates close. Keep this separate `tosafot_reading` lane; it does not establish spontaneous Gemara-shiur speaker diversity or a blind benchmark.
+
+
+### Bounded 20-file Commons rights recheck
+
+A deterministic shortlist builder and per-file Commons API recheck were added. The sample is five files per tractate, duration 60–180 seconds, only from the 644 exact-reference rows, with one occurrence of the source label, and unique SHA-1/daf/canonical ref. It downloads no audio and writes no transcript text. Method: `MEIRUSHULI_AUDIO_RIGHTS_SHORTLIST_20_METHOD_2026-12-31.md`.
+
+Dedicated workflow [53037984405](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53037984405) has passed unit tests/compile and all three artifact downloads, generated the 20-row shortlist, and is currently re-opening individual Commons file pages to compare current SHA-1, byte size, author, credit, and CC0 1.0 metadata. Its per-file result artifact is not available yet; no pass/fail count is claimed. No audio bytes have been downloaded.
+
+The first Stage-C run [53037931257] failed because a new test expected an empty selection when all candidates were pending; the implementation correctly fails closed with a ValueError when it cannot form the required per-tractate sample. The test was corrected to assert the fail-closed exception. Stage-C [53037984404](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53037984404) then passed 161 Python tests, 88 Node tests and compileall. This correction changes no runtime/model behavior.
