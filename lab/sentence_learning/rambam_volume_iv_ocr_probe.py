@@ -343,6 +343,42 @@ def main() -> int:
                 entry["queries"].append({"phrase": phrase, "url": url, "error": str(exc), "match_count": 0})
         report["targets"].append(entry)
 
+    # OCR already points to physical leaf 341 (printed page 61) for the start of Hilkhot Avadim.
+    # Download adjacent pages 61-63 for direct visual source review; this is evidence collection only.
+    candidate_page_image_review = []
+    for leaf in (341, 342, 343):
+        page_record = page_records.get(leaf)
+        page_number = page_number_map.get(leaf)
+        if not page_record or not page_record.get("uri"):
+            candidate_page_image_review.append({
+                "leaf": leaf,
+                "page_number": page_number,
+                "status": "page_image_uri_missing",
+            })
+            continue
+        image_name = f"rambam-volume-iv-candidate-leaf-{leaf}.jp2"
+        try:
+            image_bytes = fetch(page_record["uri"], timeout=120, retries=3)
+            (out / image_name).write_bytes(image_bytes)
+            candidate_page_image_review.append({
+                "leaf": leaf,
+                "page_number": page_number,
+                "status": "downloaded_for_visual_review",
+                "file": image_name,
+                "bytes": len(image_bytes),
+                "width": page_record.get("width"),
+                "height": page_record.get("height"),
+                "ppi": page_record.get("ppi"),
+            })
+        except Exception as image_exc:
+            candidate_page_image_review.append({
+                "leaf": leaf,
+                "page_number": page_number,
+                "status": "download_failed",
+                "error": str(image_exc),
+            })
+    report["candidate_page_image_review"] = candidate_page_image_review
+
     # Also try exact/normalized token snippets against the page-indexed hOCR search text.
     hocr_search_path = out / (IDENTIFIER + "_hocr_searchtext.txt")
     if hocr_search_path.exists():
