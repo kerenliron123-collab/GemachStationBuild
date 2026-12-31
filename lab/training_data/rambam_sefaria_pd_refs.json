@@ -1,5 +1,5 @@
 {
-  "schema_version": "rambam-sefaria-version-rights-probe-v2",
+  "schema_version": "rambam-sefaria-version-rights-probe-v3",
   "edition": "Torat Emet 363",
   "about_page_license": "Public Domain",
   "candidates": [
@@ -41,5 +41,14 @@
       "work": "שולחן ערוך — חושן משפט",
       "reason": "Sefaria versions page marks Torat Emet 363 as CC-BY-NC."
     }
-  ]
+  ],
+  "about_page_metadata": {
+    "about_page_license": "Public Domain",
+    "about_page_license_layer": "Hebrew source version: Torat Emet 363",
+    "about_page_license_review_method": "manual_review_of_exact_sefaria_about_pages",
+    "about_page_translation_title": "Mishneh Torah, trans. by Eliyahu Touger. Jerusalem, Moznaim Pub. c1986-c2007",
+    "about_page_translation_license": "CC-BY-NC",
+    "translation_license_is_separate_from_source": true,
+    "note_he": "בדפי About שנבדקו, Current Version הוא Torat Emet 363 ממקור toratemetfreeware.com וברישיון Public Domain. Current Translation הוא תרגום Touger נפרד ממקור NLI וברישיון CC-BY-NC. אין לייחס את רישיון התרגום לגרסה העברית. תווית About זו נבדקה ידנית; הסקריפט אינו מגרד את ה-HTML."
+  }
 }
