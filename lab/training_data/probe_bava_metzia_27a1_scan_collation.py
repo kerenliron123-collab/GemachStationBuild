@@ -20,7 +20,7 @@ VERSION_TITLE="Wikisource Talmud Bavli"
 EXPECTED_SHA256="86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766"
 SERVER="ia800902.us.archive.org"
 BOOK_PATH="/3/items/talmudbavliimkol161unse/talmudbavliimkol161unse"
-PAGE_INDEX=60
+# BookReader leaf 61, zero-based page index 60; verified by neighboring folio headers.\nPAGE_INDEX=60
 UA="TorahSourceAudit/1.0 (read-only source-scan collation probe)"
 
 def fetch(url: str, max_bytes: int = 4_000_000) -> tuple[int, bytes]:
