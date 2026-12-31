@@ -469,3 +469,34 @@ Single-file technical QA [run 53029724192](https://github.com/kerenliron123-coll
 Boundary: this is **one** candidate in `tosafot_reading`, not a spontaneous shiur, not an independently approved test item and not training-approved. Full audio listening and human alignment against the pinned Vilna text with all ASR predictions hidden have not started. No ASR inference, WER/CER/S/D/I, latency or weight training occurred. Project training approval remains false; Test admission remains false. Do not count this item toward the 20-recording gate until the full listening, text review and split-leakage checks pass.
 
 The broader benchmark remains at 0 approved independent recording hashes and 0 fresh human-reviewed Test references. Portal Whisper Eval remains rejected due to 437/437 overlap with official Train; Portal Parakeet remains separately gated with access not newly granted. Gimmel remains disabled due to the prior CER regression.
+
+
+## Sefaria four-tractate rights + candidate segment mapper — 31 December 2026, evening
+
+### Reference-text rights metadata
+
+Sefaria workflow [53030122213](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53030122213) succeeded; artifact [18356536942](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53030122213/artifacts/18356536942), SHA-256 `9966fd9cf071d89574b782052e475842405bf00fdbf89fc2117c4cbdb78d9247`. The version API returned HTTP 200 for all four indexes — `Tosafot_on_Shabbat`, `Tosafot_on_Eruvin`, `Tosafot_on_Pesachim` and `Tosafot_on_Berakhot`. Each returned one Hebrew `Vilna Edition` version, source NLI catalogue record `NNL_ALEPH001300957`, license `Public Domain`. This is version metadata only; it does not cover translations, modern annotations, audio or project training permission.
+
+The existing single-file Pesachim candidate remains the only exact segment resolved so far: `Tosafot on Pesachim 49a:5`, with both alternate reference notations collapsed to the same canonical ref. Full audio listening and human alignment remain pending.
+
+### New bounded mapper and CI
+
+Added:
+- `lab/asr_stage_c/map_meirushuli_candidates_to_sefaria.py`
+- `lab/asr_stage_c/test_map_meirushuli_candidates_to_sefaria.py`
+- `.github/workflows/meirushuli-sefaria-candidate-crosswalk.yml`
+- `lab/asr_stage_c/MEIRUSHULI_SEFARIA_FOUR_TRACTATE_RIGHTS_PROBE_2026-12-31.md`
+
+The mapper uses only the previously published metadata-only Wikisource crosswalk. It selects up to 25 transcript-marker candidates per tractate, parses daf/side/incipit, queries each unique Sefaria daf page and independently probes any proposed segment. It persists identifiers, version/license metadata, match status and Hebrew text hashes, not the Hebrew text or audio. It never approves training or split assignment.
+
+Stage-C validation [53031326329](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53031326329) succeeded on code/test commit `aa1d5ffb480cbf1e4bb32a5951472ccc96467acc`: 150 Python tests, the editor Node checks and `compileall` passed. The dedicated Sefaria mapping workflow [53031331223](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53031331223) is currently executing on code/workflow commit `d4a5a892f3ee3fcd277afe46895f22e558d184ad`. Its unit-test/compile step and download of the earlier crosswalk artifact passed; the external page/segment mapping step has not yet returned a final result.
+
+### Current gate
+
+- Four-tractate Hebrew Vilna version metadata: verified as Public Domain in Sefaria's API.
+- Exact segment refs: only Pesachim 49a:5 verified; other candidate refs await mapper output.
+- Audio rights screening is per Commons file page and remains a separate gate; no automatic approval inferred from the text license.
+- Audio downloaded in this mapping pass: 0; listening reviews: 0; human alignment reviews: 0; training approvals: 0.
+- No Train/Validation/Test assignment, ASR inference, training, model-weight change, production/main edit or merge.
+
+**Next:** finish the Sefaria page/segment mapping; then take only the exact-ref candidates through individual audio rights, full-file listening, recording-identity/deduplication and blind human text-alignment review. Keep every unverified pair `pending`.
