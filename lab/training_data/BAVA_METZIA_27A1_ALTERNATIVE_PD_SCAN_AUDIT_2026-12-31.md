@@ -234,3 +234,7 @@ No source approval, rights change, text import, source replacement, split change
 
 Hachi Garsinan מסווג את מסכת בבא מציעא כולה ב-Munich Cod.hebr.95, Florence II.1.8, Hamburg Cod.hebr.19. זהו אישור לנוכחות המסכת בלבד, ולא למיקום מדויק של דף 27a או לזכויות שימוש בתמונות:
 https://bavli.genizah.org/Content/pdfFile/Introductions_B/Introductions_Eng/Complete%20Manuscripts%20-%20by%20tractate.pdf
+
+## מגבלת שימוש בפורטל FJMS — 31.12.2026
+
+טבלת העדים של Hachi Garsinan סייעה לאתר שכתבי־היד מינכן 95, Florence II.1.8 ו-Hamburg Cod. hebr.19 כוללים בבא מציעא. עם זאת, תנאי FJMS מגבילים את הנתונים ללימוד ולמחקר אישי, אוסרים שימוש מסחרי, וקובעים שתמונות דיגיטליות שייכות לבעלים ושאין להוריד או להעתיק אותן ללא הסכמה כתובה של הבעלים ושל FJMS. גם תעתיקים ונתוני קטלוג שייכים למחבריהם. לכן הרשימה משמשת לאיתור בלבד; אין להשתמש בתמונות/תעתיקים/נתוני פורטל לצורכי SFT מסחרי ללא רישוי נפרד.
