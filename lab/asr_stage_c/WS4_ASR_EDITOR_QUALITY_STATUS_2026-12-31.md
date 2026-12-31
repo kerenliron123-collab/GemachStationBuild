@@ -63,3 +63,20 @@ Two further user subpages now show the same pattern:
 - Shabbat 119a: two named Tosafot entries are each marked `תמלול`; the first matches the inspected CC0 audio filename.
 - Eruvin 92a: five named Tosafot entries are marked `תמלול`; one matches the inspected CC0 audio filename exactly.
 Both user pages are marked unreviewed and declare CC BY-SA 4.0; they also contain modern Hebrew explanatory text. This supports an automated audio-filename-to-text-page candidate crosswalk, but not verified speech/text alignment or reuse rights for the text. See the expanded Meirushuli audit for exact links and details.
+
+
+## Full Meirushuli Commons inventory — 31 December 2026
+
+Successful corrected run: [52922720369](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52922720369). Metadata artifact ID `18313180025`, SHA-256 `5036a1b185f176d5ee4396a5e2efd381a84a6de99db543444ad011e4a8e2d76b`.
+
+- 5,706 files returned by Commons `allimages aiuser` (latest-version uploader filter); 5,300 media items classified as audio.
+- 3,457 audio filename candidates contain a Tosafot marker. All 3,457 individual candidate file pages returned metadata, and all show `LicenseShortName=CC0`, the CC0 1.0 license URL, author `מאירושולי`, credit `Own work`, and `AttributionRequired=false`.
+- No missing candidate page metadata; no duplicate Commons SHA-1 among the 5,706 listing entries; candidate total listed size is about 7.54 GB.
+- Filename tractate hints: Shabbat 1,610; Eruvin 898; Pesachim 618; Berakhot 322; 9 filenames remain unparsed/ambiguous.
+- This is strong per-file Commons license metadata, not a final project approval. Audio remains unlistened and not downloaded; Wikisource transcript pages are separately CC BY-SA 4.0 and unreviewed; source-text correctness and exact spoken alignment remain pending.
+- Query scope is latest-version uploader only; it may omit historical files whose latest version was uploaded by another user.
+- Earlier run 52921778651 is superseded for license counts because of an underscore/space title-join issue. Use only the corrected run 52922720369.
+
+Detailed report: `MEIRUSHULI_BAVLI_TOSAFOT_AUDIO_AUDIT_2026-12-31.md`.
+
+Next gate: use Commons globalusage/file-use metadata to map candidate files to the author's Wikisource subpages, then verify a small cross-tractate audio sample against a pinned classical Tosafot text. Keep the CC BY-SA page transcription layer separate; no training until the exact source text and audio alignment are resolved.
