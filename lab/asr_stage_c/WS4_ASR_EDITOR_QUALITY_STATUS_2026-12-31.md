@@ -437,3 +437,16 @@ A promising alternative to the Wikisource text layer was identified. The Sefaria
 This is **not yet an approved reference source**: the exact canonical Sefaria segment/page and its version metadata still need to be recorded for each chosen file; exact audio-to-text alignment also remains unverified. Exclude English translations and modern annotations. If the precise Vilna segment is confirmed, the preferred rights path may be CC0 Commons audio paired with the Public Domain classical Hebrew text, avoiding the Wikisource CC BY-SA 4.0 text layer.
 
 No audio was downloaded or listened to; no local audio hashes or human reviews were created. Rights/training approvals remain 0; no new test/metrics. The next gate is a source-level rights/reference choice, then a small human-reviewed sample only after that choice is closed.
+
+
+## Final validation and editor E2E on updated research head — 31 December 2026
+
+Updated branch head before these reports: `8315334dc6ba1104bc64aae1d0b1eb9ae66743ee`.
+
+- Stage-C validation [run 53026993815](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026993815): **success**; 133 Python unit tests passed, Python `compileall` passed, and 88 Node tests passed.
+- Browser/extension workflow [run 53026993761](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026993761): **success**; source-browser build/tests passed, Chromium extension smoke passed, and live E2E passed against the pinned read-only editor snapshot.
+- Live E2E log explicitly reports `model_inference=false` and `production_files_modified=false`.
+- Passed interaction checks: exact source lookup/copy without document mutation; reject correction leaves text unchanged; accepted correction applies only after explicit approval; stale suggestion rejected without damage; save/version snapshot; restore; undo/redo; re-save.
+- Workflow artifact: `approved-source-editor-extension-private`, ID `18355083813`, SHA-256 `5e30867eb80215997190e3a960bac41a1d1aa5018b4d50badb5c18c2c8eb6e18`.
+
+These are research/isolated browser tests, not production deployment or ASR accuracy evidence. No model inference or weights changed. The current benchmark remains blocked: 0 approved independent recording hashes, 0 fresh human-reviewed test references, and no fresh WER/CER/S/D/I/latency. Historical Gimmel Validation still regresses CER and remains disabled.
