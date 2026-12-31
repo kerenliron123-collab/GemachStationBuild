@@ -692,3 +692,20 @@ The boundary-aware map and validator completed GitHub Actions run [53030764844](
 - training/data/weights/blind/main/production/merge safety flags remained false — success.
 
 The successful workflow validates the map's declared metadata and safety constraints. It is not an exact-text acceptance result or a source-rights approval.
+
+
+## 29. Focused local Tesseract preprocessing/PSM micro-test — 31 December 2026
+
+After the larger 186-job preprocessing matrix exceeded the local execution limit, a reduced test was run on four representative revision-2 line crops:
+- volume III, hOCR lines 76 and 83;
+- volume IV, hOCR lines 39 and 45.
+
+Each crop was read with Tesseract 5.5.0 / stock `heb` using PSM 6, 11 and 13, both as the existing grayscale crop and after global Otsu thresholding. Twelve reads were completed in approximately 4.2 seconds for the initial two-line sample; the expanded four-line sample completed in approximately 9.4 seconds. Temporary outputs remain local and were not committed.
+
+Findings:
+- **Vol III:** PSM 13 produced the cleanest line-shaped output on both tested lines. PSM 6 added unrelated lower/adjacent fragments; PSM 11 frequently split the line into fragments. Otsu thresholding did not improve the PSM 13 output.
+- **Vol IV:** PSM 6, 11 and 13 were nearly identical on the tested lines. Otsu produced no consistent improvement and changed one initial character on one sample.
+- No preprocessing or page-segmentation setting demonstrated a reliable improvement over the existing line-level PSM 13 baseline. Therefore no OCR configuration change is promoted.
+- This was a four-line qualitative micro-test only; it is not a new CER/WER measurement, and it does not change the full-mask diagnostic ratios in section 23.
+
+Decision: retain line-level PSM 13 and the existing revision-2 geometry. Do not claim OCR quality improvement. The next meaningful comparison requires a locally accessible historical-print model or a separately curated, exact line-level reference set. No raw OCR or source text was exported, hashed, committed, or imported. No training, LoRA, weight update, blind access, main/production edit, or merge occurred.
