@@ -343,3 +343,14 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - [Detailed Duke/Romm scan review, section 7](BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md#7-exact-27a1-text-anchor--visually-matched--31-december-2026).
 - [Sefaria exact 27a:1 version page](https://www.sefaria.org/Bava_Metzia.27a.1?lang=bi&vhe=hebrew%7CWikisource_Talmud_Bavli).
 - [Internet Archive rights guidance](https://archivesupport.zendesk.com/hc/en-us/articles/360014759692-Rights).
+
+
+## Rambam edition identification — title pages confirmed for both volumes
+
+- Inspected the scanned Commons PDF images directly. Both **volume III and volume IV** show the printed title page on **PDF page 7**.
+- Volume III title page: `משנה תורה — היד החזקה`, author attribution to רבינו משה בר מימון ז״ל, **חלק ג׳**, Vilna / Rozenkrantz–Shriftzetser imprint, 1900. [Page image](https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf/page7-960px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_שלישי.pdf.jpg).
+- Volume IV title page: same title/author, **חלק ד׳**, same imprint and 1900. [Page image](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf/page7-960px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_רביעי.pdf.jpg).
+- This directly corroborates the MARC fields and upgrades edition status to `edition_and_title_page_visually_confirmed` for both volumes. Source-edition OCLC 77310533.
+- The earlier leaves of vol IV include cover, UIUC bookplate, blank leaf, IA digitization slip, library date slip, blank leaf; printed title appears p.7.
+- **Not yet closed:** exact passage transcription, full deterministic commentary exclusion, the specific text-layer/source rights decision. Commons PDM 1.0 is scan-level evidence only. Both Rambam passages remain `training_authorized=false`; no data import, SFT/LoRA, weights, blind access, main/production change or merge.
+- Full review: [Rambam alternate-source audit, section 25](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#25-visual-title-page-confirmation-in-both-scanned-volumes--31-december-2026).
