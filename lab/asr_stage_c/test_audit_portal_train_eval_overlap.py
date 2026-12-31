@@ -25,6 +25,38 @@ class PortalTrainEvalOverlapTests(unittest.TestCase):
         self.assertFalse(report["ready_for_human_review"])
         self.assertTrue(report["no_recording_independence_claimed"])
 
+    def test_same_recording_with_temporal_overlap_is_counted(self):
+        train = [{
+            "row_index": 0, "source": "shared.srt", "entry_id": "shared-id",
+            "identity": {"seek": 0.0, "duration": 30.0},
+        }]
+        evaluation = [{
+            "row_index": 1, "source": "shared.srt", "entry_id": "shared-id",
+            "identity": {"seek": 20.0, "duration": 30.0},
+        }]
+        report = audit(train, evaluation)
+        self.assertEqual(report["exact_source_and_entry_id_overlap_rows"], 1)
+        self.assertEqual(report["exact_source_seek_duration_window_overlap_rows"], 0)
+        self.assertEqual(report["eval_temporally_overlapping_rows"], 1)
+        self.assertEqual(report["eval_duration_overlapping_train_seconds"], 10.0)
+        self.assertAlmostEqual(report["eval_duration_overlap_fraction"], 1 / 3, places=6)
+
+    def test_same_recording_nonoverlapping_time_window_is_not_independent(self):
+        train = [{
+            "row_index": 0, "source": "shared.srt", "entry_id": "shared-id",
+            "identity": {"seek": 0.0, "duration": 30.0},
+        }]
+        evaluation = [{
+            "row_index": 1, "source": "shared.srt", "entry_id": "shared-id",
+            "identity": {"seek": 60.0, "duration": 30.0},
+        }]
+        report = audit(train, evaluation)
+        self.assertEqual(report["eval_row_status_counts"]["overlap_detected"], 1)
+        self.assertEqual(report["eval_temporally_overlapping_rows"], 0)
+        self.assertEqual(report["eval_temporally_disjoint_rows_with_shared_source"], 1)
+        self.assertEqual(report["pending_group_count"], 0)
+        self.assertFalse(report["ready_for_human_review"])
+
     def test_normalized_stem_match_is_detected_without_exact_match(self):
         train = [{"source": "Folder\\Lesson_01.MP3", "entry_id": "train-id"}]
         evaluation = [{"row_index": 4, "source": "lesson-01.srt", "entry_id": "eval-id"}]
