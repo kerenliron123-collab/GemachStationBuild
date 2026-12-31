@@ -58,3 +58,28 @@
 - לא שונו רישומי הרשאות ולא אושרו מקורות חדשים לאימון.
 - לא נוצרו נתוני Train, לא הופעל SFT/LoRA ולא השתנו משקולות.
 - הדוח נוצר בענף המחקר בלבד; אין שינוי ב-`main`, אין merge ואין שינוי בעורך הפעיל.
+
+
+## הבהרת מדיניות Duke ועדכון מסלול NLI — 31.12.2026
+
+בדיקה של מדיניות Duke הרשמית מוסיפה מגבלה חשובה למסלול הסריקות:
+
+- מדיניות `Permission & Attribution` של Duke מתירה שימוש לא-מסחרי, לרבות מחקר ולימוד, בחומרים שבאתרי הספריות; היא דורשת ייחוס ומורה לפנות מראש עבור שימושים מסחריים או שימושים אחרים שאינם מכוסים ב-Fair Use/רישיון. Duke מבהירה שהרשאתה חלה רק ככל שיש לה עצמה זכויות ושזכויות צד שלישי נשארות באחריות המשתמש. אין להניח שמדיניות אתר Duke חלה במלואה על כל פריט שהועלה ל-Internet Archive, אף שהפריטים נכללים באוסף Duke.
+- מדיניות השימוש במשאבים אלקטרוניים של Duke אוסרת שימוש ברובוטים/סוכנים חכמים להורדות שיטתיות, כמותיות או אוטומטיות, וכן שימושים מסחריים במשאבים אלקטרוניים מורשים. דף נפרד של Duke בנושא AI bots מבהיר שהספרייה אינה מתירה scraping אוטומטי/המוני של חומרי ספרייה. לכן אין לבצע הורדה אוטומטית של כרכים/עמודים ואין לבנות scraper על משאבי Duke. ניתן לפנות לספרייה ולתאר את המחקר כדי לקבל מסלול מתאים.
+- דפי הסריקה של Internet Archive מראים את Duke University Libraries כ-Contributor, לא כבעל זכויות מפורש של הטקסט. לכן נדרש להפריד: נחלת הכלל של דפוס עתיק, זכויות בתצלום/קובץ הדיגיטלי, ותנאי הגישה/ההפצה של הפלטפורמה.
+
+## עדכון חיפוש חולין צ״ד ע״א
+
+- תיעוד Sefaria מאשר כי מאגר Manuscripts כולל Romm-Vilna Pressing, וכי היישור בין דפי המקור להפניות הטקסט נעשה בעזרת metadata של הספרייה הלאומית. יש ב-Sefaria API ייעודי שמחזיר manuscript metadata ו-image URLs לפי מראה מקום.
+- חיפוש ממוקד לדף חולין צ״ד ע״א מצא את דף הטקסט אך לא החזיר עדיין רשומת Romm/NLI הקשורה למראה המקום המדויק. דפי חולין אחרים כן מחזירים Romm Vilna Pressing מ-NLI; אין להשליך מהם על צ״ד ע״א.
+- לפיכך חולין צ״ד ע״א עדיין `pending_exact_page_mapping`. הצעד הטכני הבא הוא לפתור את רשומת manuscript של המראה המדויק דרך API/Resource Panel, ואז לבדוק את רשומת הקטלוג של NLI ואת `Possible uses` לפני כל הורדה או שימוש חוזר.
+
+## מקורות מדיניות שנבדקו
+
+- Duke, Permission & Attribution: https://library.duke.edu/about/reuse-attribution
+- Duke, Electronic Resources Usage: https://library.duke.edu/using/policies/electronic-resources
+- Duke, Impact of AI Bots on Library Websites: https://library.duke.edu/using/off-campus/impact-bots
+- Sefaria Developers, Get Manuscripts API: https://developers.sefaria.org/reference/get-manuscripts
+- Sefaria, introduction to its manuscript-image resources and NLI alignment: https://voices.sefaria.org/sheets/300725
+
+הסטטוס לא השתנה: כל הסריקות נשארות מועמדות בלבד, זכויות שימוש חוזר לא הוכרעו, ואין הרשאת אימון חדשה.
