@@ -123,3 +123,31 @@
 - Sefaria Manuscripts API: https://developers.sefaria.org/reference/get-manuscripts
 - NLI IIIF manifest: https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21215750050005171/manifest
 - NLI Public Domain Free Use: https://www.nli.org.il/contenteditors/pages-for-terms-of-use/public-domain-free-use
+
+## עד נוסף שנמצא — כתב־יד פירנצה II.1.8-9, שנת 1177 — 31.12.2026
+
+נמצא עד נוסח קדום יותר מכתב־יד מינכן 95:
+- הספרייה הלאומית מתעדת את אוסף כתבי־היד של פירנצה כשלושה כרכים `Ms. Naz.II.I.7`, `Ms. Naz.II.I.8`, `Ms. Naz.II.I.9`; תאריך הקולופון: 1177.
+- היקף: 334, 314 ו-349 עמודים (מספור לטיני).
+- הכרך השני כולל במפורש בבא קמא ובבא מציעא; הכרך השלישי כולל בבא בתרא, סנהדרין ושבועות.
+- דף רשימת כתבי היד התלמודיים של NLI משייך את Florence II.1.8-9 לבבא מציעא כ״ו ע״א–כ״ז ע״א וכן לכ״ז ע״א–כ״ז ע״ב. לכן מראה המקום 27a מכוסה בעד זה.
+
+### גישה וזכויות
+- רשומת Ktiv: `PNX_MANUSCRIPTS990001978950205171-1`.
+- תיאור תנאי השימוש ב-Ktiv: לייחס בנוסח "From the collection of the Biblioteca Nazionale Central di Firenze, The National Library of Israel. 'Ktiv' Project, The National Library of Israel."
+- Ktiv מציין שצפייה בפריט אפשרית רק מתוך בניין הספרייה בשל מגבלות תנאי השימוש.
+- שימוש מעבר לייחוס המפורט מחייב פנייה לספריית המקור (Biblioteca Nazionale Centrale di Firenze).
+- ניסיון לפתוח את פריט Ktiv ב-viewer לא סיפק צפייה. ניסוי קריאה אוטומטי של דף NLI נחסם ב-HTTP 403; לא בוצע download של סריקה ולא נמצאה הרשאה מסחרית ל-AI/SFT/LoRA.
+- ארבעת הקישורים ל-Maagarim שנבדקו מפנים למסכתות קודשים (מעילה, כריתות, תמורה ותמיד), ולא נמצאה בהם גישה לטקסט בבא מציעא מתוך הכרך השני.
+
+### החלטה
+- זהו עד קדום וממופה ברמת מסכת ודף, אך אין עמוד סרוק מדויק/קובץ תמונה/תמלול זמין מרחוק שאפשר לקולציה.
+- זכויות שימוש מסחרי ואימון משקולות לא אושרו; נדרש אישור מספריית פירנצה.
+- סטטוס: `pending_remote_scan_and_holding_library_permission`.
+- אין תמלול, אין ייבוא, `training_authorized=false`, `dataset_created=false`, `model_weights_changed=false`.
+
+מקורות:
+- NLI Ktiv record: https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001978950205171-1&scope=&vid=MANUSCRIPTS
+- NLI Talmudic Manuscripts, Talmud4: https://www.nli.org.il/he/discover/judaism/jewish-bookshelf/oral-torah/talmudic-manuscripts/talmud4
+- TECA BNCF inventory: https://teca.bncf.firenze.sbn.it/manos/browse.jsp?idF=14
+- HebrewPal manuscript description: https://www.hebrewpalaeography.com/data/items/125/
