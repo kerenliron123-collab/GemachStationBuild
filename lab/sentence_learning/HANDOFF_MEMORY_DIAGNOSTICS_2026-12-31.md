@@ -439,3 +439,15 @@ GitHub Actions run `53026136773` הסתיים ב-`success` על commit `8f454a62
 - חמשת מועמדי עבדים קיבלו `volume_identity_review_status=verified_volume_identity_only`; לכל החמישה מיפוי העמוד וההשוואה החזותית נשארו pending/false. אין מספרי עמודים משוערים.
 - ארבעת סעיפי תלמוד תורה נשארים עם מיפוי חזותי קודם לעמודים 50–51, אך התעתיק אינו מוגה. ארבעת סעיפי תפילה נשארים עם מיפוי קודם לעמודים 156–157 והבדלי כתיב/קיצורים; אין טענת זהות תו-מול-תו.
 - לא השתנה מקור הטקסט הנעול, SHA-256 או הרשאות. 13/13 שימור ו-read-only פעילים; 13 inference ו-13 private blind scopes מאושרים אך אינם פעילים. אין הרשאת אימון או שינוי משקולות.
+
+
+### CI לאחר ביקורת מטא־נתוני כרך ד׳ — 31 בדצמבר 2026
+
+GitHub Actions run `53029569712` עבר בהצלחה על commit `1b3ef90fb8b7e84a86ae2836e486df9f5ed964c0`:
+- Python compilation: PASS.
+- Node runtime retrieval tests: PASS.
+- Runtime retrieval permission validator: PASS.
+- Private-blind permission validator: PASS.
+- Local fake-client regressions: PASS, כולל 79 בדיקות Python.
+- ביקורת מטא־נתוני כרך ד׳ לא שינתה הרשאות או דגלי אימון. כל 5 סעיפי עבדים נשארו page-mapping pending; 13 היקפי inference ו-13 היקפי private blind נותרו מאושרים אך חסומים להפעלה.
+- `main` לא שונה.
