@@ -7,6 +7,7 @@ from inventory_meirushuli_commons import (
     fetch_user_file_rows,
     html_to_text,
     summarize,
+    select_candidate_titles,
 )
 
 
@@ -46,6 +47,19 @@ class MeirushuliInventoryTests(unittest.TestCase):
         )
         self.assertEqual(api.calls[1][1]["aicontinue"], "next-key")
         self.assertEqual(api.calls[1][1]["continue"], "-||")
+
+    def test_select_candidate_titles_limits_extmetadata_requests_to_tosafot_audio(self):
+        rows = [
+            {"title": "File:תוס פסחים א א.ogg", "mime": "audio/ogg"},
+            {"title": "File:תוס עירובין ב ב.oga", "mime": "application/octet-stream"},
+            {"title": "File:דרשה בפסחים.mp3", "mime": "audio/mpeg"},
+            {"title": "File:תוס שבת ג ג.pdf", "mime": "application/pdf"},
+            {"title": "File:תמונה.png", "mime": "image/png"},
+        ]
+        self.assertEqual(
+            select_candidate_titles(rows),
+            ["File:תוס פסחים א א.ogg", "File:תוס עירובין ב ב.oga"],
+        )
 
     def test_allimages_rejects_invalid_limit(self):
         with self.assertRaises(ValueError):
