@@ -8,6 +8,7 @@ on:
       - .github/workflows/rambam-region-map-validation.yml
       - lab/training_data/RAMBAM_MAIN_TEXT_REGION_MAP_2026-12-31.json
       - lab/training_data/validate_rambam_region_map.py
+      - lab/training_data/generate_rambam_review_crops.py
   workflow_dispatch:
 
 permissions:
@@ -26,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile validator
-        run: python -m py_compile lab/training_data/validate_rambam_region_map.py
+      - name: Compile validator and crop generator
+        run: python -m py_compile lab/training_data/validate_rambam_region_map.py lab/training_data/generate_rambam_review_crops.py
       - name: Validate region map and preservation of training gates
         run: python lab/training_data/validate_rambam_region_map.py
