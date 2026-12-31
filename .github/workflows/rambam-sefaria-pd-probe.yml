@@ -1,8 +1,8 @@
-name: Rambam — Sefaria exact-version license cross-check
+name: Rambam — Sefaria source and translation license reconciliation
 on:
   push:
     branches:
-      - torah-lab-stage-c
+      - torah-ws1-sft-format-20261231
     paths:
       - lab/training_data/rambam_sefaria_pd_refs.json
       - lab/training_data/rambam_sefaria_pd_version_probe.py
@@ -21,13 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: torah-lab-stage-c
+          ref: torah-ws1-sft-format-20261231
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Run isolated unit tests
         run: python -m unittest discover -s lab/training_data -p 'test_rambam_sefaria_pd_version_probe.py' -v
-      - name: Cross-check exact Hebrew versions against both Sefaria APIs
+      - name: Compare manually reviewed Hebrew About license with both Sefaria APIs
         run: |
           python lab/training_data/rambam_sefaria_pd_version_probe.py \
             --config lab/training_data/rambam_sefaria_pd_refs.json \
