@@ -20,7 +20,7 @@ class PortalEvalMetadataExportTests(unittest.TestCase):
             "metadata": {
                 "source": "lesson.srt", "source_id": "lesson-42",
                 "entry_id": "entry-17", "id": "lesson-42",
-                "duration": 14.25, "speaker_name": "PRIVATE_NAME",
+                "duration": 14.25, "creator": "source-owner", "speaker_name": "PRIVATE_NAME",
                 "transcript": "NESTED_SENTINEL", "audio_path": "/tmp/a.mp3",
             },
         }
@@ -30,6 +30,9 @@ class PortalEvalMetadataExportTests(unittest.TestCase):
         self.assertEqual(rec["identity"]["source"], "lesson.srt")
         self.assertEqual(rec["identity"]["source_id"], "lesson-42")
         self.assertEqual(rec["identity"]["entry_id"], "entry-17")
+        self.assertEqual(rec["identity"]["creator"], "source-owner")
+        self.assertEqual(rec["creator"], "source-owner")
+        self.assertEqual(rec["metadata"]["creator"], "source-owner")
         self.assertEqual(rec["identity"]["lesson_id"], "lesson-42")
         self.assertEqual(rec["row_record_id"], "slice-17")
         self.assertEqual(rec["source"], "lesson.srt")
@@ -53,12 +56,13 @@ class PortalEvalMetadataExportTests(unittest.TestCase):
     def test_column_projection_excludes_audio_and_text(self):
         selected = select_identity_columns(
             ["id", "source", "audio", "transcript", "text", "metadata"],
-            ["source", "source_id", "entry_id", "id", "transcript"],
+            ["source", "source_id", "entry_id", "creator", "id", "transcript"],
         )
         self.assertIn("source", selected)
         self.assertIn("id", selected)
         self.assertIn("metadata.source", selected)
         self.assertIn("metadata.entry_id", selected)
+        self.assertIn("metadata.creator", selected)
         self.assertTrue(all(c.split(".", 1)[0] not in {"audio", "transcript", "text"} for c in selected))
 
     def test_column_projection_requires_identity_fields(self):
@@ -83,13 +87,14 @@ class PortalEvalMetadataExportTests(unittest.TestCase):
 
     def test_report_uses_provisional_identity_group_language(self):
         rows = [
-            extract_record({"metadata": {"source_id": "lesson-1", "source": "a"}}, 0, "d", "r", "default", "eval", "p", 0, 0),
-            extract_record({"metadata": {"source_id": "lesson-1", "source": "b"}}, 1, "d", "r", "default", "eval", "p", 0, 1),
+            extract_record({"metadata": {"source_id": "lesson-1", "source": "a", "creator": "reader-a"}}, 0, "d", "r", "default", "eval", "p", 0, 0),
+            extract_record({"metadata": {"source_id": "lesson-1", "source": "b", "creator": "reader-a"}}, 1, "d", "r", "default", "eval", "p", 0, 1),
             extract_record({"metadata": {"source_id": "lesson-2"}}, 2, "d", "r", "default", "eval", "p", 0, 2),
         ]
         report = build_report(rows, 4, "default", "m", "m", "p", "p", [], [], "partial")
         self.assertEqual(report["provisional_identity_group_count"], 2)
         self.assertEqual(report["missing_row_indexes"], [3])
+        self.assertEqual(report["creator_value_counts"], {"reader-a": 2})
         self.assertNotIn("distinct_recordings", report)
         self.assertFalse(report["audio_column_read"])
         self.assertFalse(report["transcript_or_text_column_read"])
