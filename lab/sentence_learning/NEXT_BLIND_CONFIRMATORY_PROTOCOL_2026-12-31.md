@@ -224,3 +224,13 @@ No source passes all approvals; **0/60**. No new OCR, text extraction, hash, ret
 אין להניח שעמוד PDF 586, או כל עלה מודפס, שווה לעמוד סריקה. נדרש שער, תוכן, פתיחת ספר קנין, והצלבת דפים בפועל לפני כל hash/source record. היעד המדויק הוא רק PDF Part IV, Kinyan–Shoftim; אין לבלבל עם Part III Hafla'ah–Nezikin.
 
 No source has full permissions; **0/60**. No PDF retrieved, scan page mapped, OCR, hash, retrieval, inference, blind evaluation, GPU, training or weights change.
+
+
+## הגבלת שימוש והפרדת זהות — Bragadin/Giustiniani 1550 — 31 בדצמבר 2026
+
+- Wellcome Collection record hddqg6dr מתאר עותק Bragadin 1550 בשני כרכים, 768 עלים, דיגיטציה של Brill 2012 ממיקרופיש של BL 1918.e.2. שער כרך א׳ ועלים 34, 41, 443 ו-671 חסרים. תנאי השימוש: subscribers only. אין להשתמש בסריקה או בטקסט בלי הרשאה/מנוי מתאים; הוא metadata-only כרגע.
+- Chabad Library exhibition PDF מפריד פריט 30 Bragadin ופריט 31 Giustiniani; catalog number 45926 מתייחס לפריט 31 Giustiniani. **אין להתייחס ל-45926 כמזהה Bragadin**.
+- Winner's Auctions lot 34 מאמת עותק Bragadin 1550 הכולל Kinyan/Mishpatim/Shoftim/Sefer HaMitzvot ועלים 586–767, אך אין סריקה ואין מיפוי PDF.
+- Halacha Brura Part IV (369 pp/37MB) נשאר יעד ההשגה הראשי; link target/HebrewBooks ID and rights audit still pending.
+
+No source added to train or blind set. 0/60 fully permitted; no OCR, extraction, SHA, retrieval, inference, blind, GPU or training.
