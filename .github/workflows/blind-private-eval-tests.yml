@@ -71,7 +71,7 @@ jobs:
             lab/sentence_learning/prepare_blind_review.py \
             lab/sentence_learning/prepare_private_blind_page.py \
             lab/sentence_learning/validate_blind_evaluation_permissions.py \
-            lab/sentence_learning/validate_blind_ratings.py \\
+            lab/sentence_learning/validate_blind_ratings.py \
             lab/sentence_learning/learning_scorecard.py
       - name: Validate separate blind-evaluation source permissions
         run: python lab/sentence_learning/validate_blind_evaluation_permissions.py
