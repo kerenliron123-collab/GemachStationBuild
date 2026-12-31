@@ -31,7 +31,7 @@ def main():
                 data=resp.read(MAX_BYTES+1)
             if len(data)>MAX_BYTES:
                 raise RuntimeError("image response exceeded 18 MiB cap")
-            if not data.startswith(b"\\xff\\xd8\\xff"):
+            if not data.startswith(bytes.fromhex("ffd8ff")):
                 row["response_magic"]=data[:32].hex()
                 raise RuntimeError("response is not a JPEG image")
             path=out/f"leaf-{leaf:04d}.jpg"
