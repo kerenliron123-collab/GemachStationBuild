@@ -101,3 +101,11 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - The available Wikisource record for PDF page 50 begins Hilkhot Talmud Torah, chapter 1; PDF page 70 has chapter 7 and then Hilkhot Avodah Zarah. This narrows the section but does not identify the page of Talmud Torah 1:6. PDF page 51 remains unavailable/redlinked; no target page is claimed.
 - Audit expanded in [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md), section 11.
 - No Rambam text was extracted, no SHA or bounding-box recipe was created, no source was added to any split, and no training/weight update occurred. Keep all four scan candidates pending; all additional-source training authorizations remain unchanged.
+
+## Latest Rambam audit — Warsaw 1881 institutional catalogue and chapter-start image — 31 December 2026
+
+- Independent CJA / Russian State Library catalogue record **43030 / 006704302** identifies Mishneh Torah, first part, **Warsaw 1881**, Orgelbrand printing house / sons, Schneersohn Library shelfmark **Ш 7/117, 4087-И**. CJA lists one title-page photograph. The browser inspection could not access the photograph itself (verification interstitial / RSL access failure), so no side-by-side image comparison with HebrewBooks was made.
+- The record strongly corroborates the edition family as Warsaw 1881 / Orgelbrand at catalogue level. It does not establish that HebrewBooks item 39979 is the exact same physical copy or exact title-leaf state. Keep the HebrewBooks copy/edition identity pending.
+- The Commons-linked image for Wikisource PDF page 50 was opened visually. It shows printed folio **35**, the heading Hilkhot Talmud Torah, chapter one, and the beginning of halakhah one. The Next page link to PDF page 51 is a redlink/unavailable record. This remains a chapter-start locator, not proof of the page for Talmud Torah 1:6.
+- Audit details and evidence links are in section 12 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
+- All four Rambam scan candidates remain outside the dataset; no target text/hash/page geometry created; no source permission changed; no SFT/LoRA execution or weight change.
