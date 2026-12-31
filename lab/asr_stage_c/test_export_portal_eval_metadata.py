@@ -135,6 +135,19 @@ class PortalEvalMetadataExportTests(unittest.TestCase):
             saved = json.loads((Path(tmp) / "portal_eval_export_report.json").read_text())
             self.assertEqual(saved["rows_received"], 1)
 
+    def test_train_outputs_use_train_filename(self):
+        rec = extract_record(
+            {"metadata": {"source": "train-file.srt", "entry_id": "train-entry"}},
+            0, "d", "r", "default", "train", "0000.parquet", 0, 0,
+        )
+        report = build_report([rec], 1, "default", "r", "r", "p", "p", [], [],
+                              "complete_metadata_export_no_audio_no_transcript", split="train")
+        with tempfile.TemporaryDirectory() as tmp:
+            write_outputs(Path(tmp), [rec], report)
+            self.assertTrue((Path(tmp) / "portal_train_identity_metadata.jsonl").exists())
+            saved = json.loads((Path(tmp) / "portal_train_export_report.json").read_text())
+            self.assertEqual(saved["original_split"], "train")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
