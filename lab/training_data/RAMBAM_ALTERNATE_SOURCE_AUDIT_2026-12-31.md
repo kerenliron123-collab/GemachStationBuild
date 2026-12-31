@@ -196,3 +196,56 @@ Evidence links:
 - `source_text_hash=not_created`
 - No scan PDF SHA-256, extracted-text hash, page/column bounding boxes, or source-text bundle was created.
 - No dataset split, blind set, model weights, or production branch was changed.
+
+## 12. Independent Warsaw 1881 catalogue record and exact chapter-start image check — 31 December 2026
+
+### Independent catalogue record: Russian State Library / Center for Jewish Art
+
+A separate institutional catalogue record was found for the first part of Mishneh Torah:
+
+- Center for Jewish Art object **43030** identifies the item as **Moses ben Maimon, Mishneh Torah, Helek rishon (Warsaw, 1881)**.
+- The catalogue identifies the printer as **Orgelbrand, Samuel ben Chaim, Printing House in Warsaw / Orgelbrand, Sons of Samuel ben Chaim, Printing House in Warsaw**.
+- It identifies the holding collection as the Russian State Library, Schneersohn Library, shelfmark **Ш 7/117, 4087-И**.
+- The record links to Russian State Library catalogue record **006704302**.
+- The CJA catalogue lists **one image**, classified as a **title-page** photograph credited to the Russian State Library / Schneersohn Library (photographed in 2013).
+
+Catalogue links:
+- CJA item 43030: https://cja.huji.ac.il/browser.php?id=43030&mode=set
+- Russian State Library record: https://search.rsl.ru/en/record/006704302
+- CJA object tree showing parts I–III (objects 43030, 43029, 43028): https://cja.huji.ac.il/?f=object&id=400&mode=treefriend
+
+### What this establishes — and what it does not
+
+This is an independent institutional bibliographic anchor for a Warsaw 1881 first part and its printing house. It strengthens the lead that the HebrewBooks 39979 scan metadata (short title "משנה תורה - מדע - אהבה", keywords "ורשה" / "תרמא") may represent the same Warsaw 1881 edition family.
+
+However:
+- The CJA/RSL title-page photograph could not be opened through the present inspection route: CJA served a verification interstitial and the RSL record was inaccessible to the browser tool.
+- No visual side-by-side comparison was therefore made between the CJA/RSL title page and HebrewBooks item 39979's scanned title leaf.
+- The CJA record establishes a catalogue description, not that the CJA/RSL physical copy is the exact copy scanned by HebrewBooks.
+- No independent full scan, scan hash, or rights statement for the CJA/RSL photograph was obtained.
+
+**Decision:** mark the Warsaw 1881 / Orgelbrand bibliographic identification as independently corroborated at the catalogue-record level, but keep the exact identity of HebrewBooks item 39979 and its title-leaf match pending. Do not change source approval or training permission.
+
+### Talmud Torah 1:6 — confirmed chapter-start image and page numbering
+
+The Wikisource Page record for the scan's physical PDF page **50** was opened from the Commons file-usage link, and its linked Commons page image was visually inspected.
+
+- PDF page 50 visibly shows printed folio **35** at the top.
+- The same image shows the end of Hilkhot De'ot, then the heading **הלכות תלמוד תורה**, **פרק ראשון**, and the beginning of the first halakhah.
+- The Wikisource page record text identifies that same sequence: Hilkhot Torah Study, Chapter One, followed by the opening numeral/text of the first halakhah.
+- The page's "Next page" link points to Page 51, but that target is a redlink / unavailable page record. It did not yield an independently inspectable page image.
+
+Evidence:
+- Page 50 transcription/record: https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/50
+- Page 50 Commons image is linked from that record: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/page50-500px-משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf.jpg
+- Commons file-usage list includes the available transcribed page 50 and page 70 records: https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf
+
+The page numbering distinction matters: **PDF page 50 is printed folio 35**, not printed folio 50. It is a chapter-start locator only. Page 51 is still unavailable, and no specific page/column for **Talmud Torah 1:6** is established. The prior status therefore remains volume_route_confirmed_page_pending.
+
+### Status preserved
+
+- training_authorized=false
+- dataset_imported=false
+- source_text_hash=not_created
+- No full PDF, scan hash, extracted base-text, or bounding-box extraction was produced.
+- No source record was promoted; no dataset, split, blind set, weights, or production branch was changed.
