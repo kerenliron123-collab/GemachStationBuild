@@ -1,0 +1,79 @@
+name: Meirushuli 20-file Commons rights recheck
+on:
+  push:
+    branches:
+      - torah-ws4-asr-editor-quality-20261230
+    paths:
+      - lab/asr_stage_c/build_meirushuli_audio_rights_shortlist.py
+      - lab/asr_stage_c/test_build_meirushuli_audio_rights_shortlist.py
+      - lab/asr_stage_c/verify_meirushuli_commons_file_rights.py
+      - lab/asr_stage_c/test_verify_meirushuli_commons_file_rights.py
+      - .github/workflows/meirushuli-20-file-commons-rights-recheck.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: meirushuli-20-file-commons-rights-recheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rights-recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests and compile
+        run: |
+          python -m unittest discover -s lab/asr_stage_c -p 'test_build_meirushuli_audio_rights_shortlist.py'
+          python -m unittest discover -s lab/asr_stage_c -p 'test_verify_meirushuli_commons_file_rights.py'
+          python -m compileall -q lab/asr_stage_c
+      - name: Download first 390-page Sefaria crosswalk
+        uses: actions/download-artifact@v4
+        with:
+          name: meirushuli-sefaria-candidate-crosswalk-53033294039
+          run-id: 53033294039
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: artifacts/sefaria390
+      - name: Download remaining 302-page Sefaria crosswalk
+        uses: actions/download-artifact@v4
+        with:
+          name: meirushuli-sefaria-candidate-crosswalk-53036170110
+          run-id: 53036170110
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: artifacts/sefaria302
+      - name: Download original Commons per-file metadata inventory
+        uses: actions/download-artifact@v4
+        with:
+          name: meirushuli-commons-metadata-52961133668
+          run-id: 52961133668
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: artifacts/commons
+      - name: Build balanced 20-file shortlist
+        run: |
+          python lab/asr_stage_c/build_meirushuli_audio_rights_shortlist.py \
+            --mapping artifacts/sefaria390/meirushuli_sefaria_segment_crosswalk.jsonl artifacts/sefaria302/meirushuli_sefaria_segment_crosswalk.jsonl \
+            --commons artifacts/commons/tosafot_audio_candidates.jsonl \
+            --output artifacts/rights-recheck/shortlist.jsonl \
+            --per-tractate 5 --min-duration 60 --max-duration 180
+      - name: Re-open each Commons file page and verify metadata only
+        run: |
+          python lab/asr_stage_c/verify_meirushuli_commons_file_rights.py \
+            --input artifacts/rights-recheck/shortlist.jsonl \
+            --output artifacts/rights-recheck/commons_rights_recheck.jsonl \
+            --sleep-seconds 0.5
+      - name: Upload rights recheck report
+        uses: actions/upload-artifact@v4
+        with:
+          name: meirushuli-20-file-commons-rights-recheck-${{ github.run_id }}
+          path: artifacts/rights-recheck/
+          if-no-files-found: error
+          retention-days: 30
