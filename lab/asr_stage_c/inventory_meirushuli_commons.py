@@ -57,8 +57,7 @@ def html_to_text(value: Any) -> str:
 def normalize_title_key(title: str) -> str:
     """Normalize MediaWiki file titles so underscore/space variants join."""
     value = title.replace("_", " ")
-    value = re.sub(r"\\s+", " ", value).strip()
-    return value
+    return " ".join(value.split())
 
 
 def request_json(url: str, params: dict[str, str]) -> dict[str, Any]:
@@ -164,7 +163,7 @@ def fetch_imageinfo(
             if not isinstance(title, str):
                 continue
             if not infos:
-                output[title] = {"commons_metadata_status": "imageinfo_missing_or_hidden"}
+                output[normalize_title_key(title)] = {"commons_metadata_status": "imageinfo_missing_or_hidden"}
                 continue
             info = infos[0]
             ext = info.get("extmetadata") or {}
