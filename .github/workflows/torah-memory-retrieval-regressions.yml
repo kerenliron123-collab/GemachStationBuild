@@ -120,5 +120,5 @@ jobs:
             test_sentence_lab \
             test_analyze_source_fidelity_errors \
             test_rambam_source_approval_packet \
-            test_rambam_prompt_hashes
+            test_rambam_prompt_hashes \
             test_inspect_dictalm_openai_runtime
