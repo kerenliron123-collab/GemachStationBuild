@@ -6,6 +6,8 @@ on:
     paths:
       - lab/asr_stage_c/export_portal_eval_metadata.py
       - lab/asr_stage_c/test_export_portal_eval_metadata.py
+      - lab/asr_stage_c/audit_portal_train_eval_overlap.py
+      - lab/asr_stage_c/test_audit_portal_train_eval_overlap.py
       - .github/workflows/portal-eval-metadata-export.yml
   workflow_dispatch:
 permissions:
@@ -27,8 +29,10 @@ jobs:
           python-version: "3.11"
       - name: Install Parquet range-read dependencies
         run: python -m pip install --disable-pip-version-check "pyarrow==19.0.1" "fsspec[http]==2025.3.0"
-      - name: Run offline metadata-export contract tests
-        run: python -m unittest discover -s lab/asr_stage_c -p 'test_export_portal_eval_metadata.py' -v
+      - name: Run offline metadata-export and Train/Eval overlap contract tests
+        run: |
+          cd lab/asr_stage_c
+          python -m unittest -v test_export_portal_eval_metadata test_audit_portal_train_eval_overlap
       - name: Export Portal Eval identity metadata only
         run: |
           python lab/asr_stage_c/export_portal_eval_metadata.py \
@@ -45,13 +49,20 @@ jobs:
             --expected-rows 8286 \
             --timeout 45 \
             --output-dir portal_train_metadata_export
-      - name: Upload Train and Eval metadata-only manifests
+      - name: Audit full Portal Train against Eval metadata
+        run: |
+          python lab/asr_stage_c/audit_portal_train_eval_overlap.py \
+            --train-manifest portal_train_metadata_export/portal_train_identity_metadata.jsonl \
+            --eval-manifest portal_eval_metadata_export/portal_eval_identity_metadata.jsonl \
+            --output-dir portal_train_eval_overlap_audit
+      - name: Upload Train, Eval and full split-overlap audit
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: portal-train-eval-identity-metadata-only
+          name: portal-train-eval-full-overlap-metadata
           path: |
             portal_eval_metadata_export/
             portal_train_metadata_export/
+            portal_train_eval_overlap_audit/
           if-no-files-found: warn
           retention-days: 30
