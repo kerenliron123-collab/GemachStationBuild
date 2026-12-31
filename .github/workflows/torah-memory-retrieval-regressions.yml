@@ -120,5 +120,7 @@ jobs:
             test_sentence_lab \
             test_analyze_source_fidelity_errors \
             test_rambam_source_approval_packet \
-            test_rambam_prompt_hashes \
-            test_inspect_dictalm_openai_runtime
+            test_rambam_prompt_hashes
+      - name: Run read-only runtime inspector tests
+        working-directory: lab/sentence_learning
+        run: python -m unittest -v test_inspect_dictalm_openai_runtime
