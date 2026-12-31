@@ -39,6 +39,77 @@ def validate_record(record: dict[str, Any], line_number: int) -> None:
         raise ValueError(f"Line {line_number}: edits_required must be a non-negative integer.")
 
 
+def validate_complete_blind_packet(records: list[dict[str, Any]]) -> None:
+    """Fail closed unless all reviewers score the same complete paired packet.
+
+    The reviewer packet used by this study contains exactly one candidate per
+    source/arm. A blind ID must map to one source/arm globally, and each reviewer
+    must rate every blind ID exactly once before the arm key can be applied or
+    a scorecard can be calculated.
+    """
+    if not records:
+        raise ValueError("The blind rating packet is empty.")
+
+    blind_identity: dict[str, tuple[str, str]] = {}
+    source_arm_blind_ids: dict[str, dict[str, set[str]]] = defaultdict(
+        lambda: {"baseline": set(), "memory": set()}
+    )
+    reviewer_blind_ids: dict[str, set[str]] = defaultdict(set)
+    seen_reviewer_blind: set[tuple[str, str]] = set()
+
+    for line_number, row in enumerate(records, 1):
+        source_id = row["source_id"]
+        blind_id = row["blind_id"]
+        arm = row["arm"]
+        reviewer_id = row["reviewer_id"]
+        identity = (source_id, arm)
+
+        previous_identity = blind_identity.setdefault(blind_id, identity)
+        if previous_identity != identity:
+            raise ValueError(
+                f"Line {line_number}: blind_id {blind_id!r} maps to multiple "
+                "sources or arms."
+            )
+
+        reviewer_key = (reviewer_id, blind_id)
+        if reviewer_key in seen_reviewer_blind:
+            raise ValueError(
+                f"Line {line_number}: reviewer {reviewer_id!r} rated "
+                f"blind_id {blind_id!r} more than once."
+            )
+        seen_reviewer_blind.add(reviewer_key)
+        reviewer_blind_ids[reviewer_id].add(blind_id)
+        source_arm_blind_ids[source_id][arm].add(blind_id)
+
+    # This fixed packet contains one candidate in each arm for every source.
+    for source_id, arms in source_arm_blind_ids.items():
+        if not arms["baseline"] or not arms["memory"]:
+            raise ValueError(
+                f"Source {source_id!r} is missing a baseline or memory partner."
+            )
+        for arm in ("baseline", "memory"):
+            if len(arms[arm]) != 1:
+                raise ValueError(
+                    f"Source {source_id!r} has {len(arms[arm])} distinct "
+                    f"blind candidates in the {arm} arm; expected exactly one."
+                )
+
+    if len(reviewer_blind_ids) < 2:
+        raise ValueError(
+            f"At least two distinct reviewers are required; found {len(reviewer_blind_ids)}."
+        )
+
+    expected_blind_ids = set(blind_identity)
+    for reviewer_id, rated_ids in reviewer_blind_ids.items():
+        missing = sorted(expected_blind_ids - rated_ids)
+        unexpected = sorted(rated_ids - expected_blind_ids)
+        if missing or unexpected:
+            raise ValueError(
+                f"Reviewer {reviewer_id!r} did not complete the same full blind "
+                f"packet: {len(missing)} missing and {len(unexpected)} unexpected IDs."
+            )
+
+
 def load_jsonl(path: Path | str) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     with Path(path).open("r", encoding="utf-8") as handle:
@@ -132,6 +203,10 @@ def build_report(
             raise ValueError(
                 f"{field} changed within the experiment; comparison is confounded."
             )
+
+    # The scorecard independently enforces the same complete-packet contract
+    # as the private unblinding step; callers cannot bypass it via direct CLI use.
+    validate_complete_blind_packet(records)
 
     source_arm: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(
         lambda: {"baseline": [], "memory": []}
