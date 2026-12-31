@@ -1,0 +1,43 @@
+name: Sefaria Tosafot Vilna reference metadata probe
+
+on:
+  push:
+    branches:
+      - torah-ws4-asr-editor-quality-20261230
+    paths:
+      - lab/asr_stage_c/probe_sefaria_tosafot_vilna.py
+      - lab/asr_stage_c/test_probe_sefaria_tosafot_vilna.py
+      - .github/workflows/sefaria-tosafot-vilna-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: sefaria-tosafot-vilna-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test metadata probe helpers and compile
+        run: |
+          python -m unittest discover -s lab/asr_stage_c -p 'test_probe_sefaria_tosafot_vilna.py'
+          python -m compileall -q lab/asr_stage_c/probe_sefaria_tosafot_vilna.py
+      - name: Fetch Sefaria version and segment metadata only
+        run: |
+          python lab/asr_stage_c/probe_sefaria_tosafot_vilna.py \
+            --output artifacts/sefaria-tosafot-vilna-probe.json \
+            --sleep-seconds 0.5
+      - name: Upload metadata-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sefaria-tosafot-vilna-reference-probe-${{ github.run_id }}
+          path: artifacts/sefaria-tosafot-vilna-probe.json
+          if-no-files-found: error
+          retention-days: 30
