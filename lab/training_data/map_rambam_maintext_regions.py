@@ -34,11 +34,8 @@ ITEMS = {
             ["אבן", "היתה", "בקדש"],
         ],
         "main_text_region": {
-            "bbox": [900, 1370, 2220, 3360],
+            "bbox": [900, 1370, 2120, 3360],
             "min_word_height": 35,
-            "exclusion_bboxes": [
-                [900, 1370, 2220, 3360]
-            ],
         },
     },
     "sefermishnehtora048800": {
@@ -53,7 +50,6 @@ ITEMS = {
         "main_text_region": {
             "bbox": [860, 1150, 2045, 2190],
             "min_word_height": 35,
-            "exclusion_bboxes": [],
         },
     },
 }
