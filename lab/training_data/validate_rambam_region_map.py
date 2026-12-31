@@ -42,6 +42,12 @@ EXPECTED_PASSAGES = {
     },
 }
 
+
+EXPECTED_EDITION = {
+    "beit_habechirah_4_1": {"part": "חלק ג׳", "pdf_page_number": 7},
+    "avadim_1_1": {"part": "חלק ד׳", "pdf_page_number": 7},
+}
+
 FORBIDDEN_TEXT_KEYS = {
     "ocr_text",
     "source_text",
@@ -126,6 +132,29 @@ def validate_map(data: dict[str, Any]) -> list[str]:
             fail(f"{passage_key}: incorrect IA leaf number")
         if source.get("printed_page") != expected["printed_page"]:
             fail(f"{passage_key}: incorrect printed page")
+
+        edition = source.get("edition_evidence")
+        expected_edition = EXPECTED_EDITION[passage_key]
+        if not isinstance(edition, dict):
+            fail(f"{passage_key}: missing structured edition_evidence")
+        required_edition_fields = {
+            "status": "edition_and_title_page_visually_confirmed",
+            "pdf_page_number": expected_edition["pdf_page_number"],
+            "title_page_visual_reviewed": True,
+            "part": expected_edition["part"],
+            "title": "משנה תורה — היד החזקה",
+            "place": "Vilna",
+            "publisher_printer": "Rozenkrantz & Shriftzetser",
+            "publication_year": 1900,
+            "source_edition_oclc": "77310533",
+            "rights_status": "scan_level_pdm_only_pending_text_layer_review",
+        }
+        for field, expected_value in required_edition_fields.items():
+            if edition.get(field) != expected_value:
+                fail(f"{passage_key}: incorrect or missing edition field {field}")
+        for field in ("title_page_file_page_url", "title_page_image_url"):
+            if not isinstance(edition.get(field), str) or not edition[field].startswith("https://"):
+                fail(f"{passage_key}: missing HTTPS title-page evidence URL")
 
         image = source.get("review_image", {})
         image_size = [image.get("width_px"), image.get("height_px")]
