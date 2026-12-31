@@ -27,6 +27,30 @@ class ProbeHelpersTests(unittest.TestCase):
         value = {"he": [["ושורפו לפני הבירה"]], "metadata": {"source": "NLI"}}
         self.assertIn("ושורפו לפני הבירה", list(probe.walk_strings(value)))
 
+
+    def test_dot_and_colon_notation_collapse_to_one_canonical_ref(self):
+        probes = [
+            {
+                "http_status": 200,
+                "requested_ref": "Tosafot_on_Pesachim.49a.5",
+                "metadata": {"ref": "Tosafot on Pesachim 49a:5"},
+                "candidate_anchor_found_in_returned_hebrew": True,
+                "returned_hebrew_sha256": "abc123",
+            },
+            {
+                "http_status": 200,
+                "requested_ref": "Tosafot_on_Pesachim.49a:5",
+                "metadata": {"ref": "Tosafot on Pesachim 49a:5"},
+                "candidate_anchor_found_in_returned_hebrew": True,
+                "returned_hebrew_sha256": "abc123",
+            },
+        ]
+        summary = probe.summarize_matches(probes)
+        self.assertEqual(summary["unique_canonical_candidate_refs"], 1)
+        self.assertEqual(summary["matching_refs"], ["Tosafot on Pesachim 49a:5"])
+        self.assertEqual(summary["status"], "exact_candidate_ref_located")
+        self.assertTrue(summary["canonical_text_hash_consistent"])
+
     def test_candidate_anchor_is_specific_phrase(self):
         self.assertTrue(re.search(probe.TARGET_REF, "דיבור המתחיל ושורפו לפני הבירה"))
         self.assertFalse(re.search(probe.TARGET_REF, "דיבור המתחיל לפני הבירה"))
