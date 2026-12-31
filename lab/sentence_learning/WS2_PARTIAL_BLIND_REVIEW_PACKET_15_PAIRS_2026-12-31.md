@@ -58,3 +58,16 @@ The local review HTML is blind-review-15-pairs.html. It is intentionally not sto
 - GitHub Actions [run 52954630677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52954630677) completed **SUCCESS** on the isolated review branch. Compilation, permission validation, blind packet/private-page unit tests, scorecard tests, and isolated Stage C synthetic regression tests all passed.
 - No human ratings have been received yet. The 15-pair packet remains diagnostic only and cannot support a general positive quality claim before 20 complete paired sources and the predefined confidence rule.
 - No runtime retrieval was performed for the five pending Rambam passages. Their separate exact-source read-only retrieval permissions remain pending explicit approval. No SFT, LoRA, rewriting, training or weight updates occurred.
+
+## Scorecard packet-integrity hardening — 31 December 2026
+
+- A separate research branch, `torah-ws2-scorecard-integrity-20261231`, was created from the 15-pair blind-review branch. No production or `main` changes were made.
+- Review found that the scorecard itself relied on the preceding private-key application step for complete-packet validation. The scorecard now independently fails closed unless:
+  - every blind ID maps to exactly one source and one arm;
+  - every source has exactly one blind candidate in each arm;
+  - each reviewer rates each blind ID exactly once; and
+  - every reviewer completes the same full blind packet.
+- Added regression coverage for duplicate ratings, a missing source partner, multiple candidates in one source/arm, incomplete reviewer coverage, and blind-ID reuse across sources/arms. Existing paired-source bootstrap behavior and the minimum 20-source gate remain unchanged.
+- GitHub Actions [run 52956521930](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52956521930) completed **SUCCESS** on commit `467eecfde046da5f215444697842d578da3529de`. Python compilation, permission validation, the combined blind/permission/private-page tests (56 tests), and both Stage C regression test commands (8 + 11 tests) passed.
+- This is a software-integrity improvement only. No new source was retrieved, no blind key was opened, and no human ratings were collected. The current reviewer packet remains 15 pairs / 30 candidate ratings; it remains diagnostic and cannot satisfy the 20-source gate.
+- The five additional Rambam passages still have no separate read-only runtime-retrieval permission in this active branch. No retrieval or inference was performed for them. SFT, LoRA, rewriting, training, optimizer/checkpoint creation, and weight updates remain disabled. No merge or production change was made.
