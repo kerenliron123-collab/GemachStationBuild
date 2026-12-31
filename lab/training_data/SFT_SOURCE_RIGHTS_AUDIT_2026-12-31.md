@@ -115,3 +115,20 @@
 - ארבע שאילתות דרך Search API של NLI נחסמו ב-HTTP 429; לא הוחזר RecordId/PNX מזהה. הרצה [53025487542](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53025487542), artifact `18354767916`.
 - הרצת רזולוציית Image API המקסימלית הצליחה: [53025050287](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53025050287), artifact `18353872674`.
 - החלטת המקור אינה משתנה: `pending`, `training_authorized=false`, `dataset_imported=false`. אין להוסיף את כתב־היד ל-SFT לפני קבלת רצף/מיפוי עמודים, קולציה מדויקת, והשלמת החלטת המקור הפרטנית.
+
+
+## Duke / Internet Archive — Vilna–Romm 1882 Bava Metzia 27a page located — 31.12.2026
+
+- Exact IA item: [talmudbavliimkol161unse](https://archive.org/details/talmudbavliimkol161unse), catalogued as Talmud Bavli, Vilna/Romm, 1882, volume 16, Bava Metzia; Duke University Libraries contributor/scanning context; 636 BookReader leaves.
+- The page-number JSON sidecar contained no usable folio labels. Full-text endpoint failed to return complete responses. Page-indexed DjVu XML OCR was used only to narrow a search window; it was not accepted as text evidence.
+- The actual BookReader scan images were then visually inspected. Header sequence: leaf 59 = כו, leaf 61 = כז, leaf 63 = כח. The intervening even-numbered leaves carry the running printed page numbers (leaf 60 = 52; leaf 62 = 54). This establishes the candidate for **Bava Metzia 27a at BookReader leaf 61** (zero-based page index 60; file `talmudbavliimkol161unse_jp2/talmudbavliimkol161unse_0061.jp2`), followed by leaf 62 as the next side.
+- Preview leaf 61 (1634×2584, `scale=2`, 817,783 bytes) SHA-256: `12c7e054ac1ca63f06a71f3c8dea713a40456649041f06f6221803e23c6caa12`. Preview leaf 62 (1634×2584, 759,210 bytes) SHA-256: `39c6b54bf02286dd8c63521a98858c5364238a0c04e7bb0a4371a76601196a5d`. These are BookReader JPEG derivatives, not original JP2 masters or the full-volume PDF.
+- Visual location is now established from the printed folio markers and scan order. Exact 27a:1 passage anchor and character-level collation against the pending Wikisource segment remain **not yet verified**.
+- Rights remain open: the individual IA item exposes no affirmative usage license/right field. Duke is listed as contributor/scanning context; general Duke website permission guidance is not a specific clearance for this IA item. The separate NLI Romm record and the parent IA PDM collection have not been proven to match this exact item. The 1882 date alone is not treated as a digital-scan license. No outreach was made.
+- Therefore the candidate remains `pending`, `training_authorized=false`; no corpus import or source replacement. The existing Wikisource CC BY-SA/Koren-layer decision remains pending and unchanged.
+- Workflows: [manifest 53026644954](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026644954), [per-page OCR locator 53026912723](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026912723), [visual strip 64–74 53027425456](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53027425456), [corrected visual strip 59–63 53027849068](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53027849068).
+- Detailed review: [BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md](BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md).
+
+### Decision
+
+This closes the page-location subtask only. It does not close exact text identity, commentary/layer separation, attribution, digital-scan rights, or commercial AI-training permission. No data, training, LoRA, weights, Blind/Test, main, or production changes.
