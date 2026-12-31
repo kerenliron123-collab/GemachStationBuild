@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 PRETRAIN = {"slprl-huji/hebdb", "hebdb", "ivrit-ai/crowd-transcribe-v5", "crowd-transcribe-v5", "ivrit-ai"}
-DOMAINS = {"gemara_shiur", "gemara_reading", "torah_reading"}
+DOMAINS = {"gemara_shiur", "gemara_reading", "tosafot_reading", "tanakh_reading", "torah_reading"}
 SYSTEMS = ("base_raw", "base_lexicon", "base_gimmel", "base_combined", "adapted_raw", "adapted_lexicon", "adapted_gimmel", "adapted_combined")
 TS = re.compile(r"<\|\s*\d+(?:\.\d+)?\s*\|>")
 
