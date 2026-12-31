@@ -132,3 +132,17 @@
 ### Decision
 
 This closes the page-location subtask only. It does not close exact text identity, commentary/layer separation, attribution, digital-scan rights, or commercial AI-training permission. No data, training, LoRA, weights, Blind/Test, main, or production changes.
+
+
+## Bava Metzia 27a:1 — exact passage anchor visually matched — 31.12.2026
+
+- The exact scan is Internet Archive item `talmudbavliimkol161unse`, Vilna–Romm 1882, volume 16, Bava Metzia.
+- The page/folio location is BookReader leaf 61 (zero-based index 60); preview SHA-256 `12c7e054ac1ca63f06a71f3c8dea713a40456649041f06f6221803e23c6caa12`.
+- The first segment on Sefaria's **Wikisource Talmud Bavli** version of Bava Metzia 27a:1 (source he.wikisource; license CC-BY-SA) is visually present in the large central Gemara column on leaf 61. The visible line sequence ends with `...אבל בלוקח מבעל הבית חייב להחזיר`, immediately before the next segment begins `א"ל רב נחמן`.
+- The 125-character reference string recomputes to the already recorded source SHA-256 `86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766`. This closes folio mapping and visual passage-anchor matching; no independent scan transcription or OCR transcript was created.
+- The source-version license shown by Sefaria remains CC-BY-SA. This is the Wikisource source string used as a comparison anchor, not the rights status of the independent Duke scan.
+- Internet Archive's official rights guidance says IA does not guarantee item copyright status or rights information and users must ensure lawful use; its metadata guidance explains that `licenseurl` is the per-item license field. The inspected IA record has no affirmative per-item rights or license statement.
+- Duke's general permission page is scoped to materials on Duke Libraries websites and distinguishes non-commercial from commercial use; its separate Rubenstein rights guidance says public-domain items and Duke-owned items are treated differently. Neither page is a per-item rights declaration for this exact IA record.
+- Consequently, the scan's rights and attribution remain pending; no written commercial AI-training permission or item-level public-domain rights assertion has been obtained. The 1882 publication date and the separate NLI/parent-collection metadata are not substituted for that missing evidence.
+- The original Wikisource decision remains pending, `training_authorized=false`; the alternate Duke scan remains pending rights. No dataset import, source replacement, SFT/LoRA, weight change, Blind/Test access, production change or merge.
+- Detail: [BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md](BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md#7-exact-27a1-text-anchor--visually-matched--31-december-2026).
