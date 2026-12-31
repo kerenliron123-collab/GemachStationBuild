@@ -1,7 +1,7 @@
 {
   "candidate_id": "MEIRUSHULI-TOS-PS-49A-5",
   "lane": "tosafot_reading",
-  "status": "individually_rights_screened_reference_located_audio_technical_qa_pending",
+  "status": "technical_qa_acquired_metadata_verified_full_audio_review_pending",
   "audio": {
     "commons_file_title": "File:תוס_פסחים_3_מט_א_ושורפו_לפני_הבירה.ogg",
     "file_page_url": "https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_3_%D7%9E%D7%98_%D7%90_%D7%95%D7%A9%D7%95%D7%A8%D7%A4%D7%95_%D7%9C%D7%A4%D7%A0%D7%99_%D7%94%D7%91%D7%99%D7%A8%D7%94.ogg",
@@ -13,10 +13,19 @@
     "commons_sha1": "4946fb458b52ca7f3bc011f5fb11ff20fa54e1bc",
     "size_bytes": 830468,
     "catalog_duration_seconds": 111.12,
-    "local_sha256": null,
-    "local_download_status": "queued_for_single_file_technical_qa_after_per_file_rights_check",
-    "codec_status": "pending_local_ffprobe",
-    "full_audio_listen_review": "not_started"
+    "local_sha256": "167b51dc52ef1a4bf2262591d288bed528d1d8d370ec2350f086ca243336157b",
+    "local_download_status": "downloaded_and_verified_in_github_actions_artifact",
+    "codec_status": "Ogg Vorbis verified by ffprobe",
+    "full_audio_listen_review": "not_started",
+    "audio_probe": {
+      "container": "ogg",
+      "codec_name": "vorbis",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "duration_seconds": 111.12,
+      "local_size_bytes": 830468,
+      "commons_sha1_verified": true
+    }
   },
   "reference_text": {
     "canonical_ref": "Tosafot on Pesachim 49a:5",
@@ -66,13 +75,16 @@
     "sefaria_probe_workflow_run": 53029545688,
     "sefaria_probe_artifact_id": 18356910487,
     "commons_file_page_evidence": "The live Commons file page identifies Own work, author מאירושולי and CC0 1.0; its displayed duration is 1:51 and file size 811 KB.",
-    "sefaria_evidence": "The live Sefaria version endpoint lists Vilna Edition, Hebrew, source NLI and Public Domain. The segment endpoint returns the canonical ref Tosafot on Pesachim 49a:5 with heLicense=Public Domain and the named anchor present."
+    "sefaria_evidence": "The live Sefaria version endpoint lists Vilna Edition, Hebrew, source NLI and Public Domain. The segment endpoint returns the canonical ref Tosafot on Pesachim 49a:5 with heLicense=Public Domain and the named anchor present.",
+    "technical_qa_workflow_run": 53029724192,
+    "technical_qa_artifact_id": 18355897276,
+    "technical_qa_artifact_sha256": "13ea7c3e35cb3b415ebe4eb4895974a3e0958520a8f583c30f28ac3dfe6ff167",
+    "local_audio_sha256": "167b51dc52ef1a4bf2262591d288bed528d1d8d370ec2350f086ca243336157b"
   },
   "next_required_gates": [
-    "verify downloaded bytes against Commons SHA-1 and compute local SHA-256",
-    "verify codec and duration with ffprobe",
-    "listen to the complete audio",
+    "human listen to the complete audio",
     "human-review the complete audio against the pinned Vilna Edition text with all ASR predictions hidden",
+    "compare the full recording identity/hash against existing Train, Validation and Test sources",
     "only after review, assess whether this single clip is eligible for a source-grouped research split"
   ]
 }
