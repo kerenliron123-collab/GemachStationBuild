@@ -121,10 +121,62 @@ jobs:
               "model_weights_changed": False
           }, ensure_ascii=False))
           PY
+      - name: Download target folio images for manual visual audit
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          summary_path = Path("probe-output/summary.json")
+          summary = json.loads(summary_path.read_text(encoding="utf-8"))
+          images_dir = Path("probe-images")
+          images_dir.mkdir(exist_ok=True)
+          downloads = []
+          for target in summary.get("target_locators", []):
+              for item in target.get("manuscripts", []):
+                  image_url = item.get("image_url")
+                  if not image_url:
+                      continue
+                  slug = item.get("manuscript_slug", "unknown")
+                  request = urllib.request.Request(
+                      image_url,
+                      headers={
+                          "Accept": "image/jpeg,image/*;q=0.9,*/*;q=0.1",
+                          "User-Agent": "TorahEditorResearchLocator/1.0"
+                      }
+                  )
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      data = response.read()
+                      status = response.status
+                  suffix = Path(image_url.split("?", 1)[0]).suffix or ".img"
+                  name = f"{slug}{suffix}"
+                  output = images_dir / name
+                  output.write_bytes(data)
+                  downloads.append({
+                      "manuscript_slug": slug,
+                      "page_id": item.get("page_id"),
+                      "anchorRef": item.get("anchorRef"),
+                      "image_url": image_url,
+                      "http_status": status,
+                      "filename": name,
+                      "bytes": len(data),
+                      "sha256": hashlib.sha256(data).hexdigest(),
+                      "inspection_only": True,
+                      "training_authorized": False
+                  })
+          summary["image_downloads_for_visual_audit"] = downloads
+          summary_path.write_text(
+              json.dumps(summary, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
+          print(json.dumps(downloads, ensure_ascii=False, indent=2))
+          PY
       - name: Upload locator metadata report
         uses: actions/upload-artifact@v4
         with:
           name: sefaria-bava-metzia-27a-manuscript-locators
-          path: probe-output/*.json
+          path: |\n            probe-output/*.json\n            probe-images/*
           if-no-files-found: error
           retention-days: 14
