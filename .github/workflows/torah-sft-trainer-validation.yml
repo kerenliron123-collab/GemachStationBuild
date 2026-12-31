@@ -1,0 +1,54 @@
+name: Torah SFT trainer authorization validation
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/torah-sft-trainer-validation.yml
+      - lab/sentence_learning/train_dictalm_lora.py
+      - lab/sentence_learning/test_train_dictalm_lora.py
+      - lab/training_data/SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json
+permissions:
+  contents: read
+jobs:
+  trainer-authorization-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile guarded trainer and tests
+        run: |
+          python -m py_compile lab/sentence_learning/train_dictalm_lora.py lab/sentence_learning/test_train_dictalm_lora.py
+      - name: Run focused trainer test suite
+        run: |
+          cd lab/sentence_learning
+          python -m unittest -v test_train_dictalm_lora.py
+      - name: Verify committed project authorization remains fail-closed
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("lab/training_data/SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json")
+          record = json.loads(p.read_text(encoding="utf-8"))
+          assert record["schema_version"] == "torah-sft-project-execution-authorization-v1"
+          assert record["project_authorization"]["authorized_branch"] == "torah-ws1-sft-format-20261231"
+          assert record["project_authorization"]["sft"] is True
+          assert record["project_authorization"]["lora"] is True
+          assert record["project_authorization"]["model_weight_updates"] is True
+          assert record["project_authorization"]["main_branch_changes_authorized"] is False
+          assert record["project_authorization"]["production_changes_authorized"] is False
+          assert record["project_authorization"]["merge_authorized"] is False
+          pending = record["additional_source_rights"]
+          assert pending["active_pending_records"] == 15
+          assert pending["training_authorized_records"] == 0
+          assert pending["pending_records_authorized_by_this_record"] is False
+          gates = record["execution_gates"]
+          assert gates["blind_quality_gate_passed"] is False
+          assert gates["execution_eligible_now"] is False
+          assert record["current_state"]["training_started"] is False
+          assert record["current_state"]["model_weights_changed"] is False
+          print("Project authorization scope verified; blind gate remains closed; no training or weight update authorized.")
+          PY
