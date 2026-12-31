@@ -231,6 +231,8 @@ def main() -> int:
         except Exception as exc:
             report["errors"].append({"stage": "download_index", "file": filename, "error": str(exc)})
 
+    page_number_map = parse_page_numbers(out / (IDENTIFIER + "_page_numbers.json"))
+
     # Load candidates from the pinned, approved-by-user request manifest.
     requests = [row for row in read_jsonl(REQUESTS) if row.get("domain") == "rambam" and row.get("reference") in TARGETS]
     if len(requests) != 5:
@@ -428,7 +430,6 @@ def main() -> int:
             report["errors"].append({"stage": "djvu_text_fallback", "file": filename, "error": str(exc)})
 
     scandata = parse_scandata(out / (IDENTIFIER + "_scandata.xml"))
-    page_number_map = parse_page_numbers(out / (IDENTIFIER + "_page_numbers.json"))
     for item in report["targets"]:
         for query_result in item["queries"]:
             for leaf in query_result.get("leaf_numbers", []):
