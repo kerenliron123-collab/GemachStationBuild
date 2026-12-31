@@ -21,6 +21,7 @@ PROJECT_AUTH_SCHEMA = "torah-sft-project-execution-authorization-v1"
 AUTHORIZED_RESEARCH_BRANCH = "torah-ws1-sft-format-20261231"
 AUTHORIZED_DATASET_ARTIFACT_ID = "18328721142"
 AUTHORIZED_DATASET_ARTIFACT_SHA256 = "2f19fa17ccd60c5ae517ba664a318aeb06c53da7e3187f6464c74e95dd693cc1"
+AUTHORIZED_DATASET_MANIFEST_SHA256 = "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5"
 AUTHORIZED_SOURCE_ARCHIVE_SHA256 = "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3"
 AUTHORIZED_SOURCE_INDEX_SHA256 = "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e"
 PROJECT_AUTHORIZATION_PATH = (
@@ -428,8 +429,10 @@ def validate_project_training_authorization(
     manifest = bundle.get("manifest") if isinstance(bundle, dict) else None
     if not isinstance(manifest, dict) or bundle.get("dataset_integrity_verified") is not True:
         raise ValueError("Training blocked: a validated dataset bundle is required.")
-    if bundle.get("manifest_sha256") != gates.get("dataset_manifest_sha256"):
-        raise ValueError("Training blocked: dataset manifest SHA-256 does not match the authorization record.")
+    if gates.get("dataset_manifest_sha256") != AUTHORIZED_DATASET_MANIFEST_SHA256:
+        raise ValueError("Training blocked: authorization record does not pin the canonical dataset manifest.")
+    if bundle.get("manifest_sha256") != AUTHORIZED_DATASET_MANIFEST_SHA256:
+        raise ValueError("Training blocked: dataset manifest SHA-256 does not match the canonical approved artifact.")
     if manifest.get("dataset_mode") != "tanakh_only_publisher_authorized":
         raise ValueError("Training blocked: project permission is restricted to the approved Tanach.us dataset.")
     if manifest.get("source_provider") != "Tanach.us Inc." or manifest.get("source_version") != "UXLC 2.6":
