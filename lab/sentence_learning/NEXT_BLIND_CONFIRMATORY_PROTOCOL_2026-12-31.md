@@ -198,3 +198,17 @@ NLI Ktiv's Venice 1524 second-volume marginalia item (365 folios, from Hafla'ah 
 NLI Search API docs expose a limited public guest key in addition to a personal key after login; API calls were still inaccessible in this session, so candidate DOCIDs are unverified.
 
 This adds candidates only; **0/60** new sources have full permissions. No inference, blind run, GPU, training or weights change.
+
+
+## אימות חלקי קנין במהדורות רמב״ם 1550 ו-1575 — 31 בדצמבר 2026
+
+1. **Venice 1550 Bragadin, Part IV:** מכון הלכה ברורה מציג משנה תורה עם השגות הראב"ד, מגיד משנה, מגדל עוז ותשובות מיימוניות; חלק IV הוא Kinyan–Shoftim, 369 pages / 37MB, עם הגהות מעמוד 360. § מסמן PDF מ-HebrewBooks עם חיפוש. אין URL מלא או Rights Audit. יש לבודד את Rambam text from commentaries. Candidate only.
+2. **Venice 1575 Bragadin, Part IV:** Kedem auction catalog item 165 documents Part IV as Nezikin, Kinyan, Mishpatim, Shoftim; Venice 1575; Bragadin; [10], 297, [9] leaves; colophon completion 29 Marcheshvan 1575. Strong bibliographic evidence but no scan/rights/text mapping.
+3. **NLI Bragadin 1550 record 990013343330205171:** public domain free-use terms; catalog extent/parts fields blank; thumbnail PID FL222862136 opened as sample page only; no evidence of Kinyan coverage. MARC URL yields candidate DOCID NNL_ALEPH21225715280005171, unconfirmed in Search API.
+4. **NLI API clarification:** official Search API page requires a personal registered key but also publishes a limited Guest User API Key for test use. Attempts with the published guest key were made for system numbers 990019360380205171 and 990013343330205171; api.nli.org.il did not respond in available tools. IIIF Manifest and Image API hosts were also inaccessible. Rosetta docs describe dps_func=stream; attempt to stream FL222862136 failed to access the host.
+
+מכון הלכה ברורה expressly warns its website aggregates links and does not check the destination sites' permissibility or rights status; every HebrewBooks candidate must have an independent rights audit.
+
+Priority: 1550 part IV direct HebrewBooks PDF first; 1575 part IV scan identification second; 1079-page 1574–76 file third; NLI 1550 only as a sample candidate until volume coverage is known.
+
+No source passes all approvals; **0/60**. No new OCR, text extraction, hash, retrieval, inference, blind evaluation, GPU, training or model-weight change.
