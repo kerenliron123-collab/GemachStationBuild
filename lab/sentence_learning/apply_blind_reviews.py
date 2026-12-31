@@ -43,15 +43,38 @@ def apply_blind_key(
     mapping_rows = key.get("blind_mapping")
     if not isinstance(mapping_rows, list) or not mapping_rows:
         raise ValueError("The private key contains no blind mapping.")
-    mapping = {
-        str(item.get("blind_id", "")): item
-        for item in mapping_rows if isinstance(item, dict)
-    }
-    if len(mapping) != len(mapping_rows):
-        raise ValueError("The private key contains empty or duplicate blind IDs.")
+    mapping: dict[str, dict[str, Any]] = {}
+    pair_members: dict[tuple[str, str], dict[str, str]] = {}
+    for index, item in enumerate(mapping_rows, 1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Private key mapping row {index} is not an object.")
+        blind_id = str(item.get("blind_id", "")).strip()
+        source_id = str(item.get("source_id", "")).strip()
+        pair_code = str(item.get("pair_code", "")).strip()
+        label = str(item.get("candidate_label", "")).strip()
+        arm = str(item.get("arm", "")).strip()
+        if not all((blind_id, source_id, pair_code)):
+            raise ValueError(f"Private key mapping row {index} is missing blind_id, source_id or pair_code.")
+        if not blind_id or blind_id in mapping:
+            raise ValueError("The private key contains empty or duplicate blind IDs.")
+        if label not in {"A", "B"} or arm not in {"baseline", "memory"}:
+            raise ValueError(f"Private key mapping row {index} has an invalid label or arm.")
+        pair_key = (source_id, pair_code)
+        members = pair_members.setdefault(pair_key, {})
+        if label in members.values() or arm in members:
+            raise ValueError(f"Private key pair {pair_code} does not map one A and one B to baseline/memory.")
+        members[arm] = label
+        mapping[blind_id] = item
+
+    if not pair_members:
+        raise ValueError("The private key contains no source pairs.")
+    for (source_id, pair_code), members in pair_members.items():
+        if set(members) != {"baseline", "memory"} or set(members.values()) != {"A", "B"}:
+            raise ValueError(f"Private key pair {pair_code} for {source_id} is incomplete or inconsistent.")
 
     output: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
+    reviewer_coverage: dict[str, set[str]] = {}
     for line_number, rating in enumerate(ratings, 1):
         missing = [field for field in ("blind_id", *RATING_FIELDS) if field not in rating]
         if missing:
@@ -68,6 +91,7 @@ def apply_blind_key(
                 f"Rating line {line_number}: reviewer {reviewer!r} rated {blind_id!r} twice."
             )
         seen.add(identity)
+        reviewer_coverage.setdefault(reviewer, set()).add(blind_id)
         meta = mapping[blind_id]
         row = {
             "experiment_id": study_id,
@@ -88,6 +112,16 @@ def apply_blind_key(
 
     if not output:
         raise ValueError("No mapped ratings remain.")
+
+    expected_blind_ids = set(mapping)
+    for reviewer, rated_ids in reviewer_coverage.items():
+        missing_ids = sorted(expected_blind_ids - rated_ids)
+        unexpected_ids = sorted(rated_ids - expected_blind_ids)
+        if missing_ids or unexpected_ids:
+            raise ValueError(
+                f"Reviewer {reviewer!r} has an incomplete blind packet: "
+                f"{len(missing_ids)} missing ratings and {len(unexpected_ids)} unexpected IDs."
+            )
     return output
 
 
