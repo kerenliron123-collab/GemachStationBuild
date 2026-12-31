@@ -783,3 +783,8 @@ https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073d
 חמשת סעיפי עבדים הותאמו חזותית לצילומי BookReader ישירים: א׳:א׳, א׳:ב׳, א׳:ד׳ וא׳:ה׳ בעמוד 61 (leaf341); א׳:ו׳ בעמודים 61–62 (leaf341–342). לכל תמונה נשמר SHA-256, מידות, PPI וקישור המקור. הסטטוס `page_mapping_status=verified` ו-`image_visually_compared=true` נרשם לכל חמשת המועמדים.
 
 לא הועלה סטטוס סמכות המקור המלא: תעתיק ויקיטקסט אינו מוגה, והבדלי כתיב/קיצורים אינם מאפשרים טענה לזהות תווים מלאה. לכן `source_authority_review_status` נשאר `pending_unreviewed_source_page`. לא הופעל inference או private blind evaluation.
+
+
+## תיעוד יישור hOCR — 31 בדצמבר 2026
+
+קובצי hOCR נמשכו; אינדקס ה-offsets מונה 906 מקטעים, בעוד שמפת BookReader מציגה 904 דפי תמונה. סביב הלכות עבדים יש חוסר יישור ולכן hOCR אינו משמש כמפתח leaf/page. המיפוי נשען על page_numbers.json ועל צילום BookReader שבו folio 61/62 נראה בעין. חיפוש Inside API החזיר 0 exact matches.

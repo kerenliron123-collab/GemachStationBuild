@@ -1566,109 +1566,36 @@
   "archive_ocr_derivatives_review": {
     "reviewed_at": "2026-12-31",
     "archive_item_url": "https://archive.org/details/sefermishnehtora048800",
-    "archive_directory_url": "https://archive.org/download/sefermishnehtora048800/",
-    "item_directory_page_url": "https://archive.org/download/sefermishnehtora048800",
+    "directory_url": "https://archive.org/download/sefermishnehtora048800/",
     "directory_listing_status": "verified_files_listed",
-    "ocr_assets_available": true,
-    "ocr_assets_retrieved": false,
-    "page_number_mapping_file_available": true,
-    "page_number_mapping_retrieved": false,
-    "derivative_files": [
-      {
-        "name": "sefermishnehtora048800_djvu.txt",
-        "size": "14.3 MB",
-        "modified": "2024-07-09 23:50",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_djvu.txt",
-        "role": "full_text_OCR"
-      },
-      {
-        "name": "sefermishnehtora048800_djvu.xml",
-        "size": "117.8 MB",
-        "modified": "2024-07-09 17:55",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_djvu.xml",
-        "role": "word_level_DjVu_XML"
-      },
-      {
-        "name": "sefermishnehtora048800_hocr.html",
-        "size": "216.3 MB",
-        "modified": "2021-12-03 18:48",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_hocr.html",
-        "role": "hOCR_pages_with_word_coordinates"
-      },
-      {
-        "name": "sefermishnehtora048800_hocr_pageindex.json.gz",
-        "size": "11.8 KB",
-        "modified": "2021-12-03 18:57",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_hocr_pageindex.json.gz",
-        "role": "hOCR_page_index"
-      },
-      {
-        "name": "sefermishnehtora048800_hocr_searchtext.txt.gz",
-        "size": "3.7 MB",
-        "modified": "2021-12-03 18:59",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_hocr_searchtext.txt.gz",
-        "role": "search_text_index"
-      },
-      {
-        "name": "sefermishnehtora048800_page_numbers.json",
-        "size": "149.2 KB",
-        "modified": "2024-07-09 17:59",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_page_numbers.json",
-        "role": "page_number_mapping"
-      },
-      {
-        "name": "sefermishnehtora048800_scandata.xml",
-        "size": "1.1 MB",
-        "modified": "2024-07-09 18:02",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_scandata.xml",
-        "role": "scan_leaf_and_display_metadata"
-      },
-      {
-        "name": "sefermishnehtora048800_jp2.zip",
-        "size": "1.2 GB",
-        "modified": "2017-01-23 22:26",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_jp2.zip",
-        "role": "processed_page_images"
-      },
-      {
-        "name": "sefermishnehtora048800_orig_jp2.tar",
-        "size": "1.4 GB",
-        "modified": "2017-01-23 18:53",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800_orig_jp2.tar",
-        "role": "original_page_images"
-      },
-      {
-        "name": "sefermishnehtora048800.pdf",
-        "size": "157.8 MB",
-        "modified": "2024-07-09 23:02",
-        "url": "https://archive.org/download/sefermishnehtora048800/sefermishnehtora048800.pdf",
-        "role": "Internet_Archive_PDF_derivative"
-      }
+    "ocr_assets_retrieved": true,
+    "page_number_mapping_retrieved": true,
+    "scandata_retrieved": true,
+    "hocr_page_index_retrieved": true,
+    "hocr_search_text_retrieved": true,
+    "bookreader_jsia_retrieved": true,
+    "bookreader_page_model_count": 904,
+    "direct_print_page_images_retrieved": [
+      341,
+      342
     ],
-    "bookreader_search": {
-      "status": "protocol_confirmed_api_not_retrieved",
-      "endpoint": "/fulltext/inside.php",
-      "confirmed_query_parameters": [
-        "q",
-        "pre_tag",
-        "post_tag"
-      ],
-      "expected_match_fields": [
-        "matches[].text",
-        "matches[].par[].page",
-        "matches[].par[].boxes[]"
-      ],
-      "evidence_url": "https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073dda67885d3e6/src/plugins/search/plugin.search.js",
-      "test_example_url": "https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073dda67885d3e6/tests/jest/plugins/search/plugin.search.test.js",
-      "expected_scope_note": "BookReader's OCR search returns matched text with scanned leaf/page identifiers and word-coordinate boxes; the mapping from leaf to visible page index is resolved by scandata.",
-      "blockers": [
-        "Direct OCR derivative downloads were inaccessible through the current web/file fetch interfaces.",
-        "The exact Archive item server/path and a successful search response for the five target excerpts have not yet been recovered."
-      ]
-    },
-    "affected_candidates": 5,
-    "page_mappings_completed": 0,
+    "exact_inside_api_search_match_count": 0,
+    "inside_api_search_status": "queried_no_exact_matches",
+    "hocr_index_caveat": "The hOCR page-index/search-text segmentation contains 906 offsets while the BookReader JSIA page model contains 904 page-image records. Around the target range, extracted hOCR text offsets do not align one-to-one with the page_number JSON/BookReader leaf sequence. The hOCR offset was therefore not used as page-location authority.",
+    "authoritative_page_mapping_method": "page_numbers.json leafNum mapping cross-checked against visible printed folio numbers on the direct BookReader JP2 images",
+    "verified_print_page_numbers": [
+      61,
+      62
+    ],
+    "verified_scan_leaf_numbers": [
+      341,
+      342
+    ],
+    "source_page_mapping_status": "verified_by_direct_image_review",
+    "image_visually_compared": true,
     "source_authority_review_status": "pending_unreviewed_source_page",
-    "note": "This is a discovery of available derivatives only. Do not set page_mapping_status or source_authority_review_status to verified until one or more actual OCR/page/image matches are retrieved and manually checked against the printed page."
+    "transcription_proofread": false,
+    "character_for_character_identity_claimed": false,
+    "note": "Page location is supported by BookReader page images plus the page-number index and visible printed folios. OCR search produced no exact hits; hOCR indexing was used only to guide inspection and is not authoritative for the leaf/page alignment."
   }
 }

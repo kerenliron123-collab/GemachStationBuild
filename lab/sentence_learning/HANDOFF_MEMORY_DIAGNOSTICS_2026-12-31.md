@@ -486,3 +486,8 @@ GitHub Actions run `53030260878` הסתיים ב-`success` על commit `b96ace63
 - **הבחנה חשובה:** מיקום הטקסט בצילום אומת, אך התעתיק האלקטרוני בדף ויקיטקסט לא עבר הגהה. אין טענה לזהות תו־מול־תו; הבדלי קיצורים/כתיב/פיסוק/ריווח נותרו לבדיקה. בהתאם לכך `page_mapping_status=verified`, אך `source_authority_review_status=pending_unreviewed_source_page` נשאר חסום.
 - 13 הרשאות שימור מקור ו-read-only נשארו פעילות. 13 הרשאות inference ו-13 הרשאות private blind evaluation נותרו מאושרות אך אינן פעילות; אין inference, Blind packet או אימון.
 
+
+
+### דיוק נוסף בדוח OCR — 31 בדצמבר 2026
+
+נמשכו קובצי hOCR וה-index, אך נמצא פער יישור: hOCR מכיל 906 מקטעי offsets לעומת 904 דפי BookReader. סביב היעד, offsets של hOCR אינם מיושרים בבטחה ל-leaf של BookReader; גם חיפוש Inside API לא מצא התאמה מדויקת. לכן hOCR אינו מקור לקביעת מספר עמוד. מיפוי העמודים התבסס על page_numbers.json ועל בדיקה חזותית של תמונות BookReader עצמן שבהן נראים מספרי הדפים 61 ו-62.

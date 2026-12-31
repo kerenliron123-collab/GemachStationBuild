@@ -737,7 +737,7 @@
         "archive_volume_label": "v.4",
         "archive_item_page_count": 906,
         "archive_ocr_engine": "ABBYY FineReader 11.0",
-        "archive_ocr_status": "listed_in_item_metadata_not_independently_fetched",
+        "archive_ocr_status": "OCR and page-number assets retrieved; direct BookReader page images visually reviewed",
         "volume_scope_from_commons_description": "Sefer Nezikin through Sefer Shofetim (end of Mishneh Torah)",
         "source_page_review_status": "unreviewed",
         "page_mapping_status": "verified",
@@ -868,9 +868,9 @@
             }
           ],
           "ocr_assets_available": true,
-          "ocr_assets_retrieved": false,
+          "ocr_assets_retrieved": true,
           "page_number_mapping_file_available": true,
-          "page_number_mapping_retrieved": false,
+          "page_number_mapping_retrieved": true,
           "bookreader_search": {
             "status": "protocol_confirmed_api_not_retrieved",
             "endpoint": "/fulltext/inside.php",
@@ -892,10 +892,47 @@
               "The exact Archive item server/path and a successful search response for the five target excerpts have not yet been recovered."
             ]
           },
-          "source_page_mapping_status": "pending",
-          "image_visually_compared": false,
+          "source_page_mapping_status": "verified_by_direct_image_review",
+          "image_visually_compared": true,
           "source_authority_review_status": "pending_unreviewed_source_page",
-          "note": "The Internet Archive directory listing confirms the OCR, hOCR, page-number index, scan metadata and page-image derivatives exist. Listing is not equivalent to retrieving, parsing or validating these files. No candidate-specific page match has been made."
+          "note": "Page location is supported by BookReader page images plus the page-number index and visible printed folios. OCR search produced no exact hits; hOCR indexing was used only to guide inspection and is not authoritative for the leaf/page alignment.",
+          "scandata_retrieved": true,
+          "hocr_page_index_retrieved": true,
+          "hocr_search_text_retrieved": true,
+          "bookreader_jsia_retrieved": true,
+          "bookreader_page_model_count": 904,
+          "direct_print_page_images_retrieved": [
+            341,
+            342
+          ],
+          "exact_inside_api_search_match_count": 0,
+          "inside_api_search_status": "queried_no_exact_matches",
+          "hocr_index_caveat": "The hOCR page-index/search-text segmentation contains 906 offsets while the BookReader JSIA page model contains 904 page-image records. Around the target range, extracted hOCR text offsets do not align one-to-one with the page_number JSON/BookReader leaf sequence. The hOCR offset was therefore not used as page-location authority.",
+          "authoritative_page_mapping_method": "page_numbers.json leafNum mapping cross-checked against visible printed folio numbers on the direct BookReader JP2 images",
+          "verified_print_page_numbers": [
+            61,
+            62
+          ],
+          "verified_scan_leaf_numbers": [
+            341,
+            342
+          ],
+          "transcription_proofread": false,
+          "character_for_character_identity_claimed": false,
+          "direct_page_images": [
+            {
+              "leaf": 341,
+              "printed_page": 61,
+              "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+            },
+            {
+              "leaf": 342,
+              "printed_page": 62,
+              "sha256": "833af7f2e61390705a1e660b956ea4376a8fa37612cf9fc4c2f52430f3112fe2",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0342.jp2&id=sefermishnehtora048800"
+            }
+          ]
         },
         "page_number_mapping_source": "sefermishnehtora048800_page_numbers.json",
         "scan_page_indices": [
@@ -959,7 +996,9 @@
         "read_only_exact_source_retrieval",
         "inference_for_new_blind_study_only",
         "private_blind_evaluation_only"
-      ]
+      ],
+      "ocr_asset_availability_status": "retrieved_and_reviewed",
+      "bookreader_ocr_search_status": "queried_no_exact_hits_hocr_retrieved"
     },
     {
       "candidate_id": "blind-rambam-slaves-1-2-b5528947",
@@ -1017,7 +1056,7 @@
         "archive_volume_label": "v.4",
         "archive_item_page_count": 906,
         "archive_ocr_engine": "ABBYY FineReader 11.0",
-        "archive_ocr_status": "listed_in_item_metadata_not_independently_fetched",
+        "archive_ocr_status": "OCR and page-number assets retrieved; direct BookReader page images visually reviewed",
         "volume_scope_from_commons_description": "Sefer Nezikin through Sefer Shofetim (end of Mishneh Torah)",
         "source_page_review_status": "unreviewed",
         "page_mapping_status": "verified",
@@ -1148,9 +1187,9 @@
             }
           ],
           "ocr_assets_available": true,
-          "ocr_assets_retrieved": false,
+          "ocr_assets_retrieved": true,
           "page_number_mapping_file_available": true,
-          "page_number_mapping_retrieved": false,
+          "page_number_mapping_retrieved": true,
           "bookreader_search": {
             "status": "protocol_confirmed_api_not_retrieved",
             "endpoint": "/fulltext/inside.php",
@@ -1172,10 +1211,47 @@
               "The exact Archive item server/path and a successful search response for the five target excerpts have not yet been recovered."
             ]
           },
-          "source_page_mapping_status": "pending",
-          "image_visually_compared": false,
+          "source_page_mapping_status": "verified_by_direct_image_review",
+          "image_visually_compared": true,
           "source_authority_review_status": "pending_unreviewed_source_page",
-          "note": "The Internet Archive directory listing confirms the OCR, hOCR, page-number index, scan metadata and page-image derivatives exist. Listing is not equivalent to retrieving, parsing or validating these files. No candidate-specific page match has been made."
+          "note": "Page location is supported by BookReader page images plus the page-number index and visible printed folios. OCR search produced no exact hits; hOCR indexing was used only to guide inspection and is not authoritative for the leaf/page alignment.",
+          "scandata_retrieved": true,
+          "hocr_page_index_retrieved": true,
+          "hocr_search_text_retrieved": true,
+          "bookreader_jsia_retrieved": true,
+          "bookreader_page_model_count": 904,
+          "direct_print_page_images_retrieved": [
+            341,
+            342
+          ],
+          "exact_inside_api_search_match_count": 0,
+          "inside_api_search_status": "queried_no_exact_matches",
+          "hocr_index_caveat": "The hOCR page-index/search-text segmentation contains 906 offsets while the BookReader JSIA page model contains 904 page-image records. Around the target range, extracted hOCR text offsets do not align one-to-one with the page_number JSON/BookReader leaf sequence. The hOCR offset was therefore not used as page-location authority.",
+          "authoritative_page_mapping_method": "page_numbers.json leafNum mapping cross-checked against visible printed folio numbers on the direct BookReader JP2 images",
+          "verified_print_page_numbers": [
+            61,
+            62
+          ],
+          "verified_scan_leaf_numbers": [
+            341,
+            342
+          ],
+          "transcription_proofread": false,
+          "character_for_character_identity_claimed": false,
+          "direct_page_images": [
+            {
+              "leaf": 341,
+              "printed_page": 61,
+              "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+            },
+            {
+              "leaf": 342,
+              "printed_page": 62,
+              "sha256": "833af7f2e61390705a1e660b956ea4376a8fa37612cf9fc4c2f52430f3112fe2",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0342.jp2&id=sefermishnehtora048800"
+            }
+          ]
         },
         "page_number_mapping_source": "sefermishnehtora048800_page_numbers.json",
         "scan_page_indices": [
@@ -1239,7 +1315,9 @@
         "read_only_exact_source_retrieval",
         "inference_for_new_blind_study_only",
         "private_blind_evaluation_only"
-      ]
+      ],
+      "ocr_asset_availability_status": "retrieved_and_reviewed",
+      "bookreader_ocr_search_status": "queried_no_exact_hits_hocr_retrieved"
     },
     {
       "candidate_id": "blind-rambam-slaves-1-4-46bf6722",
@@ -1297,7 +1375,7 @@
         "archive_volume_label": "v.4",
         "archive_item_page_count": 906,
         "archive_ocr_engine": "ABBYY FineReader 11.0",
-        "archive_ocr_status": "listed_in_item_metadata_not_independently_fetched",
+        "archive_ocr_status": "OCR and page-number assets retrieved; direct BookReader page images visually reviewed",
         "volume_scope_from_commons_description": "Sefer Nezikin through Sefer Shofetim (end of Mishneh Torah)",
         "source_page_review_status": "unreviewed",
         "page_mapping_status": "verified",
@@ -1428,9 +1506,9 @@
             }
           ],
           "ocr_assets_available": true,
-          "ocr_assets_retrieved": false,
+          "ocr_assets_retrieved": true,
           "page_number_mapping_file_available": true,
-          "page_number_mapping_retrieved": false,
+          "page_number_mapping_retrieved": true,
           "bookreader_search": {
             "status": "protocol_confirmed_api_not_retrieved",
             "endpoint": "/fulltext/inside.php",
@@ -1452,10 +1530,47 @@
               "The exact Archive item server/path and a successful search response for the five target excerpts have not yet been recovered."
             ]
           },
-          "source_page_mapping_status": "pending",
-          "image_visually_compared": false,
+          "source_page_mapping_status": "verified_by_direct_image_review",
+          "image_visually_compared": true,
           "source_authority_review_status": "pending_unreviewed_source_page",
-          "note": "The Internet Archive directory listing confirms the OCR, hOCR, page-number index, scan metadata and page-image derivatives exist. Listing is not equivalent to retrieving, parsing or validating these files. No candidate-specific page match has been made."
+          "note": "Page location is supported by BookReader page images plus the page-number index and visible printed folios. OCR search produced no exact hits; hOCR indexing was used only to guide inspection and is not authoritative for the leaf/page alignment.",
+          "scandata_retrieved": true,
+          "hocr_page_index_retrieved": true,
+          "hocr_search_text_retrieved": true,
+          "bookreader_jsia_retrieved": true,
+          "bookreader_page_model_count": 904,
+          "direct_print_page_images_retrieved": [
+            341,
+            342
+          ],
+          "exact_inside_api_search_match_count": 0,
+          "inside_api_search_status": "queried_no_exact_matches",
+          "hocr_index_caveat": "The hOCR page-index/search-text segmentation contains 906 offsets while the BookReader JSIA page model contains 904 page-image records. Around the target range, extracted hOCR text offsets do not align one-to-one with the page_number JSON/BookReader leaf sequence. The hOCR offset was therefore not used as page-location authority.",
+          "authoritative_page_mapping_method": "page_numbers.json leafNum mapping cross-checked against visible printed folio numbers on the direct BookReader JP2 images",
+          "verified_print_page_numbers": [
+            61,
+            62
+          ],
+          "verified_scan_leaf_numbers": [
+            341,
+            342
+          ],
+          "transcription_proofread": false,
+          "character_for_character_identity_claimed": false,
+          "direct_page_images": [
+            {
+              "leaf": 341,
+              "printed_page": 61,
+              "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+            },
+            {
+              "leaf": 342,
+              "printed_page": 62,
+              "sha256": "833af7f2e61390705a1e660b956ea4376a8fa37612cf9fc4c2f52430f3112fe2",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0342.jp2&id=sefermishnehtora048800"
+            }
+          ]
         },
         "page_number_mapping_source": "sefermishnehtora048800_page_numbers.json",
         "scan_page_indices": [
@@ -1519,7 +1634,9 @@
         "read_only_exact_source_retrieval",
         "inference_for_new_blind_study_only",
         "private_blind_evaluation_only"
-      ]
+      ],
+      "ocr_asset_availability_status": "retrieved_and_reviewed",
+      "bookreader_ocr_search_status": "queried_no_exact_hits_hocr_retrieved"
     },
     {
       "candidate_id": "blind-rambam-slaves-1-5-3ebc4674",
@@ -1577,7 +1694,7 @@
         "archive_volume_label": "v.4",
         "archive_item_page_count": 906,
         "archive_ocr_engine": "ABBYY FineReader 11.0",
-        "archive_ocr_status": "listed_in_item_metadata_not_independently_fetched",
+        "archive_ocr_status": "OCR and page-number assets retrieved; direct BookReader page images visually reviewed",
         "volume_scope_from_commons_description": "Sefer Nezikin through Sefer Shofetim (end of Mishneh Torah)",
         "source_page_review_status": "unreviewed",
         "page_mapping_status": "verified",
@@ -1708,9 +1825,9 @@
             }
           ],
           "ocr_assets_available": true,
-          "ocr_assets_retrieved": false,
+          "ocr_assets_retrieved": true,
           "page_number_mapping_file_available": true,
-          "page_number_mapping_retrieved": false,
+          "page_number_mapping_retrieved": true,
           "bookreader_search": {
             "status": "protocol_confirmed_api_not_retrieved",
             "endpoint": "/fulltext/inside.php",
@@ -1732,10 +1849,47 @@
               "The exact Archive item server/path and a successful search response for the five target excerpts have not yet been recovered."
             ]
           },
-          "source_page_mapping_status": "pending",
-          "image_visually_compared": false,
+          "source_page_mapping_status": "verified_by_direct_image_review",
+          "image_visually_compared": true,
           "source_authority_review_status": "pending_unreviewed_source_page",
-          "note": "The Internet Archive directory listing confirms the OCR, hOCR, page-number index, scan metadata and page-image derivatives exist. Listing is not equivalent to retrieving, parsing or validating these files. No candidate-specific page match has been made."
+          "note": "Page location is supported by BookReader page images plus the page-number index and visible printed folios. OCR search produced no exact hits; hOCR indexing was used only to guide inspection and is not authoritative for the leaf/page alignment.",
+          "scandata_retrieved": true,
+          "hocr_page_index_retrieved": true,
+          "hocr_search_text_retrieved": true,
+          "bookreader_jsia_retrieved": true,
+          "bookreader_page_model_count": 904,
+          "direct_print_page_images_retrieved": [
+            341,
+            342
+          ],
+          "exact_inside_api_search_match_count": 0,
+          "inside_api_search_status": "queried_no_exact_matches",
+          "hocr_index_caveat": "The hOCR page-index/search-text segmentation contains 906 offsets while the BookReader JSIA page model contains 904 page-image records. Around the target range, extracted hOCR text offsets do not align one-to-one with the page_number JSON/BookReader leaf sequence. The hOCR offset was therefore not used as page-location authority.",
+          "authoritative_page_mapping_method": "page_numbers.json leafNum mapping cross-checked against visible printed folio numbers on the direct BookReader JP2 images",
+          "verified_print_page_numbers": [
+            61,
+            62
+          ],
+          "verified_scan_leaf_numbers": [
+            341,
+            342
+          ],
+          "transcription_proofread": false,
+          "character_for_character_identity_claimed": false,
+          "direct_page_images": [
+            {
+              "leaf": 341,
+              "printed_page": 61,
+              "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+            },
+            {
+              "leaf": 342,
+              "printed_page": 62,
+              "sha256": "833af7f2e61390705a1e660b956ea4376a8fa37612cf9fc4c2f52430f3112fe2",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0342.jp2&id=sefermishnehtora048800"
+            }
+          ]
         },
         "page_number_mapping_source": "sefermishnehtora048800_page_numbers.json",
         "scan_page_indices": [
@@ -1799,7 +1953,9 @@
         "read_only_exact_source_retrieval",
         "inference_for_new_blind_study_only",
         "private_blind_evaluation_only"
-      ]
+      ],
+      "ocr_asset_availability_status": "retrieved_and_reviewed",
+      "bookreader_ocr_search_status": "queried_no_exact_hits_hocr_retrieved"
     },
     {
       "candidate_id": "blind-rambam-slaves-1-6-b2054f29",
@@ -1858,7 +2014,7 @@
         "archive_volume_label": "v.4",
         "archive_item_page_count": 906,
         "archive_ocr_engine": "ABBYY FineReader 11.0",
-        "archive_ocr_status": "listed_in_item_metadata_not_independently_fetched",
+        "archive_ocr_status": "OCR and page-number assets retrieved; direct BookReader page images visually reviewed",
         "volume_scope_from_commons_description": "Sefer Nezikin through Sefer Shofetim (end of Mishneh Torah)",
         "source_page_review_status": "unreviewed",
         "page_mapping_status": "verified",
@@ -1989,9 +2145,9 @@
             }
           ],
           "ocr_assets_available": true,
-          "ocr_assets_retrieved": false,
+          "ocr_assets_retrieved": true,
           "page_number_mapping_file_available": true,
-          "page_number_mapping_retrieved": false,
+          "page_number_mapping_retrieved": true,
           "bookreader_search": {
             "status": "protocol_confirmed_api_not_retrieved",
             "endpoint": "/fulltext/inside.php",
@@ -2013,10 +2169,47 @@
               "The exact Archive item server/path and a successful search response for the five target excerpts have not yet been recovered."
             ]
           },
-          "source_page_mapping_status": "pending",
-          "image_visually_compared": false,
+          "source_page_mapping_status": "verified_by_direct_image_review",
+          "image_visually_compared": true,
           "source_authority_review_status": "pending_unreviewed_source_page",
-          "note": "The Internet Archive directory listing confirms the OCR, hOCR, page-number index, scan metadata and page-image derivatives exist. Listing is not equivalent to retrieving, parsing or validating these files. No candidate-specific page match has been made."
+          "note": "Page location is supported by BookReader page images plus the page-number index and visible printed folios. OCR search produced no exact hits; hOCR indexing was used only to guide inspection and is not authoritative for the leaf/page alignment.",
+          "scandata_retrieved": true,
+          "hocr_page_index_retrieved": true,
+          "hocr_search_text_retrieved": true,
+          "bookreader_jsia_retrieved": true,
+          "bookreader_page_model_count": 904,
+          "direct_print_page_images_retrieved": [
+            341,
+            342
+          ],
+          "exact_inside_api_search_match_count": 0,
+          "inside_api_search_status": "queried_no_exact_matches",
+          "hocr_index_caveat": "The hOCR page-index/search-text segmentation contains 906 offsets while the BookReader JSIA page model contains 904 page-image records. Around the target range, extracted hOCR text offsets do not align one-to-one with the page_number JSON/BookReader leaf sequence. The hOCR offset was therefore not used as page-location authority.",
+          "authoritative_page_mapping_method": "page_numbers.json leafNum mapping cross-checked against visible printed folio numbers on the direct BookReader JP2 images",
+          "verified_print_page_numbers": [
+            61,
+            62
+          ],
+          "verified_scan_leaf_numbers": [
+            341,
+            342
+          ],
+          "transcription_proofread": false,
+          "character_for_character_identity_claimed": false,
+          "direct_page_images": [
+            {
+              "leaf": 341,
+              "printed_page": 61,
+              "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+            },
+            {
+              "leaf": 342,
+              "printed_page": 62,
+              "sha256": "833af7f2e61390705a1e660b956ea4376a8fa37612cf9fc4c2f52430f3112fe2",
+              "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0342.jp2&id=sefermishnehtora048800"
+            }
+          ]
         },
         "page_number_mapping_source": "sefermishnehtora048800_page_numbers.json",
         "scan_page_indices": [
@@ -2096,7 +2289,9 @@
         "read_only_exact_source_retrieval",
         "inference_for_new_blind_study_only",
         "private_blind_evaluation_only"
-      ]
+      ],
+      "ocr_asset_availability_status": "retrieved_and_reviewed",
+      "bookreader_ocr_search_status": "queried_no_exact_hits_hocr_retrieved"
     },
     {
       "candidate_id": "blind-rambam-prayer-and-the-priestly-blessing-1-1-e15feb18",
