@@ -1,0 +1,113 @@
+# Meirushuli — Bavli/Tosafot audio source audit
+Date: 31 December 2026
+Status: `candidate_only_metadata_reviewed_audio_not_inspected`
+Research branch: `torah-ws4-asr-editor-quality-20261230`
+
+## Executive result
+
+A potentially high-value, Talmud-domain read-speech collection was found in the Wikimedia Commons uploads of `מאירושולי`.
+
+A manual scan of the first eight consecutive 50-entry pages in the uploader's Commons file list found **at least 374 file-list entries whose filenames identify audio recordings of Tosafot in tractate Pesachim**. The list spans many folio-side references and named Tosafot incipits, approximately Pesachim 26a–67b. This is a count of listed filenames, not a deduplicated count of unique recordings or a count of files whose licenses have all been checked.
+
+The files look like short, source-specific readings of individual Tosafot paragraphs, rather than spontaneous Gemara shiur recordings. They belong in a separate `gemara_reading` / `tosafot_reading` lane. They must not be mixed into the spontaneous Gemara-shiur benchmark or Tanakh-cantillation lane.
+
+## How the 374 minimum was counted
+
+The uploader's file list presents 50 entries per page. The first eight consecutive pages were inspected manually:
+
+| Upload-list page | Tosafot/Pesachim filename entries |
+|---|---:|
+| Newest page (mixed uploads, 23 non-Talmud items among the 50) | 27 |
+| Next page | 50 |
+| Next page | 50 |
+| Next page (one Maimonides audio item) | 49 |
+| Next page (one Maimonides audio item) | 49 |
+| Next page | 50 |
+| Next page (one Maimonides audio item) | 49 |
+| Next page | 50 |
+| **Total minimum** | **374** |
+
+The filenames encode tractate, daf/side, and usually the beginning of the Tosafot passage. Examples span Pesachim 26 through 67. The uploader list marks the audio entries “Uploaded own work with UploadWizard”; that upload-list message alone does not establish the exact file license or confirm the identity of the recorded voice.
+
+The inspected list includes apparent duplicate/variant names, e.g. entries with and without a leading dot and near-identical passage names with different file sizes. Therefore:
+- 374 is a minimum count of matching file-list entries.
+- It is not 374 verified unique recordings.
+- Commons SHA-1 and, after authorized acquisition, local SHA-256 must be used for deduplication.
+- Same-title variants must remain grouped until audio and checksums clarify whether they are duplicates, re-recordings, or alternate takes.
+
+Primary list: [Commons uploads by מאירושולי](https://commons.wikimedia.org/wiki/Special:ListFiles/%D7%9E%D7%90%D7%99%D7%A8%D7%95%D7%A9%D7%95%D7%9C%D7%99).
+
+## File-page spot checks
+
+Four representative pages from different dates in the series were inspected. All four say Source = Own work, Author = מאירושולי, and declare CC0 1.0 on the individual file page:
+
+1. [Tosafot Berakhot 35a — כיצד מברכין](https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%91%D7%A8%D7%9B%D7%95%D7%AA_%D7%9C%D7%94_%D7%90_%D7%9B%D7%99%D7%A6%D7%93_%D7%9E%D7%91%D7%A8%D7%9B%D7%99%D7%9F.ogg): 3:06; Commons SHA-1 `55e059a0ac43fa0af6ad7e6c12e42b05295ad2e8`; uploaded 9 July 2025.
+2. [Tosafot Pesachim 5, 62a — מאי שנא טומאה](https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_5_%D7%A1%D7%91_%D7%90_%D7%9E%D7%90%D7%99_%D7%A9%D7%A0%D7%90_%D7%98%D7%95%D7%9E%D7%90%D7%94_%D7%93%D7%A4%D7%A9%D7%99%D7%98%D7%90_%D7%9C%D7%99%D7%94_%D7%95%D7%9E%D7%90%D7%99_%D7%A9%D7%A0%D7%90_%D7%A2%D7%A8%D7%9C%D7%94_%D7%93%D7%9E%D7%A1%D7%A4%D7%A7%D7%90_%D7%9C%D7%99%D7%94.ogg): 15:27; uploaded 10 July 2026.
+3. [Tosafot Pesachim 4, 56b — מוכן לעורבים](https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_4_%D7%A0%D7%95_%D7%91_%D7%9E%D7%95%D7%9B%D7%9F_%D7%9C%D7%A2%D7%95%D7%A8%D7%91%D7%99%D7%9D.ogg): 5:54; Commons SHA-1 `a414a74e1a3a3fe913a5daeaa234a1f921d5b3a3`; uploaded 5 July 2026.
+4. [Tosafot Pesachim 3, 49a — ושורפו לפני הבירה](https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_3_%D7%9E%D7%98_%D7%90_%D7%95%D7%A9%D7%95%D7%A8%D7%A4%D7%95_%D7%9C%D7%A4%D7%A0%D7%99_%D7%94%D7%91%D7%99%D7%A8%D7%94.ogg): 1:51; uploaded 30 June 2026.
+
+These spot checks demonstrate a consistent file-page pattern, not blanket approval for the 374 entries. Every candidate must still have its own page-level author, source, license, file history and checksum captured. The uploader's name is not yet a verified acoustic speaker ID.
+
+## Text crosswalk — a useful example, not yet an audio-verified transcript
+
+The file page for Pesachim 3, 49a links to:
+- [Wikisource: ביאור:הל״מ פסחים מט א](https://he.wikisource.org/wiki/%D7%91%D7%99%D7%90%D7%95%D7%A8:%D7%94%D7%9C%22%D7%9E_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_%D7%9E%D7%98_%D7%90)
+- [User subpage: משתמש:מאירושולי/ביאור:הל״מ פסחים מט א](https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:%D7%9E%D7%90%D7%99%D7%A8%D7%95%D7%A9%D7%95%D7%9C%D7%99/%D7%91%D7%99%D7%90%D7%95%D7%A8:%D7%94%D7%9C%22%D7%9E_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_%D7%9E%D7%98_%D7%90)
+
+On the Wikisource page, the `תוספות` section includes a separate entry named for the file, `תוס_פסחים_3_מט_א_ושורפו לפני הבירה`, marked `תמלול`, followed by the corresponding original Tosafot text. This is a promising text-side crosswalk: file naming, folio reference, Tosafot incipit and source-page transcript label align. It has **not** yet been proven that every spoken word in the Ogg file matches that text; full playback and word-level reconciliation remain mandatory.
+
+Important source-page caveats:
+- The Wikisource page is marked `לא בדוק` / unreviewed.
+- It contains multiple layers: Bavli text, Rashi, Tosafot, and additional Rishonim, plus modern Hebrew explanatory material.
+- The Wikisource page text declares CC BY-SA 4.0. The CC0 notice on an audio file page applies to that audio file, not automatically to the page's text, modern explanations, or other embedded works.
+- Use an independently pinned public-domain edition of the classical Tosafot text as the reference source where possible; otherwise obtain legal review of the page-text license and any modern annotations before using its transcription.
+- Do not turn the entire folio into the reference transcript for an audio file whose title names one Tosafot paragraph.
+
+## Suitability for the editor
+
+Potential value:
+- Dense Hebrew/Aramaic rabbinic vocabulary and characteristic Tosafot phrasing.
+- Short, named segments with a daf/side and passage-incpit in the filename.
+- Multiple samples in one consistent commentary-reading lane, useful for lexical/acoustic adaptation after alignment validation.
+- Candidate training material for a distinct `gemara_reading` / `tosafot_reading` domain if each file's rights and transcript pass.
+
+Limitations:
+- This is not spontaneous shiur speech. It does not replace the primary Gemara-shiur benchmark.
+- The same Commons author appears across the spot-checked pages; speaker identity and voice consistency have not been confirmed by listening. Do not claim speaker-disjoint data.
+- Hundreds of short files from a single reader cannot alone demonstrate generalization across speakers or shiur styles.
+- The file-list count is not a recording count until hashes, near-duplicates and takes are reconciled.
+
+## Fail-closed status
+
+No audio payload was downloaded or played. No local SHA-256, duration/codec validation, VAD, ASR inference, exact transcript alignment or acoustic speaker review has been performed. No transcript row is approved. No file is authorized for model training yet. No weights changed.
+
+For all not-yet-reviewed files, keep:
+- `rights_approved=false`
+- `training_approval=not_approved`
+- `audio_payload_downloaded=false`
+- `local_sha256=null`
+- `speaker_id=unknown`
+- `transcript_approval=pending`
+- `source_text_edition=pending`
+
+## Next gates
+
+1. Build a deterministic per-file inventory of the complete relevant uploads, capturing Commons file title, canonical page URL, author/source fields, selected license text, date, duration, size, SHA-1, source-wiki page and revision ID. Do not infer CC0 from the four spot checks.
+2. Deduplicate by Commons SHA-1, then by local SHA-256 after rights clearance. Preserve near-duplicate takes as linked variants.
+3. For a small pilot only, request/confirm permission for project ML use if any file's page is ambiguous; retain CC0 evidence and attribution record. Review the underlying text independently.
+4. After rights clearance, download only a bounded sample, compute SHA-256, validate Ogg codec/duration, listen to the whole clip, and compare it against the exact Tosafot text in a pinned edition. Mark errors and incomplete readings pending rather than repairing them silently.
+5. Keep this lane separate from `gemara_shiur`, Tanakh cantillation, and the held-out blind test. If used for training, split by source recording and keep all variants of the same passage/recording together.
+6. Require separate readers and fresh recordings before claiming speaker-generalization or using this lane as a blind test.
+
+## Evidence links
+
+- [Commons uploads by מאירושולי](https://commons.wikimedia.org/wiki/Special:ListFiles/%D7%9E%D7%90%D7%99%D7%A8%D7%95%D7%A9%D7%95%D7%9C%D7%99)
+- [Sample file — CC0 Berakhot 35a](https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%91%D7%A8%D7%9B%D7%95%D7%AA_%D7%9C%D7%94_%D7%90_%D7%9B%D7%99%D7%A6%D7%93_%D7%9E%D7%91%D7%A8%D7%9B%D7%99%D7%9F.ogg)
+- [Sample file — CC0 Pesachim 5 62a](https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_5_%D7%A1%D7%91_%D7%90_%D7%9E%D7%90%D7%99_%D7%A9%D7%A0%D7%90_%D7%98%D7%95%D7%9E%D7%90%D7%94_%D7%93%D7%A4%D7%A9%D7%99%D7%98%D7%90_%D7%9C%D7%99%D7%94_%D7%95%D7%9E%D7%90%D7%99_%D7%A9%D7%A0%D7%90_%D7%A2%D7%A8%D7%9C%D7%94_%D7%93%D7%9E%D7%A1%D7%A4%D7%A7%D7%90_%D7%9C%D7%99%D7%94.ogg)
+- [Sample file — CC0 Pesachim 4 56b](https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_4_%D7%A0%D7%95_%D7%91_%D7%9E%D7%95%D7%9B%D7%9F_%D7%9C%D7%A2%D7%95%D7%A8%D7%91%D7%99%D7%9D.ogg)
+- [Sample file — CC0 Pesachim 3 49a](https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_3_%D7%9E%D7%98_%D7%90_%D7%95%D7%A9%D7%95%D7%A8%D7%A4%D7%95_%D7%9C%D7%A4%D7%A0%D7%99_%D7%94%D7%91%D7%99%D7%A8%D7%94.ogg)
+- [Wikisource text page — Pesachim 49a](https://he.wikisource.org/wiki/%D7%91%D7%99%D7%90%D7%95%D7%A8:%D7%94%D7%9C%22%D7%9E_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_%D7%9E%D7%98_%D7%90)
+
+## Decision
+
+**Promising new Gemara-domain candidate; not yet approved data.** Prioritize deterministic per-file metadata capture and reference/license analysis next. Do not download or train until the relevant file rights and reference-text rights are cleared and the selected audio is fully checked.
