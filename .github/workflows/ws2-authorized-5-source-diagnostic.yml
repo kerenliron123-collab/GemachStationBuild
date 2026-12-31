@@ -260,7 +260,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ws2-authorized-14-source-paired-diagnostic
+          name: ws2-authorized-5-source-paired-diagnostic
           path: |
             ws2-authorized-5-source-diagnostic.json
             ws2-authorized-5-source-diagnostic.progress.json
