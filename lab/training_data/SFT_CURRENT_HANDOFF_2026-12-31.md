@@ -254,3 +254,41 @@ The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS
 - Expanded validation CI [run 53027090100](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53027090100) passed, including compile and map/safety-gate validation.
 - This still does not prove exact transcription, full commentary isolation, edition/colophon or rights. No data import, SFT/LoRA/weight update, blind access, main/production change or merge.
 - Details: [audit section 22](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#22-per-line-geometry-checks--31-december-2026).
+
+
+## Bava Metzia 27a scan location — Duke / Vilna–Romm 1882 — 31.12.2026
+
+### Verified progress
+
+- Exact Internet Archive item `talmudbavliimkol161unse` identified as Vilna–Romm 1882, volume 16, Bava Metzia; 636 BookReader leaves.
+- BookReader manifest and per-page access work. The page-number JSON itself is blank, so the mapping was resolved visually, not from OCR.
+- Header sequence in original BookReader image previews:
+  - leaf 59: כו
+  - leaf 61: כז
+  - leaf 63: כח
+  - intervening leaf 62 bears running printed page number 54.
+- **Target folio 27a is located at BookReader leaf 61**, zero-based page index 60, filename `talmudbavliimkol161unse_jp2/talmudbavliimkol161unse_0061.jp2`; leaf 62 is the following side.
+- The preview images were opened and inspected. Leaf 61 preview SHA-256 `12c7e054ac1ca63f06a71f3c8dea713a40456649041f06f6221803e23c6caa12`; leaf 62 `39c6b54bf02286dd8c63521a98858c5364238a0c04e7bb0a4371a76601196a5d`. Both previews are 1634×2584 BookReader JPEG derivatives at scale=2, not the original JP2 master.
+- Detailed record: [BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md](BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md).
+- The candidate is also recorded in `training_rights_decisions.jsonl` under the existing Bava Metzia 27a:1 Wikisource decision; no rights decision was promoted.
+
+### Still pending / not proven
+
+- The visual check establishes the daf location, **not** exact 27a:1 text identity. No passage was transcribed; no character-level collation, source-text hash, or commentary segmentation was produced.
+- The individual IA item provides no affirmative rights/license field. Duke appears as contributor/scanning context, which is not by itself a license or permission for commercial AI training. NLI's separate Romm record and the parent IA collection's Public Domain Mark were not proven to correspond one-to-one to this volume.
+- No import/replacement, no split changes, and no change to the existing Wikisource CC BY-SA/Koren-layer pending status.
+
+### Workflow outcomes
+
+- BookReader manifest: [53026644954](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026644954)
+- Per-page OCR locator (navigation only): [53026912723](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53026912723)
+- Initial visual strip (leaves 64–74; corrected the mistaken initial range): [53027425456](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53027425456)
+- Corrected visual strip (leaves 59–63; located daf 27): [53027849068](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53027849068)
+
+### Controls remain unchanged
+
+`training_authorized=false`; `dataset_imported=false`; `model_weights_changed=false`. Blind quality gate remains closed (6 Memory wins, 2 Baseline wins, 12 ties; mean +0.20; 95% CI [−0.05, +0.45]). No training/LoRA/weights, Blind/Test access, main/production changes, or merge.
+
+### Single next source blocker
+
+Complete a tightly scoped visual/text collation of the 27a:1 excerpt against leaf 61 and independently close the digital-scan rights/attribution decision. Until both pass, the item remains pending and excluded from SFT.
