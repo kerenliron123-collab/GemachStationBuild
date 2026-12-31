@@ -325,6 +325,25 @@ class ApprovedMemoryExperimentTests(unittest.TestCase):
         # against the human-approved source copy before pending rows are stored.
         self.assertEqual(report["memory"]["persisted_candidate_count"], 0)
         self.assertEqual(report["memory"]["candidate_count"], 0)
+        self.assertEqual(
+            report["memory"]["strict_fidelity_diagnostics"]["exact_source_candidate_count"],
+            1,
+        )
+        self.assertEqual(
+            report["memory"]["strict_fidelity_diagnostics"]["duplicate_of_seeded_memory_candidate_count"],
+            1,
+        )
+        self.assertEqual(
+            report["memory"]["strict_fidelity_diagnostics"]["persistence_outcome"],
+            "exact_copy_deduplicated_against_seeded_approved_memory",
+        )
+        self.assertTrue(
+            report["baseline"]["strict_fidelity_diagnostics"]["model_declared_abstention"]
+        )
+        self.assertEqual(
+            report["baseline"]["strict_fidelity_diagnostics"]["persistence_outcome"],
+            "model_abstained",
+        )
         self.assertEqual(report["evidence"]["output_quality_improvement"], "not_evaluated")
         self.assertFalse(report["evidence"]["model_weights_changed"])
 
