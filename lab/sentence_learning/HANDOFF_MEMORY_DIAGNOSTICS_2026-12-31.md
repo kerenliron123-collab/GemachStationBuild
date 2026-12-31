@@ -564,3 +564,12 @@ GitHub Actions run `53037074529` הסתיים ב-`success` על commit `5c65838a
 המסלול היחיד שנשאר הוא `rambam_volume_iv_ocr_probe.py` וה-workflow הקיים שלו, שמפיק תמונות ודוח מלא.
 
 `main` נשאר ללא שינוי.
+
+
+## בדיקת שרת inference — preflight לקריאה בלבד
+
+לא נמצאה בענף הגדרת deployment של שרת DictaLM או שירות OpenAI-compatible פעיל. קוד העורך מכיל כתובת ברירת מחדל `http://127.0.0.1:8080/v1/chat/completions`, אך זו אינה הוכחה שקיים שרת זמין או איזו גרסה נטענה.
+
+נוסף `inspect_dictalm_openai_runtime.py`. הוא פועל רק עם כתובת מפורשת באמצעות `TORAH_EDITOR_INFERENCE_BASE_URL` או `--base-url`, ושולח רק GET ל-`/version`, `/v1/models` ו-`/openapi.json`. ללא כתובת מפורשת הוא מחזיר `pending_endpoint_not_provided` ואינו יוצר בקשות רשת. אין POST, אין קריאה ל-`/chat/completions`, אין יצירת טקסט, ומפתח API אינו נכתב לדוח.
+
+נוספו בדיקות mock ל-GET בלבד, היעדר רשת ללא URL, זיהוי model ID/revision וטיפול ב-404. ה-workflow מריץ את הבדיקה ללא URL בכוונה; לכן CI לא ייצור תעבורה לשרת שלא סופק. גרסת השרת, ה-revision שנטען בפועל ומדיניות top_p/top_k/seed עדיין pending, ולכן inference נשאר חסום.

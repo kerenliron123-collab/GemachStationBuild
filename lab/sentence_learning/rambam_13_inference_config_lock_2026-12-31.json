@@ -493,7 +493,19 @@
     "effective_top_k": null,
     "seed_support": null,
     "trust_remote_code_effective": null,
-    "status": "pending_runtime_verification"
+    "status": "pending_runtime_verification",
+    "endpoint_runtime_value": "must_be_explicitly_provided_to_read_only_probe",
+    "endpoint_inspection_script": "lab/sentence_learning/inspect_dictalm_openai_runtime.py",
+    "endpoint_inspection_mode": "GET_only",
+    "inspected_routes": [
+      "/version",
+      "/v1/models",
+      "/openapi.json"
+    ],
+    "endpoint_is_not_configured_in_this_repository": true,
+    "endpoint_status": "pending_endpoint_not_provided",
+    "generation_request_sent": false,
+    "note": "No deployed inference service definition was found in the branch. Read-only inspector requires an explicit base URL. CI runs without an endpoint and must report pending without network requests."
   },
   "activation_requirements": [
     "source_authority_review_complete_for_each_included_source",
