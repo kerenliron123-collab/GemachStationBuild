@@ -1,0 +1,31 @@
+name: Inspect Duke Bava Metzia 1882 volume 16 scan metadata
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_ia_duke_bava_metzia_v16.py
+      - .github/workflows/probe-ia-duke-bava-metzia-v16.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch metadata and exact scan file inventory
+        run: python lab/training_data/probe_ia_duke_bava_metzia_v16.py
+      - name: Upload metadata report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: ia-duke-bava-metzia-v16-metadata
+          path: build/ia-duke-bava-metzia-v16/report.json
+          if-no-files-found: error
+          retention-days: 30
