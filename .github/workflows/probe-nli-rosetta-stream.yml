@@ -1,0 +1,31 @@
+name: Probe NLI Rosetta raw scan stream
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_nli_rosetta_stream.py
+      - .github/workflows/probe-nli-rosetta-stream.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Stream exact NLI image PID through Rosetta
+        run: python lab/training_data/probe_nli_rosetta_stream.py
+      - name: Upload response, hash, and metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-rosetta-stream-rieti-fl138572573
+          path: build/nli-rosetta-stream/
+          if-no-files-found: error
+          retention-days: 30
