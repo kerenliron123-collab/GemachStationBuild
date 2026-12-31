@@ -1,0 +1,31 @@
+name: Probe exact NLI public-domain Bava Metzia scan image
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_nli_iiif_image_api.py
+      - .github/workflows/probe-nli-bava-metzia-pd-image.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe catalogued Bava Metzia PD image PID
+        run: python lab/training_data/probe_nli_iiif_image_api.py --image-id FL228887030 --large-width 2400 --output-dir build/nli-bava-metzia-pd-catalogue-image
+      - name: Upload NLI image preview and metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-bava-metzia-pd-catalogue-image
+          path: build/nli-bava-metzia-pd-catalogue-image/
+          if-no-files-found: error
+          retention-days: 30
