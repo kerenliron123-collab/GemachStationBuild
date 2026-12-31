@@ -498,3 +498,14 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - מקור כתב־יד מינכן מקושר ל-Bayerische Staatsbibliothek/MDZ. תנאי BSB קובעים ששימוש מסחרי תלוי ב-rights statement של הפריט; קובץ המסומן Public Domain זמין לשימוש חופשי. לא נבדק עדיין הסימון הספציפי של 27a.
 - דפוס בומברג מקושר ל-NLI Rosetta, אך התאמת פריט/זכויות עבור 27a לא נסגרה.
 - אין ייבוא, אין תמלול חדש, אין החלפת מקור ואין הרשאת אימון. פרטי הבדיקה ב-`BAVA_METZIA_27A1_ALTERNATIVE_PD_SCAN_AUDIT_2026-12-31.md`.
+
+## עדכון מקור חשוב — כתב־יד מינכן 95 / BSB, 27a:1 — 31.12.2026
+
+- Sefaria API החזיר מיפוי מדויק לכתב־יד מינכן 95: page ID `Cod. hebr. 95 pg. 0598`, וה-API מציין שהעמוד כולל את `Bava Metzia 27a:1`.
+- BSB מזהה את אותו עותק כאובייקט `bsb00003409`, Cod.hebr.95, משנת 1342. מניפסט BSB הפרטני מציג `Public Domain Mark 1.0`; ה-`requiredStatement` מזהה את Bayerische Staatsbibliothek כמחזיקה וכמבצעת הדיגיטציה.
+- Sefaria page 0598 הותאם ל-BSB canvas 598, תווית 297v (0598). קובץ התמונה הישיר מ-BSB הושווה לקובץ Sefaria: 1,400 RANSAC inliers מתוך 1,433 התאמות SIFT, עם התאמה חזקה של אותה תמונת עמוד.
+- זהו מועמד חלופי מועדף לשכבת הסריקה מבחינת זכויות. **לא** בוצע תמלול/קולציה תו־לתו של 27a:1 מתוך כתב־היד, ולכן המקור נשאר pending ואינו מורשה לאימון.
+- דפוס בומברג 1523 ודפוס וילנא–ראם 1880–86 ממופים גם הם ב-Sefaria ל-27a:1; עוגני הדפים נבדקו חזותית. זכויות בומברג ברמת התמונה נותרו בלתי סגורות. מניפסט NLI של וילנא–ראם מציג PD Free Use, אך canvases NLI שנבדקו לא הותאמו לתמונת Sefaria Romm; אין להעתיק את רישיון המניפסט לתמונה שאינה ממופה חד-חד-ערכית.
+- דוח מלא: `BAVA_METZIA_27A1_SEFARIA_WITNESSES_VISUAL_RIGHTS_AUDIT_2026-12-31.md`.
+- ריצה: [53040321416](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53040321416), artifact `18361236596`.
+- אין ייבוא, אין שינוי split, אין גישה ל-Blind/Test, אין אימון ואין שינוי משקולות.
