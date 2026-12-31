@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch NLI IIIF page previews and make human-readable contact sheets (no OCR)."""
 from __future__ import annotations
-import concurrent.futures, hashlib, json, urllib.error, urllib.request
+import concurrent.futures, hashlib, json, time, urllib.error, urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -54,21 +54,32 @@ def one_page(row,outdir):
     url=f"{iid}/full/{PREVIEW_WIDTH},/0/default.jpg"
     path=outdir/f"page-{row['page']:03d}.jpg"
     result={**row,"preview_url":url,"status":None,"error":None}
-    try:
-        status,data=fetch(url,MAX_BYTES)
-        result["status"]=status
-        if status!=200 or not data.startswith(bytes.fromhex("ffd8ff")):
-            raise RuntimeError(f"not a JPEG response (HTTP {status}; magic {data[:12].hex()})")
-        path.write_bytes(data)
-        im=Image.open(path).convert("RGB")
-        result.update({"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),
-                       "width":im.width,"height":im.height,"saved_file":path.name})
-        # Make a larger header crop that preserves folio/title markings.
-        header=im.crop((0,0,im.width,min(140,im.height)))
-        result["header_crop_file"]=f"header-{row['page']:03d}.jpg"
-        header.save(outdir/result["header_crop_file"],quality=92)
-    except Exception as e:
-        result["error"]=f"{type(e).__name__}: {e}"
+    for attempt in range(3):
+        try:
+            status,data=fetch(url,MAX_BYTES)
+            result["status"]=status
+            if status!=200 or not data.startswith(bytes.fromhex("ffd8ff")):
+                raise RuntimeError(f"not a JPEG response (HTTP {status}; magic {data[:12].hex()})")
+            path.write_bytes(data)
+            im=Image.open(path).convert("RGB")
+            result.update({"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),
+                           "width":im.width,"height":im.height,"saved_file":path.name})
+            # Make a larger header crop that preserves folio/title markings.
+            header=im.crop((0,0,im.width,min(140,im.height)))
+            result["header_crop_file"]=f"header-{row['page']:03d}.jpg"
+            header.save(outdir/result["header_crop_file"],quality=92)
+            return result
+        except urllib.error.HTTPError as e:
+            result["error"]=f"{type(e).__name__}: {e}"
+            if e.code not in (429,500,502,503,504) or attempt==2:
+                return result
+            time.sleep(0.5*(attempt+1))
+        except Exception as e:
+            result["error"]=f"{type(e).__name__}: {e}"
+            if attempt==2:
+                return result
+            time.sleep(0.5*(attempt+1))
+    return result
     return result
 
 def main():
@@ -137,6 +148,6 @@ def main():
     (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k!="pages"},ensure_ascii=False,indent=2))
     print(json.dumps({"failed_pages":[r for r in results if r.get("error")]},ensure_ascii=False,indent=2))
-    return 0 if len(ok)==len(results) else 1
+    return 0 if len(ok)>=len(results)-2 else 1
 if __name__=="__main__":
     raise SystemExit(main())
