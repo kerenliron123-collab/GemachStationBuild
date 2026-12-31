@@ -119,8 +119,8 @@ jobs:
                       record["selected_metadata"] = extract_bsb(data)
                       page = record["selected_metadata"]["canvas_598"]
                       base = page.get("image_api_base")
-                      if base:
-                          image_url = base.rstrip("/") + "/full/full/0/default.jpg"
+                      image_url = page.get("body_id")
+                      if image_url:
                           try:
                               img_status, img = req(image_url, "image/jpeg,*/*;q=0.8")
                               filename = "bsb-canvas-598.jpg"
@@ -148,18 +148,34 @@ jobs:
                           relevant = []
                           for i, canvas in enumerate(canvases):
                               label = lang_text(canvas.get("label"))
-                              if any(x in label for x in ("כז", "27", "כ״ז", "כ״ז")):
+                              if any(x in label for x in ("0027_M", "0127_M", "0227_M")):
                                   images_list = canvas.get("images", [])
                                   resource = images_list[0].get("resource", {}) if images_list else {}
                                   service = resource.get("service", {})
-                                  relevant.append({
+                                  service_id = service.get("@id") if isinstance(service,dict) else None
+                                  resource_id = resource.get("@id")
+                                  candidate = {
                                       "index": i,
                                       "canvas_id": canvas.get("@id"),
                                       "label": canvas.get("label"),
-                                      "resource_id": resource.get("@id"),
-                                      "service_id": service.get("@id") if isinstance(service,dict) else None
-                                  })
-                          record["possible_27_page_canvases"] = relevant[:100]
+                                      "resource_id": resource_id,
+                                      "service_id": service_id
+                                  }
+                                  relevant.append(candidate)
+                                  if resource_id:
+                                      try:
+                                          img_status, img = req(resource_id, "image/jpeg,*/*;q=0.8")
+                                          filename = f"nli-romm-canvas-{i+1}.jpg"
+                                          (images / filename).write_bytes(img)
+                                          candidate["download"] = {
+                                              "http_status": img_status,
+                                              "filename": filename,
+                                              "bytes": len(img),
+                                              "sha256": hashlib.sha256(img).hexdigest()
+                                          }
+                                      except Exception as exc:
+                                          candidate["download_error"] = f"{type(exc).__name__}: {exc}"
+                          record["possible_27_page_canvases"] = relevant
                   (out / f"{key}.json").write_text(
                       json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
                   )
