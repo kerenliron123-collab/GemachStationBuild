@@ -146,7 +146,7 @@ Continue SFT data reconciliation and full trainer-preflight compatibility on the
 
 לאחר סגירת 20 הזוגות נבדקו שלושת ה-artifacts המקוריים, קוד בחירת המקור, SHA-256, הזרקת הזיכרון, Strict Fidelity ו-abstention. נמצאו 5 מקרי Memory-only, 3 מקרי כשל משותף ו-12 מקרי הצלחה בשתי הזרועות; לא נמצא mismatch של SHA או דליפת זיכרון בין זוגות.
 
-בענף המחקר החדש `torah-ws2-memory-diagnostics-20261231` תוקנו דריסות שקטות של מזהי מקור/אישור כפולים, הוחלו דגלי holdout/Blind על כל סוגי רשומות הזיכרון, ונוספו אבחוני abstention/dedup ובדיקות רגרסיה. התיקונים הם integrity/fail-closed בלבד ואינם טענה לשיפור איכות שנמדד.
+בענף המחקר החדש `torah-ws2-memory-diagnostics-20261231` תוקנו דריסות שקטות של מזהי מקור/אישור כפולים, הוחלו דגלי holdout/Blind על כל סוגי רשומות הזיכרון, ונוספו אבחוני abstention/dedup ובדיקות רגרסיה. תיקוני הקוד עברו CI בהצלחה ב-run `53002980116`: Node tests, `py_compile` ו-72 בדיקות Python. התיקונים הם integrity/fail-closed בלבד ואינם טענה לשיפור איכות שנמדד.
 
 דוח מלא: `MEMORY_RETRIEVAL_DIAGNOSTIC_2026-12-31.md`. פרוטוקול הניסוי הבא: `NEXT_BLIND_CONFIRMATORY_PROTOCOL_2026-12-31.md` — 60 מקורות חדשים, 12 בכל אחד מחמישה תחומים. נכון לעדכון זה אין מקורות חדשים בעלי הרשאות inference ו-Blind מלאות, ולכן אין להפעיל ניסוי חדש.
 
