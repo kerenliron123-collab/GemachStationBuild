@@ -189,3 +189,14 @@
 
 זה מאמת נוכחות מסכת בבא מציעא בעדים אלה ברמת המסכת, אך **אינו** נותן מיקום עלה/עמוד ל-27a:1, צילום מדויק או רישיון שימוש לקובץ דיגיטלי. מקור הטבלה:
 https://bavli.genizah.org/Content/pdfFile/Introductions_B/Introductions_Eng/Complete%20Manuscripts%20-%20by%20tractate.pdf
+
+## מגבלת שימוש בפורטל FJMS / Hachi Garsinan — 31.12.2026
+
+תנאי השימוש של FJMS (https://fjms.genizah.org/) נבדקו ישירות:
+- השימוש במידע המוצג בפורטל מוגבל ללימוד ולמחקר אישי; תנאי הפורטל אוסרים שימוש מסחרי.
+- התמונות הדיגיטליות שייכות לבעלים המצוינים בפורטל, וכל הורדה, אחסון, העתקה, הדפסה, שכפול, פרסום או העברה של תמונה מחייבים הסכמה כתובה של בעלי התמונה ושל FJMS.
+- זכויות היוצרים בנתונים נלווים — זיהויים, תעתיקים, נתונים קטלוגיים, תרגומים וצירופים — שייכות למחברים/לבעלי הזכויות המתאימים.
+- לכן טבלת "Complete manuscripts, by tractate" שימשה כאן רק לאיתור ביבליוגרפי של עדים המכילים את בבא מציעא. לא הורדו תמונות או תעתיקים מהפורטל, לא הועתקו לנתוני אימון, ואין הרשאה לשימוש מסחרי בנתוניו.
+- גם אם כתב־היד המקורי או צילום מוסדי אחר מסומן Public Domain, אין להעתיק אוטומטית את ההרשאה לתמונת FJMS או לתעתיק FJMS.
+
+החלטה: FJMS images/transcriptions/catalog data — excluded from commercial training absent separate written permission from all relevant rights holders and FJMS. אין שינוי בהחלטת מקור Bava Metzia; `training_authorized=false`.
