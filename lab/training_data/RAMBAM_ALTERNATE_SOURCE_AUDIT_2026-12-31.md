@@ -108,3 +108,26 @@ A search for the Beit Habechirah 4:1 opening wording also returned a hit near th
 ### Decision
 
 Keep the four candidates in `candidate_scan_only_pending_text_mapping`. No page-level source bundle or source-text hash was created. No target passage was extracted into JSONL, and no Train/Validation/Test partition was changed. Before a source can advance, the precise scan page must be visually compared against the Rambam's base-text column; commentator columns, marginalia, headers, and later editorial layers must remain excluded. Rights clearance remains a separate gate.
+
+## 9. Visual scan-page confirmation — Yesodei HaTorah 5:1 — 31 December 2026
+
+A page-level visual check was completed through the page image linked from the Commons/Wikisource file record:
+
+- Scan candidate: Wikimedia Commons file `משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf`, source record HebrewBooks item 39979.
+- Commons file metadata describes this as volume I, part 1, 381 pages, 34.32 MB, dated 1900, and explicitly says the content for volume I is supplied from a later mechanical reprint because the IA copy of the Warsaw–Vilna set is missing volume I.
+- Wikisource page: `עמוד:משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf/25`.
+- PDF page index: 25 (one-based PDF page number as displayed in the page title).
+- Printed page marker visible in the scan image: **10**.
+- The page image visibly contains the running heading for Hilkhot Yesodei HaTorah, the chapter heading **פרק חמישי**, and the opening of halakhah 1, beginning **כל בית ישראל מצווין על קדוש השם הגדול הזה**. This is a visual identification of the requested passage on the exact page, not merely a text-layer search hit.
+- The page image also shows adjacent commentary material in separate areas/columns. The Rambam base-text area is visually distinguishable, but no geometric extraction/bounding boxes or text extraction were performed.
+
+### Remaining conditions
+
+1. The exact title page/colophon of the mechanical reprint still needs visual examination to identify the printed edition, printer and date. Commons' date field and its file label are not enough to close that bibliographic issue.
+2. The complete PDF was not obtained locally; no PDF SHA-256 was calculated. The visual check used the linked 500-pixel page image, not a local full-resolution rendering.
+3. The base Rambam text has not been extracted or hashed. Commentary, marginalia, headings and later editorial matter have not been separated into a deterministic extraction recipe.
+4. Commons labels the scan Public Domain / Public Domain Mark 1.0, but this candidate remains a scan-only route until its exact edition and text layer are reconciled.
+
+### Decision
+
+Upgrade only the page-mapping sub-status for Yesodei HaTorah 5:1 to `visual_page_match_confirmed`. Keep source status `candidate_scan_only_pending_edition_and_layer_audit`; keep `training_authorized=false`, `dataset_imported=false`, and `source_text_hash=not_created`. No training data, hashes, partition membership or model weights were changed.
