@@ -258,5 +258,36 @@ class Tests(unittest.TestCase):
         }
         self.assertEqual(select_margin(report)["selected_margin"], 1.0)
 
+    def test_tosafot_and_tanakh_lanes_are_accepted_and_preserved(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            rows = []
+            for domain in ("tosafot_reading", "tanakh_reading"):
+                for i in range(12):
+                    wav = root / f"{domain}-{i}.wav"
+                    wav.write_bytes(b"RIFF" + bytes([i]))
+                    rows.append({
+                        "audio_path": str(wav), "transcript": "אמר רב פלוני",
+                        "duration_seconds": 2, "domain": domain,
+                        "dataset": "licensed-fixture", "license": "CC-BY-4.0",
+                        "rights_confirmed": True, "labels_verified": True,
+                        "recording_id": f"{domain}-recording-{i}",
+                    })
+            inp = root / "in.jsonl"
+            inp.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in rows), encoding="utf-8")
+            out = root / "out"
+            prepare(Namespace(input=inp, audio_root=None, output=out, max_duration=20,
+                              min_quality=0, seed=42, split_mode="recording"))
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["accepted"], 24)
+            domains = set()
+            for name in ("train.tsv", "val.tsv"):
+                with (out / name).open(encoding="utf-8", newline="") as handle:
+                    domains.update(row["domain"] for row in csv.DictReader(handle, delimiter="\t"))
+            for line in (out / "test.jsonl").read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    domains.add(json.loads(line)["domain"])
+            self.assertEqual(domains, {"tosafot_reading", "tanakh_reading"})
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
