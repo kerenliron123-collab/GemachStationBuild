@@ -181,6 +181,7 @@ def fetch_imageinfo(
                 "credit_as_listed": field("Credit"),
                 "source_as_listed": field("ImageDescription"),
                 "date_original_as_listed": field("DateTimeOriginal"),
+                "duration_as_listed_raw": field("Length"),
                 "license_short_name_raw": field("LicenseShortName"),
                 "license_url_raw": field("LicenseUrl"),
                 "usage_terms_raw": field("UsageTerms"),
@@ -280,8 +281,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "mime_type_distribution": dict(sorted(mime_counts.items())),
         "tractate_hints_from_filenames": dict(sorted(tractate_counts.items())),
         "classification_distribution": dict(sorted(status_counts.items())),
-        "imageinfo_missing_count": sum(
-            1 for row in rows if row.get("commons_metadata_status") != "metadata_found"
+        "candidate_imageinfo_missing_count": sum(
+            1 for row in candidate_rows if row.get("commons_metadata_status") != "metadata_found"
         ),
         "rights_approved_count": 0,
         "training_approved_count": 0,
@@ -301,15 +302,27 @@ def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
             handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
 
 
+def select_candidate_titles(uploader_rows: list[dict[str, Any]]) -> list[str]:
+    """Select only audio files with a Tosafot filename signal for expensive file-page metadata."""
+    return [
+        item["title"]
+        for item in uploader_rows
+        if classify_file(item["title"], item.get("mime")).get("is_tosafot_filename_candidate")
+    ]
+
+
 def build_inventory(output_dir: Path) -> dict[str, Any]:
     uploader_rows = fetch_user_file_rows()
-    titles = [row["title"] for row in uploader_rows]
-    metadata = fetch_imageinfo(titles, batch_size=10)
+    # All uploader rows are retained with cheap allimages metadata. The expensive
+    # extmetadata request is restricted to plausible Tosafot audio candidates.
+    candidate_titles = select_candidate_titles(uploader_rows)
+    metadata = fetch_imageinfo(candidate_titles, batch_size=10)
     rows = assemble_rows(uploader_rows, metadata)
     candidates = [row for row in rows if row["is_tosafot_filename_candidate"]]
     write_jsonl(output_dir / "uploader_media_metadata.jsonl", rows)
     write_jsonl(output_dir / "tosafot_audio_candidates.jsonl", candidates)
     report = summarize(rows)
+    report["file_page_metadata_requested_count"] = len(candidate_titles)
     report["candidate_sample_titles"] = [
         row["commons_file_title"] for row in candidates[:25]
     ]
