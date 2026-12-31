@@ -46,6 +46,7 @@ jobs:
           assert pending["training_authorized_records"] == 0
           assert pending["pending_records_authorized_by_this_record"] is False
           gates = record["execution_gates"]
+          assert gates["project_authorization_record_integration_complete"] is True
           assert gates["blind_quality_gate_passed"] is False
           assert gates["execution_eligible_now"] is False
           assert record["current_state"]["training_started"] is False
