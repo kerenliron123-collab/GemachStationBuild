@@ -45,3 +45,16 @@ Once the five separate read-only permissions are explicitly authorized, the rema
 ## File handling
 
 The local review HTML is blind-review-15-pairs.html. It is intentionally not stored in the public repository. Only this status report is committed on the isolated research branch.
+
+
+## Follow-up — rating intake safeguards and regenerated owner mapping — 31 December 2026
+
+- The reviewer HTML and private owner key were regenerated together from the two original completed experiment artifacts. A fresh 255-bit random seed was used. No arm mapping was inferred from candidate text equality; this is important because some baseline/memory candidate strings can be identical.
+- Exact source-text SHA-256 values were checked against the 15 separately approved private-blind permission records before adding them to the new randomized pair packet.
+- The regenerated reviewer HTML has exactly 30 unique blind IDs across 15 pairs. It contains no source IDs, source approval IDs, arm labels, model names, prompt names, experiment IDs, or memory-injection metadata.
+- The separate owner-only key contains the exact A/B-to-arm mapping and is stored outside the public repository with restrictive local file permissions. It must never be shared with the reviewer. No source text is included in the key.
+- Updated `apply_blind_reviews.py` to fail closed before unblinding unless every reviewer has rated every blind ID in the packet, and to verify each pair maps exactly one A and one B to one baseline and one memory arm.
+- Added a regression test that proves an incomplete rating packet is rejected.
+- GitHub Actions [run 52954630677](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52954630677) completed **SUCCESS** on the isolated review branch. Compilation, permission validation, blind packet/private-page unit tests, scorecard tests, and isolated Stage C synthetic regression tests all passed.
+- No human ratings have been received yet. The 15-pair packet remains diagnostic only and cannot support a general positive quality claim before 20 complete paired sources and the predefined confidence rule.
+- No runtime retrieval was performed for the five pending Rambam passages. Their separate exact-source read-only retrieval permissions remain pending explicit approval. No SFT, LoRA, rewriting, training or weight updates occurred.
