@@ -104,3 +104,14 @@
 - דוחות: artifacts `18353771688`, `18353728719`, `18353388762`.
 
 אין שינוי בהחלטות זכויות, אין ייבוא טקסט, אין מחיצות/Blind/weights. כתב־יד רייטי נשאר חלופת זכויות חיובית עם תמונת עמוד אחת שהושגה, אך עדיין pending להורדת הפריט המלא, מיפוי עלים מלא ותעתיק תווים.
+
+
+## תוספת — רייטי: רזולוציה מרבית ובדיקת מסלולי NLI — 31.12.2026
+
+- תמונת `FL138572573` הושגה דרך Image API ברוחב המרבי המדווח, 5247×7356. גודל JPEG: 5,509,316 bytes; SHA-256: `5f62bd1b10fd27598323c7e576c48b57b828fd3f590644f1bcd2c141451266ba`. זו תמונת IIIF בגודל המרבי, לא קובץ המקור המלא/רצף כתב־היד.
+- בבדיקה חזותית מופיעים שני אזורי טקסט עיקריים וסימונים לטיניים עליונים, הנראים בקירוב כ-`PAG. 72B–73A` וכ-`PAG 72A–72B`. נשמרו כרמזי איתור בלתי מאומתים בלבד; אין מיפוי עלים/דפים סופי, וכמה אזורים פגועים או מרוחים.
+- מסלול Rosetta stream ישיר נחסם ב-HTTP 403 עם דף `Security Check`; לא הורד PDF/קובץ מקור. הרצה [53024965247](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53024965247), artifact `18354222582`.
+- בדיקת שני נתיבי NLI Presentation API המתועדים: נתיב `RecordId` החזיר 404 גם ב-HTTP וגם ב-HTTPS; נתיב `DOCID` החזיר 403 בשניהם. לא התקבל Manifest. הרצה [53025320221](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53025320221), artifact `18353678025`.
+- ארבע שאילתות דרך Search API של NLI נחסמו ב-HTTP 429; לא הוחזר RecordId/PNX מזהה. הרצה [53025487542](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53025487542), artifact `18354767916`.
+- הרצת רזולוציית Image API המקסימלית הצליחה: [53025050287](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53025050287), artifact `18353872674`.
+- החלטת המקור אינה משתנה: `pending`, `training_authorized=false`, `dataset_imported=false`. אין להוסיף את כתב־היד ל-SFT לפני קבלת רצף/מיפוי עמודים, קולציה מדויקת, והשלמת החלטת המקור הפרטנית.
