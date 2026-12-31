@@ -47,9 +47,11 @@
     if (record.record_type === 'approved_runtime_source_memory') {
       if (!record.runtime_retrieval_approved_by || !record.runtime_retrieval_approved_at ||
           !record.runtime_retrieval_approval_evidence) problems.push('runtime_approval_evidence_missing');
-      if (record.private_blind_holdout_eligible !== false || record.blind_evaluation_allowed !== false) {
-        problems.push('evaluation_scope_not_locked');
-      }
+    }
+    // Holdout/evaluation isolation is mandatory for every memory record type,
+    // not only runtime records. Do not allow public-domain labels to bypass it.
+    if (record.private_blind_holdout_eligible !== false || record.blind_evaluation_allowed !== false) {
+      problems.push('evaluation_scope_not_locked');
     }
     if (record.runtime_retrieval_allowed !== true) problems.push('retrieval_not_allowed');
     if (record.sft_eligible !== false || record.lora_eligible !== false) problems.push('training_flag_not_locked');
@@ -78,9 +80,28 @@
     const ambiguous = new Set();
     const accepted = [];
     const rejected = [];
+    const sourceIdCounts = new Map();
+    const approvalIdCounts = new Map();
+    for (const candidate of records) {
+      if (!candidate || typeof candidate !== 'object') continue;
+      for (const [field, counts] of [
+        ['source_id', sourceIdCounts],
+        ['approval_id', approvalIdCounts]
+      ]) {
+        const identity = String(candidate[field] || '').trim();
+        if (identity) counts.set(identity, (counts.get(identity) || 0) + 1);
+      }
+    }
 
     for (const candidate of records) {
-      const problems = recordProblems(candidate);
+      const identityProblems = [];
+      if (candidate && typeof candidate === 'object') {
+        const sourceId = String(candidate.source_id || '').trim();
+        const approvalId = String(candidate.approval_id || '').trim();
+        if (sourceId && sourceIdCounts.get(sourceId) > 1) identityProblems.push('duplicate_source_id');
+        if (approvalId && approvalIdCounts.get(approvalId) > 1) identityProblems.push('duplicate_approval_id');
+      }
+      const problems = recordProblems(candidate).concat(identityProblems);
       if (problems.length) {
         rejected.push({ source_id: candidate && candidate.source_id || null, reasons: problems });
         continue;
