@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "records_checked": 45074,
+  "source_rows": 45074,
+  "language_counts": {"he": 22537, "en": 22537},
+  "split_counts": {"train": 38444, "validation": 6630},
+  "unique_book_files": 39,
+  "ketiv_qere_variant_counts": {
+    "no_ketiv_qere_elements_in_verse": 42948,
+    "ketiv_qere_present_preserved_separately": 2126
+  },
+  "field_checks": {
+    "prompt_id_equals_example_id_pass": 45074,
+    "record_id_formula_pass": 45074,
+    "source_id_pass": 45074,
+    "language_reference_pass": 45074,
+    "archive_sha_pass": 45074,
+    "source_book_file_pass": 45074,
+    "source_book_sha_pass": 45074,
+    "verse_xml_sha_pass": 45074,
+    "attribution_provenance_pass": 45074,
+    "publisher_permission_provenance_pass": 45074,
+    "dataset_preparation_authorized_pass": 45074,
+    "training_execution_not_authorized_in_source_package_pass": 45074,
+    "split_identity_pass": 45074,
+    "variant_status_pass": 45074,
+    "source_file_matches_archive_prefix_pass": 45074
+  },
+  "errors": 0,
+  "permission_conclusion": "publisher permission and user dataset-preparation authorization are true for every record; training execution authorization is false for every record in the artifact",
+  "attribution_conclusion": "exact required Tanach.us UXLC attribution is present and matched on every record"
+}
