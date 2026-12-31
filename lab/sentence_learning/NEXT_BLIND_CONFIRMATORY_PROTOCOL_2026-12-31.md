@@ -261,3 +261,13 @@ NLI record `NNL_ALEPH990013343330205171`:
 A draft request file `NLI_BRAGADIN_1550_VOLUME2_SCAN_REQUEST_2026-12-31.md` was created to ask NLI for the volume II download/Manifest/PID/page list and confirmation that the Public Domain terms cover the volume. **Not sent.**
 
 No source is added yet to Train/Blind. 0/60 sources with all approvals; no OCR, hash, retrieval, inference, blind run, GPU or training.
+
+
+## Folio-level audit cues for Bragadin 1550 Volume II — 31 December 2026
+
+- Winner's Lot 34 describes the part containing Kinyan, Mishpatim, Shoftim and Sefer HaMitzvot at printed folios 586–767, followed by [1] 2–41 leaves.
+- Sotheby's Lot 168, linked to NLI record 990013343330205171 (volumeItem=1 link), describes volume II as Hafla'ah–Shoftim, 376 folios, printed range [393]–[768].
+- Sotheby's reports censorship/repair issues at folios 395, 491, 512, 541, 564, 579–580, 582–583, 642, 648–649, 672, 713, 728, 746, 750, 762–763.
+- Folio 586–767 is a bibliographic navigation cue for the Kinyan-through-Shoftim section, not proof that Hilchot Avadim begins at folio 586 and not an image/page index.
+
+When volume II is obtained, map Nezikin→Kinyan transition, title of Hilchot Avadim, and each folio recto/verso to the image/Canvas index. Inspect catalogued damaged/expurgated folios before text extraction and hashing. No new source is approved until scan identity, exact pages, text, SHA, attribution and permission records close.
