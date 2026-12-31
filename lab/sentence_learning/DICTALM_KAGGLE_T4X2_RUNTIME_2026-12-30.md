@@ -107,3 +107,11 @@ python lab/sentence_learning/dictalm_t4x2_load_smoke.py \
 - ריצת GitHub `52832050601` היא `cancelled`, לא `success`; שלב הורדת הדוח בוטל ולא נוצר ארטיפקט GitHub. תוצאת הטעינה נשארת PASS לפי קובץ ה־JSON המלא שנלכד מ־Kaggle והתחייב למאגר.
 - נוסף מאמת סטטי לדוח, תשע בדיקות יחידה ו־workflow פעיל `.github/workflows/dictalm-t4x2-evidence-validation.yml`. הוא לא מתחבר ל־Kaggle ולא מפעיל GPU.
 - עדיין לא נצפתה ריצת CI עבור ה־workflow החדש; אין לטעון שהוא עבר עד שתתקבל תוצאה מרוחקת.
+
+
+## אימות CI נוסף — 31 בדצמבר 2026
+
+- [Run 52958415946](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52958415946): הצלחה. המאמת הסטטי לדוח ה־JSON עבר קומפילציה, תשע בדיקות יחידה ואימות של הדוח השמור; ארטיפקט [18326769033](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52958415946/artifacts/18326769033) נשמר.
+- [Run 52958567278](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52958567278): הצלחה בבדיקת סביבת התוכנה/API על CPU. בדיקה זו השתמשה במודל דמה קטן בלבד לצורך יצירת SFTTrainer; לא הורדו משקולות DictaLM האמיתיות, לא נטענו נתוני המקור ולא נקרא `trainer.train()`.
+- ריצת האיסוף `52832050601` הסתיימה `cancelled` ולא העלתה ארטיפקט. תוצאת הטעינה עצמה נשענת על דוח Kaggle השמור, אשר אומת בנפרד ב־CI הסטטי.
+- אין להסיק מכך מוכנות לאימון: הרשאות הפרויקט ושער האיכות העיוור נשארים תנאי NO-GO נפרדים.
