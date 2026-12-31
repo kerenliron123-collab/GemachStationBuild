@@ -99,3 +99,38 @@ For all 390 joined candidate file records, the earlier individual Commons file-p
 This join links the existing per-file Commons metadata to the 390 Sefaria reference candidates. It does not re-open the 390 Commons pages in this pass, provide a project-side legal authorization, establish recording independence, or approve any file for training. The audio rights evidence remains separate from the Sefaria Public Domain text-layer metadata.
 
 The 55-row parser-recovery queue is documented in `lab/asr_stage_c/MEIRUSHULI_FILENAME_PARSE_RECOVERY_55_2026-12-31.md` (linked author-page distribution: Shabbat 32, Pesachim 9, Eruvin 7, Berakhot 7). No inferred daf/side was added.
+
+
+## Final closure of all 692 parseable unique daf/side pages — 31 December 2026
+
+The follow-on exclusion-aware mapping has now completed successfully: [Actions 53036170110](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53036170110), artifact [18359172933](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53036170110/artifacts/18359172933), SHA-256 `2029b8786eb104df811235ceedb32406999fca53955bc248db39adf0b0b1416d`. It queried only the 302 pages absent from the previous 390-page artifact.
+
+Combined result across both non-overlapping artifacts: **692 unique pages / 644 exact canonical refs with segment-level Public Domain verification / 48 pending** (35 no exact incipit match; 13 multi-segment ambiguity). Exact locator rate: 93.1%.
+
+| Tractate | Unique pages | Exact segment + PD | Pending |
+|---|---:|---:|---:|
+| Shabbat | 278 | 260 | 18 |
+| Eruvin | 200 | 189 | 11 |
+| Pesachim | 124 | 120 | 4 |
+| Berakhot | 90 | 75 | 15 |
+| Total | 692 | 644 | 48 |
+
+The 390-page and 302-page artifact sets have zero overlap in Commons SHA-1, filename and daf/side ref. Among the 644 exact successes, each has one canonical Sefaria reference, a Hebrew-segment SHA-256 and separate per-segment metadata stating Hebrew `Vilna Edition`, NLI catalogue source `NNL_ALEPH001300957`, and `Public Domain`. No canonical ref duplicates another.
+
+The entire 692-row set also joins by Commons SHA-1 to 692/692 rows in the original Commons metadata inventory: author `מאירושולי`, credit `Own work`, license label `CC0`, file page URL present. The per-file audio status remains `cc0_metadata_observed_pending_project_review`; project training approvals remain 0. No audio payloads were downloaded/listened to; no local audio SHA-256, human alignment, or split assignment exists.
+
+The 55 marker rows that the current strict parser cannot resolve remain in the separate recovery queue (`MEIRUSHULI_FILENAME_PARSE_RECOVERY_55_2026-12-31.md`). They are not additional distinct known daf pages until the parser and page locator are safely resolved. This closes the current well-parsed 692-page mapping scope; do not continue broad duplicate mapping.
+
+Full combined report: `lab/asr_stage_c/MEIRUSHULI_SEFARIA_COMPLETE_692_PAGE_CROSSWALK_2026-12-31.md`. Machine-level 390+302 details: `MEIRUSHULI_SEFARIA_UNIQUE_PAGE_COVERAGE_2026-12-31.md` and the two Actions artifacts.
+
+### CI after parser/exclusion updates
+
+Stage-C [run 53036648072](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53036648072) passed 151 Python tests, 88 Node tests, and Python compileall. Browser/extension live E2E [run 53036648184](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53036648184) passed Chromium smoke and live E2E against pinned read-only editor; logs report `model_inference=false` and `production_files_modified=false`.
+
+### Next work — leave locator discovery and move to bounded audio review
+
+1. Select a small, balanced shortlist from the 644 exact-reference candidates; one per daf/source label and avoid repeated original recording sessions.
+2. Re-open the individual Commons page for each selected file and verify its own author/source/license/Commons SHA-1/size before acquisition. The previous 692-row join is metadata evidence, not a fresh page re-open or a project-side permission.
+3. Acquire only individually cleared files, record local SHA-256 and ffprobe metadata; no model inference yet.
+4. Full listening and blind human alignment to the pinned Sefaria segment remain necessary. A matching incipit is only a locator, not complete audio/text verification.
+5. Do not admit any candidate to Train/Validation/Test or change weights before these gates close. Keep this separate `tosafot_reading` lane; it does not establish spontaneous Gemara-shiur speaker diversity or a blind benchmark.
