@@ -74,3 +74,57 @@ The following are JPEG previews returned by the BookReader image endpoint at `sc
 ## 6. Global execution controls
 
 The blind quality gate remains closed: 6 Memory wins, 2 Baseline wins, 12 ties; paired mean +0.20; 95% CI [−0.05, +0.45]. No training, LoRA, weight update, Blind/Test access, production change, or merge was performed.
+
+
+## 7. Exact 27a:1 text anchor — visually matched — 31 December 2026
+
+### Source-version control
+
+Sefaria's reference page identifies the selected version as **Wikisource Talmud Bavli**, source `he.wikisource.org`, with license **CC-BY-SA**. The Hebrew segment shown for Bava Metzia 27a:1 is:
+
+`בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר וכן תני תנא קמיה דרב נחמן ל"ש אלא בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר`
+
+The string is 125 Hebrew/Latin characters including spaces and the abbreviation quote. Its SHA-256 is exactly:
+
+`86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766`
+
+This is the same SHA-256 already preserved in the source-rights record. The Sefaria page's version, source and license metadata are cited separately; the source string was used only as a collation reference.
+
+### Scan comparison
+
+- The opened BookReader JPEG preview for leaf 61 (1634×2584, `scale=2`) displays the complete 27a:1 segment in the large central Gemara text column near the top of the page.
+- Visual line sequence matches: `בלוקח מן התגר ... וכן תני תנא קמיה דרב נחמן ... ל"ש אלא בלוקח מן התגר ... חייב להחזיר`. The next printed text begins the following segment, `א"ל רב נחמן`.
+- Scan preview SHA-256: `12c7e054ac1ca63f06a71f3c8dea713a40456649041f06f6221803e23c6caa12`.
+- The page marker and neighboring daf headers independently bracket the location: leaf 59 = כו, leaf 61 = כז, leaf 63 = כח.
+- The match was made by visual inspection of the original BookReader scan preview, not by accepting OCR as source text. No OCR output was turned into a transcript.
+- This closes the **folio/page-location and exact passage-anchor** part of the task. It does not create a new independent transcription of the 1882 scan or establish digital-scan rights.
+
+### Rights review — latest
+
+- Internet Archive's official rights guidance says it does not guarantee the copyright status of collection items or the information supplied on their item/collection pages; users must ensure their use is lawful. It explains that an uploader may provide a rights statement or a `licenseurl`; no such per-item license/rights field was found in the inspected metadata for this exact record.
+- Duke's general Permission & Attribution page applies to materials on Duke Libraries websites and distinguishes non-commercial website use from commercial uses requiring advance permission. It is not, by itself, a license statement attached to this Internet Archive item.
+- Duke's Rubenstein rights guidance says it does not require permission for materials labeled public domain/no copyright, but that if Duke owns copyright interests, a contract may be needed; where Duke does not own the copyright, the user must identify the relevant rights holder. The specific IA item has not been matched to a Duke item-level rights declaration or a specific rights statement.
+- The 1882 publication date is relevant bibliographic evidence but is not substituted for an item-level scan rights record or a jurisdiction-specific determination. The parent IA collection's PDM label and the separate NLI Romm PD catalog record have not been proven to apply one-to-one to this exact Duke IA volume.
+- No rights-holder inquiry was sent and no written permission was received.
+
+### Decision
+
+| Check | Status |
+|---|---|
+| Exact volume and edition identification | Verified |
+| Daf 27a page location | Visually verified — BookReader leaf 61 |
+| Exact 27a:1 segment visually matched | <strong>Verified</strong> |
+| Existing source SHA-256 reproduced | Verified |
+| Independent scan transcription created | No |
+| Individual IA scan rights / attribution | Pending |
+| Commercial AI training / weight-update permission | Not established |
+
+The existing Wikisource record remains `pending`; its CC-BY-SA and Koren segmentation/punctuation issues have not been resolved. The Duke/Romm scan candidate remains **pending rights**; `training_authorized=false`, `dataset_imported=false`, `model_weights_changed=false`. Do not promote or import it.
+
+### Official references
+
+- Sefaria exact reference/version: https://www.sefaria.org/Bava_Metzia.27a.1?lang=bi&vhe=hebrew%7CWikisource_Talmud_Bavli
+- Internet Archive rights guidance: https://archivesupport.zendesk.com/hc/en-us/articles/360014759692-Rights
+- Internet Archive metadata guidance for `licenseurl`: https://internetarchive.readthedocs.io/en/stable/metadata.html
+- Duke Permission & Attribution: https://library.duke.edu/about/reuse-attribution
+- Duke Rubenstein citations, permissions & copyright: https://library.duke.edu/rubenstein/research/citations-and-permissions
