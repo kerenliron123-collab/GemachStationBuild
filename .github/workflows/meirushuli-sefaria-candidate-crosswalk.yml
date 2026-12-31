@@ -1,0 +1,54 @@
+name: Meirushuli to Sefaria Vilna candidate crosswalk
+on:
+  push:
+    branches:
+      - torah-ws4-asr-editor-quality-20261230
+    paths:
+      - lab/asr_stage_c/map_meirushuli_candidates_to_sefaria.py
+      - lab/asr_stage_c/test_map_meirushuli_candidates_to_sefaria.py
+      - .github/workflows/meirushuli-sefaria-candidate-crosswalk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: meirushuli-sefaria-candidate-crosswalk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  crosswalk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests and compile
+        run: |
+          python -m unittest discover -s lab/asr_stage_c -p 'test_map_meirushuli_candidates_to_sefaria.py'
+          python -m compileall -q lab/asr_stage_c
+      - name: Download completed metadata-only Wikisource crosswalk
+        uses: actions/download-artifact@v4
+        with:
+          name: meirushuli-wikisource-crosswalk-53026174391
+          run-id: 53026174391
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: artifacts/wikisource
+      - name: Map a balanced candidate sample to canonical Vilna segments
+        run: |
+          python lab/asr_stage_c/map_meirushuli_candidates_to_sefaria.py \
+            --input artifacts/wikisource/meirushuli_wikisource_text_crosswalk.jsonl \
+            --output artifacts/sefaria/meirushuli_sefaria_segment_crosswalk.jsonl \
+            --per-tractate 25 \
+            --sleep-seconds 0.5
+      - name: Upload metadata-only mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: meirushuli-sefaria-candidate-crosswalk-${{ github.run_id }}
+          path: artifacts/sefaria/
+          if-no-files-found: error
+          retention-days: 30
