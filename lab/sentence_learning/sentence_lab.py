@@ -118,6 +118,34 @@ def parse_json_object(raw: str) -> dict[str, Any]:
 class ChatClient(Protocol):
     model: str
 
+    def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
+        ...
+
+
+class OpenAICompatibleClient:
+    """Local-first adapter for llama.cpp / vLLM / OpenAI-compatible endpoints."""
+
+    def __init__(
+        self,
+        endpoint: str = DEFAULT_ENDPOINT,
+        model: str = DEFAULT_MODEL,
+        timeout: int = 150,
+        allow_remote: bool = False,
+    ) -> None:
+        parsed = urllib.parse.urlparse(endpoint)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError("Endpoint must be a valid HTTP(S) URL.")
+        host = (parsed.hostname or "").lower()
+        if host not in ("127.0.0.1", "localhost", "::1") and not allow_remote:
+            raise ValueError(
+                "Remote model endpoints are disabled by default. "
+                "Use --allow-remote only after reviewing privacy and data handling."
+            )
+        self.endpoint = endpoint
+        self.model = model
+        self.timeout = int(timeout)
+        self.api_key = os.environ.get("SENTENCE_LAB_API_KEY", "").strip()
+
     def complete_with_metadata(
         self, system: str, user: str, temperature: float = 0.2
     ) -> dict[str, Any]:
@@ -184,75 +212,6 @@ class ChatClient(Protocol):
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
         """Backward-compatible text-only interface used by existing callers."""
         return self.complete_with_metadata(system, user, temperature)["content"]
-
-
-class OpenAICompatibleClient:
-    """Local-first adapter for llama.cpp / vLLM / OpenAI-compatible endpoints."""
-
-    def __init__(
-        self,
-        endpoint: str = DEFAULT_ENDPOINT,
-        model: str = DEFAULT_MODEL,
-        timeout: int = 150,
-        allow_remote: bool = False,
-    ) -> None:
-        parsed = urllib.parse.urlparse(endpoint)
-        if parsed.scheme not in ("http", "https") or not parsed.netloc:
-            raise ValueError("Endpoint must be a valid HTTP(S) URL.")
-        host = (parsed.hostname or "").lower()
-        if host not in ("127.0.0.1", "localhost", "::1") and not allow_remote:
-            raise ValueError(
-                "Remote model endpoints are disabled by default. "
-                "Use --allow-remote only after reviewing privacy and data handling."
-            )
-        self.endpoint = endpoint
-        self.model = model
-        self.timeout = int(timeout)
-        self.api_key = os.environ.get("SENTENCE_LAB_API_KEY", "").strip()
-
-    def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
-        body = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            "temperature": float(temperature),
-            "response_format": {"type": "json_object"},
-            "max_tokens": 1800,
-            "stream": False,
-        }
-        headers = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = "Bearer " + self.api_key
-        request = urllib.request.Request(
-            self.endpoint,
-            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:1000]
-            raise RuntimeError(f"Model endpoint returned HTTP {exc.code}: {detail}") from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(
-                f"Cannot reach the local model endpoint at {self.endpoint}: {exc}"
-            ) from exc
-        try:
-            content = payload["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, TypeError) as exc:
-            raise RuntimeError("Model endpoint returned an unexpected chat-completion response.") from exc
-        if isinstance(content, list):
-            content = "".join(
-                str(part.get("text", "")) if isinstance(part, dict) else str(part)
-                for part in content
-            )
-        if not str(content).strip():
-            raise RuntimeError("Model endpoint returned an empty response.")
-        return str(content)
 
 
 class SentenceStore:
