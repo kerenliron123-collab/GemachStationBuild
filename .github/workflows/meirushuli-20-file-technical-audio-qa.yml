@@ -41,7 +41,7 @@ jobs:
           path: artifacts/rights-recheck
       - name: Recheck rights, briefly acquire files, verify hashes and ffprobe, then delete audio
         run: >-
-          python lab/asr_stage_c/acquire_meirushuli_shortlist20_technical_qa.py --shortlist artifacts/rights-recheck/shortlist.jsonl --output-dir artifacts/technical-qa --sleep-seconds 0.5
+          python lab/asr_stage_c/acquire_meirushuli_shortlist20_technical_qa.py --shortlist artifacts/rights-recheck/shortlist.jsonl --output-dir artifacts/technical-qa --sleep-seconds 0.5 --download-sleep-seconds 5
       - name: Upload metadata-only technical QA report (no media)
         uses: actions/upload-artifact@v4
         with:
