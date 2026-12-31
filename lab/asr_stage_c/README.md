@@ -270,3 +270,20 @@ The Vayavinu template's fifth field is general detail text, not guaranteed verse
 ### Additional candidate audio tracks
 
 The corrected inventory found 67 CC BY 2.5 assets (67 distinct SHA-1s, 69 mappings across 13 index pages), mostly uploaded by Nevuchadnezzar. Only seven include explicit verse spans, all sequential Bereshit aliyot under one reader label; per-file rights/authorship review remains pending. The Dovi Samuel series adds 10 CC BY-SA 4.0 files with detailed single-/multi-span reference notes, but it is one reader and one reading sequence; share-alike implications remain unresolved. Neither candidate set is approved or sufficient alone for the blind test.
+
+
+### Meirushuli Bavli/Tosafot candidate inventory — metadata only
+
+A new Commons candidate lane is tracked in `MEIRUSHULI_BAVLI_TOSAFOT_AUDIO_AUDIT_2026-12-31.md`. A manual scan found at least 374 Pesachim Tosafot filename entries across eight uploader-list pages; additional examples from Shabbat, Berakhot and Eruvin were individually surfaced. This is a candidate source for a separate `gemara_reading` / `tosafot_reading` lane, not spontaneous `gemara_shiur` audio. Some Wikisource user subpages have per-passage `תמלול` markers whose titles match Commons audio filenames, but the pages are unreviewed and CC BY-SA 4.0; exact spoken alignment and text rights remain pending.
+
+The reproducible metadata-only crawler is:
+- `inventory_meirushuli_commons.py`
+- `test_inventory_meirushuli_commons.py`
+- workflow `.github/workflows/meirushuli-commons-metadata-inventory.yml`
+
+The crawler enumerates the user's latest-uploaded files via Commons `allimages`, records inexpensive listing metadata and SHA-1 for the full set, and requests individual `extmetadata` only for audio candidates with Tosafot filename markers. It writes:
+- `uploader_media_metadata.jsonl`
+- `tosafot_audio_candidates.jsonl`
+- `inventory_report.json`
+
+This query scope is the latest-version uploader filter, not the user's full historical upload log. Every candidate remains `rights_review_status=pending_manual_per_file_review`, `training_approval=not_approved`, and `audio_payload_downloaded=false`. No audio is downloaded. Do not treat CC0 metadata as blanket project approval or assume that the linked Wikisource CC BY-SA text is covered by the audio license. The metadata artifact and report must be reviewed before designing an audio-level pilot.
