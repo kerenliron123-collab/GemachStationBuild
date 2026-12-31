@@ -50,8 +50,14 @@ class ProbeHelpersTests(unittest.TestCase):
             },
         ]
         result = probe.extract_vilna_pd_versions("Tosafot_on_Pesachim", payload)
-        self.assertEqual(len(result), 1)
-        self.assertTrue(result[0]["rights_verified_as_public_domain"])
+        self.assertEqual(len(result), 2)
+        by_source = {item["versionSource"]: item for item in result}
+        self.assertTrue(
+            by_source["https://www.nli.org.il/"]["rights_verified_as_public_domain"]
+        )
+        self.assertFalse(
+            by_source[None]["rights_verified_as_public_domain"]
+        )
         self.assertEqual(result[0]["versionTitle"], "Vilna Edition")
 
     def test_dot_and_colon_notation_collapse_to_one_canonical_ref(self):
