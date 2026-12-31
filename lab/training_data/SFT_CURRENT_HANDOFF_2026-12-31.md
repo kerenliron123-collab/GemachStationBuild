@@ -302,3 +302,13 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - The oldprint v1.2 weight download failed because local runtime DNS could not resolve huggingface.co. No paid sandbox/GPU or remote inference was started.
 - Exact transcription, full commentary separation, edition/colophon and rights remain pending; no source text/hash or data import, no SFT/LoRA/weight change, no blind access or main/production/merge.
 - Full findings: [Rambam alternate-source audit, section 23](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#23-full-revision-2-line-crop-ocr-diagnostics-and-alternative-model-availability--31-december-2026).
+
+
+## Rambam edition identity — catalogue-level match improved
+
+- Direct MARC records tied to both IA items `sefermishnehtora038800` and `sefermishnehtora048800` match the same bibliographic edition: Vilna, 1900; printed/published by Rozenkrants and Shriftzetser; 4 volumes, 35 cm; source-edition OCLC **77310533**.
+- The MARC record's 245/260 fields identify the title as *Sefer Mishneh Torah: hu ha-yad ha-hazakah*, with commentary and earlier Vienna/Dihrenfurt printing details. Links: [Vol III MARC](https://openlibrary.org/show-records/ia:sefermishnehtora038800), [Vol IV MARC](https://openlibrary.org/show-records/ia:sefermishnehtora048800).
+- IA's `1084817754` is a separate `external-identifier` value; do not treat it as the source-edition OCLC number. Use 77310533 for the MARC source-edition reference.
+- Edition status is now `catalogue_identified_title_page_unverified`: stronger than unknown, but no visual title-page/colophon match yet. Commons page1 preview is only the bound cover; IA reports no copyright page or TOC, not that the title page is absent.
+- Scan remains marked Public Domain / PDM 1.0 by Commons only at the scan layer; OCR/editorial layers and full commentary separation remain pending. No dataset import or training authorization.
+- Details: [Rambam alternate-source audit, section 24](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#24-edition-level-marc-corroboration-for-volumes-iii-and-iv--31-december-2026).
