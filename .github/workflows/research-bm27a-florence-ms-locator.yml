@@ -1,0 +1,91 @@
+name: Research-only Florence Talmud manuscript locator — Bava Metzia 27a
+run-name: Florence II.1.8-9 manuscript scan and rights locator
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/research-bm27a-florence-ms-locator.yml
+
+permissions:
+  contents: read
+
+jobs:
+  read-only-catalog-and-scan-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Find Florence II.1.8-9 records and scan links in official NLI index
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          import urllib.request
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          urls = [
+              "https://www.nli.org.il/he/discover/judaism/jewish-bookshelf/oral-torah/talmudic-manuscripts/talmud4",
+              "https://www.nli.org.il/en/discover/judaism/jewish-bookshelf/oral-torah/talmudic-manuscripts/talmud4"
+          ]
+          output = Path("florence-probe")
+          output.mkdir(exist_ok=True)
+
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links=[]
+                  self.current=None
+              def handle_starttag(self, tag, attrs):
+                  attrs=dict(attrs)
+                  if tag=="a" and attrs.get("href"):
+                      self.current={"href":attrs["href"],"text":""}
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current["text"] += data
+              def handle_endtag(self, tag):
+                  if tag=="a" and self.current is not None:
+                      self.links.append(self.current)
+                      self.current=None
+
+          result={"target":"Bava Metzia 27a","candidate":"Florence II.1.8-9 (1177)","requests":[],"training_authorized":False,"dataset_imported":False,"model_weights_changed":False}
+          for url in urls:
+              record={"url":url}
+              req=urllib.request.Request(url,headers={"User-Agent":"TorahEditorResearchLocator/1.0","Accept":"text/html"})
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as res:
+                      raw=res.read()
+                      record["http_status"]=res.status
+                  html=raw.decode("utf-8","replace")
+                  record["bytes"]=len(raw)
+                  parser=Parser(); parser.feed(html)
+                  matches=[]
+                  for link in parser.links:
+                      txt=" ".join(link["text"].split())
+                      href=link["href"]
+                      if any(x in txt.lower() for x in ["ii.1.8","bava metzia","בבא מציעא","firenze","florence"]):
+                          matches.append({"text":txt,"href":href})
+                  record["matching_links"]=matches
+                  snippets=[]
+                  for phrase in ["II.1.8-9","בבא מציעא כז ע"א","Firenze"]:
+                      pos=html.lower().find(phrase.lower())
+                      if pos>=0:
+                          snippets.append({"phrase":phrase,"snippet":html[max(0,pos-1200):pos+1800]})
+                  record["html_snippets"]=snippets
+              except Exception as exc:
+                  record["error"]=f"{type(exc).__name__}: {exc}"
+              result["requests"].append(record)
+              print(json.dumps(record,ensure_ascii=False))
+          (output/"summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+      - name: Upload Florence locator evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: bava-metzia-27a-florence-ii18-9-locator
+          path: florence-probe/*.json
+          if-no-files-found: error
+          retention-days: 14
