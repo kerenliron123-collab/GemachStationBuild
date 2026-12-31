@@ -69,6 +69,42 @@ def metadata_fields(payload: object) -> dict:
     return fields
 
 
+def summarize_matches(probes: list[dict]) -> dict:
+    """Collapse alternate URL notation when Sefaria returns the same canonical ref."""
+    matches = [
+        item for item in probes
+        if item.get("http_status") == 200
+        and item.get("candidate_anchor_found_in_returned_hebrew")
+    ]
+    by_canonical: dict[str, set[str]] = {}
+    for item in matches:
+        canonical = str(item.get("metadata", {}).get("ref") or item.get("requested_ref"))
+        by_canonical.setdefault(canonical, set()).add(
+            str(item.get("returned_hebrew_sha256") or "")
+        )
+    stable = [
+        ref for ref, hashes in by_canonical.items()
+        if len(hashes) == 1 and "" not in hashes
+    ]
+    return {
+        "successful_ref_probes": sum(
+            1 for item in probes if item.get("http_status") == 200
+        ),
+        "candidate_anchor_probe_rows": len(matches),
+        "unique_canonical_candidate_refs": len(by_canonical),
+        "matching_refs": stable,
+        "notation_aliases_collapsed": len(matches) - len(by_canonical),
+        "canonical_text_hash_consistent": len(by_canonical) == 1 and len(stable) == 1,
+        "status": (
+            "exact_candidate_ref_located"
+            if len(stable) == 1 and len(by_canonical) == 1 else
+            "multiple_candidate_refs_need_review"
+            if len(by_canonical) > 1 else
+            "no_exact_candidate_ref_located"
+        ),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
@@ -157,20 +193,7 @@ def main() -> None:
             if args.sleep_seconds:
                 time.sleep(args.sleep_seconds)
 
-    successful = [r for r in results["ref_probes"] if r["http_status"] == 200]
-    matches = [r for r in successful if r["candidate_anchor_found_in_returned_hebrew"]]
-    results["summary"] = {
-        "successful_ref_probes": len(successful),
-        "candidate_anchor_matches": len(matches),
-        "matching_refs": [r["requested_ref"] for r in matches],
-        "status": (
-            "exact_candidate_ref_located"
-            if len(matches) == 1 else
-            "multiple_candidate_refs_need_review"
-            if len(matches) > 1 else
-            "no_exact_candidate_ref_located"
-        ),
-    }
+    results["summary"] = summarize_matches(results["ref_probes"])
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
