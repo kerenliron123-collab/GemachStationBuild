@@ -27,6 +27,7 @@ class PortalEvalMetadataExportTests(unittest.TestCase):
         self.assertEqual(rec["identity"]["source_id"], "lesson-42")
         self.assertEqual(rec["identity"]["entry_id"], "entry-17")
         self.assertEqual(rec["identity"]["lesson_id"], "lesson-42")
+        self.assertEqual(rec["row_record_id"], "slice-17")
         for secret in ("TRANSCRIPT_SENTINEL", "TEXT_SENTINEL", "NESTED_SENTINEL",
                        "example.invalid", "PRIVATE_NAME", "audio_path"):
             self.assertNotIn(secret, saved)

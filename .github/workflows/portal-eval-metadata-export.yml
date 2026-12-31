@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: portal-eval-metadata-export-\${{ github.ref }}
+  group: portal-eval-metadata-export-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   metadata-export:
@@ -19,14 +19,14 @@ jobs:
     environment: HF_SC
     timeout-minutes: 15
     env:
-      HF_TOKEN: \${{ secrets.NF_ }}
+      HF_TOKEN: ${{ secrets.NF_ }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Run offline metadata-export contract tests
-        run: python -m unittest lab.asr_stage_c.test_export_portal_eval_metadata -v
+        run: python -m unittest discover -s lab/asr_stage_c -p 'test_export_portal_eval_metadata.py' -v
       - name: Export Portal Eval identity metadata only
         run: |
           python lab/asr_stage_c/export_portal_eval_metadata.py \

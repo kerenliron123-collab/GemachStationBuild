@@ -16,7 +16,7 @@ DEFAULT_DATASET = "portal-daf-yomi/daf-yomi-whisper-talmud-reading-1"
 IDENTITY_FIELDS = (
     "source", "source_id", "entry_id", "source_entry_id", "recording_id",
     "recording_hash", "source_audio_sha256", "audio_sha256", "lesson_id",
-    "id", "daf", "seek", "duration", "quality_score", "number_of_segments",
+    "daf", "seek", "duration", "quality_score", "number_of_segments",
 )
 
 
@@ -55,11 +55,16 @@ def extract_record(item, dataset, revision, config, split):
     values = {}
     for key in IDENTITY_FIELDS:
         value = row.get(key)
-        if value in (None, ""):
+        if key == "lesson_id" and value in (None, ""):
+            value = meta.get("lesson_id") or meta.get("id")
+        elif value in (None, ""):
             value = meta.get(key)
         if value is None or isinstance(value, (str, int, float, bool)):
             if value not in (None, ""):
                 values[key] = value
+    row_record_id = row.get("id")
+    if row_record_id is not None and not isinstance(row_record_id, (str, int, float, bool)):
+        row_record_id = None
     row_index = item.get("row_idx")
     if not isinstance(row_index, int):
         raise ExportBlocked("row_index_missing", "Dataset Viewer row index missing.")
@@ -69,9 +74,10 @@ def extract_record(item, dataset, revision, config, split):
         "config": config,
         "original_split": split,
         "row_index": row_index,
+        "row_record_id": row_record_id,
         "identity": values,
         "identity_field_names": sorted(values),
-        "metadata_field_names": sorted(k for k in meta if k in IDENTITY_FIELDS),
+        "metadata_field_names": sorted(k for k in meta if k in set(IDENTITY_FIELDS) | {"id"}),
         "identity_status": (
             "identity_fields_present_pending_crosswalk"
             if any(values.get(k) for k in ("source", "source_id", "recording_id"))
