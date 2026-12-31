@@ -98,6 +98,22 @@ def shape(value: Any, depth: int = 0) -> Any:
                 result[str(key)] = {"type": "str", "length": len(child)}
         return result
     if isinstance(value, list):
+        numeric_rows = (
+            len(value) > 0
+            and all(
+                isinstance(row, list)
+                and len(row) == 4
+                and all(isinstance(cell, int) for cell in row)
+                for row in value
+            )
+        )
+        if numeric_rows:
+            positions = sorted(set([0, 1, 2, len(value) // 2, len(value) - 3, len(value) - 2, len(value) - 1]))
+            return {
+                "type": "numeric_page_index_rows",
+                "length": len(value),
+                "sample_rows": [{"row": index, "values": value[index]} for index in positions if 0 <= index < len(value)],
+            }
         return {
             "type": "list",
             "length": len(value),
