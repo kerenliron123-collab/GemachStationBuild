@@ -17,7 +17,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
@@ -234,6 +234,100 @@ def fetch_imageinfo(
     return output
 
 
+
+def fetch_globalusage(
+    titles: list[str],
+    api_request: Callable[[str, dict[str, str]], dict[str, Any]] = request_json,
+    batch_size: int = 50,
+    sleep_seconds: float = 1.0,
+) -> dict[str, list[dict[str, Any]]]:
+    """Fetch page-usage metadata for candidate files without fetching file payloads."""
+    if not 1 <= batch_size <= 50:
+        raise ValueError("globalusage_batch_size_must_be_1_to_50")
+    output: dict[str, list[dict[str, Any]]] = {}
+    for start in range(0, len(titles), batch_size):
+        batch = titles[start:start + batch_size]
+        continuation: dict[str, str] = {}
+        while True:
+            params = {
+                "action": "query",
+                "titles": "|".join(batch),
+                "prop": "globalusage",
+                "guprop": "url|pageid|namespace",
+                "gulimit": "max",
+                "format": "json",
+                "formatversion": "2",
+            }
+            params.update(continuation)
+            payload = api_request(COMMONS_API, params)
+            pages = payload.get("query", {}).get("pages")
+            if not isinstance(pages, list):
+                raise RuntimeError("commons_globalusage_pages_missing")
+            for page in pages:
+                title = page.get("title")
+                if not isinstance(title, str) or not title:
+                    continue
+                key = normalize_title_key(title)
+                uses = page.get("globalusage") or []
+                if not isinstance(uses, list):
+                    raise RuntimeError("commons_globalusage_rows_invalid")
+                output.setdefault(key, [])
+                for use in uses:
+                    if not isinstance(use, dict):
+                        continue
+                    output[key].append({
+                        "wiki": use.get("wiki"),
+                        "title": use.get("title"),
+                        "pageid": use.get("pageid"),
+                        "namespace": use.get("namespace"),
+                        "url": use.get("url"),
+                    })
+            more = payload.get("continue")
+            if not more:
+                break
+            if not isinstance(more, dict) or not more:
+                raise RuntimeError("commons_globalusage_invalid_continuation")
+            continuation = {str(k): str(v) for k, v in more.items()}
+        if sleep_seconds:
+            time.sleep(sleep_seconds)
+
+    for key, uses in output.items():
+        deduplicated: dict[tuple[str, str, str], dict[str, Any]] = {}
+        for use in uses:
+            dedupe_key = (
+                str(use.get("wiki") or ""),
+                str(use.get("title") or ""),
+                str(use.get("url") or ""),
+            )
+            deduplicated[dedupe_key] = use
+        output[key] = [deduplicated[k] for k in sorted(deduplicated)]
+    return output
+
+
+def enrich_globalusage(
+    candidate_rows: list[dict[str, Any]],
+    usage_by_title: dict[str, list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """Keep audio metadata and linked text-page review status explicitly separate."""
+    for row in candidate_rows:
+        uses = usage_by_title.get(
+            normalize_title_key(row["commons_file_title"]), []
+        )
+        wikisource_uses = [
+            use for use in uses
+            if (urlparse(str(use.get("url") or "")).hostname or "").lower()
+            in {"he.wikisource.org", "wikisource.org"}
+        ]
+        row["commons_globalusage"] = uses
+        row["wikisource_candidate_usages"] = wikisource_uses
+        row["audio_rights_review_status"] = "cc0_metadata_observed_pending_project_review" if (
+            (row.get("license_short_name_raw") or "").strip().lower()
+            in {"cc0", "cc0 1.0", "cc-zero"}
+        ) else "pending_audio_rights_review"
+        row["text_rights_review_status"] = "pending_separate_text_rights_review"
+    return candidate_rows
+
+
 def classify_file(title: str, mime_type: str | None) -> dict[str, Any]:
     filename = title.removeprefix("File:")
     suffix = Path(filename).suffix.lower()
@@ -314,6 +408,10 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         row for row in candidate_rows
         if (row.get("license_short_name_raw") or "").strip().lower() in {"cc0", "cc0 1.0", "cc-zero"}
     ]
+    wikisource_uses = [
+        use for row in candidate_rows for use in row.get("wikisource_candidate_usages", [])
+    ]
+    wikisource_urls = {str(use.get("url")) for use in wikisource_uses if use.get("url")}
     for row in candidate_rows:
         license_counts[row.get("license_short_name_raw") or "missing"] += 1
     return {
@@ -337,6 +435,18 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "candidate_imageinfo_missing_count": sum(
             1 for row in candidate_rows if row.get("commons_metadata_status") != "metadata_found"
         ),
+        "globalusage_candidate_query_count": sum(
+            1 for row in candidate_rows if "commons_globalusage" in row
+        ),
+        "candidate_with_any_globalusage_count": sum(
+            1 for row in candidate_rows if row.get("commons_globalusage")
+        ),
+        "candidate_with_he_wikisource_usage_count": sum(
+            1 for row in candidate_rows if row.get("wikisource_candidate_usages")
+        ),
+        "unique_he_wikisource_candidate_page_count": len(wikisource_urls),
+        "wikisource_candidate_usage_rows": len(wikisource_uses),
+        "separate_text_rights_status": "pending_for_all_candidate_pages",
         "rights_approved_count": 0,
         "training_approved_count": 0,
         "audio_payloads_downloaded": 0,
@@ -372,8 +482,22 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
     metadata = fetch_imageinfo(candidate_titles, batch_size=20)
     rows = assemble_rows(uploader_rows, metadata)
     candidates = [row for row in rows if row["is_tosafot_filename_candidate"]]
+    globalusage = fetch_globalusage(candidate_titles, batch_size=50)
+    enrich_globalusage(candidates, globalusage)
     write_jsonl(output_dir / "uploader_media_metadata.jsonl", rows)
     write_jsonl(output_dir / "tosafot_audio_candidates.jsonl", candidates)
+    write_jsonl(output_dir / "commons_globalusage.jsonl", [
+        {
+            "commons_file_title": row["commons_file_title"],
+            "commons_file_page_url": row["commons_file_page_url"],
+            "commons_sha1": row.get("sha1"),
+            "globalusage": row.get("commons_globalusage", []),
+            "wikisource_candidate_usages": row.get("wikisource_candidate_usages", []),
+            "audio_rights_review_status": row.get("audio_rights_review_status"),
+            "text_rights_review_status": row.get("text_rights_review_status"),
+        }
+        for row in candidates
+    ])
     report = summarize(rows)
     report["file_page_metadata_requested_count"] = len(candidate_titles)
     report["candidate_sample_titles"] = [
