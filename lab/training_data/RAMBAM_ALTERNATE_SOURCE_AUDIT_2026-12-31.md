@@ -730,3 +730,41 @@ The separate `lines100_vilna` configuration is explicitly the Vilna Romm Talmud 
 No existing HeOCR line pair was located for the exact volume III / IV scan sources. Do not import or substitute the volume-I rows or Talmud rows into either target passage. They may be considered a separate, separately rights-reviewed source later, but the dataset's CC BY-SA 4.0 label and per-row provenance still require the project's own compatibility review before training.
 
 This search did not access any blind split or private evaluation material. No OCR/source text was downloaded or committed, no row imported, no source hash created, and no SFT/LoRA/weight update, main/production edit, or merge occurred. Both Rambam records remain `training_authorized=false`.
+
+
+## 31. Deterministic geometry-only review crop generator — 31 December 2026
+
+Added `lab/training_data/generate_rambam_review_crops.py`. It consumes:
+1. the canonical geometry-only region map;
+2. page reports produced by `map_rambam_maintext_regions.py`;
+3. the exact reviewed scan images.
+
+For each page it verifies image SHA-256 and dimensions, hOCR full-file/page-fragment/page-index digests, IA leaf and printed-page identity, false source-review and global safety gates, line inclusion order, each retained line's word-box count and bbox union, the full word-box count, and the overall geometry union. Only after those checks does it crop the selected lines. The output manifest records crop bboxes and SHA-256 values; no OCR/source text is read or emitted.
+
+### Local smoke test
+
+The script was run against the two actual reviewed scan images and the existing hOCR geometry reports, using a local minimal metadata fixture carrying the canonical map fields and line summaries:
+- Beit Habechirah: **112 word boxes / 17 line crops**.
+- Avadim: **126 word boxes / 14 line crops**.
+- All source image hashes, hOCR digests, per-line counts/unions and overall unions passed. The output manifest's OCR/text export, data import, training, weight, blind, main, production and merge controls all remained false.
+
+The local fixture was used because the canonical map was not mounted as a local file during this run; the real canonical map itself remains in the Git branch and is independently checked by the CI validator. The generator is designed to consume that exact map at runtime.
+
+GitHub Actions [run 53033517739](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53033517739) passed. The workflow now compiles both the validator and the crop generator, then validates the canonical region map and safety gates.
+
+### Invocation
+
+Install Pillow, generate the two geometry reports with `map_rambam_maintext_regions.py`, then run:
+
+```bash
+python -m pip install Pillow
+python lab/training_data/generate_rambam_review_crops.py \
+  --region-map lab/training_data/RAMBAM_MAIN_TEXT_REGION_MAP_2026-12-31.json \
+  --vol-iii-report /path/to/vol-iii-geometry-report.json \
+  --vol-iv-report /path/to/vol-iv-geometry-report.json \
+  --vol-iii-image /path/to/rambam-volIII-leaf-0219-print-9.jpg \
+  --vol-iv-image /path/to/rambam-volIV-leaf-0341-print-61.jpg \
+  --output-dir /path/to/rambam-review-crops
+```
+
+The generated files are review crops only, not source text or training examples. This step does not approve the passages for ingestion. Exact transcription, complete commentary separation and text-layer rights remain pending; no dataset import, SFT/LoRA/weight update, blind-data access, main/production change or merge occurred.
