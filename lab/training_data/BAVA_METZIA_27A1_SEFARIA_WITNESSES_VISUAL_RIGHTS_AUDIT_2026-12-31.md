@@ -1,0 +1,125 @@
+# בבא מציעא כ״ז ע״א:א׳ — עדי נוסח סרוקים, מיפוי עמודים וזכויות — 31.12.2026
+
+**ענף:** `torah-ws1-sft-format-20261231`  
+**מטרה:** תיעוד מיפוי מדויק לעדי נוסח נוספים עבור בבא מציעא כ״ז ע״א:א׳, אימות זהות קובצי הסריקה ומצב הזכויות ברמת פריט.  
+**החלטה:** נמצא עד כתב־יד בעל סימון Public Domain Mark 1.0 של BSB, שמיפויו לעמוד מכסה את 27a:1. עדיין אין תמלול עצמאי או קולציה תו־לתו של המקטע מתוך כתב־היד; לכן המקור נשאר `pending` ואינו מורשה לאימון.
+
+## 1. עוגן ההשוואה הקיים
+
+- מראה מקום: בבא מציעא כ״ז ע״א:א׳.
+- המקור הדיגיטלי ששימש עוגן: Sefaria, `Wikisource Talmud Bavli`, מקור `he.wikisource.org`, רישיון מוצג: CC BY-SA.
+- אורך המחרוזת: 125 תווים.
+- SHA-256: `86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766`.
+- מחרוזת זו נשמרה כעוגן השוואה בלבד. זכויות Wikisource/Koren והיסטוריית התורמים נשארו בנפרד pending.
+
+## 2. מיפוי Sefaria Manuscripts המדויק
+
+קריאות GET בלבד ל:
+- `https://www.sefaria.org/api/manuscripts/Bava_Metzia.27a`
+- `https://www.sefaria.org/api/manuscripts/Bava_Metzia.27a.1`
+- `https://www.sefaria.org/api/related/Bava_Metzia.27a.1`
+
+החזירו HTTP 200 ובכל אחד שלושה עדים:
+1. דפוס בומברג, ונציה 1523.
+2. כתב־יד מינכן 95, 1342.
+3. דפוס וילנא–ראם, 1880–1886.
+
+במענה הממוקד ל-`Bava_Metzia.27a.1` כל שלושת העדים כוללים `anchorRefExpanded` עם המראה המדויק. אין צורך לנחש מספר עמוד לפי שכנים.
+
+### קובצי התמונות של Sefaria (הורדה לעיון בלבד)
+
+| עד | page_id | HTTP | גודל בתים | SHA-256 |
+|---|---|---:|---:|---|
+| בומברג 1523 | `Bava Metzia 27a` | 200 | 323,897 | `871676a76e8cc04c697759c03e0d1201d7561cfbaca95f82a3d512df2474cd28` |
+| מינכן 95 | `Cod. hebr. 95 pg. 0598` | 200 | 3,056,532 | `4315a30c39df02d95f0fd2c972551d2022669462cc946851f99db0a133e0bf31` |
+| וילנא–ראם | `Bava Metzia 27a` | 200 | 551,424 | `e6968c45fe7fd305cfdf0b5ee04130e3906665d987720f13198401ddc0f951d4` |
+
+התמונות נשמרו כראיות עיון בלבד, לא כנתוני אימון.
+
+## 3. כתב־יד מינכן 95 — BSB Cod.hebr.95 — ממצא הזכויות החזק ביותר
+
+### זיהוי קטלוגי ומיפוי העמוד
+- מוסד: Bayerische Staatsbibliothek (BSB), מינכן.
+- מזהה אובייקט דיגיטלי רשמי: `bsb00003409`.
+- קטלוג/סימול: `Cod.hebr. 95`.
+- תאריך כתב־היד: 1342; 573 עלי קלף.
+- מניפסט IIIF Presentation API v3:
+  `https://api.digitale-sammlungen.de/iiif/presentation/v3/bsb00003409/manifest`
+- מניפסט BSB מציג 1,165 canvases.
+- עמוד Sefaria `Cod. hebr. 95 pg. 0598` תואם ל-BSB canvas 598, אינדקס אפס־מבוסס 597, תווית: `297v (0598)`.
+- מזהה canvas:
+  `https://api.digitale-sammlungen.de/iiif/presentation/v3/bsb00003409/canvas/598`
+- קובץ BSB המקורי ברזולוציית IIIF מקסימלית:
+  `https://api.digitale-sammlungen.de/iiif/image/v3/bsb00003409_00598/full/max/0/default.jpg`
+- מידות: 3292×3972; 3,870,912 בתים.
+- SHA-256 של קובץ BSB:
+  `6badd947d62e399136e4d3001d78ef0ff379d6ef5897ad9b8fa159b63d2b5c85`.
+
+### התאמת צילום Sefaria למקור BSB
+בוצעה השוואת תכונות תמונה בין צילום Sefaria של מינכן 95 לבין קובץ BSB:
+- SIFT keypoints: 5,000 בכל תמונה.
+- התאמות שעברו Lowe ratio: 1,433.
+- התאמות RANSAC inliers: 1,400 (כ-97.7%).
+- טרנספורמציה גאומטרית: קנה מידה בקירוב 1.646, ללא שינוי פרספקטיבי משמעותי.
+- מתאם גווני אפור לאחר שינוי גודל: 0.9673.
+
+**מסקנה מוגבלת ומדויקת:** שתי התמונות מציגות את אותו צילום עמוד/אותו מקור סרוק, כאשר תמונת Sefaria היא עיבוד מוקטן של תמונת BSB. זה מאמת את קשר הקובץ ואת מיפוי העמוד; אין בכך תמלול עצמאי של כתב־היד או אימות תו־לתו של 27a:1 מתוך הכתב.
+
+### זכויות
+- שדה `rights` במניפסט הפרטני של BSB: `https://creativecommons.org/publicdomain/mark/1.0/` — Public Domain Mark 1.0.
+- ה-`requiredStatement` מציין את Bayerische Staatsbibliothek כמחזיקה וכמי שביצעה את הדיגיטציה.
+- תנאי BSB קובעים שתמונות המסומנות Public Domain Mark 1.0 זמינות להורדה ולשימוש חופשי, ואינן כפופות לתנאי השימוש הרגילים של אתר הדיגיטציה.
+- זהו בסיס זכויות חיובי ברמת פריט הסריקה של BSB, ולא רק תווית כללית של מאגר Sefaria.
+- הייחוס המוסדי כפי שמופיע ב-IIIF: Bayerische Staatsbibliothek, München; Digitized by Bayerische Staatsbibliothek. אין להוסיף ייחוס אחר שלא נדרש במניפסט.
+
+**מה עדיין נדרש לפני אישור מקור:** קולציה ידנית תו־לתו של המקטע המדויק מתוך כתב־היד; תיעוד היכן הוא נמצא על העמוד; הפרדה מדויקת בין גוף הטקסט לבין הערות שוליים/שוליים; בדיקה שהמקטע הוא אכן העד המתאים למטרת הקורפוס. אין לבצע תמלול באמצעות OCR כתחליף לבדיקת מקור.
+
+## 4. וילנא–ראם 1880–1886 — NLI manifest עם Public Domain Free Use, אך קובץ עמוד לא הותאם
+
+- מקור Sefaria מצביע אל רשומת NLI `NNL_ALEPH001300957`.
+- נפתחה רשומת MARC/IIIF מאוחדת: `NNL_ALEPH21215750050005171`.
+- מניפסט:
+  `https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21215750050005171/manifest`
+- מניפסט HTTP 200; מציג `license` אל מדיניות NLI Public Domain Free Use ואת הייחוס `מאוסף הספרייה הלאומית`.
+- מטא־נתונים מזהים: דפוס וילנא, האלמנה והאחים ראם, תר״מ–תרמ״ו / 1880–1886.
+- נמצאו שלושה canvases מועמדים עם תוויות `000204363345-0027_M`, `000204363345-0127_M`, `000204363345-0227_M`, והורדו שלוש תמונות. בדיקה חזותית של התמונות הללו **אינה** מראה התאמה לתמונת Sefaria Romm של בבא מציעא כ״ז ע״א. לכן הן אינן הוכחה שעמוד Sefaria Romm המסוים נובע מאחת מהן.
+- רשומת NLI והצהרת PD חיוביות לגבי אובייקט ה-IIIF המאוחד; אבל אין להסיק מכך באופן אוטומטי שכל עותק תמונה שמוגש דרך Sefaria הוא אותו אובייקט.
+- נדרש מיפוי פריט/עמוד חד־חד־ערכי לפני שימוש בתמונת Sefaria Romm כנתון.
+
+## 5. דפוס בומברג, ונציה 1523
+
+- מיפוי Sefaria מציג מראה מדויק ועמוד עם `anchorRefExpanded` עבור 27a:1.
+- הצילום נבדק חזותית ונמצא שהדף מתאים לכ״ז ע״א ושהמקטע מתחיל בעמודה המרכזית.
+- המקור במטא־נתוני Sefaria מצביע אל `rosetta.nli.org.il`, אבל לא נמצא עדיין מזהה NLI/IIIF פרטני שמחבר את תמונת Sefaria המדויקת לרישיון/אובייקט מקור מסוים.
+- רשומת NLI אחרת של דפוס בומברג אינה נחשבת ראיית זכויות לתמונה זו ללא התאמה חד־חד־ערכית.
+- סטטוס זכויות לתמונת בומברג הספציפית: pending; לא לייבא.
+
+## 6. החלטה מעודכנת והגבלות
+
+| עד | עמוד 27a:1 ממופה | התאמת תמונת המקור | זכויות ברמת הפריט | החלטה |
+|---|---|---|---|---|
+| מינכן 95 / BSB | כן — Canvas 598 / 297v (0598), Sefaria page 0598 | חזקה מאוד: 1,400 RANSAC inliers מול 1,433 matches | BSB PDM 1.0 + תנאי BSB לשימוש חופשי | מועמד PD מועדף; נדרשת קולציה תו־לתו |
+| וילנא–ראם / NLI | Sefaria ממפה את 27a, אבל NLI candidate canvases 27/127/227 לא הותאמו | לא הוכחה התאמה של קובץ העמוד | NLI manifest PD Free Use, ייחוס NLI | pending התאמת קובץ/עמוד |
+| בומברג / NLI Rosetta | כן, Sefaria page 27a / anchor 27a:1 | עוגן חזותי ב-Sefaria; לא מופה לרשומת Rosetta/NLI מסוימת | לא הוכח לרמת התמונה | pending rights |
+
+### דגלי בטיחות
+- `training_authorized=false`
+- `dataset_imported=false`
+- `dataset_created=false`
+- `model_weights_changed=false`
+- `source_transcription_created=false`
+- לא נפתח Blind/Test, לא שונו חלוקות, לא הופעל אימון.
+- שום רישיון של BSB או NLI לא מועתק לעד אחר או לתמונת Sefaria שאינה ממופה לאותו אובייקט.
+
+## 7. הרצות וראיות שמורות
+- Sefaria locator + image downloads: [run 53039421748](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53039421748), artifact `18360258527`.
+- BSB/NLI item-level rights and image matching: [run 53040321416](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53040321416), artifact `18361236596`.
+- Initial BSB/NLI rights metadata: [run 53039921568](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53039921568), artifact `18360995674`.
+
+## 8. מקורות רשמיים
+- BSB IIIF manifest: https://api.digitale-sammlungen.de/iiif/presentation/v3/bsb00003409/manifest
+- BSB BSB-ID / Cod.hebr.95: https://www.digitale-sammlungen.de/en/view/bsb00003409
+- BSB Use and Service: https://www.bsb-muenchen.de/en/collections/images/use-and-service/
+- Sefaria Manuscripts API: https://developers.sefaria.org/reference/get-manuscripts
+- NLI IIIF manifest: https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21215750050005171/manifest
+- NLI Public Domain Free Use: https://www.nli.org.il/contenteditors/pages-for-terms-of-use/public-domain-free-use
