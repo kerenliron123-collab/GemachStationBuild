@@ -230,3 +230,32 @@ The `allimages aiuser` query returns files whose **latest version** was uploaded
 The first artifact from run 52921778651 is superseded and must not be used for license counts: underscore/space title normalization caused the imageinfo data not to join with file-list entries. The corrected crawler normalizes MediaWiki titles, adds regression coverage for that case, and produced 0 missing candidate metadata records in run 52922720369.
 
 No audio payload was downloaded or listened to. No local SHA-256 was computed. No transcript/reference was approved. No training or benchmark import was done.
+
+
+## Complete uploader metadata plus global-usage crosswalk — 31 December 2026
+
+Latest successful metadata-only run: [GitHub Actions 52961133668](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52961133668), artifact ID `18328137625`, artifact SHA-256 `bdded40d25e2d7181e9d0ede32bafcb3fa68e0ade546b629e6626ebb96df9993`. This run supersedes the earlier corrected-inventory counts above.
+
+Parsed `inventory_report.json` from the artifact; no audio payload was downloaded or opened:
+
+| Measure | Result |
+|---|---:|
+| Files returned by latest-uploader filter | 5,706 |
+| Audio files | 5,300 |
+| Tosafot filename/audio candidates | 3,457 |
+| Candidate file pages with imageinfo metadata | 3,457 / 3,457 |
+| Candidate pages with CC0 metadata label | 3,457 / 3,457 |
+| Candidate files with any Commons global usage | 3,350 |
+| Candidate files used on Hebrew Wikisource | 3,350 |
+| Distinct Hebrew Wikisource candidate pages | 1,471 |
+| Hebrew Wikisource global-usage rows | 6,665 |
+| Duplicate Commons SHA-1 groups among all 5,706 listed files | 0 |
+| Candidate pages without imageinfo metadata | 0 |
+| Rights approvals / training approvals | 0 / 0 |
+| Audio payloads downloaded / local SHA-256 values | 0 / 0 |
+
+All 3,457 filename candidates carry a Commons page metadata label of CC0; the inventory also recorded author `מאירושולי`, credit `Own work` and no stated attribution requirement. The uploader query is explicitly limited to files whose **latest version** was uploaded by that account; it is not a complete historical contribution list. The Commons SHA-1 uniqueness result is metadata-level duplicate detection, not a local decoded-audio hash or a human review of recording identity.
+
+The global-usage map is useful: 3,350 candidate files point to Hebrew Wikisource pages, with 6,665 use rows across 1,471 distinct page URLs. It is a candidate crosswalk only. It does **not** prove that a page's transcription is the spoken text, that the passage begins/ends at the displayed boundaries, or that modern explanations and translations are absent. The page text has a separate rights status; all candidate text pages remain `pending_separate_text_rights_review`. The audio status remains `cc0_metadata_observed_pending_project_review`, not project training approval.
+
+**Decision remains fail-closed:** do not download/import/train on these items yet. Review the mapped text pages and chosen classical edition separately; then, only after rights clearance, listen to candidate audio, verify exact alignment, and compute local audio SHA-256 values. This is a `tosafot_reading` collection, not spontaneous `gemara_shiur` audio and not Tanakh reading.
