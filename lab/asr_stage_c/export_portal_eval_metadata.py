@@ -262,11 +262,11 @@ def write_outputs(outdir, records, report):
     if split not in {"train", "eval"}:
         raise ValueError("unsupported split for metadata output filename")
     (outdir / f"portal_{split}_identity_metadata.jsonl").write_text(
-        "".join(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n" for record in records),
+        "".join(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n" for record in records),
         encoding="utf-8",
     )
     (outdir / f"portal_{split}_export_report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
 
