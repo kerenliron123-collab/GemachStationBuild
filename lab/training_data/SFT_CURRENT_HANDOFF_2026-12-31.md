@@ -481,3 +481,11 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - Keep the candidate `catalogue_verified_direct_digitization_pending_doi_page_mapping_and_reuse_rights`; `training_authorized=false`, `dataset_imported=false`. The 25-commentary layer still needs separation.
 - Next action: obtain Heidelberg DOI/object ID, then inspect the page viewer, page labels and rights statement before trying siman mapping.
 - Details: [Shulchan Aruch exact-edition audit](SHULCHAN_ARUCH_PD_EXACT_EDITION_AUDIT_2026-12-27.md) and [source-rights audit](SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md#heidelberg-direct-digitization-lead-for-maginei-eretz--31122026).
+
+## עדכון אחרון — תיקון כתובת CIP והעברת בירור זכויות — 31.12.2026
+
+- בפנייה הראשונה ל-`askdigital@duke.edu` ול-`cip@duke.edu`, Gmail קיבל הודעת כשל מסירה מ-Duke עבור `cip@duke.edu`: SMTP `550 5.1.1`, נמען לא קיים.
+- הדף הרשמי העדכני של Duke Libraries Copyright and Information Policy מציג `copyright-questions@duke.edu` ו-`library-cip@duke.edu` ככתובות הצוות.
+- נשלחה הודעת תיקון אל `copyright-questions@duke.edu` ובהעתק אל `library-cip@duke.edu`; Gmail message ID `1a2cde72443d8829`; ההודעה אומתה ב-Sent.
+- `askdigital@duke.edu` נותר נמען בפנייה הראשונה ולא נצפה NDR עבורו. טרם התקבלה תשובה מהותית מאף גורם.
+- אין שינוי בהחלטת המקור: `pending`, `training_authorized=false`; לא נעשה ייבוא, אימון או שינוי משקולות.
