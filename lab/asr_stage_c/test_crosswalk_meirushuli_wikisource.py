@@ -44,6 +44,23 @@ class MatchTests(unittest.TestCase):
         )
         self.assertEqual(result["match_status"], "source_label_only")
 
+
+    def test_page_text_reads_main_revision_and_ids(self):
+        page = {
+            "pageid": 1751762,
+            "title": "משתמש:מאירושולי/ביאור:הל\"מ פסחים מט א",
+            "revisions": [{
+                "revid": 123456,
+                "timestamp": "2026-12-31T00:00:00Z",
+                "slots": {"main": {"content": "תוספות תמלול טקסט"}},
+            }],
+        }
+        content, revision_id, timestamp, title = crosswalk.page_text(page)
+        self.assertEqual(content, "תוספות תמלול טקסט")
+        self.assertEqual(revision_id, 123456)
+        self.assertEqual(timestamp, "2026-12-31T00:00:00Z")
+        self.assertIn("משתמש:", title)
+
     def test_normalization_handles_prefix_underscores_and_extension(self):
         self.assertEqual(
             crosswalk.norm("File:תוס_שבת_11_קיט_א.ogg"),
