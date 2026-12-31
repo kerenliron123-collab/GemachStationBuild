@@ -144,3 +144,35 @@ The uploader's corpus therefore spans at least four tractates in the inspected e
 - [Eruvin 7a](https://commons.wikimedia.org/wiki/File:תוס_עירובין_1_ז_א_כגון_שדרה_וגולגולת.ogg) — CC0, author and source.
 
 The prior Pesachim count remains **at least 374 matching upload-list entries from eight inspected list pages only**. It is deliberately not combined with these additional file pages. The next inventory should use a single metadata export over the uploader's full file list, then group by tractate, canonical daf, file-page title and SHA-1; do not add counts from web search results to the page-list count.
+
+
+## Transcript crosswalk spot-checks on two additional tractate pages
+
+### Shabbat 119a
+
+The Commons page for [Shabbat 119a, בתליסר עיליתא דדינרי](https://commons.wikimedia.org/wiki/File:תוס_שבת_16_קיט_א_בתליסר_עיליתא_דדינרי.ogg) identifies the same author, Own work, CC0 1.0, a duration of 2:35, and Commons SHA-1 `b52cacf980467564192220440b5da5a4042268e7`. Its file usage links both to the public Wikisource page and to the author's user subpage.
+
+On the [user subpage](https://he.wikisource.org/wiki/משתמש:מאירושולי/ביאור:הל%22מ_שבת_קיט_%D7%90), the Tosafot section contains two separate entries with filename-like identifiers followed by `תמלול`:
+- `תוס_שבת_16_קיט_א_בתליסר עיליתא דדינרי` — matching the Commons audio title.
+- `תוס_שבת_16_קיט_א_רב אמר להקדים ושמואל אמר לאחר` — a second segment.
+
+The first entry is followed by the classical Tosafot text; the page also includes a lengthy modern Hebrew explanatory rendering. The page is marked `לא בדוק` and declares CC BY-SA 4.0. This is a promising per-segment text locator, not proof that the audio reads only the classical Tosafot text or that its spoken words match the page exactly.
+
+### Eruvin 92a
+
+The Commons page for [Eruvin 92a, אף גג דקא דרסי לה רבים](https://commons.wikimedia.org/wiki/File:תוס_עירובין_9_צב_א_אף_גג_דקא_דרסי_לה_רבים.ogg) identifies Own work / author מאירושולי / CC0 1.0, 4:19 duration, and SHA-1 `0d60597d6335e2258eeb8f820bf1cc71f34a1b62`. It links to [the author's Wikisource user subpage](https://he.wikisource.org/wiki/משתמש:מאירושולי/ביאור:הל%22מ_עירובין_צב_א).
+
+The user subpage's Tosafot section contains **five separate filename-like entries marked `תמלול`**, including the exact incipit `תוס_עירובין_9_צב_א_אף גג דקא דרסי לה רבים`, which matches the Commons audio filename. Each entry is followed by a classical Tosafot passage and a corresponding modern Hebrew explanatory section. The user page declares CC BY-SA 4.0. Its public status is not evidence of human review or verified word-level audio alignment.
+
+### What this adds — and what it does not
+
+These pages show a repeatable page-level pattern: individual audio filenames, separate `תמלול` labels, classical Tosafot paragraphs, and modern Hebrew explanation sections. This can support an automated candidate crosswalk between Commons filenames and Wikisource user-page entries, and may make a supervised pilot much more practical.
+
+It does **not** establish:
+- that every audio file has a transcript page;
+- that the recording contains only the classical paragraph rather than a modern explanation as well;
+- that the `תמלול` label is complete or accurate;
+- that audio and transcription are word-for-word identical;
+- that CC0 audio licensing applies to the CC BY-SA 4.0 page text.
+
+The next alignment step, after legal review, should listen to a small sample of full recordings and align the spoken sequence against the separately identified classical text and explanatory text. Keep two candidate text tracks rather than silently merging them: `classical_tosafot_text` and `modern_explanation_or_translation`.
