@@ -181,3 +181,20 @@
 NLI Search API documentation provides a limited public guest API key and also offers a full personal key after login. Search API/Manifest still did not return JSON via available web/runtime access. Candidate DOCIDs remain pending confirmation in Search API.
 
 No new source passes permissions; 0/60. No inference, blind run, GPU, training or weights update.
+
+
+## מועמד רמב״ם נוסף — Bragadin Venice 1574–1576 — 31 בדצמבר 2026
+
+מכון הלכה ברורה מציג רשומת PDF יחיד של משנה תורה, Venice 1574–1576, 1079 pages / 72MB, עם Raavad, Maggid Mishneh ו-Kesef Mishneh, מהדורת Bragadin; מ-"page 457" מתחיל Nezikin–Shoftim, ולכן לכאורה כולל Kinyan. לפי מקרא המכון, `§` הוא PDF מ-HebrewBooks עם חיפוש מילים. אין עדיין כתובת PDF מלאה, ראיית היקף של העותק הספציפי או תנאי זכויות. Pending.
+
+Sotheby's describes the 1574–1575 Bragadin edition as 14 parts in four volumes, volume IV 297 folios. This is bibliographic corroboration only, not scan evidence.
+
+A Commons image of a 1575 title page cites HebrewBooks ID 11795 and labels the single title-page image Public Domain Mark. This does not establish access, completeness or license of the whole PDF.
+
+Halacha Brura also lists 4 NLI DJVU files for the Venice 1534 edition, with the final Nezikin–Shoftim file 316 pages. Their own legend says NLI DJVU files are presently inaccessible online and interested users should contact the institute.
+
+NLI Ktiv's Venice 1524 second-volume marginalia item (365 folios, from Hafla'ah onward) is restricted to in-library viewing and additional uses require contacting source library; exclude it from remote training/Blind absent written permission.
+
+NLI Search API docs expose a limited public guest key in addition to a personal key after login; API calls were still inaccessible in this session, so candidate DOCIDs are unverified.
+
+This adds candidates only; **0/60** new sources have full permissions. No inference, blind run, GPU, training or weights change.
