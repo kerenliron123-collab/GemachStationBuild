@@ -98,6 +98,19 @@ class BatchTechnicalQATests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "unexpected_commons_download_host"):
             qa.extract_download_url(payload)
 
+    def test_rate_limit_backoff_is_conservative(self):
+        from urllib.error import HTTPError
+        rate_limited = HTTPError("https://upload.wikimedia.org/file.ogg", 429, "Too Many Requests", {}, None)
+        self.assertEqual(qa.retry_delay(rate_limited, 0), 15.0)
+        rate_limited.headers = {"Retry-After": "60"}
+        self.assertEqual(qa.retry_delay(rate_limited, 0), 60.0)
+
+    def test_server_error_backoff_is_bounded(self):
+        from urllib.error import HTTPError
+        unavailable = HTTPError("https://upload.wikimedia.org/file.ogg", 503, "Unavailable", {}, None)
+        self.assertEqual(qa.retry_delay(unavailable, 0), 5.0)
+        self.assertEqual(qa.retry_delay(unavailable, 6), 45.0)
+
 
 if __name__ == "__main__":
     unittest.main()
