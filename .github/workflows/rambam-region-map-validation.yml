@@ -1,0 +1,32 @@
+name: Validate Rambam geometry-only region map
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/rambam-region-map-validation.yml
+      - lab/training_data/RAMBAM_MAIN_TEXT_REGION_MAP_2026-12-31.json
+      - lab/training_data/validate_rambam_region_map.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rambam-region-map-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-region-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile validator
+        run: python -m py_compile lab/training_data/validate_rambam_region_map.py
+      - name: Validate region map and preservation of training gates
+        run: python lab/training_data/validate_rambam_region_map.py
