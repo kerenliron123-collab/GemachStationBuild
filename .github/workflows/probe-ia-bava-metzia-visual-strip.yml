@@ -1,0 +1,33 @@
+name: Download narrow visual strip of Bava Metzia original scan
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_ia_bava_metzia_visual_strip.py
+      - .github/workflows/probe-ia-bava-metzia-visual-strip.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image reader for verification contact sheet
+        run: python -m pip install Pillow
+      - name: Fetch pages 64–74 from BookReader original scan
+        run: python lab/training_data/probe_ia_bava_metzia_visual_strip.py
+      - name: Upload scan page images and integrity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ia-bava-metzia-original-scan-leaves-64-74
+          path: build/ia-bava-metzia-image-strip/
+          if-no-files-found: error
+          retention-days: 30
