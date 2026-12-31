@@ -125,3 +125,11 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - Rights layers differ: Commons marks the scan PDF Public Domain / PDM 1.0; the Hebrew Wikisource transcription is separately CC BY-SA 4.0 and not proofread. Do not import Wiki transcription. A corpus text must be independently extracted and checked from the scan, with commentary excluded.
 - Full comparison and decisions: section 14 in [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
 - No source authorized; no corpus or split change; no training or model-weight change.
+
+## Additional Rambam scan metadata — volumes III and IV — 31 December 2026
+
+- Commons/IA vol. III (`sefermishnehtora038800`): 1900, Vilna publisher field, University of Illinois collection, call no. Q. 296.02 M85m1900, OCLC 1084817754; IA reports no copyright page or contents, narrow margins and some wavy pages; IA 852 pages vs Commons PDF 850. ABBYY FineReader 11 OCR at 350 ppi is listed, but OCR and page-number JSON were not retrieved or used.
+- Commons/IA vol. IV (`sefermishnehtora048800`): same catalog/call-number fields; no copyright page or contents, some skewed text, PDF degradation flag `invalid-jp2-headers`; IA 906 pages vs Commons PDF 904. ABBYY FineReader 11 OCR at 350 ppi is listed but was not retrieved or used.
+- Commons marks both PDFs Public Domain / PDM 1.0, but that does not automatically clear an OCR/editorial layer. The two-page counts mismatch; don't infer exact PDF/print folio mappings until reconciled.
+- Beit Habechirah 4:1 (vol. III) and Avadim 1:1 (vol. IV) remain volume-route only; no page/folio/column claimed. Full technical findings are in section 15 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
+- No text or OCR entered the corpus; no source permission, dataset, split, weights or production state changed.
