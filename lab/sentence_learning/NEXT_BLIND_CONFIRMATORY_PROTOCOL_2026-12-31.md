@@ -246,3 +246,18 @@ Three catalog/research records converge on the same Bragadin copy:
 This identifies the exact historical copy but not its public availability. The Brill surrogate is subscriber-restricted; do not extract or use it in train/blind without appropriate rights. Target a public HebrewBooks PDF of Part IV Kinyan–Shoftim through Halacha Brura; link ID remains undiscovered. 
 
 No scan/page mapping or permission is gained; 0/60 new sources remain fully authorized.
+
+
+## NLI Bragadin 1550 — זיהוי כרך שני מדויק והיקף רישוי — 31 בדצמבר 2026
+
+NLI record `NNL_ALEPH990013343330205171`:
+- NLI terms: Public Domain – Free Use; all uses permitted by law, including commercial use.
+- NLI MARC deep link identifies candidate DOCID `NNL_ALEPH21225715280005171`.
+- NLI download UI offers entire document or current page, PDF or JPEG/ZIP. Thumbnail PID `FL222862136` opens, but not confirmed as volume II.
+- Sotheby's Lot 168 links to this exact NLI item (volumeItem=1) and describes the same copy in two volumes: Volume I Madda–Kedushah, 389/390 folios; Volume II Hafla'ah–Shoftim, 376 folios. Thus the physical copy described has the volume containing Kinyan, but the digital scan of volume II, PID, and page map remain to be obtained.
+- Volume II has catalogued censorship corrections/damage on some leaves; source page review must account for these.
+- Opening volumeItem=2 or the Rosetta stream did not return readable content in the current research environment.
+
+A draft request file `NLI_BRAGADIN_1550_VOLUME2_SCAN_REQUEST_2026-12-31.md` was created to ask NLI for the volume II download/Manifest/PID/page list and confirmation that the Public Domain terms cover the volume. **Not sent.**
+
+No source is added yet to Train/Blind. 0/60 sources with all approvals; no OCR, hash, retrieval, inference, blind run, GPU or training.
