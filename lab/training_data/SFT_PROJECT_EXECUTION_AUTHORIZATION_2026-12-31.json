@@ -69,12 +69,17 @@
       "provenance/test_provenance.jsonl.gz": "cfc8fe36419b14fa3cf3f2fc938f8c23a0a8c66c65d200887830b99b15175233",
       "ATTRIBUTION.txt": "f68c7d18faab15494537e2dceb31c18605a6adbfadbd1d2c6b0992e55ed8801e"
     },
-    "project_authorization_record_integration_complete": false,
+    "project_authorization_record_integration_complete": true,
     "dataset_fingerprints": {
       "train": "e4815b4b69cf599f147000460f14700641689203c1c1b0f8b6cadf6b4508b445",
       "validation": "76ee45e6fa77f3af638e5401c66c0bded3eeaca5bd49a8004f90a71a5242fbaa",
       "test": "0d1a7677511cdbb25800b303817a912a91899e655b3e130a010fedb2705ea21e"
-    }
+    },
+    "trainer_integration_commit": "1470ca188f3dd97cd4f16b5cbb4731b7844c6357",
+    "trainer_authorization_validation_run_id": 53003756091,
+    "trainer_authorization_validation_conclusion": "success",
+    "full_sentence_learning_validation_run_id": 53003756052,
+    "full_sentence_learning_validation_conclusion": "success"
   },
   "immutable_artifact_handling": {
     "preserve_embedded_manifest_and_provenance_flags": true,
@@ -87,7 +92,7 @@
     "model_weights_changed": false,
     "main_or_production_modified": false,
     "branch_merged": false,
-    "status": "PROJECT_AUTHORIZATION_RECORDED_EXECUTION_BLOCKED_BY_BLIND_QUALITY_GATE"
+    "status": "PROJECT_AUTHORIZATION_RECORDED_AND_TRAINER_INTEGRATION_VALIDATED_EXECUTION_BLOCKED_BY_BLIND_QUALITY_GATE"
   },
   "runtime_evidence": {
     "branch": "torah-ws3-gpu-runtime-20261230",
