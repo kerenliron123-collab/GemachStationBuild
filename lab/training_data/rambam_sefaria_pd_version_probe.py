@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-check exact Rambam version licenses across Sefaria About and APIs."""
+"""Compare the manually reviewed Hebrew About-page label with Sefaria APIs; keep every mismatch blocked."""
 from __future__ import annotations
 import argparse, concurrent.futures, hashlib, json, time
 from pathlib import Path
@@ -52,6 +52,10 @@ def probe_candidate(spec:dict[str,Any], opener:Callable[...,Any]=urlopen)->dict[
     if len(exact)!=1: raise ValueError(f"Expected exactly one {VERSION!r} Texts v3 version; found {len(exact)}")
     v3=exact[0]
     if str(v3.get("language","")).casefold()!="he": raise ValueError("Version is not Hebrew")
+    about_license=str(spec.get("about_page_license") or "").strip()
+    about_layer=str(spec.get("about_page_license_layer") or "").strip()
+    if not about_license or not about_layer:
+        raise ValueError("Manually reviewed Hebrew About-page license and layer are required.")
     list_data=get_json(versions_url,opener)
     if not isinstance(list_data,list): raise ValueError("Versions API response is not a list")
     matches=[v for v in list_data if isinstance(v,dict) and v.get("versionTitle")==VERSION and v.get("language")=="he"]
@@ -68,11 +72,18 @@ def probe_candidate(spec:dict[str,Any], opener:Callable[...,Any]=urlopen)->dict[
     text=flatten(v3.get("text"))
     if not text: raise ValueError("No Hebrew text returned")
     joined="\n".join(text)
-    conflict=v3_license.casefold()!="public domain"
+    conflict=v3_license.casefold()!=about_license.casefold()
     return {
       "candidate_id":spec["candidate_id"],"domain":"rambam","work":spec["work"],
       "reference":ref,"edition":VERSION,"language":"he",
-      "about_page_license":"Public Domain","texts_v3_license":v3_license,
+      "about_page_license":about_license,
+      "about_page_license_layer":about_layer,
+      "about_page_license_evidence_url":spec.get("about_url"),
+      "about_page_license_review_method":"manual_review_of_exact_about_page_not_live_scraped",
+      "about_page_translation_title":spec.get("about_page_translation_title"),
+      "about_page_translation_license":spec.get("about_page_translation_license"),
+      "translation_license_is_separate_from_source":spec.get("translation_license_is_separate_from_source") is True,
+      "texts_v3_license":v3_license,
       "versions_api_license":list_license,"api_endpoints_agree":True,
       "license_metadata_conflict":conflict,
       "status":"blocked_license_metadata_conflict" if conflict else "pending_independent_rights_review",
@@ -105,13 +116,16 @@ def run_probe(specs:list[dict[str,Any]],opener:Callable[...,Any]=urlopen)->dict[
       "license_metadata_conflict_count":conflicts,"commercial_training_eligible_count":0,
       "candidates":results,"errors":errors,"source_text_exported":False,
       "training_authorized_count":0,"dataset_created":False,"training_started":False,"model_weights_changed":False,
-      "note_he":"הבדיקה משווה את תווית About לשני API-ים. סתירת רישוי חוסמת את המקור; נשמרים גיבובים וספירות בלבד."
+      "note_he":"תווית About היא ראיה שנבדקה ידנית ומוזנת מהקונפיגורציה; הסקריפט אינו סורק את דף ה-HTML. רישיון התרגום נשמר כשכבה נפרדת ואינו משמש כרישיון הטקסט העברי. אי-התאמה בין About לבין שני ה-API-ים נשארת חסם; לא נוצרת הרשאת אימון."
     }
 
 def main()->int:
     p=argparse.ArgumentParser(description=__doc__); p.add_argument("--config",type=Path,required=True); p.add_argument("--output",type=Path,required=True)
     a=p.parse_args(); cfg=json.loads(a.config.read_text(encoding="utf-8")); specs=cfg.get("candidates")
     if not isinstance(specs,list) or not specs: raise SystemExit("Missing candidates")
+    about_metadata=cfg.get("about_page_metadata") or {}
+    if not isinstance(about_metadata,dict): raise SystemExit("about_page_metadata must be an object")
+    specs=[{**about_metadata,**item} for item in specs]
     report=run_probe(specs); a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:report[k] for k in ("status","requested_candidate_count","verified_candidate_count","failed_candidate_count","license_metadata_conflict_count","commercial_training_eligible_count","training_authorized_count","dataset_created")},ensure_ascii=False,indent=2))
