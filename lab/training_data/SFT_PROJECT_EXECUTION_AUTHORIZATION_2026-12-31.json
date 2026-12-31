@@ -1,0 +1,65 @@
+{
+  "schema_version": "torah-sft-project-execution-authorization-v1",
+  "recorded_on": "2026-12-31",
+  "authorization_basis": {
+    "type": "explicit_user_approval_in_conversation_history",
+    "approval_scope": "isolated_research_branch_only",
+    "note": "This is a separate project-level authorization record. It does not rewrite or broaden the 2026-12-28 Tanach.us source-preparation approval."
+  },
+  "project_authorization": {
+    "sft": true,
+    "lora": true,
+    "model_weight_updates": true,
+    "authorized_branch": "torah-ws1-sft-format-20261231",
+    "main_branch_changes_authorized": false,
+    "production_changes_authorized": false,
+    "merge_authorized": false
+  },
+  "eligible_source_scope": {
+    "source_provider": "Tanach.us Inc.",
+    "source_version": "UXLC 2.6",
+    "source_build": "27.7",
+    "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+    "included_material": "39 canonical unmarked biblical Hebrew XML book files only",
+    "excluded_material": [
+      "DH-marked files",
+      "third-party fonts",
+      "website design and site files",
+      "all sources without separate verified training authorization"
+    ],
+    "source_publisher_permission_for_sft_lora_weight_updates_commercial_use_and_weight_distribution": true,
+    "user_dataset_preparation_approval": true
+  },
+  "additional_source_rights": {
+    "active_pending_records": 15,
+    "training_authorized_records": 0,
+    "pending_records_authorized_by_this_record": false,
+    "rule": "No pending source is authorized by this project-level approval; each source requires its own exact-version rights and training authorization."
+  },
+  "execution_gates": {
+    "dataset_artifact_id": "18328721142",
+    "dataset_artifact_sha256": "2f19fa17ccd60c5ae517ba664a318aeb06c53da7e3187f6464c74e95dd693cc1",
+    "dataset_ready": true,
+    "trainer_preflight_passed": true,
+    "trainer_test_count_passed": "18/18",
+    "test_split_kind": "public_nonblind",
+    "public_test_may_be_used_as_blind_quality_gate": false,
+    "blind_quality_gate_passed": false,
+    "blind_gate_requirement": "At least 20 independently blind-rated paired sources, measurable positive improvement, and 95% confidence interval lower bound greater than zero.",
+    "execution_eligible_now": false,
+    "execution_blocker": "The independent blind quality gate has not passed. No SFT/LoRA execution or model-weight update is authorized until that gate is separately validated."
+  },
+  "immutable_artifact_handling": {
+    "preserve_embedded_manifest_and_provenance_flags": true,
+    "do_not_rewrite_historical_training_execution_authorized_false_flags": true,
+    "do_not_rebuild_or_rehash_current_dataset_without_material_reason": true,
+    "note": "The historical artifact correctly records execution authorization as false at build time. This separate record records the later project-level approval without altering historical artifact bytes or source-row provenance."
+  },
+  "current_state": {
+    "training_started": false,
+    "model_weights_changed": false,
+    "main_or_production_modified": false,
+    "branch_merged": false,
+    "status": "PROJECT_AUTHORIZATION_RECORDED_EXECUTION_BLOCKED_BY_BLIND_QUALITY_GATE"
+  }
+}
