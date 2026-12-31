@@ -151,3 +151,18 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - Both locators now have `visual_page_match_confirmed`; exact character extraction, deterministic exclusion of commentaries, exact edition/colophon and source-specific rights remain pending. Neither source is training-authorized or imported.
 - Full evidence, image URLs, sizes and file hashes are in section 17 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
 - No OCR text or passage entered the SFT corpus; no dataset split, blind set, weights, production or main branch changed.
+
+
+## Source-rights closeout refresh — 31 December 2026, evening
+
+The detailed record is [SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md](SFT_SOURCE_RIGHTS_AUDIT_2026-12-31.md).
+
+- Reconciled all 15 active source IDs against `training_rights_decisions.jsonl`: 15 unique decisions, 15 `pending`, 0 training-authorized. No source was promoted.
+- The five MAM Tanakh passages remain blocked on contributor/revision provenance, version-specific license/attribution and documented ShareAlike/distribution handling.
+- The five Wikisource Bavli passages remain blocked on exact revision/contributor history and Koren segmentation/punctuation rights. The Wikimedia response is explicitly a volunteer reply, not a Foundation statement; Koren and Sefaria sent only auto-acknowledgments. Bava Metzia 27a:1 was not in the original four-passage Wikimedia inquiry.
+- All four Guggenheimer volumes' title pages were found to show CC BY 4.0. Sefaria's response remains general guidance, not training permission. Page-to-export comparison corrected two earlier mistaken discrepancy claims: Sukkah 2:7:1 and Bava Kamma 5:2:2 match at the reviewed wording; Terumot 11:4:3 and Pesachim 6:1:16 retain spelling/transcription differences. Exact export snapshot/provenance and source-to-edition reconciliation remain open; De Gruyter has not provided a substantive reply.
+- Shulchan Aruch OC 117:4 retains positive NLI Public Domain catalog metadata, but the exact scan-to-export relationship, full scan hash, target-section match, and separation of the base text/Rema from 25 commentary layers remain unresolved.
+- Alternative source leads recorded: eBible WLC text explicitly Public Domain (lemma/morphology is a separate CC BY-SA layer); NLI Bavli records marked Public Domain unrestricted; Leiden Yerushalmi manuscript Or.4720 scan marked PDM 1.0; Bomberg 1523; Warsaw–Vilna Rambam scans; and Maginei Eretz scans. None has been promoted to the corpus. Mechon Mamre remains blocked by its own restrictive terms; Torat Emet 363 remains blocked by conflicting Hebrew-version/API license metadata.
+- Rights decision CI [52624516651](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52624516651) passed: 15 decisions covered, 15 pending, 0 invalid, 0 training-authorized.
+- No dataset rebuild, source-text import, Train/Validation/Test change, Blind read, email send, SFT/LoRA run, or weight update occurred. Canonical Tanach.us Artifact `18328721142` remains unchanged.
+- The independent blind quality gate remains false; `execution_eligible_now=false`. Previous result remains 6 Memory wins, 2 Baseline wins, 12 ties; paired mean +0.20, 95% CI [−0.05, +0.45]. No execution is permitted.
