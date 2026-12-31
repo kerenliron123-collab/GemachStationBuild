@@ -319,3 +319,12 @@ Rambam details: `RAMBAM_TRAIN_VALIDATION_ONLY_RESULT_2026-12-30.md` on branch `t
 - Workbook SHA-256: `346d78fb50268b55967b73c74b8a2803480f694ad6def84aebc3047391f78a28`. It contains no baseline/memory arm labels or mapping key.
 - The packet, JSONL template and instructions were separately validated: 40 packet rows, 20 pair codes, unique blind IDs; the ratings template has 40 corresponding unique blind IDs. The private mapping key remains separate and is not included in the reviewer deliverables.
 - Next: receive one complete rating file per independent reviewer (XLSX or JSONL), validate all 40 IDs and fields, lock ratings, then use the private key to map arms and run `learning_scorecard.py --min-paired-sources 20 --bootstrap-samples 4000`. Do not reveal arm mapping until all reviewers have submitted/locked their ratings.
+
+
+## Blind rating intake validator CI passed — 31 December 2026
+
+- The fail-closed rating intake validator and its unit tests are committed: `lab/sentence_learning/validate_blind_ratings.py` and `test_validate_blind_ratings.py`.
+- CI [run 52955183868](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52955183868) completed **SUCCESS** on this branch. Python compilation, existing private blind permission validation, the combined blind-packet/permission/private-page unit-test step (including the new validator tests), and isolated Stage C regressions all passed.
+- The validator checks exactly 20 pairs / 40 blind IDs in the packet, A/B pairing and shared source text, one complete 40-row file per reviewer, distinct reviewer IDs (minimum two), unique/known blind IDs, and rating type/ranges. It outputs combined validated raw ratings without reading or revealing the private arm key.
+- A human-readable intake procedure is saved in `BLIND_RATING_INTAKE_2026-12-31.md`. At least two complete independent reviewer files remain the next external input. No ratings have been collected, no key was opened for scoring, and no quality result exists.
+- No training, model-weight change, production change, or merge was performed. `main` remains unchanged.
