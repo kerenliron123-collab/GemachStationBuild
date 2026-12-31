@@ -505,3 +505,17 @@ Stage-C validation [53031326329](https://github.com/kerenliron123-collab/GemachS
 ### Execution-scope correction — 31 December 2026
 
 The first 100-candidate run [53031331223](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53031331223) was cancelled after the run was taking too long; it produced no mapping artifact and must not be counted as a completed probe. The workflow was narrowed to a 20-candidate pilot: five candidates per tractate, with one candidate per distinct daf/side page. The replacement run [53031775075](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53031775075) is now active on branch head `1fe12d23caeac4e549761f29e409b9c0624be468`. Its unit-test/compile step and crosswalk-artifact download passed; the Sefaria page/segment requests are still running. No exact segment-mapping result is available yet.
+
+
+### Completed 20-candidate exact segment crosswalk — 31 December 2026
+
+The bounded Sefaria workflow [53031775075](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53031775075) completed successfully and published artifact [18358065486](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53031775075/artifacts/18358065486), SHA-256 `cf530a8db59537a9f30555f68e0f539531d15af25095d2431d7e5e5fe74d3289`. Full findings and 18 canonical refs: `lab/asr_stage_c/MEIRUSHULI_SEFARIA_EXACT_SEGMENT_CROSSWALK_PILOT_2026-12-31.md`.
+
+- The input was 3,298 candidate rows; the deterministic sample used 20 distinct daf/side pages, five from each of Shabbat, Eruvin, Pesachim and Berakhot.
+- 18/20 filename incipits were found in exactly one canonical Sefaria Vilna segment. Each proposed segment was then fetched separately and independently returned Hebrew `Vilna Edition`, NLI source `NNL_ALEPH001300957`, and `Public Domain` metadata.
+- Per tractate: Shabbat 4/5; Eruvin 5/5; Pesachim 5/5; Berakhot 4/5.
+- Two rows remain `pending`: Shabbat 80b candidate `למימרא דשיעורא דר' יהודה נפיש`, and Berakhot 50a candidate `אבל אי אקדימו ואזמינו עלייהו בדוכתייהו`. No guessed ref is assigned.
+- The exact locator result is not a proof of full spoken alignment. Audio payloads downloaded/listened to by this mapper: 0/0; blind human alignment reviews: 0; project training approvals: 0; split admissions: 0; inference/training/weight changes: none.
+- Commons CC0/Own-work metadata is a separate layer; this run did not re-open each audio file page or grant project-side authorization. Distinct file hashes and daf pages do not prove distinct original recording sessions.
+
+The first 100-row attempt [53031331223] was cancelled when the workflow was narrowed to this pilot; it yielded no artifact and is not a result. The 20-row pilot has now passed. The next run expands the same method to 25 candidates per tractate, 100 total, while preserving all pending/rights/listening/training guardrails.
