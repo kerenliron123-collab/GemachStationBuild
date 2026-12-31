@@ -1,4 +1,4 @@
-name: Probe NLI Rieti Bava Metzia IIIF manifest
+name: Probe NLI public-domain Bavli IIIF manifests
 on:
   push:
     branches:
@@ -13,6 +13,14 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        docid:
+          - NNL_ALEPH990012823910205171
+          - NNL_ALEPH990020920390205171
+          - NNL_ALEPH990020921760205171
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,12 +31,12 @@ jobs:
       - name: Fetch exact NLI IIIF manifest
         run: |
           python lab/training_data/probe_nli_iiif_manifest.py \
-            --docid 'NNL_ALEPH990001072730205171' \
-            --output 'build/nli-manifest-NNL_ALEPH990001072730205171.json'
+            --docid '${{ matrix.docid }}' \
+            --output 'build/nli-manifest-${{ matrix.docid }}.json'
       - name: Upload manifest metadata
         uses: actions/upload-artifact@v4
         with:
-          name: nli-iiif-manifest-NNL_ALEPH990001072730205171
-          path: build/nli-manifest-NNL_ALEPH990001072730205171.json
+          name: nli-iiif-manifest-${{ matrix.docid }}
+          path: build/nli-manifest-${{ matrix.docid }}.json
           if-no-files-found: error
           retention-days: 30
