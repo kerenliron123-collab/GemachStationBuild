@@ -654,3 +654,29 @@ GitHub Actions run [53029990754](https://github.com/kerenliron123-collab/GemachS
 - Structured title-page evidence and preserved training-gate validation: success.
 
 The run validates metadata consistency and safety-control values; it does not prove exact passage transcription, full commentary exclusion, or separate digital-layer rights. Both passage records remain `training_authorized=false`; no text or OCR was exported, hashed, imported, or trained on. No LoRA or weight change, blind-set access, main/production edit, or merge occurred.
+
+
+## 27. Independent halakhah-boundary cross-check — 31 December 2026
+
+A discrepancy between a stale local experimental mask and the canonical revision-2 mask was reviewed against the printed page layout and a chapter-level Rambam text reference.
+
+### Beit Habechirah 4:1 — volume III / printed p.9
+
+- The target record is **halakhah א**.
+- Retained hOCR lines 102-107 complete the target passage; the comparison text places the target's concluding sentence before the next halakhah.
+- hOCR line **108** begins the next halakhah ב sequence; lines 108-112 and 114-121 are therefore excluded from the target. The one missing index in the range has no selected word boxes.
+- Canonical revision-2 retained lines remain **75-85 and 102-107**, totaling 112 word boxes / 17 lines.
+- The earlier local-only experiment `refine_masks.py` excluded lines 102-108 and retained 109-121. Its derivative `III-refined-selected.png` therefore crossed into the next halakhah and is obsolete; do not use it or restore that line selection.
+
+Reference used for this boundary comparison: [Rambam, Beit Habechirah 4](https://rambam.alhatorah.org/Full/Beit_HaBechirah/4.1). It is used only to distinguish the end of halakhah א from the start of halakhah ב, not as a training source.
+
+### Avadim 1:1 — volume IV / printed p.61
+
+- The target is halakhah א; the visual boundary check confirms hOCR line **52** starts halakhah ב.
+- Canonical revision-2 retained lines remain **38-51**, totaling 126 word boxes / 14 lines; line 52 remains excluded.
+
+### Structured controls
+
+The region map now records `halakhah_boundary_review` separately for both sources, including target halakhah number, visual/cross-text review flags, next-halakhah starting line, exclusion state, and comparison reference URL. The validator requires these fields and exact boundary line numbers. This does not certify exact text or commentary separation outside the reviewed boundary.
+
+No source/OCR text was exported, hashed or imported. Both sources remain `training_authorized=false`; no SFT/LoRA/weight update, blind-data access, main/production edit or merge occurred.
