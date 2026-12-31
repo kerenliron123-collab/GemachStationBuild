@@ -213,3 +213,34 @@
 3. WS4: לא להשקיע עוד בניסיון להפוך את Whisper Eval למבחן. לבחון Parakeet רק לאחר אישור גישה אמיתי, ובמקביל להמשיך crosswalk זכויות/תמליל של Meirushuli.
 
 לא הופעל אימון, לא שונו משקולות, לא בוצע merge, ולא שונו main או סביבת הייצור.
+---
+
+## אימות מצב לחלוקה v2 — 31 בדצמבר 2026, סוף היום
+
+המסמך המחייב לשלושת הצ׳אטים: `lab/THREE_CHAT_EXECUTION_PLAN_V2_2026-12-31.md`.
+
+### WS1
+- Tanach.us נשאר חבילה קנונית מוכנה; 15/15 מקורות נוספים עדיין pending ו-0 training-authorized לפי דוח הזכויות.
+- Bava Metzia 27a:1: דף וילנא–ראם/IA leaf 61 ומיקום הקטע אומתו חזותית; זכויות הפריט עדיין pending.
+- BSB Munich 95: PDM 1.0 ומיפוי חזותי ל-27a:1; תמלול עצמאי/קולציה/הפרדת שכבות עדיין נדרשים.
+- Rights CI `53041306496` עבר תוך שמירת כל 15 הרשומות pending.
+
+### WS2
+- CI `53039117482` success: 38/38 runtime permissions, 22 blind permissions (20 split-clean, 2 blocked), per-source prompt hashes ל-13 מקורות, OCR/image probe, 90 Python tests, 11 Node tests ו-5 runtime inspector tests.
+- ב-13 מקורות הרמב״ם, preservation ו-read-only retrieval פעילים; inference ו-private blind scopes אושרו עקרונית אך אינם פעילים.
+- 9/13 printed folio numbers verified; כל 13 התעתיקים נשארים unproofread. Runtime endpoint חסר; top_p/top_k/seed וה-runtime version חייבים להינעל; final split audit עוד חסר.
+- מדגם confirmatory בן 60 זוגות נשאר 0/60 מקורות חדשים בעלי כל האישורים. תוצאת 20 הזוגות הישנה נשארת BLOCKED לאיכות כללית.
+
+### WS4
+- Stage-C run `53039987960` success.
+- Meirushuli: 20/20 Commons pages עברו בדיקת CC0/מחבר/Own work; technical QA run `53039004002` הצליח: 20/20 SHA-1, SHA-256 ו-ffprobe; 20 הורדות זמניות ו-0 קבצים retained; cleanup עבר.
+- 100 candidate crosswalk: 92 exact segment + Sefaria Vilna/NLI/Public Domain metadata; 8 pending.
+- Pesachim 49a:5: קובץ שמע CC0 ומקטע Vilna Public Domain זוהו; עדיין אין האזנה מלאה או human audio-text alignment.
+- עדיין 0 audio files עם project-side training approval, 0 human alignment reviews, 0 fresh ASR WER/CER/latency benchmark.
+- Portal Whisper Eval אינו מתאים למבחן חדש: 437/437 שורות חופפות ל-Train. Parakeet נפרד ולא אומתה הרשאת row access.
+
+### החלטות תפעול
+- צ׳אט 2 ראשון: source proofread + runtime + sampling + split; אין inference עד מעבר התנאים.
+- צ׳אט 1 במקביל: מקורות SFT/זכויות; אין rebuild ל-Tanach.us.
+- צ׳אט 3: להתחיל בפיילוט האזנה/התאמה אנושית של Pesachim 49a:5, ואז להתקדם לקבצים הנוספים רק אם הפיילוט עובר.
+- לא בוצעו אימון, שינוי weights, merge, main או production.
