@@ -862,8 +862,9 @@ def main() -> int:
             ))
         else:
             report["note"] = (
-                "Preflight only. Actual training needs --execute and a positive blind scorecard "
-                "with at least 20 paired sources."
+                "Preflight only. Actual training remains blocked until the separate scoped "
+                "project authorization JSON is valid for --research-branch and the independent "
+                "blind quality scorecard passes with at least 20 paired sources."
             )
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         return 0
