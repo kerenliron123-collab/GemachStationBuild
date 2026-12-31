@@ -217,3 +217,9 @@
 - ניסיון אחר [52828613272](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52828613272) נכשל בהקמת venv עקב `ensurepip`; ניסיונות נוספים סירבו לפתוח session נוסף כאשר ה-notebook הקיים דווח כ-`RUNNING`. ניסיון אחד נכשל קודם לכן ב-403 של Kaggle בעת רשימת notebooks.
 
 **מסקנה:** קיימת ראיה ממשית לכך ש-DictaLM נטען לקריאה בלבד על שני T4, ולכן התאמת checkpoint וזיכרון בסיסי הודגמו. עם זאת, אין עדיין ריצת אימון SFT/LoRA, מדידת throughput/steps-per-second, מדידת peak VRAM במהלך אימון או הוכחת יציבות לאורך epochs. אין לסמן `gpu_training_ready=true` על בסיס בדיקת טעינה בלבד. אימון נשאר חסום גם על ידי שער האיכות העיוור והרשאת המאמן הנפרדת.
+
+## 14. בדיקת סטטוס Kaggle לאחר השלמת הטעינה — 31.12.2026
+
+בדיקת סטטוס נוספת לקריאה בלבד הושלמה בהצלחה: [ריצה 52832771568, ניסיון 2](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/52832771568), job `164112761196`, הסתיימה `success`. סטטוס ה-notebook ב-Kaggle בזמן הבדיקה: `KernelWorkerStatus.COMPLETE`. אין session פעיל שנותר לרוץ.
+
+גם ביומנים החוזרים מופיע פלט הטעינה הקודם: שני Tesla T4, כל מפתחות ה-checkpoint נטענו, `load_only=true`, `training_started=false`, `model_weights_changed=false`. זה מאשר שהרצת הטעינה לקריאה בלבד הסתיימה, אך אינו משנה את המסקנה שאין עדיין מדדי אימון או benchmark של SFT/LoRA.
