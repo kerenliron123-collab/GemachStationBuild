@@ -212,3 +212,15 @@ This adds candidates only; **0/60** new sources have full permissions. No infere
 Priority: 1550 part IV direct HebrewBooks PDF first; 1575 part IV scan identification second; 1079-page 1574–76 file third; NLI 1550 only as a sample candidate until volume coverage is known.
 
 No source passes all approvals; **0/60**. No new OCR, text extraction, hash, retrieval, inference, blind evaluation, GPU, training or model-weight change.
+
+
+## הבחנה מחייבת בין כרכי מהדורת בראגדין 1550 — 31 בדצמבר 2026
+
+יש להבחין בין:
+- **Part IV / Kinyan–Shoftim:** מכון הלכה ברורה מפרט חלק ד׳ בן 369 עמודים / 37MB. זהו החלק שאותו יש לאתר.
+- **Winner's Auctions lot 34:** תיאור עותק Bragadin 1550 הכולל Kinyan, Mishpatim, Shoftim ו-Sefer HaMitzvot, leaves 586–767 plus additional leaves. זהו עד ביבליוגרפי לחלק התוכן המבוקש, לא מיפוי דיגיטלי.
+- **Winner's/Kedem lot 263:** עותק Bragadin 1550 של Hafla'ah–Nezikin, עם הערה שהכרך/החלק Kinyan–Mishpatim חסר. יש להחריגו מהערכת כיסוי Kinyan.
+
+אין להניח שעמוד PDF 586, או כל עלה מודפס, שווה לעמוד סריקה. נדרש שער, תוכן, פתיחת ספר קנין, והצלבת דפים בפועל לפני כל hash/source record. היעד המדויק הוא רק PDF Part IV, Kinyan–Shoftim; אין לבלבל עם Part III Hafla'ah–Nezikin.
+
+No source has full permissions; **0/60**. No PDF retrieved, scan page mapped, OCR, hash, retrieval, inference, blind evaluation, GPU, training or weights change.
