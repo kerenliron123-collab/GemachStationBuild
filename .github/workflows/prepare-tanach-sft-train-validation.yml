@@ -8,6 +8,8 @@ on:
       - lab/training_data/prepare_tanach_sft_train_validation.py
       - lab/training_data/validate_tanach_sft_train_validation.py
       - lab/training_data/test_tanach_sft_train_validation.py
+      - lab/sentence_learning/train_dictalm_lora.py
+      - lab/sentence_learning/test_train_dictalm_lora.py
       - .github/workflows/prepare-tanach-sft-train-validation.yml
   workflow_dispatch:
 
