@@ -233,3 +233,20 @@
 בוצעה בדיקה חזותית של תמונת עמוד 25 בקובץ Commons `משנה תורה דפוס ווארשא-ווילנא כרך ראשון 1.pdf` (העמוד המודפס 10). התמונה מציגה את הכותרת „הלכות יסודי התורה — פרק חמישי” ואת פתיחת הלכה א׳, ולכן התאמת העמוד ליסודי התורה ה׳:א׳ אושרה חזותית.
 
 הסתייגות חשובה: קובץ Commons מציין שמדובר בהשלמת כרך א׳ מתוך הדפסה מכנית מאוחרת של פריט HebrewBooks 39979, ולא בסריקה הישירה של מערכת הכרכים המקורית שבארכיון. עמוד השער/קולופון טרם אומת, הקובץ המלא לא הורד/קיבל SHA-256, והפרדת גוף הרמב״ם מן המפרשים טרם הוכנה. לכן סטטוס המקור נשאר `candidate_scan_only_pending_edition_and_layer_audit`, עם `training_authorized=false`; לא נוסף טקסט למאגר ולא שונו המחיצות.
+
+## 16. אימות קדם־בדיקה מול הארטיפקט הקנוני בפועל — 31.12.2026
+
+נוסף job ייעודי שבדק את המאמן החדש מול הארטיפקט הקנוני `18328721142`, בלי לבנות מחדש את המאגר. [GitHub Actions run 53005183926](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53005183926) הסתיים בהצלחה בשני ה-jobs שלו:
+- בדיקות מאמן והרשאות.
+- `canonical-artifact-preflight`: הורדת הארטיפקט המקורי, אימות גיבוב manifest, הרצת המאמן במצב preflight, ואימות פלט קדם־בדיקה.
+
+תוצאת המאמן על הארטיפקט בפועל:
+- Train: 33,144; Validation: 6,630; public non-blind Test: 5,300.
+- 39,774 רשומות provenance של Train/Validation נבדקו והתאימו לשורות המאגר.
+- `project_training_run_authorized=true` לפי רשומת ההרשאה הפרויקטלית הנפרדת; דגל ה-manifest ההיסטורי נשאר `false`.
+- `test_split_read_for_training=false`, `test_split_content_parsed=false`.
+- `dataset_integrity_verified=true`, וייחוס/הרשאת המפרסם אומתו לכל שורת Train/Validation.
+- `blind_quality_gate_passed=false`, `training_execution_blocked_pending_blind_quality_gate=true`.
+- `training_started=false`, `model_weights_changed=false`.
+
+**מסקנה:** המאמן עבר קדם־בדיקה מקצה לקצה מול החבילה האמיתית; אין עוד חסם תאימות/פרובננס בין הארטיפקט לבין המאמן. נותר חסם האיכות העיוור הכללי. אין להפעיל `--execute` או לעדכן משקולות עד לפתיחת שער האיכות באופן תקף ועצמאי.
