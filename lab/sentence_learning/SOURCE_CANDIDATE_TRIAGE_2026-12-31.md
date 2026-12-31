@@ -776,3 +776,10 @@ https://archive.org/download/sefermishnehtora048800/
 https://github.com/internetarchive/bookreader/blob/86aec445289b77fd0214918bf073dda67885d3e6/src/plugins/search/plugin.search.js
 
 חסימה שנותרה: הקבצים קיימים ומופיעים בקטלוג, אך ההורדה/גישה הישירה אליהם לא הצליחה בסביבת העבודה הנוכחית, ולכן לא התקבלה תוצאת OCR ולא נקבע אף עמוד עבור חמשת המקטעים. כל החמישה נשארים `page_mapping_status=pending`, `image_visually_compared=false`, `source_authority_review_status=pending_unreviewed_source_page`. אין שינוי בהיקפי ההרשאה או בהפעלתם.
+
+
+## מיפוי עמודי הלכות עבדים הושלם ברמת צילום — 31 בדצמבר 2026
+
+חמשת סעיפי עבדים הותאמו חזותית לצילומי BookReader ישירים: א׳:א׳, א׳:ב׳, א׳:ד׳ וא׳:ה׳ בעמוד 61 (leaf341); א׳:ו׳ בעמודים 61–62 (leaf341–342). לכל תמונה נשמר SHA-256, מידות, PPI וקישור המקור. הסטטוס `page_mapping_status=verified` ו-`image_visually_compared=true` נרשם לכל חמשת המועמדים.
+
+לא הועלה סטטוס סמכות המקור המלא: תעתיק ויקיטקסט אינו מוגה, והבדלי כתיב/קיצורים אינם מאפשרים טענה לזהות תווים מלאה. לכן `source_authority_review_status` נשאר `pending_unreviewed_source_page`. לא הופעל inference או private blind evaluation.

@@ -155,8 +155,8 @@
       ],
       "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
       "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
-      "scan_status": "pending",
-      "scan_page_index": null,
+      "scan_status": "verified_page_location_only",
+      "scan_page_index": 341,
       "source_authority_review_status": "pending_unreviewed_source_page",
       "previous_sha256": null,
       "sha256_corrected": false,
@@ -169,7 +169,7 @@
       "sft_eligible": false,
       "lora_eligible": false,
       "model_weights_update_allowed": false,
-      "print_scan_verification_status": "pending",
+      "print_scan_verification_status": "verified_page_location_only",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-e9ef9e9a9186d75e",
       "inference_execution_allowed": false,
       "private_blind_holdout_eligible": false,
@@ -187,7 +187,32 @@
         "scan_image_visually_compared": false,
         "source_authority_review_status": "pending_unreviewed_source_page",
         "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
-      }
+      },
+      "page_mapping_status": "verified",
+      "scan_page_indices": [
+        341
+      ],
+      "verified_print_page_numbers": [
+        61
+      ],
+      "page_location_review_status": "visually_verified_transcription_unproofread",
+      "transcription_proofread": false,
+      "print_scan_verified": false,
+      "print_scan_images": [
+        {
+          "leaf": 341,
+          "page": 61,
+          "pageProb": 99,
+          "confidence": 100,
+          "width": 2886,
+          "height": 4165,
+          "ppi": 350,
+          "bytes": 1770152,
+          "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+          "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+        }
+      ],
+      "character_for_character_identity_claimed": false
     },
     {
       "source_id": "rambam-blind-candidate-b5528947317e3566",
@@ -201,8 +226,8 @@
       ],
       "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
       "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
-      "scan_status": "pending",
-      "scan_page_index": null,
+      "scan_status": "verified_page_location_only",
+      "scan_page_index": 341,
       "source_authority_review_status": "pending_unreviewed_source_page",
       "previous_sha256": null,
       "sha256_corrected": false,
@@ -215,7 +240,7 @@
       "sft_eligible": false,
       "lora_eligible": false,
       "model_weights_update_allowed": false,
-      "print_scan_verification_status": "pending",
+      "print_scan_verification_status": "verified_page_location_only",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-b5528947317e3566",
       "inference_execution_allowed": false,
       "private_blind_holdout_eligible": false,
@@ -233,7 +258,32 @@
         "scan_image_visually_compared": false,
         "source_authority_review_status": "pending_unreviewed_source_page",
         "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
-      }
+      },
+      "page_mapping_status": "verified",
+      "scan_page_indices": [
+        341
+      ],
+      "verified_print_page_numbers": [
+        61
+      ],
+      "page_location_review_status": "visually_verified_transcription_unproofread",
+      "transcription_proofread": false,
+      "print_scan_verified": false,
+      "print_scan_images": [
+        {
+          "leaf": 341,
+          "page": 61,
+          "pageProb": 99,
+          "confidence": 100,
+          "width": 2886,
+          "height": 4165,
+          "ppi": 350,
+          "bytes": 1770152,
+          "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+          "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+        }
+      ],
+      "character_for_character_identity_claimed": false
     },
     {
       "source_id": "rambam-blind-candidate-46bf6722d35983b6",
@@ -247,8 +297,8 @@
       ],
       "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
       "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
-      "scan_status": "pending",
-      "scan_page_index": null,
+      "scan_status": "verified_page_location_only",
+      "scan_page_index": 341,
       "source_authority_review_status": "pending_unreviewed_source_page",
       "previous_sha256": null,
       "sha256_corrected": false,
@@ -261,7 +311,7 @@
       "sft_eligible": false,
       "lora_eligible": false,
       "model_weights_update_allowed": false,
-      "print_scan_verification_status": "pending",
+      "print_scan_verification_status": "verified_page_location_only",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-46bf6722d35983b6",
       "inference_execution_allowed": false,
       "private_blind_holdout_eligible": false,
@@ -279,7 +329,32 @@
         "scan_image_visually_compared": false,
         "source_authority_review_status": "pending_unreviewed_source_page",
         "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
-      }
+      },
+      "page_mapping_status": "verified",
+      "scan_page_indices": [
+        341
+      ],
+      "verified_print_page_numbers": [
+        61
+      ],
+      "page_location_review_status": "visually_verified_transcription_unproofread",
+      "transcription_proofread": false,
+      "print_scan_verified": false,
+      "print_scan_images": [
+        {
+          "leaf": 341,
+          "page": 61,
+          "pageProb": 99,
+          "confidence": 100,
+          "width": 2886,
+          "height": 4165,
+          "ppi": 350,
+          "bytes": 1770152,
+          "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+          "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+        }
+      ],
+      "character_for_character_identity_claimed": false
     },
     {
       "source_id": "rambam-blind-candidate-3ebc46748be478c7",
@@ -293,8 +368,8 @@
       ],
       "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
       "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
-      "scan_status": "pending",
-      "scan_page_index": null,
+      "scan_status": "verified_page_location_only",
+      "scan_page_index": 341,
       "source_authority_review_status": "pending_unreviewed_source_page",
       "previous_sha256": null,
       "sha256_corrected": false,
@@ -307,7 +382,7 @@
       "sft_eligible": false,
       "lora_eligible": false,
       "model_weights_update_allowed": false,
-      "print_scan_verification_status": "pending",
+      "print_scan_verification_status": "verified_page_location_only",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-3ebc46748be478c7",
       "inference_execution_allowed": false,
       "private_blind_holdout_eligible": false,
@@ -325,7 +400,32 @@
         "scan_image_visually_compared": false,
         "source_authority_review_status": "pending_unreviewed_source_page",
         "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
-      }
+      },
+      "page_mapping_status": "verified",
+      "scan_page_indices": [
+        341
+      ],
+      "verified_print_page_numbers": [
+        61
+      ],
+      "page_location_review_status": "visually_verified_transcription_unproofread",
+      "transcription_proofread": false,
+      "print_scan_verified": false,
+      "print_scan_images": [
+        {
+          "leaf": 341,
+          "page": 61,
+          "pageProb": 99,
+          "confidence": 100,
+          "width": 2886,
+          "height": 4165,
+          "ppi": 350,
+          "bytes": 1770152,
+          "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+          "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+        }
+      ],
+      "character_for_character_identity_claimed": false
     },
     {
       "source_id": "rambam-blind-candidate-b2054f29d22df405",
@@ -339,8 +439,8 @@
       ],
       "source_revision": "bcae86630cee5a81feb9126d7e60142468188465",
       "source_file_oid": "32e3bc4fa7bfb4d1c40c69de3c0c09d693bc79ac",
-      "scan_status": "pending",
-      "scan_page_index": null,
+      "scan_status": "verified_page_location_only",
+      "scan_page_index": 341,
       "source_authority_review_status": "pending_unreviewed_source_page",
       "previous_sha256": "b2054f29d22df405d26209f31d2a52c061467168870989a0cb045e614893e01f",
       "sha256_corrected": true,
@@ -353,7 +453,7 @@
       "sft_eligible": false,
       "lora_eligible": false,
       "model_weights_update_allowed": false,
-      "print_scan_verification_status": "pending",
+      "print_scan_verification_status": "verified_page_location_only",
       "runtime_retrieval_permission_id": "runtime-retrieval-rambam-blind-candidate-b2054f29d22df405",
       "inference_execution_allowed": false,
       "private_blind_holdout_eligible": false,
@@ -371,7 +471,46 @@
         "scan_image_visually_compared": false,
         "source_authority_review_status": "pending_unreviewed_source_page",
         "discrepancy": "Commons identifies the PDF as 904 pages, while the Internet Archive item metadata reports 906 pages. The discrepancy is preserved; no offset or page-number normalization is assumed."
-      }
+      },
+      "page_mapping_status": "verified",
+      "scan_page_indices": [
+        341,
+        342
+      ],
+      "verified_print_page_numbers": [
+        61,
+        62
+      ],
+      "page_location_review_status": "visually_verified_transcription_unproofread",
+      "transcription_proofread": false,
+      "print_scan_verified": false,
+      "print_scan_images": [
+        {
+          "leaf": 341,
+          "page": 61,
+          "pageProb": 99,
+          "confidence": 100,
+          "width": 2886,
+          "height": 4165,
+          "ppi": 350,
+          "bytes": 1770152,
+          "sha256": "30fbf661713ce4db85025191548c96095021e60d093e45b27e37e5a553149bf4",
+          "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0341.jp2&id=sefermishnehtora048800"
+        },
+        {
+          "leaf": 342,
+          "page": 62,
+          "pageProb": 98,
+          "confidence": 100,
+          "width": 2886,
+          "height": 4165,
+          "ppi": 350,
+          "bytes": 2062856,
+          "sha256": "833af7f2e61390705a1e660b956ea4376a8fa37612cf9fc4c2f52430f3112fe2",
+          "url": "https://ia601504.us.archive.org/BookReader/BookReaderImages.php?zip=/12/items/sefermishnehtora048800/sefermishnehtora048800_jp2.zip&file=sefermishnehtora048800_jp2/sefermishnehtora048800_0342.jp2&id=sefermishnehtora048800"
+        }
+      ],
+      "character_for_character_identity_claimed": false
     },
     {
       "source_id": "rambam-blind-candidate-e15feb184d7ec425",
@@ -1403,12 +1542,26 @@
   "scan_evidence_review": {
     "reviewed_at": "2026-12-31",
     "volume_iv_identity_verified": true,
-    "exact_page_mappings_for_slaves_candidates": 0,
-    "slaves_candidates_requiring_page_mapping": 5,
+    "exact_page_mappings_for_slaves_candidates": 5,
+    "slaves_candidates_requiring_page_mapping": 0,
     "authority_status_remains_pending": true,
     "page_count_discrepancy_preserved": true,
     "source_count_with_partial_prior_visual_page_match": 8,
-    "note": "Four Torah Study candidates have prior visual page-location matches on volume I pages 50-51; four Prayer candidates have prior visual page-location matches on pages 156-157 with orthographic variants. Those page transcriptions remain unproofread. The five Slaves candidates have volume identity only and no exact page mapping."
+    "note": "All five Hilkhot Avadim excerpts now have a direct visual page-location match: halakhot 1:1, 1:2, 1:4 and 1:5 on printed page 61; halakhah 1:6 starts on page 61 and continues to page 62. Leaf 341 maps to folio 61 and leaf 342 maps to folio 62. The 2886x4165 BookReader images were directly inspected; SHA-256 and page-number confidence are stored per image. This is not formal proofreading of the Wikisource transcript and does not claim character-for-character identity. The five candidate source-authority statuses remain pending until their transcription/orthographic review is completed.",
+    "slaves_candidates_requiring_transcription_proofreading": 5,
+    "visually_verified_slaves_print_pages": [
+      61,
+      62
+    ],
+    "visually_verified_slaves_scan_leaves": [
+      341,
+      342
+    ],
+    "scan_images_visually_inspected": true,
+    "source_authority_review_status_remains_pending": true,
+    "source_page_transcriptions_proofread": false,
+    "source_count_with_prior_visual_page_location_checks": 8,
+    "source_count_with_visual_page_location_checks_including_slaves": 13
   },
   "archive_ocr_derivatives_review": {
     "reviewed_at": "2026-12-31",

@@ -67,6 +67,14 @@ def parse_js_array(text: str) -> list[dict[str, Any]]:
     return rows
 
 
+SLAVES_PAGE_MAP = {
+    "Mishneh Torah, Slaves 1:1": ([61], [341]),
+    "Mishneh Torah, Slaves 1:2": ([61], [341]),
+    "Mishneh Torah, Slaves 1:4": ([61], [341]),
+    "Mishneh Torah, Slaves 1:5": ([61], [341]),
+    "Mishneh Torah, Slaves 1:6": ([61, 62], [341, 342]),
+}
+
 def validate_packet(root: Path = ROOT) -> dict[str, Any]:
     candidate_doc = json.loads((root / "blind_evaluation_split_clean_candidates.json").read_text(encoding="utf-8"))
     candidates = [
@@ -150,6 +158,27 @@ def validate_packet(root: Path = ROOT) -> dict[str, Any]:
             raise ValueError(f"{reference} entered the active blind-permission registry before source-authority clearance.")
         if candidate.get("source_authority_review_status") != "pending_unreviewed_source_page":
             raise ValueError(f"{reference} source-authority status must remain honestly pending.")
+        if reference in SLAVES_PAGE_MAP:
+            expected_pages, expected_leaves = SLAVES_PAGE_MAP[reference]
+            scan = candidate.get("primary_print_scan_evidence", {})
+            if scan.get("page_mapping_status") != "verified":
+                raise ValueError(f"{reference} must have a verified print-page location.")
+            if scan.get("verified_print_page_numbers") != expected_pages or scan.get("scan_page_indices") != expected_leaves:
+                raise ValueError(f"{reference} print-page mapping is incorrect.")
+            if scan.get("image_visually_compared") is not True:
+                raise ValueError(f"{reference} lacks direct visual scan-image review.")
+            if scan.get("status") != "verified_page_location_only":
+                raise ValueError(f"{reference} must be marked as location-verified only.")
+            if scan.get("source_page_review_status") != "unreviewed":
+                raise ValueError(f"{reference} must not claim the electronic page transcription is proofread.")
+            if scan.get("visual_review", {}).get("transcription_proofread") is not False:
+                raise ValueError(f"{reference} must explicitly retain the unproofread transcription caveat.")
+            if scan.get("visual_review", {}).get("character_for_character_identity_claimed") is not False:
+                raise ValueError(f"{reference} must not claim character-for-character print/digital identity.")
+            if candidate.get("print_scan_verification_status") != "verified_page_location_only":
+                raise ValueError(f"{reference} print-scan status must be location-only.")
+            if candidate.get("print_scan_verified") is not False:
+                raise ValueError(f"{reference} must not claim full print-source authority clearance.")
         if blind_request.get("request_status") != "approved_by_user_pending_source_authority":
             raise ValueError(f"{reference} does not record the user's blind-scope decision.")
         if blind_request.get("requires_separate_explicit_user_approval") is not False or blind_request.get("private_blind_holdout_eligible") is not False:
@@ -166,10 +195,16 @@ def validate_packet(root: Path = ROOT) -> dict[str, Any]:
                 raise ValueError(f"{reference} has incorrect activation state for {row['scope']}.")
             if row.get("training_authorized") is not False or row.get("sft_eligible") is not False or row.get("lora_eligible") is not False or row.get("model_weights_update_allowed") is not False:
                 raise ValueError(f"{reference} scope decision improperly authorizes training.")
+        scan = candidate.get("primary_print_scan_evidence", {})
         checked.append({
             "reference": reference, "source_id": source_id,
             "source_text_sha256": digest,
             "scan_status": candidate.get("print_scan_verification_status"),
+            "print_page_numbers": scan.get("verified_print_page_numbers"),
+            "scan_leaf_numbers": scan.get("scan_page_indices"),
+            "transcription_proofread": scan.get("visual_review", {}).get("transcription_proofread", False),
+            "character_for_character_identity_claimed": scan.get("visual_review", {}).get("character_for_character_identity_claimed", False),
+            "source_authority_review_status": candidate.get("source_authority_review_status"),
         })
 
     if matrix.get("status") != "user_approved_with_activation_gates":

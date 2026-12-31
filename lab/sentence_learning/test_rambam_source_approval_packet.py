@@ -38,6 +38,26 @@ class RambamSourceApprovalPacketTests(unittest.TestCase):
         self.assertEqual(result["training_authorized_sources"], 0)
         self.assertFalse(result["model_weights_changed"])
 
+    def test_five_slaves_candidates_have_page_location_evidence_but_not_full_source_clearance(self):
+        result = validate_packet(Path(__file__).resolve().parent)
+        self.assertEqual(result["sources"], 13)
+        expected = {
+            "Mishneh Torah, Slaves 1:1": ([61], [341]),
+            "Mishneh Torah, Slaves 1:2": ([61], [341]),
+            "Mishneh Torah, Slaves 1:4": ([61], [341]),
+            "Mishneh Torah, Slaves 1:5": ([61], [341]),
+            "Mishneh Torah, Slaves 1:6": ([61, 62], [341, 342]),
+        }
+        source_rows = {row["reference"]: row for row in result["source_rows"]}
+        for reference, (pages, leaves) in expected.items():
+            row = source_rows[reference]
+            self.assertEqual(row["scan_status"], "verified_page_location_only")
+            self.assertEqual(row["print_page_numbers"], pages)
+            self.assertEqual(row["scan_leaf_numbers"], leaves)
+            self.assertFalse(row["transcription_proofread"])
+            self.assertFalse(row["character_for_character_identity_claimed"])
+            self.assertEqual(row["source_authority_review_status"], "pending_unreviewed_source_page")
+
     def test_modified_approved_source_text_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.copy_inputs(Path(tmp))
