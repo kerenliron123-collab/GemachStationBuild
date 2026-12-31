@@ -1,0 +1,46 @@
+name: Portal Eval metadata-only export
+on:
+  push:
+    branches:
+      - torah-ws4-asr-editor-quality-20261230
+    paths:
+      - lab/asr_stage_c/export_portal_eval_metadata.py
+      - lab/asr_stage_c/test_export_portal_eval_metadata.py
+      - .github/workflows/portal-eval-metadata-export.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portal-eval-metadata-export-\${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  metadata-export:
+    runs-on: ubuntu-latest
+    environment: HF_SC
+    timeout-minutes: 15
+    env:
+      HF_TOKEN: \${{ secrets.NF_ }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline metadata-export contract tests
+        run: python -m unittest lab.asr_stage_c.test_export_portal_eval_metadata -v
+      - name: Export Portal Eval identity metadata only
+        run: |
+          python lab/asr_stage_c/export_portal_eval_metadata.py \
+            --dataset portal-daf-yomi/daf-yomi-whisper-talmud-reading-1 \
+            --split eval \
+            --expected-rows 437 \
+            --page-delay-seconds 3 \
+            --timeout 45 \
+            --output-dir portal_eval_metadata_export
+      - name: Upload metadata-only report and partial/full manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-eval-identity-metadata-only
+          path: portal_eval_metadata_export/
+          if-no-files-found: warn
+          retention-days: 30
