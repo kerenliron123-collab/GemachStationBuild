@@ -17,13 +17,13 @@ ITEMS = {
         "volume": "III",
         "server": "ia601407.us.archive.org",
         "directory": "/31/items/sefermishnehtora038800",
-        "leaves": [216, 220, 221, 226, 227],
+        "leaves": [217, 218, 219, 220, 221],
     },
     "sefermishnehtora048800": {
         "volume": "IV",
         "server": "ia601504.us.archive.org",
         "directory": "/12/items/sefermishnehtora048800",
-        "leaves": [132, 156, 343, 347, 353, 789, 894],
+        "leaves": [340, 341, 342, 343, 344],
     },
 }
 UA = "TorahEditorVisualScanAudit/1.0"
