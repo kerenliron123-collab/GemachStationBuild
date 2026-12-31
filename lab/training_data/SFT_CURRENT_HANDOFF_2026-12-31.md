@@ -312,3 +312,34 @@ Complete a tightly scoped visual/text collation of the 27a:1 excerpt against lea
 - Edition status is now `catalogue_identified_title_page_unverified`: stronger than unknown, but no visual title-page/colophon match yet. Commons page1 preview is only the bound cover; IA reports no copyright page or TOC, not that the title page is absent.
 - Scan remains marked Public Domain / PDM 1.0 by Commons only at the scan layer; OCR/editorial layers and full commentary separation remain pending. No dataset import or training authorization.
 - Details: [Rambam alternate-source audit, section 24](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md#24-edition-level-marc-corroboration-for-volumes-iii-and-iv--31-december-2026).
+
+
+## Bava Metzia 27a:1 — passage-to-scan text match complete; rights pending — 31.12.2026
+
+### Newly verified
+
+- Exact item: Internet Archive `talmudbavliimkol161unse`, Vilna–Romm 1882, v.16 Bava Metzia.
+- Daf 27a and its exact first segment are visible on BookReader leaf 61 (zero-based page index 60), in the central main Gemara column.
+- Sefaria's exact version record identifies **Wikisource Talmud Bavli**, source `he.wikisource.org`, license **CC-BY-SA**. The 125-character 27a:1 segment from that version recomputes to stored SHA-256 `86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766`.
+- Visual comparison against the opened BookReader leaf-61 preview confirms the complete segment in print. The next text after the segment begins `א"ל רב נחמן`, matching the next segment boundary.
+- This closes the folio locator and exact passage-anchor comparison. No scan transcription or OCR text was made into a dataset.
+
+### Rights blocker remains
+
+- The individual IA item has no affirmative `licenseurl` or rights statement in the inspected metadata.
+- IA's own rights guidance says it cannot guarantee item rights metadata and that users must ensure lawful use. Duke's general web permission policy is not a per-item license; the separate Rubenstein guidance distinguishes PD material from Duke-owned copyrighted material.
+- No item-level PD mark, written permission, commercial AI-training permission, or verified attribution terms for this exact IA scan have been received.
+- Do not infer item rights from the 1882 publication date, parent collection PDM, or a separate NLI Romm catalog record. No outreach has been sent.
+
+### Decision
+
+- Original Wikisource source: `pending`; CC-BY-SA/Koren-derived segmentation layer questions remain unresolved.
+- Duke/Romm scan: exact segment visually matched, rights still `pending`; `training_authorized=false`.
+- No dataset import, source replacement, split change, SFT/LoRA, model-weight update, Blind/Test access, main/production change, or merge.
+- Current branch: `torah-ws1-sft-format-20261231`.
+
+### References
+
+- [Detailed Duke/Romm scan review, section 7](BAVA_METZIA_VILNA_ROMM_DUKE_1882_REVIEW_2026-12-31.md#7-exact-27a1-text-anchor--visually-matched--31-december-2026).
+- [Sefaria exact 27a:1 version page](https://www.sefaria.org/Bava_Metzia.27a.1?lang=bi&vhe=hebrew%7CWikisource_Talmud_Bavli).
+- [Internet Archive rights guidance](https://archivesupport.zendesk.com/hc/en-us/articles/360014759692-Rights).
