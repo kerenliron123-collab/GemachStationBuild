@@ -1,0 +1,45 @@
+name: Acquire one rights-screened Meirushuli audio candidate (QA only)
+
+on:
+  push:
+    branches:
+      - torah-ws4-asr-editor-quality-20261230
+    paths:
+      - lab/asr_stage_c/acquire_single_rights_verified_candidate.py
+      - lab/asr_stage_c/test_acquire_single_rights_verified_candidate.py
+      - .github/workflows/acquire-single-meirushuli-candidate.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: single-meirushuli-candidate-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffprobe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Test the fail-closed single-file rights manifest
+        run: |
+          python -m unittest discover -s lab/asr_stage_c -p 'test_acquire_single_rights_verified_candidate.py'
+      - name: Acquire the CC0 candidate and verify hashes/codec/duration only
+        run: |
+          python lab/asr_stage_c/acquire_single_rights_verified_candidate.py \
+            --output-dir artifacts/single_candidate
+      - name: Upload one-file technical QA artifact (no ASR or training)
+        uses: actions/upload-artifact@v4
+        with:
+          name: meirushuli-pesachim-49a-5-technical-qa-${{ github.run_id }}
+          path: artifacts/single_candidate/
+          if-no-files-found: error
+          retention-days: 30
