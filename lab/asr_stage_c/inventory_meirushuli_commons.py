@@ -12,6 +12,7 @@ import json
 import re
 import time
 from collections import Counter, defaultdict
+from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable
@@ -60,26 +61,55 @@ def normalize_title_key(title: str) -> str:
     return " ".join(value.split())
 
 
+def retry_delay_seconds(retry_after: str | None, attempt: int) -> float:
+    """Honor Retry-After; absent/invalid headers use Wikimedia's >=5s backoff guidance."""
+    if retry_after:
+        try:
+            return max(0.0, float(retry_after))
+        except ValueError:
+            try:
+                return max(0.0, parsedate_to_datetime(retry_after).timestamp() - time.time())
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return 5.0 * (2 ** attempt)
+
+
 def request_json(url: str, params: dict[str, str]) -> dict[str, Any]:
-    full_url = url + "?" + urlencode(params)
+    # maxlag makes this non-interactive metadata crawler yield when replicas lag.
+    request_params = dict(params)
+    request_params.setdefault("maxlag", "5")
+    full_url = url + "?" + urlencode(request_params)
     request = Request(full_url, headers={"User-Agent": USER_AGENT})
-    try:
-        with urlopen(request, timeout=45) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"commons_metadata_request_failed:{exc}") from exc
-    if not isinstance(payload, dict):
-        raise RuntimeError("commons_api_unexpected_payload")
-    if payload.get("error"):
-        raise RuntimeError(f"commons_api_error:{payload['error']}")
-    return payload
+    for attempt in range(6):
+        try:
+            with urlopen(request, timeout=45) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise RuntimeError("commons_api_unexpected_payload")
+            if payload.get("error"):
+                raise RuntimeError(f"commons_api_error:{payload['error']}")
+            return payload
+        except HTTPError as exc:
+            if exc.code in {429, 503} and attempt < 5:
+                delay = retry_delay_seconds(exc.headers.get("Retry-After"), attempt)
+                print(
+                    f"Commons returned HTTP {exc.code}; backing off for {delay:.1f}s "
+                    f"(attempt {attempt + 1}/6)",
+                    flush=True,
+                )
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"commons_metadata_request_failed:{exc}") from exc
+        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"commons_metadata_request_failed:{exc}") from exc
+    raise RuntimeError("commons_metadata_request_retries_exhausted")
 
 
 def fetch_user_file_rows(
     api_request: Callable[[str, dict[str, str]], dict[str, Any]] = request_json,
     username: str = USER_NAME,
     page_limit: int = 500,
-    sleep_seconds: float = 0.1,
+    sleep_seconds: float = 1.0,
 ) -> list[dict[str, Any]]:
     """List files whose latest upload version is attributed to this user.
 
@@ -134,8 +164,8 @@ def fetch_user_file_rows(
 def fetch_imageinfo(
     titles: list[str],
     api_request: Callable[[str, dict[str, str]], dict[str, Any]] = request_json,
-    batch_size: int = 10,
-    sleep_seconds: float = 0.1,
+    batch_size: int = 20,
+    sleep_seconds: float = 1.0,
 ) -> dict[str, dict[str, Any]]:
     """Fetch file-page metadata only; deliberately do not request the file URL."""
     if not 1 <= batch_size <= 50:
@@ -150,6 +180,10 @@ def fetch_imageinfo(
                 "titles": "|".join(batch),
                 "prop": "imageinfo",
                 "iiprop": "timestamp|user|size|mime|sha1|mediatype|extmetadata",
+                "iiextmetadatafilter": (
+                    "Artist|Credit|ImageDescription|DateTimeOriginal|LicenseShortName|"
+                    "LicenseUrl|UsageTerms|Attribution|AttributionRequired|ObjectName|Length"
+                ),
                 "format": "json",
                 "formatversion": "2",
             },
@@ -335,7 +369,7 @@ def build_inventory(output_dir: Path) -> dict[str, Any]:
     # All uploader rows are retained with cheap allimages metadata. The expensive
     # extmetadata request is restricted to plausible Tosafot audio candidates.
     candidate_titles = select_candidate_titles(uploader_rows)
-    metadata = fetch_imageinfo(candidate_titles, batch_size=10)
+    metadata = fetch_imageinfo(candidate_titles, batch_size=20)
     rows = assemble_rows(uploader_rows, metadata)
     candidates = [row for row in rows if row["is_tosafot_filename_candidate"]]
     write_jsonl(output_dir / "uploader_media_metadata.jsonl", rows)
