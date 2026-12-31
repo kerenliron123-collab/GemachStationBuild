@@ -8,6 +8,7 @@ from pathlib import Path
 
 from prepare_sft_dataset import prepare_dataset
 from test_prepare_sft_dataset import make_rows
+import train_dictalm_lora
 from train_dictalm_lora import (
     _extract_validation_loss, _write_json_atomic, run_lora_training, validate_dataset_bundle,
     validate_project_training_authorization, validate_quality_gate,
@@ -226,6 +227,15 @@ class TrainDictalmLoraTests(unittest.TestCase):
             },
         }
 
+    def _validate_project_authorization(self, authorization, bundle, research_branch):
+        with patch(
+            "train_dictalm_lora.AUTHORIZED_DATASET_MANIFEST_SHA256",
+            bundle["manifest_sha256"],
+        ):
+            return validate_project_training_authorization(
+                authorization, bundle, research_branch
+            )
+
     def test_tanach_only_publisher_authorized_bundle_passes_preflight_without_opening_test(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "tanakh-data"
@@ -270,13 +280,13 @@ class TrainDictalmLoraTests(unittest.TestCase):
             )
             authorization = self._project_authorization_for_bundle(bundle)
             with self.assertRaisesRegex(ValueError, "blind quality gate has not passed"):
-                validate_project_training_authorization(
+                self._validate_project_authorization(
                     authorization, bundle, "torah-ws1-sft-format-20261231"
                 )
 
             authorization["execution_gates"]["blind_quality_gate_passed"] = True
             authorization["execution_gates"]["execution_eligible_now"] = True
-            validated = validate_project_training_authorization(
+            validated = self._validate_project_authorization(
                 authorization, bundle, "torah-ws1-sft-format-20261231"
             )
             self.assertTrue(validated["project_authorization_valid"])
@@ -297,7 +307,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
                 bundle, blind_gate_passed=True, execution_eligible=True
             )
             with self.assertRaisesRegex(ValueError, "current research branch"):
-                validate_project_training_authorization(
+                self._validate_project_authorization(
                     authorization, bundle, "main"
                 )
 
@@ -374,24 +384,28 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     }
                 },
             }
-            with self.assertRaisesRegex(ValueError, "project authorization JSON is missing"):
-                run_lora_training(
-                    bundle, output, model_revision="a" * 40,
-                    quality_gate_report=positive_gate,
-                    project_authorization_record=None,
-                    research_branch="torah-ws1-sft-format-20261231",
-                )
-
             authorization = self._project_authorization_for_bundle(
                 bundle, blind_gate_passed=True, execution_eligible=True
             )
-            with self.assertRaisesRegex(ValueError, "blind quality scorecard is required"):
-                run_lora_training(
-                    bundle, output, model_revision="a" * 40,
-                    quality_gate_report=None,
-                    project_authorization_record=authorization,
-                    research_branch="torah-ws1-sft-format-20261231",
-                )
+            with patch(
+                "train_dictalm_lora.AUTHORIZED_DATASET_MANIFEST_SHA256",
+                bundle["manifest_sha256"],
+            ):
+                with self.assertRaisesRegex(ValueError, "project authorization JSON is missing"):
+                    run_lora_training(
+                        bundle, output, model_revision="a" * 40,
+                        quality_gate_report=positive_gate,
+                        project_authorization_record=None,
+                        research_branch="torah-ws1-sft-format-20261231",
+                    )
+
+                with self.assertRaisesRegex(ValueError, "blind quality scorecard is required"):
+                    run_lora_training(
+                        bundle, output, model_revision="a" * 40,
+                        quality_gate_report=None,
+                        project_authorization_record=authorization,
+                        research_branch="torah-ws1-sft-format-20261231",
+                    )
 
     def test_training_state_json_is_written_atomically(self):
         with tempfile.TemporaryDirectory() as tmp:
