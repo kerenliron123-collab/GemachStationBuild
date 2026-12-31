@@ -99,3 +99,14 @@ Branch head verified: `1c2efdfccb651a3aa179cf197b915e0da39db21a`.
 ## Guardrails
 
 No main update, merge, production change, model-weight change, training, audio download, inference or deployment occurred in this continuation.
+
+
+## Superseding resolution — 31 December 2026
+
+The earlier access blocker in this report was resolved for metadata discovery through an authorized Parquet column-projection workflow; the earlier 429 response is no longer the current blocker.
+
+- Complete metadata-only export: [run 53003897774](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53003897774), 437/437 rows, 0 missing/duplicate indexes. Audio and transcript/text columns were not read.
+- Authoritative existing overlap auditor: [run 53004410182](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53004410182), success; artifact [18347010107](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53004410182/artifacts/18347010107).
+- 280 Eval rows / 205 source groups exactly overlap old imported Train/Validation/Test; 157 rows / 121 source groups remain `pending_crosswalk_required`.
+- Thus the old metadata-retrieval blocker is closed, but the fresh-test blocker remains: no audio hashes, no per-recording rights approval, no human-reviewed references, and no inference. The 121 pending groups are not proof of recording independence and are not admitted for human review.
+- Full current report: `lab/asr_stage_c/PORTAL_EVAL_RECORDING_OVERLAP_REPORT_2026-12-31.md`.

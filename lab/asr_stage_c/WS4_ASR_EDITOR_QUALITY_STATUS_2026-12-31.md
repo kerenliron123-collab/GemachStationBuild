@@ -153,3 +153,11 @@ See `PORTAL_EVAL_RECORDING_OVERLAP_REPORT_2026-12-31.md`.
 - Rights-approved rows: 0; human-reviewed labels: 0; fresh ASR inference and metrics: blocked. No fresh Test admitted.
 - Stage-C [53003897775](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53003897775): success. 110 Python tests, 88 Node tests and compileall passed.
 - Existing Gimmel gate remains blocked by CER regression despite WER improvement.
+
+
+## Authoritative Portal Eval overlap workflow and current CI — 31 December 2026
+
+- Full existing overlap auditor in GitHub Actions [53004410182](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53004410182): **success**. It downloaded the complete 694-row old Stage-C bundle and the complete 437-row metadata-only Eval export, ran `audit_portal_source_overlap.py`, and uploaded artifact [18347010107](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53004410182/artifacts/18347010107).
+- Official result: 437 rows / 326 source groups; 280 overlapping rows / 205 groups; 157 pending rows / 121 groups. `no_overlap_claimed=false`, `ready_for_human_review=false`.
+- Latest checked Stage-C run [53004622574](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53004622574) passed on branch head `763caad1ac56315365dff9bba4e6dea2cec423dd`. The validation job's ASR test/compileall step and editor Node step both passed.
+- Do not treat 121 pending source groups as independent recordings. No recording hashes, per-recording rights, blind human labels, new inference metrics or latency are available. Gimmel remains gated by CER regression.

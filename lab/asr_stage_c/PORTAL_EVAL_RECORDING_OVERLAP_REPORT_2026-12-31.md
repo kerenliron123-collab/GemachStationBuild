@@ -120,3 +120,16 @@ Next required actions:
 ## 7. Guardrails
 
 No main/production changes, merge, audio download, model-weight edit, training, inference, or deployment occurred. No old E2E/browser test was repeated.
+
+
+## Authoritative GitHub Actions overlap verification — 31 December 2026
+
+The same export and old-corpus overlap were reproduced in GitHub Actions using the existing `audit_portal_source_overlap.py` script:
+
+- Full overlap workflow: [run 53004410182](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53004410182), conclusion **success**.
+- Job: `full-overlap-audit`; both input artifacts downloaded successfully; existing auditor completed successfully; full row/group report uploaded.
+- Artifact: [portal-eval-full-overlap-audit](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53004410182/artifacts/18347010107), ID `18347010107`, SHA-256 `fb93fc6749de91a3e74454357b362976bb2db61cce353da10e0aadb96410ceda`.
+- The run reports the same exact outcome: 437 rows examined, 326 source groups, 280 `overlap_detected` rows / 205 groups, 157 `pending_crosswalk_required` rows / 121 groups, `no_overlap_claimed=false`, `ready_for_human_review=false`.
+- Old baseline in the report: Train 549, Validation 72, Test 73, full import 694 with 434 sources, recording IDs, source-entry IDs and source-audio hashes.
+
+This authoritative workflow result supersedes any earlier local-only overlap calculations. No pending group is admitted to the human-review queue.
