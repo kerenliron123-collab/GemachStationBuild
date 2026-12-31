@@ -6,6 +6,7 @@ search endpoint. It never changes source permissions or candidate status.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -20,6 +21,7 @@ from typing import Any
 IDENTIFIER = "sefermishnehtora048800"
 ROOT = Path(__file__).resolve().parent
 REQUESTS = ROOT / "blind_evaluation_split_clean_candidate_requests.jsonl"
+APPROVALS = ROOT / "human_approvals.jsonl"
 TARGETS = {
     "Mishneh Torah, Slaves 1:1",
     "Mishneh Torah, Slaves 1:2",
@@ -120,6 +122,27 @@ def parse_scandata(path: Path) -> dict[int, dict[str, Any]]:
     return result
 
 
+def parse_page_numbers(path: Path) -> dict[int, dict[str, Any]]:
+    if not path.exists():
+        return {}
+    try:
+        obj = json.loads(path.read_text(encoding="utf-8-sig"))
+        pages = obj.get("pages", []) if isinstance(obj, dict) else obj
+        return {
+            int(row["leafNum"]): {
+                "leafNum": int(row["leafNum"]),
+                "pageNumber": row.get("pageNumber"),
+                "confidence": row.get("confidence"),
+                "pageProb": row.get("pageProb"),
+                "wordConf": row.get("wordConf"),
+            }
+            for row in pages
+            if isinstance(row, dict) and str(row.get("leafNum", "")).isdigit()
+        }
+    except Exception:
+        return {}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", default="artifacts/rambam-volume-iv-ocr-probe")
@@ -179,6 +202,19 @@ def main() -> int:
     requests = [row for row in read_jsonl(REQUESTS) if row.get("domain") == "rambam" and row.get("reference") in TARGETS]
     if len(requests) != 5:
         raise RuntimeError(f"Expected five Rambam Slaves candidate requests; found {len(requests)}")
+    approvals = read_jsonl(APPROVALS)
+    approval_by_source = {
+        row.get("source_id"): row for row in approvals
+        if row.get("domain") == "rambam" and row.get("reference") in TARGETS
+    }
+    for candidate in requests:
+        approval = approval_by_source.get(candidate.get("source_id"))
+        if not approval or not isinstance(approval.get("source_text"), str):
+            raise RuntimeError(f"Missing exact approved source text for {candidate.get('reference')}")
+        source_sha = hashlib.sha256(approval["source_text"].encode("utf-8")).hexdigest()
+        if source_sha != candidate.get("source_text_sha256") or source_sha != approval.get("source_text_sha256"):
+            raise RuntimeError(f"Source SHA-256 mismatch for {candidate.get('reference')}")
+        candidate["source_text"] = approval["source_text"]
 
     # Fetch BookReader's page model to resolve leaf numbers to page image URLs.
     page_records: dict[int, dict[str, Any]] = {}
@@ -296,10 +332,12 @@ def main() -> int:
             report["errors"].append({"stage": "djvu_text_fallback", "file": filename, "error": str(exc)})
 
     scandata = parse_scandata(out / (IDENTIFIER + "_scandata.xml"))
+    page_number_map = parse_page_numbers(out / (IDENTIFIER + "_page_numbers.json"))
     for item in report["targets"]:
         for query_result in item["queries"]:
             for leaf in query_result.get("leaf_numbers", []):
                 query_result.setdefault("scandata", {})[str(leaf)] = scandata.get(leaf)
+                query_result.setdefault("page_numbers", {})[str(leaf)] = page_number_map.get(leaf)
                 query_result.setdefault("bookreader_pages", {})[str(leaf)] = page_records.get(leaf)
 
     report["status"] = "completed_with_matches" if any(
