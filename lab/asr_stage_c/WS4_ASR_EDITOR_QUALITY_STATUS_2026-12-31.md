@@ -519,3 +519,17 @@ The bounded Sefaria workflow [53031775075](https://github.com/kerenliron123-coll
 - Commons CC0/Own-work metadata is a separate layer; this run did not re-open each audio file page or grant project-side authorization. Distinct file hashes and daf pages do not prove distinct original recording sessions.
 
 The first 100-row attempt [53031331223] was cancelled when the workflow was narrowed to this pilot; it yielded no artifact and is not a result. The 20-row pilot has now passed. The next run expands the same method to 25 candidates per tractate, 100 total, while preserving all pending/rights/listening/training guardrails.
+
+
+## Sefaria exact segment crosswalk — 100-candidate result (31 December 2026)
+
+Completed successfully: [Actions 53032127608](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53032127608), artifact [18356219652](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53032127608/artifacts/18356219652), SHA-256 `c77b443bc70b7e5cd49d986d0fdd716f22629c7173e637343d3eb2051c20d612`. Full report: `lab/asr_stage_c/MEIRUSHULI_SEFARIA_EXACT_SEGMENT_CROSSWALK_100_2026-12-31.md`.
+
+- Sample: 100 candidates from the 3,298-row metadata crosswalk; 25 from each of Shabbat, Eruvin, Pesachim, Berakhot; one candidate per unique daf/side page.
+- 92/100 candidates (92%) matched exactly one canonical Sefaria segment by normalized Hebrew incipit; each of the 92 proposed segments was separately fetched and independently confirmed as Hebrew Vilna Edition, NLI source `NNL_ALEPH001300957`, Public Domain.
+- Per tractate: Shabbat 24/25; Eruvin 24/25; Pesachim 24/25; Berakhot 20/25.
+- Eight pending: six had no exact incipit match; two matched more than one segment (Eruvin 3b, segments 19/20; Berakhot 59b, segments 16/17). None was resolved by guessing. The exact eight filenames/outcomes are in the report.
+- All 100 daf page requests returned HTTP 200 and page-level Vilna/NLI/Public Domain metadata; 92 canonical segment requests returned exact per-segment metadata. No Hebrew text or audio bytes were persisted.
+- Audio downloads/listening: 0; human alignment reviews: 0; project training approvals: 0; split assignments: 0; ASR inference/training/weight changes: none. These are reference locators, not verified spoken alignment or 100 independent recordings.
+
+The previous 20-row pilot overlaps this sample and is superseded for aggregate counts; do not sum 18/20 and 92/100. Next: extend metadata-only mapping to up to 100 candidates per tractate, one per unique daf/side, then select a small number for separate audio rights, full listening and blind human review.
