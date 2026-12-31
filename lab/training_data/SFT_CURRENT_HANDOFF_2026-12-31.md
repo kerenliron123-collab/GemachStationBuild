@@ -109,3 +109,11 @@ The independent blind quality gate is still false and `execution_eligible_now=fa
 - The Commons-linked image for Wikisource PDF page 50 was opened visually. It shows printed folio **35**, the heading Hilkhot Talmud Torah, chapter one, and the beginning of halakhah one. The Next page link to PDF page 51 is a redlink/unavailable record. This remains a chapter-start locator, not proof of the page for Talmud Torah 1:6.
 - Audit details and evidence links are in section 12 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
 - All four Rambam scan candidates remain outside the dataset; no target text/hash/page geometry created; no source permission changed; no SFT/LoRA execution or weight change.
+
+## Corrected Rambam locator — Talmud Torah 1:6 — 31 December 2026
+
+- **Exact scan page located:** Hebrew Wikisource page record `/עמוד:...כרך_ראשון_1.pdf/51` contains the transcription for Hilkhot Talmud Torah, chapter 1, halakhot 3–7, including halakhah 6. Its linked Commons image visibly shows printed folio **36** and header **מדע, הלכות תלמוד תורה פ״א**. The mapping is **PDF p.51 / printed p.36**.
+- This supersedes the earlier English-Wikisource redlink limitation. The Hebrew Wikisource page record is available.
+- The Hebrew page is marked **not proofread**. Exact character fidelity, main-text/commentary separation, deterministic extraction, edition identity and source rights remain open. Per-locator status: `scan_page_located_text_layer_unverified`.
+- Evidence and limitations are documented in section 13 of [RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md](RAMBAM_ALTERNATE_SOURCE_AUDIT_2026-12-31.md).
+- No Rambam text entered the dataset; no new source is training-authorized; no blind data accessed; no SFT/LoRA run or model-weight change.
