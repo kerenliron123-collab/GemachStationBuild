@@ -179,7 +179,7 @@ def search_pages(
             exact_pages = []
             fuzzy_candidates = []
 
-                    marker_set = set(marker_tokens)
+            marker_set = set(marker_tokens)
             minimum_exact = max(1, math.ceil(len(marker_tokens) / 3))
             for row_index, row in enumerate(page_index):
                 if not isinstance(row, list) or len(row) != 4:
