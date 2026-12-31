@@ -39,3 +39,13 @@ $KaggleExe = "$HOME\kaggle312\Scripts\kaggle.exe"
 & $KaggleExe kernels push -p "$HOME\Downloads\blind20_retry_kaggle"
 ```
 Then inspect the kernel status/logs and retrieve only the aggregate summary or encrypted review artifacts. Do not publish the notebook, manifest, plaintext sources, prompts, model outputs, mapping, or passphrases.
+
+
+## Packaging and final pre-submit checks — 2026-12-31
+- Corrected the Kaggle package layout: `blind20_retry.ipynb` and `kernel-metadata.json` now exist together in the same local directory `/mnt/data/blind20_retry_kaggle/`; `code_file` resolves to the notebook filename.
+- Metadata verified: private kernel `kerenavigdor/blind-20`, notebook, Python, GPU enabled, internet enabled.
+- Notebook JSON/nbformat and embedded Python AST checks passed; the compressed runner embedded in the notebook also passes AST parsing.
+- The embedded manifest SHA-256 equals the notebook's pinned expected value. It contains 20 distinct source records.
+- Compared with the prior private notebook: all 20 source IDs and all source texts, approved text, source text hashes, XML hashes, source archive/index hashes, references, editions, licenses, attribution, source checks, and training/model-weight permission flags are unchanged. Only per-record approval IDs and approval dates changed to correspond with the retry authorization metadata.
+- No Kaggle CLI, Kaggle credentials/configuration, or Kaggle-connected execution action is available in this assistant runtime. The notebook has **not** been pushed and no second GPU inference run has started.
+- The Kaggle push must be submitted from the user's authenticated Windows environment, with both package files in the same directory. The private notebook must remain private and must not be committed to GitHub.
