@@ -26,6 +26,14 @@ class RambamSourceApprovalPacketTests(unittest.TestCase):
         self.assertEqual(result["status"], "validated_pending_approval")
         self.assertEqual(result["rambam_sources"], 13)
         self.assertEqual(result["source_hashes_verified"], 13)
+        corrected = next(
+            item for item in result["sources"]
+            if item["reference"] == "Mishneh Torah, Slaves 1:6"
+        )
+        self.assertEqual(
+            corrected["source_text_sha256"],
+            "898732928ef72dc0f130e6dfad2ca9a08081cea2677406c8811e13f1c963a8ab",
+        )
         self.assertEqual(result["active_permissions_granted"], 0)
         self.assertEqual(result["training_authorized_sources"], 0)
         self.assertFalse(result["model_weights_changed"])
