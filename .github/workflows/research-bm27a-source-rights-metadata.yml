@@ -19,9 +19,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Fetch official BSB IIIF manifest and NLI candidate manifests
+      - name: Fetch official BSB/NLI manifests and compare exact Sefaria image copies
         run: |
           python - <<'PY'
+          import hashlib
           import json
           import time
           import urllib.error
@@ -36,95 +37,172 @@ jobs:
           }
           out = Path("source-rights-metadata")
           out.mkdir(exist_ok=True)
+          images = Path("source-rights-images")
+          images.mkdir(exist_ok=True)
           summary = {
               "purpose": "metadata_only_source_rights_and_page_mapping",
               "target": "Bava Metzia 27a:1",
               "training_authorized": False,
               "dataset_imported": False,
               "model_weights_changed": False,
-              "requests": []
+              "requests": [],
+              "image_checks": []
           }
 
+          def req(url, accept="application/json,*/*;q=0.8"):
+              request = urllib.request.Request(
+                  url,
+                  headers={"Accept": accept, "User-Agent": "TorahEditorResearchLocator/1.0"}
+              )
+              with urllib.request.urlopen(request, timeout=45) as response:
+                  return response.status, response.read()
+
+          def lang_text(label):
+              if isinstance(label, dict):
+                  return " ".join(str(x) for vals in label.values()
+                                  for x in (vals if isinstance(vals, list) else [vals]))
+              if isinstance(label, list):
+                  return " ".join(map(str, label))
+              return str(label or "")
+
           def extract_bsb(data):
-              result = {
+              items = data.get("items", [])
+              idx = 597
+              canvas = items[idx] if len(items) > idx else {}
+              annos = []
+              for page in canvas.get("items", []):
+                  annos.extend(page.get("items", []))
+              bodies = []
+              for anno in annos:
+                  body = anno.get("body", {})
+                  if isinstance(body, list):
+                      bodies.extend(body)
+                  else:
+                      bodies.append(body)
+              body = bodies[0] if bodies else {}
+              services = body.get("service", [])
+              if isinstance(services, dict):
+                  services = [services]
+              service = services[0] if services else {}
+              page = {
+                  "index_zero_based": idx,
+                  "canvas_id": canvas.get("id"),
+                  "canvas_label": canvas.get("label"),
+                  "canvas_rights": canvas.get("rights"),
+                  "body_id": body.get("id"),
+                  "body_format": body.get("format"),
+                  "body_width": body.get("width"),
+                  "body_height": body.get("height"),
+                  "service": service,
+                  "image_api_base": service.get("id") or service.get("@id")
+              }
+              return {
                   "context": data.get("@context"),
-                  "id": data.get("id"),
+                  "manifest_id": data.get("id"),
                   "label": data.get("label"),
                   "rights": data.get("rights"),
                   "requiredStatement": data.get("requiredStatement"),
                   "metadata": data.get("metadata"),
                   "provider": data.get("provider"),
-                  "logo": data.get("logo"),
-                  "canvas_count": len(data.get("items", []))
+                  "canvas_count": len(items),
+                  "canvas_598": page,
               }
-              matches = []
-              items = data.get("items", [])
-              for i, canvas in enumerate(items):
-                  label = canvas.get("label", {})
-                  text = " ".join(str(x) for values in label.values() for x in (values if isinstance(values,list) else [values]))
-                  if any(k in text.lower() for k in ("598", "pg. 0598", "598")):
-                      matches.append({
-                          "index": i,
-                          "id": canvas.get("id"),
-                          "label": label,
-                          "metadata": canvas.get("metadata"),
-                          "rights": canvas.get("rights"),
-                          "thumbnail": canvas.get("thumbnail")
-                      })
-              result["possible_page_0598_matches"] = matches
-              return result
 
           for key, url in targets.items():
               record = {"key": key, "url": url}
-              request = urllib.request.Request(
-                  url,
-                  headers={
-                      "Accept": "application/ld+json, application/json;q=0.9, */*;q=0.1",
-                      "User-Agent": "TorahEditorResearchLocator/1.0"
-                  }
-              )
-              for attempt in range(3):
-                  try:
-                      with urllib.request.urlopen(request, timeout=30) as response:
-                          raw = response.read()
-                          record["http_status"] = response.status
-                          data = json.loads(raw.decode("utf-8"))
-                          record["response_bytes"] = len(raw)
-                          if key == "bsb_munich_95":
-                              record["selected_metadata"] = extract_bsb(data)
-                          else:
-                              record["top_level_type"] = type(data).__name__
-                              if isinstance(data, dict):
-                                  record["top_level_keys"] = list(data.keys())
-                                  record["rights"] = data.get("rights")
-                                  record["requiredStatement"] = data.get("requiredStatement")
-                                  record["metadata"] = data.get("metadata")
-                                  record["label"] = data.get("label")
-                                  record["canvas_count"] = len(data.get("items", []))
-                          (out / f"{key}.json").write_text(
-                              json.dumps(record, ensure_ascii=False, indent=2),
-                              encoding="utf-8"
-                          )
-                          break
-                  except urllib.error.HTTPError as exc:
-                      record["http_status"] = exc.code
-                      record["error"] = exc.read(4000).decode("utf-8", "replace")
-                      break
-                  except Exception as exc:
-                      record["error"] = f"{type(exc).__name__}: {exc}"
-                      if attempt < 2:
-                          time.sleep(2 ** attempt)
+              try:
+                  status, raw = req(url)
+                  record["http_status"] = status
+                  record["response_bytes"] = len(raw)
+                  data = json.loads(raw.decode("utf-8"))
+                  if key == "bsb_munich_95":
+                      record["selected_metadata"] = extract_bsb(data)
+                      page = record["selected_metadata"]["canvas_598"]
+                      base = page.get("image_api_base")
+                      if base:
+                          image_url = base.rstrip("/") + "/full/full/0/default.jpg"
+                          try:
+                              img_status, img = req(image_url, "image/jpeg,*/*;q=0.8")
+                              filename = "bsb-canvas-598.jpg"
+                              (images / filename).write_bytes(img)
+                              record["canvas_598_image"] = {
+                                  "url": image_url,
+                                  "http_status": img_status,
+                                  "filename": filename,
+                                  "bytes": len(img),
+                                  "sha256": hashlib.sha256(img).hexdigest()
+                              }
+                          except Exception as exc:
+                              record["canvas_598_image_error"] = f"{type(exc).__name__}: {exc}"
+                  else:
+                      record["top_level_type"] = type(data).__name__
+                      if isinstance(data, dict):
+                          record["top_level_keys"] = list(data.keys())
+                          record["license"] = data.get("license")
+                          record["attribution"] = data.get("attribution")
+                          record["metadata"] = data.get("metadata")
+                          record["label"] = data.get("label")
+                          seqs = data.get("sequences", [])
+                          canvases = seqs[0].get("canvases", []) if seqs else []
+                          record["canvas_count"] = len(canvases)
+                          relevant = []
+                          for i, canvas in enumerate(canvases):
+                              label = lang_text(canvas.get("label"))
+                              if any(x in label for x in ("כז", "27", "כ״ז", "כ״ז")):
+                                  images_list = canvas.get("images", [])
+                                  resource = images_list[0].get("resource", {}) if images_list else {}
+                                  service = resource.get("service", {})
+                                  relevant.append({
+                                      "index": i,
+                                      "canvas_id": canvas.get("@id"),
+                                      "label": canvas.get("label"),
+                                      "resource_id": resource.get("@id"),
+                                      "service_id": service.get("@id") if isinstance(service,dict) else None
+                                  })
+                          record["possible_27_page_canvases"] = relevant[:100]
+                  (out / f"{key}.json").write_text(
+                      json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
+                  )
+              except urllib.error.HTTPError as exc:
+                  record["http_status"] = exc.code
+                  record["error"] = exc.read(4000).decode("utf-8", "replace")
+              except Exception as exc:
+                  record["error"] = f"{type(exc).__name__}: {exc}"
               summary["requests"].append(record)
               print(json.dumps(record, ensure_ascii=False))
+
+          sefaria_images = {
+              "munich": "https://manuscripts.sefaria.org/munich-manuscript/munich-manuscript-95Cod.hebr.95pg.0598.jpg",
+              "romm": "https://manuscripts.sefaria.org/vilna-romm/Bava_Metzia_27a.jpg",
+              "bomberg": "https://manuscripts.sefaria.org/bomberg/masekhet_25_0054.jpg"
+          }
+          for key, url in sefaria_images.items():
+              try:
+                  status, raw = req(url, "image/jpeg,*/*;q=0.8")
+                  name = f"sefaria-{key}-27a.jpg"
+                  (images / name).write_bytes(raw)
+                  check = {
+                      "source": "Sefaria manuscript image URL",
+                      "key": key,
+                      "url": url,
+                      "http_status": status,
+                      "filename": name,
+                      "bytes": len(raw),
+                      "sha256": hashlib.sha256(raw).hexdigest()
+                  }
+              except Exception as exc:
+                  check = {"key": key, "url": url, "error": f"{type(exc).__name__}: {exc}"}
+              summary["image_checks"].append(check)
           (out / "summary.json").write_text(
-              json.dumps(summary, ensure_ascii=False, indent=2),
-              encoding="utf-8"
+              json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
           )
           PY
-      - name: Upload source rights metadata report
+      - name: Upload source rights metadata and image comparison files
         uses: actions/upload-artifact@v4
         with:
           name: bava-metzia-27a-source-rights-metadata
-          path: source-rights-metadata/*.json
+          path: |
+            source-rights-metadata/*.json
+            source-rights-images/*
           if-no-files-found: error
           retention-days: 14
