@@ -61,6 +61,25 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(timestamp, "2026-12-31T00:00:00Z")
         self.assertIn("משתמש:", title)
 
+    def test_site_rights_prefers_explicit_rightsinfo(self):
+        result = crosswalk.extract_site_rights({
+            "query": {
+                "general": {"rights": "legacy label", "rightsurl": "legacy-url"},
+                "rightsinfo": {
+                    "text": "Creative Commons Attribution-ShareAlike 4.0",
+                    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+                },
+            }
+        })
+        self.assertEqual(
+            result["site_rights"],
+            "Creative Commons Attribution-ShareAlike 4.0",
+        )
+        self.assertEqual(
+            result["site_rights_url"],
+            "https://creativecommons.org/licenses/by-sa/4.0/",
+        )
+
     def test_normalization_handles_prefix_underscores_and_extension(self):
         self.assertEqual(
             crosswalk.norm("File:תוס_שבת_11_קיט_א.ogg"),
