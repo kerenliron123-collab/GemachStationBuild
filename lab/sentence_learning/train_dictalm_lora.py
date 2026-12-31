@@ -17,6 +17,17 @@ from dictalm_environment_preflight import run_environment_preflight, resolve_mod
 MODEL_ID = "dicta-il/DictaLM-3.0-1.7B-Instruct"
 DOMAINS = {"tanakh", "gemara_bavli", "gemara_yerushalmi", "shulchan_aruch"}
 SPLITS = ("train", "validation", "test")
+PROJECT_AUTH_SCHEMA = "torah-sft-project-execution-authorization-v1"
+AUTHORIZED_RESEARCH_BRANCH = "torah-ws1-sft-format-20261231"
+AUTHORIZED_DATASET_ARTIFACT_ID = "18328721142"
+AUTHORIZED_DATASET_ARTIFACT_SHA256 = "2f19fa17ccd60c5ae517ba664a318aeb06c53da7e3187f6464c74e95dd693cc1"
+AUTHORIZED_SOURCE_ARCHIVE_SHA256 = "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3"
+AUTHORIZED_SOURCE_INDEX_SHA256 = "572ebac6d0249fbabaf808cd32377cab1b7b43fbb7ab0e6a5b2856c019a2278e"
+PROJECT_AUTHORIZATION_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "training_data"
+    / "SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json"
+)
 
 
 def _extract_validation_loss(metrics: dict[str, Any], prefix: str) -> float:
@@ -347,16 +358,116 @@ def validate_dataset_bundle(
         "project_training_run_authorized": manifest.get("project_training_run_authorized") is True,
         "tanach_provenance": tanach_provenance,
         "dataset_file_sha256_verified": dataset_mode == "tanakh_only_publisher_authorized",
+        "manifest_sha256": _sha256_file(manifest_path),
         "dataset_integrity_verified": True,
     }
 
 
-def validate_project_training_authorization(manifest: dict[str, Any]) -> None:
-    """Require a separate, explicit project decision before any model-weight update."""
-    if manifest.get("project_training_run_authorized") is not True:
-        raise ValueError(
-            "Training blocked: separate project_training_run_authorized=true approval is required."
-        )
+def validate_project_training_authorization(
+    authorization: dict[str, Any] | None,
+    bundle: dict[str, Any],
+    research_branch: str | None,
+) -> dict[str, Any]:
+    """Validate the separately versioned project decision without rewriting source provenance."""
+    if not isinstance(authorization, dict):
+        raise ValueError("Training blocked: separate project authorization JSON is missing or invalid.")
+    if authorization.get("schema_version") != PROJECT_AUTH_SCHEMA:
+        raise ValueError("Training blocked: unsupported project authorization schema.")
+
+    project = authorization.get("project_authorization")
+    if not isinstance(project, dict):
+        raise ValueError("Training blocked: project authorization section is missing.")
+    if any(project.get(key) is not True for key in ("sft", "lora", "model_weight_updates")):
+        raise ValueError("Training blocked: SFT/LoRA/weight-update project permission is incomplete.")
+    if project.get("authorized_branch") != AUTHORIZED_RESEARCH_BRANCH:
+        raise ValueError("Training blocked: project authorization is not pinned to the approved research branch.")
+    if research_branch != AUTHORIZED_RESEARCH_BRANCH:
+        raise ValueError("Training blocked: current research branch does not match the approved branch.")
+    if any(project.get(key) is not False for key in (
+        "main_branch_changes_authorized", "production_changes_authorized", "merge_authorized"
+    )):
+        raise ValueError("Training blocked: project authorization exceeds research-branch scope.")
+
+    source = authorization.get("eligible_source_scope")
+    if not isinstance(source, dict):
+        raise ValueError("Training blocked: source-specific project scope is missing.")
+    expected_source = {
+        "source_provider": "Tanach.us Inc.",
+        "source_version": "UXLC 2.6",
+        "source_build": "27.7",
+        "source_archive_sha256": AUTHORIZED_SOURCE_ARCHIVE_SHA256,
+        "included_material": "39 canonical unmarked biblical Hebrew XML book files only",
+        "source_publisher_permission_for_sft_lora_weight_updates_commercial_use_and_weight_distribution": True,
+        "user_dataset_preparation_approval": True,
+    }
+    for key, expected in expected_source.items():
+        if source.get(key) != expected:
+            raise ValueError(f"Training blocked: unauthorized Tanach.us source scope: {key}.")
+    if source.get("excluded_material") != [
+        "DH-marked files",
+        "third-party fonts",
+        "website design and site files",
+        "all sources without separate verified training authorization",
+    ]:
+        raise ValueError("Training blocked: source exclusions were changed.")
+
+    pending = authorization.get("additional_source_rights")
+    if not isinstance(pending, dict) or pending.get("active_pending_records") != 15:
+        raise ValueError("Training blocked: current pending-source register does not match authorization.")
+    if pending.get("training_authorized_records") != 0 or pending.get("pending_records_authorized_by_this_record") is not False:
+        raise ValueError("Training blocked: project authorization cannot clear pending sources.")
+
+    gates = authorization.get("execution_gates")
+    if not isinstance(gates, dict):
+        raise ValueError("Training blocked: execution gate record is missing.")
+    if str(gates.get("dataset_artifact_id")) != AUTHORIZED_DATASET_ARTIFACT_ID:
+        raise ValueError("Training blocked: canonical dataset artifact ID mismatch.")
+    if gates.get("dataset_artifact_sha256") != AUTHORIZED_DATASET_ARTIFACT_SHA256:
+        raise ValueError("Training blocked: canonical dataset artifact SHA-256 mismatch.")
+
+    manifest = bundle.get("manifest") if isinstance(bundle, dict) else None
+    if not isinstance(manifest, dict) or bundle.get("dataset_integrity_verified") is not True:
+        raise ValueError("Training blocked: a validated dataset bundle is required.")
+    if bundle.get("manifest_sha256") != gates.get("dataset_manifest_sha256"):
+        raise ValueError("Training blocked: dataset manifest SHA-256 does not match the authorization record.")
+    if manifest.get("dataset_mode") != "tanakh_only_publisher_authorized":
+        raise ValueError("Training blocked: project permission is restricted to the approved Tanach.us dataset.")
+    if manifest.get("source_provider") != "Tanach.us Inc." or manifest.get("source_version") != "UXLC 2.6":
+        raise ValueError("Training blocked: dataset source provider/version mismatch.")
+    if manifest.get("source_build") != "27.7":
+        raise ValueError("Training blocked: dataset source build mismatch.")
+    if manifest.get("source_archive_sha256") != AUTHORIZED_SOURCE_ARCHIVE_SHA256:
+        raise ValueError("Training blocked: dataset source archive hash mismatch.")
+    if manifest.get("source_index_sha256") != AUTHORIZED_SOURCE_INDEX_SHA256:
+        raise ValueError("Training blocked: dataset source index hash mismatch.")
+    if manifest.get("source_book_xml_files") != 39:
+        raise ValueError("Training blocked: dataset contains an unexpected number of source XML files.")
+    if manifest.get("dataset_file_sha256") != gates.get("dataset_file_sha256"):
+        raise ValueError("Training blocked: dataset split/provenance file hashes do not match the authorization record.")
+    if manifest.get("split_examples") != gates.get("dataset_split_examples"):
+        raise ValueError("Training blocked: dataset split example counts do not match the authorization record.")
+    if manifest.get("split_source_groups") != gates.get("dataset_split_source_groups"):
+        raise ValueError("Training blocked: dataset source-group counts do not match the authorization record.")
+    if manifest.get("project_training_run_authorized") is not False:
+        raise ValueError("Training blocked: historical manifest authorization flags must remain unchanged.")
+    if manifest.get("blind_quality_gate_passed") is not False:
+        raise ValueError("Training blocked: historical manifest blind-gate flag must remain unchanged.")
+
+    if gates.get("blind_quality_gate_passed") is not True:
+        raise ValueError("Training blocked: the independent blind quality gate has not passed.")
+    if gates.get("execution_eligible_now") is not True:
+        raise ValueError("Training blocked: current execution eligibility is false.")
+    if gates.get("project_authorization_record_integration_complete") is not True:
+        raise ValueError("Training blocked: project authorization integration is not marked complete.")
+
+    return {
+        "project_authorization_valid": True,
+        "authorized_branch": AUTHORIZED_RESEARCH_BRANCH,
+        "authorized_source": "Tanach.us UXLC 2.6 build 27.7",
+        "dataset_artifact_id": AUTHORIZED_DATASET_ARTIFACT_ID,
+        "blind_quality_gate_passed": True,
+        "execution_eligible_now": True,
+    }
 
 
 def validate_quality_gate_report(report: dict[str, Any] | None) -> dict[str, Any]:
@@ -391,11 +502,15 @@ def run_lora_training(
     bundle: dict[str, Any], output_dir: Path | str, min_vram_gb: float = 8.0,
     model_revision: str | None = None,
     quality_gate_report: dict[str, Any] | None = None,
+    project_authorization_record: dict[str, Any] | None = None,
+    research_branch: str | None = None,
 ):
     if not isinstance(model_revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", model_revision):
         raise ValueError("Training requires an immutable 40-character model commit SHA.")
     model_revision = model_revision.lower()
-    validate_project_training_authorization(bundle.get("manifest", {}))
+    project_authorization = validate_project_training_authorization(
+        project_authorization_record, bundle, research_branch
+    )
     if bundle.get("dataset_integrity_verified") is not True:
         raise ValueError("Training blocked: dataset must pass validate_dataset_bundle before execution.")
     if bundle.get("manifest", {}).get("dataset_mode") != "tanakh_only_publisher_authorized":
@@ -561,6 +676,7 @@ def run_lora_training(
         "environment_preflight": str(output / "environment-preflight.json"),
         "dataset_fingerprints": bundle["manifest"].get("dataset_fingerprints"),
         "quality_gate": validated_quality_gate,
+        "project_authorization": project_authorization,
         "baseline_validation_loss": baseline_validation_loss,
         "baseline_report": str(output / "baseline-validation-report.json"),
         "base_model_frozen": True,
@@ -651,6 +767,14 @@ def main() -> int:
     parser.add_argument("--dataset-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--quality-gate", type=Path)
+    parser.add_argument(
+        "--project-authorization", type=Path, default=PROJECT_AUTHORIZATION_PATH,
+        help="Separate project authorization JSON; dataset manifest/provenance flags remain immutable.",
+    )
+    parser.add_argument(
+        "--research-branch",
+        help="Exact current research branch name; required with --execute.",
+    )
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--min-vram-gb", type=float, default=8.0)
     parser.add_argument("--model-revision")
@@ -661,6 +785,22 @@ def main() -> int:
     args = parser.parse_args()
     try:
         bundle = validate_dataset_bundle(args.dataset_dir)
+        project_authorization_record = None
+        if args.project_authorization.is_file():
+            project_authorization_record = json.loads(
+                args.project_authorization.read_text(encoding="utf-8")
+            )
+        project_fields = (
+            project_authorization_record.get("project_authorization", {})
+            if isinstance(project_authorization_record, dict) else {}
+        )
+        execution_gates = (
+            project_authorization_record.get("execution_gates", {})
+            if isinstance(project_authorization_record, dict) else {}
+        )
+        project_scope_authorized = all(
+            project_fields.get(key) is True for key in ("sft", "lora", "model_weight_updates")
+        ) and project_fields.get("authorized_branch") == AUTHORIZED_RESEARCH_BRANCH
         report = {
             "status": "sft_training_preflight_passed",
             "base_model": MODEL_ID,
@@ -673,18 +813,30 @@ def main() -> int:
             "test_split_kind": bundle["manifest"].get("test_split_kind"),
             "model_weights_changed": False,
             "training_started": False,
-            "project_training_run_authorized": bundle["manifest"].get("project_training_run_authorized") is True,
-            "training_execution_blocked_pending_project_approval": (
-                bundle["manifest"].get("project_training_run_authorized") is not True
+            "project_training_run_authorized": project_scope_authorized,
+            "project_authorization_record_present": project_authorization_record is not None,
+            "project_authorization_record_path": str(args.project_authorization),
+            "training_execution_blocked_pending_project_approval": not project_scope_authorized,
+            "blind_quality_gate_passed": execution_gates.get("blind_quality_gate_passed") is True,
+            "training_execution_blocked_pending_blind_quality_gate": (
+                execution_gates.get("blind_quality_gate_passed") is not True
+                or execution_gates.get("execution_eligible_now") is not True
+            ),
+            "historical_manifest_project_training_run_authorized": (
+                bundle["manifest"].get("project_training_run_authorized") is True
             ),
             "dataset_file_sha256_verified": bundle.get("dataset_file_sha256_verified") is True,
+            "manifest_sha256": bundle.get("manifest_sha256"),
             "tanach_provenance": bundle.get("tanach_provenance"),
             "dataset_integrity_verified": bundle.get("dataset_integrity_verified") is True,
         }
         if args.execute:
-            validate_project_training_authorization(bundle["manifest"])
             if args.quality_gate is None:
                 raise ValueError("--quality-gate is required with --execute.")
+            if not args.project_authorization.is_file():
+                raise ValueError("--project-authorization must point to the separate project authorization JSON.")
+            if not args.research_branch:
+                raise ValueError("--research-branch is required with --execute.")
             if args.model_revision and args.resolve_model_revision:
                 raise ValueError("Choose --model-revision or --resolve-model-revision, not both.")
             model_revision = args.model_revision
@@ -700,6 +852,8 @@ def main() -> int:
                 bundle, args.output_dir, args.min_vram_gb,
                 model_revision=model_revision,
                 quality_gate_report=quality_gate_report,
+                project_authorization_record=project_authorization_record,
+                research_branch=args.research_branch,
             ))
         else:
             report["note"] = (
