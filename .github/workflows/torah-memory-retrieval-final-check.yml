@@ -1,0 +1,53 @@
+name: Torah memory retrieval final regression check
+
+on:
+  push:
+    branches:
+      - torah-ws2-memory-diagnostics-20261231
+    paths:
+      - lab/sentence_learning/approved_source_retrieval.js
+      - lab/sentence_learning/approved_source_retrieval.test.cjs
+      - lab/sentence_learning/approved_runtime_source_memory_data.js
+      - lab/sentence_learning/run_approved_memory_experiment.py
+      - lab/sentence_learning/test_approved_memory_experiment.py
+      - lab/sentence_learning/run_multi_source_memory_experiment.py
+      - lab/sentence_learning/test_multi_source_memory_experiment.py
+      - lab/sentence_learning/sentence_lab.py
+      - lab/sentence_learning/test_sentence_lab.py
+      - lab/sentence_learning/analyze_source_fidelity_errors.py
+      - lab/sentence_learning/test_analyze_source_fidelity_errors.py
+      - .github/workflows/torah-memory-retrieval-final-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  local-memory-regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile modified Python modules
+        run: |
+          python -m py_compile \
+            lab/sentence_learning/run_approved_memory_experiment.py \
+            lab/sentence_learning/run_multi_source_memory_experiment.py \
+            lab/sentence_learning/sentence_lab.py \
+            lab/sentence_learning/analyze_source_fidelity_errors.py
+      - name: Verify approved runtime retrieval memory bundle
+        working-directory: lab/sentence_learning
+        run: node --test approved_source_retrieval.test.cjs
+      - name: Run local fake-client memory, selector and fidelity regressions
+        working-directory: lab/sentence_learning
+        run: |
+          python -m unittest -v \
+            test_approved_memory_experiment \
+            test_multi_source_memory_experiment \
+            test_sentence_lab \
+            test_analyze_source_fidelity_errors
