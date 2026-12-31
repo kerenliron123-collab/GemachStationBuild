@@ -1,0 +1,37 @@
+name: Probe NLI IIIF image endpoints for Bavli candidates
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_nli_iiif_image_api.py
+      - .github/workflows/probe-nli-image-api-bavli.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe NLI IIIF image identifiers and download 576px previews only
+        run: |
+          python lab/training_data/probe_nli_iiif_image_api.py \
+            --image-id FL138572573 \
+            --image-id FL222593037 \
+            --image-id FL225568324 \
+            --image-id FL228883508 \
+            --output-dir build/nli-bavli-image-api
+      - name: Upload IIIF image API report and previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-iiif-image-api-bavli-probes
+          path: build/nli-bavli-image-api/
+          if-no-files-found: error
+          retention-days: 30
