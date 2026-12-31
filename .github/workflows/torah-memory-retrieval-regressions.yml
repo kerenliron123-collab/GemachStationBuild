@@ -55,6 +55,10 @@ jobs:
       - name: Verify approved runtime retrieval memory bundle
         working-directory: lab/sentence_learning
         run: node --test approved_source_retrieval.test.cjs
+      - name: Validate runtime retrieval and private-blind permission registries
+        run: |
+          python lab/sentence_learning/validate_runtime_memory_permissions.py
+          python lab/sentence_learning/validate_blind_evaluation_permissions.py
       - name: Run local fake-client memory, selector and fidelity regressions
         working-directory: lab/sentence_learning
         run: |
