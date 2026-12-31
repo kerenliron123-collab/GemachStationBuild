@@ -47,7 +47,29 @@
     "blind_quality_gate_passed": false,
     "blind_gate_requirement": "At least 20 independently blind-rated paired sources, measurable positive improvement, and 95% confidence interval lower bound greater than zero.",
     "execution_eligible_now": false,
-    "execution_blocker": "The independent blind quality gate has not passed. No SFT/LoRA execution or model-weight update is authorized until that gate is separately validated."
+    "execution_blocker": "The independent blind quality gate has not passed. No SFT/LoRA execution or model-weight update is authorized until that gate is separately validated.",
+    "dataset_artifact_workflow_run_id": 52961826684,
+    "dataset_artifact_build_commit": "6e018c49aa108fd65a86c12a2638e6ff5e2154f6",
+    "dataset_manifest_sha256": "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5",
+    "dataset_split_examples": {
+      "train": 33144,
+      "validation": 6630,
+      "test": 5300
+    },
+    "dataset_split_source_groups": {
+      "train": 654,
+      "validation": 135,
+      "test": 116
+    },
+    "dataset_file_sha256": {
+      "train.jsonl": "f0f1024f6dac78e57e95787e46189447d956fe046a07e444856452a97beab091",
+      "validation.jsonl": "97116316fe8a507465463777f45f8160a2a04296215f8498979209000443d70c",
+      "test.jsonl": "d4509df8bd777c7c40a43de17a7222cfa7f42908123ca7ac3d08a732ad1bb4ed",
+      "provenance/train_validation_provenance.jsonl.gz": "bb29b8943b4b5a15f3bd96a619c2aa47fb47ba8430be85650b79420042538a9a",
+      "provenance/test_provenance.jsonl.gz": "cfc8fe36419b14fa3cf3f2fc938f8c23a0a8c66c65d200887830b99b15175233",
+      "ATTRIBUTION.txt": "f68c7d18faab15494537e2dceb31c18605a6adbfadbd1d2c6b0992e55ed8801e"
+    },
+    "project_authorization_record_integration_complete": false
   },
   "immutable_artifact_handling": {
     "preserve_embedded_manifest_and_provenance_flags": true,
