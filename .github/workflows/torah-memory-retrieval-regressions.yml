@@ -16,6 +16,12 @@ on:
       - lab/sentence_learning/test_sentence_lab.py
       - lab/sentence_learning/analyze_source_fidelity_errors.py
       - lab/sentence_learning/test_analyze_source_fidelity_errors.py
+      - lab/sentence_learning/validate_rambam_source_approval_packet.py
+      - lab/sentence_learning/test_rambam_source_approval_packet.py
+      - lab/sentence_learning/pending_source_preservation_reviews.jsonl
+      - lab/sentence_learning/blind_evaluation_split_clean_candidates.json
+      - lab/sentence_learning/blind_evaluation_split_clean_candidate_requests.jsonl
+      - lab/sentence_learning/rambam_13_source_permission_request_matrix_2026-12-31.json
       - .github/workflows/torah-memory-retrieval-regressions.yml
   workflow_dispatch:
 
@@ -44,7 +50,8 @@ jobs:
             lab/sentence_learning/run_approved_memory_experiment.py \
             lab/sentence_learning/run_multi_source_memory_experiment.py \
             lab/sentence_learning/sentence_lab.py \
-            lab/sentence_learning/analyze_source_fidelity_errors.py
+            lab/sentence_learning/analyze_source_fidelity_errors.py \
+            lab/sentence_learning/validate_rambam_source_approval_packet.py
       - name: Verify approved runtime retrieval memory bundle
         working-directory: lab/sentence_learning
         run: node --test approved_source_retrieval.test.cjs
@@ -55,4 +62,5 @@ jobs:
             test_approved_memory_experiment \
             test_multi_source_memory_experiment \
             test_sentence_lab \
-            test_analyze_source_fidelity_errors
+            test_analyze_source_fidelity_errors \
+            test_rambam_source_approval_packet
