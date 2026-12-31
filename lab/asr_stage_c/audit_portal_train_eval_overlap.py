@@ -257,7 +257,8 @@ def write_outputs(outdir: Path, report: dict[str, Any]) -> None:
         encoding="utf-8",
     )
     with (outdir / "portal_train_eval_pending_groups.csv").open("w", encoding="utf-8", newline="") as handle:
-        fields = ["source", "eval_rows", "status", "matched_rows", "entry_ids", "match_reasons"]
+        fields = ["source", "eval_rows", "status", "matched_rows", "entry_ids", "match_reasons",
+                  "temporal_overlap_rows", "temporal_overlap_seconds"]
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for group in report["groups"]:
