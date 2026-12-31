@@ -1,0 +1,31 @@
+name: Locate Bava Metzia daf via per-page BookReader OCR chunks
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - lab/training_data/probe_ia_perpage_djvu_xml_locator.py
+      - .github/workflows/probe-ia-perpage-djvu-xml-locator.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  locate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch 96 individual OCR page chunks for navigation only
+        run: python lab/training_data/probe_ia_perpage_djvu_xml_locator.py
+      - name: Upload page locator summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ia-perpage-djvu-xml-locator-bava-metzia
+          path: build/ia-bava-metzia-perpage-ocr-locator/report.json
+          if-no-files-found: error
+          retention-days: 30
