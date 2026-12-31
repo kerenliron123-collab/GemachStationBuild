@@ -214,5 +214,5 @@ No inference, training, weight change, main/production edit, merge or deployment
 
 - Metadata-only export after the creator-field and contract-test changes: [run 53007079414](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007079414), success; artifact [18347102275](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007079414/artifacts/18347102275). Reconfirmed all 437 Eval rows, `creator=zisman` 437/437, and no audio/transcript columns or bytes.
 - Stage-C validation after the exporter/test change: [run 53007079409](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53007079409), success on exact code/test commit `fbb51fccbebf4f52090a04ed868ecbf822060462`. ASR tests/compileall and editor policy/runtime/bootstrap/source-bridge tests passed.
-- The current branch head after the later documentation-only commits is `56e7f57371d648fe6eff15e7e58fe65fa8083a77`; no application or test code changed after the tested code/test commit.
+- Later commits after the tested code/test commit were documentation-only; no application or test code changed after `fbb51fccbebf4f52090a04ed868ecbf822060462`.
 - No additional E2E, inference or training run was necessary for these metadata/documentation-only updates.
