@@ -194,7 +194,7 @@ def identity_group(record):
 
 
 def build_report(records, expected_rows, config, main_start, main_end, parquet_start, parquet_end,
-                 parquet_files, selected_columns, status, error=None):
+                 parquet_files, selected_columns, status, error=None, split="eval"):
     indexes = [record["row_index"] for record in records]
     unique = set(indexes)
     missing = sorted(set(range(expected_rows)) - unique)
@@ -215,7 +215,7 @@ def build_report(records, expected_rows, config, main_start, main_end, parquet_s
         "status": status,
         "dataset": DEFAULT_DATASET,
         "config": config,
-        "original_split": "eval",
+        "original_split": split,
         "dataset_revision_main_start": main_start,
         "dataset_revision_main_end": main_end,
         "dataset_revision_parquet_start": parquet_start,
@@ -369,7 +369,7 @@ def run(args):
         final = build_report(
             records, total_rows, config, main_start, main_end,
             parquet_start, parquet_end, inspected, selected_columns,
-            "complete_metadata_export_no_audio_no_transcript",
+            "complete_metadata_export_no_audio_no_transcript", split=args.split,
         )
         write_outputs(args.output_dir, records, final)
         return 0
@@ -377,7 +377,7 @@ def run(args):
         report = build_report(
             records, args.expected_rows, config, main_start, main_end,
             parquet_start, parquet_end, parquet_files, selected_columns,
-            "blocked_incomplete_metadata_export", exc,
+            "blocked_incomplete_metadata_export", exc, split=args.split,
         )
         write_outputs(args.output_dir, records, report)
         print(json.dumps(report, ensure_ascii=False, indent=2))
