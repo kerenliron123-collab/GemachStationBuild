@@ -546,3 +546,39 @@ The geometry map now records a compact geometry-only summary for every retained 
 - The validator now checks each line summary, validates its bbox, verifies that its center lies within the declared region, confirms exact line-index ordering, recomputes the total count, and recomputes the overall union.
 - The expanded validator CI [run 53027090100](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53027090100) completed successfully. Python compilation and the full map/gate validation both passed.
 - This is stronger internal consistency/reproducibility for the geometry map, not full transcription or rights approval. No source text was retained or imported; training/LoRA/weights, blind data, main, production and merge remain untouched.
+
+
+## 23. Full revision-2 line-crop OCR diagnostics and alternative-model availability — 31 December 2026
+
+### Existing local Tesseract baseline
+
+A read-only per-line diagnostic was run on the exact revision-2 line selections, using Tesseract 5.5.0 with the locally installed `heb` model. Each selected line was cropped from the reviewed scan using the geometry-only word-box union, enlarged 3×, contrast-adjusted, and read with LSTM / PSM 13. Raw OCR and reference passages remained in temporary local diagnostics; neither was committed or imported.
+
+For comparison, the recognized lines were concatenated in selected hOCR line order. Both sides were normalized to Hebrew letters only (punctuation, whitespace and other marks removed), then compared by Levenshtein character edits:
+
+| Passage | OCR Hebrew characters | Reference Hebrew characters | Edit distance | Diagnostic edit ratio |
+|---|---:|---:|---:|---:|
+| Beit Habechirah 4:1, Vol III / p.9 | 447 | 483 | 56 | 11.6% |
+| Avadim 1:1, Vol IV / p.61 | 435 | 480 | 59 | 12.3% |
+
+The references were the Daat print transcriptions for these Rambam passages:
+- [Beit Habechirah, chapter 4](https://daat.ac.il/he-il/toshba/rambam/avoda/bet-habhira/bet-habehira4.htm?printview=true)
+- [Avadim, chapter 1](https://daat.ac.il/he-il/toshba/rambam/kinyan/avadim/avadim1.htm?printview=true)
+
+These figures are **diagnostic edit ratios, not certified CER/WER**: they are based on a limited, geometry-selected set of lines, include residual marginal/line artefacts recognized as Hebrew characters, and do not independently prove the Daat text's exact agreement with every character of the scanned edition. They do show that the current local OCR output is not ready for exact-text acceptance. The earlier opening-sample agreements recorded in section 19 cover only a short excerpt and do not override this full-mask diagnostic.
+
+### Alternative model review
+
+The Hugging Face model cards and files were reviewed without importing any model or source text:
+- `HeOCR/heocr-tess-oldprint` v1.2: Hebrew historical-print Tesseract model, Apache-2.0 weights; model SHA-256 `a60a51ca5764d02b632d43dde2dd04dd307d4e055f44eab098a5daca2c927ebf`. The current v1.2 card says held-out evaluation is pending; the older v1.1 evaluation cannot be carried over to v1.2.
+- `HeOCR/heocr-tess-oldprint-r8b`: Apache-2.0; model SHA-256 `8cb22dbeb195c3c0ffbe9c66cf956d8c2052d3b1c4a872234a85c975c4526117`. The card describes it as square-script printed Hebrew, explicitly not Rashi script, and says whole-page accuracy has not been measured. Its scan examples also warn of degradation on small, dark, grainy print.
+- `HeOCR/heocr-reader-literature`: Apache-2.0 ONNX line reader for older printed Hebrew; no published held-out result, and faded/worn print is a stated weakness.
+- `moshe-kraft/Soncino_Mini`: not adopted. Its model card carries modified OpenRAIL-M use restrictions; its hosted Space was sleeping and exposed no callable MCP endpoint. No remote inference was run and no page image was uploaded to a third-party inference service.
+
+The v1.2 model file could not be downloaded to the local research runtime because the runtime could not resolve `huggingface.co` (DNS failure). No paid Hugging Face sandbox/job or external GPU service was started. Thus none of the alternative models has yet been run against these two target images.
+
+### State and next test
+
+The revision-2 geometry remains the active candidate map, with 112 boxes / 17 lines for Beit Habechirah and 126 boxes / 14 lines for Avadim. Exact character transcription, deterministic exclusion of all commentary fragments, edition/colophon identification, and source rights remain pending. Both passages remain `training_authorized=false`. No OCR/source text or source-text hash was committed; no dataset import, SFT/LoRA, weight change, blind data access, main/production edit, or merge occurred.
+
+The next efficient OCR test is to make the locally obtainable HeOCR historical-print weights available in the research runtime (or select another locally accessible model) and repeat the exact same line-crop comparison. Do not promote these pages to training until exact text, layout separation, edition and rights gates are independently closed.
