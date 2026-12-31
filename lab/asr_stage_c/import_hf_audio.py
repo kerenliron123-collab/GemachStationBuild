@@ -165,7 +165,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", default=DEFAULT_DATASET)
     p.add_argument("--split", default="train")
-    p.add_argument("--domain", choices=("gemara_reading", "gemara_shiur", "torah_reading"), default="gemara_reading")
+    p.add_argument("--domain", choices=("gemara_shiur", "gemara_reading", "tosafot_reading", "tanakh_reading", "torah_reading"), default="gemara_reading")
     p.add_argument("--min-quality", type=float, default=0.40)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--limit", type=int, default=300, help="Maximum source rows to inspect")
