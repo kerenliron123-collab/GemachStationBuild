@@ -1,0 +1,99 @@
+{
+  "schema_version": "tanach-us-uxlc-sft-prompt-completion-audit-v1",
+  "audit_date": "2026-12-31",
+  "status": "PASS",
+  "dataset_type": "prompt_completion_sft_candidate",
+  "source": {
+    "provider": "Tanach.us Inc.",
+    "version": "UXLC 2.6",
+    "build": "27.7",
+    "archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+    "index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+    "source_book_xml_files": 39,
+    "source_chapters": 929,
+    "source_verses": 23213,
+    "excluded_dh_files": 5,
+    "attribution": "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026."
+  },
+  "input_artifact": {
+    "artifact_id": 18271618763,
+    "workflow_run_id": 52825568839,
+    "zip_sha256": "9ef8f602e496361fcf955df17d32ef84ac3d7921bb01cdf3d948d24a6df3205a"
+  },
+  "output_artifact": {
+    "filename": "tanach-sft.zip",
+    "zip_sha256": "4d4a45cfba91fcf9f6cda6311cbd9f3c323656fd196bdffb3f5ae5f6cd01b432",
+    "files": [
+      "train.jsonl",
+      "validation.jsonl",
+      "manifest.json",
+      "conversion_audit.json",
+      "ATTRIBUTION.txt",
+      "provenance/train_validation_provenance.jsonl.gz"
+    ],
+    "test_jsonl_included": false
+  },
+  "counts": {
+    "train_examples": 38444,
+    "validation_examples": 6630,
+    "total_examples": 45074,
+    "unique_source_verses": 22537,
+    "english_reference_examples": 22537,
+    "hebrew_reference_examples": 22537,
+    "train_chapter_groups": 770,
+    "validation_chapter_groups": 135,
+    "provenance_records": 45074,
+    "ketiv_qere_examples": {
+      "train": 1828,
+      "validation": 298
+    }
+  },
+  "integrity": {
+    "input_corpus_independent_audit": "PASS",
+    "prompt_completion_schema": "PASS",
+    "tanach_train_validation_provenance": "PASS",
+    "bilingual_pair_failures": 0,
+    "provenance_row_mismatches": 0,
+    "train_validation_group_overlap": 0,
+    "train_validation_source_id_overlap": 0,
+    "train_validation_xml_target_overlap": 0,
+    "xml_output_hash_and_parse_check": "PASS",
+    "unit_tests_passed": 5,
+    "unit_tests_failed": 0
+  },
+  "output_sha256": {
+    "train_jsonl": "f4b0f8f3cc50e92185fbb37256c966f9fb983fa5d6d13a75f5ef74b0a2293559",
+    "validation_jsonl": "97116316fe8a507465463777f45f8160a2a04296215f8498979209000443d70c",
+    "provenance_gzip": "36ae8bbc12aaac62623c4d0630bea57c7ca074849a63c2fde8846a16dddea99a",
+    "attribution": "f68c7d18faab15494537e2dceb31c18605a6adbfadbd1d2c6b0992e55ed8801e"
+  },
+  "blind_separation": {
+    "reserved_chapter_groups": 24,
+    "reserved_xml_targets": 111,
+    "blind_test_text_opened": false,
+    "test_split_emitted": false,
+    "overlap_audit": "passed_no_overlap"
+  },
+  "gates": {
+    "dataset_preparation_authorized": true,
+    "publisher_training_permission_verified": true,
+    "train_validation_candidate_ready": true,
+    "full_trainer_preflight_compatible": false,
+    "trainer_blocker": "The trainer requires a separate private test.jsonl and source-group descriptors for train, validation, and test. This candidate intentionally contains only Train/Validation.",
+    "blind_quality_gate_passed": false,
+    "project_training_run_authorized": false,
+    "training_started": false,
+    "model_weights_changed": false
+  },
+  "excluded": {
+    "stage_c_train_validation_added": false,
+    "sources_without_separate_training_authorization_added": false,
+    "pending_choshen_mishpat_added": false,
+    "blind_test_content_included": false
+  },
+  "notes": [
+    "This is reference-to-exact-XML SFT data, not audio/transcript pairs for ASR.",
+    "The dataset-format conversion does not modify source text.",
+    "No SFT/LoRA training or model-weight update was performed."
+  ]
+}
