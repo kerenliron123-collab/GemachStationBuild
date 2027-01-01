@@ -1,0 +1,36 @@
+name: DictaLM source-bound permission unit tests
+
+on:
+  push:
+    branches:
+      - torah-ws2-memory-diagnostics-20261231
+    paths:
+      - "lab/sentence_learning/dictalm_inprocess_client.py"
+      - "lab/sentence_learning/dictalm_source_permission_gate.py"
+      - "lab/sentence_learning/test_dictalm_*.py"
+      - ".github/workflows/dictalm-source-permission-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mock-only-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile the gated adapter and tests
+        run: |
+          python -m py_compile \
+            lab/sentence_learning/dictalm_inprocess_client.py \
+            lab/sentence_learning/dictalm_source_permission_gate.py \
+            lab/sentence_learning/test_dictalm_inprocess_client.py \
+            lab/sentence_learning/test_dictalm_source_permission_gate.py
+      - name: Run mock-only source permission and client tests
+        working-directory: lab/sentence_learning
+        run: python -m unittest -v test_dictalm_inprocess_client test_dictalm_source_permission_gate
