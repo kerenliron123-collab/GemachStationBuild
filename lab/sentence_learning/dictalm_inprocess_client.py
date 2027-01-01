@@ -146,6 +146,10 @@ class DictaLMInProcessClient:
         return list(sequence[prompt_token_count:])
 
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
+        if self.source_text not in str(user):
+            raise PermissionError(
+                "DictaLM request does not contain the exact source text bound to this client."
+            )
         authorize = getattr(self.permission_gate, "authorize", None)
         if not callable(authorize):
             raise PermissionError(
