@@ -63,6 +63,13 @@ AUTHORIZED_NLI_MIXED_USER_PROMPT = (
     "(Slavuta printing, 1808–1813; National Library of Israel item "
     "NNL_ALEPH990012632140205171)."
 )
+TRACK1_AUTHORIZED_RESEARCH_BRANCH = "torah-track1-sft-rights-20270101"
+MIXED_PROJECT_AUTH_SCHEMA = "torah-sft-mixed-track-authorization-v1"
+MIXED_PROJECT_AUTHORIZATION_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "training_data"
+    / "TRACK1_MIXED_SFT_PREPARATION_AUTHORIZATION_2027-01-01.json"
+)
 
 
 
@@ -319,7 +326,17 @@ def _validate_nli_mixed_train_validation_provenance(
         raise ValueError("NLI mixed dataset includes an unapproved or modified source scope.")
 
     project_authorization = json.loads(
-        PROJECT_AUTHORIZATION_PATH.read_text(encoding="utf-8")
+        MIXED_PROJECT_AUTHORIZATION_PATH.read_text(encoding="utf-8")
+    )
+    _validate_mixed_project_authorization(
+        project_authorization,
+        {
+            "manifest": manifest,
+            "manifest_sha256": manifest_sha,
+            "dataset_integrity_verified": True,
+        },
+        research_branch=None,
+        require_execution=False,
     )
     authorized_sources = validate_additional_project_source_scopes(project_authorization)
     if authorized_sources != [AUTHORIZED_NLI_SLAVUTA_SOURCE_ID]:
@@ -710,7 +727,21 @@ def validate_additional_project_source_scopes(
         "execution_eligible_now": False,
         "reason_blocked_now": "Blind quality gate has not passed and the current canonical artifact/trainer remains Tanach.us-only. A separate immutable NLI-inclusive dataset and validated trainer mode are required before use.",
     }
-    if authorization.get("additional_authorized_source_scopes") != [expected_scope]:
+    actual_scopes = authorization.get("additional_authorized_source_scopes")
+    expected_scope_without_reason = {
+        key: value for key, value in expected_scope.items()
+        if key != "reason_blocked_now"
+    }
+    actual_scope = actual_scopes[0] if isinstance(actual_scopes, list) and len(actual_scopes) == 1 else None
+    actual_scope_without_reason = (
+        {key: value for key, value in actual_scope.items() if key != "reason_blocked_now"}
+        if isinstance(actual_scope, dict) else None
+    )
+    if (
+        actual_scope_without_reason != expected_scope_without_reason
+        or not isinstance(actual_scope.get("reason_blocked_now"), str)
+        or not actual_scope.get("reason_blocked_now").strip()
+    ):
         raise ValueError("Training blocked: additional NLI source scope is missing, broadened, or mismatched.")
 
     if not NLI_SLAVUTA_SOURCE_AUTHORIZATION_PATH.is_file():
@@ -767,12 +798,241 @@ def validate_additional_project_source_scopes(
     return [AUTHORIZED_NLI_SLAVUTA_SOURCE_ID]
 
 
+def _validate_mixed_project_authorization(
+    authorization: dict[str, Any] | None,
+    bundle: dict[str, Any],
+    research_branch: str | None,
+    *,
+    require_execution: bool,
+) -> dict[str, Any]:
+    """Validate Track 1's exact mixed dataset contract; preflight never grants execution."""
+    if not isinstance(authorization, dict):
+        raise ValueError("Training blocked: Track 1 mixed-project authorization is missing.")
+    if authorization.get("schema_version") != MIXED_PROJECT_AUTH_SCHEMA:
+        raise ValueError("Training blocked: unsupported Track 1 mixed-project authorization schema.")
+    if authorization.get("authorization_id") != "track1-mixed-sft-preflight-authorization-20270101":
+        raise ValueError("Training blocked: Track 1 mixed-project authorization ID mismatch.")
+
+    project = authorization.get("project_authorization")
+    if not isinstance(project, dict):
+        raise ValueError("Training blocked: Track 1 project authorization section is missing.")
+    if project.get("authorized_branch") != TRACK1_AUTHORIZED_RESEARCH_BRANCH:
+        raise ValueError("Training blocked: mixed project authorization is not pinned to Track 1.")
+    if research_branch is not None and research_branch != TRACK1_AUTHORIZED_RESEARCH_BRANCH:
+        raise ValueError("Training blocked: current research branch does not match Track 1 authorization.")
+    if project.get("dataset_preparation_authorized") is not True:
+        raise ValueError("Training blocked: mixed dataset preparation is not authorized.")
+    if project.get("trainer_preflight_authorized") is not True:
+        raise ValueError("Training blocked: mixed trainer preflight is not authorized.")
+    if any(project.get(key) is not False for key in (
+        "main_branch_changes_authorized",
+        "production_changes_authorized",
+        "merge_authorized",
+    )):
+        raise ValueError("Training blocked: Track 1 authorization exceeds the isolated research branch.")
+
+    pending = authorization.get("additional_source_rights")
+    if (
+        not isinstance(pending, dict)
+        or pending.get("active_pending_records") != 15
+        or pending.get("training_authorized_records") != 0
+        or pending.get("pending_records_authorized_by_this_record") is not False
+        or pending.get("separately_authorized_source_scopes") != 1
+    ):
+        raise ValueError("Training blocked: the 15 pending sources or separate NLI scope were broadened.")
+
+    source_scopes = authorization.get("source_scopes")
+    tanach_scope = source_scopes.get("tanach_us") if isinstance(source_scopes, dict) else None
+    expected_tanach_scope = {
+        "provider": "Tanach.us Inc.",
+        "version": "UXLC 2.6",
+        "build": "27.7",
+        "source_archive_sha256": AUTHORIZED_SOURCE_ARCHIVE_SHA256,
+        "included_material": "39 canonical unmarked biblical Hebrew XML book files only",
+        "required_attribution": (
+            "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), "
+            "Tanach.us Inc., West Redding, CT, USA, Oct 2026."
+        ),
+        "sft_source_permission": True,
+        "lora_source_permission": True,
+        "model_weight_update_source_permission": True,
+        "scope_inherited_from_existing_publisher_confirmation": True,
+    }
+    if tanach_scope != expected_tanach_scope:
+        raise ValueError("Training blocked: Track 1 Tanach.us source scope is missing or broadened.")
+    if source_scopes.get("separately_authorized_additional_source_ids") != [
+        AUTHORIZED_NLI_SLAVUTA_SOURCE_ID
+    ]:
+        raise ValueError("Training blocked: Track 1 additional source list is not the one approved NLI item.")
+
+    additional_sources = validate_additional_project_source_scopes(authorization)
+    if additional_sources != [AUTHORIZED_NLI_SLAVUTA_SOURCE_ID]:
+        raise ValueError("Training blocked: mixed project contains an unauthorized additional source.")
+
+    dataset_auth = authorization.get("dataset")
+    if not isinstance(dataset_auth, dict):
+        raise ValueError("Training blocked: exact mixed dataset authorization is missing.")
+    expected_dataset_fields = {
+        "mode": AUTHORIZED_NLI_MIXED_DATASET_MODE,
+        "artifact_id": AUTHORIZED_NLI_MIXED_ARTIFACT_ID,
+        "artifact_name": "tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101",
+        "artifact_sha256": AUTHORIZED_NLI_MIXED_ARTIFACT_SHA256,
+        "manifest_sha256": AUTHORIZED_NLI_MIXED_MANIFEST_SHA256,
+        "parent_canonical_artifact_id": AUTHORIZED_DATASET_ARTIFACT_ID,
+        "parent_canonical_artifact_sha256": AUTHORIZED_DATASET_ARTIFACT_SHA256,
+        "parent_canonical_manifest_sha256": AUTHORIZED_DATASET_MANIFEST_SHA256,
+        "split_examples": {"train": 33145, "validation": 6630, "test": 5300},
+        "split_source_groups": {"train": 655, "validation": 135, "test": 116},
+        "dataset_file_sha256": {
+            "train.jsonl": "82738331e0371bed7cd5dbf5f3c80a1b0b0e2247d11eaf8e60418ffb3f9d1ed3",
+            "validation.jsonl": "97116316fe8a507465463777f45f8160a2a04296215f8498979209000443d70c",
+            "test.jsonl": "d4509df8bd777c7c40a43de17a7222cfa7f42908123ca7ac3d08a732ad1bb4ed",
+            "provenance/train_validation_provenance.jsonl.gz": "bb29b8943b4b5a15f3bd96a619c2aa47fb47ba8430be85650b79420042538a9a",
+            "provenance/test_provenance.jsonl.gz": "cfc8fe36419b14fa3cf3f2fc938f8c23a0a8c66c65d200887830b99b15175233",
+            "ATTRIBUTION.txt": "5395e9835ca9d8cd1f549f57f5a655b0b4b3d76b0872f90233670a9fc05d9a56",
+            AUTHORIZED_NLI_MIXED_PROVENANCE_PATH: "2edf7cd8afc5b93b3d864eeff3a76809d0386e85c2102d34edf75f19d326814f",
+        },
+        "additional_source": {
+            "source_id": AUTHORIZED_NLI_SLAVUTA_SOURCE_ID,
+            "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+            "catalog_record_id": "NNL_ALEPH990012632140205171",
+            "passage_canvas_id": "FL128443865",
+            "example_count": 1,
+            "split": "train",
+            "text_characters": 125,
+            "source_image_sha256": AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256,
+            "transcription_sha256": AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256,
+            "comparison_text_sha256": AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256,
+            "source_group_sha256": AUTHORIZED_NLI_MIXED_SOURCE_GROUP_SHA256,
+            "attribution": "מאוסף הספרייה הלאומית",
+        },
+        "domains_by_split": {
+            "train": ["gemara_bavli", "tanakh"],
+            "validation": ["tanakh"],
+            "test": ["tanakh"],
+        },
+        "build_workflow": {
+            "source_branch": AUTHORIZED_RESEARCH_BRANCH,
+            "run_id": 53130275781,
+            "head_sha": "a051d55e7fbbd7ed743d43675476cf708cea7574",
+            "conclusion": "success",
+        },
+    }
+    for key, expected in expected_dataset_fields.items():
+        if dataset_auth.get(key) != expected:
+            raise ValueError(f"Training blocked: Track 1 mixed dataset authorization mismatch: {key}.")
+
+    manifest = bundle.get("manifest") if isinstance(bundle, dict) else None
+    if not isinstance(manifest, dict) or bundle.get("dataset_integrity_verified") is not True:
+        raise ValueError("Training blocked: a validated mixed dataset bundle is required.")
+    if bundle.get("manifest_sha256") != AUTHORIZED_NLI_MIXED_MANIFEST_SHA256:
+        raise ValueError("Training blocked: mixed dataset manifest SHA-256 does not match Track 1 authorization.")
+    if manifest.get("dataset_mode") != AUTHORIZED_NLI_MIXED_DATASET_MODE:
+        raise ValueError("Training blocked: dataset is not the exact authorized mixed mode.")
+    if manifest.get("dataset_file_sha256") != expected_dataset_fields["dataset_file_sha256"]:
+        raise ValueError("Training blocked: mixed dataset file/provenance hashes differ from authorization.")
+    if manifest.get("split_examples") != expected_dataset_fields["split_examples"]:
+        raise ValueError("Training blocked: mixed dataset split counts differ from authorization.")
+    if manifest.get("split_source_groups") != expected_dataset_fields["split_source_groups"]:
+        raise ValueError("Training blocked: mixed dataset source-group counts differ from authorization.")
+    if manifest.get("domains_by_split") != expected_dataset_fields["domains_by_split"]:
+        raise ValueError("Training blocked: mixed dataset domains by split differ from authorization.")
+    if manifest.get("parent_canonical_artifact_id") != AUTHORIZED_DATASET_ARTIFACT_ID:
+        raise ValueError("Training blocked: mixed dataset parent artifact ID mismatch.")
+    if manifest.get("parent_canonical_artifact_sha256") != AUTHORIZED_DATASET_ARTIFACT_SHA256:
+        raise ValueError("Training blocked: mixed dataset parent artifact SHA-256 mismatch.")
+    if manifest.get("parent_canonical_manifest_sha256") != AUTHORIZED_DATASET_MANIFEST_SHA256:
+        raise ValueError("Training blocked: mixed dataset parent manifest SHA-256 mismatch.")
+    if manifest.get("project_training_run_authorized") is not False:
+        raise ValueError("Training blocked: historical mixed manifest execution flag must remain false.")
+    if manifest.get("blind_quality_gate_passed") is not False:
+        raise ValueError("Training blocked: historical mixed manifest blind-gate flag must remain false.")
+
+    execution = authorization.get("execution_authorization")
+    if not isinstance(execution, dict):
+        raise ValueError("Training blocked: separate Track 1 execution authorization is missing.")
+    for key, expected in {
+        "authorized_branch": TRACK1_AUTHORIZED_RESEARCH_BRANCH,
+        "dataset_artifact_id": AUTHORIZED_NLI_MIXED_ARTIFACT_ID,
+        "dataset_artifact_sha256": AUTHORIZED_NLI_MIXED_ARTIFACT_SHA256,
+        "dataset_manifest_sha256": AUTHORIZED_NLI_MIXED_MANIFEST_SHA256,
+    }.items():
+        if execution.get(key) != expected:
+            raise ValueError(f"Training blocked: execution authorization pin mismatch: {key}.")
+    if execution.get("training_started") is not False or execution.get("model_weights_changed") is not False:
+        raise ValueError("Training blocked: execution authorization records an unexpected training/weight state.")
+
+    if not require_execution:
+        if any(execution.get(key) is not False for key in (
+            "explicit_user_execution_approval",
+            "training_execution_authorized",
+            "blind_quality_gate_passed",
+            "execution_eligible_now",
+        )):
+            raise ValueError("Training blocked: preparation-only authorization unexpectedly enables execution.")
+        if any(project.get(key) is not False for key in (
+            "sft_execution_authorized",
+            "lora_execution_authorized",
+            "model_weight_updates_authorized",
+        )):
+            raise ValueError("Training blocked: preparation-only authorization must keep all execution permissions false.")
+        return {
+            "preflight_authorized": True,
+            "authorized_branch": TRACK1_AUTHORIZED_RESEARCH_BRANCH,
+            "authorized_additional_sources": additional_sources,
+            "dataset_artifact_id": AUTHORIZED_NLI_MIXED_ARTIFACT_ID,
+            "execution_eligible_now": False,
+            "training_execution_authorized": False,
+        }
+
+    approval_basis = execution.get("approval_basis")
+    approval_id = execution.get("execution_approval_id")
+    if (
+        any(project.get(key) is not True for key in (
+            "sft_execution_authorized",
+            "lora_execution_authorized",
+            "model_weight_updates_authorized",
+        ))
+        or execution.get("explicit_user_execution_approval") is not True
+        or execution.get("training_execution_authorized") is not True
+        or execution.get("blind_quality_gate_passed") is not True
+        or execution.get("execution_eligible_now") is not True
+        or not isinstance(approval_basis, dict)
+        or approval_basis.get("type") != "explicit_user_execution_approval"
+        or not isinstance(approval_id, str)
+        or not approval_id.strip()
+        or execution.get("blind_evaluation_integrity_verified") is not True
+        or not isinstance(execution.get("blind_evaluation_report_sha256"), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", execution["blind_evaluation_report_sha256"])
+    ):
+        raise ValueError(
+            "Training blocked: Track 1 requires separate explicit user execution approval "
+            "and a verified independent blind quality gate for this exact artifact."
+        )
+    return {
+        "project_authorization_valid": True,
+        "authorized_branch": TRACK1_AUTHORIZED_RESEARCH_BRANCH,
+        "authorized_source": "Tanach.us UXLC 2.6 build 27.7 plus one exact NLI Slavuta passage",
+        "authorized_additional_sources": additional_sources,
+        "authorized_additional_source_count": len(additional_sources),
+        "dataset_artifact_id": AUTHORIZED_NLI_MIXED_ARTIFACT_ID,
+        "blind_quality_gate_passed": True,
+        "execution_eligible_now": True,
+        "execution_approval_id": approval_id,
+    }
+
+
 def validate_project_training_authorization(
     authorization: dict[str, Any] | None,
     bundle: dict[str, Any],
     research_branch: str | None,
 ) -> dict[str, Any]:
     """Validate the separately versioned project decision without rewriting source provenance."""
+    manifest = bundle.get("manifest") if isinstance(bundle, dict) else None
+    if isinstance(manifest, dict) and manifest.get("dataset_mode") == AUTHORIZED_NLI_MIXED_DATASET_MODE:
+        return _validate_mixed_project_authorization(
+            authorization, bundle, research_branch, require_execution=True
+        )
     if not isinstance(authorization, dict):
         raise ValueError("Training blocked: separate project authorization JSON is missing or invalid.")
     if authorization.get("schema_version") != PROJECT_AUTH_SCHEMA:
@@ -925,9 +1185,24 @@ def run_lora_training(
     )
     if bundle.get("dataset_integrity_verified") is not True:
         raise ValueError("Training blocked: dataset must pass validate_dataset_bundle before execution.")
-    if bundle.get("manifest", {}).get("dataset_mode") != "tanakh_only_publisher_authorized":
-        raise ValueError("Training blocked: this run is restricted to the verified Tanach.us dataset.")
-    provenance = bundle.get("tanach_provenance") or {}
+    dataset_mode = bundle.get("manifest", {}).get("dataset_mode")
+    if dataset_mode == AUTHORIZED_NLI_MIXED_DATASET_MODE:
+        source_provenance = bundle.get("additional_source_provenance") or {}
+        provenance = source_provenance.get("tanach_provenance") or {}
+        if (
+            source_provenance.get("additional_source_ids_verified") != [AUTHORIZED_NLI_SLAVUTA_SOURCE_ID]
+            or source_provenance.get("additional_source_count_verified") != 1
+            or source_provenance.get("additional_source_example_count_verified") != 1
+            or source_provenance.get("additional_source_split") != "train"
+            or source_provenance.get("additional_source_provenance_verified") is not True
+            or source_provenance.get("additional_source_attribution_verified") is not True
+            or source_provenance.get("execution_eligible_now") is not True
+        ):
+            raise ValueError("Training blocked: exact NLI source provenance is not execution-eligible.")
+    elif dataset_mode == "tanakh_only_publisher_authorized":
+        provenance = bundle.get("tanach_provenance") or {}
+    else:
+        raise ValueError("Training blocked: unsupported or unauthorized SFT dataset mode.")
     for field in (
         "provenance_records_match_train_validation_rows",
         "attribution_verified",
@@ -1180,8 +1455,8 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--quality-gate", type=Path)
     parser.add_argument(
-        "--project-authorization", type=Path, default=PROJECT_AUTHORIZATION_PATH,
-        help="Separate project authorization JSON; dataset manifest/provenance flags remain immutable.",
+        "--project-authorization", type=Path, default=None,
+        help="Separate project authorization JSON; defaults to the dataset-mode-specific record.",
     )
     parser.add_argument(
         "--research-branch",
@@ -1197,22 +1472,44 @@ def main() -> int:
     args = parser.parse_args()
     try:
         bundle = validate_dataset_bundle(args.dataset_dir)
+        is_mixed_dataset = bundle["manifest"].get("dataset_mode") == AUTHORIZED_NLI_MIXED_DATASET_MODE
+        project_authorization_path = args.project_authorization or (
+            MIXED_PROJECT_AUTHORIZATION_PATH if is_mixed_dataset else PROJECT_AUTHORIZATION_PATH
+        )
         project_authorization_record = None
-        if args.project_authorization.is_file():
+        if project_authorization_path.is_file():
             project_authorization_record = json.loads(
-                args.project_authorization.read_text(encoding="utf-8")
+                project_authorization_path.read_text(encoding="utf-8")
             )
         project_fields = (
             project_authorization_record.get("project_authorization", {})
             if isinstance(project_authorization_record, dict) else {}
         )
-        execution_gates = (
-            project_authorization_record.get("execution_gates", {})
-            if isinstance(project_authorization_record, dict) else {}
-        )
-        project_scope_authorized = all(
-            project_fields.get(key) is True for key in ("sft", "lora", "model_weight_updates")
-        ) and project_fields.get("authorized_branch") == AUTHORIZED_RESEARCH_BRANCH
+        if is_mixed_dataset:
+            preparation_authorization = _validate_mixed_project_authorization(
+                project_authorization_record, bundle, research_branch=None, require_execution=False
+            )
+            execution_gates = (
+                project_authorization_record.get("execution_authorization", {})
+                if isinstance(project_authorization_record, dict) else {}
+            )
+            project_preflight_authorized = preparation_authorization.get("preflight_authorized") is True
+            project_scope_authorized = (
+                all(project_fields.get(key) is True for key in (
+                    "sft_execution_authorized", "lora_execution_authorized", "model_weight_updates_authorized"
+                ))
+                and execution_gates.get("explicit_user_execution_approval") is True
+                and execution_gates.get("training_execution_authorized") is True
+            )
+        else:
+            execution_gates = (
+                project_authorization_record.get("execution_gates", {})
+                if isinstance(project_authorization_record, dict) else {}
+            )
+            project_scope_authorized = all(
+                project_fields.get(key) is True for key in ("sft", "lora", "model_weight_updates")
+            ) and project_fields.get("authorized_branch") == AUTHORIZED_RESEARCH_BRANCH
+            project_preflight_authorized = project_scope_authorized
         additional_sources = (
             validate_additional_project_source_scopes(project_authorization_record)
             if isinstance(project_authorization_record, dict) else []
@@ -1230,8 +1527,9 @@ def main() -> int:
             "model_weights_changed": False,
             "training_started": False,
             "project_training_run_authorized": project_scope_authorized,
+            "project_preflight_authorized": project_preflight_authorized,
             "project_authorization_record_present": project_authorization_record is not None,
-            "project_authorization_record_path": str(args.project_authorization),
+            "project_authorization_record_path": str(project_authorization_path),
             "authorized_additional_sources": additional_sources,
             "authorized_additional_source_count": len(additional_sources),
             "additional_sources_in_current_dataset": bundle.get("additional_sources_in_current_dataset", []),
@@ -1258,7 +1556,7 @@ def main() -> int:
         if args.execute:
             if args.quality_gate is None:
                 raise ValueError("--quality-gate is required with --execute.")
-            if not args.project_authorization.is_file():
+            if not project_authorization_path.is_file():
                 raise ValueError("--project-authorization must point to the separate project authorization JSON.")
             if not args.research_branch:
                 raise ValueError("--research-branch is required with --execute.")
