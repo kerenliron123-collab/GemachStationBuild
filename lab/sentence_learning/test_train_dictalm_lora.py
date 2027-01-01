@@ -391,7 +391,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
                 "train_dictalm_lora.AUTHORIZED_DATASET_MANIFEST_SHA256",
                 bundle["manifest_sha256"],
             ):
-                with self.assertRaisesRegex(ValueError, "restricted to the approved Tanach.us dataset"):
+                with self.assertRaisesRegex(ValueError, "unsupported Track 1 mixed-project authorization schema"):
                     validate_project_training_authorization(
                         authorization, bundle, "torah-ws1-sft-format-20261231"
                     )
