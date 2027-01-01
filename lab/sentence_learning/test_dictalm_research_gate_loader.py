@@ -72,6 +72,25 @@ class DictaLMResearchGateLoaderTests(unittest.TestCase):
             with self.assertRaisesRegex(DictaLMRegistryLoadError, "SHA-256 mismatch"):
                 load_dictalm_research_permission_gate(root)
 
+    def test_loader_rejects_symlink_escape_for_optional_split_manifest(self):
+        import shutil
+        source_base = REPOSITORY_ROOT / "lab" / "sentence_learning"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            target = root / "lab" / "sentence_learning"
+            target.mkdir(parents=True)
+            for name in (
+                "rambam_13_inference_permissions.json",
+                "rambam_13_source_permission_request_matrix_2026-12-31.json",
+                "dictalm_inprocess_runtime_contract_2027-01-01.json",
+            ):
+                shutil.copy2(source_base / name, target / name)
+            outside = Path(temp) / "outside.json"
+            outside.write_text("{}", encoding="utf-8")
+            (target / "blind_evaluation_final_split_manifest.json").symlink_to(outside)
+            with self.assertRaisesRegex(DictaLMRegistryLoadError, "outside the supplied research root"):
+                load_dictalm_research_permission_gate(root)
+
     def test_loader_rejects_mismatched_study_identity(self):
         import shutil
         import json
