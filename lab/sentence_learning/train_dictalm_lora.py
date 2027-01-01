@@ -896,7 +896,10 @@ def main() -> int:
         project_scope_authorized = all(
             project_fields.get(key) is True for key in ("sft", "lora", "model_weight_updates")
         ) and project_fields.get("authorized_branch") == AUTHORIZED_RESEARCH_BRANCH
-        additional_sources = validate_additional_project_source_scopes(project_authorization_record)
+        additional_sources = (
+            validate_additional_project_source_scopes(project_authorization_record)
+            if isinstance(project_authorization_record, dict) else []
+        )
         report = {
             "status": "sft_training_preflight_passed",
             "base_model": MODEL_ID,
