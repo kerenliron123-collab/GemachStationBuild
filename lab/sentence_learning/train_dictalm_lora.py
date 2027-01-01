@@ -921,6 +921,21 @@ def _validate_mixed_project_authorization(
     for key, expected in expected_dataset_fields.items():
         if dataset_auth.get(key) != expected:
             raise ValueError(f"Training blocked: Track 1 mixed dataset authorization mismatch: {key}.")
+    if dataset_auth.get("additional_source") != {
+        "source_id": AUTHORIZED_NLI_SLAVUTA_SOURCE_ID,
+        "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+        "catalog_record_id": "NNL_ALEPH990012632140205171",
+        "passage_canvas_id": "FL128443865",
+        "example_count": 1,
+        "split": "train",
+        "text_characters": 125,
+        "source_image_sha256": AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256,
+        "transcription_sha256": AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256,
+        "comparison_text_sha256": AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256,
+        "source_group_sha256": AUTHORIZED_NLI_MIXED_SOURCE_GROUP_SHA256,
+        "attribution": "מאוסף הספרייה הלאומית",
+    }:
+        raise ValueError("Training blocked: exact NLI item/canvas/passage scope differs from Track 1 authorization.")
 
     manifest = bundle.get("manifest") if isinstance(bundle, dict) else None
     if not isinstance(manifest, dict) or bundle.get("dataset_integrity_verified") is not True:
@@ -999,6 +1014,10 @@ def _validate_mixed_project_authorization(
         or execution.get("execution_eligible_now") is not True
         or not isinstance(approval_basis, dict)
         or approval_basis.get("type") != "explicit_user_execution_approval"
+        or approval_basis.get("authorized_branch") != TRACK1_AUTHORIZED_RESEARCH_BRANCH
+        or approval_basis.get("dataset_artifact_id") != AUTHORIZED_NLI_MIXED_ARTIFACT_ID
+        or approval_basis.get("dataset_artifact_sha256") != AUTHORIZED_NLI_MIXED_ARTIFACT_SHA256
+        or approval_basis.get("dataset_manifest_sha256") != AUTHORIZED_NLI_MIXED_MANIFEST_SHA256
         or not isinstance(approval_id, str)
         or not approval_id.strip()
         or execution.get("blind_evaluation_integrity_verified") is not True
@@ -1196,7 +1215,6 @@ def run_lora_training(
             or source_provenance.get("additional_source_split") != "train"
             or source_provenance.get("additional_source_provenance_verified") is not True
             or source_provenance.get("additional_source_attribution_verified") is not True
-            or source_provenance.get("execution_eligible_now") is not True
         ):
             raise ValueError("Training blocked: exact NLI source provenance is not execution-eligible.")
     elif dataset_mode == "tanakh_only_publisher_authorized":
@@ -1487,7 +1505,10 @@ def main() -> int:
         )
         if is_mixed_dataset:
             preparation_authorization = _validate_mixed_project_authorization(
-                project_authorization_record, bundle, research_branch=None, require_execution=False
+                project_authorization_record,
+                bundle,
+                research_branch=args.research_branch,
+                require_execution=False,
             )
             execution_gates = (
                 project_authorization_record.get("execution_authorization", {})
