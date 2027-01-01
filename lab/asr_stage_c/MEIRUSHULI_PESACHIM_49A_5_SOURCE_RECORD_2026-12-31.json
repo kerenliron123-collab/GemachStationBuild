@@ -1,7 +1,7 @@
 {
   "candidate_id": "MEIRUSHULI-TOS-PS-49A-5",
   "lane": "tosafot_commentary",
-  "status": "technical_qa_passed_commentary_audio_no_verbatim_transcript",
+  "status": "human_reviewed_commentary_context_match_no_clipping_ground_truth_unusable",
   "audio": {
     "commons_file_title": "File:תוס_פסחים_3_מט_א_ושורפו_לפני_הבירה.ogg",
     "file_page_url": "https://commons.wikimedia.org/wiki/File:%D7%AA%D7%95%D7%A1_%D7%A4%D7%A1%D7%97%D7%99%D7%9D_3_%D7%9E%D7%98_%D7%90_%D7%95%D7%A9%D7%95%D7%A8%D7%A4%D7%95_%D7%9C%D7%A4%D7%A0%D7%99_%D7%94%D7%91%D7%99%D7%A8%D7%94.ogg",
@@ -16,7 +16,7 @@
     "local_sha256": "167b51dc52ef1a4bf2262591d288bed528d1d8d370ec2350f086ca243336157b",
     "local_download_status": "downloaded_and_verified_in_github_actions_artifact",
     "codec_status": "Ogg Vorbis verified by ffprobe",
-    "full_audio_listen_review": "user_reports_explanatory_commentary_not_verbatim_reading",
+    "full_audio_listen_review": "completed_user_provided_review",
     "audio_probe": {
       "container": "ogg",
       "codec_name": "vorbis",
@@ -27,7 +27,15 @@
       "commons_sha1_verified": true
     },
     "recording_type": "commentary_explanation",
-    "classification_basis": "user_confirmation_2027-01-01"
+    "classification_basis": "user_confirmation_2027-01-01",
+    "human_review": {
+      "audio_fully_listened": true,
+      "commentary_reference_relation": "yes",
+      "clipping": "no",
+      "notes": "",
+      "reviewed_at": "2027-01-01T11:07:51.567Z",
+      "review_source": "user_submitted_review_row"
+    }
   },
   "reference_text": {
     "canonical_ref": "Tosafot on Pesachim 49a:5",
@@ -52,7 +60,7 @@
       "dot_and_colon_forms_return_same_canonical_ref_and_hash": true
     },
     "rights_status": "source_version_license_verified_reference_identified",
-    "role": "contextual_topic_reference_only_not_verbatim_audio_transcript"
+    "role": "context_only_not_transcript"
   },
   "wikisource_locator": {
     "page_title": "משתמש:מאירושולי/ביאור:הל\"מ פסחים מט א",
@@ -72,8 +80,11 @@
     "train_admission": false,
     "validation_admission": false,
     "test_admission": false,
-    "human_reference_review": "not_applicable_as_verbatim_reading_requires_human_verbatim_transcript_of_commentary",
-    "asr_ground_truth_usable": false
+    "human_reference_review": "completed_for_context_relation_only",
+    "asr_ground_truth_usable": false,
+    "commentary_reference_relation": "yes",
+    "clipping": "no",
+    "split_admission": "not_approved"
   },
   "evidence": {
     "sefaria_probe_workflow_run": 53029545688,
@@ -86,10 +97,9 @@
     "local_audio_sha256": "167b51dc52ef1a4bf2262591d288bed528d1d8d370ec2350f086ca243336157b"
   },
   "next_required_gates": [
-    "do not compare commentary speech word-for-word against the printed Tosafot segment",
-    "if this clip is to be used for ASR, create and human-review a verbatim transcript of the spoken explanation with ASR predictions hidden",
-    "bind the commentary transcript to the exact audio SHA-256 and document boundaries and cut-offs",
-    "keep the clip outside Train, Validation and Test unless separate rights, review and split-identity gates are approved",
-    "classify each of the other 20 candidates individually as verbatim reading, commentary, mixed or uncertain before selecting a reference method"
+    "if ASR evaluation is desired, create a verbatim human transcript of the explanatory speech, blind to model predictions",
+    "bind any such transcript to this exact audio SHA-256 and retain review provenance",
+    "recording independence and source-group identity remain unresolved; the user's context review does not establish speaker or session independence",
+    "retain exclusion from Train, Validation and Test and retain training approval as not_approved"
   ]
 }
