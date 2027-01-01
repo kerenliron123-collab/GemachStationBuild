@@ -735,3 +735,44 @@ GitHub Actions run `53128624352` נכשל:
 
 ### צעד הבא
 לחבר את ספק המצבים לטעינת JSON קנונית במבודד המחקר, כך שיחזיר דחייה על מצב המרשמים הקיים; לאחר מכן להשלים סמכות/הגהת מקורות ונעילת split. אין להפעיל inference עד שכל השערים עוברים.
+
+
+---
+
+## עדכון העברת מצב — 1 בינואר 2027: טעינת מרשמים קריאה־בלבד ו־44 בדיקות עברו
+
+נוסף loader:
+- `lab/sentence_learning/dictalm_research_gate_loader.py`
+- `lab/sentence_learning/test_dictalm_research_gate_loader.py`
+
+ה-entrypoint הוא `load_dictalm_research_permission_gate(repository_root)`. הוא קורא בלבד את שלושת קובצי ההרשאות/מקור/runtime, מאמת התאמה בין 13 מזהי המקור ו-SHA-256, בודק ספירות וזהות study, ודוחה קובץ חסר, JSON פגום, מזהה כפול, גיבוב לא תואם או קישור סימבולי החוצה מתיקיית המחקר.
+
+מניפסט ה-split הסופי מוגדר כ-`blind_evaluation_final_split_manifest.json`. הקובץ אינו קיים כרגע. אין שימוש חלופי ב-`blind_evaluation_split_clean_candidates.json` מפני שהוא snapshot מועמדים ישן, לא split סופי נעול. לכן `final_split_locked=false`.
+
+ה-loader הוא מודול read-only שנבדק ב-CI; הוא עדיין לא מחובר ל-`sentence_lab.py`, לטעינת המודל או ל-runner שמבצע inference.
+
+### CI
+GitHub Actions run `53131091563` הסתיים בהצלחה:
+- Python compilation: PASS.
+- **44/44 בדיקות עברו, 0 failures, 0 errors**.
+- לוג: `Ran 44 tests in 0.042s`, `OK`.
+- [קישור להרצה](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131091563)
+
+בדיקות ה-loader קראו את קובצי ה-JSON האמיתיים בענף ואישרו:
+- כל 13 הרשאות inference שאושרו בידי המשתמש אך חסומות להפעלה — נדחות.
+- כל חמשת שערי המקור/Blind/split/runtime/sampling סגורים במצב הקיים.
+- היעדר split סופי אינו מוחלף ב-snapshot הישן.
+- אי-התאמת SHA או study_id נדחית.
+- קבצים חסרים וקישור סימבולי החוצה נדחים.
+
+### מצב ההרשאות נשאר ללא שינוי
+- 13/13 בקשות inference מאושרות בידי המשתמש.
+- 0/13 פעילות; `execution_allowed_count=0`.
+- 0/13 הרשאות Blind פעילות.
+- 0/60 מקורות מאושרים במלואם; אין final split נעול.
+- runtime contract נשאר `prepared_not_activated`; FP16 על T4 לא אומת.
+
+לא נטען מודל, לא בוצעו inference/forward, endpoint, retry, פתיחת Blind, Blind packet, אימון, GPU או שינוי משקולות. `main`/production לא שונו.
+
+### הצעד הבא
+לחבר את ה-loader לקריאת מרשמים מתוך runner מבודד למחקר בלבד, בלי להפעיל inference. לאחר מכן להשלים אימות מקורות/הגהה ולבנות ולנעול מניפסט split חדש; רק אחרי שכל השערים עוברים ניתן לשקול הפעלה.
