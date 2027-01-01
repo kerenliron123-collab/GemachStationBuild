@@ -377,6 +377,79 @@ def validate_dataset_bundle(
     }
 
 
+def validate_additional_project_source_scopes(
+    authorization: dict[str, Any] | None,
+) -> list[str]:
+    """Validate the exact separately authorized NLI source; do not broaden other source scopes."""
+    if not isinstance(authorization, dict):
+        raise ValueError("Training blocked: project authorization record is missing.")
+    expected_scope = {
+        "approval_record_path": "lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json",
+        "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+        "source_id": AUTHORIZED_NLI_SLAVUTA_SOURCE_ID,
+        "source_provider": "The National Library of Israel",
+        "catalog_record_id": "NNL_ALEPH990012632140205171",
+        "edition": "Slavuta printing, 1808–1813",
+        "reference": "Bava Metzia 27a:1",
+        "iiif_canvas_id": "FL128443865",
+        "source_image_sha256": AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256,
+        "transcription_sha256": AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256,
+        "comparison_text_sha256": AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256,
+        "rights_basis": "NLI Public Domain – Free Use; all lawful uses including commercial permitted subject to law; no separate NLI license required",
+        "required_attribution": "מאוסף הספרייה הלאומית",
+        "approval_basis": "explicit_user_approval_in_current_conversation",
+        "scope": {
+            "sft": True,
+            "lora": True,
+            "model_weight_updates": True,
+            "commercial_use": True,
+            "model_weight_distribution": True,
+            "exact_item_and_passage_only": True,
+        },
+        "source_training_authorized": True,
+        "dataset_import_authorized_after_dataset_controls": True,
+        "execution_eligible_now": False,
+    }
+    if authorization.get("additional_authorized_source_scopes") != [expected_scope]:
+        raise ValueError("Training blocked: additional NLI source scope is missing, broadened, or mismatched.")
+
+    if not NLI_SLAVUTA_SOURCE_AUTHORIZATION_PATH.is_file():
+        raise ValueError("Training blocked: exact NLI Slavuta source approval record is missing.")
+    nli_approval = json.loads(
+        NLI_SLAVUTA_SOURCE_AUTHORIZATION_PATH.read_text(encoding="utf-8")
+    )
+    source_identity = nli_approval.get("source_identity") or {}
+    text_provenance = nli_approval.get("text_provenance") or {}
+    rights_basis = nli_approval.get("rights_basis") or {}
+    approved_scope = nli_approval.get("authorized_project_scope") or {}
+    execution = nli_approval.get("execution_gates") or {}
+    if (
+        nli_approval.get("approval_record_id") != expected_scope["approval_record_id"]
+        or nli_approval.get("source_id") != AUTHORIZED_NLI_SLAVUTA_SOURCE_ID
+        or nli_approval.get("decision") != "approved"
+        or nli_approval.get("training_authorized") is not True
+        or source_identity.get("catalog_record_id") != "NNL_ALEPH990012632140205171"
+        or source_identity.get("passage_canvas") != "FL128443865"
+        or text_provenance.get("source_image_sha256") != AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256
+        or text_provenance.get("transcription_sha256") != AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256
+        or text_provenance.get("comparison_text_sha256") != AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256
+        or rights_basis.get("classification") != "Public Domain – Free Use"
+        or rights_basis.get("required_attribution") != "מאוסף הספרייה הלאומית"
+        or any(approved_scope.get(key) is not True for key in (
+            "sft", "lora", "model_weight_updates", "commercial_use", "model_weight_distribution"
+        ))
+        or approved_scope.get("source_limited_to_exact_catalog_item_canvas_and_125_character_passage") is not True
+        or approved_scope.get("no_other_slavuta_or_bavli_sources_authorized") is not True
+        or execution.get("training_execution_eligible_now") is not False
+        or execution.get("blind_quality_gate_passed") is not False
+        or execution.get("dataset_imported") is not False
+        or execution.get("training_started") is not False
+        or execution.get("model_weights_changed") is not False
+    ):
+        raise ValueError("Training blocked: NLI Slavuta source approval record failed exact-scope validation.")
+    return [AUTHORIZED_NLI_SLAVUTA_SOURCE_ID]
+
+
 def validate_project_training_authorization(
     authorization: dict[str, Any] | None,
     bundle: dict[str, Any],
@@ -431,74 +504,7 @@ def validate_project_training_authorization(
     if pending.get("training_authorized_records") != 0 or pending.get("pending_records_authorized_by_this_record") is not False:
         raise ValueError("Training blocked: project authorization cannot clear pending sources.")
 
-    # One exact NLI Slavuta source has a separate explicit project approval.
-    # The 15-source pending queue above remains untouched. This does not add
-    # the source to the canonical Tanach-only artifact or bypass the blind gate.
-    expected_additional_scope = {
-        "approval_record_path": "lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json",
-        "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
-        "source_id": AUTHORIZED_NLI_SLAVUTA_SOURCE_ID,
-        "source_provider": "The National Library of Israel",
-        "catalog_record_id": "NNL_ALEPH990012632140205171",
-        "edition": "Slavuta printing, 1808–1813",
-        "reference": "Bava Metzia 27a:1",
-        "iiif_canvas_id": "FL128443865",
-        "source_image_sha256": AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256,
-        "transcription_sha256": AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256,
-        "comparison_text_sha256": AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256,
-        "rights_basis": "NLI Public Domain – Free Use; all lawful uses including commercial permitted subject to law; no separate NLI license required",
-        "required_attribution": "מאוסף הספרייה הלאומית",
-        "approval_basis": "explicit_user_approval_in_current_conversation",
-        "scope": {
-            "sft": True,
-            "lora": True,
-            "model_weight_updates": True,
-            "commercial_use": True,
-            "model_weight_distribution": True,
-            "exact_item_and_passage_only": True,
-        },
-        "source_training_authorized": True,
-        "dataset_import_authorized_after_dataset_controls": True,
-        "execution_eligible_now": False,
-    }
-    additional_scopes = authorization.get("additional_authorized_source_scopes")
-    if additional_scopes != [expected_additional_scope]:
-        raise ValueError("Training blocked: additional NLI source scope is missing, broadened, or mismatched.")
-
-    if not NLI_SLAVUTA_SOURCE_AUTHORIZATION_PATH.is_file():
-        raise ValueError("Training blocked: exact NLI Slavuta source approval record is missing.")
-    nli_approval = json.loads(
-        NLI_SLAVUTA_SOURCE_AUTHORIZATION_PATH.read_text(encoding="utf-8")
-    )
-    source_identity = nli_approval.get("source_identity") or {}
-    text_provenance = nli_approval.get("text_provenance") or {}
-    rights_basis = nli_approval.get("rights_basis") or {}
-    approved_scope = nli_approval.get("authorized_project_scope") or {}
-    execution = nli_approval.get("execution_gates") or {}
-    if (
-        nli_approval.get("approval_record_id") != expected_additional_scope["approval_record_id"]
-        or nli_approval.get("source_id") != AUTHORIZED_NLI_SLAVUTA_SOURCE_ID
-        or nli_approval.get("decision") != "approved"
-        or nli_approval.get("training_authorized") is not True
-        or source_identity.get("catalog_record_id") != "NNL_ALEPH990012632140205171"
-        or source_identity.get("passage_canvas") != "FL128443865"
-        or text_provenance.get("source_image_sha256") != AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256
-        or text_provenance.get("transcription_sha256") != AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256
-        or text_provenance.get("comparison_text_sha256") != AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256
-        or rights_basis.get("classification") != "Public Domain – Free Use"
-        or rights_basis.get("required_attribution") != "מאוסף הספרייה הלאומית"
-        or any(approved_scope.get(key) is not True for key in (
-            "sft", "lora", "model_weight_updates", "commercial_use", "model_weight_distribution"
-        ))
-        or approved_scope.get("source_limited_to_exact_catalog_item_canvas_and_125_character_passage") is not True
-        or approved_scope.get("no_other_slavuta_or_bavli_sources_authorized") is not True
-        or execution.get("training_execution_eligible_now") is not False
-        or execution.get("blind_quality_gate_passed") is not False
-        or execution.get("dataset_imported") is not False
-        or execution.get("training_started") is not False
-        or execution.get("model_weights_changed") is not False
-    ):
-        raise ValueError("Training blocked: NLI Slavuta source approval record failed exact-scope validation.")
+    additional_sources = validate_additional_project_source_scopes(authorization)
 
     gates = authorization.get("execution_gates")
     if not isinstance(gates, dict):
@@ -551,8 +557,8 @@ def validate_project_training_authorization(
         "project_authorization_valid": True,
         "authorized_branch": AUTHORIZED_RESEARCH_BRANCH,
         "authorized_source": "Tanach.us UXLC 2.6 build 27.7",
-        "authorized_additional_sources": [AUTHORIZED_NLI_SLAVUTA_SOURCE_ID],
-        "authorized_additional_source_count": 1,
+        "authorized_additional_sources": additional_sources,
+        "authorized_additional_source_count": len(additional_sources),
         "dataset_artifact_id": AUTHORIZED_DATASET_ARTIFACT_ID,
         "blind_quality_gate_passed": True,
         "execution_eligible_now": True,
@@ -890,6 +896,7 @@ def main() -> int:
         project_scope_authorized = all(
             project_fields.get(key) is True for key in ("sft", "lora", "model_weight_updates")
         ) and project_fields.get("authorized_branch") == AUTHORIZED_RESEARCH_BRANCH
+        additional_sources = validate_additional_project_source_scopes(project_authorization_record)
         report = {
             "status": "sft_training_preflight_passed",
             "base_model": MODEL_ID,
@@ -905,6 +912,10 @@ def main() -> int:
             "project_training_run_authorized": project_scope_authorized,
             "project_authorization_record_present": project_authorization_record is not None,
             "project_authorization_record_path": str(args.project_authorization),
+            "authorized_additional_sources": additional_sources,
+            "authorized_additional_source_count": len(additional_sources),
+            "additional_sources_in_current_dataset": [],
+            "current_dataset_mode": bundle["manifest"].get("dataset_mode"),
             "training_execution_blocked_pending_project_approval": not project_scope_authorized,
             "blind_quality_gate_passed": execution_gates.get("blind_quality_gate_passed") is True,
             "training_execution_blocked_pending_blind_quality_gate": (
