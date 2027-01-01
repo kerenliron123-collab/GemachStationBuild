@@ -121,6 +121,28 @@ class DictaLMSourcePermissionGateTests(unittest.TestCase):
         )
         self.assertFalse(gate.authorize(SOURCE_ID, SOURCE_SHA))
 
+    def test_inconsistent_global_active_count_is_denied(self):
+        document = synthetic_permission_document()
+        document["execution_allowed_count"] = 2
+        gate = DictaLMSourcePermissionGate(
+            document, lambda source_id, source_sha: passed_gate_state(source_id, source_sha)
+        )
+        self.assertFalse(gate.authorize(SOURCE_ID, SOURCE_SHA))
+
+    def test_gate_provider_must_attest_the_same_source_hash(self):
+        gate = DictaLMSourcePermissionGate(
+            synthetic_permission_document(),
+            lambda source_id, source_sha: passed_gate_state(source_id, "c" * 64),
+        )
+        self.assertFalse(gate.authorize(SOURCE_ID, SOURCE_SHA))
+
+    def test_malformed_source_hash_is_denied(self):
+        gate = DictaLMSourcePermissionGate(
+            synthetic_permission_document(),
+            lambda source_id, source_sha: passed_gate_state(source_id, source_sha),
+        )
+        self.assertFalse(gate.authorize(SOURCE_ID, "not-a-sha256"))
+
     def test_model_or_training_scope_mismatch_is_denied(self):
         document = synthetic_permission_document()
         document["permissions"][0]["model_revision"] = "wrong"
