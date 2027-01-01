@@ -255,6 +255,10 @@ class DictaLMInProcessClientTests(unittest.TestCase):
                 loaded_revision="not-the-pinned-revision",
                 loaded_precision="float16",
                 tokenizer_chat_template_sha256=PINNED_CHAT_TEMPLATE_SHA256,
+                source_id=SOURCE_ID,
+                source_text=SOURCE_TEXT,
+                source_text_sha256=SOURCE_SHA256,
+                permission_gate=FakePermissionGate(True),
             )
         with self.assertRaisesRegex(ValueError, "chat-template"):
             DictaLMInProcessClient(
@@ -265,6 +269,10 @@ class DictaLMInProcessClientTests(unittest.TestCase):
                 loaded_revision=PINNED_MODEL_REVISION,
                 loaded_precision="float16",
                 tokenizer_chat_template_sha256=hashlib.sha256(b"wrong").hexdigest(),
+                source_id=SOURCE_ID,
+                source_text=SOURCE_TEXT,
+                source_text_sha256=SOURCE_SHA256,
+                permission_gate=FakePermissionGate(True),
             )
 
 
