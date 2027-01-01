@@ -108,8 +108,8 @@ def verify_snapshot_identity(head_sha: str, tag_object_sha: str, peeled_sha: str
 
 def load_csv_segment(mam_root: Path, target: dict[str, str]) -> dict[str, Any]:
     path = mam_root / "MAM-for-Sefaria" / "csv" / target["csv"]
-    raw = path.read_text(encoding="utf-8-sig", newline="")
-    rows = list(csv.reader(io.StringIO(raw, newline="")))
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.reader(stream))
     headers = {}
     for row in rows[:5]:
         if len(row) >= 2:
