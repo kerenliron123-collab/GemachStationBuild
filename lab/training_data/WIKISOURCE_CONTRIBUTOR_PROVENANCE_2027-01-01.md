@@ -88,3 +88,33 @@ This investigation improves provenance metadata, but it does **not** complete th
 - Only the Track 1 research branch was updated; main, production, and merge remain untouched.
 
 Recorded: 1 January 2027.
+
+
+## 6. השלמת ייחוס MAM ורישום גרסת ייצוא Sefaria — 1 בינואר 2027
+
+### ייחוס ובעלי תפקידים
+דף משתתפי הפרויקט מייחס ל-Dovi את ייסוד הפרויקט ועריכת נוסח התנ״ך, הערות התיעוד והמבוא; ל-Nahum ייעוץ מקצועי והגהה; ל-Erel Segal תכנות וסיוע טכני והעלאה לגיליון; ל-Inkbug בניית מנגנון הניווט; ול-Bdenckla הקמת תשתית GitHub והעלאת הטקסט ל-Sefaria.
+
+הצהרת הרישיון של MAM-basics מנסחת בנפרד כי חומר MAM הוכן בידי Seth (Avi) Kadish מחומרים שפיתח באתר ויקיטקסט, בסיוע טכני מכריע של Erel Segal-Halevi ו-Benjamin Denckla; הנוסח העברי מייחס את הכנתו ל"אבי קדיש". נשמרו שתי ההצהרות כפי שנוסחו, בלי למזג הנחות לגבי שמות משתמש וזהות.
+
+### רישיון וייחוס
+- נתוני MAM: CC-BY-SA 4.0. קוד MAM-basics: GPL-3.0 בנפרד; אין להחיל את רישיון הקוד על טקסט MAM.
+- ייחוס בעברית: "ויקיטקסט" וקישור ישיר לדף הפרויקט העברי.
+- ייחוס באנגלית ובשאר השפות: "Hebrew Wikisource" (או תרגום מתאים) וקישור ישיר לדף האנגלי.
+- המקור הרשמי: `bdenckla/MAM-basics/DATA-LICENSES.md`, blob `992e26cb0d857fd936e7392a96a502e5842d8bcb`, ב-main commit `a73973af9ec0e57ad0c092d78b9c8118959061d7`.
+
+### Pipeline ו-snapshot
+ה-pipeline המוצהר הוא Hebrew Wikisource -> MAM-parsed/plus -> MAM-simple -> MAM-for-Sefaria. נמצא tag מדויק לייצוא:
+- `mam-for-sefaria-2026-12-14`
+- tag object `21df13d1ad423f5342a15f0d652b88e4a189b0e6`
+- target commit `f883a439325ababfbb2b5d7d5eaba317b8f0cecb`
+- tagger time: 2026-12-14T16:09:41Z; unsigned.
+הערות השחרור קובעות שהקבצים נוצרו מטקסט Wikisource שהורד ב-2026-12-07, ושהשינויים עד 2026-12-14 היו בהערות התיעוד ולא בטקסט שבקבצים. README של המוצר קובע שהייצוא אינו מתעדכן אוטומטית מאז 2026-09-12 ושחרור מחודש נעשה ידנית.
+
+### מה עדיין פתוח
+לא נמצא קובץ receipt מתוארך `doc/mam-for-sefaria-release-record-2026-12-14.md` בתג; ה-runbook אומר ש-Sefaria טוענת כל שחרור ידנית. לכן tag קיים אינו הוכחה לבדו שהגרסה החיה ב-Sefaria זהה לייצוא. עוד לא הוצמדו חמשת דפי Wikisource ל-revision המדויק שנמשך ב-7 בדצמבר, ולא בוצעה השוואה אוטומטית של חמשת שורות CSV בתג מול חמשת קטעי Sefaria החיים. נדרש גם בירור נפרד של תחולת CC-BY-SA 4.0 על אימון משקולות והפצת מודל.
+
+דו"ח: `lab/training_data/MAM_PROJECT_ATTRIBUTION_AND_SEFARIA_RELEASE_LINEAGE_2027-01-01.md`.
+רשומות חמשת המקורות ב-`training_rights_decisions.jsonl` עודכנו במזהי התג, ה-commit, תאריך הורדת המקור, כללי הייחוס ובעלי התפקידים. החלטת המקור לא שונתה.
+
+**החלטה:** כל חמשת מקורות MAM נשארים pending.
