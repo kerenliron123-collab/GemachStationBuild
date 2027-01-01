@@ -2,7 +2,7 @@
 **Date:** 2027-01-01  
 **Repository:** `kerenliron123-collab/GemachStationBuild`  
 **Research branch:** `torah-ws2-memory-diagnostics-20261231`  
-**Audited branch HEAD before this report commit:** `6cfb458752c4eb270bbc6faa519a13cf0199e23c`  
+**Audited branch HEAD before this report commit:** `65573180b7e053e4c63181af066bffee09c5bf5c`  
 **GPU evidence branch:** `torah-ws3-gpu-runtime-20261230`
 
 ## Safety boundary and execution status
@@ -305,3 +305,46 @@ The failed workflow run executed **25 tests**: 13 source-permission gate tests p
 - both constructor calls in the model/revision/template mismatch test now provide the required source ID, exact text, matching SHA-256, and mock permission gate.
 
 The workflow file was touched again at commit `62130b3d376861e912a5bf8c31cec02449ba6798` to request another push-triggered run. No workflow run was returned for that commit or the fix commits at the time of this report. **The corrected 25-test suite remains unverified.** Do not infer that the fixes pass merely because the edits are committed.
+
+
+## Read-only canonical gate provider and verified test suite — 1 January 2027
+
+A read-only provider was added at `lab/sentence_learning/dictalm_registry_gate_state.py`, with tests in `lab/sentence_learning/test_dictalm_registry_gate_state.py`. It aggregates five independent states for a single source ID + exact text SHA-256:
+1. Source authority / transcription approval.
+2. Active private-Blind permission for the same source and hash.
+3. A locked, immutable final split manifest containing that exact source in the Blind partition, with the Blind key still unopened.
+4. A successful, inference-free runtime preflight tied to the pinned model revision and runtime.
+5. Verified, effective sampling values matching the pinned contract.
+
+The existing `DictaLMSourcePermissionGate` consumes that provider through its fail-closed interface. Missing records, duplicate source rows, hash mismatches, inactive scopes, count mismatches, or provider errors return denial. The provider is **not yet wired into `sentence_lab.py` or an application loader**; it is a tested read-only interface only.
+
+### Mock-test and CI verification
+
+The corrected, expanded suite now contains **37 tests** across:
+- In-process DictaLM adapter and exact source binding (12).
+- Source-specific inference permission gate (13).
+- Canonical registry-state provider (12).
+
+GitHub Actions workflow run `53130197917`, triggered from commit `8929fe50fe8bbab9c7070192fdd7de366bb9f949`, completed successfully:
+- Python compilation: PASS.
+- Mock-only unit tests: **37 passed, 0 failures, 0 errors**.
+- Log footer: `Ran 37 tests in 0.004s`, `OK`.
+- Workflow URL: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53130197917
+
+The same six Python files were fetched from the research branch and mirrored locally; their Git blob IDs were verified to match the branch. Local Python 3.13.5 verification also passed: 37 tests, zero failures/errors, `py_compile` passed, and neither `torch` nor `transformers` was imported.
+
+Evidence JSON: `lab/sentence_learning/dictalm_mock_test_evidence_2027-01-01.json`.
+
+### Current disposition — unchanged
+
+This PASS covers only Python configuration, permissions logic and mock test behavior. It is **not** a model-load, model-inference, FP16-on-T4, endpoint, source-authority, or final-split PASS.
+
+The canonical project state is still:
+- Inference permission document: `user_approved_activation_blocked`, 13 user-approved source rows, `execution_allowed_count=0`, 0 active inference rows.
+- Active new private-Blind scopes: 0/13.
+- Rambam source authority/transcription review remains pending; Volume I still lacks adequate source-image proof and Volume IV has unresolved transcription/edition approval.
+- New 60-source study: 0/60 fully approved; no final immutable split manifest.
+- Runtime contract: `prepared_not_activated`; effective sampling values are not verified; T4 FP16 has not been empirically validated.
+- The read-only provider is not yet wired into the application/runtime loader.
+
+No model checkpoint was loaded; no inference, forward pass, endpoint call, retry, Blind-key inspection, Blind packet, SFT, LoRA, Trainer/optimizer creation, GPU smoke repetition, or weight update occurred. Production/`main` was not changed.
