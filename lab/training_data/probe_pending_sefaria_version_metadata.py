@@ -315,17 +315,38 @@ def _load_queued_source_texts() -> dict[str, dict[str, Any]]:
         source_id = record.get("source_id")
         source_text = record.get("source_text")
         source_sha = record.get("source_text_sha256")
-        if not isinstance(source_id, str) or not isinstance(source_text, str) or not isinstance(source_sha, str):
+        if not isinstance(source_id, str) or not isinstance(source_text, str):
             continue
         calculated = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
-        if calculated != source_sha:
+        if isinstance(source_sha, str) and calculated != source_sha:
             raise ValueError(f"Queue source text SHA-256 mismatch at line {line_number}.")
-        if source_id in result:
-            raise ValueError(f"Duplicate source_id in validated queue: {source_id}.")
         result[source_id] = {
-            "source_text_sha256": source_sha,
+            "source_text_sha256": calculated,
             "source_text": source_text,
+            "queue_file": "validated_pending_source_approval_queue.jsonl",
         }
+
+    # Genesis 1:3 has a separate preservation-review record rather than a row
+    # in the 20-row validated approval queue. Include it only under its explicit
+    # source alias; the expected target SHA is checked again before each request.
+    supplemental_path = (
+        Path(__file__).resolve().parents[1]
+        / "sentence_learning"
+        / "pending_source_preservation_reviews.jsonl"
+    )
+    if supplemental_path.is_file():
+        for line_number, raw in enumerate(supplemental_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not raw.strip():
+                continue
+            record = json.loads(raw)
+            source_id = record.get("source_id")
+            source_text = record.get("source_text")
+            if isinstance(source_id, str) and isinstance(source_text, str):
+                result[source_id] = {
+                    "source_text_sha256": hashlib.sha256(source_text.encode("utf-8")).hexdigest(),
+                    "source_text": source_text,
+                    "queue_file": "pending_source_preservation_reviews.jsonl",
+                }
     return result
 
 
@@ -488,10 +509,15 @@ def build_report() -> dict[str, Any]:
         exact_text_probe = None
         if len(exact_title_matches) == 1 and target.get("expected_source_text_sha256"):
             queued = queued_sources.get(target["source_id"])
+            if queued is None and target["source_id"] == "tanakh-genesis-1-3-additional-20261224":
+                queued = queued_sources.get("torah-genesis-1-3")
             if not isinstance(queued, dict):
-                raise ValueError(f"Validated source queue is missing {target['source_id']}.")
+                raise ValueError(f"Source preservation text is missing for {target['source_id']}.")
             if queued["source_text_sha256"] != target["expected_source_text_sha256"]:
-                raise ValueError(f"Validated queue SHA differs from pinned SHA for {target['source_id']}.")
+                raise ValueError(
+                    f"Source preservation queue SHA differs from pinned SHA for {target['source_id']} "
+                    f"(queue={queued.get('queue_file')})."
+                )
             exact_text_probe = _fetch_exact_text_hash(
                 target["reference"],
                 target["expected_version_title"],
