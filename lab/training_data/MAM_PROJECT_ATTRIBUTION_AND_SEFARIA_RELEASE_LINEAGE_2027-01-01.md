@@ -91,3 +91,28 @@ A release tag is a reproducible source artifact; it is not, by itself, proof tha
 - Main, production, and merge remain untouched.
 
 Recorded: 1 January 2027.
+
+
+## 7. Verified Wikisource download manifest at the 2026-12-07 MAM refresh
+
+A repository commit query for `in/mam-ws/A1-Genesis.json` identified the exact source refresh commit:
+- Repository: `bdenckla/MAM-basics`
+- Commit: `ca74c042e72c1af7d81b09a4f624bbae7fd34296`
+- Timestamp: `2026-12-07T22:30:14Z`
+- Commit message: `Refresh MAM from Wikisource`
+- Its commit message says it checked revisions for 929 chapters and 36 declared special pages; 927 other chapters and all special pages matched the mirror, with two explicitly described source edits in Genesis 13:3 and Exodus 28:28.
+- The commit updated `in/mam-ws-revisions.json` and the raw chapter mirror. The manifest file content blob is `a043a0a8c51fd9b00863f9a170848c6ceb86e911`.
+
+The five exact MAM source chapter pages are in the manifest at this commit:
+
+| Candidate | Downloaded Wikisource revision | Page ID | Manifest SHA-256 |
+|---|---:|---:|---|
+| Genesis 31:39 | 2987618 | 236060 | `8d41d6026a5a487f32866ffa263dd3519c0d2d33f9caa3dd53bb8eaec2f0fb18` |
+| Genesis 1:3 | 2987209 | 235906 | `23515646005d6fcc38bd7cae939859706ab965fb291363fe27a7e197a14ddeb0` |
+| Isaiah 11:14 | 2987929 | 237320 | `e5aef388bfdb9d9ac07e90a7be144aa89f81f9c0d71589c6073fce8e832f0da0` |
+| Jeremiah 38:10 | 2988022 | 237718 | `0f9c75c87494fa2176f2ad8590aa65d7b45d66c215b86fbe1c346b9a58abd4b3` |
+| Ezekiel 27:11 | 3007130 | 237882 | `dde6308cd9245bcb3318a373ff06ec9517a579ee72481331aec9304e72f17aec` |
+
+For four chapters, the pinned December 7 revision equals the latest revision in the previously retrieved live page history. Ezekiel 27 differs: the release snapshot uses revision 3007130, while a later visible page history showed revision 3108306 on 14 December 2026. The December 7 revision is therefore the relevant source revision for the release, not the current revision.
+
+This closes the historical page-revision identification gap for the five MAM rows at the declared download date. It does not yet prove that the five exact live Sefaria passages are loaded from the tagged CSV; the hash-only CSV-versus-live-API comparison is a separate workflow. The precise 2026-12-14 release tag remains the export artifact; the 2026-12-07 refresh commit and `in/mam-ws-revisions.json` manifest provide its source-page provenance.
