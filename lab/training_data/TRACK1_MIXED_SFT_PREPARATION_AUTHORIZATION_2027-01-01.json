@@ -1,0 +1,166 @@
+{
+  "schema_version": "torah-sft-mixed-track-authorization-v1",
+  "authorization_id": "track1-mixed-sft-preflight-authorization-20270101",
+  "recorded_on": "2027-01-01",
+  "authorization_basis": {
+    "type": "explicit_user_request_for_isolated_dataset_and_trainer_preparation",
+    "branch": "torah-track1-sft-rights-20270101",
+    "scope": "dataset validation and guarded trainer preflight only",
+    "note": "This record does not authorize SFT/LoRA execution, optimizer steps, adapter creation or model-weight updates. Existing Tanach.us and NLI source permissions remain separately scoped and unchanged."
+  },
+  "project_authorization": {
+    "authorized_branch": "torah-track1-sft-rights-20270101",
+    "dataset_preparation_authorized": true,
+    "trainer_preflight_authorized": true,
+    "sft_execution_authorized": false,
+    "lora_execution_authorized": false,
+    "model_weight_updates_authorized": false,
+    "main_branch_changes_authorized": false,
+    "production_changes_authorized": false,
+    "merge_authorized": false
+  },
+  "source_scopes": {
+    "tanach_us": {
+      "provider": "Tanach.us Inc.",
+      "version": "UXLC 2.6",
+      "build": "27.7",
+      "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
+      "included_material": "39 canonical unmarked biblical Hebrew XML book files only",
+      "required_attribution": "Unicode/XML Leningrad Codex: UXLC 2.6 (27.7), Tanach.us Inc., West Redding, CT, USA, Oct 2026.",
+      "sft_source_permission": true,
+      "lora_source_permission": true,
+      "model_weight_update_source_permission": true,
+      "scope_inherited_from_existing_publisher_confirmation": true
+    },
+    "separately_authorized_additional_source_ids": [
+      "nli-slavuta-bava-metzia-27a1-1808-1813"
+    ]
+  },
+  "additional_source_rights": {
+    "active_pending_records": 15,
+    "training_authorized_records": 0,
+    "pending_records_authorized_by_this_record": false,
+    "separately_authorized_source_scopes": 1,
+    "rule": "The 15 existing queue records remain pending. Only the one NLI Slavuta source scope below is separately authorized; no other Bavli, Slavuta, Yerushalmi or Shulchan Aruch material is added."
+  },
+  "additional_authorized_source_scopes": [
+    {
+      "approval_record_path": "lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json",
+      "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+      "source_id": "nli-slavuta-bava-metzia-27a1-1808-1813",
+      "source_provider": "The National Library of Israel",
+      "catalog_record_id": "NNL_ALEPH990012632140205171",
+      "edition": "Slavuta printing, 1808–1813",
+      "reference": "Bava Metzia 27a:1",
+      "iiif_canvas_id": "FL128443865",
+      "source_image_sha256": "8b0d97d557950ebd124ef0e184cbf1948b72d6f3c73f4b9f2286e836a2f5dc2d",
+      "transcription_sha256": "0031c9654057152989fe4da037c006011e86653daa9c0f0374f022e7a050bdfb",
+      "comparison_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+      "rights_basis": "NLI Public Domain – Free Use; all lawful uses including commercial permitted subject to law; no separate NLI license required",
+      "required_attribution": "מאוסף הספרייה הלאומית",
+      "approval_basis": "explicit_user_approval_in_current_conversation",
+      "scope": {
+        "sft": true,
+        "lora": true,
+        "model_weight_updates": true,
+        "commercial_use": true,
+        "model_weight_distribution": true,
+        "exact_item_and_passage_only": true
+      },
+      "source_training_authorized": true,
+      "dataset_import_authorized_after_dataset_controls": true,
+      "execution_eligible_now": false,
+      "reason_blocked_now": "This Track 1 record authorizes dataset preparation and trainer preflight only. SFT/LoRA execution additionally requires explicit execution approval for this branch and exact artifact, plus the independent blind quality gate."
+    }
+  ],
+  "dataset": {
+    "mode": "tanakh_plus_nli_slavuta_bm27a1_authorized",
+    "artifact_id": "18398241759",
+    "artifact_name": "tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101",
+    "artifact_sha256": "9cd7123ddb13632066eb1e5bca434a25a16e1e8946da2f4e23060a8351b8ceab",
+    "manifest_sha256": "4d4ac55ad7ea6659e5f6494cb4d53ff600916f1f10b835555d59a0166aeaf46f",
+    "parent_canonical_artifact_id": "18328721142",
+    "parent_canonical_artifact_sha256": "2f19fa17ccd60c5ae517ba664a318aeb06c53da7e3187f6464c74e95dd693cc1",
+    "parent_canonical_manifest_sha256": "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5",
+    "split_examples": {
+      "train": 33145,
+      "validation": 6630,
+      "test": 5300
+    },
+    "split_source_groups": {
+      "train": 655,
+      "validation": 135,
+      "test": 116
+    },
+    "dataset_file_sha256": {
+      "train.jsonl": "82738331e0371bed7cd5dbf5f3c80a1b0b0e2247d11eaf8e60418ffb3f9d1ed3",
+      "validation.jsonl": "97116316fe8a507465463777f45f8160a2a04296215f8498979209000443d70c",
+      "test.jsonl": "d4509df8bd777c7c40a43de17a7222cfa7f42908123ca7ac3d08a732ad1bb4ed",
+      "provenance/train_validation_provenance.jsonl.gz": "bb29b8943b4b5a15f3bd96a619c2aa47fb47ba8430be85650b79420042538a9a",
+      "provenance/test_provenance.jsonl.gz": "cfc8fe36419b14fa3cf3f2fc938f8c23a0a8c66c65d200887830b99b15175233",
+      "ATTRIBUTION.txt": "5395e9835ca9d8cd1f549f57f5a655b0b4b3d76b0872f90233670a9fc05d9a56",
+      "provenance/additional_authorized_source_provenance.jsonl": "2edf7cd8afc5b93b3d864eeff3a76809d0386e85c2102d34edf75f19d326814f"
+    },
+    "additional_source": {
+      "source_id": "nli-slavuta-bava-metzia-27a1-1808-1813",
+      "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+      "catalog_record_id": "NNL_ALEPH990012632140205171",
+      "passage_canvas_id": "FL128443865",
+      "example_count": 1,
+      "split": "train",
+      "text_characters": 125,
+      "source_image_sha256": "8b0d97d557950ebd124ef0e184cbf1948b72d6f3c73f4b9f2286e836a2f5dc2d",
+      "transcription_sha256": "0031c9654057152989fe4da037c006011e86653daa9c0f0374f022e7a050bdfb",
+      "comparison_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+      "source_group_sha256": "b1a953632b89bcfd119b63c44388281dbd85f1c004dcccce768815a710b34218",
+      "attribution": "מאוסף הספרייה הלאומית"
+    },
+    "domains_by_split": {
+      "train": [
+        "gemara_bavli",
+        "tanakh"
+      ],
+      "validation": [
+        "tanakh"
+      ],
+      "test": [
+        "tanakh"
+      ]
+    },
+    "build_workflow": {
+      "source_branch": "torah-ws1-sft-format-20261231",
+      "run_id": 53130275781,
+      "head_sha": "a051d55e7fbbd7ed743d43675476cf708cea7574",
+      "conclusion": "success"
+    }
+  },
+  "execution_authorization": {
+    "authorized_branch": "torah-track1-sft-rights-20270101",
+    "dataset_artifact_id": "18398241759",
+    "dataset_artifact_sha256": "9cd7123ddb13632066eb1e5bca434a25a16e1e8946da2f4e23060a8351b8ceab",
+    "dataset_manifest_sha256": "4d4ac55ad7ea6659e5f6494cb4d53ff600916f1f10b835555d59a0166aeaf46f",
+    "explicit_user_execution_approval": false,
+    "execution_approval_id": null,
+    "training_execution_authorized": false,
+    "blind_quality_gate_passed": false,
+    "execution_eligible_now": false,
+    "training_started": false,
+    "model_weights_changed": false,
+    "reason_blocked_now": "Preflight and dataset integrity do not grant execution permission. The independent blind quality gate has not passed, and explicit execution approval for this exact artifact and branch has not been given.",
+    "requirements_before_execution": [
+      "Explicit user approval for SFT/LoRA and model-weight updates on this exact isolated branch and immutable dataset artifact.",
+      "At least 20 independently blind-rated paired sources.",
+      "Positive measured quality improvement and a positive lower 95% confidence bound.",
+      "Independent verification that the blind evaluation was genuinely blind and did not leak into Train, Validation or public Test.",
+      "A new immutable execution authorization pinned to this exact branch, source scopes, artifact ID, artifact SHA-256 and manifest/file hashes."
+    ]
+  },
+  "current_state": {
+    "dataset_preparation_authorized": true,
+    "trainer_preflight_authorized": true,
+    "training_started": false,
+    "model_weights_changed": false,
+    "main_or_production_modified": false,
+    "branch_merged": false
+  }
+}
