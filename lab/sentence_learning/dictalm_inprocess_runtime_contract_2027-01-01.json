@@ -14,7 +14,7 @@
       "all per-source inference and private-blind permissions must be active",
       "final split/overlap manifest must be created, audited and locked; the old candidate snapshot is not a split manifest",
       "actual Transformers runtime and T4 FP16 precision path remain unverified; no GPU smoke repeat is permitted",
-      "wire the read-only registry loader into an isolated research-only runner; it is not wired to sentence_lab.py or an inference runner",
+      "wire the read-only registry loader/preflight to an isolated research-only runner; it is not wired to sentence_lab.py or an inference runner",
       "resolve or explicitly accept post-generation JSON validation instead of constrained JSON decoding",
       "a generation preflight and real per-arm canonical envelope hashes may be recorded only after all preceding gates pass"
     ]
@@ -201,35 +201,54 @@
       "study_id_consistency_validation": "passed_in_CI",
       "symlink_escape_protection": "passed_in_CI",
       "missing_required_registry": "fails_closed"
+    },
+    "read_only_preflight_cli": {
+      "module": "lab/sentence_learning/dictalm_research_gate_preflight.py",
+      "command": "python lab/sentence_learning/dictalm_research_gate_preflight.py",
+      "test_module": "lab/sentence_learning/test_dictalm_research_gate_preflight.py",
+      "behavior": "loads canonical research registries read-only; reports source ID, short SHA prefix, per-source gate states and authorization decision; never calls the model",
+      "current_status": "BLOCKED",
+      "current_source_count": 13,
+      "authorized_source_count": 0,
+      "denied_source_count": 13,
+      "final_split_manifest_loaded": false,
+      "model_loaded": false,
+      "inference_invoked": false,
+      "blind_key_opened": false,
+      "weights_changed": false
     }
   },
   "mock_test_evidence": {
     "status": "passed_github_actions_mock_only",
     "test_execution_status": "verified_pass",
-    "tests_defined_count": 44,
-    "tests_passed": 44,
+    "tests_defined_count": 47,
+    "tests_passed": 47,
     "failures": 0,
     "errors": 0,
     "test_paths": [
       "lab/sentence_learning/test_dictalm_inprocess_client.py",
       "lab/sentence_learning/test_dictalm_source_permission_gate.py",
       "lab/sentence_learning/test_dictalm_registry_gate_state.py",
-      "lab/sentence_learning/test_dictalm_research_gate_loader.py"
+      "lab/sentence_learning/test_dictalm_research_gate_loader.py",
+      "lab/sentence_learning/test_dictalm_research_gate_preflight.py"
     ],
     "github_actions": {
       "workflow_name": "DictaLM source-bound permission unit tests",
-      "run_id": 53131091563,
-      "triggering_commit": "52b8eb6f97e27253dc6fdaf168dda1ea617fbd13",
-      "job_id": 164527554070,
+      "run_id": 53131363148,
+      "run_number": 18,
+      "triggering_commit": "2c9f9c2b7ce8ec26351d4e9ef9f09cf1c50a13e3",
+      "job_id": 164528398822,
       "conclusion": "success",
       "python_version": "3.11.18",
       "python_compile": "passed",
-      "unit_tests": "44 passed; zero failures/errors",
+      "unit_tests": "47 passed; zero failures/errors",
+      "read_only_live_registry_preflight": "passed; 13 blocked, 0 authorized; no model loaded",
       "logs_footer": [
-        "Ran 44 tests in 0.042s",
-        "OK"
+        "Ran 47 tests in 0.020s",
+        "OK",
+        "Read-only preflight verified: 13 blocked, 0 authorized; no model loaded."
       ],
-      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131091563"
+      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131363148"
     },
     "local_mirror": {
       "status": "passed",
@@ -258,6 +277,7 @@
       "gpu_used": false,
       "endpoint_requests": 0,
       "real_model_inference": false,
+      "forward_pass": false,
       "blind_key_opened": false,
       "blind_packet_generated": false,
       "retry_submitted": false,
@@ -265,6 +285,6 @@
       "lora_started": false,
       "model_weights_changed": false
     },
-    "local_verification": "Previously verified 37/37 tests locally before adding the repository-backed loader suite; the 44-test result is from GitHub Actions using the real branch files."
+    "local_verification": "37/37 mock tests were previously verified locally before the branch-backed registry loader and CLI additions; the current 47-test result is a GitHub Actions run using the actual branch files."
   }
 }
