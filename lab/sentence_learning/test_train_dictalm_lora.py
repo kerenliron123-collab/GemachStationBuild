@@ -376,6 +376,26 @@ class TrainDictalmLoraTests(unittest.TestCase):
                     authorization, bundle, "torah-ws1-sft-format-20261231"
                 )
 
+    def test_nli_mixed_dataset_is_not_authorized_by_tanach_execution_pin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            bundle = validate_dataset_bundle(
+                root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+            )
+            authorization = self._project_authorization_for_bundle(
+                bundle, blind_gate_passed=True, execution_eligible=True
+            )
+            bundle["manifest"]["dataset_mode"] = "tanakh_plus_nli_slavuta_bm27a1_authorized"
+            with patch(
+                "train_dictalm_lora.AUTHORIZED_DATASET_MANIFEST_SHA256",
+                bundle["manifest_sha256"],
+            ):
+                with self.assertRaisesRegex(ValueError, "restricted to the approved Tanach.us dataset"):
+                    validate_project_training_authorization(
+                        authorization, bundle, "torah-ws1-sft-format-20261231"
+                    )
+
     def test_project_authorization_rejects_dataset_or_source_hash_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "tanakh-data"
