@@ -26,7 +26,7 @@ TARGETS = [
         "domain": "tanakh",
         "reference": "Genesis 31:39",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "158c63c167d742e8d63b2cc7b94439c8e9c3a49e3d83e8853d7cbbc5eba5ec13"
     },
     {
@@ -34,7 +34,7 @@ TARGETS = [
         "domain": "tanakh",
         "reference": "Ezekiel 27:11",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "f4aef05aa831b516e1a651b4b26d05e32fec9dd881435fd0545167ee456d3dc7"
     },
     {
@@ -42,7 +42,7 @@ TARGETS = [
         "domain": "tanakh",
         "reference": "Isaiah 11:14",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "b45519fee705f43140925df329a145a33180332a8090991f124c8fb2c7d7ca5c"
     },
     {
@@ -50,7 +50,7 @@ TARGETS = [
         "domain": "tanakh",
         "reference": "Jeremiah 38:10",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "0ed576fa8a922cf82f694dfe493862a5b020628a2b1cf1ac62523b3c4e114030"
     },
     {
@@ -58,7 +58,7 @@ TARGETS = [
         "domain": "tanakh",
         "reference": "Genesis 1:3",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "15da9f05ea03b1fbc8f4414eca91856d9951bd98efb5de14cc731fd2bab4a044"
     },
     {
@@ -66,7 +66,7 @@ TARGETS = [
         "domain": "gemara_bavli",
         "reference": "Yoma 38a:6",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "621118b6e7645447fd5288d86e276b45cad0dc4a99bb8bedd7909fc0622786f7"
     },
     {
@@ -74,7 +74,7 @@ TARGETS = [
         "domain": "gemara_bavli",
         "reference": "Berakhot 36b:17",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "7adfb43ef9cc1ca63f4b9447643a1fc76b04c26c6ce8b3179400a653da9ab9ba"
     },
     {
@@ -82,7 +82,7 @@ TARGETS = [
         "domain": "gemara_bavli",
         "reference": "Sanhedrin 7a:8",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "175fed8cf05b0e8488008f930fb4f23bf27afe42301d1ef4c830ba7633c52cab"
     },
     {
@@ -90,7 +90,7 @@ TARGETS = [
         "domain": "gemara_bavli",
         "reference": "Chullin 94a:7",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "0786b2ab8d808ab1a224a62f33921804d160a7814ab96aecc5d54d732353999f"
     },
     {
@@ -98,7 +98,7 @@ TARGETS = [
         "domain": "gemara_yerushalmi",
         "reference": "Jerusalem Talmud Terumot 11:4:3",
         "expected_version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
-        "expected_license": "CC-BY",,
+        "expected_license": "CC-BY",
         "expected_source_text_sha256": "98a9f5e65565272974af7c0e207229eb2d510550f96f5729df7816d9316b8dcc"
     },
     {
@@ -106,7 +106,7 @@ TARGETS = [
         "domain": "gemara_yerushalmi",
         "reference": "Jerusalem Talmud Sukkah 2:7:1",
         "expected_version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
-        "expected_license": "CC-BY",,
+        "expected_license": "CC-BY",
         "expected_source_text_sha256": "2656a731302523c313a7c4c79f27fb990d10b6fd6f2c02954a0b85d3a23e0cb7"
     },
     {
@@ -114,7 +114,7 @@ TARGETS = [
         "domain": "gemara_yerushalmi",
         "reference": "Jerusalem Talmud Pesachim 6:1:16",
         "expected_version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
-        "expected_license": "CC-BY",,
+        "expected_license": "CC-BY",
         "expected_source_text_sha256": "220c1000e64eb8642365cd07cd3fc60d4b473a5c6f0a60f8ff2297130a90413f"
     },
     {
@@ -122,7 +122,7 @@ TARGETS = [
         "domain": "gemara_yerushalmi",
         "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
         "expected_version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
-        "expected_license": "CC-BY",,
+        "expected_license": "CC-BY",
         "expected_source_text_sha256": "990933a17740326f99c0681f022f70d12fa068da5264153a1577e25a0dbfd0ae"
     },
     {
@@ -130,7 +130,7 @@ TARGETS = [
         "domain": "shulchan_aruch",
         "reference": "Shulchan Arukh, Orach Chayim 117:4",
         "expected_version_title": "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893",
-        "expected_license": "Public Domain",,
+        "expected_license": "Public Domain",
         "expected_source_text_sha256": "30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513"
     },
     {
@@ -138,7 +138,7 @@ TARGETS = [
         "domain": "gemara_bavli",
         "reference": "Bava Metzia 27a:1",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",,
+        "expected_license": "CC-BY-SA",
         "expected_source_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766"
     },
 ]
