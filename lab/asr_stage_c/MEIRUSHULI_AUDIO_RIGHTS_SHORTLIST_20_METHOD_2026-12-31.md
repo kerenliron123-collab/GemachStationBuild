@@ -56,3 +56,19 @@ The downloader was updated to:
 The revised unit tests check the rate-limit/backoff policy. Stage-C [run 53038999079](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53038999079) passed after this change. Revised technical-QA workflow [run 53039004002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53039004002) is currently running on script commit `010f3a9833a52da826865eb722efd9d4a2b08326` and workflow commit `eeacde103b2e96488fdfe4312ff6ed071aa73ef9`. It has passed install, unit tests/compile and shortlist artifact download; the metadata recheck/media technical-QA step remains in progress. No revised run result or artifact is available yet.
 
 No audio listening, transcription, ASR inference, model training, split assignment or weight change occurred. The 4 technical passes in the failed run are not counted as a complete 20-file batch result. Do not count the technical QA as complete until the revised run publishes a full report and confirms temporary audio deletion.
+
+
+### Technical QA completion update
+
+
+### 20-file technical audio QA — completed successfully (1 January 2027)
+
+Revised technical-QA workflow [53039004002](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53039004002) completed with **success**. The run re-opened all 20 individual Commons pages (20/20), downloaded each audio payload sequentially to the ephemeral runner, verified Commons SHA-1 and byte size (20/20), computed 20 distinct local SHA-256 hashes, and passed ffprobe on all 20 files. Total temporary media processed: 12,958,923 bytes. All 20 were Ogg/Vorbis; duration range 70.080–173.632 seconds.
+
+The metadata-only artifact [18359704791](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53039004002/artifacts/18359704791) contains only `technical_qa_records.jsonl` and `technical_qa_report.json` (8,588 bytes; SHA-256 `9e3aa93439bf358855747b46b10695b162f1bf8a4835fd53f284220e21153477`). The workflow log confirms all 20 per-file SHA-1/SHA-256/ffprobe passes, `audio_payloads_retained_or_uploaded=0`, and `temporary_audio_deleted=true`. No audio file was included in the artifact.
+
+This **does not** count as listening or speech/text alignment. Full listening: 0; blind human alignment: 0; ASR inference: no; model training: no; Train/Validation/Test admission: 0; project training approvals: 0. Different file hashes do not prove 20 independent original recording sessions or speakers.
+
+Detailed per-file Commons SHA-1, local SHA-256, durations, sample rates, channels and approval boundary: [20-file technical QA report](https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-ws4-asr-editor-quality-20261230/lab/asr_stage_c/MEIRUSHULI_20_FILE_TECHNICAL_AUDIO_QA_2027-01-01.md).
+
+**Next required gate:** human full-clip listening and blind comparison against the exact pinned Sefaria segment, with model predictions hidden; record clipping, partial coverage, mismatch/uncertainty and possible shared recording-session identity. Keep every item `not_approved` and out of all data splits until that review and project approval are complete. This update supersedes the earlier note that workflow 53039004002 was still in progress and the earlier instruction to run technical QA.
