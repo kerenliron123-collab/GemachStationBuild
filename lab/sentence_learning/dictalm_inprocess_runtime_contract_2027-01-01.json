@@ -14,7 +14,8 @@
       "all per-source inference and private-blind permissions must be active",
       "final split/overlap manifest must be locked",
       "actual Transformers runtime and T4 FP16 precision path remain unverified; no GPU smoke repeat is permitted",
-      "wire the adapter to the research per-source authorization registry with a fail-closed source-ID/scope check",
+      "wire DictaLMSourcePermissionGate to canonical source-authority, private-Blind, split, runtime and sampling registries",
+      "re-run all 25 mock unit tests after the source-binding fixes",
       "resolve or explicitly accept post-generation JSON validation instead of constrained JSON decoding",
       "a generation preflight and real per-arm canonical envelope hashes may be recorded only after all preceding gates pass"
     ]
@@ -131,12 +132,32 @@
   },
   "runtime_adapter": {
     "implementation_path": "lab/sentence_learning/dictalm_inprocess_client.py",
-    "implementation_status": "implemented_mock_tested_not_integrated",
+    "implementation_status": "source_bound_permission_gate_added_not_integrated",
     "interface": "complete(system, user, temperature)",
     "model_loading": "no checkpoint loader; model/tokenizer/torch must be injected and attested by an external loader",
-    "authorization": "external per-request authorization guard remains mandatory; it is not yet connected to the live source permission registry",
+    "authorization": {
+      "gate_module": "lab/sentence_learning/dictalm_source_permission_gate.py",
+      "adapter_gate_method": "authorize(source_id, source_text_sha256)",
+      "checks": [
+        "exactly one matching source_id and inference scope",
+        "exact source SHA-256",
+        "global permission registry status active and count consistent",
+        "per-source explicit inference_execution_allowed=true and activation_status=active",
+        "pinned model ID/revision",
+        "empty blocking_reasons",
+        "source authority approved",
+        "private Blind scope active",
+        "final split locked",
+        "runtime preflight passed",
+        "sampling policy pinned",
+        "all training/SFT/LoRA/weight-update flags false"
+      ],
+      "current_registry_disposition": "all 13 sources user-approved but blocked; execution_allowed_count=0; all 13 source-bound requests are denied",
+      "integration_status": "not_wired_to_canonical_source_authority_private_blind_split_or_runtime_registries",
+      "fail_closed_on_missing_provider_or_registry_error": true
+    },
     "activation": "not activated; not connected to sentence_lab.py or the live source-permission registry",
-    "precision": "requires an injected float16 model attestation; this does not validate actual T4 FP16 loading",
+    "precision": "requires an injected float16 model attestation; actual T4 FP16 remains unverified",
     "structured_output": "strict_json_post_validation",
     "constrained_json_decoding": false,
     "notes": [
@@ -145,29 +166,41 @@
       "It performs no checkpoint download/load and creates no Trainer, optimizer, adapter, or weight update."
     ],
     "pinned_device_enforced": "cuda:0 exactly; non-pinned CUDA devices are rejected",
-    "model_mode": "requires callable eval(); rejects injected model if eval mode is not established"
+    "model_mode": "requires callable eval(); rejects injected model if eval mode is not established",
+    "source_binding": {
+      "source_id_required": true,
+      "exact_source_text_required": true,
+      "source_sha256_recomputed_from_utf8": true,
+      "caller_sha256_must_match": true,
+      "exact_source_text_must_be_in_each_user_prompt": true,
+      "source_id_and_sha256_in_canonical_envelope": true
+    }
   },
   "mock_test_evidence": {
-    "test_path": "lab/sentence_learning/test_dictalm_inprocess_client.py",
-    "tests_passed": 8,
-    "status": "passed_mock_only",
-    "python_compile": "passed",
-    "fake_model_generation_calls_only": true,
-    "real_model_inference": false,
+    "test_paths": [
+      "lab/sentence_learning/test_dictalm_inprocess_client.py",
+      "lab/sentence_learning/test_dictalm_source_permission_gate.py"
+    ],
+    "tests_defined_count": 25,
+    "test_execution_status": "pending_reverification_after_source_binding_changes",
+    "latest_ci_run": {
+      "run_id": 53128624352,
+      "head_sha": "7eb35f459c1b59dd234f7ec94861f3e4d1a46f53",
+      "conclusion": "failure",
+      "failing_step": "Run mock-only source permission and client tests",
+      "root_cause": "client did not retain source_text on the instance; two model-attestation tests also omitted the newly required source identity arguments",
+      "fixes_committed_after_run": [
+        "1d06d952db1bc09c6368b171092ce381758ce37d",
+        "ba4c36baca8db36fe230d33001ad46bf4121a798"
+      ],
+      "rerun_for_fix_commits": "not yet observed"
+    },
+    "compile_status": "passed on failed run",
+    "transformers_imported": false,
     "checkpoint_loaded": false,
     "gpu_used": false,
     "endpoint_requests": 0,
-    "transformers_imported": false,
-    "test_coverage": [
-      "fail-closed authorization",
-      "model/revision/chat-template attestations",
-      "exact cuda:0 device pin",
-      "eval-mode enforcement",
-      "sampling configuration and 0.45/0.05 temperatures",
-      "scoped RNG seed behavior",
-      "JSON post-validation and rejection",
-      "stable same-request and distinct per-arm envelope hashes"
-    ],
-    "only_fake_model_generate_called": true
+    "real_model_inference": false,
+    "only_fake_model_generate_called_in_tests": true
   }
 }
