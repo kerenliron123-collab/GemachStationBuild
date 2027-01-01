@@ -2,7 +2,7 @@
 **Date:** 2027-01-01  
 **Repository:** `kerenliron123-collab/GemachStationBuild`  
 **Research branch:** `torah-ws2-memory-diagnostics-20261231`  
-**Audited branch HEAD before this report commit:** `65573180b7e053e4c63181af066bffee09c5bf5c`  
+**Audited branch HEAD before this report commit:** `aafada5ef5c376851ce0642c3c878c39e8f3922c`  
 **GPU evidence branch:** `torah-ws3-gpu-runtime-20261230`
 
 ## Safety boundary and execution status
@@ -348,3 +348,43 @@ The canonical project state is still:
 - The read-only provider is not yet wired into the application/runtime loader.
 
 No model checkpoint was loaded; no inference, forward pass, endpoint call, retry, Blind-key inspection, Blind packet, SFT, LoRA, Trainer/optimizer creation, GPU smoke repetition, or weight update occurred. Production/`main` was not changed.
+
+
+## Read-only canonical registry loader — 1 January 2027
+
+Added:
+- `lab/sentence_learning/dictalm_research_gate_loader.py`
+- `lab/sentence_learning/test_dictalm_research_gate_loader.py`
+
+The loader assembles the existing source-bound permission gate from the current research-branch JSON records. It reads, but never edits, these required inputs:
+1. `rambam_13_inference_permissions.json`
+2. `rambam_13_source_permission_request_matrix_2026-12-31.json`
+3. `dictalm_inprocess_runtime_contract_2027-01-01.json`
+
+It verifies that the permission and source matrices contain the same unique source IDs and exact SHA-256 values, that the declared source counts match, and that permission/runtime `study_id` values agree. It rejects missing or malformed records, duplicate IDs, hash mismatches, and symlink paths escaping the supplied repository root.
+
+The optional final split input is specifically `blind_evaluation_final_split_manifest.json`. It is currently absent. The loader deliberately does **not** substitute `blind_evaluation_split_clean_candidates.json`, which is only a previous candidate snapshot and is not a final locked split. Its absence leaves `final_split_locked=false`.
+
+The loader is a **read-only, CI-tested integration module**, not yet wired to `sentence_lab.py`, a model loader, or any inference runner.
+
+### 44-test CI result
+
+The workflow was expanded to compile and test the loader together with the adapter, per-source permission gate and five-gate provider.
+
+GitHub Actions run `53131091563`, triggered by commit `52b8eb6f97e27253dc6fdaf168dda1ea617fbd13`, completed successfully:
+- Python compilation: PASS.
+- **44 tests passed, 0 failures, 0 errors**.
+- Log footer: `Ran 44 tests in 0.042s`, `OK`.
+- Workflow URL: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131091563
+
+The new loader tests read the actual source/permission/runtime JSON files from the branch and verify:
+- all 13 user-approved but blocked Rambam inference requests remain denied;
+- all five gate states are false for the current project;
+- missing final split manifest is not replaced by an old candidate snapshot;
+- cross-record SHA-256 and study identity mismatches are rejected;
+- missing required files fail closed;
+- symlink escape from the supplied research root is rejected.
+
+**The Python test pass is not a source-authority or runtime PASS.** Current registry counts remain `execution_allowed_count=0`, active inference 0/13, active private-Blind 0/13; new source set 0/60 approved. No final split manifest, true runtime preflight, or empirically validated T4 FP16 path exists.
+
+No checkpoint/model inference, forward pass, endpoint request, Blind-key access, retry, Blind packet, training, GPU use, or weight update occurred. Production/`main` was not changed.
