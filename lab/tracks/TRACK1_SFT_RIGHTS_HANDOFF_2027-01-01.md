@@ -237,3 +237,20 @@ Authorization ID: `track1-mixed-sft-preflight-authorization-20270101`.
 - דו"ח מלא: `MAM_PROJECT_ATTRIBUTION_AND_SEFARIA_RELEASE_LINEAGE_2027-01-01.md`.
 
 אין שינוי בהחלטות: 15 pending, 0 approved, 0 rejected; אין הרשאת SFT/LoRA/weights; Blind סגור; main/production/merge לא שונו.
+
+
+## השלמת נעילת גרסת המקור MAM — 1 בינואר 2027
+
+נמצא manifest רשמי בקובץ `in/mam-ws-revisions.json` ב-commit `ca74c042e72c1af7d81b09a4f624bbae7fd34296` (2026-12-07T22:30:14Z), שהודעתו היא `Refresh MAM from Wikisource`. manifest blob SHA: `a043a0a8c51fd9b00863f9a170848c6ceb86e911`.
+
+גרסאות Wikisource שנמשכו לתג השחרור:
+- Genesis 31:39 — rev 2987618, page 236060.
+- Genesis 1:3 — rev 2987209, page 235906.
+- Isaiah 11:14 — rev 2987929, page 237320.
+- Jeremiah 38:10 — rev 2988022, page 237718.
+- Ezekiel 27:11 — rev 3007130, page 237882.
+
+כל חמשת revision IDs וה-SHA-256 המתאימים נרשמו ב-`training_rights_decisions.jsonl`. יחזקאל משתמש ב-revision מוקדם יותר 3007130, כי זהו ה-revision שהיה ב-snapshot ההורדה ב-7 בדצמבר; revision 3108306 הוא עדכון מאוחר יותר ולא חלק מ-snapshot זה.
+
+נשאר להשלים השוואת חמש שורות MAM CSV מה-tag מול Sefaria API החי. מקור MAM עדיין pending עד התאמה וסקירת CC-BY-SA לתרחיש האימון/משקולות.
+
