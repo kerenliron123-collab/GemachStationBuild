@@ -1,0 +1,187 @@
+name: Run privately authorized Torah memory pairs (encrypted outputs)
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/private-blind-17-pairs.yml
+      - lab/sentence_learning/run_multi_source_memory_experiment.py
+      - lab/sentence_learning/run_approved_memory_experiment.py
+      - lab/sentence_learning/sentence_lab.py
+      - lab/sentence_learning/validate_runtime_memory_permissions.py
+      - lab/sentence_learning/validate_blind_evaluation_permissions.py
+      - lab/sentence_learning/human_approvals.jsonl
+      - lab/sentence_learning/runtime_memory_permissions.jsonl
+      - lab/sentence_learning/approved_runtime_source_memory_data.js
+      - lab/sentence_learning/blind_evaluation_source_permissions.json
+      - lab/sentence_learning/encrypt_blind_run_report.py
+      - lab/sentence_learning/test_encrypt_blind_run_report.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: private-blind-17-pairs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  paired-inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate exact source and independent permissions
+        env:
+          PYTHONPATH: lab/sentence_learning
+        run: |
+          python -m py_compile lab/sentence_learning/run_multi_source_memory_experiment.py lab/sentence_learning/encrypt_blind_run_report.py
+          cd lab/sentence_learning
+          python -m unittest -v test_encrypt_blind_run_report.py
+          cd ../..
+          python lab/sentence_learning/validate_runtime_memory_permissions.py
+          python lab/sentence_learning/validate_blind_evaluation_permissions.py
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          def rows(path):
+              return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+          approvals={x["approval_id"]:x for x in rows("lab/sentence_learning/human_approvals.jsonl")}
+          runtime={x["approval_id"]:x for x in rows("lab/sentence_learning/runtime_memory_permissions.jsonl")}
+          blind=json.loads(Path("lab/sentence_learning/blind_evaluation_source_permissions.json").read_text(encoding="utf-8"))["permissions"]
+          assert len(blind)==17, f"Expected 17 Blind permissions; found {len(blind)}"
+          ids=[]; source_ids=set()
+          for p in blind:
+              aid=p["source_approval_id"]; a=approvals[aid]; r=runtime[aid]
+              digest=hashlib.sha256(a["source_text"].encode("utf-8")).hexdigest()
+              assert aid not in ids; ids.append(aid)
+              assert a["source_id"]==p["source_id"]==r["source_id"]
+              assert p["source_text_sha256"]==r["source_text_sha256"]==digest
+              assert p["permission_status"]=="approved"
+              assert p["blind_evaluation_allowed"] is True and p["private_blind_holdout_eligible"] is True
+              assert p["public_test_overlap"] is False
+              assert r["runtime_retrieval_allowed"] is True
+              assert r["usage_scope"]=="read_only_exact_source_retrieval"
+              for flag in ("sft_eligible","lora_eligible","model_rewrite_allowed","model_weights_update_allowed"):
+                  assert r.get(flag) is False
+              assert p["source_id"] not in source_ids; source_ids.add(p["source_id"])
+          Path("build").mkdir(exist_ok=True)
+          Path("build/blind-approval-ids.txt").write_text("".join(x+"\n" for x in ids),encoding="utf-8")
+          print("EXACT_BLIND_AND_RUNTIME_SCOPE_VALIDATED=17")
+          print("NO_UNPERMITTED_SOURCE_INCLUDED=true")
+          PY
+      - name: Checkout pinned llama.cpp CPU runtime
+        id: llama
+        run: |
+          git init llama.cpp
+          git -C llama.cpp remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C llama.cpp fetch --depth 1 origin 70138320ccbce7c21f6a59cb34c2d01f786dbbbe
+          git -C llama.cpp checkout --detach FETCH_HEAD
+          revision=$(git -C llama.cpp rev-parse HEAD)
+          test "$revision" = "70138320ccbce7c21f6a59cb34c2d01f786dbbbe"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Restore llama.cpp CPU build cache
+        uses: actions/cache@v4
+        with:
+          path: llama.cpp/build
+          key: llama-cpp-${{ runner.os }}-${{ steps.llama.outputs.revision }}-openblas-cpu
+      - name: Build llama-server if not cached
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential libopenblas-dev
+          if [ ! -x llama.cpp/build/bin/llama-server ]; then
+            cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=ON -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=OpenBLAS
+            cmake --build llama.cpp/build --config Release --target llama-server -j 2
+          fi
+          test -x llama.cpp/build/bin/llama-server
+      - name: Download the exact pinned DictaLM Q4_K_M model
+        run: |
+          python -m pip install --disable-pip-version-check huggingface_hub
+          python - <<'PY'
+          from pathlib import Path
+          from huggingface_hub import hf_hub_download
+          revision="4ca7bec6f23931e1eb739d972ececb73439182b6"
+          path=Path(hf_hub_download(repo_id="Aminadaven/DictaLM-3.0-1.7B-Instruct-GGUF",filename="dictalm-1.7b-q4km.gguf",revision=revision,local_dir="models/dictalm"))
+          assert path.is_file() and path.stat().st_size==1107405376, f"Unexpected GGUF size: {path.stat().st_size if path.exists() else 'missing'}"
+          print("DICTALM_GGUF_REVISION_PINNED:",revision)
+          print("DICTALM_GGUF_SIZE_BYTES:",path.stat().st_size)
+          PY
+      - name: Start pinned local DictaLM CPU server
+        run: |
+          MODEL=$(find models/dictalm -name 'dictalm-1.7b-q4km.gguf' -type f | head -n 1)
+          test -n "$MODEL"
+          nohup ./llama.cpp/build/bin/llama-server --model "$MODEL" --host 127.0.0.1 --port 8080 --alias dicta-il/DictaLM-3.0-1.7B-Instruct --ctx-size 4096 --n-predict 1400 --threads 4 > dictalm-server.log 2>&1 &
+          python - <<'PY'
+          import time,urllib.request
+          for _ in range(120):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:8080/health",timeout=2) as response:
+                      if response.status==200:
+                          print("PINNED_DICTALM_CPU_SERVER_READY")
+                          break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise SystemExit("DictaLM CPU server did not become ready.")
+          PY
+      - name: Run exactly the 17 Blind-authorized pairs
+        id: pairs
+        env:
+          PYTHONPATH: lab/sentence_learning
+        run: |
+          set +e
+          set --
+          while IFS= read -r approval_id; do
+            [ -n "$approval_id" ] && set -- "$@" --approval-id "$approval_id"
+          done < build/blind-approval-ids.txt
+          mkdir -p private-run
+          python lab/sentence_learning/run_multi_source_memory_experiment.py --approvals lab/sentence_learning/human_approvals.jsonl --runtime-permissions lab/sentence_learning/runtime_memory_permissions.jsonl --db-root private-run/memory-databases --output private-run/multi-source-memory-experiment.json --progress-output private-run/multi-source-memory-progress.json --max-json-retries 1 --endpoint http://127.0.0.1:8080/v1/chat/completions --model dicta-il/DictaLM-3.0-1.7B-Instruct "$@"
+          rc=$?
+          echo "runner_exit_code=$rc" >> "$GITHUB_OUTPUT"
+          test -s private-run/multi-source-memory-experiment.json
+          exit 0
+      - name: Encrypt paired report and erase plaintext
+        if: ${{ always() && hashFiles('private-run/multi-source-memory-experiment.json') != '' }}
+        env:
+          TORAH_BLIND_MAPPING_PASSPHRASE: ${{ secrets.TORAH_BLIND_MAPPING_PASSPHRASE }}
+        run: |
+          python lab/sentence_learning/encrypt_blind_run_report.py encrypt --input private-run/multi-source-memory-experiment.json --output private-run/multi-source-memory-experiment.enc.json --metadata private-run/aggregate-status.json
+          rm -f private-run/multi-source-memory-experiment.json private-run/multi-source-memory-progress.json dictalm-server.log
+          rm -rf private-run/memory-databases
+          test ! -e private-run/multi-source-memory-experiment.json
+          test ! -e private-run/multi-source-memory-progress.json
+          test ! -e private-run/memory-databases
+      - name: Upload encrypted owner-only paired report and safe status
+        if: ${{ always() && hashFiles('private-run/multi-source-memory-experiment.enc.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: torah-private-blind-17-paired-report-encrypted
+          path: |
+            private-run/multi-source-memory-experiment.enc.json
+            private-run/aggregate-status.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Enforce 17 complete pairs without exposing text
+        if: ${{ always() && hashFiles('private-run/aggregate-status.json') != '' }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("private-run/aggregate-status.json").read_text(encoding="utf-8"))
+          for key,expected in (("selected_source_count",17),("attempted_source_count",17),("completed_source_count",17),("failed_source_count",0)):
+              if report.get(key)!=expected:
+                  raise SystemExit(f"{key} expected {expected}; got {report.get(key)}")
+          assert report.get("model_weights_changed") is False
+          assert report.get("human_blind_ratings_collected") is False
+          print("ALL_17_APPROVED_PAIRED_COMPARISONS_COMPLETED")
+          print("MODEL:",report.get("model"))
+          print("PROMPT_VERSION:",report.get("prompt_version"))
+          print("QUALITY_CLAIM: none; a 20-source blind rating gate remains required.")
+          PY
