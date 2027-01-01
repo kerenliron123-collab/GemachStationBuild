@@ -93,7 +93,7 @@ jobs:
                except Exception as e:
                 if attempt==2:return {"index":i,"label":txt(c.get("label")),"error":f"{type(e).__name__}: {e}"}
                 time.sleep(1+attempt)
-             return None
+              return None
              # Download in parallel for a contact sheet; metadata and image preview only.
              from concurrent.futures import ThreadPoolExecutor,as_completed
              results=[]
