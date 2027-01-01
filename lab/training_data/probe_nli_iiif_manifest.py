@@ -28,6 +28,46 @@ def _label(value: Any) -> str:
     return ""
 
 
+def _canvas_page_record(canvas: dict[str, Any], index: int) -> dict[str, Any]:
+    """Extract page locators only; deliberately never fetch an image."""
+    image_resource = ""
+    image_service = ""
+    images = canvas.get("images") or []
+    if images:
+        resource = images[0].get("resource") or {}
+        image_resource = resource.get("@id") or resource.get("id") or ""
+        services = resource.get("service") or []
+        if isinstance(services, dict):
+            services = [services]
+        if services:
+            image_service = services[0].get("@id") or services[0].get("id") or ""
+    else:
+        # IIIF Presentation 3 shape.
+        items = canvas.get("items") or []
+        annotations = items[0].get("items") or [] if items else []
+        if annotations:
+            body = annotations[0].get("body") or {}
+            if isinstance(body, list):
+                body = body[0] if body else {}
+            image_resource = body.get("id") or body.get("@id") or ""
+            services = body.get("service") or []
+            if isinstance(services, dict):
+                services = [services]
+            if services:
+                image_service = services[0].get("id") or services[0].get("@id") or ""
+
+    return {
+        "index_zero_based": index,
+        "page_number_one_based": index + 1,
+        "canvas_label": _label(canvas.get("label")),
+        "canvas_id": canvas.get("@id") or canvas.get("id"),
+        "image_resource": image_resource,
+        "image_service": image_service,
+        "width": canvas.get("width"),
+        "height": canvas.get("height"),
+    }
+
+
 def fetch_manifest(docid: str, fetcher: Callable[[str], dict[str, Any]] | None = None) -> dict[str, Any]:
     if not docid.startswith("NNL_ALEPH"):
         raise ValueError("Expected an NLI NNL_ALEPH identifier")
@@ -54,6 +94,18 @@ def fetch_manifest(docid: str, fetcher: Callable[[str], dict[str, Any]] | None =
             "dataset_created": False,
             "model_weights_changed": False,
         }
+    except URLError as exc:
+        return {
+            "status": "nli_iiif_network_error",
+            "docid": docid,
+            "manifest_url": url,
+            "error": str(exc),
+            "manifest_bytes_downloaded": False,
+            "page_images_downloaded": False,
+            "training_authorized": False,
+            "dataset_created": False,
+            "model_weights_changed": False,
+        }
     sequences = manifest.get("sequences") or []
     canvases = []
     if sequences:
@@ -64,6 +116,7 @@ def fetch_manifest(docid: str, fetcher: Callable[[str], dict[str, Any]] | None =
         raise ValueError(f"NLI returned no canvases for {docid}")
     first = canvases[0]
     last = canvases[-1]
+    page_map = [_canvas_page_record(canvas, index) for index, canvas in enumerate(canvases)]
     images = first.get("images") or []
     image_service = ""
     image_resource = ""
@@ -85,6 +138,7 @@ def fetch_manifest(docid: str, fetcher: Callable[[str], dict[str, Any]] | None =
         "manifest_label": _label(manifest.get("label")),
         "manifest_type": manifest.get("@type") or manifest.get("type"),
         "canvas_count": len(canvases),
+        "canvas_page_map": page_map,
         "first_canvas_label": _label(first.get("label")),
         "last_canvas_label": _label(last.get("label")),
         "first_canvas_id": first.get("@id") or first.get("id"),
