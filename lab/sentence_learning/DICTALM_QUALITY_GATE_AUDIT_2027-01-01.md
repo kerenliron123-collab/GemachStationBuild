@@ -205,3 +205,25 @@ The earlier preliminary suspicion of a `בית דין` / `ב"ד` mismatch remain
 **Proofreading disposition:** the five passages have now undergone a full visual sequence review across the relevant printed pages, with one documented abbreviation-expansion variant and print punctuation differences. The canonical source text and its SHA-256 values have not been changed. The source-authority status is deliberately left pending until the edition policy for the expanded abbreviation is explicitly recorded; this is a source-variant adjudication, not an unresolved page-location issue. The `transcription_proofread` flags were not changed, and no inference/Blind permissions were activated.
 
 **Image provenance caution:** the archived source matrix stores SHA-256 values for the original BookReader JP2 page images. The PNG page previews available in this working session are rendered previews at 1600×2309; do not describe those PNG previews as the original 2886×4165 JP2 bytes. The page-image SHA values above continue to refer to the original archived image files.
+
+## Existing split-isolation evidence — 13 Rambam candidates
+A direct join was performed between the current 13-source Rambam approval matrix and `blind_evaluation_split_clean_candidates.json` on `source_id`.
+- All **13/13** current Rambam candidates occur in the existing `clean_candidates` list.
+- For those 13 snapshot rows, recorded maximum shared characters are **0 with Train, 0 with Validation and 0 with public questions**.
+- All 13 still carry `source_page_review_status=unreviewed`; most show `separate_blind_permission_status=pending_user_decision`, and the others show user approval but activation blocked pending source authority.
+- The current inventory JSON contains 18 split-clean candidate rows and 6 blocked candidate rows (24 total in that inventory). This is a previous-snapshot candidate audit, not the new 60-source split manifest.
+
+This is useful preliminary evidence, but **not a final split PASS**. It does not replace:
+1. Recomputing normalized-text and fingerprint overlap against the exact frozen 60-source list and the then-current Train/Validation/Test/public-question corpora.
+2. Excluding the 20 previously exposed evaluation sources and the five old Rambam candidates already noted as previously exposed.
+3. Reserving the existing legacy corpus overlap exclusions below.
+4. Locking an immutable source-ID + source-text-SHA manifest with a separate private Blind partition.
+
+### Legacy overlap reservations affecting Shulchan Aruch discovery
+The existing legacy-overlap audit reserves:
+- One older Rambam excerpt: `Mishneh Torah, One Who Injures a Person or Property 3:11`, source ID `rambam-e26d206d4963e10b2a84`, due to normalized 24-gram matches against legacy primary-corpus records.
+- Three source-record fingerprints from `Shulchan Arukh, Hoshen ha-Mishpat`, Lemberg 1898, also due to normalized 24-gram matches (43 matched 24-grams in the audit). Exact SHA equality was not claimed. Those three fingerprints must be excluded from all future Train, Validation, Test and independent Blind metrics.
+
+The legacy overlap audit has `status=reserved_for_future_split_exclusion`; it is a reservation, not a completed final split assignment. No content from the reserved source records was added to the study.
+
+**Conclusion:** the 13 current Rambam candidates have encouraging historical snapshot isolation evidence, but the new study's final split/overlap lock remains **not completed**. The 60-source count remains 0/60 fully approved; no new Blind manifest or model generation is permitted.
