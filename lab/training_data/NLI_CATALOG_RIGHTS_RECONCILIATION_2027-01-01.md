@@ -70,3 +70,41 @@ NLI's developer documentation explains that its Presentation API manifest can ex
 - Only the Track 1 research branch is updated. Main, production, and merge remain untouched.
 
 Recorded: 2027-01-01.
+
+
+## 5. IIIF Manifest attempts and NLI API availability — 1 January 2027
+
+The Track 1 workflow `53146404303` completed all five matrix jobs successfully. Each job ran the probe unit tests, requested a metadata-only Presentation API manifest, and uploaded its result. No page image was requested or downloaded.
+
+| Attempted identifier | Role | HTTP result | Artifact ID |
+|---|---|---:|---:|
+| `NNL_ALEPH001901012` | Yerushalmi legacy alias | 403 | `18403927678` |
+| `NNL_ALEPH990019010120205171` | Yerushalmi canonical record | 403 | `18404002787` |
+| `NNL_ALEPH001157672` | Shulchan Aruch scan-object candidate | 403 | `18404437553` |
+| `NNL_ALEPH002084080` | Shulchan Aruch legacy alias | 403 | `18404491579` |
+| `NNL_ALEPH990020840800205171` | Shulchan Aruch canonical rights record | 403 | `18404272985` |
+
+All five results report:
+- `manifest_bytes_downloaded=false`
+- `page_images_downloaded=false`
+- `training_authorized=false`
+- `dataset_created=false`
+- `model_weights_changed=false`
+
+### Correct interpretation of the 403 responses
+
+The NLI developer homepage currently displays an explicit notice that its API infrastructure is undergoing significant upgrades and that all services/content on that developer site are unavailable until the new service is brought online:
+https://nli-dev.webflow.io/
+
+The NLI Presentation API documentation separately says that a 403 may be returned when access is denied due to copyright restrictions, while the manifest, when available, is expected to include rights metadata and the page-level Canvas sequence:
+https://nli-dev.webflow.io/presentationapi
+
+Because the library's developer site currently announces general API unavailability, these five 403 responses cannot be attributed to per-item copyright restrictions, nor do they prove that a scan or digital object does not exist. They are a technical access blocker. The catalog pages remain accessible independently of the IIIF API.
+
+### Follow-up
+
+- Retain all five outcomes as `api_unavailable_403`, not as copyright refusals or missing-item findings.
+- Retry the metadata-only manifest lookup after NLI announces that the upgraded APIs are available, or obtain a stable RecordId/manifest directly from NLI staff/catalog support.
+- Do not download images or infer page mapping until a valid manifest and rights metadata are obtained.
+
+This result adds no source approval and does not change the pending decisions.
