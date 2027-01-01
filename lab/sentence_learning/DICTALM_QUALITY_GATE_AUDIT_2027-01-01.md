@@ -110,3 +110,32 @@ Each selected passage must have:
 5. A final split/overlap audit against Train, Validation, Test, prior evaluation material and the new private Blind set. Reused or previously exposed passages are excluded from the confirmatory set.
 
 **Current count remains 0/60 fully approved.** No new retrieval, inference, or blind packet may be created from these candidate leads until the per-passage gates and final split lock pass.
+
+## Additional visual comparison — Rambam, Volume IV — 1 January 2027
+A closer review of the high-resolution crops of printed pages 61–62 was performed against the 13-source preservation text. All five selected Hilkhot Avadim passages remain mapped to the photographed print:
+- 1:1, 1:2, 1:4, 1:5 on printed folio 61 (leaf 341).
+- 1:6 begins on folio 61 and continues on folio 62 (leaves 341–342).
+
+### Adjudicated visual notes
+- For Slaves 1:1, the preserved digital transcription uses `אא"כ` where the print spells out `אלא אם כן`. This is a confirmed abbreviation/orthographic difference. Preserve both readings in the proofing record; do not silently rewrite the canonical text.
+- A prior preliminary note suggested a mismatch between `בית דין` and `ב"ד`. The enlarged comparison showed that this was not a confirmed discrepancy: where the print uses the full expression, the preserved transcription does likewise; where the print abbreviates, the transcription's corresponding abbreviation is consistent. That preliminary mismatch is withdrawn.
+- The scan has printed punctuation/full stops that are not consistently represented in the digital transcription. Record this as a punctuation-layer difference, separate from lexical transcription errors.
+- The inspected crops of Slaves 1:2, 1:4, 1:5 and 1:6 show the expected passage sequence and no additional lexical discrepancy has yet been confirmed. This is not a signed character-by-character proofread; low-confidence characters and portions still require a dedicated collation pass.
+
+**Authority status is unchanged:** all 13 candidates remain pending; no `transcription_proofread` flag was changed to true, and no source text/hash or permission record was modified. Volume IV page locations are verified, but location verification is not transcription approval.
+
+## Volume I edition and image-resolution blocker — clarified
+The Commons-hosted Volume I PDF is a later mechanical reprint scan supplied to fill the missing Volume I in the Internet Archive's original 1900 Warsaw–Vilna scan. It must not be described as an image of the original 1900 impression. The available Wikisource page thumbnails reviewed here are 500-pixel previews and are not sufficient evidence for full character-level proofreading of the eight selected Volume I excerpts.
+
+| Passage | Scan leaf | Printed folio | Current limitation |
+|---|---:|---:|---|
+| Torah Study 1:1 | 50 | 35 | Later-reprint source; high-resolution image proof still required |
+| Torah Study 1:3 | 51 | not reconfirmed | Later-reprint source; printed folio and high-resolution image proof required |
+| Torah Study 1:4 | 51 | not reconfirmed | Later-reprint source; printed folio and high-resolution image proof required |
+| Torah Study 1:6 | 51 | not reconfirmed | Later-reprint source; printed folio and high-resolution image proof required |
+| Prayer 1:1 | 156 | 21 | Later-reprint source; existing audit notes orthographic variants; full proof still required |
+| Prayer 1:2 | 156 | 21 | Later-reprint source; full proof still required |
+| Prayer 1:3 | 156 | 21 | Later-reprint source; full proof still required |
+| Prayer 1:5 | 157 | not reconfirmed | Later-reprint source; printed folio and high-resolution image proof required |
+
+Do not normalize a scan-leaf index into a printed folio number. All eight Volume I passages remain pending until the exact reprint/edition is explicitly recorded and the page images are available at sufficient resolution for direct collation.
