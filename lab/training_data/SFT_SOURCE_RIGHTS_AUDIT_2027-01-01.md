@@ -3,18 +3,18 @@
 **Repository:** `kerenliron123-collab/GemachStationBuild`  
 **Research branch:** `torah-ws1-sft-format-20261231`  
 **Reviewed branch head before this report:** `e7c364e9b4474a71b7d9244b3220030f7300b307`  
-**Scope:** the 15 existing additional-source records only; canonical Tanach.us dataset and trainer contract; no dataset rebuild or training.
+**Scope:** the 15 existing additional-source review records; canonical Tanach.us dataset and trainer contract; plus one separately authorized NLI Slavuta alternate source; no dataset rebuild or training.
 
 ## Executive decision
 
 | Status | Records |
 |---|---:|
-| approved | 0 |
-| rejected | 0 |
-| pending | 15 |
-| training-authorized additional sources | 0 |
+| Existing 15-source review queue: approved | 0 |
+| Existing 15-source review queue: rejected | 0 |
+| Existing 15-source review queue: pending | 15 |
+| Separately approved additional source scope | 1 |
 
-All 15 records remain `pending`. No record has been promoted based only on an internal hash, a catalogue rights badge, an Open Access label, or a successful metadata/manifest probe. No record has been imported into SFT.
+All 15 records in the original review queue remain `pending`. Separately, after the user's explicit approval on 1 January 2027, the exact NLI Slavuta Bava Metzia 27a:1 alternate received its own source-specific project authorization. This approval does not promote the original Wikisource/Sefaria record, clear any other pending source, or authorize immediate execution. No source has been imported into a training dataset.
 
 A dated, one-row-per-source decision snapshot is stored in `SFT_SOURCE_DECISION_REGISTER_2027-01-01.jsonl`. The existing source registry `training_rights_decisions.jsonl` retains all 15 `decision=pending` and `training_authorized=false` values; its review notes were corrected where the 30 December visual follow-up superseded an earlier mistaken comparison.
 
@@ -53,7 +53,7 @@ No rebuild, re-hash, split rewrite, artifact replacement, or provenance rewrite 
 | 7 | `gemara_bavli-8c6b91ce92d51402d086` | Berakhot 36b:17 | **pending** | Same unknown original transcription lineage and unresolved Koren segmentation/punctuation rights. |
 | 8 | `gemara_bavli-65c3bb2dddb2b69356ff` | Sanhedrin 7a:8 | **pending** | Same provenance and Koren-layer gaps; no substantive rights-holder response found. |
 | 9 | `gemara_bavli-c9ed9b3aae6acfa0a814` | Chullin 94a:7 | **pending** | Same provenance and Koren-layer gaps; Sefaria export revision/snapshot still missing. |
-| 10 | `gemara_bavli-86c745d083600e77c26b` | Bava Metzia 27a:1 | **pending** | Existing Wikisource/Sefaria export remains unresolved. A new NLI Slavuta scan is a promising alternate witness, but exact transcription, printed amud confirmation and full character collation are not complete. |
+| 10 | `gemara_bavli-86c745d083600e77c26b` | Bava Metzia 27a:1 | **pending** | The original Wikisource/Sefaria source remains pending because its transcription lineage and Koren segmentation rights are unresolved. The separate NLI Slavuta alternate is now authorized under its own source record; that approval does not transfer to this Wikisource record. |
 
 **Rights outreach:** The Koren and Sefaria messages reviewed in Gmail produced acknowledgments/general guidance, not substantive permission or source-layer clarification. Wikisource's CC BY-SA label does not by itself settle the separate Koren segmentation/punctuation layer.
 
@@ -112,8 +112,8 @@ Files inspected: `lab/sentence_learning/train_dictalm_lora.py`, `test_train_dict
 
 Verified guards:
 1. **Exact dataset pin:** the project authorization pins Artifact `18328721142`, its ZIP SHA, the manifest SHA, split/provenance file hashes, split sizes/fingerprints and Tanach.us UXLC 2.6 build 27.7 source hashes.
-2. **Source restriction:** actual `run_lora_training` rejects any dataset mode other than `tanakh_only_publisher_authorized`; it further validates the Tanach provenance/attribution and publisher permission flags. Additional sources cannot be mixed into this authorized run.
-3. **Pending-source exclusion:** project authorization requires 15 active pending records, 0 additional training-authorized records, and explicitly rejects using this project authorization to clear pending sources.
+2. **Source restriction:** the current `run_lora_training` path still requires `tanakh_only_publisher_authorized` and exact Tanach provenance. The exact NLI Slavuta source now has a separate approved scope, and the trainer validates its source ID, catalog item, scan hash, transcription hash, comparison hash, rights basis and attribution. That approval does not insert the NLI excerpt into the immutable Tanach dataset or make this current run NLI-inclusive.
+3. **Pending-source exclusion:** all 15 original queue records remain pending and are not cleared by the new approval. One separately authorized NLI Slavuta scope is recorded outside that 15-record queue in its own pinned approval record.
 4. **Branch restriction:** actual execution requires exact branch `torah-ws1-sft-format-20261231`; main, production and merge permissions remain false.
 5. **Blind gate:** actual execution requires a scorecard with `positive_quality_signal`, at least 20 paired sources, a positive quality gain and a positive lower 95% confidence bound. Current gate status remains false.
 6. **Model pin:** actual execution requires an immutable 40-character model commit SHA.
@@ -133,9 +133,11 @@ Run 53115505956 remains a technical success only. Its two candidate identifiers 
 ## 5. Final state and actions
 
 - Tanach.us artifact and hashes: unchanged.
-- 15 additional records: 15 pending; 0 approved; 0 rejected; 0 training authorized.
-- Slavuta Bava Metzia: alternate candidate with positive NLI PD metadata and strong visual page evidence; pending exact transcription/amud/collation/decision.
+- Original 15-record review queue: 15 pending; 0 approved; 0 rejected; none authorized by the project record.
+- One separately approved additional source: NLI Slavuta, Bava Metzia 27a:1, pinned to catalog item `NNL_ALEPH990012632140205171`, canvas `FL128443865`, and the exact transcription/image hashes in its authorization record.
+- Slavuta Bava Metzia: source-level authorization approved for this exact passage and scan; text checked against the exact Wikisource reference after punctuation normalization; NLI Public Domain Free Use basis and attribution recorded. Execution remains blocked by the blind gate and lack of an NLI-inclusive dataset/trainer mode.
 - No pending source imported.
+- The separately approved NLI excerpt has not been imported into a dataset.
 - No private Blind opened.
 - No SFT/LoRA executed; no weights changed.
 - Automated rights-review branch CI: run [53123708655](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53123708655) completed successfully. It ran rights-queue/decision-validator unit tests, rebuilt the 15-source review queue without corpus or blind-test access, validated 15-to-15 decisions with every source pending, and explicitly asserted that no training command, dataset or blind-test input was run.
