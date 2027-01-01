@@ -1,10 +1,16 @@
 """Tests for the read-only permission preflight CLI."""
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 from pathlib import Path
 import unittest
 
-from dictalm_research_gate_preflight import build_read_only_preflight_report
+from dictalm_research_gate_preflight import (
+    build_read_only_preflight_report,
+    main,
+)
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -29,6 +35,18 @@ class DictaLMResearchGatePreflightTests(unittest.TestCase):
                 list(source["gate_state"].values()),
                 [False, False, False, False, False],
             )
+
+    def test_cli_emits_json_and_exits_zero_for_expected_blocked_state(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            exit_code = main(["--repository-root", str(REPOSITORY_ROOT)])
+        payload = json.loads(output.getvalue())
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(payload["status"], "BLOCKED")
+        self.assertEqual(payload["source_count"], 13)
+        self.assertEqual(payload["authorized_source_count"], 0)
+        self.assertFalse(payload["model_loaded"])
+        self.assertFalse(payload["inference_invoked"])
 
     def test_preflight_exposes_only_a_sha_prefix_not_source_text_or_full_hash(self):
         report = build_read_only_preflight_report(REPOSITORY_ROOT)
