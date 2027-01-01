@@ -1,0 +1,13 @@
+{
+  "request_schema": "torah-nli-mixed-dataset-build-request-v1",
+  "requested_action": "build_separate_validation_artifact_only",
+  "canonical_parent_run_id": 52961826684,
+  "canonical_parent_artifact_id": 18328721142,
+  "canonical_parent_manifest_sha256": "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5",
+  "approved_additional_source_id": "nli-slavuta-bava-metzia-27a1-1808-1813",
+  "additional_source_example_count": 1,
+  "destination_split": "train",
+  "training_execution_authorized": false,
+  "blind_quality_gate_passed": false,
+  "model_weights_changed": false
+}
