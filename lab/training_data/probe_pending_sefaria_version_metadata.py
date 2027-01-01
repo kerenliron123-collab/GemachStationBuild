@@ -13,6 +13,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+import unicodedata
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
@@ -277,16 +278,80 @@ def _text_leaf_hashes(value: Any, path: str = "text") -> list[dict[str, Any]]:
     return []
 
 
+def _single_text_leaf(value: Any) -> str | None:
+    """Mirror the project's source verifier: only one unambiguous text leaf is valid."""
+    leaves: list[str] = []
+
+    def walk(node: Any) -> None:
+        if isinstance(node, str):
+            leaves.append(node)
+        elif isinstance(node, list):
+            for child in node:
+                walk(child)
+
+    walk(value)
+    return leaves[0] if len(leaves) == 1 else None
+
+
+def _normalise_source_text(value: str) -> str:
+    """Match the canonical verifier: NFC + whitespace folding; preserve Hebrew marks."""
+    return " ".join(unicodedata.normalize("NFC", str(value)).split())
+
+
+def _load_queued_source_texts() -> dict[str, dict[str, Any]]:
+    """Read the existing source-preservation queue as the expected comparison text."""
+    queue_path = (
+        Path(__file__).resolve().parents[1]
+        / "sentence_learning"
+        / "validated_pending_source_approval_queue.jsonl"
+    )
+    if not queue_path.is_file():
+        raise FileNotFoundError("Validated pending source approval queue is missing.")
+    result: dict[str, dict[str, Any]] = {}
+    for line_number, raw in enumerate(queue_path.read_text(encoding="utf-8").splitlines(), 1):
+        if not raw.strip():
+            continue
+        record = json.loads(raw)
+        source_id = record.get("source_id")
+        source_text = record.get("source_text")
+        source_sha = record.get("source_text_sha256")
+        if not isinstance(source_id, str) or not isinstance(source_text, str) or not isinstance(source_sha, str):
+            continue
+        calculated = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+        if calculated != source_sha:
+            raise ValueError(f"Queue source text SHA-256 mismatch at line {line_number}.")
+        if source_id in result:
+            raise ValueError(f"Duplicate source_id in validated queue: {source_id}.")
+        result[source_id] = {
+            "source_text_sha256": source_sha,
+            "source_text": source_text,
+        }
+    return result
+
+
 def _fetch_exact_text_hash(
-    reference: str, expected_version_title: str, expected_source_sha256: str
+    reference: str,
+    expected_version_title: str,
+    expected_source_sha256: str,
+    registered_source_text: str,
 ) -> dict[str, Any]:
-    """Fetch one pinned Hebrew version; return hash/length only, never raw passage text."""
+    """Use the same exact-segment query and normalizer as the project source verifier."""
+    query = {
+        "version": "hebrew|" + expected_version_title,
+        "return_format": "text_only",
+        "fill_in_missing_segments": "0",
+    }
     url = (
         "https://www.sefaria.org/api/v3/texts/"
         + quote(reference, safe="")
         + "?"
-        + urlencode({"version": "hebrew|" + expected_version_title})
+        + urlencode(query)
     )
+    registered_raw_sha = hashlib.sha256(registered_source_text.encode("utf-8")).hexdigest()
+    if registered_raw_sha != expected_source_sha256:
+        raise ValueError("Validated queue source text does not match the pinned source-text SHA-256.")
+    registered_normalised = _normalise_source_text(registered_source_text)
+    registered_normalised_sha = hashlib.sha256(registered_normalised.encode("utf-8")).hexdigest()
     request = Request(
         url,
         headers={
@@ -319,13 +384,34 @@ def _fetch_exact_text_hash(
                     "text_character_count": None,
                 }
             raw_text_value = matches[0].get("text")
-            text_value = _flatten_text(raw_text_value)
-            text_hash = hashlib.sha256(text_value.encode("utf-8")).hexdigest()
+            text_value = _single_text_leaf(raw_text_value)
             leaf_hashes = _text_leaf_hashes(raw_text_value)
+            response_sha = hashlib.sha256(raw).hexdigest()
+            if text_value is None:
+                return {
+                    "request_url": url,
+                    "http_status": response.status,
+                    "response_sha256": response_sha,
+                    "exact_version_returned": True,
+                    "matching_version_count": 1,
+                    "text_leaf_count": len(leaf_hashes),
+                    "text_sha256": None,
+                    "expected_text_sha256": expected_source_sha256,
+                    "hash_matches_registered_source_text": False,
+                    "normalized_text_matches_registered_source": False,
+                    "text_character_count": None,
+                    "text_structure": _text_shape(raw_text_value),
+                    "leaf_text_hashes": leaf_hashes,
+                    "error": "Sefaria did not return one unambiguous text leaf.",
+                }
+            text_hash = hashlib.sha256(text_value.encode("utf-8")).hexdigest()
+            normalized_text = _normalise_source_text(text_value)
+            normalized_text_sha = hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
+            normalized_text_matches = normalized_text == registered_normalised
             return {
                 "request_url": url,
                 "http_status": response.status,
-                "response_sha256": hashlib.sha256(raw).hexdigest(),
+                "response_sha256": response_sha,
                 "exact_version_returned": True,
                 "matching_version_count": 1,
                 "version_title": matches[0].get("versionTitle"),
@@ -336,6 +422,10 @@ def _fetch_exact_text_hash(
                 "expected_text_sha256": expected_source_sha256,
                 "hash_matches_registered_source_text": text_hash == expected_source_sha256,
                 "text_character_count": len(text_value),
+                "registered_text_character_count": len(registered_source_text),
+                "normalized_text_sha256": normalized_text_sha,
+                "registered_normalized_text_sha256": registered_normalised_sha,
+                "normalized_text_matches_registered_source": normalized_text_matches,
                 "text_structure": _text_shape(raw_text_value),
                 "leaf_text_hashes": leaf_hashes,
                 "any_leaf_matches_registered_source_text": any(
@@ -372,6 +462,7 @@ def _fetch_exact_text_hash(
 
 
 def build_report() -> dict[str, Any]:
+    queued_sources = _load_queued_source_texts()
     results = []
     for index, target in enumerate(TARGETS):
         response = _fetch_versions(target["reference"])
@@ -396,10 +487,16 @@ def build_report() -> dict[str, Any]:
         ]
         exact_text_probe = None
         if len(exact_title_matches) == 1 and target.get("expected_source_text_sha256"):
+            queued = queued_sources.get(target["source_id"])
+            if not isinstance(queued, dict):
+                raise ValueError(f"Validated source queue is missing {target['source_id']}.")
+            if queued["source_text_sha256"] != target["expected_source_text_sha256"]:
+                raise ValueError(f"Validated queue SHA differs from pinned SHA for {target['source_id']}.")
             exact_text_probe = _fetch_exact_text_hash(
                 target["reference"],
                 target["expected_version_title"],
                 target["expected_source_text_sha256"],
+                queued["source_text"],
             )
         results.append({
             **target,
@@ -420,6 +517,8 @@ def build_report() -> dict[str, Any]:
         "exact_title_and_expected_license_match": sum(1 for item in results if item.get("exact_version_title_license_match_count", 0) > 0),
         "exact_text_hash_probe_success": sum(1 for item in results if (item.get("exact_text_probe") or {}).get("http_status") == 200),
         "exact_text_hash_match_registered": sum(1 for item in results if (item.get("exact_text_probe") or {}).get("hash_matches_registered_source_text") is True),
+        "exact_text_normalized_match_registered": sum(1 for item in results if (item.get("exact_text_probe") or {}).get("normalized_text_matches_registered_source") is True),
+        "exact_text_single_leaf_verified": sum(1 for item in results if (item.get("exact_text_probe") or {}).get("text_sha256") is not None),
         "request_errors": sum(1 for item in results if item.get("http_status") != 200),
     }
     return {
