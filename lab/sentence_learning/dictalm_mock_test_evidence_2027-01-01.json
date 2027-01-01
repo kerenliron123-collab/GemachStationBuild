@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "evidence_id": "dictalm-source-gates-mock-tests-2027-01-01",
+  "research_branch": "torah-ws2-memory-diagnostics-20261231",
+  "git_hub_actions": {
+    "workflow_name": "DictaLM source-bound permission unit tests",
+    "run_id": 53130197917,
+    "triggering_commit": "8929fe50fe8bbab9c7070192fdd7de366bb9f949",
+    "job_id": 164524731342,
+    "job_name": "mock-only-unit-tests",
+    "conclusion": "success",
+    "python_version": "3.11.18",
+    "compile_step": "passed",
+    "unit_test_step": "passed",
+    "tests_run": 37,
+    "failures": 0,
+    "errors": 0,
+    "log_footer": [
+      "Ran 37 tests in 0.004s",
+      "OK"
+    ],
+    "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53130197917"
+  },
+  "local_mirror_verification": {
+    "status": "passed",
+    "python_version": "3.13.5",
+    "py_compile": "passed",
+    "tests_run": 37,
+    "failures": 0,
+    "errors": 0,
+    "torch_imported": false,
+    "transformers_imported": false,
+    "cuda_used": false,
+    "endpoint_requests": 0
+  },
+  "exact_git_blob_ids": {
+    "lab/sentence_learning/dictalm_inprocess_client.py": "6754d6f66187dcfe9bcd66666629062e85551bcb",
+    "lab/sentence_learning/test_dictalm_inprocess_client.py": "f86b123a03f697b5a3accdf7b53653ff7f29c14a",
+    "lab/sentence_learning/dictalm_source_permission_gate.py": "5ec4cb2a51b8bc40d3c92839ecfb25cd2123b9b2",
+    "lab/sentence_learning/test_dictalm_source_permission_gate.py": "246a35c4dd5a96d35f02a14f1d8932519f65778b",
+    "lab/sentence_learning/dictalm_registry_gate_state.py": "cdac8d5c97b600d5b8da83bbff0f272705747dae",
+    "lab/sentence_learning/test_dictalm_registry_gate_state.py": "bb7cec0af4996a8a5c4c72945a51785427c8a68f"
+  },
+  "test_scope": [
+    "source-bound request and exact UTF-8 source SHA-256",
+    "fail-closed permission behavior and exact source identity",
+    "global permission count and unique per-source inference scope",
+    "private Blind, final split, source authority, runtime preflight and sampling gates",
+    "refusal on training/LoRA/weight-update permission mismatch",
+    "canonical registry gate-state aggregation"
+  ],
+  "non_execution_attestation": {
+    "model_checkpoint_loaded": false,
+    "model_inference": false,
+    "forward_pass": false,
+    "endpoint_request": false,
+    "blind_key_opened": false,
+    "blind_packet_created": false,
+    "retry_submitted": false,
+    "trainer_created": false,
+    "optimizer_created": false,
+    "adapter_weights_created": false,
+    "sft_started": false,
+    "lora_started": false,
+    "gpu_smoke_repeated": false,
+    "model_weights_changed": false,
+    "production_or_main_changed": false
+  },
+  "current_project_disposition": {
+    "inference_permission_document_status": "user_approved_activation_blocked",
+    "rambam_sources_user_approved": 13,
+    "active_inference_permissions": 0,
+    "active_private_blind_permissions": 0,
+    "fully_approved_new_60_source_count": 0,
+    "runtime_contract_status": "prepared_not_activated",
+    "canonical_provider_integration": "implemented_as_read_only_provider_interface; not yet wired into the application runtime"
+  }
+}
