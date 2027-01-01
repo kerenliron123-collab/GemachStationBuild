@@ -31,6 +31,6 @@ jobs:
             lab/sentence_learning/dictalm_source_permission_gate.py \
             lab/sentence_learning/test_dictalm_inprocess_client.py \
             lab/sentence_learning/test_dictalm_source_permission_gate.py
-      - name: Run mock-only source permission and client tests
+      - name: Run current-head source-bound permission tests (mock only; no model or GPU)
         working-directory: lab/sentence_learning
         run: python -m unittest -v test_dictalm_inprocess_client test_dictalm_source_permission_gate
