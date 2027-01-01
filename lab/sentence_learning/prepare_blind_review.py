@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import random
+import secrets
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,17 @@ def read_reports(path: Path) -> list[dict[str, Any]]:
     raise ValueError(f"{path}: report is not a completed baseline/memory comparison.")
 
 
+def resolve_blind_seed(seed: int | None = None) -> int:
+    """Return an explicit test seed or a fresh CSPRNG seed for real blind reviews."""
+    if seed is None:
+        return secrets.randbits(256)
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("Blind-review seed must be an integer or None.")
+    if seed < 0:
+        raise ValueError("Blind-review seed cannot be negative.")
+    return seed
+
+
 def first_candidate(arm_data: dict[str, Any]) -> str | None:
     rows = arm_data.get("model_generated_candidates")
     if not isinstance(rows, list):
@@ -59,7 +71,7 @@ def first_candidate(arm_data: dict[str, Any]) -> str | None:
 def build_blind_packet(
     input_paths: list[Path],
     study_id: str,
-    seed: int = 42,
+    seed: int | None = None,
     blind_permissions: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not study_id.strip():
@@ -69,6 +81,7 @@ def build_blind_packet(
     if not isinstance(blind_permissions, dict):
         raise ValueError("A separate blind-evaluation permission registry is required.")
 
+    seed = resolve_blind_seed(seed)
     rng = random.Random(seed)
     packet: list[dict[str, Any]] = []
     excluded: list[dict[str, str]] = []
@@ -302,7 +315,8 @@ def main() -> int:
                         help="Reviewer-facing JSONL. Do not include the mapping key.")
     parser.add_argument("--key", type=Path, required=True,
                         help="Private mapping JSON. Do not share with the reviewer.")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=None,
+                        help="Deterministic seed for tests only; real reviews use a fresh 256-bit CSPRNG seed.")
     parser.add_argument("--blind-permissions", type=Path, default=Path("lab/sentence_learning/blind_evaluation_source_permissions.json"))
     parser.add_argument("--source-approvals", type=Path, default=Path("lab/sentence_learning/human_approvals.jsonl"))
     parser.add_argument("--source-registry", type=Path, default=Path("lab/sentence_learning/approved_runtime_source_memory_data.js"))
