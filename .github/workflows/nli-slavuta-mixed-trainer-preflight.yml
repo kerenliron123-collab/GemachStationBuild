@@ -84,6 +84,37 @@ jobs:
             --research-branch torah-track1-sft-rights-20270101 \
             | tee build/nli-mixed-trainer-preflight.json
 
+      - name: Assert validated provenance and closed execution gates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/nli-mixed-trainer-preflight.json").read_text(encoding="utf-8"))
+          assert report["status"] == "sft_training_preflight_passed"
+          assert report["train_examples"] == 33145
+          assert report["validation_examples"] == 6630
+          assert report["test_examples_verified_but_not_trained"] == 5300
+          assert report["current_dataset_mode"] == "tanakh_plus_nli_slavuta_bm27a1_authorized"
+          assert report["additional_sources_in_current_dataset"] == ["nli-slavuta-bava-metzia-27a1-1808-1813"]
+          assert report["additional_source_provenance"]["additional_source_provenance_verified"] is True
+          assert report["additional_source_provenance"]["additional_source_attribution_verified"] is True
+          assert report["additional_source_provenance"]["tanach_provenance"]["provenance_records_match_train_validation_rows"] is True
+          assert report["dataset_integrity_verified"] is True
+          assert report["dataset_file_sha256_verified"] is True
+          assert report["test_split_read_for_training"] is False
+          assert report["test_split_content_parsed"] is False
+          assert report["training_execution_blocked_pending_dataset_execution_approval"] is True
+          assert report["training_execution_blocked_pending_blind_quality_gate"] is True
+          assert report["blind_quality_gate_passed"] is False
+          assert report["training_started"] is False
+          assert report["model_weights_changed"] is False
+          assert report["additional_source_provenance"]["execution_eligible_now"] is False
+          assert report["project_preflight_authorized"] is True
+          assert report["project_training_run_authorized"] is False
+          assert report["training_execution_blocked_pending_project_approval"] is True
+          print("MIXED DATASET PREFLIGHT VERIFIED; EXECUTION GATES CLOSED; NO TEST PARSING OR TRAINING.")
+          PY
+
   probe-pending-sefaria-version-metadata:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -126,34 +157,3 @@ jobs:
           path: build/sefaria-pending-version-metadata.json
           if-no-files-found: error
           retention-days: 30
-
-      - name: Assert validated provenance and closed execution gates
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          report = json.loads(Path("build/nli-mixed-trainer-preflight.json").read_text(encoding="utf-8"))
-          assert report["status"] == "sft_training_preflight_passed"
-          assert report["train_examples"] == 33145
-          assert report["validation_examples"] == 6630
-          assert report["test_examples_verified_but_not_trained"] == 5300
-          assert report["current_dataset_mode"] == "tanakh_plus_nli_slavuta_bm27a1_authorized"
-          assert report["additional_sources_in_current_dataset"] == ["nli-slavuta-bava-metzia-27a1-1808-1813"]
-          assert report["additional_source_provenance"]["additional_source_provenance_verified"] is True
-          assert report["additional_source_provenance"]["additional_source_attribution_verified"] is True
-          assert report["additional_source_provenance"]["tanach_provenance"]["provenance_records_match_train_validation_rows"] is True
-          assert report["dataset_integrity_verified"] is True
-          assert report["dataset_file_sha256_verified"] is True
-          assert report["test_split_read_for_training"] is False
-          assert report["test_split_content_parsed"] is False
-          assert report["training_execution_blocked_pending_dataset_execution_approval"] is True
-          assert report["training_execution_blocked_pending_blind_quality_gate"] is True
-          assert report["blind_quality_gate_passed"] is False
-          assert report["training_started"] is False
-          assert report["model_weights_changed"] is False
-          assert report["additional_source_provenance"]["execution_eligible_now"] is False
-          assert report["project_preflight_authorized"] is True
-          assert report["project_training_run_authorized"] is False
-          assert report["training_execution_blocked_pending_project_approval"] is True
-          print("MIXED DATASET PREFLIGHT VERIFIED; EXECUTION GATES CLOSED; NO TEST PARSING OR TRAINING.")
-          PY
