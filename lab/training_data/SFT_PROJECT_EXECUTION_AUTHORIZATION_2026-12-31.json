@@ -1,10 +1,10 @@
 {
   "schema_version": "torah-sft-project-execution-authorization-v1",
-  "recorded_on": "2026-12-31",
+  "recorded_on": "2027-01-01",
   "authorization_basis": {
     "type": "explicit_user_approval_in_conversation_history",
     "approval_scope": "isolated_research_branch_only",
-    "note": "This is a separate project-level authorization record. It does not rewrite or broaden the 2026-12-28 Tanach.us source-preparation approval."
+    "note": "Project-level approval remains isolated to the research branch. The original Tanach.us UXLC 2.6 build 27.7 authorization is preserved; one additional exact-source scope (NLI Slavuta Bava Metzia 27a:1) has now been explicitly approved by the user and is separately pinned below. This does not authorize main, production, merge, dataset import or immediate training."
   },
   "project_authorization": {
     "sft": true,
@@ -34,7 +34,8 @@
     "active_pending_records": 15,
     "training_authorized_records": 0,
     "pending_records_authorized_by_this_record": false,
-    "rule": "No pending source is authorized by this project-level approval; each source requires its own exact-version rights and training authorization."
+    "separately_authorized_source_scopes": 1,
+    "rule": "The 15 records in the existing additional-source review queue remain pending and are not authorized by this record. The single exact NLI Slavuta Bava Metzia 27a:1 alternate is separately authorized in additional_authorized_source_scopes and its own source approval record; no other source is included."
   },
   "execution_gates": {
     "dataset_artifact_id": "18328721142",
@@ -47,7 +48,7 @@
     "blind_quality_gate_passed": false,
     "blind_gate_requirement": "At least 20 independently blind-rated paired sources, measurable positive improvement, and 95% confidence interval lower bound greater than zero.",
     "execution_eligible_now": false,
-    "execution_blocker": "The independent blind quality gate has not passed. No SFT/LoRA execution or model-weight update is authorized until that gate is separately validated.",
+    "execution_blocker": "The independent blind quality gate has not passed. The NLI Slavuta source has explicit project authorization, but it is not yet part of an immutable NLI-inclusive dataset and the current trainer supports only the pinned Tanach.us artifact. No SFT/LoRA execution or model-weight update is eligible now.",
     "dataset_artifact_workflow_run_id": 52961826684,
     "dataset_artifact_build_commit": "6e018c49aa108fd65a86c12a2638e6ff5e2154f6",
     "dataset_manifest_sha256": "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5",
@@ -102,7 +103,9 @@
     "model_weights_changed": false,
     "main_or_production_modified": false,
     "branch_merged": false,
-    "status": "CANONICAL_DATASET_LIVE_PREFLIGHT_PASSED_EXECUTION_BLOCKED_BY_BLIND_QUALITY_GATE"
+    "status": "TANACH_AND_ONE_NLI_SOURCE_PROJECT_SCOPE_AUTHORIZED_EXECUTION_BLOCKED_BY_BLIND_GATE_AND_NLI_DATASET_TRAINER_INTEGRATION",
+    "additional_source_scopes_authorized": 1,
+    "dataset_imported": false
   },
   "runtime_evidence": {
     "branch": "torah-ws3-gpu-runtime-20261230",
@@ -141,5 +144,35 @@
     },
     "software_preflight_artifact_id": "18327816877",
     "software_preflight_gpu_status": "CPU-only runner; gpu_training_ready=false"
-  }
+  },
+  "additional_authorized_source_scopes": [
+    {
+      "approval_record_path": "lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json",
+      "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+      "source_id": "nli-slavuta-bava-metzia-27a1-1808-1813",
+      "source_provider": "The National Library of Israel",
+      "catalog_record_id": "NNL_ALEPH990012632140205171",
+      "edition": "Slavuta printing, 1808–1813",
+      "reference": "Bava Metzia 27a:1",
+      "iiif_canvas_id": "FL128443865",
+      "source_image_sha256": "8b0d97d557950ebd124ef0e184cbf1948b72d6f3c73f4b9f2286e836a2f5dc2d",
+      "transcription_sha256": "0031c9654057152989fe4da037c006011e86653daa9c0f0374f022e7a050bdfb",
+      "comparison_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+      "rights_basis": "NLI Public Domain – Free Use; all lawful uses including commercial permitted subject to law; no separate NLI license required",
+      "required_attribution": "מאוסף הספרייה הלאומית",
+      "approval_basis": "explicit_user_approval_in_current_conversation",
+      "scope": {
+        "sft": true,
+        "lora": true,
+        "model_weight_updates": true,
+        "commercial_use": true,
+        "model_weight_distribution": true,
+        "exact_item_and_passage_only": true
+      },
+      "source_training_authorized": true,
+      "dataset_import_authorized_after_dataset_controls": true,
+      "execution_eligible_now": false,
+      "reason_blocked_now": "Blind quality gate has not passed and the current canonical artifact/trainer remains Tanach.us-only. A separate immutable NLI-inclusive dataset and validated trainer mode are required before use."
+    }
+  ]
 }
