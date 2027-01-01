@@ -19,6 +19,17 @@ For each clip, first record one type: `verbatim_reading`, `commentary_explanatio
 - `uncertain`: leave pending; do not force a text match.
 
 Never treat an exact filename incipit or source-page link as proof of verbatim reading. Keep all items out of every split until the correct transcript/reference, audio rights, and recording identity are separately established.
+## Simplified user check — Pesachim pilot only
+
+The user-facing pilot form asks only:
+1. Does the explanation discuss the displayed Tosafot passage? `yes` / `partly` / `no` / `uncertain`.
+2. Did the clip appear cut off? `no` / `start` / `end` / `both` / `uncertain`.
+3. Confirm that the entire clip was heard. An optional notes field is available.
+
+The printed Tosafot is shown collapsed under an optional details section and is context only. No word-for-word match, transcript scoring, reviewer identity entry, session matching, or technical metadata judgment is requested from the user.
+
+The simple form exports a local CSV row. Its result is an audio/context review note only: it does not create a verbatim speech transcript, establish recording independence, grant training permission, or admit the audio to any split. Those remain separate project gates.
+
 ## Review rules
 
 1. Do not open, inspect or discuss any ASR output, model prediction, model correction or model score while reviewing.
