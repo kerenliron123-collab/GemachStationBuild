@@ -169,14 +169,10 @@ def _load_registered_texts(repo_root: Path) -> dict[str, str]:
     genesis_review_id = "torah-genesis-1-3"
     genesis_candidate_id = "tanakh-genesis-1-3-additional-20261224"
     if genesis_review_id in result and genesis_candidate_id not in result:
-        preserved = result[genesis_review_id]
-        if preserved["source_text_sha256"] != EXPECTED_SOURCE_HASHES[genesis_candidate_id]:
+        preserved_text = result[genesis_review_id]
+        if sha256(preserved_text) != EXPECTED_SOURCE_HASHES[genesis_candidate_id]:
             raise ValueError("Genesis 1:3 preservation-review text does not match the pinned candidate SHA-256.")
-        result[genesis_candidate_id] = {
-            **preserved,
-            "queue_file": "pending_source_preservation_reviews.jsonl",
-            "source_id_alias": genesis_review_id,
-        }
+        result[genesis_candidate_id] = preserved_text
 
     missing = sorted(set(EXPECTED_SOURCE_HASHES) - set(result))
     if missing:
