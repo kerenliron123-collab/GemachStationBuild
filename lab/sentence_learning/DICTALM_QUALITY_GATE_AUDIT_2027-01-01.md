@@ -188,3 +188,20 @@ Important differences still requiring resolution:
 - The proposed seed and effective sampling config are not verified values. A canonical per-arm in-process generation-envelope hash has not yet been produced.
 
 The source/permission gates are still closed: `execution_allowed_count=0`, active new-study Inference scopes 0/13, active new private-Blind scopes 0/13, and new fully-approved sources 0/60. The specification cannot be activated while these counts remain zero.
+
+## Volume IV — completed side-by-side visual collation of five selected passages
+A further, enlarged side-by-side review was completed against the rendered print images for leaves 341 and 342 (printed folios 61–62). Unlike the earlier scan audit, this pass checked the text sequence itself, not only page location.
+
+| Passage | Scan evidence | Visual collation result |
+|---|---|---|
+| Slaves 1:1 | Leaf 341 / folio 61 | Main wording and sequence match. One confirmed orthographic/abbreviation variant: the canonical digital text has `אא"כ`; the print spells it out as `אלא אם כן`. Printed punctuation is not represented consistently in the plain-text source. |
+| Slaves 1:2 | Leaf 341 / folio 61 | Wording and sequence match in the reviewed lines; punctuation/layout differs. No additional lexical mismatch confirmed. |
+| Slaves 1:4 | Leaf 341 / folio 61 | Wording and sequence match in the reviewed lines; no additional lexical mismatch confirmed. |
+| Slaves 1:5 | Leaf 341 / folio 61 | Wording and sequence match in the reviewed lines; no additional lexical mismatch confirmed. |
+| Slaves 1:6 | Leaves 341–342 / folios 61–62 | Beginning and continuation reviewed. The ending `שנאמר לא ירדנו בפרך לעיניך בזמן שאתה רואה` is visible on folio 62 and matches the preserved digital wording. No additional lexical mismatch confirmed; printed punctuation/layout differs. |
+
+The earlier preliminary suspicion of a `בית דין` / `ב"ד` mismatch remains withdrawn; the enlarged comparison does not support it.
+
+**Proofreading disposition:** the five passages have now undergone a full visual sequence review across the relevant printed pages, with one documented abbreviation-expansion variant and print punctuation differences. The canonical source text and its SHA-256 values have not been changed. The source-authority status is deliberately left pending until the edition policy for the expanded abbreviation is explicitly recorded; this is a source-variant adjudication, not an unresolved page-location issue. The `transcription_proofread` flags were not changed, and no inference/Blind permissions were activated.
+
+**Image provenance caution:** the archived source matrix stores SHA-256 values for the original BookReader JP2 page images. The PNG page previews available in this working session are rendered previews at 1600×2309; do not describe those PNG previews as the original 2886×4165 JP2 bytes. The page-image SHA values above continue to refer to the original archived image files.
