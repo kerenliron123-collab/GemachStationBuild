@@ -47,7 +47,11 @@ class DictaLMSourcePermissionGate:
     ) -> bool:
         if not isinstance(source_id, str) or not source_id.strip():
             return False
-        if not isinstance(source_text_sha256, str) or len(source_text_sha256) != 64:
+        if (
+            not isinstance(source_text_sha256, str)
+            or len(source_text_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in source_text_sha256)
+        ):
             return False
         if scope != INFERENCE_SCOPE:
             return False
@@ -63,7 +67,8 @@ class DictaLMSourcePermissionGate:
             return False
         if document.get("model_revision") != PINNED_MODEL_REVISION:
             return False
-        if document.get("execution_allowed_count", 0) < 1:
+        declared_active_count = document.get("execution_allowed_count")
+        if type(declared_active_count) is not int or declared_active_count < 1:
             return False
         if document.get("training_authorized") is not False:
             return False
@@ -81,7 +86,7 @@ class DictaLMSourcePermissionGate:
             row for row in rows
             if isinstance(row, Mapping) and row.get("inference_execution_allowed") is True
         ]
-        if len(active_rows) != document.get("execution_allowed_count"):
+        if len(active_rows) != declared_active_count:
             return False
 
         matches = [
@@ -107,7 +112,7 @@ class DictaLMSourcePermissionGate:
             return False
         if row.get("activation_status") != "active":
             return False
-        if row.get("blocking_reasons") not in ([], None):
+        if row.get("blocking_reasons") != []:
             return False
         for key in (
             "training_authorized",
