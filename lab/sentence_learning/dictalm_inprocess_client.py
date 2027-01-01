@@ -46,8 +46,8 @@ class DictaLMInProcessConfig:
             raise ValueError("The model generation-config blob does not match the pinned contract.")
         if self.precision != "float16":
             raise ValueError("The proposed T4 runtime contract currently requires float16.")
-        if not self.device.startswith("cuda:"):
-            raise ValueError("The proposed research runtime is pinned to a CUDA device.")
+        if self.device != "cuda:0":
+            raise ValueError("The proposed research runtime is pinned to the single device cuda:0.")
         if self.do_sample is not True or self.top_p != 0.95 or self.top_k != 20:
             raise ValueError("Sampling parameters differ from the pinned runtime contract.")
         if self.seed != 42 or self.max_new_tokens != 1800:
@@ -97,8 +97,12 @@ class DictaLMInProcessClient:
             if normalized_dtype != self.config.precision:
                 raise ValueError("The injected model dtype disagrees with the loaded-precision attestation.")
         self.model = model
-        if hasattr(self.model, "eval"):
-            self.model.eval()
+        eval_method = getattr(self.model, "eval", None)
+        if not callable(eval_method):
+            raise TypeError("The injected model must expose eval() for deterministic inference mode.")
+        eval_method()
+        if getattr(self.model, "training", False) is True:
+            raise RuntimeError("The injected model remained in training mode after eval().")
         self.tokenizer = tokenizer
         self.torch = torch_module
         self.model_id = self.config.model_id
