@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 API_BASE = "https://www.sefaria.org/api/texts/versions/"
@@ -26,105 +26,120 @@ TARGETS = [
         "domain": "tanakh",
         "reference": "Genesis 31:39",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "158c63c167d742e8d63b2cc7b94439c8e9c3a49e3d83e8853d7cbbc5eba5ec13"
     },
     {
         "source_id": "tanakh-75c8b23f534463c7b0c9",
         "domain": "tanakh",
         "reference": "Ezekiel 27:11",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "f4aef05aa831b516e1a651b4b26d05e32fec9dd881435fd0545167ee456d3dc7"
     },
     {
         "source_id": "tanakh-f0dc58c811cecc5be9c1",
         "domain": "tanakh",
         "reference": "Isaiah 11:14",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "b45519fee705f43140925df329a145a33180332a8090991f124c8fb2c7d7ca5c"
     },
     {
         "source_id": "tanakh-93f55d26fbecc1ba3654",
         "domain": "tanakh",
         "reference": "Jeremiah 38:10",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "0ed576fa8a922cf82f694dfe493862a5b020628a2b1cf1ac62523b3c4e114030"
     },
     {
         "source_id": "tanakh-genesis-1-3-additional-20261224",
         "domain": "tanakh",
         "reference": "Genesis 1:3",
         "expected_version_title": "Miqra according to the Masorah",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "15da9f05ea03b1fbc8f4414eca91856d9951bd98efb5de14cc731fd2bab4a044"
     },
     {
         "source_id": "gemara_bavli-867f1ff2dafcfcdc9b58",
         "domain": "gemara_bavli",
         "reference": "Yoma 38a:6",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "621118b6e7645447fd5288d86e276b45cad0dc4a99bb8bedd7909fc0622786f7"
     },
     {
         "source_id": "gemara_bavli-8c6b91ce92d51402d086",
         "domain": "gemara_bavli",
         "reference": "Berakhot 36b:17",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "7adfb43ef9cc1ca63f4b9447643a1fc76b04c26c6ce8b3179400a653da9ab9ba"
     },
     {
         "source_id": "gemara_bavli-65c3bb2dddb2b69356ff",
         "domain": "gemara_bavli",
         "reference": "Sanhedrin 7a:8",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "175fed8cf05b0e8488008f930fb4f23bf27afe42301d1ef4c830ba7633c52cab"
     },
     {
         "source_id": "gemara_bavli-c9ed9b3aae6acfa0a814",
         "domain": "gemara_bavli",
         "reference": "Chullin 94a:7",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "0786b2ab8d808ab1a224a62f33921804d160a7814ab96aecc5d54d732353999f"
     },
     {
         "source_id": "gemara_yerushalmi-2722de7dd33de4e4859a",
         "domain": "gemara_yerushalmi",
         "reference": "Jerusalem Talmud Terumot 11:4:3",
         "expected_version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
-        "expected_license": "CC-BY",
+        "expected_license": "CC-BY",,
+        "expected_source_text_sha256": "98a9f5e65565272974af7c0e207229eb2d510550f96f5729df7816d9316b8dcc"
     },
     {
         "source_id": "gemara_yerushalmi-6999f28370d328260dc0",
         "domain": "gemara_yerushalmi",
         "reference": "Jerusalem Talmud Sukkah 2:7:1",
         "expected_version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
-        "expected_license": "CC-BY",
+        "expected_license": "CC-BY",,
+        "expected_source_text_sha256": "2656a731302523c313a7c4c79f27fb990d10b6fd6f2c02954a0b85d3a23e0cb7"
     },
     {
         "source_id": "gemara_yerushalmi-96b8fa495c67294126ae",
         "domain": "gemara_yerushalmi",
         "reference": "Jerusalem Talmud Pesachim 6:1:16",
         "expected_version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
-        "expected_license": "CC-BY",
+        "expected_license": "CC-BY",,
+        "expected_source_text_sha256": "220c1000e64eb8642365cd07cd3fc60d4b473a5c6f0a60f8ff2297130a90413f"
     },
     {
         "source_id": "gemara_yerushalmi-0cea43ba30caedb73342",
         "domain": "gemara_yerushalmi",
         "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
         "expected_version_title": "The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015",
-        "expected_license": "CC-BY",
+        "expected_license": "CC-BY",,
+        "expected_source_text_sha256": "990933a17740326f99c0681f022f70d12fa068da5264153a1577e25a0dbfd0ae"
     },
     {
         "source_id": "shulchan_aruch-8b59fda9120fb9e9f49d",
         "domain": "shulchan_aruch",
         "reference": "Shulchan Arukh, Orach Chayim 117:4",
         "expected_version_title": "Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893",
-        "expected_license": "Public Domain",
+        "expected_license": "Public Domain",,
+        "expected_source_text_sha256": "30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513"
     },
     {
         "source_id": "gemara_bavli-86c745d083600e77c26b",
         "domain": "gemara_bavli",
         "reference": "Bava Metzia 27a:1",
         "expected_version_title": "Wikisource Talmud Bavli",
-        "expected_license": "CC-BY-SA",
+        "expected_license": "CC-BY-SA",,
+        "expected_source_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766"
     },
 ]
 
@@ -222,6 +237,102 @@ def _fetch_versions(reference: str) -> dict[str, Any]:
     }
 
 
+def _flatten_text(value: Any) -> str:
+    """Flatten a v3 segment payload for hashing without retaining the text."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        return "".join(_flatten_text(item) for item in value)
+    return ""
+
+
+def _fetch_exact_text_hash(
+    reference: str, expected_version_title: str, expected_source_sha256: str
+) -> dict[str, Any]:
+    """Fetch one pinned Hebrew version; return hash/length only, never raw passage text."""
+    url = (
+        "https://www.sefaria.org/api/v3/texts/"
+        + quote(reference, safe="")
+        + "?"
+        + urlencode({"version": "hebrew|" + expected_version_title})
+    )
+    request = Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": USER_AGENT,
+        },
+        method="GET",
+    )
+    try:
+        with urlopen(request, timeout=25) as response:
+            raw = response.read()
+            payload = json.loads(raw.decode("utf-8"))
+            versions = payload.get("versions", []) if isinstance(payload, dict) else []
+            if not isinstance(versions, list):
+                versions = []
+            matches = [
+                item for item in versions
+                if isinstance(item, dict) and item.get("versionTitle") == expected_version_title
+            ]
+            if len(matches) != 1:
+                return {
+                    "request_url": url,
+                    "http_status": response.status,
+                    "response_sha256": hashlib.sha256(raw).hexdigest(),
+                    "exact_version_returned": False,
+                    "matching_version_count": len(matches),
+                    "text_sha256": None,
+                    "expected_text_sha256": expected_source_sha256,
+                    "hash_matches_registered_source_text": False,
+                    "text_character_count": None,
+                }
+            text_value = _flatten_text(matches[0].get("text"))
+            text_hash = hashlib.sha256(text_value.encode("utf-8")).hexdigest()
+            return {
+                "request_url": url,
+                "http_status": response.status,
+                "response_sha256": hashlib.sha256(raw).hexdigest(),
+                "exact_version_returned": True,
+                "matching_version_count": 1,
+                "version_title": matches[0].get("versionTitle"),
+                "version_source": matches[0].get("versionSource"),
+                "license": matches[0].get("license"),
+                "language": matches[0].get("language"),
+                "text_sha256": text_hash,
+                "expected_text_sha256": expected_source_sha256,
+                "hash_matches_registered_source_text": text_hash == expected_source_sha256,
+                "text_character_count": len(text_value),
+            }
+    except HTTPError as exc:
+        body = exc.read()
+        return {
+            "request_url": url,
+            "http_status": exc.code,
+            "response_sha256": hashlib.sha256(body).hexdigest(),
+            "exact_version_returned": False,
+            "matching_version_count": 0,
+            "text_sha256": None,
+            "expected_text_sha256": expected_source_sha256,
+            "hash_matches_registered_source_text": False,
+            "text_character_count": None,
+            "error": f"HTTP {exc.code}",
+        }
+    except (URLError, TimeoutError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return {
+            "request_url": url,
+            "http_status": None,
+            "response_sha256": None,
+            "exact_version_returned": False,
+            "matching_version_count": 0,
+            "text_sha256": None,
+            "expected_text_sha256": expected_source_sha256,
+            "hash_matches_registered_source_text": False,
+            "text_character_count": None,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+
 def build_report() -> dict[str, Any]:
     results = []
     for index, target in enumerate(TARGETS):
@@ -245,12 +356,20 @@ def build_report() -> dict[str, Any]:
                 or expected_title.lower() in str(version.get("versionSource") or "").lower()
             )
         ]
+        exact_text_probe = None
+        if len(exact_title_matches) == 1 and target.get("expected_source_text_sha256"):
+            exact_text_probe = _fetch_exact_text_hash(
+                target["reference"],
+                target["expected_version_title"],
+                target["expected_source_text_sha256"],
+            )
         results.append({
             **target,
             **response,
             "exact_version_title_match_count": len(exact_title_matches),
             "exact_version_title_license_match_count": len(exact_title_license_matches),
             "expected_title_candidate_matches": candidate_metadata_matches,
+            "exact_text_probe": exact_text_probe,
             "decision_effect": "evidence_only_no_rights_decision_or_training_permission_changed",
         })
         if index < len(TARGETS) - 1:
@@ -261,6 +380,8 @@ def build_report() -> dict[str, Any]:
         "http_success": sum(1 for item in results if item.get("http_status") == 200),
         "exact_version_title_found": sum(1 for item in results if item.get("exact_version_title_match_count", 0) > 0),
         "exact_title_and_expected_license_match": sum(1 for item in results if item.get("exact_version_title_license_match_count", 0) > 0),
+        "exact_text_hash_probe_success": sum(1 for item in results if (item.get("exact_text_probe") or {}).get("http_status") == 200),
+        "exact_text_hash_match_registered": sum(1 for item in results if (item.get("exact_text_probe") or {}).get("hash_matches_registered_source_text") is True),
         "request_errors": sum(1 for item in results if item.get("http_status") != 200),
     }
     return {
@@ -271,6 +392,7 @@ def build_report() -> dict[str, Any]:
         "probe_scope": "exact metadata for the 15 pending rights-register references",
         "read_only": True,
         "passage_text_persisted": False,
+        "exact_text_checks_persist_only_hash_and_character_count": True,
         "blind_data_accessed": False,
         "dataset_accessed": False,
         "training_started": False,
