@@ -409,6 +409,7 @@ def validate_additional_project_source_scopes(
         "source_training_authorized": True,
         "dataset_import_authorized_after_dataset_controls": True,
         "execution_eligible_now": False,
+        "reason_blocked_now": "Blind quality gate has not passed and the current canonical artifact/trainer remains Tanach.us-only. A separate immutable NLI-inclusive dataset and validated trainer mode are required before use.",
     }
     if authorization.get("additional_authorized_source_scopes") != [expected_scope]:
         raise ValueError("Training blocked: additional NLI source scope is missing, broadened, or mismatched.")
