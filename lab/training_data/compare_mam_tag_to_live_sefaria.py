@@ -154,7 +154,12 @@ def _load_registered_texts(repo_root: Path) -> dict[str, str]:
                 or source_id == "torah-genesis-1-3"
             ) and isinstance(text_value, str):
                 actual = sha256(text_value)
-                expected = EXPECTED_SOURCE_HASHES[source_id]
+                expected_id = (
+                    "tanakh-genesis-1-3-additional-20261224"
+                    if source_id == "torah-genesis-1-3"
+                    else source_id
+                )
+                expected = EXPECTED_SOURCE_HASHES[expected_id]
                 if actual != expected:
                     raise ValueError(f"Preserved source text SHA mismatch for {source_id} at {path.name}:{line_number}")
                 result[source_id] = text_value
