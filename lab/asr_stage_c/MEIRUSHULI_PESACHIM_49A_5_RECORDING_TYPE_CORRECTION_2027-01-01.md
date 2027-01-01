@@ -26,3 +26,21 @@ Technical QA remains unchanged: Commons SHA-1 and file size passed, local SHA-25
 Stage-C CI was already run once on current HEAD 835da94bb9bb4e37758ffe7ad7abb46c4d299726 and passed (run https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53116044572); it is not rerun for this documentation correction.
 
 No audio inference, model training, weight changes, split admission, or production changes were made.
+
+## Human review received — 1 January 2027
+
+A user-provided review row was received at `2027-01-01T11:07:51.567Z`:
+
+| Field | Result |
+|---|---|
+| Full audio listened | yes |
+| Recording type | commentary explanation |
+| Printed Tosafot relation | yes — context only |
+| Clipping | no |
+| ASR ground truth usable | no |
+| Split admission | not approved |
+| Training approval | not approved |
+
+Decision: the context/topic relation check is complete and records that the explanation concerns the referenced Tosafot passage. This is **not** a verbatim transcript and does not supply ASR ground truth. The candidate remains excluded from all splits and training. Recording-session and speaker independence remain unresolved.
+
+Structured review row: `MEIRUSHULI_PESACHIM_49A_5_HUMAN_REVIEW_2027-01-01.csv`.
