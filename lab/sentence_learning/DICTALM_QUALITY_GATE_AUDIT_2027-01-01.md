@@ -2,7 +2,7 @@
 **Date:** 2027-01-01  
 **Repository:** `kerenliron123-collab/GemachStationBuild`  
 **Research branch:** `torah-ws2-memory-diagnostics-20261231`  
-**Audited branch HEAD before this report commit:** `82e363972ed8b993c1753e464fac778f597cbf01`  
+**Audited branch HEAD before this report commit:** `44b33288869ee65af398ea238620d8df720d031b`  
 **GPU evidence branch:** `torah-ws3-gpu-runtime-20261230`
 
 ## Safety boundary and execution status
@@ -265,3 +265,34 @@ Mock-only verification:
 - No Transformers package was imported; no checkpoint was loaded; no GPU or endpoint was used; the only `generate()` invocation was on a fake model. No actual inference or forward pass occurred. GitHub Actions returned no workflow runs for the adapter report commit; this verification is a local mock-test result, not a CI result.
 
 **Disposition:** runtime contract remains `prepared_not_activated`. FP16 on a Tesla T4 remains unverified; the historical two-T4 load artifact still records BF16 and is not relabelled. The adapter is preparation code only and must not be used until it is connected to a source-ID-aware permission guard and all source, permission and split gates pass.
+
+
+## Source-bound authorization gate and CI diagnosis — 1 January 2027
+
+The earlier generic callback gate was replaced with a source-bound permission interface.
+
+Added:
+- `lab/sentence_learning/dictalm_source_permission_gate.py`
+- `lab/sentence_learning/test_dictalm_source_permission_gate.py`
+
+Updated:
+- `dictalm_inprocess_client.py` now binds a client instance to one exact `source_id`, exact `source_text`, and a SHA-256 recomputed from UTF-8 source bytes. A caller-supplied SHA must match the recomputed value.
+- The exact bound source text must appear in every user prompt. The canonical request envelope records source ID, source SHA-256, and the inference scope.
+- Every request calls `permission_gate.authorize(source_id, source_text_sha256)` before tokenization or model generation. A missing gate, a denied result, or a registry/provider exception blocks the call.
+- The new gate requires the exact source permission row, a globally active permission document with a consistent active-row count, active per-source inference authorization, pinned model/revision, no blocking reasons, and explicit false values for all training/LoRA/weight-update fields.
+- A separate gate-state provider must attest, for the same source ID and text hash: source authority approval, private-Blind scope active, final split locked, runtime preflight passed, and sampling policy pinned. Missing or mismatched attestations deny inference.
+
+**Current project registry check:** the 13 Rambam inference requests remain user-approved but activation-blocked. The registry still has `status=user_approved_activation_blocked`, `execution_allowed_count=0`, and each source row has `inference_execution_allowed=false`. Thus, all 13 requests are denied. The new gate is not yet wired to the canonical source-authority, private-Blind, split and runtime registries; this is a tested interface, not an active permission service.
+
+### CI result and correction record
+
+The new mock-only GitHub Actions job ran as workflow run `53128624352` on commit `7eb35f459c1b59dd234f7ec94861f3e4d1a46f53`.
+- Python compilation passed.
+- The permission-gate module tests passed, including the negative case representing the current blocked project status.
+- The client suite failed because the adapter constructor did not retain `source_text` on the instance; two model-attestation tests also lacked the newly required source identity arguments.
+- The two issues were corrected in commits `1d06d952db1bc09c6368b171092ce381758ce37d` and `ba4c36baca8db36fe230d33001ad46bf4121a798`.
+- No workflow run for those fix commits has been observed yet. Therefore the 25 current tests are **defined but not yet verified as passing**. Do not infer a PASS from the earlier 8-test run, which predates the source-binding changes.
+
+The workflow definition is `.github/workflows/dictalm-source-permission-tests.yml` and runs only Python compilation plus mock tests. It does not load the model, access a GPU, call an endpoint, inspect the Blind key, or train weights.
+
+**Disposition remains BLOCKED / prepared_not_activated.** No real inference, retry, blind packet, SFT, LoRA, Trainer/optimizer, GPU smoke, or model-weight update was performed. No production/main branch was changed.
