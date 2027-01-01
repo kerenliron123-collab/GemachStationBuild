@@ -18,6 +18,9 @@ class NliManifestTests(unittest.TestCase):
         result=fetch_manifest("NNL_ALEPH001157672",lambda url:self.manifest())
         self.assertEqual(result["canvas_count"],2)
         self.assertEqual(result["first_image_service"],"service-1")
+        self.assertEqual(result["canvas_page_map"][0]["canvas_id"],"canvas-1")
+        self.assertEqual(result["canvas_page_map"][0]["image_service"],"service-1")
+        self.assertEqual(result["canvas_page_map"][1]["page_number_one_based"],2)
         self.assertFalse(result["page_images_downloaded"])
         self.assertFalse(result["training_authorized"])
     def test_empty_manifest_rejected(self):
