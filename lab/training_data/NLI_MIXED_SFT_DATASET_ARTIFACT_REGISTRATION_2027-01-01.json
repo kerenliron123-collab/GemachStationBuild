@@ -1,0 +1,88 @@
+{
+  "schema_version": "torah-sft-dataset-artifact-registration-v1",
+  "registration_id": "nli-mixed-sft-artifact-registration-20270101",
+  "recorded_on": "2027-01-01",
+  "branch": "torah-ws1-sft-format-20261231",
+  "build_workflow": {
+    "name": "Build separate NLI Slavuta SFT dataset",
+    "run_id": 53130275781,
+    "run_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53130275781",
+    "head_sha": "a051d55e7fbbd7ed743d43675476cf708cea7574",
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 18398241759,
+    "name": "tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101",
+    "sha256": "9cd7123ddb13632066eb1e5bca434a25a16e1e8946da2f4e23060a8351b8ceab",
+    "size_bytes": 9856511,
+    "expires_on": "2027-04-01"
+  },
+  "dataset": {
+    "mode": "tanakh_plus_nli_slavuta_bm27a1_authorized",
+    "manifest_sha256": "4d4ac55ad7ea6659e5f6494cb4d53ff600916f1f10b835555d59a0166aeaf46f",
+    "parent_canonical_artifact_id": "18328721142",
+    "parent_canonical_artifact_sha256": "2f19fa17ccd60c5ae517ba664a318aeb06c53da7e3187f6464c74e95dd693cc1",
+    "parent_canonical_manifest_sha256": "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5",
+    "split_examples": {
+      "train": 33145,
+      "validation": 6630,
+      "test": 5300
+    },
+    "split_source_groups": {
+      "train": 655,
+      "validation": 135,
+      "test": 116
+    },
+    "dataset_file_sha256": {
+      "train.jsonl": "82738331e0371bed7cd5dbf5f3c80a1b0b0e2247d11eaf8e60418ffb3f9d1ed3",
+      "validation.jsonl": "97116316fe8a507465463777f45f8160a2a04296215f8498979209000443d70c",
+      "test.jsonl": "d4509df8bd777c7c40a43de17a7222cfa7f42908123ca7ac3d08a732ad1bb4ed",
+      "provenance/train_validation_provenance.jsonl.gz": "bb29b8943b4b5a15f3bd96a619c2aa47fb47ba8430be85650b79420042538a9a",
+      "provenance/test_provenance.jsonl.gz": "cfc8fe36419b14fa3cf3f2fc938f8c23a0a8c66c65d200887830b99b15175233",
+      "ATTRIBUTION.txt": "5395e9835ca9d8cd1f549f57f5a655b0b4b3d76b0872f90233670a9fc05d9a56",
+      "provenance/additional_authorized_source_provenance.jsonl": "2edf7cd8afc5b93b3d864eeff3a76809d0386e85c2102d34edf75f19d326814f"
+    },
+    "additional_source": {
+      "source_id": "nli-slavuta-bava-metzia-27a1-1808-1813",
+      "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+      "catalog_record_id": "NNL_ALEPH990012632140205171",
+      "passage_canvas_id": "FL128443865",
+      "example_count": 1,
+      "split": "train",
+      "text_characters": 125,
+      "source_image_sha256": "8b0d97d557950ebd124ef0e184cbf1948b72d6f3c73f4b9f2286e836a2f5dc2d",
+      "transcription_sha256": "0031c9654057152989fe4da037c006011e86653daa9c0f0374f022e7a050bdfb",
+      "comparison_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+      "source_group_sha256": "b1a953632b89bcfd119b63c44388281dbd85f1c004dcccce768815a710b34218",
+      "attribution": "מאוסף הספרייה הלאומית"
+    },
+    "domains_by_split": {
+      "train": [
+        "gemara_bavli",
+        "tanakh"
+      ],
+      "validation": [
+        "tanakh"
+      ],
+      "test": [
+        "tanakh"
+      ]
+    },
+    "validation": {
+      "canonical_train_prefix_byte_identical": true,
+      "validation_byte_identical": true,
+      "public_test_raw_hash_verified": true,
+      "public_test_content_parsed": false,
+      "private_blind_accessed": false,
+      "tanach_provenance_verified": true,
+      "nli_provenance_verified": true
+    },
+    "execution": {
+      "project_training_run_authorized": false,
+      "blind_quality_gate_passed": false,
+      "execution_eligible_now": false,
+      "training_started": false,
+      "model_weights_changed": false
+    }
+  }
+}
