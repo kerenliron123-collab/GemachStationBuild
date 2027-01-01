@@ -400,3 +400,16 @@ https://nli-dev.webflow.io/presentationapi
 דו״ח מלא: `lab/training_data/WIKISOURCE_CONTRIBUTOR_PROVENANCE_2027-01-01.md`; מטא־נתוני 162 הגרסאות: `lab/training_data/WIKISOURCE_REVISION_LINEAGE_EVIDENCE_2027-01-01.json`.
 
 **החלטות לא השתנו:** 15 pending, 0 approved, 0 rejected. אין יבוא חדש או הרשאת אימון.
+
+
+## 14. MAM: רישיון, בעלי תפקידים ותג ייצוא Sefaria — 1 בינואר 2027
+
+נוסף דו"ח ייעודי `MAM_PROJECT_ATTRIBUTION_AND_SEFARIA_RELEASE_LINEAGE_2027-01-01.md` וחמש רשומות MAM ב-`training_rights_decisions.jsonl` קושרו לנתוני המקור.
+
+- מסמך MAM-basics `DATA-LICENSES.md` מבדיל בין קוד GPL-3.0 לבין נתוני MAM תחת CC-BY-SA 4.0. הוא מחייב ייחוס "ויקיטקסט" בעברית עם קישור לדף העברי, ו-"Hebrew Wikisource" (או תרגום מקביל) בשפות אחרות עם קישור לדף האנגלי.
+- דף משתתפי הפרויקט מפרט את תפקידי Dovi (ייסוד ועריכת הטקסט/הערות/מבוא), Nahum (ייעוץ והגהה), Erel Segal (תכנות/העלאה לגיליון), Inkbug (ניווט), Bdenckla (GitHub והעלאה ל-Sefaria). הצהרת הרישיון מייחסת את הכנת חומר MAM ל-Seth (Avi) Kadish בסיוע Erel Segal-Halevi ו-Benjamin Denckla. נשמרו ניסוחי שתי הרשומות בנפרד.
+- Pipeline מתועד: Hebrew Wikisource -> MAM-parsed/plus -> MAM-simple -> MAM-for-Sefaria.
+- נמצאה נקודת snapshot קונקרטית: tag `mam-for-sefaria-2026-12-14`, object SHA `21df13d1ad423f5342a15f0d652b88e4a189b0e6`, commit `f883a439325ababfbb2b5d7d5eaba317b8f0cecb`, tagger time 2026-12-14T16:09:41Z (unsigned). הערות השחרור מציינות שהנתונים נמשכו מ-Wikisource ב-2026-12-07.
+- README מציין שהייצוא אינו מסונכרן ברציפות מאז 2026-09-12 ושחרור נעשה ידנית. לא נמצא receipt של `2026-12-14`; לפי runbook צוות Sefaria טוען כל release בעצמו.
+
+התג נועל קובצי ייצוא, אך לא מוכיח ש-Sefaria החיה משתמשת בהם. נותרו ארבע בדיקות: revision IDs של חמשת דפי המקור נכון ל-2026-12-07; השוואת חמשת שורות CSV מול Sefaria API החי; הוכחת שהגרסה החיה נטענה מן התג; בחינת תחולת CC-BY-SA על אימון/משקולות/הפצה. כל חמשת מקורות MAM נשארים pending.
