@@ -89,3 +89,14 @@
 - קישורים: https://commons.wikimedia.org/wiki/Category:Cantillation_for_Parashat_Shemot ; https://www.torah.study/sources ; https://torah.study/daily/chumash
 - תכנון עתידי: split לפי speaker_id/source_id, לא חלוקה אקראית בין קבצי אותו קורא; להפריד תזמוני צד שלישי מבדיקות אנושיות של הפרויקט.
 - אין שינוי סטטוס/הרשאות: SuperJew PENDING, Asael RESERVE_CANDIDATE; אין inference, מדדי WER/CER, Train/Validation/Test, אימון או שינוי משקולות.
+
+
+## עדכון זכויות — חוות דעת משרד המשפטים בישראל (1 בינואר 2027)
+- אותרה חוות דעת משרד המשפטים מ-18.12.2022: https://www.gov.il/BlobFolder/legalinfo/machine-learning/he/18-12-2022.pdf
+- עמדתה: שימוש בחומרים מוגנים ליצירת מאגרי ML מותר בדרך כלל מכוח שימוש הוגן (סעיף 19), ובנסיבות מסוימות גם שימוש אגבי (סעיף 22) או העתקה זמנית (סעיף 26).
+- החריגים/ההסתייגויות חשובים: גיוון המאגר; מאגר לא מגוון שנועד לחקות יוצר יחיד ולהתחרות בשוק שלו; השפעת השימוש על השוק; חוות הדעת אינה מכריעה לגבי פלטי המודל. היא עמדה רשמית חשובה אך אינה פסק דין מחייב.
+- סקירת ICLG 2027, שפורסמה 04.11.2026, מציינת כי שאלת זכויות יוצרים באימון AI טרם נדונה בפסיקה הישראלית: https://iclg.com/practice-areas/copyright-laws-and-regulations/israel/
+- CC BY-SA 3.0 מעניק זכויות העתקה ועיבוד בכפוף לייחוס ולשיתוף זהה של עיבודים שמופצים; אין הכרעה אוטומטית אם weights או outputs הם עיבוד. Legal code: https://creativecommons.org/licenses/by-sa/3.0/legalcode.en
+- לפרויקט ASR (תמלול ולא חיקוי קול), חוות הדעת מספקת בסיס משפטי אפשרי אך לא אישור גורף. יש לבחון בנפרד העתקת הקובץ, שמירה במאגר, אימון, הפצת weights ופלטים.
+- זכויות הטקסט של UXLC נותרות נפרדות ומאומתות לשימוש בטקסט בלבד.
+- סטטוס זכויות אימון/תוצרים: `PENDING_LEGAL_REVIEW`; הפיילוט נשאר PENDING. אין inference/אימון/שינוי weights.
