@@ -12,9 +12,9 @@
     "activation_blockers": [
       "all included source passages must pass source-authority and transcription review",
       "all per-source inference and private-blind permissions must be active",
-      "final split/overlap manifest must be locked",
+      "final split/overlap manifest must be created, audited and locked; the old candidate snapshot is not a split manifest",
       "actual Transformers runtime and T4 FP16 precision path remain unverified; no GPU smoke repeat is permitted",
-      "wire the read-only registry provider to the canonical project files through an isolated, fail-closed research loader",
+      "wire the read-only registry loader into an isolated research-only runner; it is not wired to sentence_lab.py or an inference runner",
       "resolve or explicitly accept post-generation JSON validation instead of constrained JSON decoding",
       "a generation preflight and real per-arm canonical envelope hashes may be recorded only after all preceding gates pass"
     ]
@@ -131,7 +131,7 @@
   },
   "runtime_adapter": {
     "implementation_path": "lab/sentence_learning/dictalm_inprocess_client.py",
-    "implementation_status": "source_bound_adapter_and_read_only_registry_provider_implemented_not_wired_to_application",
+    "implementation_status": "source_bound_adapter_and_read_only_registry_loader_implemented_and_tested_not_wired_to_application",
     "interface": "complete(system, user, temperature)",
     "model_loading": "no checkpoint loader; model/tokenizer/torch must be injected and attested by an external loader",
     "authorization": {
@@ -152,9 +152,16 @@
         "runtime_preflight_passed",
         "sampling_policy_pinned"
       ],
-      "current_registry_disposition": "13 Rambam inference rows are user-approved but activation-blocked; execution_allowed_count=0; all 13 are denied",
-      "integration_status": "read-only provider accepts the canonical source matrix, runtime contract and final-split manifest; it has not yet been wired to sentence_lab.py or a production/application loader",
-      "fail_closed_on_missing_or_malformed_registry": true
+      "current_registry_disposition": "13 user-approved source rows; execution_allowed_count=0; 0 active inference rows; loader test confirms all 13 are denied",
+      "integration_status": "read-only registry loader and gate provider are implemented and CI-tested; still not wired to sentence_lab.py or any inference runner",
+      "fail_closed_on_missing_or_malformed_registry": true,
+      "current_five_gate_state": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     "activation": "not activated; not connected to sentence_lab.py or the live source-permission registry",
     "precision": "requires an injected float16 model attestation; actual T4 FP16 remains unverified",
@@ -176,34 +183,53 @@
       "source_id_and_sha256_in_canonical_envelope": true
     },
     "provider_path": "lab/sentence_learning/dictalm_registry_gate_state.py",
-    "provider_tests_path": "lab/sentence_learning/test_dictalm_registry_gate_state.py"
+    "provider_tests_path": "lab/sentence_learning/test_dictalm_registry_gate_state.py",
+    "registry_loader": {
+      "module": "lab/sentence_learning/dictalm_research_gate_loader.py",
+      "entrypoint": "load_dictalm_research_permission_gate(repository_root)",
+      "read_only": true,
+      "app_integration": "not wired to sentence_lab.py or a model/application loader",
+      "required_json": [
+        "rambam_13_inference_permissions.json",
+        "rambam_13_source_permission_request_matrix_2026-12-31.json",
+        "dictalm_inprocess_runtime_contract_2027-01-01.json"
+      ],
+      "optional_final_split_manifest": "blind_evaluation_final_split_manifest.json",
+      "optional_manifest_currently_present": false,
+      "old_candidate_snapshot_used_as_final_split_fallback": false,
+      "cross_registry_source_id_and_sha_validation": "passed_in_CI",
+      "study_id_consistency_validation": "passed_in_CI",
+      "symlink_escape_protection": "passed_in_CI",
+      "missing_required_registry": "fails_closed"
+    }
   },
   "mock_test_evidence": {
-    "status": "passed_github_actions_and_local_mock_only",
+    "status": "passed_github_actions_mock_only",
     "test_execution_status": "verified_pass",
-    "tests_defined_count": 37,
-    "tests_passed": 37,
+    "tests_defined_count": 44,
+    "tests_passed": 44,
     "failures": 0,
     "errors": 0,
     "test_paths": [
       "lab/sentence_learning/test_dictalm_inprocess_client.py",
       "lab/sentence_learning/test_dictalm_source_permission_gate.py",
-      "lab/sentence_learning/test_dictalm_registry_gate_state.py"
+      "lab/sentence_learning/test_dictalm_registry_gate_state.py",
+      "lab/sentence_learning/test_dictalm_research_gate_loader.py"
     ],
     "github_actions": {
       "workflow_name": "DictaLM source-bound permission unit tests",
-      "run_id": 53130197917,
-      "triggering_commit": "8929fe50fe8bbab9c7070192fdd7de366bb9f949",
-      "job_id": 164524731342,
+      "run_id": 53131091563,
+      "triggering_commit": "52b8eb6f97e27253dc6fdaf168dda1ea617fbd13",
+      "job_id": 164527554070,
       "conclusion": "success",
       "python_version": "3.11.18",
       "python_compile": "passed",
-      "unit_tests": "37 passed; zero failures/errors",
+      "unit_tests": "44 passed; zero failures/errors",
       "logs_footer": [
-        "Ran 37 tests in 0.004s",
+        "Ran 44 tests in 0.042s",
         "OK"
       ],
-      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53130197917"
+      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131091563"
     },
     "local_mirror": {
       "status": "passed",
@@ -226,17 +252,19 @@
       "lab/sentence_learning/test_dictalm_registry_gate_state.py": "bb7cec0af4996a8a5c4c72945a51785427c8a68f"
     },
     "no_real_execution": {
-      "transformers_imported": false,
       "torch_imported": false,
+      "transformers_imported": false,
       "checkpoint_loaded": false,
       "gpu_used": false,
       "endpoint_requests": 0,
       "real_model_inference": false,
       "blind_key_opened": false,
       "blind_packet_generated": false,
+      "retry_submitted": false,
       "sft_started": false,
       "lora_started": false,
       "model_weights_changed": false
-    }
+    },
+    "local_verification": "Previously verified 37/37 tests locally before adding the repository-backed loader suite; the 44-test result is from GitHub Actions using the real branch files."
   }
 }
