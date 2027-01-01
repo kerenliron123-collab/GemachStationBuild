@@ -2,7 +2,7 @@
 **Date:** 2027-01-01  
 **Repository:** `kerenliron123-collab/GemachStationBuild`  
 **Research branch:** `torah-ws2-memory-diagnostics-20261231`  
-**Audited branch HEAD:** `8f8ba30f753b0e5af68ca728df4e6aeed4558b1c`  
+**Audited branch HEAD before this report commit:** `e6d98cbc73cbbe49f1ebb5d6f8b60765f19db3b2`  
 **GPU evidence branch:** `torah-ws3-gpu-runtime-20261230`
 
 ## Safety boundary and execution status
@@ -227,3 +227,41 @@ The existing legacy-overlap audit reserves:
 The legacy overlap audit has `status=reserved_for_future_split_exclusion`; it is a reservation, not a completed final split assignment. No content from the reserved source records was added to the study.
 
 **Conclusion:** the 13 current Rambam candidates have encouraging historical snapshot isolation evidence, but the new study's final split/overlap lock remains **not completed**. The 60-source count remains 0/60 fully approved; no new Blind manifest or model generation is permitted.
+
+
+## Additional Volume I source search — 1 January 2027
+
+A follow-up search checked Wikimedia Commons, Wikisource, the HebrewBooks item referenced by Commons, Internet Archive, and National Library of Israel catalog results.
+
+- The Commons file page identifies the Volume I PDF as 381 pages, 34.32 MB, with the source PDF listed at 925 × 1,387 pixels. Its description explicitly says Internet Archive's Warsaw–Vilna scan is missing Volume I and this file fills the gap from HebrewBooks item 39979, using a later mechanical reprint scan. It is not a direct scan of the original 1900 impression.
+- Wikisource exposes page previews for the mapped pages 50 and 156 at 500-pixel width. The page records are still marked as needing proofreading / not proofread. They are useful for locating the text but are not a completed independent transcription proof.
+- Direct HebrewBooks item and PDF-pager requests were not accessible in this environment. The NLI catalog searches returned general Mishneh Torah records and manuscript references, but no publicly accessible page scan of the exact Warsaw–Vilna Volume I impression needed for this collation.
+- No second, independent high-resolution copy of the exact Volume I edition was located in this search. The eight Volume I passages therefore remain pending. No text hashes, source approval flags, edition fields, or permissions were changed.
+
+Source records consulted:
+- Commons file page: https://commons.wikimedia.org/wiki/File:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf
+- Wikisource page 50: https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/50
+- Wikisource page 156: https://en.wikisource.org/wiki/Page:משנה_תורה_דפוס_ווארשא-ווילנא_כרך_ראשון_1.pdf/156
+
+## Gated in-process DictaLM adapter — mock implementation update, 1 January 2027
+
+Two research-only files were added:
+- `lab/sentence_learning/dictalm_inprocess_client.py`
+- `lab/sentence_learning/test_dictalm_inprocess_client.py`
+
+The new client conforms structurally to the existing `complete(system, user, temperature)` interface, but it is **not wired into `sentence_lab.py` or the live permission registry**. It does not load weights: model, tokenizer and torch must be injected by an external loader with explicit attestations for model ID, revision, chat-template SHA-256 and dtype.
+
+Safety and reproducibility properties implemented:
+- The pinned DictaLM model ID/revision, chat-template hash, generation-config blob, T4 device policy (`cuda:0`), proposed FP16 dtype, `do_sample`, `top_p=0.95`, `top_k=20`, seed 42, 1,800 new-token cap and EOS IDs are checked.
+- An external per-request authorization guard is mandatory. Missing or negative authorization raises `PermissionError` before tokenization or generation. This adapter is not yet connected to the per-source permission registry; it cannot activate itself.
+- The seed is applied to CPU and only the selected CUDA device inside an RNG-fork context; this avoids changing RNG state on other visible GPUs.
+- A canonical request-envelope SHA-256 is produced per call, covering the model/runtime contract, prompt messages and generation settings.
+- Output is parsed as a strict JSON object after generation. This is post-validation, **not** constrained JSON decoding and is not behaviorally identical to the HTTP client's `response_format=json_object`.
+
+Mock-only verification:
+- Python compilation passed.
+- **7/7 unit tests passed** using fake model/tokenizer/torch objects.
+- Tests cover fail-closed authorization, model/revision/template attestation, generation parameters, generation and reviewer temperatures (0.45 and 0.05), scoped RNG seed behavior, JSON rejection, and stable/different envelope hashes.
+- No Transformers package was imported; no checkpoint was loaded; no GPU or endpoint was used; the only `generate()` invocation was on a fake model. No actual inference or forward pass occurred.
+
+**Disposition:** runtime contract remains `prepared_not_activated`. FP16 on a Tesla T4 remains unverified; the historical two-T4 load artifact still records BF16 and is not relabelled. The adapter is preparation code only and must not be used until it is connected to a source-ID-aware permission guard and all source, permission and split gates pass.
