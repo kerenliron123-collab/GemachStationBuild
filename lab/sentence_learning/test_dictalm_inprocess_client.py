@@ -164,15 +164,21 @@ class DictaLMInProcessClientTests(unittest.TestCase):
             client.complete("system", "user", temperature=0.45)
         self.assertEqual(self.model.calls, [])
 
+    def test_denies_prompt_without_the_bound_source_text(self):
+        with self.assertRaisesRegex(PermissionError, "does not contain the exact source text"):
+            self.client.complete("system", "different source text", temperature=0.45)
+        self.assertEqual(self.model.calls, [])
+        self.assertEqual(self.permission_gate.calls, [])
+
     def test_denies_source_when_permission_gate_returns_false(self):
         self.client.permission_gate.allowed = False
         with self.assertRaises(PermissionError):
-            self.client.complete("system", "user", temperature=0.45)
+            self.client.complete("system", f"source: {SOURCE_TEXT}; user", temperature=0.45)
         self.assertEqual(self.model.calls, [])
         self.assertIsNone(self.tokenizer.last_messages)
 
     def test_binds_exact_source_identity_and_hash(self):
-        self.client.complete("system", "user", temperature=0.45)
+        self.client.complete("system", f"source: {SOURCE_TEXT}; user", temperature=0.45)
         self.assertEqual(self.permission_gate.calls, [(SOURCE_ID, SOURCE_SHA256)])
         self.assertEqual(self.client.last_metadata["source_id"], SOURCE_ID)
         self.assertEqual(self.client.last_metadata["source_text_sha256"], SOURCE_SHA256)
@@ -194,7 +200,7 @@ class DictaLMInProcessClientTests(unittest.TestCase):
             )
 
     def test_uses_pinned_sampling_and_validates_json(self):
-        result = self.client.complete("system", "user", temperature=0.45)
+        result = self.client.complete("system", f"source: {SOURCE_TEXT}; user", temperature=0.45)
         self.assertEqual(json.loads(result), {"candidates": [{"text": "נוסח"}]})
         call = self.model.calls[-1]
         self.assertEqual(call["temperature"], 0.45)
@@ -212,28 +218,28 @@ class DictaLMInProcessClientTests(unittest.TestCase):
         self.assertEqual(len(self.client.last_metadata["request_envelope_sha256"]), 64)
 
     def test_envelope_hash_is_repeatable_for_same_request(self):
-        self.client.complete("system", "same user", temperature=0.45)
+        self.client.complete("system", f"source: {SOURCE_TEXT}; same user", temperature=0.45)
         first = self.client.last_metadata["request_envelope_sha256"]
-        self.client.complete("system", "same user", temperature=0.45)
+        self.client.complete("system", f"source: {SOURCE_TEXT}; same user", temperature=0.45)
         second = self.client.last_metadata["request_envelope_sha256"]
         self.assertEqual(first, second)
 
     def test_envelope_hash_changes_with_arm_prompt(self):
-        self.client.complete("system", "baseline", temperature=0.45)
+        self.client.complete("system", f"source: {SOURCE_TEXT}; baseline", temperature=0.45)
         baseline = self.client.last_metadata["request_envelope_sha256"]
-        self.client.complete("system", "memory", temperature=0.45)
+        self.client.complete("system", f"source: {SOURCE_TEXT}; memory", temperature=0.45)
         memory = self.client.last_metadata["request_envelope_sha256"]
         self.assertNotEqual(baseline, memory)
 
     def test_reviewer_temperature_override_is_preserved(self):
-        self.client.complete("review system", "review user", temperature=0.05)
+        self.client.complete("review system", f"source_text: {SOURCE_TEXT}; review user", temperature=0.05)
         self.assertEqual(self.model.calls[-1]["temperature"], 0.05)
         self.assertEqual(self.client.last_metadata["temperature"], 0.05)
 
     def test_rejects_non_json_response(self):
         self.tokenizer.response = "not json"
         with self.assertRaisesRegex(RuntimeError, "not valid JSON"):
-            self.client.complete("system", "user", temperature=0.45)
+            self.client.complete("system", f"source: {SOURCE_TEXT}; user", temperature=0.45)
 
     def test_rejects_non_pinned_cuda_device(self):
         with self.assertRaisesRegex(ValueError, "cuda:0"):
