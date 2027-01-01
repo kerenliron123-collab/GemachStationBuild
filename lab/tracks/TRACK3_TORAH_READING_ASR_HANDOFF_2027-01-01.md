@@ -80,3 +80,12 @@
 - Asael סווג כ-`RESERVE_CANDIDATE` בלבד, מחוץ לפיילוט ולכל split; מקור/קורא נפרד לפי הקרדיט המוצג.
 - דף Tanach.us מתעד את UXLC 2.6 Build 27.7 ואת XML/text servers, אולם פתיחת Server.xml/Server.txt דרך כלי הגלישה נכשלה ולכן לא נשמר snapshot טקסט קנוני.
 - כל הממצאים נוספו לדוח הפיילוט. אין שינוי בסטטוס: SuperJew `PENDING`; אין הרחבה, אין inference, אין WER/CER, אין אימון ואין שינוי משקולות.
+
+
+## מיפוי הרחבה עתידית — 1 בינואר 2027
+- קטגוריית Wikimedia Commons לקריאת פרשת שמות כוללת 24 קבצים: 12 של SuperJew ו-12 של Asael, עם קטעים מקבילים לעליות. ניתן בעתיד לבנות זוגות מקבילים, אך 12 קבצים מאותו קורא אינם 12 דוברים.
+- שני הקוראים הם שתי זהויות יוצר נפרדות כפי שמופיעות ב-Commons; כל הקבצים עדיין מגיעים מאותו קטלוג/פלטפורמה. אין להסיק מכך הכללה בין מקורות.
+- Torah.Study מצהיר שהקלטות Asael מ-Commons נשמרו ללא שינוי תחת CC BY-SA 3.0, ותזמוני המילים נוספו בנפרד על ידי Torah.Study תחת CC BY-SA 3.0. תזמוני אלה אינם תוויות שאומתו בידי הפרויקט ואינם רלוונטיים ישירות ל-SuperJew.
+- קישורים: https://commons.wikimedia.org/wiki/Category:Cantillation_for_Parashat_Shemot ; https://www.torah.study/sources ; https://torah.study/daily/chumash
+- תכנון עתידי: split לפי speaker_id/source_id, לא חלוקה אקראית בין קבצי אותו קורא; להפריד תזמוני צד שלישי מבדיקות אנושיות של הפרויקט.
+- אין שינוי סטטוס/הרשאות: SuperJew PENDING, Asael RESERVE_CANDIDATE; אין inference, מדדי WER/CER, Train/Validation/Test, אימון או שינוי משקולות.
