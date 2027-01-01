@@ -182,7 +182,7 @@
       "lab/sentence_learning/test_dictalm_source_permission_gate.py"
     ],
     "tests_defined_count": 25,
-    "test_execution_status": "pending_reverification_after_source_binding_changes",
+    "test_execution_status": "not_verified_after_source_binding_fixes",
     "latest_ci_run": {
       "run_id": 53128624352,
       "head_sha": "7eb35f459c1b59dd234f7ec94861f3e4d1a46f53",
@@ -193,7 +193,19 @@
         "1d06d952db1bc09c6368b171092ce381758ce37d",
         "ba4c36baca8db36fe230d33001ad46bf4121a798"
       ],
-      "rerun_for_fix_commits": "not yet observed"
+      "rerun_for_fix_commits": "not yet observed",
+      "last_observed_run_id": 53128624352,
+      "last_observed_head_sha": "7eb35f459c1b59dd234f7ec94861f3e4d1a46f53",
+      "compile_step": "passed",
+      "source_permission_gate_tests": "13 passed",
+      "client_tests": "10 errors, 2 passed; failures traced to missing self.source_text assignment and two test constructors missing source identity",
+      "fixed_in_commits": [
+        "1d06d952db1bc09c6368b171092ce381758ce37d",
+        "ba4c36baca8db36fe230d33001ad46bf4121a798"
+      ],
+      "workflow_updated_commit": "62130b3d376861e912a5bf8c31cec02449ba6798",
+      "workflow_run_for_fixed_head": "not_observed",
+      "status": "failure_on_pre_fix_commit_fixes_committed_rerun_pending"
     },
     "compile_status": "passed on failed run",
     "transformers_imported": false,
