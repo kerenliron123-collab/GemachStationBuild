@@ -435,3 +435,23 @@ https://nli-dev.webflow.io/presentationapi
 
 המידע נרשם גם בחמש רשומות MAM בקובץ ההחלטות: source refresh commit, תאריך, revision ID, page ID ו-SHA-256. זה סוגר את זיהוי גרסת המקור בתאריך ההורדה. עדיין נדרש להשלים השוואת חמש שורות CSV שב-tag מול הגרסה החיה ב-Sefaria; אין בכך אישור משפטי לאימון CC-BY-SA.
 
+
+
+## 16. MAM: השוואת CSV מהתג לגרסת Sefaria החיה — 1 בינואר 2027
+
+Workflow [53149628542 — success](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53149628542), ארטיפקט `18406160468`, SHA-256 של ZIP: `5e0db0968cff923dae6da8d7379ed78e3c882e6ea6af2c9e000671f4ad87645f`.
+
+הבדיקה השוותה את חמש שורות הייצוא של MAM בתג `mam-for-sefaria-2026-12-14`, את הגרסה המדויקת שהוחזרה מ-Sefaria API v3 ואת הטקסט המשומר ברשומות ההמתנה. תוצאות:
+- 5/5 שורות CSV נמצאו; 5/5 גרסאות חיות יחידות ומדויקות.
+- 5/5 התאמות CSV מול Sefaria; 5/5 התאמות CSV מול הטקסט המשומר; 5/5 התאמות Sefaria מול הטקסט המשומר.
+- בכל חמש התשובות HTTP 200, `versionTitle=Miqra according to the Masorah`, `license=CC-BY-SA`, ו-`versionSource` תואם לשדה ב-CSV.
+- נרמול: NFC וכיווץ whitespace בלבד; ניקוד, טעמים ופיסוק נשמרו. לאחר פענוח HTML בקובצי הייצוא, SHA-256 הגולמי של כל מקטע תאם בשלושת הצדדים.
+- לא נשמרו ולא הודפסו מילות הפסוקים; הארטיפקט מכיל hashes, lengths, metadata ו-match flags בלבד.
+
+הדוח המלא: `MAM_TAG_LIVE_SEFARIA_COMPARISON_2027-01-01.md`; ראיות JSON: `MAM_TAG_LIVE_SEFARIA_COMPARISON_EVIDENCE_2027-01-01.json`.
+חמש רשומות MAM בקובץ `training_rights_decisions.jsonl` כוללות את מזהי השחרור, ההשוואה, ה-hashes ותוצאות ההתאמה.
+
+### גבולות המסקנה
+הוכחה התאמה טקסטואלית מדויקת של חמשת המקטעים שבבדיקה; לא הוכח שכל 39 קובצי ה-CSV נטענו. לא נמצא אישור טעינה ידני נפרד מ-Sefaria; התאמה חיה אינה הוכחה לאירוע הטעינה עצמו. רישיון CC-BY-SA 4.0 דורש עדיין בחינה נפרדת של תחולתו על SFT, fine-tuning, weights והפצת מודל.
+
+**החלטה לא השתנתה:** כל חמשת מקורות MAM נשארים pending; כל המאגר 15 pending, 0 approved, 0 rejected. לא הותר אימון.
