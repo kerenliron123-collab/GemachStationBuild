@@ -116,3 +116,18 @@ The five exact MAM source chapter pages are in the manifest at this commit:
 For four chapters, the pinned December 7 revision equals the latest revision in the previously retrieved live page history. Ezekiel 27 differs: the release snapshot uses revision 3007130, while a later visible page history showed revision 3108306 on 14 December 2026. The December 7 revision is therefore the relevant source revision for the release, not the current revision.
 
 This closes the historical page-revision identification gap for the five MAM rows at the declared download date. It does not yet prove that the five exact live Sefaria passages are loaded from the tagged CSV; the hash-only CSV-versus-live-API comparison is a separate workflow. The precise 2026-12-14 release tag remains the export artifact; the 2026-12-07 refresh commit and `in/mam-ws-revisions.json` manifest provide its source-page provenance.
+
+
+## 8. Exact live Sefaria comparison completed
+
+Workflow `53149628542` completed successfully. The five exact CSV rows in tag `mam-for-sefaria-2026-12-14` were compared with the live Sefaria v3 response for the single exact version title and with the preserved pending source text:
+- 5/5 CSV-to-live exact matches.
+- 5/5 CSV-to-preserved-source exact matches.
+- 5/5 live-to-preserved-source exact matches.
+- All responses HTTP 200; exactly one matching version title; license `CC-BY-SA`; source URL equal to the CSV source URL.
+- Raw SHA-256 of each extracted CSV passage exactly equals the live API text and preserved source text. Normalization was NFC + whitespace folding only; niqqud, taamim and punctuation were retained.
+- No passage text was persisted or printed.
+
+Report: `MAM_TAG_LIVE_SEFARIA_COMPARISON_2027-01-01.md`; evidence JSON: `MAM_TAG_LIVE_SEFARIA_COMPARISON_EVIDENCE_2027-01-01.json`; artifact 18406160468, ZIP SHA-256 `5e0db0968cff923dae6da8d7379ed78e3c882e6ea6af2c9e000671f4ad87645f`.
+
+This closes text identity for these five tested segments. It does not prove that all 39 CSV files were loaded or independently document the manual import event. The separate CC-BY-SA 4.0 assessment for model training/weights remains pending. All five MAM source decisions remain pending.
