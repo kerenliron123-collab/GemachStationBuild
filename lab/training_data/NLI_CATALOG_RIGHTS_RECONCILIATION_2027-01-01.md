@@ -1,0 +1,72 @@
+# NLI catalog rights reconciliation — 1 January 2027
+
+Branch: `torah-track1-sft-rights-20270101`  
+Scope: read-only catalog and rights-record investigation for the existing four Yerushalmi candidates and the Shulchan Aruch Orach Chayim candidate.  
+No source decision, dataset membership, or training permission is changed by this report.
+
+## 1. Yerushalmi — Guggenheimer edition
+
+### Verified catalog facts
+- Sefaria's exact version metadata for all four pending Yerushalmi references points to NLI item alias `NNL_ALEPH001901012`, with version title `The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015` and Sefaria API license value `CC-BY`.
+- Opening the NLI alias resolves to canonical catalog record `NNL_ALEPH990019010120205171`.
+- The NLI record title is `The Jerusalem Talmud`; the subtitle/attribution shown on the NLI page identifies the edition, translation and commentary by Heinrich W. Guggenheimer.
+- The NLI usage section on that canonical record states: `כפוף לזכויות יוצרים – אין רישיון שימוש`; the page also says the item is subject to copyright and requests that users obtain a license from the rightsholder where required.
+- Sources:
+  - NLI alias: https://www.nli.org.il/he/books/NNL_ALEPH001901012/NLI
+  - NLI canonical record: https://www.nli.org.il/he/books/NNL_ALEPH990019010120205171/NLI
+
+### Interpretation and remaining gap
+The Sefaria version metadata and the NLI catalog usage notice are different records/claims. The version's `CC-BY` field does not, by itself, establish that the underlying 1999–2015 published edition, translation, commentary, or a particular scan is licensed under the same terms. Conversely, the NLI item-level notice does not by itself establish the scope of rights in Sefaria's independently supplied digital transcription. The evidence is therefore a material rights/provenance discrepancy, not a resolved legal conclusion.
+
+No direct scan, IIIF manifest, page canvas, printed page locator, or page-to-passage mapping was obtained for the four candidates. The NLI catalog alias-to-canonical redirect is verified, but a link from that bibliographic record to the exact digital page images is not.
+
+**Decision:** all four Yerushalmi candidates remain `pending`. No import or license expansion.
+
+## 2. Shulchan Aruch — Maginei Eretz / Orach Chayim
+
+### Verified catalog facts
+- The exact Sefaria version metadata for `Shulchan Arukh, Orach Chayim 117:4` identifies `Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893`, license `Public Domain`, and NLI source alias `NNL_ALEPH002084080`.
+- The NLI legacy alias resolves to canonical rights/catalog record `NNL_ALEPH990020840800205171`.
+- That NLI record is titled `זה שולחן הטהור`; its extended title describes `מגיני ארץ [אורח חיים] עם חמשה ועשרים מפורשים` (Maginei Eretz, Orach Chayim, with twenty-five commentators).
+- Its NLI usage section explicitly marks the catalog item `נחלת הכלל – שימוש חופשי` and says the item was identified as Public Domain, including use for commercial purposes subject to law.
+- The record identifies Yosef Karo and has a subject tag for Shulchan Aruch, Orach Chayim.
+- Sources:
+  - NLI legacy alias: https://www.nli.org.il/he/books/NNL_ALEPH002084080/NLI
+  - NLI canonical rights record: https://www.nli.org.il/he/books/NNL_ALEPH990020840800205171/NLI
+  - NLI MARC/source record surfaced by the catalog: https://merhav.nli.org.il/primo-explore/sourceRecord?docId=NNL_ALEPH21287224920005171&vid=NLI
+
+### Interpretation and remaining gap
+The canonical NLI record provides positive item-level Public Domain evidence for that cataloged item. It does not yet prove that the separate scan object previously recorded as `NNL_ALEPH001157672` is the same physical edition/copy, is linked to this rights record, or is the scan used to generate the Sefaria segment. The catalog's online-reading control did not expose a stable page manifest in the accessible result; a direct manifest/page-canvas mapping was not obtained.
+
+The extended title also confirms that the cataloged volume is a composite edition containing twenty-five commentators. No page-level extraction evidence has yet isolated the exact base Shulchan Aruch text (and any relevant Rema text) from all commentary layers for Orach Chayim 117:4. A book-level Public Domain marker is not a substitute for proving that the data pipeline extracted only the authorized target layer from the correct scan.
+
+NLI's developer documentation explains that its Presentation API manifest can expose the sequence of canvases/pages and rights metadata, and that a book's Canvas represents a page. The required manifest and target page canvases remain unverified:
+- https://www.nli.org.il/he/research-and-teach/open-library/presentation-api
+- https://www.nli.org.il/he/research-and-teach/open-library/image-api
+
+**Decision:** the NLI catalog Public Domain fact is recorded as supporting evidence, but the Shulchan Aruch candidate remains `pending` until scan identity, page/canvas mapping, and text-layer isolation are demonstrated.
+
+## 3. Required evidence to close these items
+
+### Yerushalmi
+1. Obtain the NLI digital object's stable `RecordId` and IIIF manifest, if one exists.
+2. Record the manifest's rights metadata and every relevant Canvas/image identifier.
+3. Map each of Terumot 11:4:3, Sukkah 2:7:1, Pesachim 6:1:16, and Bava Kamma 5:2:2 to the corresponding printed folio/page and exact edition.
+4. Resolve the conflict between the NLI catalog usage notice and the Sefaria `CC-BY` version metadata with rights-holder/source-lineage evidence. Keep Terumot's previously recorded rights note open.
+
+### Shulchan Aruch
+1. Prove whether scan object `NNL_ALEPH001157672` is the same edition/copy as canonical NLI rights record `NNL_ALEPH990020840800205171`, or identify the exact scan that is.
+2. Obtain the matching IIIF manifest, Canvas identifiers, and relevant printed page images.
+3. Map Orach Chayim 117:4 to the exact scan page.
+4. Demonstrate deterministic separation of base text and any Rema text from the twenty-five commentary layers; preserve a separate provenance record for every included layer.
+
+## 4. Project decision and safety invariants
+
+- The fifteen original source decisions remain: **15 pending, 0 approved, 0 rejected**.
+- The four Yerushalmi records and the Shulchan Aruch record discussed here remain pending.
+- No new source is imported and no source-specific permission is broadened.
+- This report does not authorize SFT, LoRA, model-weight updates, optimizer/adapter creation, or training.
+- Blind remains unopened; no blind quality gate is passed.
+- Only the Track 1 research branch is updated. Main, production, and merge remain untouched.
+
+Recorded: 2027-01-01.
