@@ -1,0 +1,77 @@
+{
+  "schema_version": "torah-source-training-authorization-v1",
+  "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+  "recorded_on": "2027-01-01",
+  "source_id": "nli-slavuta-bava-metzia-27a1-1808-1813",
+  "decision": "approved",
+  "training_authorized": true,
+  "authorization_basis": {
+    "type": "explicit_user_approval_in_current_conversation",
+    "user_approved_scope": "Add this exact NLI Slavuta source to the isolated research-project authorization, in addition to the already authorized Tanach.us source.",
+    "branch": "torah-ws1-sft-format-20261231",
+    "main_branch_changes_authorized": false,
+    "production_changes_authorized": false,
+    "merge_authorized": false
+  },
+  "source_identity": {
+    "provider": "The National Library of Israel",
+    "work": "Talmud Bavli, Bava Metzia",
+    "reference": "Bava Metzia 27a:1",
+    "edition": "Slavuta printing, 1808–1813",
+    "catalog_record_id": "NNL_ALEPH990012632140205171",
+    "catalog_url": "https://www.nli.org.il/he/books/NNL_ALEPH990012632140205171/NLI",
+    "iiif_document_id": "NNL_ALEPH21184813640005171",
+    "iiif_manifest": "https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21184813640005171/manifest",
+    "title_page_canvas": "FL128443471",
+    "passage_canvas": "FL128443865",
+    "passage_image": "https://iiif.nli.org.il/IIIFv21/FL128443865/full/max/0/default.jpg",
+    "printed_daf_marker": "כז",
+    "folio_mapping": "27a by conventional Talmud pagination; the page does not print an explicit א glyph."
+  },
+  "text_provenance": {
+    "source_image_sha256": "8b0d97d557950ebd124ef0e184cbf1948b72d6f3c73f4b9f2286e836a2f5dc2d",
+    "transcription_method": "Visual transcription from full-resolution central Gemara column; no OCR.",
+    "transcription_character_count": 125,
+    "transcription_sha256": "0031c9654057152989fe4da037c006011e86653daa9c0f0374f022e7a050bdfb",
+    "comparison_reference": "Sefaria Bava Metzia 27a:1, exact version Wikisource Talmud Bavli",
+    "comparison_url": "https://www.sefaria.org/Bava_Metzia.27a.1?lang=bi&vhe=hebrew%7CWikisource_Talmud_Bavli&with=About",
+    "comparison_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+    "comparison_character_count": 125,
+    "lexical_sequence_match": true,
+    "exact_match_after_quote_glyph_normalization": true,
+    "strict_unicode_equality": false,
+    "only_difference": "Hebrew gershayim U+05F4 in scan versus ASCII quote U+0022 in digital export; no lexical word difference.",
+    "attribution_layer_separated": true,
+    "transcription_note": "Visual transcription checked against the full-resolution page and exact version-specific digital text; this is not represented as independent second-human sign-off."
+  },
+  "rights_basis": {
+    "classification": "Public Domain – Free Use",
+    "nli_terms_url": "https://www.nli.org.il/contenteditors/pages-for-terms-of-use/public-domain-free-use",
+    "nli_copyright_service_url": "https://www.nli.org.il/en/at-your-service/copyright-service",
+    "permitted_scope": "All uses permitted by law, including commercial use; NLI states no separate license/approval is needed where the work is not copyrighted and is not contract-restricted.",
+    "commercial_use": "allowed_subject_to_applicable_law",
+    "separate_nli_license_required": false,
+    "required_attribution": "מאוסף הספרייה הלאומית",
+    "ai_specific_permission_letter": false,
+    "rights_assessment": "The exact catalog item is marked Public Domain – Free Use. The NLI policy is a broad public-domain/free-use basis, not an AI-specific letter. User project authorization below explicitly covers the project use scope, subject to law and attribution."
+  },
+  "authorized_project_scope": {
+    "isolated_research_branch_only": true,
+    "sft": true,
+    "lora": true,
+    "model_weight_updates": true,
+    "commercial_use": true,
+    "model_weight_distribution": true,
+    "required_attribution": "מאוסף הספרייה הלאומית",
+    "source_limited_to_exact_catalog_item_canvas_and_125_character_passage": true,
+    "no_other_slavuta_or_bavli_sources_authorized": true
+  },
+  "execution_gates": {
+    "training_execution_eligible_now": false,
+    "blind_quality_gate_passed": false,
+    "reason": "The independent blind quality gate remains closed; the current canonical dataset and trainer are still Tanach.us-only. This source authorization does not authorize dataset import or training until a separately validated NLI-inclusive dataset/trainer path exists and the blind gate passes.",
+    "dataset_imported": false,
+    "training_started": false,
+    "model_weights_changed": false
+  }
+}
