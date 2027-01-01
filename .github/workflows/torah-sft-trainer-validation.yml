@@ -8,6 +8,7 @@ on:
       - lab/sentence_learning/train_dictalm_lora.py
       - lab/sentence_learning/test_train_dictalm_lora.py
       - lab/training_data/SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json
+      - lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json
 permissions:
   contents: read
 jobs:
@@ -45,6 +46,25 @@ jobs:
           assert pending["active_pending_records"] == 15
           assert pending["training_authorized_records"] == 0
           assert pending["pending_records_authorized_by_this_record"] is False
+          assert pending["separately_authorized_source_scopes"] == 1
+          scopes = record["additional_authorized_source_scopes"]
+          assert len(scopes) == 1
+          scope = scopes[0]
+          assert scope["source_id"] == "nli-slavuta-bava-metzia-27a1-1808-1813"
+          assert scope["catalog_record_id"] == "NNL_ALEPH990012632140205171"
+          assert scope["iiif_canvas_id"] == "FL128443865"
+          assert scope["source_image_sha256"] == "8b0d97d557950ebd124ef0e184cbf1948b72d6f3c73f4b9f2286e836a2f5dc2d"
+          assert scope["transcription_sha256"] == "0031c9654057152989fe4da037c006011e86653daa9c0f0374f022e7a050bdfb"
+          assert scope["source_training_authorized"] is True
+          assert scope["execution_eligible_now"] is False
+          source_approval = json.loads(Path(scope["approval_record_path"]).read_text(encoding="utf-8"))
+          assert source_approval["decision"] == "approved"
+          assert source_approval["training_authorized"] is True
+          assert source_approval["execution_gates"]["training_execution_eligible_now"] is False
+          assert source_approval["execution_gates"]["blind_quality_gate_passed"] is False
+          assert source_approval["execution_gates"]["dataset_imported"] is False
+          assert source_approval["execution_gates"]["training_started"] is False
+          assert source_approval["execution_gates"]["model_weights_changed"] is False
           gates = record["execution_gates"]
           assert gates["project_authorization_record_integration_complete"] is True
           assert gates["blind_quality_gate_passed"] is False
@@ -117,6 +137,10 @@ jobs:
           assert report["training_started"] is False
           assert report["dataset_file_sha256_verified"] is True
           assert report["manifest_sha256"] == "70b474651e953a17c350d8b5462508fb242bfb24462740823ba4c9359cfe50f5"
+          assert report["authorized_additional_sources"] == ["nli-slavuta-bava-metzia-27a1-1808-1813"]
+          assert report["authorized_additional_source_count"] == 1
+          assert report["additional_sources_in_current_dataset"] == []
+          assert report["current_dataset_mode"] == "tanakh_only_publisher_authorized"
           provenance = report["tanach_provenance"]
           assert provenance["provenance_records_match_train_validation_rows"] is True
           assert provenance["attribution_verified"] is True
