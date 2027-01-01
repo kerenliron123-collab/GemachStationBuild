@@ -427,7 +427,7 @@ def validate_additional_project_source_scopes(
     scan_transcription = text_provenance.get("transcription_text")
     normalized_comparison = text_provenance.get("quote_normalized_comparison_text")
     normalized_from_scan = (
-        scan_transcription.replace("\\u05f4", '"')
+        scan_transcription.replace("״", '"')
         if isinstance(scan_transcription, str) else None
     )
     transcription_matches_hashes = (
