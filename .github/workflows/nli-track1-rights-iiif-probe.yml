@@ -1,0 +1,50 @@
+name: Track 1 NLI IIIF rights and page-map probe
+
+on:
+  push:
+    branches:
+      - torah-track1-sft-rights-20270101
+    paths:
+      - lab/training_data/probe_nli_iiif_manifest.py
+      - lab/training_data/test_probe_nli_iiif_manifest.py
+      - .github/workflows/nli-track1-rights-iiif-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        docid:
+          - NNL_ALEPH001901012
+          - NNL_ALEPH990019010120205171
+          - NNL_ALEPH001157672
+          - NNL_ALEPH002084080
+          - NNL_ALEPH990020840800205171
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-track1-sft-rights-20270101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run manifest probe tests
+        run: python -m unittest discover -s lab/training_data -p 'test_probe_nli_iiif_manifest.py' -v
+      - name: Retrieve manifest metadata and per-page locators only
+        run: |
+          mkdir -p build/nli-track1-manifests
+          python lab/training_data/probe_nli_iiif_manifest.py \
+            --docid '${{ matrix.docid }}' \
+            --output 'build/nli-track1-manifests/${{ matrix.docid }}.json'
+      - name: Upload manifest evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-track1-manifest-${{ matrix.docid }}
+          path: build/nli-track1-manifests/${{ matrix.docid }}.json
+          if-no-files-found: error
+          retention-days: 30
