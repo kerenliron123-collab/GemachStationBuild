@@ -1,0 +1,580 @@
+{
+  "schema_version": "wikisource-revision-lineage-evidence-v1",
+  "recorded_at_utc": "2027-01-01T13:50:00Z",
+  "workflow_run_id": 53147493542,
+  "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53147493542",
+  "artifact_id": 18405101303,
+  "artifact_sha256_of_zip": null,
+  "probe_scope": "Metadata-only MediaWiki revision history for the exact five MAM and five Wikisource Talmud pages referenced by the pending Sefaria versions.",
+  "totals": {
+    "targets": 10,
+    "history_retrieved": 10,
+    "missing": 0,
+    "truncated": 0,
+    "errors": 0,
+    "total_revisions": 162,
+    "tanakh_pages": 5,
+    "tanakh_revisions": 119,
+    "bavli_pages": 5,
+    "bavli_revisions": 43
+  },
+  "privacy": "IP-address editors redacted in the report; public account handles retained as attribution evidence.",
+  "pages": [
+    {
+      "group": "tanakh",
+      "reference": "Genesis 31:39",
+      "title": "בראשית לא/טעמים",
+      "page_id": 236060,
+      "revision_count": 21,
+      "distinct_editors": 6,
+      "oldest": {
+        "revid": 401830,
+        "timestamp": "2011-05-10T13:15:21Z",
+        "editor": "Erel Import Bot",
+        "sha1": "1ee10e8b88eb317f532aafb0139aa4424795968c",
+        "comment": "תיכנות: אורי מילר ואראל סגל"
+      },
+      "current": {
+        "revid": 2987618,
+        "timestamp": "2026-02-16T19:21:25Z",
+        "editor": "OriBot229",
+        "sha1": "e56af2e272dbac021f3320c0cd92a84635d295da",
+        "comment": "בוט - החלפת \"הפרק בלי מספרים\" ב\"הפרק ללא אותיות הפסוקים\""
+      },
+      "notable_edits": [
+        "2017 Dovi: ge'iya-related correction",
+        "2019 Dovi: textual note for unusual ge'iya in Leningrad manuscript",
+        "2024 ShalomOrobot: notes display templates",
+        "2025 BDencklaBot: aliyah/template updates"
+      ],
+      "editor_counts": [
+        {
+          "editor": "Dovi",
+          "revisions": 10
+        },
+        {
+          "editor": "Erel Import Bot",
+          "revisions": 4
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 3
+        },
+        {
+          "editor": "BDencklaBot",
+          "revisions": 2
+        },
+        {
+          "editor": "Neriah bot",
+          "revisions": 1
+        },
+        {
+          "editor": "OriBot229",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "tanakh",
+      "reference": "Genesis 1:3",
+      "title": "בראשית א/טעמים",
+      "page_id": 235906,
+      "revision_count": 42,
+      "distinct_editors": 8,
+      "oldest": {
+        "revid": 401593,
+        "timestamp": "2011-05-10T12:26:24Z",
+        "editor": "Erel Import Bot",
+        "sha1": "b998af860f32383ec9403954dfc12a04b9354bc1",
+        "comment": "תיכנות: אורי מילר ואראל סגל"
+      },
+      "current": {
+        "revid": 2987209,
+        "timestamp": "2026-02-15T19:21:18Z",
+        "editor": "Ori229",
+        "sha1": "efb1d76f66484aef29ae43036a4b95d245f95329",
+        "comment": "תיקון כותרת: \"הפרק ללא אותיות הפסוקים\""
+      },
+      "notable_edits": [
+        "2019 Dovi: aliyah divisions",
+        "2023 Dovi: textual note for verse 3",
+        "2024–2025 Dovi: multiple changes to text/page markup",
+        "2025 bot test edit reverted in the immediately following revision"
+      ],
+      "editor_counts": [
+        {
+          "editor": "Dovi",
+          "revisions": 25
+        },
+        {
+          "editor": "BDencklaBot",
+          "revisions": 4
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 4
+        },
+        {
+          "editor": "Erel Import Bot",
+          "revisions": 3
+        },
+        {
+          "editor": "Bdenckla",
+          "revisions": 2
+        },
+        {
+          "editor": "Shalomori123",
+          "revisions": 2
+        },
+        {
+          "editor": "Neriah bot",
+          "revisions": 1
+        },
+        {
+          "editor": "Ori229",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "tanakh",
+      "reference": "Isaiah 11:14",
+      "title": "ישעיהו יא/טעמים",
+      "page_id": 237320,
+      "revision_count": 18,
+      "distinct_editors": 6,
+      "oldest": {
+        "revid": 403105,
+        "timestamp": "2011-05-10T16:02:51Z",
+        "editor": "Erel Import Bot",
+        "sha1": "fe7971764a25b30c1c795fc470cd1a678c3b9302",
+        "comment": "תיכנות: אורי מילר ואראל סגל"
+      },
+      "current": {
+        "revid": 2987929,
+        "timestamp": "2026-02-16T19:29:58Z",
+        "editor": "OriBot229",
+        "sha1": "a193c3771473d6c096fda1472ac18a32ec85c5df",
+        "comment": "בוט - החלפת \"הפרק בלי מספרים\" ב\"הפרק ללא אותיות הפסוקים\""
+      },
+      "notable_edits": [
+        "2018 Dovi: qamats-qatan correction",
+        "2022 Dovi: textual note",
+        "2024 Dovi: ge'iya removals/additions according to Aleppo Codex",
+        "2025/2026 template updates"
+      ],
+      "editor_counts": [
+        {
+          "editor": "Dovi",
+          "revisions": 10
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 3
+        },
+        {
+          "editor": "Erel Import Bot",
+          "revisions": 2
+        },
+        {
+          "editor": "BDencklaBot",
+          "revisions": 1
+        },
+        {
+          "editor": "Neriah bot",
+          "revisions": 1
+        },
+        {
+          "editor": "OriBot229",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "tanakh",
+      "reference": "Jeremiah 38:10",
+      "title": "ירמיהו לח/טעמים",
+      "page_id": 237718,
+      "revision_count": 15,
+      "distinct_editors": 7,
+      "oldest": {
+        "revid": 403546,
+        "timestamp": "2011-05-10T21:34:28Z",
+        "editor": "Erel Import Bot",
+        "sha1": "c419c22337f2d6050e0585fb0066416c408fd73b",
+        "comment": "תיכנות: אורי מילר ואראל סגל"
+      },
+      "current": {
+        "revid": 2988022,
+        "timestamp": "2026-02-16T19:32:33Z",
+        "editor": "OriBot229",
+        "sha1": "2b56f68323809f201c494a97b0e64be4f70c9ed3",
+        "comment": "בוט - החלפת \"הפרק בלי מספרים\" ב\"הפרק ללא אותיות הפסוקים\""
+      },
+      "notable_edits": [
+        "2022 Bdenckla: paragraph-break template argument correction",
+        "2024 Dovi: ge'iya added according to Aleppo Codex",
+        "2025 BDencklaBot: template/paragraph markup edits",
+        "2026 bot template update"
+      ],
+      "editor_counts": [
+        {
+          "editor": "BDencklaBot",
+          "revisions": 4
+        },
+        {
+          "editor": "Erel Import Bot",
+          "revisions": 3
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 3
+        },
+        {
+          "editor": "Dovi",
+          "revisions": 2
+        },
+        {
+          "editor": "Bdenckla",
+          "revisions": 1
+        },
+        {
+          "editor": "Neriah bot",
+          "revisions": 1
+        },
+        {
+          "editor": "OriBot229",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "tanakh",
+      "reference": "Ezekiel 27:11",
+      "title": "יחזקאל כז/טעמים",
+      "page_id": 237882,
+      "revision_count": 23,
+      "distinct_editors": 7,
+      "oldest": {
+        "revid": 403710,
+        "timestamp": "2011-05-10T21:49:14Z",
+        "editor": "Erel Import Bot",
+        "sha1": "44ca60b512ba07ca321051a8c20939fe36e328b8"
+      },
+      "current": {
+        "revid": 3108306,
+        "timestamp": "2026-12-14T17:00:46Z",
+        "editor": "BDencklaBot",
+        "sha1": "946689ead81cc70bb3b5cdd33016267f529ed50b",
+        "comment": "כתיב וקרי רגילים תוך שימור הכתיב המנוקד ומקור הקרי"
+      },
+      "notable_edits": [
+        "2021 Dovi: qamats-qatan correction for verse 11",
+        "2021 Dovi: added rafe",
+        "2024 Dovi: Keri/Ketiv and ge'iya adjustments",
+        "2026-12-14 bot revision: regularized ketiv/keri while preserving vocalized ketiv and Keri source"
+      ],
+      "editor_counts": [
+        {
+          "editor": "Dovi",
+          "revisions": 11
+        },
+        {
+          "editor": "BDencklaBot",
+          "revisions": 4
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 3
+        },
+        {
+          "editor": "Erel Import Bot",
+          "revisions": 2
+        },
+        {
+          "editor": "Bdenckla",
+          "revisions": 1
+        },
+        {
+          "editor": "Neriah bot",
+          "revisions": 1
+        },
+        {
+          "editor": "OriBot229",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "bavli",
+      "reference": "Yoma 38a:6",
+      "title": "יומא לח א",
+      "page_id": 166985,
+      "revision_count": 13,
+      "distinct_editors": 5,
+      "oldest": {
+        "revid": 236406,
+        "timestamp": "2008-09-25T10:53:47Z",
+        "editor": "Testbot",
+        "sha1": "a85aba9b675f523417210d06408c8e163fd9be3f",
+        "comment": "."
+      },
+      "current": {
+        "revid": 1422083,
+        "timestamp": "2022-09-05T23:38:44Z",
+        "editor": "ShalomOrobot",
+        "sha1": "078eaf6d8d8cec00906866d390d208a95574455b",
+        "comment": "הדגשת מתני"
+      },
+      "notable_edits": [
+        "2011 human edits by Nahum",
+        "2021 added Talmud commentators template and category maintenance",
+        "2022 emphasis/layout edit"
+      ],
+      "editor_counts": [
+        {
+          "editor": "Neriah bot",
+          "revisions": 5
+        },
+        {
+          "editor": "Nahum",
+          "revisions": 3
+        },
+        {
+          "editor": "Roxette5",
+          "revisions": 2
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 2
+        },
+        {
+          "editor": "Testbot",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "bavli",
+      "reference": "Berakhot 36b:17",
+      "title": "ברכות לו ב",
+      "page_id": 166249,
+      "revision_count": 11,
+      "distinct_editors": 9,
+      "oldest": {
+        "revid": 235654,
+        "timestamp": "2008-09-25T09:34:50Z",
+        "editor": "Testbot",
+        "sha1": "d1b10090320bafcbc108ec799362d9b153d9ad41",
+        "comment": "."
+      },
+      "current": {
+        "revid": 2851497,
+        "timestamp": "2024-04-18T10:24:04Z",
+        "editor": "Neriah",
+        "sha1": "8ed3786288ee1d3057e6d8bc0552a58d38cc0539",
+        "comment": "reverted 165-byte expansion on 2024-04-16 to ShalomOrobot revision"
+      },
+      "notable_edits": [
+        "2013 IP edit was reverted later the same day",
+        "2024-04-16 165-byte expansion was reverted on 2024-04-18; current SHA-1 returns to previous ShalomOrobot revision"
+      ],
+      "editor_counts": [
+        {
+          "editor": "Neriah",
+          "revisions": 2
+        },
+        {
+          "editor": "Roxette5",
+          "revisions": 2
+        },
+        {
+          "editor": "Inkbug",
+          "revisions": 1
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 1
+        },
+        {
+          "editor": "Shalomori123",
+          "revisions": 1
+        },
+        {
+          "editor": "Testbot",
+          "revisions": 1
+        },
+        {
+          "editor": "[IP editor redacted]",
+          "revisions": 1
+        },
+        {
+          "editor": "הלל שטיינזלץ",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "bavli",
+      "reference": "Sanhedrin 7a:8",
+      "title": "סנהדרין ז א",
+      "page_id": 169273,
+      "revision_count": 9,
+      "distinct_editors": 7,
+      "oldest": {
+        "revid": 238848,
+        "timestamp": "2008-09-28T14:48:24Z",
+        "editor": "Testbot",
+        "sha1": "e4b52e7a2d18bf5e07cd3570bbe5759668e28b1f",
+        "comment": "."
+      },
+      "current": {
+        "revid": 1180958,
+        "timestamp": "2021-09-14T21:00:57Z",
+        "editor": "Neriah bot",
+        "sha1": "bb0d36bcd419c5eb5625cca64e3a7c1e4423a67d"
+      },
+      "notable_edits": [
+        "2018 AWB internal links",
+        "2021 Rashi-related edit and Talmud commentators template",
+        "2021 category bot edits"
+      ],
+      "editor_counts": [
+        {
+          "editor": "Neriah bot",
+          "revisions": 2
+        },
+        {
+          "editor": "Roxette5",
+          "revisions": 2
+        },
+        {
+          "editor": "NadavSBot",
+          "revisions": 1
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 1
+        },
+        {
+          "editor": "Shalomori123",
+          "revisions": 1
+        },
+        {
+          "editor": "Testbot",
+          "revisions": 1
+        },
+        {
+          "editor": "Uziel302",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "bavli",
+      "reference": "Chullin 94a:7",
+      "title": "חולין צד א",
+      "page_id": 170441,
+      "revision_count": 4,
+      "distinct_editors": 4,
+      "oldest": {
+        "revid": 240024,
+        "timestamp": "2008-09-28T16:06:50Z",
+        "editor": "Testbot",
+        "sha1": "067948a31c25a2e385f1f8663313277a71c768c1",
+        "comment": "."
+      },
+      "current": {
+        "revid": 1062994,
+        "timestamp": "2021-03-15T17:04:22Z",
+        "editor": "ShalomOrobot",
+        "sha1": "aee5ef17744bb284ca7d65f6cd6d07674233253e",
+        "comment": "added Talmud commentators template"
+      },
+      "notable_edits": [
+        "2018 AWB internal links in Rashi section",
+        "2021 Rashi anchor and commentators template"
+      ],
+      "editor_counts": [
+        {
+          "editor": "NadavSBot",
+          "revisions": 1
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 1
+        },
+        {
+          "editor": "Testbot",
+          "revisions": 1
+        },
+        {
+          "editor": "Uziel302",
+          "revisions": 1
+        }
+      ]
+    },
+    {
+      "group": "bavli",
+      "reference": "Bava Metzia 27a:1",
+      "title": "בבא מציעא כז א",
+      "page_id": 168733,
+      "revision_count": 6,
+      "distinct_editors": 4,
+      "oldest": {
+        "revid": 238297,
+        "timestamp": "2008-09-28T14:11:51Z",
+        "editor": "Testbot",
+        "sha1": "7c6283062d74587efae042905b11618a88e755a0"
+      },
+      "current": {
+        "revid": 1179447,
+        "timestamp": "2021-09-14T19:44:29Z",
+        "editor": "Neriah bot",
+        "sha1": "01cacf83a1b061fceaa2d17aabed6989cca1ec5c",
+        "comment": "category bot edit"
+      },
+      "notable_edits": [
+        "2017 Roxette5 addition to Ein Mishpat note: comment says the letter Yod was not found",
+        "2021 ShalomOrobot added Gemara commentators template",
+        "2021 bot category edits"
+      ],
+      "editor_counts": [
+        {
+          "editor": "Neriah bot",
+          "revisions": 2
+        },
+        {
+          "editor": "Roxette5",
+          "revisions": 2
+        },
+        {
+          "editor": "ShalomOrobot",
+          "revisions": 1
+        },
+        {
+          "editor": "Testbot",
+          "revisions": 1
+        }
+      ]
+    }
+  ],
+  "interpretation_limits": [
+    "MediaWiki SHA-1 is a hash of the complete page revision, not of the extracted passage or text layer.",
+    "A revision title/page link does not show which revision was pinned when Sefaria created or updated its separate version.",
+    "A revision history establishes public edit lineage but does not itself prove the copyright status of the underlying typescript, edition, or each contribution.",
+    "For Talmud pages, templates and Rashi/Tosafot/reference layers must be separated from the exact Gemara payload.",
+    "All current page rights and training permissions remain unresolved; this report is evidence only."
+  ],
+  "source_notes": {
+    "tanakh": "MAM pages are the exact /טעמים pages referenced by the candidate verses. All five histories start 2011-05-10 under Erel Import Bot with edit summary attributing programming to אורי מילר and אראל סגל; revisions continue through 2026.",
+    "bavli": "Five exact Wikisource tractate pages. Initial page creation is by Testbot 2008-09-25/28; the Wikisource Talmud project describes its base text as typed from Shas Vilna and automatically uploaded in Elul 5768; most pages are marked not checked."
+  },
+  "permission": {
+    "all_10_remain_pending": true,
+    "training_authorized": false,
+    "training_started": false,
+    "weights_changed": false,
+    "blind_opened": false
+  }
+}
