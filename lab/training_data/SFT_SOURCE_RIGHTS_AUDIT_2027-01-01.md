@@ -1,0 +1,133 @@
+# SFT source-rights closure report — 1 January 2027
+
+**Repository:** `kerenliron123-collab/GemachStationBuild`  
+**Research branch:** `torah-ws1-sft-format-20261231`  
+**Reviewed branch head before this report:** `e7c364e9b4474a71b7d9244b3220030f7300b307`  
+**Scope:** the 15 existing additional-source records only; canonical Tanach.us dataset and trainer contract; no dataset rebuild or training.
+
+## Executive decision
+
+| Status | Records |
+|---|---:|
+| approved | 0 |
+| rejected | 0 |
+| pending | 15 |
+| training-authorized additional sources | 0 |
+
+All 15 records remain `pending`. No record has been promoted based only on an internal hash, a catalogue rights badge, an Open Access label, or a successful metadata/manifest probe. No record has been imported into SFT.
+
+A dated, one-row-per-source decision snapshot is stored in `SFT_SOURCE_DECISION_REGISTER_2027-01-01.jsonl`. The existing source registry `training_rights_decisions.jsonl` retains all 15 `decision=pending` and `training_authorized=false` values; its review notes were corrected where the 30 December visual follow-up superseded an earlier mistaken comparison.
+
+## 1. Canonical Tanach.us package — preserve unchanged
+
+The existing canonical artifact remains **18328721142**, SHA-256 `2f19fa17ccd60c5ae517ba664a318aeb06c53da7e3187f6464c74e95dd693cc1`.
+
+| Split | Examples |
+|---|---:|
+| Train | 33,144 |
+| Validation | 6,630 |
+| Public non-blind Test | 5,300 |
+| Total | 45,074 |
+
+No rebuild, re-hash, split rewrite, artifact replacement, or provenance rewrite was performed. The public Test is not a blind substitute.
+
+## 2. Per-source decision register
+
+### Tanakh — five records
+
+| # | Source ID | Reference | Decision | Evidence and reason |
+|---:|---|---|---|---|
+| 1 | `tanakh-d898ea63697883bb01a8` | Genesis 31:39 | **pending** | CC BY-SA is recorded, but exact revision/contributor lineage, attribution, independent source-to-text match and ShareAlike treatment for SFT/LoRA/weight distribution are not closed. |
+| 2 | `tanakh-75c8b23f534463c7b0c9` | Ezekiel 27:11 | **pending** | Same unresolved version history, attribution, independent text match and ShareAlike/distribution analysis. |
+| 3 | `tanakh-f0dc58c811cecc5be9c1` | Isaiah 11:14 | **pending** | Same unresolved version history, attribution, independent text match and ShareAlike/distribution analysis. |
+| 4 | `tanakh-93f55d26fbecc1ba3654` | Jeremiah 38:10 | **pending** | Same unresolved version history, attribution, independent text match and ShareAlike/distribution analysis. |
+| 5 | `tanakh-genesis-1-3-additional-20261224` | Genesis 1:3 | **pending** | Same unresolved version history, attribution, independent text match and ShareAlike/distribution analysis. |
+
+**Decision basis:** A valid SHA-256 proves integrity of the stored record, not the identity of the external revision or its contributor history. The licence family is not itself rejected; the remaining work is to prove the exact licensed contribution chain, attribution and the intended ShareAlike/distribution treatment.
+
+### Bavli — five records
+
+| # | Source ID | Reference | Decision | Evidence and reason |
+|---:|---|---|---|---|
+| 6 | `gemara_bavli-867f1ff2dafcfcdc9b58` | Yoma 38a:6 | **pending** | Wikisource history identifies an early Testbot revision, not the original transcriber; the Koren-derived segmentation/punctuation layer and downstream reuse scope are unresolved. |
+| 7 | `gemara_bavli-8c6b91ce92d51402d086` | Berakhot 36b:17 | **pending** | Same unknown original transcription lineage and unresolved Koren segmentation/punctuation rights. |
+| 8 | `gemara_bavli-65c3bb2dddb2b69356ff` | Sanhedrin 7a:8 | **pending** | Same provenance and Koren-layer gaps; no substantive rights-holder response found. |
+| 9 | `gemara_bavli-c9ed9b3aae6acfa0a814` | Chullin 94a:7 | **pending** | Same provenance and Koren-layer gaps; Sefaria export revision/snapshot still missing. |
+| 10 | `gemara_bavli-86c745d083600e77c26b` | Bava Metzia 27a:1 | **pending** | Existing Wikisource/Sefaria export remains unresolved. A new NLI Slavuta scan is a promising alternate witness, but exact transcription, printed amud confirmation and full character collation are not complete. |
+
+**Rights outreach:** The Koren and Sefaria messages reviewed in Gmail produced acknowledgments/general guidance, not substantive permission or source-layer clarification. Wikisource's CC BY-SA label does not by itself settle the separate Koren segmentation/punctuation layer.
+
+#### New, non-duplicate Bava Metzia 27a:1 route
+
+This is a genuinely new scan/page-identification route, not a repeat of the duplicate-manifest probe.
+
+- NLI catalogue record: `NNL_ALEPH990012632140205171`.
+- IIIF document: `NNL_ALEPH21184813640005171`.
+- Item: Slavuta printing, 1808–1813; title page in the same manifest identifies *Bava Metzia*.
+- Target candidate: canvas `FL128443865`, manifest page 51, marked `כז`.
+- High-resolution scan hash recorded in the branch evidence: `8b0d97d557950ebd124ef0e184cbf1948b72d6f3c73f4b9f2286e836a2f5dc2d`.
+- The 125-character reference anchor is visually located in the main Gemara column, separate from side commentary columns.
+- NLI's exact catalogue record labels the item Public Domain — free use, including commercial use subject to other applicable law; it also states that the user remains responsible for checking other legal limits. Required credit is recorded as `מאוסף הספרייה הלאומית`.
+- **Still pending:** the scan has no separate printed `א/ב) amud mark; no independent human transcription/hash of the scan passage has been created; exact word-for-word collation and final rights-scope recording for SFT/LoRA/weight updates are not closed.
+
+The Slavuta scan is an alternate source candidate for the same reference. It does not inherit the Wikisource/Sefaria record's licence, and it has not been imported or approved.
+
+Evidence:
+- NLI record: https://www.nli.org.il/he/books/NNL_ALEPH990012632140205171/NLI
+- IIIF manifest: https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21184813640005171/manifest
+- Target canvas: https://iiif.nli.org.il/IIIFv21/FL128443865/full/max/0/default.jpg
+- NLI PD free-use wording is visible on the exact record's usage section.
+
+### Yerushalmi — four records
+
+| # | Source ID | Reference | Decision | Evidence and reason |
+|---:|---|---|---|---|
+| 11 | `gemara_yerushalmi-2722de7dd33de4e4859a` | Terumot 11:4:3 | **pending** | Printed p.387 and export differ in spellings and punctuation. De Gruyter eBook product page shows CC BY 4.0, while prior PDF-frontmatter inspection recorded an All Rights Reserved/no-reproduction notice. Export lineage and applicable Hebrew-text licence remain unresolved. |
+| 12 | `gemara_yerushalmi-6999f28370d328260dc0` | Sukkah 2:7:1 | **pending** | Correction: the questioned forms `לוכל` and `לילי` appear in both printed p.262 and export. This corrects the earlier false mismatch claim; it is not a full exact-character certification or export-snapshot proof. |
+| 13 | `gemara_yerushalmi-96b8fa495c67294126ae` | Pesachim 6:1:16 | **pending** | Printed p.215 and export retain spelling/text differences, including `הרכבתו/הרכָבוֹ` and `ירושלים/ירושלם`. |
+| 14 | `gemara_yerushalmi-0cea43ba30caedb73342` | Bava Kamma 5:2:2 | **pending** | Correction: printed p.138 and export both show `הוזק בהן פטור`; the earlier claim that the print read `הזיק` was incorrect. Numbering reconciliation and exact export lineage remain open. |
+
+**Publisher licence evidence:** De Gruyter's official product pages for the Sukkah volume (DOI 10.1515/9783110357486), Pesahim/Yoma volume (DOI 10.1515/9783110315981), and Bava Qamma/Bava Mesi'a/Bava Batra volume (DOI 10.1515/9783110217995) display CC BY 4.0. This materially improves the publisher-level rights evidence for those volumes. It does not establish that the current Sefaria export is the identical Hebrew/Aramaic text layer, or supply a stable export revision/snapshot and required attribution record.
+
+**Terumot-specific conflict:** The current De Gruyter eBook page for DOI 10.1515/9783110908466 displays CC BY 4.0, but the previously inspected 2002 PDF frontmatter included a conflicting rights notice. Keep pending until the applicable terms for the precise Hebrew layer and the Sefaria export are resolved.
+
+### Shulchan Aruch — one record
+
+| # | Source ID | Reference | Decision | Evidence and reason |
+|---:|---|---|---|---|
+| 15 | `shulchan_aruch-8b59fda9120fb9e9f49d` | Orach Chayim 117:4 | **pending** | NLI rights metadata is positive for the candidate Maginei Eretz/Lemberg 1893 item, but the exact rights record is not yet linked one-to-one to the scan and Sefaria export. No full scan hash/page comparison or deterministic separation of base text/Rema from the 25 commentary layers is recorded. |
+
+## 3. Trainer contract — read-only verification
+
+Files inspected: `lab/sentence_learning/train_dictalm_lora.py`, `test_train_dictalm_lora.py`, `SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json`, and the trainer-validation workflow.
+
+Verified guards:
+1. **Exact dataset pin:** the project authorization pins Artifact `18328721142`, its ZIP SHA, the manifest SHA, split/provenance file hashes, split sizes/fingerprints and Tanach.us UXLC 2.6 build 27.7 source hashes.
+2. **Source restriction:** actual `run_lora_training` rejects any dataset mode other than `tanakh_only_publisher_authorized`; it further validates the Tanach provenance/attribution and publisher permission flags. Additional sources cannot be mixed into this authorized run.
+3. **Pending-source exclusion:** project authorization requires 15 active pending records, 0 additional training-authorized records, and explicitly rejects using this project authorization to clear pending sources.
+4. **Branch restriction:** actual execution requires exact branch `torah-ws1-sft-format-20261231`; main, production and merge permissions remain false.
+5. **Blind gate:** actual execution requires a scorecard with `positive_quality_signal`, at least 20 paired sources, a positive quality gain and a positive lower 95% confidence bound. Current gate status remains false.
+6. **Model pin:** actual execution requires an immutable 40-character model commit SHA.
+7. **Test isolation:** the trainer verifies the public Test file by its raw hash and metadata without parsing/loading its examples for optimization. Private Blind files are not referenced by this trainer or canonical artifact.
+
+**Important contract limitation:** the trainer validates the supplied scorecard's fields and numeric thresholds; it does not itself establish that the scorecard's source ratings were independently blind or authenticate the underlying evaluator evidence. That trust belongs to the separate blind-evaluation pipeline and review. This does not weaken the current fail-closed state, because the recorded scorecard does not pass and execution eligibility is false.
+
+Existing evidence (not rerun):
+- Trainer authorization CI: run 53003756091 — success; recorded suite count 18/18.
+- Full sentence-learning validation: run 53003756052 — success.
+- Canonical immutable-artifact preflight: run 53005183926 — success; 39,774 Train/Validation provenance rows checked; public Test not parsed; no training or weight change.
+
+## 4. Duplicate-manifest instruction
+
+Run 53115505956 remains a technical success only. Its two candidate identifiers were duplicate manifests and are not counted as a new approved source. This review did not repeat that probe. The Slavuta route is a distinct identification method based on the NLI catalogue's exact print volume, IIIF title page, target canvas and visual page content.
+
+## 5. Final state and actions
+
+- Tanach.us artifact and hashes: unchanged.
+- 15 additional records: 15 pending; 0 approved; 0 rejected; 0 training authorized.
+- Slavuta Bava Metzia: alternate candidate with positive NLI PD metadata and strong visual page evidence; pending exact transcription/amud/collation/decision.
+- No pending source imported.
+- No private Blind opened.
+- No SFT/LoRA executed; no weights changed.
+- No workflow was triggered as part of this update.
+- No changes to `main`, production, or merge state.
