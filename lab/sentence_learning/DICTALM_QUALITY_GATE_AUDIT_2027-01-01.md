@@ -87,3 +87,26 @@ The previous overall 95% CI remains `[-0.05, +0.45]`; it does not pass the requi
 
 ---
 This report records the audit outcome only. It does not grant or expand any permission.
+
+## Candidate inventory for the 60-source confirmatory study
+The existing source-candidate triage contains useful discovery leads, but none of these counts is a count of fully approved source passages. Do not treat catalog records, collection-level licenses, or an identified scan volume as passage-level permission.
+
+| Domain | Target | Discovery leads currently documented | Remaining source-level work |
+|---|---:|---|---|
+| Tanakh | 12 | 15 unrestricted NLI catalog records plus the MAM digital corpus | Choose 12 unexposed exact passages; bind each to the exact text edition and source record; verify attribution/licence; hash; check old-study and split overlap; request four separate scopes. |
+| Bavli | 12 | 22 unrestricted NLI catalog records plus 3 scan collections | Separate base Gemara text from commentaries; choose exact tractate/page/side and edition; verify the scan and digital transcript, including any Koren/edition discrepancy; hash and close rights/scopes. |
+| Yerushalmi | 12 | 10 unrestricted NLI catalog records plus Leiden/Bomberg scan leads | Resolve manuscript-versus-print equivalence; choose exact tractate/page/side; map the precise scan canvas/image; record textual variants and licence/attribution; hash and close rights/scopes. |
+| Rambam | 12 | 13 existing candidate excerpts with stable text hashes, plus alternative edition/scan leads | Finish full image-based proofreading and edition provenance; distinguish original edition from later reprint; resolve every variant; select 12 eligible passages, re-check split/overlap, and close rights/scopes. |
+| Shulchan Aruch | 12 | 3 unrestricted NLI catalog records plus two Maginei Eretz scan leads | Exact siman/se'if and base-text extraction; distinguish text from commentaries/glosses; prove coverage in the selected scan; verify edition, rights and attribution; hash and close rights/scopes. |
+
+The NLI catalog summary records 59 catalog entries, of which 51 are discovery metadata only and remain pending text, edition, and reference audit or exclusion. These are not 51 usable passages. The 7 external scan-collection leads are also not source approvals. The candidate pool is therefore a research queue, not a completed 60-source manifest.
+
+### Mandatory per-passage record before activation
+Each selected passage must have:
+1. Exact reference, work, edition/version, source provider, direct page/image evidence and page/folio mapping.
+2. Source transcription compared against the source image; every orthographic, punctuation, abbreviation, and layout difference is recorded. An unresolved substantive or textual discrepancy stays pending.
+3. Exact source-text SHA-256 and image/file provenance hashes where available, plus attribution and the applicable licence/permission evidence.
+4. Four independent scope decisions and activation flags: exact-source preservation, read-only retrieval, new-study inference, and private blind evaluation. User approval does not bypass source/rights review or technical activation gates.
+5. A final split/overlap audit against Train, Validation, Test, prior evaluation material and the new private Blind set. Reused or previously exposed passages are excluded from the confirmatory set.
+
+**Current count remains 0/60 fully approved.** No new retrieval, inference, or blind packet may be created from these candidate leads until the per-passage gates and final split lock pass.
