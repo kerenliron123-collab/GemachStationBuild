@@ -2,7 +2,7 @@
 **Date:** 2027-01-01  
 **Repository:** `kerenliron123-collab/GemachStationBuild`  
 **Research branch:** `torah-ws2-memory-diagnostics-20261231`  
-**Audited branch HEAD before this report commit:** `aafada5ef5c376851ce0642c3c878c39e8f3922c`  
+**Audited branch HEAD before this report commit:** `577041c78f75d48c8554cb09a8f9dd754de88970`  
 **GPU evidence branch:** `torah-ws3-gpu-runtime-20261230`
 
 ## Safety boundary and execution status
@@ -388,3 +388,39 @@ The new loader tests read the actual source/permission/runtime JSON files from t
 **The Python test pass is not a source-authority or runtime PASS.** Current registry counts remain `execution_allowed_count=0`, active inference 0/13, active private-Blind 0/13; new source set 0/60 approved. No final split manifest, true runtime preflight, or empirically validated T4 FP16 path exists.
 
 No checkpoint/model inference, forward pass, endpoint request, Blind-key access, retry, Blind packet, training, GPU use, or weight update occurred. Production/`main` was not changed.
+
+
+## One-command read-only gate preflight — 1 January 2027
+
+Added:
+- `lab/sentence_learning/dictalm_research_gate_preflight.py`
+- `lab/sentence_learning/test_dictalm_research_gate_preflight.py`
+
+Run from the repository root:
+```bash
+python lab/sentence_learning/dictalm_research_gate_preflight.py
+```
+
+The command loads the allowlisted research JSON registries, evaluates the five per-source gate states and authorization decision for each of the 13 Rambam candidates, and emits a JSON report. It includes only each source ID and a 12-character SHA-256 prefix; it does not print source text or full source hashes. The CLI has no model-loading, inference, GPU, endpoint, Blind-key, or write operation.
+
+Current output was verified in GitHub Actions:
+- Status: `BLOCKED`
+- Sources: 13
+- Authorized: 0
+- Denied: 13
+- Final split manifest loaded: false
+- Model loaded: false
+- Inference invoked: false
+
+### Final CI verification for the CLI and cleaned workflow
+
+The workflow file was cleaned so the compile, unittest and preflight steps are explicit and contain no duplicate test entries or extra arguments. GitHub Actions run `53131363148` (run number 18), triggered by commit `2c9f9c2b7ce8ec26351d4e9ef9f09cf1c50a13e3`, completed successfully:
+- Python compilation: PASS.
+- **47 unit tests passed, 0 failures, 0 errors**.
+- Live-registry preflight command: PASS; it verified 13 blocked, 0 authorized, no model loaded.
+- Log footer: `Ran 47 tests in 0.020s`, `OK`.
+- Workflow URL: https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131363148
+
+This confirms the source-bound adapter, permission gate, canonical gate-state provider, file loader and read-only CLI behavior. It does not approve any source or activate any permission. The runtime contract remains `prepared_not_activated`; inference 0/13, private Blind 0/13, and the new source study 0/60 remain unchanged. The final split manifest is still absent.
+
+No checkpoint load, real inference, forward pass, endpoint request, Blind-key access, retry, Blind packet, SFT/LoRA, Trainer/optimizer, GPU use, or weight update occurred. Production/`main` was not changed.
