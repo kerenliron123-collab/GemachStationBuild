@@ -8,6 +8,7 @@ import unittest
 
 from dictalm_inprocess_client import (
     DictaLMInProcessClient,
+    DictaLMInProcessConfig,
     PINNED_CHAT_TEMPLATE_SHA256,
     PINNED_MODEL_ID,
     PINNED_MODEL_REVISION,
@@ -181,6 +182,10 @@ class DictaLMInProcessClientTests(unittest.TestCase):
         self.tokenizer.response = "not json"
         with self.assertRaisesRegex(RuntimeError, "not valid JSON"):
             self.client.complete("system", "user", temperature=0.45)
+
+    def test_rejects_non_pinned_cuda_device(self):
+        with self.assertRaisesRegex(ValueError, "cuda:0"):
+            DictaLMInProcessConfig(device="cuda:1").validate()
 
     def test_rejects_model_revision_or_template_mismatch(self):
         with self.assertRaisesRegex(ValueError, "revision"):
