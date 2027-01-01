@@ -1,0 +1,106 @@
+name: Build separate NLI Slavuta SFT dataset
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/nli-slavuta-mixed-sft-dataset.yml
+      - lab/training_data/build_nli_slavuta_mixed_sft_dataset.py
+      - lab/training_data/test_build_nli_slavuta_mixed_sft_dataset.py
+      - lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json
+      - lab/training_data/SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json
+      - lab/sentence_learning/train_dictalm_lora.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: nli-slavuta-mixed-sft-dataset-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run focused source-scope and example tests
+        env:
+          PYTHONPATH: lab/sentence_learning:lab/training_data
+        run: |
+          python -m py_compile lab/training_data/build_nli_slavuta_mixed_sft_dataset.py
+          python -m unittest discover -s lab/training_data -p 'test_build_nli_slavuta_mixed_sft_dataset.py' -v
+      - name: Download the immutable canonical parent artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tanach-us-uxlc-dictalm-sft-three-way-public-test-20261231
+          github-token: \${{ github.token }}
+          repository: \${{ github.repository }}
+          run-id: 52961826684
+          path: build/canonical-parent
+      - name: Verify canonical parent and prepare separate NLI-inclusive dataset
+        env:
+          PYTHONPATH: lab/sentence_learning:lab/training_data
+        run: |
+          python lab/training_data/build_nli_slavuta_mixed_sft_dataset.py \
+            --canonical-dir build/canonical-parent \
+            --source-approval lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json \
+            --project-authorization lab/training_data/SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json \
+            --output-dir build/tanach-plus-nli-slavuta \
+            --report build/nli-mixed-dataset-report.json
+      - name: Assert strict split separation and fail-closed execution state
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("build/tanach-plus-nli-slavuta")
+          report = json.loads(Path("build/nli-mixed-dataset-report.json").read_text(encoding="utf-8"))
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          assert report["status"] == "nli_mixed_dataset_built_and_validated"
+          assert manifest["dataset_mode"] == "tanakh_plus_nli_slavuta_bm27a1_authorized"
+          assert manifest["split_examples"] == {"train": 33145, "validation": 6630, "test": 5300}
+          assert manifest["domains_by_split"] == {
+              "train": ["gemara_bavli", "tanakh"],
+              "validation": ["tanakh"],
+              "test": ["tanakh"],
+          }
+          assert manifest["additional_source_example_count"] == 1
+          assert manifest["additional_authorized_source_scopes"][0]["source_id"] == "nli-slavuta-bava-metzia-27a1-1808-1813"
+          assert manifest["additional_authorized_source_scopes"][0]["split"] == "train"
+          assert manifest["additional_authorized_source_scopes"][0]["execution_eligible_now"] is False
+          assert report["nli_source_provenance_verified"] is True
+          assert report["tanach_provenance_verified"] is True
+          assert report["validation_split_unchanged"] is True
+          assert report["public_test_raw_sha256_verified"] is True
+          assert report["public_test_content_parsed"] is False
+          assert report["private_blind_accessed"] is False
+          assert report["blind_quality_gate_passed"] is False
+          assert report["training_started"] is False
+          assert report["model_weights_changed"] is False
+          assert report["execution_eligible_now"] is False
+          assert manifest["project_training_run_authorized"] is False
+          assert manifest["training_execution_eligible_now"] is False
+          assert manifest["blind_quality_gate_passed"] is False
+          assert manifest["training_started"] is False
+          assert manifest["model_weights_changed"] is False
+          assert hashlib.sha256((root / "test.jsonl").read_bytes()).hexdigest() == "d4509df8bd777c7c40a43de17a7222cfa7f42908123ca7ac3d08a732ad1bb4ed"
+          assert hashlib.sha256((root / "validation.jsonl").read_bytes()).hexdigest() == "97116316fe8a507465463777f45f8160a2a04296215f8498979209000443d70c"
+          print("NLI mixed dataset prepared; one approved Bavli example in Train only; no Test parsing, Blind access, training, or weight change.")
+          PY
+      - name: Upload separate NLI-inclusive dataset artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101
+          path: |
+            build/tanach-plus-nli-slavuta/
+            build/nli-mixed-dataset-report.json
+          if-no-files-found: error
+          retention-days: 90
