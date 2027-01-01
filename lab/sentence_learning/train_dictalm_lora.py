@@ -424,6 +424,22 @@ def validate_additional_project_source_scopes(
     rights_basis = nli_approval.get("rights_basis") or {}
     approved_scope = nli_approval.get("authorized_project_scope") or {}
     execution = nli_approval.get("execution_gates") or {}
+    scan_transcription = text_provenance.get("transcription_text")
+    normalized_comparison = text_provenance.get("quote_normalized_comparison_text")
+    normalized_from_scan = (
+        scan_transcription.replace("\\u05f4", '"')
+        if isinstance(scan_transcription, str) else None
+    )
+    transcription_matches_hashes = (
+        isinstance(scan_transcription, str)
+        and len(scan_transcription) == 125
+        and hashlib.sha256(scan_transcription.encode("utf-8")).hexdigest()
+        == AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256
+        and isinstance(normalized_comparison, str)
+        and normalized_from_scan == normalized_comparison
+        and hashlib.sha256(normalized_comparison.encode("utf-8")).hexdigest()
+        == AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256
+    )
     if (
         nli_approval.get("approval_record_id") != expected_scope["approval_record_id"]
         or nli_approval.get("source_id") != AUTHORIZED_NLI_SLAVUTA_SOURCE_ID
@@ -434,6 +450,7 @@ def validate_additional_project_source_scopes(
         or text_provenance.get("source_image_sha256") != AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256
         or text_provenance.get("transcription_sha256") != AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256
         or text_provenance.get("comparison_text_sha256") != AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256
+        or not transcription_matches_hashes
         or rights_basis.get("classification") != "Public Domain – Free Use"
         or rights_basis.get("required_attribution") != "מאוסף הספרייה הלאומית"
         or any(approved_scope.get(key) is not True for key in (
