@@ -1,10 +1,11 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from apply_blind_reviews import apply_blind_key
 import hashlib
-from prepare_blind_review import build_blind_packet as _build_blind_packet, read_reports
+from prepare_blind_review import build_blind_packet as _build_blind_packet, read_reports, resolve_blind_seed
 
 def _test_permissions_for(paths):
     permissions = {}
@@ -73,6 +74,23 @@ def sample_report(source_id="source-1", source_text="טקסט מקור לבדי�
 
 
 class BlindReviewTests(unittest.TestCase):
+    def test_real_blind_review_seed_uses_256_bit_cryptographic_randomness(self):
+        expected = (1 << 255) + 12345
+        with patch("prepare_blind_review.secrets.randbits", return_value=expected) as randbits:
+            self.assertEqual(resolve_blind_seed(), expected)
+        randbits.assert_called_once_with(256)
+
+    def test_explicit_seed_remains_deterministic_for_tests(self):
+        with patch("prepare_blind_review.secrets.randbits") as randbits:
+            self.assertEqual(resolve_blind_seed(42), 42)
+        randbits.assert_not_called()
+
+    def test_blind_seed_rejects_negative_and_boolean_values(self):
+        with self.assertRaisesRegex(ValueError, "cannot be negative"):
+            resolve_blind_seed(-1)
+        with self.assertRaisesRegex(ValueError, "integer or None"):
+            resolve_blind_seed(True)
+
     def test_packet_hides_arm_and_model_mapping(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "experiment.json"
