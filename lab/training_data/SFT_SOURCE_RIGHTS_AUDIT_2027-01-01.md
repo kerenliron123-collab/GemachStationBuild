@@ -141,3 +141,46 @@ Run 53115505956 remains a technical success only. Its two candidate identifiers 
 - No SFT/LoRA executed; no weights changed.
 - Automated rights-review branch CI: run [53123708655](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53123708655) completed successfully. It ran rights-queue/decision-validator unit tests, rebuilt the 15-source review queue without corpus or blind-test access, validated 15-to-15 decisions with every source pending, and explicitly asserted that no training command, dataset or blind-test input was run.
 - No changes to `main`, production, or merge state.
+
+## 6. עדכון מסלול 1 — מאגר מעורב ובדיקת זכויות משלימה (1 בינואר 2027)
+
+### 6.1 תיקון הסטטוס של מקור NLI
+האמירות בסעיף 5 שלפיהן מקטע NLI טרם יובא למאגר מתארות את המצב בעת כתיבת אותו סעיף, והן אינן הסטטוס העדכני. לאחר מכן נבנה מאגר נפרד ומאומת הכולל את חבילת Tanach.us הקנונית ועוד דוגמת NLI Slavuta אחת בלבד:
+- Build run: `53130275781`; artifact ID: `18398241759`; artifact name: `tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101`.
+- Artifact SHA-256: `9cd7123ddb13632066eb1e5bca434a25a16e1e8946da2f4e23060a8351b8ceab`.
+- Manifest SHA-256: `4d4ac55ad7ea6659e5f6494cb4d53ff600916f1f10b835555d59a0166aeaf46f`.
+- Split inventory: Train 33,145; Validation 6,630; public non-blind Test 5,300.
+- דוגמת NLI היחידה היא `nli-slavuta-bava-metzia-27a1-1808-1813`, ממוקמת בסוף Train בלבד, וכוללת בדיוק 125 תווים. רשומת המקור, העמוד, גיבובי התמונה/התמליל/טקסט ההשוואה והייחוס נבדקים בנפרד.
+- גיבובי Validation ו-Test נשארו זהים לארטיפקט Tanach.us האב. Test נבדק לפי גיבוב גולמי בלבד; תוכנו לא נותח. המאגר אינו כולל את ה-Blind הפרטי, ולא נפתחה גישת Blind.
+- מאגר זה הוא ארטיפקט Preflight נפרד; אין לפרש את בנייתו כאישור להרצת אימון או לשינוי משקולות.
+
+### 6.2 חוזה המאמן — הבחנה בין Preflight לביצוע
+נמצאה תמיכה בקוד עבור אימות `tanakh_plus_nli_slavuta_bm27a1_authorized` בתוך `validate_dataset_bundle()`: המאמן בודק את רישום הארטיפקט, גיבובי הקבצים, מוני הפיצולים, חלוקת התחומים, provenance של Tanach.us, ואת היקף NLI המדויק. בדיקת NLI דורשת התאמה יחידה של ה-Prompt/Completion, 125 תווים, Canvas `FL128443865`, מספר פריט `NNL_ALEPH990012632140205171`, גיבובי מקור, ייחוס, שיוך Train בלבד והיעדר דליפה ל-Validation.
+עם זאת, מסלול הביצוע `run_lora_training()` עדיין דוחה במפורש כל מצב שאינו `tanakh_only_publisher_authorized`; וגם `validate_project_training_authorization()` עדיין קשור לענף המקור ולארטיפקט Tanach.us הקנוני. לכן המסקנה המדויקת היא:
+- **Preflight/אימות נתונים מעורבים:** נתמך בקוד.
+- **הרצת SFT/LoRA בפועל על המאגר המעורב:** אינה נתמכת עדיין בחוזה הביצוע.
+- **אישור ביצוע:** חסום ללא תלות בתמיכה הטכנית, משום ששער האיכות העיוור ו-`execution_eligible_now` עדיין false.
+אין לעקוף את בדיקת Tanach.us-only או לשנות אותה באופן שמאפשר ביצוע לפני חוזה נפרד ומאומת למאגר המעורב.
+
+### 6.3 בדיקת CI בענף מסלול 1
+ה-Workflow `.github/workflows/nli-slavuta-mixed-trainer-preflight.yml` עודכן כך שיבדוק את ה-commit הנוכחי של `torah-track1-sft-rights-20270101`, ולא יעשה checkout לענף המקור הישן. פקודת המאמן מופעלת ללא `--execute`, ללא pin של מודל, וללא טעינת GPU/מודל.
+- ניסיון ראשון בענף החדש: run `53135364457` — נכשל בשלב הורדת הארטיפקט בגלל מציין מקום שלא הוחלף ב-`download-artifact`. לפני הכשל עברו קומפילציית Python ו-22 בדיקות יחידה, כולל `test_nli_mixed_dataset_is_not_authorized_by_tanach_execution_pin`.
+- תוקן ה-Workflow; ניסיון חוזר נפתח כ-run `53135458239` בענף הנוכחי וב-commit `b3bae9b67e11b3a4aa739d4eb4c7417552af8254`. יש לעדכן את מצב הריצה רק לאחר קבלת conclusion סופי.
+- ריצת Preflight מוצלחת קודמת, `53130707722`, הייתה בענף המקור הישן; היא אינה תחליף לאימות ב-branch החדש.
+
+### 6.4 אימות ראיות ל-15 המקורות
+לא התקבלה ראיה מספקת לשינוי החלטה באף אחת מ-15 הרשומות. כולן נשארות `pending`; אין `approved` או `rejected` במאגר ההחלטות.
+- **חמש רשומות Tanakh מ-Wikisource:** נדרשת היסטוריית גרסאות מדויקת, זהות תורמים/מקורות, התאמה לנוסח המודפס, וניתוח חובות CC BY-SA והפצת משקולות. רישיון כללי של אתר אינו מוכיח את שרשרת המקור והתרומות של המקטע המסוים.
+- **חמש רשומות Bavli המקוריות:** נדרשים מזהה גרסה מדויק ב-Sefaria, מקור פיזי/מהדורה, רישיון אותה גרסה, ייחוס התורמים והבהרת שכבות עריכה/פיסוק. מסמך Sefaria הרשמי מתעד ש-API הגרסאות מחזיר לכל גרסה שדות כגון `versionTitle`, `versionSource`, `license` ו-`versionNotes`; אך ערכי הגרסה המדויקים של חמש הרשומות לא נקבעו כאן. יש להשלים שאילתה לפי מראה מקום וגרסה, ולשמור את התשובה/הייצוא עם גיבוב.
+- **ארבע רשומות Yerushalmi:** אותן דרישות לגרסה מדויקת ולרישיון; בנוסף יש להשלים התאמת עמוד-מול-ייצוא, כתיב ומספור. עבור Terumot, עמוד המו"ל של Guggenheimer (2002) מציג את הספר כ-Open Access ואת רישיון CC BY 4.0, אך לא הוכח שהמקטע העברי המסוים ב-Sefaria נלקח מאותו נוסח/קובץ; הסתירה שתועדה מול הודעת הזכויות בעמודי הפתיחה עדיין פתוחה.
+- **רשומת Shulchan Aruch אחת:** זוהה מועמד הקטלוג `NNL_ALEPH002084080` של Maginei Eretz, אך נדרש לקשור את שורת הזכויות של אותו פריט לסריקה מסוימת, לעמוד ולייצוא Sefaria, ולבודד את לשון המחבר/הרמ״א משכבות הפירוש. אין להעביר זכויות מפריט NLI אחר בעל כותר דומה.
+- מקורות הבדיקה הכלליים שנרשמו לעדכון זה: Sefaria Versions API — https://developers.sefaria.org/reference/get-versions ; Sefaria Texts v1 metadata — https://developers.sefaria.org/reference/get-v1-texts ; De Gruyter DOI 10.1515/9783110908466 — https://www.degruyterbrill.com/document/doi/10.1515/9783110908466/html ; NLI copyright service — https://www.nli.org.il/en/at-your-service/copyright-service .
+
+### 6.5 מצב סופי למסלול זה
+- רשומות מאושרות: Tanach.us UXLC 2.6 build 27.7 בחבילת המקור המאושרת; בנוסף, NLI Slavuta Bava Metzia 27a:1 — רק הפריט, ה-Canvas והמקטע המדויקים שבאישור הנפרד.
+- הרשאות NLI אינן מקנות הרשאה לרשומת Wikisource/Sefaria המקבילה או לכל קטע/כרך אחר.
+- 15 הרשומות המקוריות: 15 pending; 0 approved; 0 rejected.
+- מאגר מעורב: נבנה ונרשם, ונתמך בבדיקת שלמות/Preflight; אין אישור לביצוע SFT/LoRA עליו.
+- שער Blind: לא עבר. Test הציבורי אינו תחליף ל-Blind ואינו נפתח; אין שימוש ב-Blind בתהליך.
+- `training_started=false`; `model_weights_changed=false`; אין שינוי ב-main/production ואין merge.
+
