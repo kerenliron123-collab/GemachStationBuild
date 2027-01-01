@@ -5,6 +5,7 @@ on:
       - torah-training-rights
       - torah-ws1-training-corpus-20261230
       - torah-ws1-sft-format-20261231
+      - torah-track1-sft-rights-20270101
     paths:
       - lab/training_data/training_rights_decisions.jsonl
       - lab/training_data/probe_archive_bava_metzia_27a.py
