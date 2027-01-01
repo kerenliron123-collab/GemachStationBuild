@@ -80,6 +80,7 @@ jobs:
           python lab/sentence_learning/train_dictalm_lora.py \
             --dataset-dir build/nli-mixed-artifact/tanach-plus-nli-slavuta \
             --output-dir build/nli-mixed-preflight-output \
+            --research-branch torah-track1-sft-rights-20270101 \
             | tee build/nli-mixed-trainer-preflight.json
       - name: Assert validated provenance and closed execution gates
         run: |
