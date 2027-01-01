@@ -171,3 +171,20 @@ A real generation runtime is still unavailable: no endpoint was supplied, and th
 2. Implement an isolated in-process DictaLM client behind the existing experiment client interface, with pinned revision, chat-template SHA, generation-config SHA, explicit `temperature/top_p/top_k/seed/do_sample/max_new_tokens`, deterministic seed handling, and per-arm canonical envelope hashes. Test its request/config logic using mocks only; no model call, forward pass or generation during this preparation.
 3. Resolve the T4 precision policy discrepancy without repeating GPU smoke: retain the archived BF16 result as historical evidence, and do not assert the later FP16 path is empirically tested. The eventual runtime must record the actual loaded parameter dtype in its own preflight evidence.
 4. Keep the runtime and all source permissions inactive until source authority and the final split/overlap manifest pass. Then, and only then, request/activate the 13 separate Inference and 13 Blind scopes as applicable. The new 60-source set remains 0/60 fully approved.
+
+## In-process runtime specification prepared — 1 January 2027
+A separate specification was committed at `lab/sentence_learning/dictalm_inprocess_runtime_contract_2027-01-01.json`. Its status is `prepared_not_activated`; it is a parameter contract, **not an implemented client or a verified live runtime**.
+
+Proposed deterministic sampling contract:
+- Generation call temperature 0.45; advisory self-review call temperature 0.05 (matching the existing caller).
+- `do_sample=true`, `top_p=0.95`, `top_k=20`, `seed=42`, `max_new_tokens=1800`; pinned EOS IDs `[151645, 151643]`.
+- Model revision, prompt code, generation-system hash, experiment-context hash, chat-template hash and model generation-config Git blob are recorded in the contract.
+- Proposed device is a single T4 at `cuda:0`; no attempt is made to combine the two cards.
+
+Important differences still requiring resolution:
+- This contract selects an in-process Transformers route because no explicit live endpoint has been supplied; no adapter has yet been implemented or executed.
+- The proposed T4 precision is FP16 under the current native-BF16-only policy, while the archived load-only artifact reported BF16. Do not claim the proposed FP16 path is validated.
+- The current endpoint client sends `response_format=json_object`; in-process generation has no equivalent constrained JSON decoding yet. Until the difference is explicitly handled and tested, the two runtime paths are not behaviorally equivalent.
+- The proposed seed and effective sampling config are not verified values. A canonical per-arm in-process generation-envelope hash has not yet been produced.
+
+The source/permission gates are still closed: `execution_allowed_count=0`, active new-study Inference scopes 0/13, active new private-Blind scopes 0/13, and new fully-approved sources 0/60. The specification cannot be activated while these counts remain zero.
