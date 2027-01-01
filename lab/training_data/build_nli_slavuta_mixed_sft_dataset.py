@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a separate, fail-closed Tanach.us + one-item NLI Slavuta SFT dataset."""
+# Keep artifact acquisition on the dedicated Actions workflow; never mutate the parent bundle.
 from __future__ import annotations
 
 import argparse
