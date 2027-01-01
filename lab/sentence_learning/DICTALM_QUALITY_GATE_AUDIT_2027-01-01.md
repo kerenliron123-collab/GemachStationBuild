@@ -2,7 +2,7 @@
 **Date:** 2027-01-01  
 **Repository:** `kerenliron123-collab/GemachStationBuild`  
 **Research branch:** `torah-ws2-memory-diagnostics-20261231`  
-**Audited branch HEAD before this report commit:** `44b33288869ee65af398ea238620d8df720d031b`  
+**Audited branch HEAD before this report commit:** `6cfb458752c4eb270bbc6faa519a13cf0199e23c`  
 **GPU evidence branch:** `torah-ws3-gpu-runtime-20261230`
 
 ## Safety boundary and execution status
@@ -296,3 +296,12 @@ The new mock-only GitHub Actions job ran as workflow run `53128624352` on commit
 The workflow definition is `.github/workflows/dictalm-source-permission-tests.yml` and runs only Python compilation plus mock tests. It does not load the model, access a GPU, call an endpoint, inspect the Blind key, or train weights.
 
 **Disposition remains BLOCKED / prepared_not_activated.** No real inference, retry, blind packet, SFT, LoRA, Trainer/optimizer, GPU smoke, or model-weight update was performed. No production/main branch was changed.
+
+
+### CI count clarification and rerun status
+
+The failed workflow run executed **25 tests**: 13 source-permission gate tests passed; in the client suite, 2 tests passed and 10 errored. Python compilation passed. All 10 errors were addressed in the two fix commits listed above:
+- the adapter now stores the exact source text as `self.source_text`;
+- both constructor calls in the model/revision/template mismatch test now provide the required source ID, exact text, matching SHA-256, and mock permission gate.
+
+The workflow file was touched again at commit `62130b3d376861e912a5bf8c31cec02449ba6798` to request another push-triggered run. No workflow run was returned for that commit or the fix commits at the time of this report. **The corrected 25-test suite remains unverified.** Do not infer that the fixes pass merely because the edits are committed.
