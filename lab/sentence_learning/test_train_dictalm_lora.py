@@ -12,7 +12,7 @@ import train_dictalm_lora
 from train_dictalm_lora import (
     _extract_validation_loss, _write_json_atomic, run_lora_training, validate_dataset_bundle,
     validate_project_training_authorization, validate_quality_gate,
-    validate_quality_gate_report,
+    validate_quality_gate_report, _validate_mixed_project_authorization,
 )
 
 
@@ -633,6 +633,103 @@ class TrainDictalmLoraTests(unittest.TestCase):
             path.write_text(json.dumps(report), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "lower 95% confidence bound"):
                 validate_quality_gate(path)
+
+
+    def _mixed_authorization_stub(self):
+        authorization = json.loads(
+            train_dictalm_lora.MIXED_PROJECT_AUTHORIZATION_PATH.read_text(encoding="utf-8")
+        )
+        dataset = authorization["dataset"]
+        manifest = {
+            "dataset_mode": dataset["mode"],
+            "dataset_file_sha256": dataset["dataset_file_sha256"],
+            "split_examples": dataset["split_examples"],
+            "split_source_groups": dataset["split_source_groups"],
+            "domains_by_split": dataset["domains_by_split"],
+            "parent_canonical_artifact_id": dataset["parent_canonical_artifact_id"],
+            "parent_canonical_artifact_sha256": dataset["parent_canonical_artifact_sha256"],
+            "parent_canonical_manifest_sha256": dataset["parent_canonical_manifest_sha256"],
+            "project_training_run_authorized": False,
+            "blind_quality_gate_passed": False,
+        }
+        bundle = {
+            "manifest": manifest,
+            "manifest_sha256": dataset["manifest_sha256"],
+            "dataset_integrity_verified": True,
+        }
+        return authorization, bundle
+
+    def test_track1_mixed_contract_authorizes_preflight_but_not_execution(self):
+        authorization, bundle = self._mixed_authorization_stub()
+        result = _validate_mixed_project_authorization(
+            authorization, bundle, research_branch=None, require_execution=False
+        )
+        self.assertTrue(result["preflight_authorized"])
+        self.assertFalse(result["execution_eligible_now"])
+        self.assertFalse(result["training_execution_authorized"])
+        with self.assertRaisesRegex(ValueError, "explicit user execution approval"):
+            _validate_mixed_project_authorization(
+                authorization,
+                bundle,
+                research_branch="torah-track1-sft-rights-20270101",
+                require_execution=True,
+            )
+
+    def test_track1_mixed_contract_rejects_wrong_branch(self):
+        authorization, bundle = self._mixed_authorization_stub()
+        with self.assertRaisesRegex(ValueError, "current research branch"):
+            _validate_mixed_project_authorization(
+                authorization,
+                bundle,
+                research_branch="torah-ws1-sft-format-20261231",
+                require_execution=False,
+            )
+
+    def test_track1_mixed_contract_rejects_artifact_hash_mismatch(self):
+        authorization, bundle = self._mixed_authorization_stub()
+        authorization["dataset"]["artifact_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "artifact_sha256"):
+            _validate_mixed_project_authorization(
+                authorization, bundle, research_branch=None, require_execution=False
+            )
+
+    def test_track1_mixed_contract_rejects_additional_source_expansion(self):
+        authorization, bundle = self._mixed_authorization_stub()
+        authorization["additional_authorized_source_scopes"].append(
+            dict(authorization["additional_authorized_source_scopes"][0])
+        )
+        with self.assertRaisesRegex(ValueError, "additional NLI source scope"):
+            _validate_mixed_project_authorization(
+                authorization, bundle, research_branch=None, require_execution=False
+            )
+
+    def test_mixed_execution_is_blocked_before_gpu_or_model_preflight(self):
+        authorization, bundle = self._mixed_authorization_stub()
+        positive_gate = {
+            "evidence_status": "positive_quality_signal",
+            "paired_source_count": 20,
+            "paired_comparison": {
+                "quality_score": {
+                    "memory_minus_baseline": 0.4,
+                    "bootstrap_95_ci": {"lower_95": 0.1, "upper_95": 0.8},
+                }
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "adapter-output"
+            with patch("train_dictalm_lora.run_environment_preflight") as preflight:
+                with self.assertRaisesRegex(ValueError, "explicit user execution approval"):
+                    run_lora_training(
+                        bundle,
+                        output,
+                        model_revision="a" * 40,
+                        quality_gate_report=positive_gate,
+                        project_authorization_record=authorization,
+                        research_branch="torah-track1-sft-rights-20270101",
+                    )
+            preflight.assert_not_called()
+            self.assertFalse(output.exists())
+
 
 
 if __name__ == "__main__":
