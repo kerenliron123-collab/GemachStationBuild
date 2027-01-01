@@ -11,6 +11,7 @@ on:
       - lab/training_data/NLI_MIXED_SFT_DATASET_ARTIFACT_REGISTRATION_2027-01-01.json
       - lab/training_data/SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json
       - lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json
+      - lab/training_data/TRACK1_MIXED_SFT_PREPARATION_AUTHORIZATION_2027-01-01.json
   workflow_dispatch:
 
 permissions:
@@ -105,5 +106,8 @@ jobs:
           assert report["training_started"] is False
           assert report["model_weights_changed"] is False
           assert report["additional_source_provenance"]["execution_eligible_now"] is False
+          assert report["project_preflight_authorized"] is True
+          assert report["project_training_run_authorized"] is False
+          assert report["training_execution_blocked_pending_project_approval"] is True
           print("MIXED DATASET PREFLIGHT VERIFIED; EXECUTION GATES CLOSED; NO TEST PARSING OR TRAINING.")
           PY
