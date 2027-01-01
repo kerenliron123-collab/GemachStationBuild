@@ -1,0 +1,77 @@
+name: Research-only NLI Romm top-candidate high-resolution review
+run-name: Download top NLI pages for visual identification against Sefaria Bava Metzia 27a
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/research-nli-romm-top-candidates-hires.yml
+
+permissions:
+  contents: read
+
+jobs:
+  download-top-page-candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download NLI top candidates and exact Sefaria target
+        run: |
+          python - <<'PY'
+          import hashlib, json, time, urllib.request
+          from pathlib import Path
+          out=Path("top-candidates")
+          out.mkdir(exist_ok=True)
+          items=[
+           {"candidate_rank":1,"canvas_no":248,"label":"000204363345-0248_M","id":"FL207660462"},
+           {"candidate_rank":2,"canvas_no":232,"label":"000204363345-0232_M","id":"FL207660446"},
+           {"candidate_rank":3,"canvas_no":5,"label":"000204363345-0005_M","id":"FL207660219"},
+           {"candidate_rank":4,"canvas_no":174,"label":"000204363345-0174_M","id":"FL207660388"},
+           {"candidate_rank":5,"canvas_no":249,"label":"000204363345-0249_M","id":"FL207660463"},
+          ]
+          def fetch(url):
+           req=urllib.request.Request(url,headers={"User-Agent":"TorahEditorResearchLocator/1.0","Accept":"image/jpeg,*/*"})
+           with urllib.request.urlopen(req,timeout=45) as res:
+            return res.status,res.read()
+          report={
+           "manifest":"https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21215750050005171/manifest",
+           "manifest_license":"https://www.nli.org.il/contenteditors/pages-for-terms-of-use/public-domain-free-use",
+           "manifest_attribution":"מאוסף הספרייה הלאומית",
+           "target_ref":"Bava Metzia 27a",
+           "target_sefaria_url":"https://manuscripts.sefaria.org/vilna-romm/Bava_Metzia_27a.jpg",
+           "candidates":[],
+           "training_authorized":False,
+           "dataset_imported":False,
+           "model_weights_changed":False
+          }
+          for x in items:
+           url=f"https://iiif.nli.org.il/IIIFv21/{x['id']}/full/max/0/default.jpg"
+           try:
+            status,b=fetch(url)
+            name=f"nli-candidate-{x['canvas_no']:03d}.jpg"
+            (out/name).write_bytes(b)
+            report["candidates"].append({**x,"image_url":url,"http_status":status,"file":name,"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest()})
+           except Exception as e:
+            report["candidates"].append({**x,"image_url":url,"error":f"{type(e).__name__}: {e}"})
+          try:
+           status,b=fetch(report["target_sefaria_url"])
+           (out/"sefaria-romm-27a.jpg").write_bytes(b)
+           report["target_http_status"]=status
+           report["target_sha256"]=hashlib.sha256(b).hexdigest()
+           report["target_bytes"]=len(b)
+          except Exception as e:
+           report["target_error"]=f"{type(e).__name__}: {e}"
+          (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Upload candidate images for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-romm-top-candidates-hires
+          path: top-candidates/*
+          if-no-files-found: error
+          retention-days: 14
