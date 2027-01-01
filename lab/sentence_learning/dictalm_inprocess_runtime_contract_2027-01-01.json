@@ -15,6 +15,7 @@
       "final split/overlap manifest must be locked",
       "actual Transformers runtime and T4 FP16 precision path remain unverified; no GPU smoke repeat is permitted",
       "wire the adapter to the research per-source authorization registry with a fail-closed source-ID/scope check",
+      "resolve or explicitly accept post-generation JSON validation instead of constrained JSON decoding",
       "a generation preflight and real per-arm canonical envelope hashes may be recorded only after all preceding gates pass"
     ]
   },
@@ -133,7 +134,7 @@
     "implementation_status": "implemented_mock_tested_not_integrated",
     "interface": "complete(system, user, temperature)",
     "model_loading": "no checkpoint loader; model/tokenizer/torch must be injected and attested by an external loader",
-    "authorization": "external per-request authorization_guard is mandatory; absent or false denies before tokenization/generation",
+    "authorization": "external per-request authorization guard remains mandatory; it is not yet connected to the live source permission registry",
     "activation": "not activated; not connected to sentence_lab.py or the live source-permission registry",
     "precision": "requires an injected float16 model attestation; this does not validate actual T4 FP16 loading",
     "structured_output": "strict_json_post_validation",
@@ -142,11 +143,13 @@
       "The adapter computes a canonical request-envelope SHA-256 per call.",
       "It seeds CPU and only cuda:0 inside fork_rng to avoid changing RNG state on other visible GPUs.",
       "It performs no checkpoint download/load and creates no Trainer, optimizer, adapter, or weight update."
-    ]
+    ],
+    "pinned_device_enforced": "cuda:0 exactly; non-pinned CUDA devices are rejected",
+    "model_mode": "requires callable eval(); rejects injected model if eval mode is not established"
   },
   "mock_test_evidence": {
     "test_path": "lab/sentence_learning/test_dictalm_inprocess_client.py",
-    "tests_passed": 7,
+    "tests_passed": 8,
     "status": "passed_mock_only",
     "python_compile": "passed",
     "fake_model_generation_calls_only": true,
@@ -154,6 +157,17 @@
     "checkpoint_loaded": false,
     "gpu_used": false,
     "endpoint_requests": 0,
-    "transformers_imported": false
+    "transformers_imported": false,
+    "test_coverage": [
+      "fail-closed authorization",
+      "model/revision/chat-template attestations",
+      "exact cuda:0 device pin",
+      "eval-mode enforcement",
+      "sampling configuration and 0.45/0.05 temperatures",
+      "scoped RNG seed behavior",
+      "JSON post-validation and rejection",
+      "stable same-request and distinct per-arm envelope hashes"
+    ],
+    "only_fake_model_generate_called": true
   }
 }
