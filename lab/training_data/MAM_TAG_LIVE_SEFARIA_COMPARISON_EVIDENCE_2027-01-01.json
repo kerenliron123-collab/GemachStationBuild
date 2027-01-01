@@ -1,0 +1,116 @@
+{
+  "schema_version": "mam-tag-live-sefaria-comparison-evidence-v1",
+  "recorded_at_utc": "2027-01-01T14:09:44.599273Z",
+  "workflow_id": 53149628542,
+  "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53149628542",
+  "artifact_id": 18406160468,
+  "artifact_name": "mam-tag-live-sefaria-comparison-20270101",
+  "artifact_zip_sha256": "5e0db0968cff923dae6da8d7379ed78e3c882e6ea6af2c9e000671f4ad87645f",
+  "pinned_export": {
+    "repository": "bdenckla/MAM-basics",
+    "tag": "mam-for-sefaria-2026-12-14",
+    "tag_object_sha": "21df13d1ad423f5342a15f0d652b88e4a189b0e6",
+    "commit_sha": "f883a439325ababfbb2b5d7d5eaba317b8f0cecb",
+    "source_download_date": "2026-12-07"
+  },
+  "source_download_snapshot": {
+    "repository": "bdenckla/MAM-basics",
+    "commit_sha": "ca74c042e72c1af7d81b09a4f624bbae7fd34296",
+    "commit_date": "2026-12-07T22:30:14Z",
+    "manifest_path": "in/mam-ws-revisions.json",
+    "manifest_blob_sha": "a043a0a8c51fd9b00863f9a170848c6ceb86e911"
+  },
+  "live_sefaria_request": {
+    "api": "https://www.sefaria.org/api/v3/texts/",
+    "version_parameter": "hebrew|Miqra according to the Masorah",
+    "return_format": "text_only",
+    "fill_in_missing_segments": "0",
+    "robots_sha256": "65e381f6df38cdb78aefc6daff9d116ae5473eecd9b4afff0d3ff071654f7d32",
+    "minimum_request_interval_seconds": 1.05
+  },
+  "normalizer": "NFC and whitespace folding only; preserve niqqud, taamim, punctuation and other marks; HTML wrappers/entities decoded before comparison.",
+  "summary": {
+    "targets": 5,
+    "compared": 5,
+    "csv_live_matches": 5,
+    "csv_preserved_matches": 5,
+    "live_preserved_matches": 5,
+    "api_errors": 0,
+    "passage_text_saved": false
+  },
+  "results": [
+    {
+      "reference": "Genesis 31:39",
+      "source_id": "tanakh-d898ea63697883bb01a8",
+      "wikisource_revision_id": "2987618",
+      "page_id": 236060,
+      "wikisource_page_sha256": "8d41d6026a5a487f32866ffa263dd3519c0d2d33f9caa3dd53bb8eaec2f0fb18",
+      "characters": 122,
+      "text_sha256": "158c63c167d742e8d63b2cc7b94439c8e9c3a49e3d83e8853d7cbbc5eba5ec13",
+      "csv_live_preserved_all_match": true,
+      "version_title": "Miqra according to the Masorah",
+      "license": "CC-BY-SA"
+    },
+    {
+      "reference": "Genesis 1:3",
+      "source_id": "tanakh-genesis-1-3-additional-20261224",
+      "wikisource_revision_id": "2987209",
+      "page_id": 235906,
+      "wikisource_page_sha256": "23515646005d6fcc38bd7cae939859706ab965fb291363fe27a7e197a14ddeb0",
+      "characters": 49,
+      "text_sha256": "15da9f05ea03b1fbc8f4414eca91856d9951bd98efb5de14cc731fd2bab4a044",
+      "csv_live_preserved_all_match": true,
+      "version_title": "Miqra according to the Masorah",
+      "license": "CC-BY-SA"
+    },
+    {
+      "reference": "Isaiah 11:14",
+      "source_id": "tanakh-f0dc58c811cecc5be9c1",
+      "wikisource_revision_id": "2987929",
+      "page_id": 237320,
+      "wikisource_page_sha256": "e5aef388bfdb9d9ac07e90a7be144aa89f81f9c0d71589c6073fce8e832f0da0",
+      "characters": 149,
+      "text_sha256": "b45519fee705f43140925df329a145a33180332a8090991f124c8fb2c7d7ca5c",
+      "csv_live_preserved_all_match": true,
+      "version_title": "Miqra according to the Masorah",
+      "license": "CC-BY-SA"
+    },
+    {
+      "reference": "Jeremiah 38:10",
+      "source_id": "tanakh-93f55d26fbecc1ba3654",
+      "wikisource_revision_id": "2988022",
+      "page_id": 237718,
+      "wikisource_page_sha256": "0f9c75c87494fa2176f2ad8590aa65d7b45d66c215b86fbe1c346b9a58abd4b3",
+      "characters": 183,
+      "text_sha256": "0ed576fa8a922cf82f694dfe493862a5b020628a2b1cf1ac62523b3c4e114030",
+      "csv_live_preserved_all_match": true,
+      "version_title": "Miqra according to the Masorah",
+      "license": "CC-BY-SA"
+    },
+    {
+      "reference": "Ezekiel 27:11",
+      "source_id": "tanakh-75c8b23f534463c7b0c9",
+      "wikisource_revision_id": "3007130",
+      "page_id": 237882,
+      "wikisource_page_sha256": "dde6308cd9245bcb3318a373ff06ec9517a579ee72481331aec9304e72f17aec",
+      "characters": 174,
+      "text_sha256": "f4aef05aa831b516e1a651b4b26d05e32fec9dd881435fd0545167ee456d3dc7",
+      "csv_live_preserved_all_match": true,
+      "version_title": "Miqra according to the Masorah",
+      "license": "CC-BY-SA"
+    }
+  ],
+  "interpretation_limits": [
+    "Five exact segments match the pinned CSV release, the live Sefaria API response and the preserved candidate source text; this proves only those five passages, not all 39 CSV files.",
+    "The exact Wikisource revisions at the 2026-12-07 download snapshot are pinned in the source manifest; this does not itself independently hash the CSV row's editorial extraction pipeline.",
+    "No separate human Sefaria import receipt has been located; exact live equality is not proof of the physical/manual import event.",
+    "The legal/contractual application of CC-BY-SA 4.0 to model training, fine-tuning, weight distribution and derivative models remains unresolved and is not approved by this report."
+  ],
+  "permission": {
+    "all_five_decisions_pending": true,
+    "training_authorized": false,
+    "blind_accessed": false,
+    "training_started": false,
+    "model_weights_changed": false
+  }
+}
