@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "study_id": "torah-rambam-confirmatory-blind-2026-12",
+  "status": "prepared_not_activated",
+  "runtime_mode": "in_process_transformers",
+  "activation": {
+    "inference_enabled": false,
+    "blind_packet_enabled": false,
+    "sft_enabled": false,
+    "lora_enabled": false,
+    "model_weights_update_allowed": false,
+    "activation_blockers": [
+      "all included source passages must pass source-authority and transcription review",
+      "all per-source inference and private-blind permissions must be active",
+      "final split/overlap manifest must be locked",
+      "runtime package and precision path must be validated without repeating the prior GPU smoke",
+      "a generation preflight and canonical envelope hashes must be recorded only after all preceding gates pass"
+    ]
+  },
+  "model": {
+    "repo_id": "dicta-il/DictaLM-3.0-1.7B-Instruct",
+    "revision": "5add44d6941d6ffb9eb6cc6b516f9fb4fd472494",
+    "architecture": "Qwen3ForCausalLM",
+    "model_config_transformers_version": "4.55.4",
+    "generation_config_git_blob_sha1": "935d4672a1c3de1e488bdfa7a5d08109448481b4",
+    "tokenizer_class": "Qwen2Tokenizer",
+    "tokenizer_vocab_size": 151669,
+    "chat_template_sha256": "00d3026f698ff7f844f9b489b1491b5423ed872b2e5bd7e68b0596c53f7ed784"
+  },
+  "runtime": {
+    "engine": "transformers",
+    "engine_version": "5.27.1",
+    "python_version": "3.13.16",
+    "torch_version": "2.14.1+cu130",
+    "cuda_build": "13.0",
+    "device_policy": "one Tesla T4, cuda:0; no multi-GPU sharding",
+    "device_compute_capability": [
+      7,
+      5
+    ],
+    "precision_policy_expected": "float16 under current native-BF16-only rule for compute capability below 8.0",
+    "precision_policy_status": "not_empirically_verified",
+    "historical_load_evidence": {
+      "status": "passed_load_only",
+      "date_utc": "2026-12-30T20:03:30.521498+00:00",
+      "devices": 2,
+      "reported_parameter_dtype": "bfloat16",
+      "all_checkpoint_keys_loaded": true,
+      "missing_keys": 0,
+      "unexpected_keys": 0,
+      "mismatched_keys": 0,
+      "forward_pass": false,
+      "generation": false,
+      "training": false,
+      "weights_changed": false,
+      "evidence_note": "The archived smoke predates the current native-BF16-only precision policy. Its BF16 load result is retained as historical evidence and is not relabelled as an FP16 validation."
+    }
+  },
+  "prompt": {
+    "prompt_version": "sentence-lab-v3",
+    "prompt_code_path": "lab/sentence_learning/sentence_lab.py",
+    "prompt_code_git_blob_sha1": "fa367a1c5c70e950ce4951f39f41676bd7994a6c",
+    "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
+    "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
+    "per_source_prompt_hash_manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
+    "per_source_prompt_hash_manifest_git_blob_sha1": "34a9e7f6c5c70e950ce4951f39f41676bd7994a6c",
+    "per_source_prompt_hashes_prepared": true
+  },
+  "generation_config": {
+    "checkpoint_defaults": {
+      "do_sample": true,
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "eos_token_id": [
+        151645,
+        151643
+      ]
+    },
+    "explicit_effective_overrides_proposed": {
+      "do_sample": true,
+      "temperature": 0.45,
+      "top_p": 0.95,
+      "top_k": 20,
+      "seed": 42,
+      "max_new_tokens": 1800,
+      "eos_token_id": [
+        151645,
+        151643
+      ]
+    },
+    "effective_values_verified": false,
+    "seed_scope": "reset torch RNG to 42 within a forked RNG context for each call, so baseline and memory arms start from the same RNG state",
+    "structured_output": "JSON-only prompt plus strict parser/abstention; no in-process constrained-decoding grammar currently implemented",
+    "compatibility_note": "The current OpenAI-compatible client sends response_format=json_object. An in-process adapter does not inherit this server-side structured-output constraint; this difference must be explicitly tested and retained in the runtime record."
+  },
+  "endpoint": {
+    "configured_live_endpoint": null,
+    "prior_code_default": "http://127.0.0.1:8080/v1/chat/completions",
+    "endpoint_status": "not_provided_not_verified",
+    "runtime_server_version": null,
+    "no_http_or_generation_request_sent": true
+  },
+  "hashes": {
+    "model_revision_pinned": true,
+    "chat_template_sha256_pinned": true,
+    "generation_config_git_blob_sha1_pinned": true,
+    "generation_prompt_hashes_pinned": true,
+    "prior_endpoint_request_body_hashes_reusable_for_in_process": false,
+    "canonical_per_arm_in_process_envelope_hashes": "pending_until_adapter_is_implemented_and_source_permissions_are_active"
+  },
+  "evidence_paths": {
+    "load_smoke": "existing GitHub Actions artifact dictalm-t4x2-model-load-smoke.json from workflow run on 2026-12-30; historical load-only evidence",
+    "runtime_inspector": "lab/sentence_learning/inspect_dictalm_openai_runtime.py",
+    "inference_permissions": "lab/sentence_learning/rambam_13_inference_permissions.json",
+    "source_permission_matrix": "lab/sentence_learning/rambam_13_source_permission_request_matrix_2026-12-31.json"
+  },
+  "no_execution_attestation": {
+    "inference_started": false,
+    "blind_key_opened": false,
+    "blind_packet_generated": false,
+    "retry_submitted": false,
+    "trainer_created": false,
+    "optimizer_created": false,
+    "adapter_created": false,
+    "sft_started": false,
+    "lora_started": false,
+    "model_weights_changed": false
+  }
+}
