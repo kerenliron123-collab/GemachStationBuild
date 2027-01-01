@@ -698,3 +698,40 @@ GitHub Actions run `53128624352` נכשל:
 - קובץ ה-workflow עודכן ב-`62130b3d376861e912a5bf8c31cec02449ba6798`, אך לא נצפתה הרצת CI חדשה בעקבותיו או בעקבות התיקונים.
 
 לכן: 25 הבדיקות מוגדרות, אך **אין עדיין אימות שהגרסה המתוקנת עוברת**. יש להמתין להרצת CI מוצלחת לפני חיבור המתאם למנגנון ניסוי. לא להריץ מודל או GPU כדי לבדוק זאת.
+
+
+---
+
+## עדכון העברת מצב — 1 בינואר 2027: 37 בדיקות עברו ושערים קנוניים
+
+ענף עבודה: `torah-ws2-memory-diagnostics-20261231`
+
+נוסף ספק מצב קריאה־בלבד:
+- `lab/sentence_learning/dictalm_registry_gate_state.py`
+- `lab/sentence_learning/test_dictalm_registry_gate_state.py`
+
+הספק מחשב לכל מקור וחיבור SHA-256 חמישה שערים: סמכות מקור והגהה, הרשאת Blind פעילה, split סופי נעול, preflight סביבת הרצה שעבר, ומדיניות sampling שאומתה. הוא דוחה מידע חסר, כפילויות ואי־התאמות. המתאם ושער ההרשאות הקיים משתמשים בממשק זה, אך ספק המצבים עדיין אינו מחובר ל-`sentence_lab.py` או לטעינת האפליקציה.
+
+### תוצאות בדיקה
+- **37/37 בדיקות עברו ב-GitHub Actions**.
+- Run: `53130197917` — הצלחה.
+- Python compilation: PASS.
+- לוג סופי: `Ran 37 tests in 0.004s`, `OK`.
+- [קישור להרצת CI](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53130197917)
+- הרצה מקומית נוספת: Python 3.13.5, 37/37, אפס failures/errors; `py_compile` עבר; לא יובאו `torch` או `transformers`.
+- ששת קובצי הקוד והבדיקות הוצלבו מול GitHub blobs ונמצאו זהים byte-for-byte.
+
+קובץ עדות: `lab/sentence_learning/dictalm_mock_test_evidence_2027-01-01.json`.
+
+### מה עדיין חסום
+- 13/13 הרשאות Inference אושרו בידי המשתמש, אך 0 פעילות; `execution_allowed_count=0`.
+- 0/13 הרשאות Private Blind פעילות.
+- מקור/תעתיק הרמב"ם עדיין pending; כרך א׳ חסר סריקה מתאימה, וכרך ד׳ דורש סגירת וריאנטים/מהדורה.
+- הסט החדש: 0/60 מקורות מאושרים במלואם; אין split סופי נעול.
+- חוזה ההרצה נשאר `prepared_not_activated`; אין preflight אמיתי, ו-FP16 ב-T4 טרם אומת.
+- ספק המצבים הוא ממשק קריאה־בלבד שנבדק; עדיין לא מחובר ליישום עצמו.
+
+**גבולות ביצוע:** לא נטען checkpoint, לא בוצעו inference/forward, endpoint, retry, פתיחת Blind, Blind packet, SFT/LoRA, Trainer/optimizer, בדיקת GPU חוזרת או שינוי משקולות. `main`/production לא שונו.
+
+### צעד הבא
+לחבר את ספק המצבים לטעינת JSON קנונית במבודד המחקר, כך שיחזיר דחייה על מצב המרשמים הקיים; לאחר מכן להשלים סמכות/הגהת מקורות ונעילת split. אין להפעיל inference עד שכל השערים עוברים.
