@@ -1,0 +1,52 @@
+name: Track 1 MAM tag to live Sefaria segment comparison
+
+on:
+  push:
+    branches:
+      - torah-track1-sft-rights-20270101
+    paths:
+      - lab/training_data/compare_mam_tag_to_live_sefaria.py
+      - lab/training_data/test_compare_mam_tag_to_live_sefaria.py
+      - .github/workflows/track1-mam-tag-live-sefaria-comparison.yml
+      - lab/sentence_learning/validated_pending_source_approval_queue.jsonl
+      - lab/sentence_learning/pending_source_preservation_reviews.jsonl
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout Track 1 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-track1-sft-rights-20270101
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Checkout exact MAM Sefaria release tag
+        uses: actions/checkout@v4
+        with:
+          repository: bdenckla/MAM-basics
+          ref: mam-for-sefaria-2026-12-14
+          path: mam_snapshot
+          fetch-depth: 1
+      - name: Run comparison helper tests
+        run: python -m unittest discover -s lab/training_data -p 'test_compare_mam_tag_to_live_sefaria.py' -v
+      - name: Compare pinned CSV verses with live Sefaria
+        run: |
+          python lab/training_data/compare_mam_tag_to_live_sefaria.py \
+            --repo-root . \
+            --mam-root mam_snapshot \
+            --expected-head f883a439325ababfbb2b5d7d5eaba317b8f0cecb \
+            --output build/mam-tag-live-sefaria/comparison.json
+      - name: Upload hash-only comparison evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: mam-tag-live-sefaria-comparison-20270101
+          path: build/mam-tag-live-sefaria/comparison.json
+          if-no-files-found: error
+          retention-days: 30
