@@ -3,7 +3,7 @@ name: Validate NLI Slavuta mixed dataset with DictaLM preflight
 on:
   push:
     branches:
-      - torah-ws1-sft-format-20261231
+      - torah-track1-sft-rights-20270101
     paths:
       - .github/workflows/nli-slavuta-mixed-trainer-preflight.yml
       - lab/sentence_learning/train_dictalm_lora.py
@@ -28,7 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: torah-ws1-sft-format-20261231
+          # Validate the exact commit pushed to this isolated track, not the source branch.
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -66,18 +67,18 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
+          github-token: __TOKEN__
+          repository: __REPO__
           run-id: 53130275781
           path: build/nli-mixed-artifact
       - name: Run the DictaLM dataset integrity preflight only
         env:
           PYTHONPATH: lab/sentence_learning
         run: |
+          # Deliberately no --execute, model revision, GPU load or trainer invocation.
           python lab/sentence_learning/train_dictalm_lora.py \
             --dataset-dir build/nli-mixed-artifact/tanach-plus-nli-slavuta \
             --output-dir build/nli-mixed-preflight-output \
-            --research-branch torah-ws1-sft-format-20261231 \
             | tee build/nli-mixed-trainer-preflight.json
       - name: Assert validated provenance and closed execution gates
         run: |
