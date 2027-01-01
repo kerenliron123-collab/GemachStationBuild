@@ -278,3 +278,5 @@ class DictaLMInProcessClientTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+# CI trigger: revalidate source-bound authorization fixes on the research branch.
