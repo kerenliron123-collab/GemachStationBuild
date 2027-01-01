@@ -240,6 +240,7 @@ class TrainDictalmLoraTests(unittest.TestCase):
                 "source_training_authorized": True,
                 "dataset_import_authorized_after_dataset_controls": True,
                 "execution_eligible_now": False,
+                "reason_blocked_now": "Blind quality gate has not passed and the current canonical artifact/trainer remains Tanach.us-only. A separate immutable NLI-inclusive dataset and validated trainer mode are required before use.",
             }],
             "execution_gates": {
                 "dataset_artifact_id": "18328721142",
