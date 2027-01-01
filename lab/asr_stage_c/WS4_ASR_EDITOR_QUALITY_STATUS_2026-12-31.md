@@ -651,3 +651,13 @@ This **does not** count as listening or speech/text alignment. Full listening: 0
 Detailed per-file Commons SHA-1, local SHA-256, durations, sample rates, channels and approval boundary: [20-file technical QA report](https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-ws4-asr-editor-quality-20261230/lab/asr_stage_c/MEIRUSHULI_20_FILE_TECHNICAL_AUDIO_QA_2027-01-01.md).
 
 **Next required gate:** human full-clip listening and blind comparison against the exact pinned Sefaria segment, with model predictions hidden; record clipping, partial coverage, mismatch/uncertainty and possible shared recording-session identity. Keep every item `not_approved` and out of all data splits until that review and project approval are complete. This update supersedes the earlier note that workflow 53039004002 was still in progress and the earlier instruction to run technical QA.
+
+
+
+### Human review pack prepared — 1 January 2027
+
+To move directly to the remaining required gate, a blind-to-model review kit has been committed on this research branch:
+- CSV worksheet: `lab/asr_stage_c/MEIRUSHULI_20_FILE_BLIND_ALIGNMENT_REVIEW_2027-01-01.csv` — 20 records, five per tractate, randomized review order, Commons source-page links, exact pinned Sefaria refs and blank human-review fields.
+- Review protocol: `lab/asr_stage_c/MEIRUSHULI_20_FILE_BLIND_ALIGNMENT_REVIEW_GUIDE_2027-01-01.md` — full-clip listening, exact-segment comparison, alignment classes, clipping and same-session checks. It explicitly excludes model predictions from the review.
+
+The review pack contains links and metadata only; no audio media was retained or committed. Current gate remains 0/20 listened and 0/20 human-aligned. Do not use these files for training or any data split until a completed reviewer sheet is returned and approved. The review list is not a certified blind benchmark and unique file hashes do not prove independent original recording sessions.
