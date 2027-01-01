@@ -214,6 +214,33 @@ class TrainDictalmLoraTests(unittest.TestCase):
                 "training_authorized_records": 0,
                 "pending_records_authorized_by_this_record": False,
             },
+            "additional_authorized_source_scopes": [{
+                "approval_record_path": "lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json",
+                "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+                "source_id": "nli-slavuta-bava-metzia-27a1-1808-1813",
+                "source_provider": "The National Library of Israel",
+                "catalog_record_id": "NNL_ALEPH990012632140205171",
+                "edition": "Slavuta printing, 1808–1813",
+                "reference": "Bava Metzia 27a:1",
+                "iiif_canvas_id": "FL128443865",
+                "source_image_sha256": "8b0d97d557950ebd124ef0e184cbf1948b72d6f3c73f4b9f2286e836a2f5dc2d",
+                "transcription_sha256": "0031c9654057152989fe4da037c006011e86653daa9c0f0374f022e7a050bdfb",
+                "comparison_text_sha256": "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766",
+                "rights_basis": "NLI Public Domain – Free Use; all lawful uses including commercial permitted subject to law; no separate NLI license required",
+                "required_attribution": "מאוסף הספרייה הלאומית",
+                "approval_basis": "explicit_user_approval_in_current_conversation",
+                "scope": {
+                    "sft": True,
+                    "lora": True,
+                    "model_weight_updates": True,
+                    "commercial_use": True,
+                    "model_weight_distribution": True,
+                    "exact_item_and_passage_only": True,
+                },
+                "source_training_authorized": True,
+                "dataset_import_authorized_after_dataset_controls": True,
+                "execution_eligible_now": False,
+            }],
             "execution_gates": {
                 "dataset_artifact_id": "18328721142",
                 "dataset_artifact_sha256": "2f19fa17ccd60c5ae517ba664a318aeb06c53da7e3187f6464c74e95dd693cc1",
@@ -314,6 +341,36 @@ class TrainDictalmLoraTests(unittest.TestCase):
 
             authorization["additional_source_rights"]["training_authorized_records"] = 1
             with self.assertRaisesRegex(ValueError, "cannot clear pending sources"):
+                self._validate_project_authorization(
+                    authorization, bundle, "torah-ws1-sft-format-20261231"
+                )
+
+    def test_additional_nli_source_scope_is_exact_and_separate_from_current_tanach_dataset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tanakh-data"
+            self._write_tanach_bundle(root)
+            bundle = validate_dataset_bundle(
+                root, min_train_examples=1, min_validation_examples=1, min_test_examples=1
+            )
+            authorization = self._project_authorization_for_bundle(
+                bundle, blind_gate_passed=True, execution_eligible=True
+            )
+            self.assertEqual(
+                bundle["manifest"]["dataset_mode"],
+                "tanakh_only_publisher_authorized",
+                "The already-approved NLI source must not silently enter the immutable Tanach artifact.",
+            )
+            validated = self._validate_project_authorization(
+                authorization, bundle, "torah-ws1-sft-format-20261231"
+            )
+            self.assertEqual(
+                validated["authorized_additional_sources"],
+                ["nli-slavuta-bava-metzia-27a1-1808-1813"],
+            )
+            self.assertEqual(validated["authorized_additional_source_count"], 1)
+
+            authorization["additional_authorized_source_scopes"][0]["source_image_sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "additional NLI source scope is missing, broadened, or mismatched"):
                 self._validate_project_authorization(
                     authorization, bundle, "torah-ws1-sft-format-20261231"
                 )
