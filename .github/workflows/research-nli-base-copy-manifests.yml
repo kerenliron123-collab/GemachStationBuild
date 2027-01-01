@@ -1,0 +1,104 @@
+name: Research-only NLI base-copy manifest identification
+run-name: Check NLI base records for the actual Romm Bava Metzia scan
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/research-nli-base-copy-manifests.yml
+
+permissions:
+  contents: read
+
+jobs:
+  identify-base-copy-records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compare both remaining NLI base manifests against Sefaria Bava Metzia 27a
+        run: |
+          pip install opencv-python-headless==4.10.0.84 numpy pillow
+          python - <<'PY'
+          import cv2,hashlib,json,time,urllib.request
+          import numpy as np
+          from concurrent.futures import ThreadPoolExecutor,as_completed
+          from pathlib import Path
+
+          docs=["NNL_ALEPH51296881810005171","NNL_ALEPH11303748770005171"]
+          sefaria="https://manuscripts.sefaria.org/vilna-romm/Bava_Metzia_27a.jpg"
+          out=Path("nli-base-copy-check"); out.mkdir(exist_ok=True)
+          def get(url,accept="*/*",timeout=45):
+           req=urllib.request.Request(url,headers={"User-Agent":"TorahEditorResearchLocator/1.0","Accept":accept})
+           with urllib.request.urlopen(req,timeout=timeout) as res: return res.status,res.read()
+          _, tb=get(sefaria,"image/jpeg")
+          target=cv2.imdecode(np.frombuffer(tb,np.uint8),cv2.IMREAD_GRAYSCALE)
+          th,tw=target.shape
+          target=cv2.resize(target,(1000,int(th*1000/tw))) if tw>1000 else target
+          sift=cv2.SIFT_create(nfeatures=6000)
+          kt,dt=sift.detectAndCompute(target,None)
+          report={"target":sefaria,"target_sha256":hashlib.sha256(tb).hexdigest(),"documents":[],"training_authorized":False,"dataset_imported":False,"model_weights_changed":False}
+          for docid in docs:
+           url=f"https://iiif.nli.org.il/IIIFv21/DOCID/{docid}/manifest"
+           item={"docid":docid,"manifest_url":url}
+           try:
+            status,raw=get(url,"application/json")
+            m=json.loads(raw.decode("utf-8"))
+            canv=m.get("sequences",[{}])[0].get("canvases",[])
+            item.update({"http_status":status,"bytes":len(raw),"label":m.get("label"),"license":m.get("license"),"attribution":m.get("attribution"),"metadata":m.get("metadata"),"canvas_count":len(canv)})
+            candidates=[]
+            for i,c in enumerate(canv):
+             arr=c.get("images",[])
+             if not arr: continue
+             res=arr[0].get("resource",{})
+             svc=res.get("service",{})
+             if isinstance(svc,list): svc=svc[0] if svc else {}
+             sid=(svc.get("@id") or svc.get("id")) if isinstance(svc,dict) else None
+             rid=res.get("@id") or res.get("id")
+             image_url=(sid.rstrip("/")+"/full/900,/0/default.jpg") if sid else rid
+             if image_url:
+              candidates.append({"index":i,"canvas_id":c.get("@id"),"label":c.get("label"),"image_url":image_url})
+            def match(x):
+             try:
+              _,b=get(x["image_url"],"image/jpeg,image/*;q=0.8")
+              a=cv2.imdecode(np.frombuffer(b,np.uint8),cv2.IMREAD_GRAYSCALE)
+              if a is None:return {**x,"error":"decode failed"}
+              h,w=a.shape
+              a=cv2.resize(a,(1000,int(h*1000/w))) if w>1000 else a
+              k,d=sift.detectAndCompute(a,None)
+              if d is None:return {**x,"inliers":0,"matches":0}
+              pairs=cv2.BFMatcher(cv2.NORM_L2).knnMatch(dt,d,k=2)
+              good=[p for p,q in pairs if p.distance<0.72*q.distance]
+              ins=0
+              if len(good)>=8:
+               s=np.float32([kt[z.queryIdx].pt for z in good]).reshape(-1,1,2)
+               dst=np.float32([k[z.trainIdx].pt for z in good]).reshape(-1,1,2)
+               _,mask=cv2.findHomography(s,dst,cv2.RANSAC,5.0)
+               ins=int(mask.ravel().sum()) if mask is not None else 0
+              return {**x,"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest(),"dimensions":[w,h],"matches":len(good),"inliers":ins}
+             except Exception as e:return {**x,"error":f"{type(e).__name__}: {e}"}
+            with ThreadPoolExecutor(max_workers=10) as ex:
+             fut=[ex.submit(match,x) for x in candidates]
+             results=[f.result() for f in as_completed(fut)]
+            results.sort(key=lambda x:(x.get("inliers",0),x.get("matches",0)),reverse=True)
+            item["downloaded_canvases"]=sum(1 for x in results if "sha256" in x)
+            item["top_20_matches"]=results[:20]
+            item["all_canvas_labels"]=[{"index":i,"label":c.get("label")} for i,c in enumerate(canv)]
+           except Exception as e:
+            item["error"]=f"{type(e).__name__}: {e}"
+           report["documents"].append(item)
+           print(json.dumps({"docid":docid,"label":item.get("label"),"license":item.get("license"),"canvas_count":item.get("canvas_count"),"downloaded":item.get("downloaded_canvases"),"top_matches":item.get("top_20_matches",[])[:5],"error":item.get("error")},ensure_ascii=False))
+          (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("FINAL")
+          print(json.dumps([{"docid":d["docid"],"label":d.get("label"),"license":d.get("license"),"canvas_count":d.get("canvas_count"),"top":d.get("top_20_matches",[])[:10]} for d in report["documents"]],ensure_ascii=False))
+          PY
+      - name: Upload NLI base-copy manifest match reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-base-copy-manifest-identification
+          path: nli-base-copy-check/report.json
+          if-no-files-found: error
+          retention-days: 14
