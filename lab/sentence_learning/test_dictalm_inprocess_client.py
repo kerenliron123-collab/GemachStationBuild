@@ -109,6 +109,21 @@ class FakeTorch:
     seeds = []
 
 
+class FakePermissionGate:
+    def __init__(self, allowed=True):
+        self.allowed = allowed
+        self.calls = []
+
+    def authorize(self, source_id, source_text_sha256):
+        self.calls.append((source_id, source_text_sha256))
+        return self.allowed
+
+
+SOURCE_ID = "rambam-blind-candidate-mock-001"
+SOURCE_TEXT = "נוסח מקור מדומה לבדיקת הרשאה"
+SOURCE_SHA256 = hashlib.sha256(SOURCE_TEXT.encode("utf-8")).hexdigest()
+
+
 class DictaLMInProcessClientTests(unittest.TestCase):
     def setUp(self):
         FakeTorch.seeds = []
@@ -116,6 +131,7 @@ class DictaLMInProcessClientTests(unittest.TestCase):
         FakeTorch.cuda.selected_device = None
         self.model = FakeModel()
         self.tokenizer = FakeTokenizer('{"candidates":[{"text":"נוסח"}]}')
+        self.permission_gate = FakePermissionGate(True)
         self.client = DictaLMInProcessClient(
             model=self.model,
             tokenizer=self.tokenizer,
@@ -124,7 +140,10 @@ class DictaLMInProcessClientTests(unittest.TestCase):
             loaded_revision=PINNED_MODEL_REVISION,
             loaded_precision="torch.float16",
             tokenizer_chat_template_sha256=PINNED_CHAT_TEMPLATE_SHA256,
-            authorization_guard=lambda _system, _user: True,
+            source_id=SOURCE_ID,
+            source_text=SOURCE_TEXT,
+            source_text_sha256=SOURCE_SHA256,
+            permission_gate=self.permission_gate,
         )
 
     def test_denies_inference_without_external_authorization_guard(self):
@@ -136,10 +155,43 @@ class DictaLMInProcessClientTests(unittest.TestCase):
             loaded_revision=PINNED_MODEL_REVISION,
             loaded_precision="float16",
             tokenizer_chat_template_sha256=PINNED_CHAT_TEMPLATE_SHA256,
+            source_id=SOURCE_ID,
+            source_text=SOURCE_TEXT,
+            source_text_sha256=SOURCE_SHA256,
+            permission_gate=None,
         )
         with self.assertRaises(PermissionError):
             client.complete("system", "user", temperature=0.45)
         self.assertEqual(self.model.calls, [])
+
+    def test_denies_source_when_permission_gate_returns_false(self):
+        self.client.permission_gate.allowed = False
+        with self.assertRaises(PermissionError):
+            self.client.complete("system", "user", temperature=0.45)
+        self.assertEqual(self.model.calls, [])
+        self.assertIsNone(self.tokenizer.last_messages)
+
+    def test_binds_exact_source_identity_and_hash(self):
+        self.client.complete("system", "user", temperature=0.45)
+        self.assertEqual(self.permission_gate.calls, [(SOURCE_ID, SOURCE_SHA256)])
+        self.assertEqual(self.client.last_metadata["source_id"], SOURCE_ID)
+        self.assertEqual(self.client.last_metadata["source_text_sha256"], SOURCE_SHA256)
+
+    def test_rejects_mismatched_source_text_hash_at_construction(self):
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            DictaLMInProcessClient(
+                model=self.model,
+                tokenizer=self.tokenizer,
+                torch_module=FakeTorch,
+                loaded_model_id=PINNED_MODEL_ID,
+                loaded_revision=PINNED_MODEL_REVISION,
+                loaded_precision="float16",
+                tokenizer_chat_template_sha256=PINNED_CHAT_TEMPLATE_SHA256,
+                source_id=SOURCE_ID,
+                source_text=SOURCE_TEXT,
+                source_text_sha256="b" * 64,
+                permission_gate=FakePermissionGate(True),
+            )
 
     def test_uses_pinned_sampling_and_validates_json(self):
         result = self.client.complete("system", "user", temperature=0.45)
