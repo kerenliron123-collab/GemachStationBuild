@@ -347,6 +347,30 @@ def _load_queued_source_texts() -> dict[str, dict[str, Any]]:
                     "source_text": source_text,
                     "queue_file": "pending_source_preservation_reviews.jsonl",
                 }
+
+    # The original Wikisource Bava Metzia row has a separately preserved
+    # comparison witness in the NLI review file. This is used only as the
+    # comparator text for the already-pinned Wikisource source hash; it does
+    # not inherit or expand the NLI Slavuta permission.
+    nli_approval_path = (
+        Path(__file__).resolve().parent
+        / "NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json"
+    )
+    if nli_approval_path.is_file():
+        approval = json.loads(nli_approval_path.read_text(encoding="utf-8"))
+        provenance = approval.get("text_provenance") or {}
+        comparison_text = provenance.get("quote_normalized_comparison_text")
+        comparison_sha = provenance.get("comparison_text_sha256")
+        if isinstance(comparison_text, str) and isinstance(comparison_sha, str):
+            calculated = hashlib.sha256(comparison_text.encode("utf-8")).hexdigest()
+            if calculated != comparison_sha:
+                raise ValueError("NLI comparison witness SHA-256 does not match its own record.")
+            result["gemara_bavli-86c745d083600e77c26b"] = {
+                "source_text_sha256": calculated,
+                "source_text": comparison_text,
+                "queue_file": "NLI Slavuta authorization comparison witness (Wikisource version only)",
+                "permission_scope_note": "Text comparator only; NLI source permission is not transferred to the original Wikisource row.",
+            }
     return result
 
 
