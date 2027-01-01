@@ -81,22 +81,26 @@
   },
   "github_actions": {
     "workflow_name": "DictaLM source-bound permission unit tests",
-    "run_id": 53131091563,
-    "triggering_commit": "52b8eb6f97e27253dc6fdaf168dda1ea617fbd13",
-    "job_id": 164527554070,
+    "run_id": 53131363148,
+    "run_number": 18,
+    "triggering_commit": "2c9f9c2b7ce8ec26351d4e9ef9f09cf1c50a13e3",
+    "job_id": 164528398822,
     "job_name": "mock-only-unit-tests",
     "conclusion": "success",
     "python_version": "3.11.18",
     "compile_step": "passed",
     "unit_test_step": "passed",
-    "tests_run": 44,
+    "tests_run": 47,
     "failures": 0,
     "errors": 0,
+    "read_only_preflight_cli_step": "passed",
+    "preflight_assertion": "13 sources; 0 authorized; model_loaded=false; inference_invoked=false",
     "log_footer": [
-      "Ran 44 tests in 0.042s",
-      "OK"
+      "Ran 47 tests in 0.020s",
+      "OK",
+      "Read-only preflight verified: 13 blocked, 0 authorized; no model loaded."
     ],
-    "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131091563"
+    "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131363148"
   },
   "read_only_loader": {
     "path": "lab/sentence_learning/dictalm_research_gate_loader.py",
@@ -129,6 +133,24 @@
   "exact_git_blob_ids_verified": {
     "lab/sentence_learning/dictalm_research_gate_loader.py": "a9c18e2fdc657dd21fcf81d8cc08776d48922f15",
     "lab/sentence_learning/test_dictalm_research_gate_loader.py": "ab5409229bcc235523262932e47042e939fb3a51",
-    ".github/workflows/dictalm-source-permission-tests.yml": "afb863d351cf6e7420a7d0a929daf025d7b2938d"
+    ".github/workflows/dictalm-source-permission-tests.yml": "44fa73ad30ae82587c3161f7d9b3678f43fea1a2",
+    "lab/sentence_learning/dictalm_research_gate_preflight.py": "ab28d6f98f94fd5b1aeafaa9ef26bbd4df721507",
+    "lab/sentence_learning/test_dictalm_research_gate_preflight.py": "9b22f3585e080ff285a7b2c2f50ac504de2b766c"
+  },
+  "read_only_preflight_cli": {
+    "module": "lab/sentence_learning/dictalm_research_gate_preflight.py",
+    "tests": "lab/sentence_learning/test_dictalm_research_gate_preflight.py",
+    "command": "python lab/sentence_learning/dictalm_research_gate_preflight.py",
+    "current_status": "BLOCKED",
+    "current_source_count": 13,
+    "authorized_source_count": 0,
+    "denied_source_count": 13,
+    "active_inference_execution_count_in_registry": 0,
+    "final_split_manifest_loaded": false,
+    "model_loaded": false,
+    "inference_invoked": false,
+    "blind_key_opened": false,
+    "weights_changed": false,
+    "source_sha_output": "12-character prefix only; no full SHA or source text"
   }
 }
