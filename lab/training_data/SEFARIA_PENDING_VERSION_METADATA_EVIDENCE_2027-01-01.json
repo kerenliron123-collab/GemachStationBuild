@@ -265,5 +265,78 @@
     "version_status_locked": "Sefaria's locked status is an edit-lock metadata field, not copyright permission.",
     "mismatch_action": "All three mismatching rows remain pending for exact text/source reconciliation.",
     "source_decisions_remain": "15 pending, 0 approved, 0 rejected."
+  },
+  "canonical_recheck_20270101": {
+    "recorded_at_utc": "2027-01-01T12:39:17Z",
+    "workflow_run_id": 53139643789,
+    "workflow_run_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53139643789",
+    "tested_commit": "ddba04b5b8c9ed466943bc5bcd3fa0b16e5f5098",
+    "artifact_id": 18402005487,
+    "artifact_name": "pending-sefaria-version-metadata-20270101",
+    "artifact_sha256": "785e49cbe193c8f85f912a199f92875a6790248a46be9b5b75b71bc9c90497b5",
+    "exact_text_request": {
+      "endpoint": "https://www.sefaria.org/api/v3/texts/{tref}",
+      "query_parameters": {
+        "version": "hebrew|{exactVersionTitle}",
+        "return_format": "text_only",
+        "fill_in_missing_segments": "0"
+      },
+      "single_unambiguous_text_leaf_required": true,
+      "normalization": "NFC Unicode composition followed by whitespace folding using ' '.join(text.split()); all Hebrew marks are preserved. Same normalization as lab/sentence_learning/verify_source_reference_candidates.py.",
+      "passage_text_persisted": false
+    },
+    "summary": {
+      "targets": 15,
+      "metadata_http_success": 15,
+      "exact_version_title_found": 15,
+      "exact_title_and_expected_license_match": 15,
+      "exact_text_request_success": 15,
+      "single_text_leaf_verified": 15,
+      "raw_sha256_exact_match": 12,
+      "normalized_text_exact_match": 15,
+      "request_errors": 0
+    },
+    "corrected_interpretation": {
+      "supersedes_initial_raw_hash_mismatch_claims": true,
+      "reason": "The initial raw-hash pass omitted the canonical parameters return_format=text_only and fill_in_missing_segments=0 and flattened the returned payload. The canonical recheck uses the same exact-segment contract and normalizer as the existing source verifier.",
+      "conclusion": "All 15 exact Sefaria version segments match the stored source-preservation text after the project's established NFC + whitespace-folding normalization. Twelve also match byte-for-byte/raw SHA-256; the remaining three differ only in whitespace under the established normalization.",
+      "no_rights_decision_changed": true,
+      "no_training_authorization_changed": true
+    },
+    "normalized_only_matches": [
+      {
+        "source_id": "gemara_yerushalmi-6999f28370d328260dc0",
+        "reference": "Jerusalem Talmud Sukkah 2:7:1",
+        "registered_text_characters": 468,
+        "api_text_characters": 467,
+        "registered_raw_sha256": "2656a731302523c313a7c4c79f27fb990d10b6fd6f2c02954a0b85d3a23e0cb7",
+        "api_raw_sha256": "1fee34e29669be60bff294e54b4909f3446309ff5c35d231ef7c2e07bdc26b45",
+        "registered_normalized_sha256": "1bfdc00a8a03d2a0958f368ad082e80494ef1cc64729b548bc688f18c7713bcb",
+        "api_normalized_sha256": "1bfdc00a8a03d2a0958f368ad082e80494ef1cc64729b548bc688f18c7713bcb",
+        "normalized_match": true
+      },
+      {
+        "source_id": "gemara_yerushalmi-0cea43ba30caedb73342",
+        "reference": "Jerusalem Talmud Bava Kamma 5:2:2",
+        "registered_text_characters": 257,
+        "api_text_characters": 256,
+        "registered_raw_sha256": "990933a17740326f99c0681f022f70d12fa068da5264153a1577e25a0dbfd0ae",
+        "api_raw_sha256": "44c6c36a2d53d9ec3eb981d3b643fe8672d20d3b49c40edc4ef0475c39596ec7",
+        "registered_normalized_sha256": "66e0d3b606f7ce70b7b4f55aae2e5723f45de3b81c530818c0931d7f9d0586d8",
+        "api_normalized_sha256": "66e0d3b606f7ce70b7b4f55aae2e5723f45de3b81c530818c0931d7f9d0586d8",
+        "normalized_match": true
+      },
+      {
+        "source_id": "shulchan_aruch-8b59fda9120fb9e9f49d",
+        "reference": "Shulchan Arukh, Orach Chayim 117:4",
+        "registered_text_characters": 95,
+        "api_text_characters": 92,
+        "registered_raw_sha256": "30cb1126119e55ace3d01988c91cff3efa55bfbef7e833c170273330639a2513",
+        "api_raw_sha256": "b3b318d99cab385171f0b36487b6c1164ebc5a162a53c76d400648a84e228112",
+        "registered_normalized_sha256": "b3b318d99cab385171f0b36487b6c1164ebc5a162a53c76d400648a84e228112",
+        "api_normalized_sha256": "b3b318d99cab385171f0b36487b6c1164ebc5a162a53c76d400648a84e228112",
+        "normalized_match": true
+      }
+    ]
   }
 }
