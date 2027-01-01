@@ -184,3 +184,42 @@ Run 53115505956 remains a technical success only. Its two candidate identifiers 
 - שער Blind: לא עבר. Test הציבורי אינו תחליף ל-Blind ואינו נפתח; אין שימוש ב-Blind בתהליך.
 - `training_started=false`; `model_weights_changed=false`; אין שינוי ב-main/production ואין merge.
 
+## 7. עדכון חוזה המאמן והרשאת Track 1 — 1 בינואר 2027, 12:24 UTC
+
+### 7.1 הרשאה נפרדת ל-Track 1
+נוסף הקובץ `lab/training_data/TRACK1_MIXED_SFT_PREPARATION_AUTHORIZATION_2027-01-01.json` (authorization ID: `track1-mixed-sft-preflight-authorization-20270101`).
+הוא מאשר **הכנת נתונים ו-Trainer Preflight בלבד** בענף `torah-track1-sft-rights-20270101`, ומקבע:
+- Tanach.us UXLC 2.6 build 27.7 לפי גיבוב הארכיון והייחוס הקיימים.
+- NLI Slavuta — אך ורק רשומת המקור שאושרה בנפרד: פריט `NNL_ALEPH990012632140205171`, Canvas `FL128443865`, מקטע בן 125 תווים וגיבובי התמונה/תמליל/טקסט ההשוואה.
+- מאגר משולב Artifact `18398241759`, SHA-256 `9cd7123ddb13632066eb1e5bca434a25a16e1e8946da2f4e23060a8351b8ceab`, Manifest SHA-256 `4d4ac55ad7ea6659e5f6494cb4d53ff600916f1f10b835555d59a0166aeaf46f`, וכל גיבובי הקבצים/מוני הפיצולים.
+- 15 המקורות הקודמים נשארים pending; אין קידום אוטומטי של מקור כלשהו.
+
+**הגבלות מפורשות ברשומת Track 1:** `sft_execution_authorized=false`, `lora_execution_authorized=false`, `model_weight_updates_authorized=false`, `training_execution_authorized=false`, `blind_quality_gate_passed=false`, `execution_eligible_now=false`. כמו כן, main/production/merge נשארים false. הרשומה אינה משנה את אישורי המקור הקיימים ואינה מרחיבה אותם.
+
+### 7.2 חוזה המאמן
+המאמן עודכן בשני מסלולים נפרדים:
+- **Preflight מעורב:** בודק את רשומת Track 1 החדשה, הענף, שני היקפי המקור, ה-artifact וה-manifest הקבועים, כל גיבובי הקבצים, מוני Train/Validation/Test, תחומי כל split, ואת היעדר הרחבת NLI.
+- **מסלול ביצוע מעורב:** הוגדר ב-`validate_project_training_authorization()` וב-`run_lora_training()`, אך הוא fail-closed. הוא דורש בעתיד אישור משתמש מפורש ונפרד להרצת SFT/LoRA ולעדכוני משקולות על הענף והארטיפקט המדויקים, אישור שער Blind, אימות שלמות/אי-דליפת Blind ו-SHA-256 לדוח הבדיקה. ההרשאה הנוכחית אינה עומדת בדרישות אלה ולכן מסלול הביצוע נדחה לפני GPU או טעינת מודל.
+- החוזה הישן של Tanach.us-only נשמר למסלול הקנוני; הרשומה המקורית וה-manifest ההיסטורי לא שוכתבו.
+- מקור NLI נשאר מופרד: provenance, ייחוס, מזהה פריט, Canvas ומקטע נבדקים בנפרד. אין הרשאה למקור בבלי נוסף או להרחבת המקטע.
+- בדיקות המקור ואישור הביצוע נשארים שכבות נפרדות: מקור יכול להיות מורשה להכנת/אימות מאגר בלי שהפרויקט מורשה להתחיל אימון.
+
+### 7.3 אימות CI סופי בענף החדש
+ריצת [53138037739 — success](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53138037739), על commit `603bf990b925611786cedddf0439f934642064d1`, הסתיימה בהצלחה:
+- קומפילציית Python עברה.
+- **27/27** בדיקות מאמן עברו, כולל: preflight מורשה אך execution חסום; דחיית branch שגוי; דחיית גיבוב ארטיפקט שגוי; דחיית הרחבת רשומות NLI; וקריאה ישירה ל-`run_lora_training` שנדחית לפני `run_environment_preflight`.
+- הארטיפקט `18398241759` הורד ונבדק מול SHA-256 הרשום.
+- Preflight החזיר `sft_training_preflight_passed`.
+- דוח ההרצה הציג `project_preflight_authorized=true` ו-`project_training_run_authorized=false`.
+- `training_execution_blocked_pending_dataset_execution_approval=true`, `training_execution_blocked_pending_project_approval=true`, `training_execution_blocked_pending_blind_quality_gate=true`.
+- Train 33,145; Validation 6,630; Test ציבורי 5,300. Test לא נותח; Blind פרטי לא נפתח.
+- לא הופעל `--execute`, לא בוצעה טעינת מודל/GPU, לא נוצר Adapter/optimizer, `training_started=false`, `model_weights_changed=false`.
+
+### 7.4 מצב לאחר העדכון
+- תשתית Preflight למאגר המעורב: **מוכנה ומאומתת בענף Track 1**.
+- חוזה אימון מעורב: **מוגדר בקוד אך חסום במכוון לפי ההרשאות והשערים הנוכחיים**.
+- מוכנות ביצוע: **לא קיימת כרגע**.
+- מקורות מאושרים: Tanach.us במגבלותיו; NLI Slavuta במגבלות הפריט/Canvas/125 תווים.
+- 15 הרשומות המקוריות: 15 pending, 0 approved, 0 rejected.
+- לא בוצע SFT/LoRA, לא נוצרו משקולות, ולא שונו main/production או merge.
+
