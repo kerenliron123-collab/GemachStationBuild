@@ -776,3 +776,33 @@ GitHub Actions run `53131091563` הסתיים בהצלחה:
 
 ### הצעד הבא
 לחבר את ה-loader לקריאת מרשמים מתוך runner מבודד למחקר בלבד, בלי להפעיל inference. לאחר מכן להשלים אימות מקורות/הגהה ולבנות ולנעול מניפסט split חדש; רק אחרי שכל השערים עוברים ניתן לשקול הפעלה.
+
+
+### עדכון נוסף — 1 בינואר 2027: פקודת preflight לקריאה־בלבד
+
+נוספו:
+- `lab/sentence_learning/dictalm_research_gate_preflight.py`
+- `lab/sentence_learning/test_dictalm_research_gate_preflight.py`
+
+פקודת ההרצה:
+```bash
+python lab/sentence_learning/dictalm_research_gate_preflight.py
+```
+
+הפקודה טוענת את מרשמי המחקר, בודקת את חמשת שערי המקור/Blind/split/runtime/sampling ומציגה JSON לכל אחד מ־13 המקורות. היא מציגה רק מזהה מקור וקידומת SHA בת 12 תווים, ללא טקסט מקור או SHA מלא. אין בה טעינת מודל, inference, GPU, endpoint או כתיבה.
+
+תוצאה בפועל ב-CI: `BLOCKED`, 13 מקורות, 0 מורשים, 13 חסומים, אין מניפסט split, אין מודל טעון ואין inference.
+
+### CI סופי לאחר ניקוי ה-workflow
+GitHub Actions run `53131363148` (run 18) הסתיים בהצלחה:
+- קומפילציה: PASS.
+- **47/47 בדיקות עברו, 0 failures/errors**.
+- פקודת ה-preflight קראה את המרשמים האמיתיים ואישרה 13 חסומים, 0 מורשים וללא טעינת מודל.
+- לוג: `Ran 47 tests in 0.020s`, `OK`.
+- [קישור להרצה](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131363148)
+
+קובץ העדות ומסמכי החוזה/דוח עודכנו בהתאם. ה-loader וה-CLI הם כלי מחקר לקריאה־בלבד; הם עדיין אינם מחוברים ל-`sentence_lab.py` או ל-runner שמבצע inference.
+
+כל חסמי המקור, המהדורה, ההגהה, הסמכויות וה-split נשארו. הרשאות inference פעילות 0/13, Blind פעיל 0/13, והסט החדש 0/60. חוזה ההרצה `prepared_not_activated`.
+
+לא בוצעו inference, forward, endpoint, retry, Blind, SFT/LoRA, Trainer/optimizer, GPU או שינוי משקולות. `main`/production לא שונו.
