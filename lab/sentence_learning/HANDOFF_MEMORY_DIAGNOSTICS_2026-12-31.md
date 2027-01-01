@@ -643,3 +643,44 @@ GitHub Actions run `53038780847` הסתיים ב-`success` על commit `e1ce2660
 4. לבצע final split/overlap audit לפני הפעלת ההרשאות שכבר אושרו.
 
 ה-preflight אינו מנסה localhost אוטומטית ואינו שולח completion. אין לבצע inference עד סגירת ארבעת התנאים.
+
+
+---
+
+## עדכון המשך — 1 בינואר 2027: הרשאה קשורה למקור ובדיקת CI
+
+ענף: `torah-ws2-memory-diagnostics-20261231`
+
+נוספו:
+- `lab/sentence_learning/dictalm_source_permission_gate.py`
+- `lab/sentence_learning/test_dictalm_source_permission_gate.py`
+- `.github/workflows/dictalm-source-permission-tests.yml`
+
+עודכן:
+- `dictalm_inprocess_client.py` מקושר כעת ל-`source_id`, לטקסט מקור מדויק ול-SHA-256 שמחושב מחדש מהטקסט.
+- כל prompt חייב לכלול את אותו טקסט מקור; ה-envelope כולל מזהה מקור, SHA-256 וה-scope.
+- כל בקשת inference דורשת `permission_gate.authorize(source_id, source_text_sha256)` לפני tokenization או generate.
+- שער ההרשאות מאמת רשומת מקור יחידה, scope נכון, SHA זהה, סטטוס פעיל וספירת הרשאות עקבית; דורש גם אימות חיצוני לאישור סמכות המקור, הרשאת Blind, split נעול, preflight סביבת הריצה ומדיניות sampling מקובעת.
+- כל חסר/אי-התאמה/שגיאת ספק חיצוני גורמים לדחייה.
+
+### מצב מרשם נוכחי
+13 הרשאות inference של הרמב"ם אושרו בידי המשתמש אך חסומות להפעלה:
+- `execution_allowed_count=0`
+- `inference_execution_allowed=false` לכל 13 המקורות
+- status: `user_approved_activation_blocked`
+
+לכן השער החדש דוחה כעת את כל 13 הבקשות. הוא עדיין אינו מחובר בפועל למרשמי סמכות המקור, Blind, split ו-runtime הקנוניים.
+
+### CI ותיקון תקלות
+GitHub Actions run `53128624352` נכשל:
+- Python compilation עבר.
+- בדיקות שער ההרשאות עברו.
+- בדיקות המתאם נכשלו: הטקסט המדויק לא נשמר במופע המתאם, ושתי בדיקות אימות מודל לא העבירו את שדות זיהוי המקור החדשים.
+- תיקוני קוד ובדיקות נשמרו ב-commits:
+  - `1d06d952db1bc09c6368b171092ce381758ce37d`
+  - `ba4c36baca8db36fe230d33001ad46bf4121a798`
+- עדיין לא נצפתה הרצת CI חדשה אחרי התיקונים. 25 הבדיקות מוגדרות, אך אין לסמן אותן PASS עד להרצה חוזרת מוצלחת.
+
+לא בוצעו inference, retry, Blind, SFT/LoRA, יצירת Trainer/optimizer, בדיקת GPU נוספת או שינוי משקולות. `main`/production לא השתנו.
+
+**הצעד הבא:** להריץ מחדש את workflow בדיקות ה-mock לאחר תיקוני מקור-ההרשאה; אם הוא עובר, לחבר את ספק בדיקת השער לרישומי המקור/Blind/split/runtime הקנוניים, תוך השארת כל ההרשאות לא פעילות עד שכל הדרישות יושלמו.
