@@ -226,3 +226,14 @@ Authorization ID: `track1-mixed-sft-preflight-authorization-20270101`.
 - כל ה-10 נשארים pending: עדיין לא הוכח הקישור בין revision של Wikisource לבין snapshot Sefaria, לא בוצעה השוואת טקסט/שכבות מדויקת, וחובות ייחוס/CC-BY-SA לא הוכרעו.
 
 אין שינוי בהרשאות: 15 pending, 0 approved, 0 rejected; SFT/LoRA/עדכון משקולות חסומים; Blind סגור; main/production/merge לא שונו.
+
+
+## עדכון MAM — רישיון וגרסת ייצוא (1 בינואר 2027)
+
+- חמש רשומות MAM ב-`training_rights_decisions.jsonl` כוללות כעת CC-BY-SA 4.0, הפרדה מ-GPL-3.0 של הקוד, נוסח הייחוס בעברית ובשפות אחרות, תפקידי המשתתפים, pipeline וקישור ל-snapshot.
+- מקור הנתונים: Hebrew Wikisource -> MAM-parsed/plus -> MAM-simple -> MAM-for-Sefaria.
+- נמצא tag `mam-for-sefaria-2026-12-14`: tag object `21df13d1ad423f5342a15f0d652b88e4a189b0e6`, commit `f883a439325ababfbb2b5d7d5eaba317b8f0cecb`, עם הורדת המקור לייצוא ב-2026-12-07.
+- אין receipt מתוארך שמוכיח שה-Sefaria live payload תואם לתג. צריך להשוות את חמשת שורות ה-CSV מהתג לחמשת קטעי Sefaria ולנעול revision IDs של דפי Wikisource במועד 7 בדצמבר. תחולת CC-BY-SA על אימון ומשקולות גם היא pending.
+- דו"ח מלא: `MAM_PROJECT_ATTRIBUTION_AND_SEFARIA_RELEASE_LINEAGE_2027-01-01.md`.
+
+אין שינוי בהחלטות: 15 pending, 0 approved, 0 rejected; אין הרשאת SFT/LoRA/weights; Blind סגור; main/production/merge לא שונו.
