@@ -63,7 +63,7 @@
     "generation_system_sha256": "4f78c62350d832ead6e290d0fb06e0b0e63c5391be38ebfb245f8e6068a4c62c",
     "experiment_context_sha256": "483ff5650394225d213ad3d8657bedfdcef6660c5a6bc80397e8b0c89b579189",
     "per_source_prompt_hash_manifest_path": "lab/sentence_learning/rambam_13_prompt_hashes_2026-12-31.json",
-    "per_source_prompt_hash_manifest_git_blob_sha1": "34a9e7f6c5c70e950ce4951f39f41676bd7994a6c",
+    "per_source_prompt_hash_manifest_git_blob_sha1": "34a9e7f6d9bbdad07e96e504ea173670c14b9e21",
     "per_source_prompt_hashes_prepared": true
   },
   "generation_config": {
