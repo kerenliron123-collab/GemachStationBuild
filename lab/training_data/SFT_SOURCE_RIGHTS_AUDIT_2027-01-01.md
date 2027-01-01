@@ -356,3 +356,30 @@ Run 53115505956 remains a technical success only. Its two candidate identifiers 
 `lab/training_data/NLI_CATALOG_RIGHTS_RECONCILIATION_2027-01-01.md`.
 
 **החלטות לא השתנו:** 15 pending, 0 approved, 0 rejected. לא הוכנס מקור נוסף ולא הורחבה הרשאת אימון.
+
+
+## 12. תוצאת Manifest ל-NLI — 1 בינואר 2027
+
+נוסף Workflow ייעודי לענף Track 1: [53146404303](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53146404303). הוא הרחיב את probe הישן כך שיחזיר מזהי Canvas ומזהי תמונה/שירות לכל עמוד במניפסט, בלי לבקש את תמונות העמוד עצמן. כל חמשת ה-Jobs עברו, לרבות בדיקות היחידה והעלאת הדוחות.
+
+| מזהה שנבדק | תפקיד | תוצאת HTTP | Artifact |
+|---|---|---:|---:|
+| `NNL_ALEPH001901012` | alias ירושלמי | 403 | `18403927678` |
+| `NNL_ALEPH990019010120205171` | רשומה קנונית ירושלמי | 403 | `18404002787` |
+| `NNL_ALEPH001157672` | מועמד אובייקט סריקה שולחן ערוך | 403 | `18404437553` |
+| `NNL_ALEPH002084080` | alias שולחן ערוך | 403 | `18404491579` |
+| `NNL_ALEPH990020840800205171` | רשומת זכויות קנונית שולחן ערוך | 403 | `18404272985` |
+
+בכל חמשת הדוחות: `manifest_bytes_downloaded=false`, `page_images_downloaded=false`, `training_authorized=false`, `dataset_created=false`, `model_weights_changed=false`.
+
+### פרשנות נכונה של HTTP 403
+בדף המפתחים הרשמי של הספרייה הלאומית מופיעה כעת הודעה מפורשת שתשתיות ה-API עוברות שדרוג משמעותי, ולכן כל השירותים והתוכן באתר המפתחים אינם זמינים כעת:
+https://nli-dev.webflow.io/
+
+התיעוד של Presentation API מסביר ש-403 עשוי להינתן גם בשל מגבלת זכויות, ושמניפסט תקין אמור לכלול metadata של זכויות ורשימת Canvas לפי עמוד:
+https://nli-dev.webflow.io/presentationapi
+
+לאור הודעת ההשבתה הכללית, אין לייחס את חמשת ה-403 למגבלת זכויות של פריט מסוים, ואין להסיק שאין סריקה. התוצאה נרשמת כחסם טכני של ממשק NLI: `api_unavailable_403`. יש לנסות שוב לאחר שה-API החדש יעלה או להשיג RecordId/Manifest ישירות מהספרייה.
+
+### השפעה
+אין Manifest, אין מיפוי Canvas לעמודים ואין הורדת תמונות. החלטות המקור נשארות 15 pending, 0 approved, 0 rejected; לא הורחבו הרשאות ולא בוצע אימון.
