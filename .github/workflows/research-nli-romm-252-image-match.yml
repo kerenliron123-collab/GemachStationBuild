@@ -1,0 +1,195 @@
+name: Research-only NLI Romm 252-page image matcher
+run-name: Match Sefaria Bava Metzia 27a image against all NLI canvases
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/research-nli-romm-252-image-match.yml
+
+permissions:
+  contents: read
+
+jobs:
+  match-all-canvases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image comparison library
+        run: pip install opencv-python-headless==4.10.0.84 numpy pillow
+      - name: Compare all NLI canvases to exact Sefaria Romm 27a scan
+        run: |
+          python - <<'PY'
+          import cv2
+          import hashlib
+          import json
+          import numpy as np
+          import time
+          import urllib.error
+          import urllib.request
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          from pathlib import Path
+
+          MANIFEST = "https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21215750050005171/manifest"
+          SEFARIA = "https://manuscripts.sefaria.org/vilna-romm/Bava_Metzia_27a.jpg"
+          OUT = Path("nli-romm-252-match")
+          IMG = OUT / "candidate-thumbnails"
+          OUT.mkdir(exist_ok=True)
+          IMG.mkdir(exist_ok=True)
+
+          def get_bytes(url, accept="*/*", timeout=35):
+              req = urllib.request.Request(url, headers={
+                  "User-Agent": "TorahEditorResearchLocator/1.0",
+                  "Accept": accept
+              })
+              with urllib.request.urlopen(req, timeout=timeout) as res:
+                  return res.status, res.read(), res.headers.get("Content-Type")
+
+          status, manifest_bytes, ct = get_bytes(MANIFEST, "application/json")
+          manifest = json.loads(manifest_bytes.decode("utf-8"))
+          canvases = manifest.get("sequences", [{}])[0].get("canvases", [])
+          if len(canvases) < 200:
+              raise RuntimeError(f"Expected ~252 NLI canvases; got {len(canvases)}")
+
+          status, target_bytes, ct = get_bytes(SEFARIA, "image/jpeg")
+          target_path = OUT / "sefaria-romm-27a.jpg"
+          target_path.write_bytes(target_bytes)
+          target_sha = hashlib.sha256(target_bytes).hexdigest()
+          target = cv2.imdecode(np.frombuffer(target_bytes, np.uint8), cv2.IMREAD_GRAYSCALE)
+          if target is None:
+              raise RuntimeError("Could not decode Sefaria target image")
+          target_h, target_w = target.shape
+          target_small = cv2.resize(target, (1000, int(target_h*1000/target_w))) if target_w>1000 else target
+          sift = cv2.SIFT_create(nfeatures=6000)
+          kp_t, des_t = sift.detectAndCompute(target_small, None)
+          if des_t is None:
+              raise RuntimeError("No SIFT descriptors in Sefaria target")
+
+          def label_text(value):
+              if isinstance(value, dict):
+                  return " ".join(str(x) for v in value.values() for x in (v if isinstance(v,list) else [v]))
+              if isinstance(value, list):
+                  return " ".join(str(x) for x in value)
+              return str(value or "")
+
+          def canvas_info(i, canvas):
+              imgs = canvas.get("images", [])
+              if not imgs:
+                  return None
+              resource = imgs[0].get("resource", {})
+              service = resource.get("service", {})
+              if isinstance(service, list):
+                  service = service[0] if service else {}
+              service_id = service.get("@id") or service.get("id") if isinstance(service,dict) else None
+              resource_id = resource.get("@id") or resource.get("id")
+              if service_id:
+                  url = service_id.rstrip("/") + "/full/900,/0/default.jpg"
+              elif resource_id:
+                  url = resource_id
+              else:
+                  return None
+              return {
+                  "index_zero_based":i,
+                  "page_number_one_based":i+1,
+                  "canvas_id":canvas.get("@id"),
+                  "canvas_label":canvas.get("label"),
+                  "label_text":label_text(canvas.get("label")),
+                  "resource_id":resource_id,
+                  "service_id":service_id,
+                  "image_url":url
+              }
+
+          candidates=[canvas_info(i,c) for i,c in enumerate(canvases)]
+          candidates=[c for c in candidates if c]
+          report={
+              "manifest_url":MANIFEST,
+              "manifest_http_status":status,
+              "manifest_license":manifest.get("license"),
+              "manifest_attribution":manifest.get("attribution"),
+              "manifest_title":label_text(manifest.get("label")),
+              "nli_canvas_count":len(canvases),
+              "candidate_count":len(candidates),
+              "target_image_url":SEFARIA,
+              "target_sha256":target_sha,
+              "target_dimensions":[target_w,target_h],
+              "target_sift_keypoints":len(kp_t),
+              "candidate_image_width":900,
+              "results":[],
+              "training_authorized":False,
+              "dataset_imported":False,
+              "model_weights_changed":False
+          }
+
+          def fetch_match(c):
+              name=f"canvas-{c['index_zero_based']+1:03d}.jpg"
+              path=IMG/name
+              last=None
+              for attempt in range(3):
+                  try:
+                      s,b,m=get_bytes(c["image_url"],"image/jpeg,image/*;q=0.8")
+                      path.write_bytes(b)
+                      arr=cv2.imdecode(np.frombuffer(b,np.uint8),cv2.IMREAD_GRAYSCALE)
+                      if arr is None:
+                          raise RuntimeError("Image decode failed")
+                      h,w=arr.shape
+                      resized=cv2.resize(arr,(1000,int(h*1000/w))) if w>1000 else arr
+                      kp,des=sift.detectAndCompute(resized,None)
+                      if des is None:
+                          return {**c,"download_status":s,"download_bytes":len(b),"sha256":hashlib.sha256(b).hexdigest(),"keypoints":0,"ratio_matches":0,"inliers":0,"error":"no descriptors"}
+                      matcher=cv2.BFMatcher(cv2.NORM_L2)
+                      pairs=matcher.knnMatch(des_t,des,k=2)
+                      good=[m for m,n in pairs if m.distance < 0.72*n.distance]
+                      inliers=0
+                      if len(good)>=8:
+                          src=np.float32([kp_t[m.queryIdx].pt for m in good]).reshape(-1,1,2)
+                          dst=np.float32([kp[m.trainIdx].pt for m in good]).reshape(-1,1,2)
+                          _,mask=cv2.findHomography(src,dst,cv2.RANSAC,5.0)
+                          inliers=int(mask.ravel().sum()) if mask is not None else 0
+                      return {
+                          **c,"download_status":s,"download_bytes":len(b),
+                          "sha256":hashlib.sha256(b).hexdigest(),
+                          "dimensions":[w,h],"keypoints":len(kp),
+                          "ratio_matches":len(good),"inliers":inliers,
+                          "image_file":name
+                      }
+                  except Exception as exc:
+                      last=f"{type(exc).__name__}: {exc}"
+                      time.sleep(1+attempt)
+              return {**c,"error":last}
+
+          with ThreadPoolExecutor(max_workers=10) as pool:
+              futs=[pool.submit(fetch_match,c) for c in candidates]
+              for n,fut in enumerate(as_completed(futs),1):
+                  report["results"].append(fut.result())
+                  if n%25==0:
+                      print(json.dumps({"processed":n,"total":len(candidates)}))
+          report["results"].sort(key=lambda x:(x.get("inliers",0),x.get("ratio_matches",0)),reverse=True)
+          report["top_30"]=report["results"][:30]
+          report["downloaded_count"]=sum(1 for x in report["results"] if x.get("download_status")==200)
+          (OUT/"full-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("TOP_MATCHES")
+          print(json.dumps(report["top_30"],ensure_ascii=False,indent=2))
+          print("SUMMARY")
+          print(json.dumps({
+              "canvas_count":len(canvases),
+              "candidate_count":len(candidates),
+              "downloaded_count":report["downloaded_count"],
+              "top_matches":[{"index":x["index_zero_based"],"label":x["label_text"],"inliers":x.get("inliers"),"ratio_matches":x.get("ratio_matches"),"image_url":x.get("image_url")} for x in report["top_30"][:10]],
+              "target_sha256":target_sha,
+              "manifest_license":manifest.get("license"),
+              "training_authorized":False
+          },ensure_ascii=False))
+          PY
+      - name: Upload NLI all-page image matching report
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-romm-all-252-page-match
+          path: |
+            nli-romm-252-match/full-report.json
+            nli-romm-252-match/sefaria-romm-27a.jpg
+          if-no-files-found: error
+          retention-days: 14
