@@ -42,7 +42,10 @@
     "strict_unicode_equality": false,
     "only_difference": "Hebrew gershayim U+05F4 in scan versus ASCII quote U+0022 in digital export; no lexical word difference.",
     "attribution_layer_separated": true,
-    "transcription_note": "Visual transcription checked against the full-resolution page and exact version-specific digital text; this is not represented as independent second-human sign-off."
+    "transcription_note": "Visual transcription checked against the full-resolution page and exact version-specific digital text; this is not represented as independent second-human sign-off.",
+    "transcription_text": "בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר וכן תני תנא קמיה דרב נחמן ל״ש אלא בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר",
+    "quote_normalized_comparison_text": "בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר וכן תני תנא קמיה דרב נחמן ל\"ש אלא בלוקח מן התגר אבל בלוקח מבעל הבית חייב להחזיר",
+    "normalization_rule": "For the exact scan-to-reference comparison only, normalize Hebrew gershayim U+05F4 to ASCII quote U+0022. Preserve the transcription_text as the printed scan form in the source record; strict Unicode equality is not claimed."
   },
   "rights_basis": {
     "classification": "Public Domain – Free Use",
