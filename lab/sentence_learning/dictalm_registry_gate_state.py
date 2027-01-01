@@ -48,13 +48,10 @@ class DictaLMRegistryGateStateProvider:
             row.get("source_authority_review_status") == "approved"
             and row.get("transcription_proofread") is True
             and row.get("print_scan_verified") is True
-            and row.get("inference_execution_allowed") is True
         )
 
     def _private_blind_active(self, source_id: str, source_sha: str) -> bool:
         matrix = self.source_matrix
-        decision = self._single_match(matrix.get("scope_decisions"), source_id, source_sha)
-        # _single_match is not sufficient by itself because we also bind scope.
         decisions = matrix.get("scope_decisions")
         if not isinstance(decisions, list):
             return False
