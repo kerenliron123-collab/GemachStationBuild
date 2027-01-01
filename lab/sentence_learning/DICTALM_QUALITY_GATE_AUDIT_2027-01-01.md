@@ -2,7 +2,7 @@
 **Date:** 2027-01-01  
 **Repository:** `kerenliron123-collab/GemachStationBuild`  
 **Research branch:** `torah-ws2-memory-diagnostics-20261231`  
-**Audited branch HEAD before this report commit:** `e6d98cbc73cbbe49f1ebb5d6f8b60765f19db3b2`  
+**Audited branch HEAD before this report commit:** `82e363972ed8b993c1753e464fac778f597cbf01`  
 **GPU evidence branch:** `torah-ws3-gpu-runtime-20261230`
 
 ## Safety boundary and execution status
@@ -260,8 +260,8 @@ Safety and reproducibility properties implemented:
 
 Mock-only verification:
 - Python compilation passed.
-- **7/7 unit tests passed** using fake model/tokenizer/torch objects.
-- Tests cover fail-closed authorization, model/revision/template attestation, generation parameters, generation and reviewer temperatures (0.45 and 0.05), scoped RNG seed behavior, JSON rejection, and stable/different envelope hashes.
-- No Transformers package was imported; no checkpoint was loaded; no GPU or endpoint was used; the only `generate()` invocation was on a fake model. No actual inference or forward pass occurred.
+- **8/8 unit tests passed** using fake model/tokenizer/torch objects.
+- Tests cover fail-closed authorization, model/revision/template attestation, exact `cuda:0` device pinning, model eval-mode enforcement, generation parameters, generation and reviewer temperatures (0.45 and 0.05), scoped RNG seed behavior, JSON rejection, and stable/different envelope hashes.
+- No Transformers package was imported; no checkpoint was loaded; no GPU or endpoint was used; the only `generate()` invocation was on a fake model. No actual inference or forward pass occurred. GitHub Actions returned no workflow runs for the adapter report commit; this verification is a local mock-test result, not a CI result.
 
 **Disposition:** runtime contract remains `prepared_not_activated`. FP16 on a Tesla T4 remains unverified; the historical two-T4 load artifact still records BF16 and is not relabelled. The adapter is preparation code only and must not be used until it is connected to a source-ID-aware permission guard and all source, permission and split gates pass.
