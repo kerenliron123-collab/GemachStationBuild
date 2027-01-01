@@ -254,3 +254,15 @@ Authorization ID: `track1-mixed-sft-preflight-authorization-20270101`.
 
 נשאר להשלים השוואת חמש שורות MAM CSV מה-tag מול Sefaria API החי. מקור MAM עדיין pending עד התאמה וסקירת CC-BY-SA לתרחיש האימון/משקולות.
 
+
+
+## תוצאת MAM CSV ↔ Sefaria — 1 בינואר 2027
+
+- Workflow [53149628542 — success](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53149628542); artifact `18406160468`; ZIP SHA-256 `5e0db0968cff923dae6da8d7379ed78e3c882e6ea6af2c9e000671f4ad87645f`.
+- **5/5 התאמות מדויקות:** קובצי CSV בתג MAM, Sefaria API החי והטקסט המשומר בפרויקט. בכל פריט גרסה יחידה בשם המדויק; רישיון CC-BY-SA ו-source תואמים ל-CSV. HTTP 200 בכל הבקשות.
+- SHA-256 גולמי של המקטע זהה בשלושת המקורות; הוסרו רק מעטפות HTML בקובץ CSV, והנרמול NFC + whitespace בלבד. לא נשמר תוכן פסוקים בדוח.
+- מקור הייצוא נעול גם לגרסאות Wikisource שנמשכו ב-7.12.2026 (כולל חריג יחזקאל revision 3007130).
+- דו"חות: `MAM_TAG_LIVE_SEFARIA_COMPARISON_2027-01-01.md` ו-`MAM_TAG_LIVE_SEFARIA_COMPARISON_EVIDENCE_2027-01-01.json`.
+- עדיין לא הוכח אירוע הטעינה הידני עצמו או טעינת כל 39 קובצי ה-CSV; וחוות דעת נפרדת על CC-BY-SA 4.0 לשימוש במודל/weights עדיין פתוחה.
+
+כל חמשת מקורות MAM נשארים pending. מאגר מלא: 15 pending, 0 approved, 0 rejected. אין הרשאת SFT/LoRA/weights; Blind סגור; main/production/merge לא שונו.
