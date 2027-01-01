@@ -60,3 +60,51 @@
 2. להרחיב את חוזה הביצוע רק לאחר בדיקות fail-closed ייעודיות: אימות שני מקורות בנפרד, דחיית כל מקור/מקטע נוסף, ובלימת ביצוע לפני טעינת מודל כל עוד שער האיכות או אישור הענף לא תקפים.
 3. להמשיך בסגירת 15 הרשומות לפי ראיות מקור/מהדורה/גרסה/ייחוס/רישיון. אין לקדם רשומה על סמך רישיון כללי או דמיון למקור אחר.
 
+## עדכון המשך מאומת — 1 בינואר 2027, 12:24 UTC
+
+### 1. הרשאת Track 1 נפרדת
+נוסף קובץ:
+`lab/training_data/TRACK1_MIXED_SFT_PREPARATION_AUTHORIZATION_2027-01-01.json`
+
+Authorization ID: `track1-mixed-sft-preflight-authorization-20270101`.
+
+הרשומה מאשרת בענף `torah-track1-sft-rights-20270101` רק:
+- הכנת/אימות המאגר המעורב.
+- בדיקות מאמן ו-Preflight.
+- שימוש ב-Tanach.us UXLC 2.6 build 27.7 במסגרת המקור המאושרת הקיימת.
+- שימוש במקור NLI Slavuta היחיד ובדיוק בפריט/Canvas/מקטע שאושרו.
+
+היא מקבעת את Artifact `18398241759`, SHA-256 `9cd7123ddb13632066eb1e5bca434a25a16e1e8946da2f4e23060a8351b8ceab`, Manifest SHA-256 `4d4ac55ad7ea6659e5f6494cb4d53ff600916f1f10b835555d59a0166aeaf46f`, גיבובי הקבצים, מוני הפיצולים ושני היקפי המקורות הנפרדים.
+
+**הרשאת ביצוע נשארת כבויה:** `sft_execution_authorized=false`, `lora_execution_authorized=false`, `model_weight_updates_authorized=false`, `training_execution_authorized=false`, `blind_quality_gate_passed=false`, `execution_eligible_now=false`. הרשומה גם משאירה main, production ו-merge כ-false.
+
+### 2. חוזה המאמן המעורב
+- `validate_dataset_bundle()` מאמת את המאגר המעורב מול הרשאת Track 1 הנפרדת, כולל מקור/עמוד/125 תווים, provenance, ייחוס, גיבובים וגבולות הפיצולים.
+- `validate_project_training_authorization()` ו-`run_lora_training()` קיבלו חוזה נפרד למצב המעורב.
+- מסלול ביצוע מעורב דורש בעתיד: אישור משתמש מפורש ונפרד לביצוע על הענף והארטיפקט המדויקים; הרשאת SFT/LoRA/עדכון משקולות בענף זה; שער Blind שעבר; אימות עצמאי של שלמות הבדיקה העיוורת ו-SHA-256 לדוח; סף של לפחות 20 זוגות, שיפור חיובי וגבול תחתון חיובי של רווח סמך 95%.
+- כל עוד תנאים אלה חסרים, ניסיון ביצוע נדחה לפני בדיקת GPU ולפני טעינת מודל.
+- חוזה Tanach.us-only הקודם נשאר בנפרד ואינו משמש כהיתר למאגר המעורב.
+
+### 3. בדיקות מאומתות
+ריצת [53138037739 — success](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53138037739), על commit `603bf990b925611786cedddf0439f934642064d1):
+- קומפילציית Python עברה.
+- **27/27 בדיקות מאמן עברו.**
+- בדיקות חדשות מאמתות: Preflight מאושר אך execution חסום; branch שגוי נדחה; גיבוב ארטיפקט שגוי נדחה; הרחבת מקורות NLI נדחית; ניסיון ישיר ל-`run_lora_training` נחסם לפני GPU.
+- Artifact `18398241759` הורד ואומת מול ה-SHA-256 הקבוע.
+- Preflight הסתיים ב-`sft_training_preflight_passed`.
+- הדוח הציג `project_preflight_authorized=true`, אך `project_training_run_authorized=false`.
+- חסימות dataset-execution, project-approval ו-blind-quality נשארו true.
+- Train 33,145; Validation 6,630; Test ציבורי 5,300. Test לא נותח ו-Blind פרטי לא נפתח.
+
+### 4. סטטוס ביצוע וזכויות
+- אימות מאגר מעורב: עבר בענף Track 1.
+- חוזה מאמן מעורב: קיים ומחובר; נתיב הביצוע מוגן ונשאר חסום.
+- הרשאת ביצוע: לא קיימת כרגע בענף זה.
+- מקורות: Tanach.us במגבלות המקור; NLI Slavuta במגבלות הפריט/Canvas/125 תווים בלבד.
+- 15 הרשומות הישנות: 15 pending, 0 approved, 0 rejected.
+- `training_started=false`; `model_weights_changed=false`; לא נוצר Adapter/optimizer/משקולות.
+- לא שונו main/production ולא בוצע merge.
+
+### 5. הצעד הבא
+להמשיך לסגור את 15 המקורות בעזרת ראיות פרטניות, ולסיים את שער האיכות העיוור. לאחר מכן, ורק לאחר אישור משתמש מפורש נפרד, ניתן יהיה ליצור רשומת ביצוע חדשה ומקובעת לענף ולארטיפקט. עד אז אין להפעיל `--execute` או לשנות את שערי הביצוע ל-true.
+
