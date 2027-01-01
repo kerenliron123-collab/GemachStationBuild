@@ -203,3 +203,14 @@ Authorization ID: `track1-mixed-sft-preflight-authorization-20270101`.
 - אין יבוא מקור, הרחבת רישיון, SFT/LoRA, עדכון משקולות, יצירת Adapter/optimizer או טעינת GPU.
 - Blind נשאר סגור; main/production/merge לא שונו.
 - הצעד הבא: לסגור תחילה את הראיות ברמת הסריקה והעמוד; לגבי גוגנהיימר — ליישב את פער NLI מול Sefaria; לגבי שולחן ערוך — להוכיח זהות הסריקה ולהפריד את גוף הטקסט מ-25 שכבות הפירוש.
+
+
+## עדכון IIIF של NLI — 1 בינואר 2027
+
+- הוסף Workflow ייעודי ל-Track 1: [53146404303](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53146404303). כל חמשת מזהי NLI שנבדקו החזירו HTTP 403; כל חמשת ה-Jobs עברו ובכל ארטיפקט נשמר רק status ומטא-נתוני manifest (לא התקבל manifest).
+- כל חמשת הדוחות מראים `manifest_bytes_downloaded=false` ו-`page_images_downloaded=false`. הקוד כעת תומך במפת Canvas מלאה לעמודים כאשר מניפסט תקין יתקבל.
+- דף המפתחים הרשמי של NLI מציג הודעה שהתשתיות בשדרוג וכל השירותים/התוכן באתר המפתחים אינם זמינים כעת. לכן אין לסווג את ה-403 כחסימת זכויות ספציפית או כראיה שאין סריקה; זהו חסם API כללי.
+- דו"ח מעודכן: `lab/training_data/NLI_CATALOG_RIGHTS_RECONCILIATION_2027-01-01.md`.
+- הצעד הבא: לשוב ל-IIIF אחרי הודעת NLI על חידוש השירות, או לקבל מהספרייה RecordId/Manifest ישירות. עד אז, מיפוי סריקה/עמוד נשאר pending.
+
+אין שינוי בהרשאות: 15 pending, 0 approved, 0 rejected; SFT/LoRA/עדכון משקולות חסומים; Blind סגור; main/production/merge לא שונו.
