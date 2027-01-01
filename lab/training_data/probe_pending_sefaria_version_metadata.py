@@ -246,6 +246,37 @@ def _flatten_text(value: Any) -> str:
     return ""
 
 
+def _text_shape(value: Any) -> dict[str, Any]:
+    """Describe response structure without storing the source text."""
+    if isinstance(value, str):
+        return {"type": "string", "character_count": len(value)}
+    if isinstance(value, list):
+        children = [_text_shape(item) for item in value]
+        return {
+            "type": "list",
+            "item_count": len(value),
+            "child_types": [item["type"] for item in children],
+            "child_character_counts": [item.get("character_count") for item in children],
+        }
+    return {"type": type(value).__name__}
+
+
+def _text_leaf_hashes(value: Any, path: str = "text") -> list[dict[str, Any]]:
+    """Return hashes for leaf strings; never return their content."""
+    if isinstance(value, str):
+        return [{
+            "path": path,
+            "character_count": len(value),
+            "sha256": hashlib.sha256(value.encode("utf-8")).hexdigest(),
+        }]
+    if isinstance(value, list):
+        result = []
+        for index, item in enumerate(value):
+            result.extend(_text_leaf_hashes(item, f"{path}[{index}]"))
+        return result
+    return []
+
+
 def _fetch_exact_text_hash(
     reference: str, expected_version_title: str, expected_source_sha256: str
 ) -> dict[str, Any]:
@@ -287,8 +318,10 @@ def _fetch_exact_text_hash(
                     "hash_matches_registered_source_text": False,
                     "text_character_count": None,
                 }
-            text_value = _flatten_text(matches[0].get("text"))
+            raw_text_value = matches[0].get("text")
+            text_value = _flatten_text(raw_text_value)
             text_hash = hashlib.sha256(text_value.encode("utf-8")).hexdigest()
+            leaf_hashes = _text_leaf_hashes(raw_text_value)
             return {
                 "request_url": url,
                 "http_status": response.status,
@@ -303,6 +336,11 @@ def _fetch_exact_text_hash(
                 "expected_text_sha256": expected_source_sha256,
                 "hash_matches_registered_source_text": text_hash == expected_source_sha256,
                 "text_character_count": len(text_value),
+                "text_structure": _text_shape(raw_text_value),
+                "leaf_text_hashes": leaf_hashes,
+                "any_leaf_matches_registered_source_text": any(
+                    item["sha256"] == expected_source_sha256 for item in leaf_hashes
+                ),
             }
     except HTTPError as exc:
         body = exc.read()
