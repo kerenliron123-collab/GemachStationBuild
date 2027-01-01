@@ -139,3 +139,35 @@ The Commons-hosted Volume I PDF is a later mechanical reprint scan supplied to f
 | Prayer 1:5 | 157 | not reconfirmed | Later-reprint source; printed folio and high-resolution image proof required |
 
 Do not normalize a scan-leaf index into a printed folio number. All eight Volume I passages remain pending until the exact reprint/edition is explicitly recorded and the page images are available at sufficient resolution for direct collation.
+
+## Runtime evidence reconciliation — 1 January 2027
+The archived Kaggle smoke artifact `dictalm-t4x2-model-load-smoke.json` was inspected directly. It records:
+- Model revision `5add44d6941d6ffb9eb6cc6b516f9fb4fd472494`; 1,720,574,976 parameters.
+- Two separate Tesla T4 checks, each with all checkpoint keys loaded; zero missing, unexpected, mismatched, or error keys.
+- Python 3.13.16; PyTorch `2.14.1+cu130`; Transformers `5.27.1`; the remainder of the package set is in `dictalm-t4x2-resolved-freeze.txt`.
+- The archived artifact reports BF16 parameters on both cards, `load_only=true`, and explicitly records no forward pass, no Trainer/optimizer/adapter, no dataset split loaded, and no weight change.
+
+**Precision correction:** the archived smoke artifact records BF16. A later version of `dictalm_t4x2_load_smoke.py` was changed to use native BF16 only on compute capability 8.0 or newer and FP16 otherwise; the T4 is compute capability 7.5. That later policy has not been re-run on the T4, in accordance with the instruction not to repeat GPU smoke. Therefore BF16 is the precision in the historical load artifact; FP16 is the current code-policy target for T4, but is not empirically re-verified. Do not describe FP16 as having passed the previous smoke.
+
+The model repository's config metadata reports Transformers 4.55.4; the successful historical load used Transformers 5.27.1. This difference is recorded as checkpoint metadata versus the tested runtime package, not as evidence of incompatibility. The base-load evidence is not inference evidence.
+
+### Runtime decision
+**Status: NOT LOCKED for generation.** The runtime inspection artifact records `pending_endpoint_not_provided`, with zero HTTP requests, no serving engine/version, no model list, no reported live revision and no effective generation parameters. The localhost endpoint in the client is only a code default; it is not an endpoint verification.
+
+The existing, pinned generation defaults in the model repository are:
+- `do_sample=true`
+- model-default temperature `0.6`
+- `top_p=0.95`
+- `top_k=20`
+- EOS IDs `[151645, 151643]`
+- generation-config file Git blob `935d4672a1c3de1e488bdfa7a5d08109448481b4`
+
+For a prospective in-process study, the intended explicit override set is `temperature=0.45` (matching the current sentence-lab call), `top_p=0.95`, `top_k=20`, `seed=42`, `do_sample=true`, `max_new_tokens=1800`, while preserving the pinned EOS IDs. This is a **proposed runtime contract**, not an observed effective configuration. It must be implemented and validated against the exact Transformers runtime, chat template and request serializer before any generation is enabled. The existing per-source OpenAI request-body hashes are endpoint-protocol hashes; they must not be re-labelled as hashes of an in-process request. A new canonical generation-envelope hash must be produced for each arm when the in-process adapter is ready.
+
+A real generation runtime is still unavailable: no endpoint was supplied, and the repository currently exposes only the OpenAI-compatible HTTP client. A direct in-process adapter has not yet been implemented or exercised. No inference was attempted to fill this gap.
+
+## Precise next gates
+1. Complete the per-line image collation for the five Volume IV passages and obtain higher-resolution Volume I page images or explicitly select and record the later reprint as the source edition. No source is approved until the transcription/edition evidence is complete.
+2. Implement an isolated in-process DictaLM client behind the existing experiment client interface, with pinned revision, chat-template SHA, generation-config SHA, explicit `temperature/top_p/top_k/seed/do_sample/max_new_tokens`, deterministic seed handling, and per-arm canonical envelope hashes. Test its request/config logic using mocks only; no model call, forward pass or generation during this preparation.
+3. Resolve the T4 precision policy discrepancy without repeating GPU smoke: retain the archived BF16 result as historical evidence, and do not assert the later FP16 path is empirically tested. The eventual runtime must record the actual loaded parameter dtype in its own preflight evidence.
+4. Keep the runtime and all source permissions inactive until source authority and the final split/overlap manifest pass. Then, and only then, request/activate the 13 separate Inference and 13 Blind scopes as applicable. The new 60-source set remains 0/60 fully approved.
