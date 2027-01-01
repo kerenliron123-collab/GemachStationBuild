@@ -59,9 +59,11 @@ class DictaLMInProcessConfig:
 class DictaLMInProcessClient:
     """Implements the existing complete(system, user, temperature) shape.
 
-    authorization_guard is fail-closed and is evaluated for every request.
-    It must be supplied by the research permission layer; this class does not
-    infer permission from user approval or from the presence of a model.
+    A source identity (ID + exact source text SHA-256) is bound at construction.
+    permission_gate.authorize(source_id, source_text_sha256) is evaluated for
+    every request. The gate must read the canonical permission record and
+    independent source/Blind/split/runtime gate state; prompts cannot select
+    or spoof the source permission.
 
     The model, tokenizer and torch module are injected so unit tests can use
     fakes. This class never downloads weights or creates a Trainer/optimizer.
@@ -77,7 +79,10 @@ class DictaLMInProcessClient:
         loaded_revision: str,
         loaded_precision: str,
         tokenizer_chat_template_sha256: str,
-        authorization_guard: Callable[[str, str], bool] | None = None,
+        source_id: str,
+        source_text: str,
+        source_text_sha256: str,
+        permission_gate: Any | None = None,
         config: DictaLMInProcessConfig | None = None,
     ) -> None:
         self.config = config or DictaLMInProcessConfig()
@@ -106,7 +111,16 @@ class DictaLMInProcessClient:
         self.tokenizer = tokenizer
         self.torch = torch_module
         self.model_id = self.config.model_id
-        self.authorization_guard = authorization_guard
+        if not isinstance(source_id, str) or not source_id.strip():
+            raise ValueError("A non-empty, exact source_id is required.")
+        if not isinstance(source_text, str) or not source_text:
+            raise ValueError("The exact source_text must be supplied and non-empty.")
+        computed_source_sha256 = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+        if source_text_sha256 != computed_source_sha256:
+            raise ValueError("The supplied source_text_sha256 does not match the exact source_text.")
+        self.source_id = source_id
+        self.source_text_sha256 = computed_source_sha256
+        self.permission_gate = permission_gate
         self.last_metadata: dict[str, Any] = {}
 
     def _rng_devices(self) -> list[int]:
@@ -132,9 +146,20 @@ class DictaLMInProcessClient:
         return list(sequence[prompt_token_count:])
 
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
-        if self.authorization_guard is None or not self.authorization_guard(system, user):
+        authorize = getattr(self.permission_gate, "authorize", None)
+        if not callable(authorize):
             raise PermissionError(
-                "DictaLM in-process inference is disabled: no active per-request permission gate."
+                "DictaLM in-process inference is disabled: no source-bound permission gate."
+            )
+        try:
+            authorized = authorize(self.source_id, self.source_text_sha256)
+        except Exception as exc:
+            raise PermissionError(
+                "DictaLM in-process inference is disabled: source permission check failed."
+            ) from exc
+        if authorized is not True:
+            raise PermissionError(
+                "DictaLM in-process inference is disabled for this exact source and text hash."
             )
         temperature = float(temperature)
         if not 0.0 < temperature <= 2.0:
@@ -177,6 +202,11 @@ class DictaLMInProcessClient:
             "model_revision": self.config.model_revision,
             "chat_template_sha256": self.config.chat_template_sha256,
             "generation_config_blob": self.config.generation_config_blob,
+            "source": {
+                "source_id": self.source_id,
+                "source_text_sha256": self.source_text_sha256,
+                "scope": "inference_for_new_blind_study_only",
+            },
             "messages": messages,
             "generation": {
                 **generation_kwargs,
@@ -216,6 +246,8 @@ class DictaLMInProcessClient:
 
         self.last_metadata = {
             "request_envelope_sha256": envelope_sha256,
+            "source_id": self.source_id,
+            "source_text_sha256": self.source_text_sha256,
             "model_id": self.config.model_id,
             "model_revision": self.config.model_revision,
             "chat_template_sha256": self.config.chat_template_sha256,
