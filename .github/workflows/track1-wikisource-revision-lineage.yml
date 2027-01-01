@@ -1,0 +1,38 @@
+name: Track 1 Wikisource revision lineage audit
+
+on:
+  push:
+    branches:
+      - torah-track1-sft-rights-20270101
+    paths:
+      - lab/training_data/probe_wikisource_revision_lineage.py
+      - lab/training_data/test_probe_wikisource_revision_lineage.py
+      - .github/workflows/track1-wikisource-revision-lineage.yml
+
+permissions:
+  contents: read
+
+jobs:
+  revision-lineage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-track1-sft-rights-20270101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run metadata probe tests
+        run: python -m unittest discover -s lab/training_data -p 'test_probe_wikisource_revision_lineage.py' -v
+      - name: Retrieve exact page revision histories (metadata only)
+        run: |
+          python lab/training_data/probe_wikisource_revision_lineage.py \
+            --output build/wikisource-revision-lineage/report.json
+      - name: Upload revision provenance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: track1-wikisource-revision-lineage-20270101
+          path: build/wikisource-revision-lineage/report.json
+          if-no-files-found: error
+          retention-days: 30
