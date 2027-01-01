@@ -149,7 +149,10 @@ def _load_registered_texts(repo_root: Path) -> dict[str, str]:
             item = json.loads(line)
             source_id = item.get("source_id")
             text_value = item.get("source_text")
-            if source_id in EXPECTED_SOURCE_HASHES and isinstance(text_value, str):
+            if (
+                source_id in EXPECTED_SOURCE_HASHES
+                or source_id == "torah-genesis-1-3"
+            ) and isinstance(text_value, str):
                 actual = sha256(text_value)
                 expected = EXPECTED_SOURCE_HASHES[source_id]
                 if actual != expected:
