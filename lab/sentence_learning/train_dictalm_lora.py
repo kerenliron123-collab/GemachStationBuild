@@ -40,6 +40,32 @@ AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256 = "8b0d97d557950ebd124ef0e184cbf1948b72d6f3c
 AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256 = "0031c9654057152989fe4da037c006011e86653daa9c0f0374f022e7a050bdfb"
 AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256 = "86c745d083600e77c26bfcf4934a7e9d2b37452ec1b31c2a0c7e50f87d1d4766"
 
+NLI_MIXED_DATASET_REGISTRATION_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "training_data"
+    / "NLI_MIXED_SFT_DATASET_ARTIFACT_REGISTRATION_2027-01-01.json"
+)
+AUTHORIZED_NLI_MIXED_DATASET_MODE = "tanakh_plus_nli_slavuta_bm27a1_authorized"
+AUTHORIZED_NLI_MIXED_ARTIFACT_ID = "18398241759"
+AUTHORIZED_NLI_MIXED_ARTIFACT_SHA256 = "9cd7123ddb13632066eb1e5bca434a25a16e1e8946da2f4e23060a8351b8ceab"
+AUTHORIZED_NLI_MIXED_MANIFEST_SHA256 = "4d4ac55ad7ea6659e5f6494cb4d53ff600916f1f10b835555d59a0166aeaf46f"
+AUTHORIZED_NLI_MIXED_SOURCE_GROUP_SHA256 = "b1a953632b89bcfd119b63c44388281dbd85f1c004dcccce768815a710b34218"
+AUTHORIZED_NLI_MIXED_PROVENANCE_PATH = (
+    "provenance/additional_authorized_source_provenance.jsonl"
+)
+AUTHORIZED_NLI_MIXED_SYSTEM_PROMPT = (
+    "Return only the exact Hebrew passage transcribed from the named printed Talmud source. "
+    "Preserve the printed wording and punctuation exactly. Do not normalize, paraphrase, "
+    "annotate, infer missing text, or add commentary."
+)
+AUTHORIZED_NLI_MIXED_USER_PROMPT = (
+    "Return the exact printed passage: Bava Metzia 27a:1 "
+    "(Slavuta printing, 1808–1813; National Library of Israel item "
+    "NNL_ALEPH990012632140205171)."
+)
+
+
+
 
 def _extract_validation_loss(metrics: dict[str, Any], prefix: str) -> float:
     key = f"{prefix}_loss"
@@ -203,6 +229,244 @@ def _validate_tanach_train_validation_provenance(
 # The public non-blind Test split is checked by raw digest and file presence only;
 # its examples are never parsed into the optimization rows. The independent private
 # blind holdout is not part of this artifact and is never opened by this trainer.
+def _validate_nli_mixed_train_validation_provenance(
+    root: Path,
+    rows_by_split: dict[str, list[dict[str, Any]]],
+    manifest: dict[str, Any],
+) -> dict[str, Any]:
+    """Validate the one explicitly approved NLI item and its independent artifact registration."""
+    manifest_path = root / "manifest.json"
+    manifest_sha = _sha256_file(manifest_path)
+    if manifest_sha != AUTHORIZED_NLI_MIXED_MANIFEST_SHA256:
+        raise ValueError("NLI mixed dataset manifest SHA-256 does not match its immutable registration.")
+
+    if not NLI_MIXED_DATASET_REGISTRATION_PATH.is_file():
+        raise ValueError("NLI mixed dataset artifact registration is missing.")
+    registration = json.loads(
+        NLI_MIXED_DATASET_REGISTRATION_PATH.read_text(encoding="utf-8")
+    )
+    artifact = registration.get("artifact") or {}
+    build = registration.get("build_workflow") or {}
+    registered_dataset = registration.get("dataset") or {}
+    registered_execution = registered_dataset.get("execution") or {}
+    if (
+        registration.get("schema_version") != "torah-sft-dataset-artifact-registration-v1"
+        or registration.get("registration_id") != "nli-mixed-sft-artifact-registration-20270101"
+        or registration.get("branch") != AUTHORIZED_RESEARCH_BRANCH
+        or build.get("run_id") != 53130275781
+        or build.get("conclusion") != "success"
+        or artifact.get("id") != int(AUTHORIZED_NLI_MIXED_ARTIFACT_ID)
+        or artifact.get("name") != "tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101"
+        or artifact.get("sha256") != AUTHORIZED_NLI_MIXED_ARTIFACT_SHA256
+        or registered_dataset.get("mode") != AUTHORIZED_NLI_MIXED_DATASET_MODE
+        or registered_dataset.get("manifest_sha256") != AUTHORIZED_NLI_MIXED_MANIFEST_SHA256
+        or registered_dataset.get("parent_canonical_artifact_id") != AUTHORIZED_DATASET_ARTIFACT_ID
+        or registered_dataset.get("parent_canonical_artifact_sha256") != AUTHORIZED_DATASET_ARTIFACT_SHA256
+        or registered_dataset.get("parent_canonical_manifest_sha256") != AUTHORIZED_DATASET_MANIFEST_SHA256
+        or registered_dataset.get("split_examples") != {
+            "train": 33145, "validation": 6630, "test": 5300
+        }
+        or registered_dataset.get("split_source_groups") != {
+            "train": 655, "validation": 135, "test": 116
+        }
+        or registered_dataset.get("dataset_file_sha256") != manifest.get("dataset_file_sha256")
+        or registered_execution.get("project_training_run_authorized") is not False
+        or registered_execution.get("blind_quality_gate_passed") is not False
+        or registered_execution.get("execution_eligible_now") is not False
+        or registered_execution.get("training_started") is not False
+        or registered_execution.get("model_weights_changed") is not False
+    ):
+        raise ValueError("NLI mixed dataset registration does not match the pinned source/artifact scope.")
+
+    expected_domains = {
+        "train": ["gemara_bavli", "tanakh"],
+        "validation": ["tanakh"],
+        "test": ["tanakh"],
+    }
+    if manifest.get("domains_by_split") != expected_domains:
+        raise ValueError("NLI mixed dataset domain allocation is invalid.")
+    if manifest.get("parent_canonical_artifact_id") != AUTHORIZED_DATASET_ARTIFACT_ID:
+        raise ValueError("NLI mixed dataset parent artifact ID mismatch.")
+    if manifest.get("parent_canonical_artifact_sha256") != AUTHORIZED_DATASET_ARTIFACT_SHA256:
+        raise ValueError("NLI mixed dataset parent artifact SHA-256 mismatch.")
+    if manifest.get("parent_canonical_manifest_sha256") != AUTHORIZED_DATASET_MANIFEST_SHA256:
+        raise ValueError("NLI mixed dataset parent manifest SHA-256 mismatch.")
+    if manifest.get("split_examples") != {"train": 33145, "validation": 6630, "test": 5300}:
+        raise ValueError("NLI mixed dataset split counts are invalid.")
+    if manifest.get("additional_source_example_count") != 1:
+        raise ValueError("Exactly one additional NLI example is permitted.")
+    if manifest.get("additional_source_provenance_file") != AUTHORIZED_NLI_MIXED_PROVENANCE_PATH:
+        raise ValueError("NLI mixed dataset provenance path is invalid.")
+    if manifest.get("additional_required_attributions") != ["מאוסף הספרייה הלאומית"]:
+        raise ValueError("NLI mixed dataset attribution scope is invalid.")
+
+    expected_scope = {
+        "source_id": AUTHORIZED_NLI_SLAVUTA_SOURCE_ID,
+        "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+        "catalog_record_id": "NNL_ALEPH990012632140205171",
+        "passage_canvas_id": "FL128443865",
+        "source_image_sha256": AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256,
+        "transcription_sha256": AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256,
+        "comparison_text_sha256": AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256,
+        "domain": "gemara_bavli",
+        "split": "train",
+        "example_count": 1,
+        "source_group_sha256": AUTHORIZED_NLI_MIXED_SOURCE_GROUP_SHA256,
+        "required_attribution": "מאוסף הספרייה הלאומית",
+        "execution_eligible_now": False,
+    }
+    if manifest.get("additional_authorized_source_scopes") != [expected_scope]:
+        raise ValueError("NLI mixed dataset includes an unapproved or modified source scope.")
+
+    project_authorization = json.loads(
+        PROJECT_AUTHORIZATION_PATH.read_text(encoding="utf-8")
+    )
+    authorized_sources = validate_additional_project_source_scopes(project_authorization)
+    if authorized_sources != [AUTHORIZED_NLI_SLAVUTA_SOURCE_ID]:
+        raise ValueError("NLI mixed dataset authorization is not the exact separately approved source.")
+
+    attribution_path = root / "ATTRIBUTION.txt"
+    if not attribution_path.is_file():
+        raise ValueError("NLI mixed dataset ATTRIBUTION.txt is missing.")
+    attribution_text = attribution_path.read_text(encoding="utf-8")
+    if "מאוסף הספרייה הלאומית" not in attribution_text:
+        raise ValueError("NLI source attribution is missing from ATTRIBUTION.txt.")
+
+    provenance_path = root / AUTHORIZED_NLI_MIXED_PROVENANCE_PATH
+    declared_hash = (manifest.get("dataset_file_sha256") or {}).get(
+        AUTHORIZED_NLI_MIXED_PROVENANCE_PATH
+    )
+    if (
+        not provenance_path.is_file()
+        or not isinstance(declared_hash, str)
+        or _sha256_file(provenance_path) != declared_hash
+    ):
+        raise ValueError("NLI additional-source provenance SHA-256 mismatch.")
+
+    provenance_rows = []
+    for line_number, raw in enumerate(
+        provenance_path.read_text(encoding="utf-8").splitlines(), 1
+    ):
+        if not raw.strip():
+            continue
+        try:
+            record = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"NLI provenance line {line_number}: invalid JSON.") from exc
+        if not isinstance(record, dict):
+            raise ValueError(f"NLI provenance line {line_number}: expected an object.")
+        provenance_rows.append(record)
+    if len(provenance_rows) != 1:
+        raise ValueError("Exactly one NLI additional-source provenance record is required.")
+    record = provenance_rows[0]
+
+    nli_approval = json.loads(
+        NLI_SLAVUTA_SOURCE_AUTHORIZATION_PATH.read_text(encoding="utf-8")
+    )
+    approved_text = (nli_approval.get("text_provenance") or {}).get("transcription_text")
+    if (
+        not isinstance(approved_text, str)
+        or len(approved_text) != 125
+        or hashlib.sha256(approved_text.encode("utf-8")).hexdigest()
+        != AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256
+    ):
+        raise ValueError("NLI source approval transcription is not the exact pinned 125-character passage.")
+
+    expected_prompt = [
+        {"role": "system", "content": AUTHORIZED_NLI_MIXED_SYSTEM_PROMPT},
+        {"role": "user", "content": AUTHORIZED_NLI_MIXED_USER_PROMPT},
+    ]
+    train_rows = rows_by_split.get("train", [])
+    matching_indices = [
+        index for index, row in enumerate(train_rows)
+        if row.get("prompt") == expected_prompt
+        and row.get("completion") == [{"role": "assistant", "content": approved_text}]
+    ]
+    if len(matching_indices) != 1:
+        raise ValueError("The NLI passage must occur exactly once in Train with the approved prompt.")
+    nli_index = matching_indices[0]
+    nli_row = train_rows[nli_index]
+    prompt_sha = hashlib.sha256(
+        json.dumps(nli_row["prompt"], ensure_ascii=False, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    completion_sha = hashlib.sha256(approved_text.encode("utf-8")).hexdigest()
+
+    expected_record_values = {
+        "source_id": AUTHORIZED_NLI_SLAVUTA_SOURCE_ID,
+        "domain": "gemara_bavli",
+        "reference": "Bava Metzia 27a:1",
+        "edition": "Slavuta printing, 1808–1813",
+        "catalog_record_id": "NNL_ALEPH990012632140205171",
+        "passage_canvas_id": "FL128443865",
+        "source_image_sha256": AUTHORIZED_NLI_SLAVUTA_IMAGE_SHA256,
+        "transcription_sha256": AUTHORIZED_NLI_SLAVUTA_TRANSCRIPTION_SHA256,
+        "comparison_text_sha256": AUTHORIZED_NLI_SLAVUTA_DIGITAL_TEXT_SHA256,
+        "transcription_character_count": 125,
+        "required_attribution": "מאוסף הספרייה הלאומית",
+        "source_attribution": "מאוסף הספרייה הלאומית",
+        "approval_record_id": "source-training-approval-nli-slavuta-bm27a1-20270101",
+        "split": "train",
+        "source_group_sha256": AUTHORIZED_NLI_MIXED_SOURCE_GROUP_SHA256,
+        "prompt_sha256": prompt_sha,
+        "completion_sha256": completion_sha,
+        "training_execution_authorized": False,
+        "blind_quality_gate_passed": False,
+        "dataset_import_authorized_after_dataset_controls": True,
+    }
+    for key, value in expected_record_values.items():
+        if record.get(key) != value:
+            raise ValueError(f"NLI source provenance mismatch: {key}.")
+    if record.get("transcription_text") != approved_text:
+        raise ValueError("NLI provenance transcription does not match the approved scan text.")
+    if matching_indices[0] != len(train_rows) - 1:
+        raise ValueError("The single NLI row must be isolated as the final appended Train example.")
+
+    for row in rows_by_split.get("validation", []):
+        if row.get("prompt") == expected_prompt or row.get("completion") == nli_row.get("completion"):
+            raise ValueError("NLI training example leaked into Validation.")
+
+    group_matches = {
+        split: [
+            item for item in (manifest.get("source_groups_by_split") or {}).get(split, [])
+            if isinstance(item, dict)
+            and item.get("source_group_sha256") == AUTHORIZED_NLI_MIXED_SOURCE_GROUP_SHA256
+        ]
+        for split in SPLITS
+    }
+    if len(group_matches["train"]) != 1 or group_matches["validation"] or group_matches["test"]:
+        raise ValueError("NLI source group must occur only once in Train.")
+    nli_group = group_matches["train"][0]
+    if (
+        nli_group.get("domain") != "gemara_bavli"
+        or nli_group.get("source_id") != AUTHORIZED_NLI_SLAVUTA_SOURCE_ID
+    ):
+        raise ValueError("NLI source group metadata is invalid.")
+
+    tanach_rows = list(train_rows)
+    tanach_rows.pop(nli_index)
+    tanach_provenance = _validate_tanach_train_validation_provenance(
+        root,
+        {"train": tanach_rows, "validation": rows_by_split.get("validation", [])},
+        manifest,
+    )
+    return {
+        "additional_source_ids_verified": [AUTHORIZED_NLI_SLAVUTA_SOURCE_ID],
+        "additional_source_count_verified": 1,
+        "additional_source_example_count_verified": 1,
+        "additional_source_split": "train",
+        "additional_source_provenance_verified": True,
+        "additional_source_attribution_verified": True,
+        "tanach_provenance": tanach_provenance,
+        "artifact_registration_verified": True,
+        "artifact_id": AUTHORIZED_NLI_MIXED_ARTIFACT_ID,
+        "artifact_sha256": AUTHORIZED_NLI_MIXED_ARTIFACT_SHA256,
+        "manifest_sha256": manifest_sha,
+        "public_test_content_parsed": False,
+        "blind_holdout_accessed": False,
+        "execution_eligible_now": False,
+    }
+
+
 def validate_dataset_bundle(
     dataset_dir: Path | str,
     min_train_examples: int = 10,
@@ -226,13 +490,15 @@ def validate_dataset_bundle(
         raise ValueError("Manifest does not certify source-group separation.")
 
     dataset_mode = manifest.get("dataset_mode")
-    if dataset_mode == "tanakh_only_publisher_authorized":
+    tanakh_mode = dataset_mode == "tanakh_only_publisher_authorized"
+    mixed_nli_mode = dataset_mode == AUTHORIZED_NLI_MIXED_DATASET_MODE
+    if tanakh_mode or mixed_nli_mode:
         required_tanach_fields = {
             "source_provider": "Tanach.us Inc.",
             "source_version": "UXLC 2.6",
             "source_build": "27.7",
-            "source_archive_sha256": "423469bdcc4bfe36d7666f8e76fbd02c1674d77469093c06cee9779c0fba83e3",
-            "source_index_sha256": "572ebac6d0249fbabaf808bf32377cab1b7b43fbb7ab0e6a5b2856c019a2278e",
+            "source_archive_sha256": AUTHORIZED_SOURCE_ARCHIVE_SHA256,
+            "source_index_sha256": AUTHORIZED_SOURCE_INDEX_SHA256,
             "source_book_xml_files": 39,
             "source_chapters": 929,
             "source_verses": 23213,
@@ -265,9 +531,18 @@ def validate_dataset_bundle(
         for key, expected in required_tanach_fields.items():
             if manifest.get(key) != expected:
                 raise ValueError(f"Tanach.us dataset authorization/provenance mismatch: {key}.")
-        expected_domains = {"tanakh"}
+        if tanakh_mode:
+            expected_domains_by_split = {split: {"tanakh"} for split in SPLITS}
+        else:
+            if manifest.get("parent_canonical_artifact_id") != AUTHORIZED_DATASET_ARTIFACT_ID:
+                raise ValueError("NLI mixed dataset parent canonical artifact ID mismatch.")
+            expected_domains_by_split = {
+                "train": {"tanakh", "gemara_bavli"},
+                "validation": {"tanakh"},
+                "test": {"tanakh"},
+            }
     else:
-        expected_domains = DOMAINS
+        expected_domains_by_split = {split: DOMAINS for split in SPLITS}
 
     source_groups = manifest.get("source_groups_by_split")
     if not isinstance(source_groups, dict) or set(source_groups) != set(SPLITS):
@@ -281,14 +556,17 @@ def validate_dataset_bundle(
         for entry in entries:
             digest = entry.get("source_group_sha256") if isinstance(entry, dict) else None
             domain = entry.get("domain") if isinstance(entry, dict) else None
-            if not isinstance(digest, str) or len(digest) != 64:
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
                 raise ValueError(f"Invalid source-group fingerprint in {split}.")
             if digest in hashes:
                 raise ValueError(f"Duplicate source-group fingerprint in {split}.")
             hashes.add(digest)
             domains.add(domain)
-        if domains != expected_domains:
-            raise ValueError(f"{split} must contain the approved domain set: {sorted(expected_domains)}.")
+        if domains != expected_domains_by_split[split]:
+            raise ValueError(
+                f"{split} must contain the approved domain set: "
+                f"{sorted(expected_domains_by_split[split])}."
+            )
         if manifest.get("split_source_groups", {}).get(split) != len(hashes):
             raise ValueError(f"Source-group count mismatch for {split}.")
         group_sets[split] = hashes
@@ -307,11 +585,11 @@ def validate_dataset_bundle(
     if not isinstance(split_examples, dict):
         raise ValueError("Manifest split_examples is missing or invalid.")
 
+    hashes = manifest.get("dataset_file_sha256") or {}
     for split in SPLITS:
         split_path = root / f"{split}.jsonl"
         if split == "test":
-            # Public non-blind holdout: verify its raw digest, but never parse or load
-            # test examples for optimization. Blind quality evaluation remains separate.
+            # Public non-blind Test is verified by raw digest only; its examples are never parsed.
             if not split_path.is_file():
                 raise ValueError("test.jsonl is missing; final evaluation data must be present but isolated.")
             test_count = split_examples.get("test")
@@ -319,16 +597,15 @@ def validate_dataset_bundle(
                 raise ValueError(
                     f"Invalid or insufficient manifest test example count: {test_count!r}."
                 )
-            if dataset_mode == "tanakh_only_publisher_authorized":
+            if tanakh_mode or mixed_nli_mode:
                 if manifest.get("test_split_kind") != "public_nonblind":
-                    raise ValueError("Tanach.us Test must be explicitly labelled public_nonblind.")
+                    raise ValueError("Public Test must be explicitly labelled public_nonblind.")
                 if manifest.get("test_split_is_blind") is not False or manifest.get("test_split_public") is not True:
-                    raise ValueError("Tanach.us Test visibility classification is invalid.")
+                    raise ValueError("Public Test visibility classification is invalid.")
                 if manifest.get("test_split_content_used_for_training") is not False:
-                    raise ValueError("Tanach.us Test must remain outside training data.")
+                    raise ValueError("Public Test must remain outside training data.")
                 if manifest.get("test_split_used_for_blind_quality_gate") is not False:
                     raise ValueError("Public Test cannot substitute for the separate blind quality gate.")
-                hashes = manifest.get("dataset_file_sha256") or {}
                 expected_test_sha = hashes.get("test.jsonl")
                 if not isinstance(expected_test_sha, str) or _sha256_file(split_path) != expected_test_sha:
                     raise ValueError("Raw public Test file SHA-256 mismatch.")
@@ -347,17 +624,37 @@ def validate_dataset_bundle(
             raise ValueError(f"{split} has too few examples: {len(rows)} < {minimums[split]}.")
         if _fingerprint(rows) != manifest.get("dataset_fingerprints", {}).get(split):
             raise ValueError(f"Dataset fingerprint mismatch for {split}.")
-        if dataset_mode == "tanakh_only_publisher_authorized":
-            expected_file_hash = (manifest.get("dataset_file_sha256") or {}).get(f"{split}.jsonl")
+        if tanakh_mode or mixed_nli_mode:
+            expected_file_hash = hashes.get(f"{split}.jsonl")
             if not isinstance(expected_file_hash, str) or _sha256_file(split_path) != expected_file_hash:
                 raise ValueError(f"Raw dataset file SHA-256 mismatch for {split}.")
         data[split] = rows
 
     tanach_provenance = None
-    if dataset_mode == "tanakh_only_publisher_authorized":
+    additional_source_provenance = None
+    additional_sources_in_dataset = []
+    dataset_file_hashes_verified = tanakh_mode or mixed_nli_mode
+    if tanakh_mode:
         tanach_provenance = _validate_tanach_train_validation_provenance(
             root, data, manifest
         )
+    elif mixed_nli_mode:
+        mixed_provenance = _validate_nli_mixed_train_validation_provenance(
+            root, data, manifest
+        )
+        tanach_provenance = mixed_provenance.get("tanach_provenance")
+        additional_source_provenance = mixed_provenance
+        additional_sources_in_dataset = mixed_provenance.get("additional_source_ids_verified", [])
+
+    if mixed_nli_mode:
+        expected_manifest_sha = AUTHORIZED_NLI_MIXED_MANIFEST_SHA256
+        if _sha256_file(manifest_path) != expected_manifest_sha:
+            raise ValueError("NLI mixed manifest was changed after the artifact registration.")
+        if hashes != (
+            json.loads(NLI_MIXED_DATASET_REGISTRATION_PATH.read_text(encoding="utf-8"))
+            .get("dataset", {}).get("dataset_file_sha256")
+        ):
+            raise ValueError("NLI mixed dataset file hashes differ from the immutable artifact registration.")
 
     return {
         "dataset_dir": str(root.resolve()),
@@ -371,7 +668,9 @@ def validate_dataset_bundle(
         "test_split_kind": manifest.get("test_split_kind"),
         "project_training_run_authorized": manifest.get("project_training_run_authorized") is True,
         "tanach_provenance": tanach_provenance,
-        "dataset_file_sha256_verified": dataset_mode == "tanakh_only_publisher_authorized",
+        "additional_source_provenance": additional_source_provenance,
+        "additional_sources_in_current_dataset": additional_sources_in_dataset,
+        "dataset_file_sha256_verified": dataset_file_hashes_verified,
         "manifest_sha256": _sha256_file(manifest_path),
         "dataset_integrity_verified": True,
     }
@@ -935,8 +1234,13 @@ def main() -> int:
             "project_authorization_record_path": str(args.project_authorization),
             "authorized_additional_sources": additional_sources,
             "authorized_additional_source_count": len(additional_sources),
-            "additional_sources_in_current_dataset": [],
+            "additional_sources_in_current_dataset": bundle.get("additional_sources_in_current_dataset", []),
+            "additional_source_provenance": bundle.get("additional_source_provenance"),
             "current_dataset_mode": bundle["manifest"].get("dataset_mode"),
+            "training_execution_blocked_pending_dataset_execution_approval": (
+                bundle["manifest"].get("dataset_mode") != "tanakh_only_publisher_authorized"
+                or execution_gates.get("execution_eligible_now") is not True
+            ),
             "training_execution_blocked_pending_project_approval": not project_scope_authorized,
             "blind_quality_gate_passed": execution_gates.get("blind_quality_gate_passed") is True,
             "training_execution_blocked_pending_blind_quality_gate": (
@@ -978,9 +1282,10 @@ def main() -> int:
             ))
         else:
             report["note"] = (
-                "Preflight only. Actual training remains blocked until the separate scoped "
-                "project authorization JSON is valid for --research-branch and the independent "
-                "blind quality scorecard passes with at least 20 paired sources."
+                "Preflight only. Dataset integrity does not grant execution permission. Actual training "
+                "remains blocked until the execution authorization matches this exact dataset mode, "
+                "the blind quality scorecard has at least 20 paired sources with a positive lower "
+                "95% confidence bound, and the independent blind process is authenticated."
             )
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         return 0
