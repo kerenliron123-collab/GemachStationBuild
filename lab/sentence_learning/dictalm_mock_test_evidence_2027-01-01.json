@@ -64,7 +64,11 @@
     "lora_started": false,
     "gpu_smoke_repeated": false,
     "model_weights_changed": false,
-    "production_or_main_changed": false
+    "production_or_main_changed": false,
+    "torch_imported": false,
+    "transformers_imported": false,
+    "real_model_inference": false,
+    "gpu_used": false
   },
   "current_project_disposition": {
     "inference_permission_document_status": "user_approved_activation_blocked",
@@ -74,5 +78,57 @@
     "fully_approved_new_60_source_count": 0,
     "runtime_contract_status": "prepared_not_activated",
     "canonical_provider_integration": "implemented_as_read_only_provider_interface; not yet wired into the application runtime"
+  },
+  "github_actions": {
+    "workflow_name": "DictaLM source-bound permission unit tests",
+    "run_id": 53131091563,
+    "triggering_commit": "52b8eb6f97e27253dc6fdaf168dda1ea617fbd13",
+    "job_id": 164527554070,
+    "job_name": "mock-only-unit-tests",
+    "conclusion": "success",
+    "python_version": "3.11.18",
+    "compile_step": "passed",
+    "unit_test_step": "passed",
+    "tests_run": 44,
+    "failures": 0,
+    "errors": 0,
+    "log_footer": [
+      "Ran 44 tests in 0.042s",
+      "OK"
+    ],
+    "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53131091563"
+  },
+  "read_only_loader": {
+    "path": "lab/sentence_learning/dictalm_research_gate_loader.py",
+    "test_path": "lab/sentence_learning/test_dictalm_research_gate_loader.py",
+    "loader_status": "implemented_and_ci_tested_read_only_not_wired_into_sentence_lab",
+    "required_inputs": [
+      "lab/sentence_learning/rambam_13_inference_permissions.json",
+      "lab/sentence_learning/rambam_13_source_permission_request_matrix_2026-12-31.json",
+      "lab/sentence_learning/dictalm_inprocess_runtime_contract_2027-01-01.json"
+    ],
+    "optional_final_split_manifest": "lab/sentence_learning/blind_evaluation_final_split_manifest.json",
+    "optional_manifest_present": false,
+    "historical_candidate_file_used_as_fallback": false,
+    "permission_rows_loaded": 13,
+    "user_approved_rows": 13,
+    "active_inference_rows": 0,
+    "all_13_denied_as_expected": true,
+    "source_sha_join_validation": "passed",
+    "study_id_consistency_validation": "passed",
+    "symlink_escape_validation": "passed",
+    "missing_registry_fail_closed_validation": "passed",
+    "provider_five_gate_state_for_current_project": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "exact_git_blob_ids_verified": {
+    "lab/sentence_learning/dictalm_research_gate_loader.py": "a9c18e2fdc657dd21fcf81d8cc08776d48922f15",
+    "lab/sentence_learning/test_dictalm_research_gate_loader.py": "ab5409229bcc235523262932e47042e939fb3a51",
+    ".github/workflows/dictalm-source-permission-tests.yml": "afb863d351cf6e7420a7d0a929daf025d7b2938d"
   }
 }
