@@ -1,0 +1,108 @@
+name: Validate NLI Slavuta mixed dataset with DictaLM preflight
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/nli-slavuta-mixed-trainer-preflight.yml
+      - lab/sentence_learning/train_dictalm_lora.py
+      - lab/sentence_learning/test_train_dictalm_lora.py
+      - lab/training_data/NLI_MIXED_SFT_DATASET_ARTIFACT_REGISTRATION_2027-01-01.json
+      - lab/training_data/SFT_PROJECT_EXECUTION_AUTHORIZATION_2026-12-31.json
+      - lab/training_data/NLI_SLAVUTA_BAVA_METZIA_27A1_TRAINING_AUTHORIZATION_2027-01-01.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: nli-slavuta-mixed-trainer-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: torah-ws1-sft-format-20261231
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile guarded trainer and run all focused trainer tests
+        run: |
+          python -m py_compile lab/sentence_learning/train_dictalm_lora.py lab/sentence_learning/test_train_dictalm_lora.py
+          cd lab/sentence_learning
+          python -m unittest -v test_train_dictalm_lora.py
+      - name: Verify exact registered mixed dataset artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          registration = json.loads(Path("lab/training_data/NLI_MIXED_SFT_DATASET_ARTIFACT_REGISTRATION_2027-01-01.json").read_text(encoding="utf-8"))
+          artifact_id = registration["artifact"]["id"]
+          run_id = registration["build_workflow"]["run_id"]
+          url = f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/runs/{run_id}/artifacts?per_page=100"
+          request = urllib.request.Request(url, headers={
+              "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+              "Accept": "application/vnd.github+json",
+          })
+          with urllib.request.urlopen(request) as response:
+              payload = json.load(response)
+          matches = [item for item in payload.get("artifacts", []) if item.get("id") == artifact_id]
+          assert len(matches) == 1, "Registered mixed dataset artifact ID was not found."
+          artifact = matches[0]
+          assert artifact["name"] == registration["artifact"]["name"]
+          assert artifact["expired"] is False
+          print("Registered mixed artifact ID/name/availability verified.")
+          PY
+      - name: Download the immutable NLI-inclusive dataset artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 53130275781
+          path: build/nli-mixed-artifact
+      - name: Run the DictaLM dataset integrity preflight only
+        env:
+          PYTHONPATH: lab/sentence_learning
+        run: |
+          python lab/sentence_learning/train_dictalm_lora.py \
+            --dataset-dir build/nli-mixed-artifact/tanach-plus-nli-slavuta \
+            --output-dir build/nli-mixed-preflight-output \
+            --research-branch torah-ws1-sft-format-20261231 \
+            | tee build/nli-mixed-trainer-preflight.json
+      - name: Assert validated provenance and closed execution gates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/nli-mixed-trainer-preflight.json").read_text(encoding="utf-8"))
+          assert report["status"] == "sft_training_preflight_passed"
+          assert report["train_examples"] == 33145
+          assert report["validation_examples"] == 6630
+          assert report["test_examples_verified_but_not_trained"] == 5300
+          assert report["current_dataset_mode"] == "tanakh_plus_nli_slavuta_bm27a1_authorized"
+          assert report["additional_sources_in_current_dataset"] == ["nli-slavuta-bava-metzia-27a1-1808-1813"]
+          assert report["additional_source_provenance"]["additional_source_provenance_verified"] is True
+          assert report["additional_source_provenance"]["additional_source_attribution_verified"] is True
+          assert report["additional_source_provenance"]["tanach_provenance"]["provenance_records_match_train_validation_rows"] is True
+          assert report["dataset_integrity_verified"] is True
+          assert report["dataset_file_sha256_verified"] is True
+          assert report["test_split_read_for_training"] is False
+          assert report["test_split_content_parsed"] is False
+          assert report["training_execution_blocked_pending_dataset_execution_approval"] is True
+          assert report["training_execution_blocked_pending_blind_quality_gate"] is True
+          assert report["blind_quality_gate_passed"] is False
+          assert report["training_started"] is False
+          assert report["model_weights_changed"] is False
+          assert report["additional_source_provenance"]["execution_eligible_now"] is False
+          print("MIXED DATASET PREFLIGHT VERIFIED; EXECUTION GATES CLOSED; NO TEST PARSING OR TRAINING.")
+          PY
