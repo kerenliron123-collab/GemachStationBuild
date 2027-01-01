@@ -116,10 +116,12 @@ Verified guards:
 
 **Important contract limitation:** the trainer validates the supplied scorecard's fields and numeric thresholds; it does not itself establish that the scorecard's source ratings were independently blind or authenticate the underlying evaluator evidence. That trust belongs to the separate blind-evaluation pipeline and review. This does not weaken the current fail-closed state, because the recorded scorecard does not pass and execution eligibility is false.
 
-Existing evidence (not rerun):
-- Trainer authorization CI: run 53003756091 — success; recorded suite count 18/18.
-- Full sentence-learning validation: run 53003756052 — success.
+Existing evidence (historical, not rerun):
+- Earlier trainer authorization CI: run 53003756091 — success; recorded suite count 18/18.
+- Earlier full sentence-learning validation: run 53003756052 — success.
 - Canonical immutable-artifact preflight: run 53005183926 — success; 39,774 Train/Validation provenance rows checked; public Test not parsed; no training or weight change.
+- **Current NLI-scope integration validation:** run [53128713130](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53128713130) — success. The focused trainer suite passed **21/21** tests, including exact validation of the NLI Slavuta approval record. The live canonical artifact preflight passed and confirmed the canonical dataset is still `tanakh_only_publisher_authorized`, with **zero NLI sources in its splits**; Train 33,144, Validation 6,630, and public Test 5,300 (not parsed). The blind gate remained false, `training_started=false`, and `model_weights_changed=false`.
+- A first integration run exposed a mismatch between the separately pinned approval object and the trainer's exact expected fields; the validation was corrected, and run 53128713130 passed both jobs.
 
 ## 4. Duplicate-manifest instruction
 
