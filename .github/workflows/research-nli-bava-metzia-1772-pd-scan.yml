@@ -1,0 +1,136 @@
+name: Research-only NLI 1772 Bava Metzia PD scan locator
+run-name: Locate NLI scan for item-specific Bava Metzia volume marked PD
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/research-nli-bava-metzia-1772-pd-scan.yml
+
+permissions:
+  contents: read
+
+jobs:
+  locate-pd-item-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe official NLI IIIF identifiers and create page contact sheets if available
+        run: |
+          pip install pillow
+          python - <<'PY'
+          import json, urllib.request, urllib.error, time, hashlib
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          from io import BytesIO
+
+          endpoints=[
+           ("docid_marc","https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21279231060005171/manifest"),
+           ("recordid_catalog","https://iiif.nli.org.il/IIIFv21/RecordId/NNL_ALEPH990036725220205171/manifest"),
+           ("docid_catalog","https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH990036725220205171/manifest")
+          ]
+          out=Path("nli-bm-1772")
+          thumbs=out/"thumbs"
+          out.mkdir(exist_ok=True); thumbs.mkdir(exist_ok=True)
+          def get(url, accept="application/json,*/*;q=0.8", timeout=40):
+           req=urllib.request.Request(url,headers={"User-Agent":"TorahEditorResearchLocator/1.0","Accept":accept})
+           with urllib.request.urlopen(req,timeout=timeout) as res:
+            return res.status,res.read(),res.headers.get("Content-Type")
+          def txt(label):
+           if isinstance(label,dict):
+            return " ".join(str(x) for v in label.values() for x in (v if isinstance(v,list) else [v]))
+           if isinstance(label,list): return " ".join(map(str,label))
+           return str(label or "")
+          report={
+           "nli_catalog_record":"NNL_ALEPH990036725220205171",
+           "marc_docid":"NNL_ALEPH21279231060005171",
+           "catalog_title":"מסכת בבא מציעא מן תלמוד בבלי",
+           "catalog_rights_label":"Public Domain / free commercial use per NLI item page",
+           "catalog_url":"https://www.nli.org.il/he/books/NNL_ALEPH990036725220205171/NLI",
+           "manifest_probes":[],
+           "training_authorized":False,
+           "dataset_imported":False,
+           "model_weights_changed":False
+          }
+          for key,url in endpoints:
+           x={"key":key,"url":url}
+           try:
+            status,raw,ct=get(url)
+            m=json.loads(raw.decode("utf-8"))
+            canv=m.get("sequences",[{}])[0].get("canvases",[])
+            x.update({
+             "http_status":status,"bytes":len(raw),"content_type":ct,
+             "label":m.get("label"),"license":m.get("license"),"attribution":m.get("attribution"),
+             "metadata":m.get("metadata"),"canvas_count":len(canv),
+             "first_canvases":[{"index":i,"label":c.get("label"),"id":c.get("@id")} for i,c in enumerate(canv[:15])],
+             "last_canvases":[{"index":len(canv)-15+i,"label":c.get("label"),"id":c.get("@id")} for i,c in enumerate(canv[-15:])]
+            })
+            if key=="docid_marc" and canv:
+             manifest_canvases=canv
+             def download_thumb(i,c):
+              images=c.get("images",[])
+              if not images:return None
+              res=images[0].get("resource",{})
+              svc=res.get("service",{})
+              if isinstance(svc,list):svc=svc[0] if svc else {}
+              sid=(svc.get("@id") or svc.get("id")) if isinstance(svc,dict) else None
+              rid=res.get("@id") or res.get("id")
+              image_url=(sid.rstrip("/")+"/full/500,/0/default.jpg") if sid else rid
+              if not image_url:return None
+              for attempt in range(3):
+               try:
+                _,b,_=get(image_url,"image/jpeg,image/*;q=0.8",timeout=30)
+                im=Image.open(BytesIO(b)).convert("RGB")
+                im.thumbnail((220,300))
+                name=f"page-{i+1:04d}.jpg"
+                im.save(thumbs/name,quality=84)
+                return {"index":i,"label":txt(c.get("label")),"canvas_id":c.get("@id"),
+                        "image_url":image_url,"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest(),"file":name}
+               except Exception as e:
+                if attempt==2:return {"index":i,"label":txt(c.get("label")),"error":f"{type(e).__name__}: {e}"}
+                time.sleep(1+attempt)
+             return None
+             # Download in parallel for a contact sheet; metadata and image preview only.
+             from concurrent.futures import ThreadPoolExecutor,as_completed
+             results=[]
+             with ThreadPoolExecutor(max_workers=8) as pool:
+              fut=[pool.submit(download_thumb,i,c) for i,c in enumerate(canv)]
+              for f in as_completed(fut):
+               z=f.result()
+               if z: results.append(z)
+             results.sort(key=lambda y:y["index"])
+             x["downloaded_page_previews"]=sum(1 for y in results if "file" in y)
+             x["page_preview_results"]=results
+             # Contact sheets, 5 columns by 5 rows.
+             for base in range(0,len(results),25):
+              group=results[base:base+25]
+              sheet=Image.new("RGB",(5*240,5*340),"white")
+              draw=ImageDraw.Draw(sheet)
+              for j,item in enumerate(group):
+               if "file" not in item:continue
+               im=Image.open(thumbs/item["file"]).convert("RGB")
+               col=j%5; row=j//5
+               x0=col*240; y0=row*340
+               sheet.paste(im,(x0+10,y0+28))
+               draw.text((x0+5,y0+5),f"Page {item['index']+1}: {item.get('label','')}",fill="black")
+              sheet.save(out/f"contact-{base//25+1:02d}.jpg",quality=88)
+           except urllib.error.HTTPError as e:
+            x["http_status"]=e.code
+            x["error_body"]=e.read(2000).decode("utf-8","replace")
+           except Exception as e:
+            x["error"]=f"{type(e).__name__}: {e}"
+           report["manifest_probes"].append(x)
+           print(json.dumps({"key":key,"http_status":x.get("http_status"),"label":x.get("label"),"canvas_count":x.get("canvas_count"),"license":x.get("license"),"downloaded":x.get("downloaded_page_previews"),"error":x.get("error")},ensure_ascii=False))
+          (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+      - name: Upload NLI 1772 Bava Metzia scan locator evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-bava-metzia-1772-pd-scan-locator
+          path: nli-bm-1772/*
+          if-no-files-found: error
+          retention-days: 14
