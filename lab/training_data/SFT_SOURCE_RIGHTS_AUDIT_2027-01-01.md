@@ -223,3 +223,45 @@ Run 53115505956 remains a technical success only. Its two candidate identifiers 
 - 15 הרשומות המקוריות: 15 pending, 0 approved, 0 rejected.
 - לא בוצע SFT/LoRA, לא נוצרו משקולות, ולא שונו main/production או merge.
 
+## 8. תוצאת מטא־נתוני גרסאות Sefaria עבור 15 הרשומות (1 בינואר 2027)
+
+### 8.1 מקור הבדיקה והיקפה
+בוצעה קריאה בלבד ל-`GET https://www.sefaria.org/api/texts/versions/{tref}` עבור כל אחד מ-15 המראי-מקומות, לפי חוזה ה-API הרשמי: https://developers.sefaria.org/reference/get-versions .
+דוח הראיות נשמר כארטיפקט GitHub Actions:
+- Run: [53138471873](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53138471873) — success.
+- Artifact ID: `18400567933`; name: `pending-sefaria-version-metadata-20270101`.
+- Artifact digest: `sha256:578ad8bb8988b1370f513adaf41a0cabc2cecc5aab358c610f6a4baf68eabe57`.
+- תוצאות: 15/15 בקשות HTTP 200; 15/15 כותרות גרסה מדויקות נמצאו; 15/15 רישיונות API תואמים לערך שנרשם ברשומת המקור; 0 שגיאות.
+- נשמרו מטא-נתונים בלבד וגיבובי תגובות. לא נשמר תוכן מקטעים, לא נפתח Blind, לא נקרא מאגר נתונים, ולא שונו החלטות/הרשאות.
+
+### 8.2 תוצאות לפי קבוצות
+
+| הרשומות | כותרת גרסה מדויקת ב-Sefaria | רישיון API | versionSource |
+|---|---|---|---|
+| 5 רשומות Tanakh | `Miqra according to the Masorah` | `CC-BY-SA` | Wikisource — מקרא על פי המסורה |
+| 5 רשומות Bavli | `Wikisource Talmud Bavli` | `CC-BY-SA` | Wikisource — תלמוד בבלי |
+| 4 רשומות Yerushalmi | `The Jerusalem Talmud, edition by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015` | `CC-BY` | NLI item `NNL_ALEPH001901012` |
+| רשומת Shulchan Aruch אחת | `Maginei Eretz: Shulchan Aruch Orach Chaim, Lemberg, 1893` | `Public Domain` | NLI item `NNL_ALEPH002084080` |
+
+לכל אחת מ-15 הרשומות נמצאה התאמה מדויקת של `versionTitle` וגם התאמה לערך הרישיון שנרשם במרשם. בכל הרשומות חזר `language=he`. ערך `status=locked` שחזר במטא-נתונים הוא שדה נעילת עריכה במערכת; הוא אינו כשלעצמו אישור זכויות ואינו משנה את החלטת המקור.
+
+### 8.3 מה הראיות החדשות סוגרות ומה עדיין פתוח
+
+- **Tanakh — חמש הרשומות:** כעת מזוהות באופן מדויק כגרסת Wikisource מסוימת ורישיון CC-BY-SA. זה אינו סוגר את היסטוריית התורמים, הייחוס, התאמה למהדורה מודפסת או חובות ShareAlike ביחס לתוצרי SFT/LoRA/הפצת משקולות. כולן נשארות pending.
+- **Bavli — חמש הרשומות:** כעת זוהתה הגרסה המדויקת של Wikisource Talmud Bavli ורישיון CC-BY-SA, עם `versionSource` אחיד של Wikisource. הדבר משפר את זיהוי המקור, אך אינו מוכיח את שרשרת התמלול/התורמים או פותר את שאלת שכבת הפיסוק/הסגמנטציה והחובות הנובעות ממנה. כולן נשארות pending. אישור NLI Slavuta עבור בבא מציעא אינו מועבר לרשומת Wikisource.
+- **Yerushalmi — ארבע הרשומות:** כל ארבע הפניות מחזירות את אותה מהדורת Guggenheimer, רישיון `CC-BY`, ומקור NLI `NNL_ALEPH001901012`. זהו קישור גרסה-לפריט חשוב, ויש להצליב כעת את פריט הקטלוג והסריקה לעמודים המדויקים. הוא אינו מבטל את הסתירה שתועדה מול הודעת הזכויות הישנה או את ההבדלים האורתוגרפיים בין הסריקה לייצוא. כולן נשארות pending.
+- **Shulchan Aruch:** נמצאה התאמה מדויקת בין כותרת גרסת Sefaria, רישיון `Public Domain` ו-`versionSource` של פריט NLI `NNL_ALEPH002084080`. זה סוגר את קישור המטא-נתונים בין ייצוא הגרסה לבין רשומת הקטלוג, אך לא את אימות הסריקה/עמוד בפועל, גיבוב עמוד היעד או הפרדה דטרמיניסטית בין גוף המחבר/הרמ״א לבין 25 שכבות הפירוש. הרשומה נשארת pending.
+
+### 8.4 בדיקת טקסט מדויקת — בתהליך נפרד
+נוסף ל-probe שדה `expected_source_text_sha256` לכל אחת מ-15 הרשומות, ונוספה קריאה ל-Texts v3 עם `version=hebrew|<exact versionTitle>`. הבדיקה שומרת רק:
+- SHA-256 של הטקסט שחזר;
+- מספר תווים וסוג נתון;
+- האם הגיבוב שווה לגיבוב `source_text_sha256` הרשום;
+- גיבוב תגובת ה-API.
+
+תוכן המקטע עצמו אינו נשמר בדוח. ריצת ה-Workflow המורחבת היא [53138701584](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53138701584); יש לתעד את תוצאות ה-hash רק לאחר הצלחה מלאה ואימות שה-Job של Preflight וה-Job של Sefaria רצו כ-Jobs נפרדים.
+
+### 8.5 החלטות לאחר מטא-נתוני Sefaria
+למרות 15 התאמות המטא-נתונים, לא קודמה כרגע אף רשומה ל-`approved` ולא נדחתה אף רשומה. ה-API מאמת את קיום הגרסה ואת המטא-נתונים שלה, אך אינו לבדו מוכיח זכויות תורמים, התאמה מלאה לעותק מודפס, היעדר שכבת עריכה נוספת או את ההרשאה הפרויקטלית הנדרשת.
+**סטטוס נשאר: 15 pending, 0 approved, 0 rejected.** שום מקור נוסף לא הוכנס למאגר, ושום הרשאת אימון לא הורחבה.
+
