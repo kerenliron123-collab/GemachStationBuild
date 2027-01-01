@@ -129,5 +129,5 @@ Run 53115505956 remains a technical success only. Its two candidate identifiers 
 - No pending source imported.
 - No private Blind opened.
 - No SFT/LoRA executed; no weights changed.
-- No workflow was triggered as part of this update.
+- Automated rights-review branch CI: run [53123708655](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53123708655) completed successfully. It ran rights-queue/decision-validator unit tests, rebuilt the 15-source review queue without corpus or blind-test access, validated 15-to-15 decisions with every source pending, and explicitly asserted that no training command, dataset or blind-test input was run.
 - No changes to `main`, production, or merge state.
