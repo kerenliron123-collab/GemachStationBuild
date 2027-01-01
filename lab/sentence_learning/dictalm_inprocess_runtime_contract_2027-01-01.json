@@ -14,8 +14,7 @@
       "all per-source inference and private-blind permissions must be active",
       "final split/overlap manifest must be locked",
       "actual Transformers runtime and T4 FP16 precision path remain unverified; no GPU smoke repeat is permitted",
-      "wire DictaLMSourcePermissionGate to canonical source-authority, private-Blind, split, runtime and sampling registries",
-      "re-run all 25 mock unit tests after the source-binding fixes",
+      "wire the read-only registry provider to the canonical project files through an isolated, fail-closed research loader",
       "resolve or explicitly accept post-generation JSON validation instead of constrained JSON decoding",
       "a generation preflight and real per-arm canonical envelope hashes may be recorded only after all preceding gates pass"
     ]
@@ -132,29 +131,30 @@
   },
   "runtime_adapter": {
     "implementation_path": "lab/sentence_learning/dictalm_inprocess_client.py",
-    "implementation_status": "source_bound_permission_gate_added_not_integrated",
+    "implementation_status": "source_bound_adapter_and_read_only_registry_provider_implemented_not_wired_to_application",
     "interface": "complete(system, user, temperature)",
     "model_loading": "no checkpoint loader; model/tokenizer/torch must be injected and attested by an external loader",
     "authorization": {
       "gate_module": "lab/sentence_learning/dictalm_source_permission_gate.py",
+      "registry_state_provider": "lab/sentence_learning/dictalm_registry_gate_state.py",
       "adapter_gate_method": "authorize(source_id, source_text_sha256)",
-      "checks": [
-        "exactly one matching source_id and inference scope",
-        "exact source SHA-256",
-        "global permission registry status active and count consistent",
-        "per-source explicit inference_execution_allowed=true and activation_status=active",
-        "pinned model ID/revision",
-        "empty blocking_reasons",
-        "source authority approved",
-        "private Blind scope active",
-        "final split locked",
-        "runtime preflight passed",
-        "sampling policy pinned",
-        "all training/SFT/LoRA/weight-update flags false"
+      "source_binding": {
+        "source_id_required": true,
+        "exact_source_text_required": true,
+        "source_sha256_recomputed_from_utf8": true,
+        "exact_source_text_must_appear_in_each_user_prompt": true,
+        "source_id_and_sha256_in_canonical_envelope": true
+      },
+      "five_external_gates": [
+        "source_authority_approved",
+        "private_blind_scope_active",
+        "final_split_locked",
+        "runtime_preflight_passed",
+        "sampling_policy_pinned"
       ],
-      "current_registry_disposition": "all 13 sources user-approved but blocked; execution_allowed_count=0; all 13 source-bound requests are denied",
-      "integration_status": "not_wired_to_canonical_source_authority_private_blind_split_or_runtime_registries",
-      "fail_closed_on_missing_provider_or_registry_error": true
+      "current_registry_disposition": "13 Rambam inference rows are user-approved but activation-blocked; execution_allowed_count=0; all 13 are denied",
+      "integration_status": "read-only provider accepts the canonical source matrix, runtime contract and final-split manifest; it has not yet been wired to sentence_lab.py or a production/application loader",
+      "fail_closed_on_missing_or_malformed_registry": true
     },
     "activation": "not activated; not connected to sentence_lab.py or the live source-permission registry",
     "precision": "requires an injected float16 model attestation; actual T4 FP16 remains unverified",
@@ -174,45 +174,69 @@
       "caller_sha256_must_match": true,
       "exact_source_text_must_be_in_each_user_prompt": true,
       "source_id_and_sha256_in_canonical_envelope": true
-    }
+    },
+    "provider_path": "lab/sentence_learning/dictalm_registry_gate_state.py",
+    "provider_tests_path": "lab/sentence_learning/test_dictalm_registry_gate_state.py"
   },
   "mock_test_evidence": {
+    "status": "passed_github_actions_and_local_mock_only",
+    "test_execution_status": "verified_pass",
+    "tests_defined_count": 37,
+    "tests_passed": 37,
+    "failures": 0,
+    "errors": 0,
     "test_paths": [
       "lab/sentence_learning/test_dictalm_inprocess_client.py",
-      "lab/sentence_learning/test_dictalm_source_permission_gate.py"
+      "lab/sentence_learning/test_dictalm_source_permission_gate.py",
+      "lab/sentence_learning/test_dictalm_registry_gate_state.py"
     ],
-    "tests_defined_count": 25,
-    "test_execution_status": "not_verified_after_source_binding_fixes",
-    "latest_ci_run": {
-      "run_id": 53128624352,
-      "head_sha": "7eb35f459c1b59dd234f7ec94861f3e4d1a46f53",
-      "conclusion": "failure",
-      "failing_step": "Run mock-only source permission and client tests",
-      "root_cause": "client did not retain source_text on the instance; two model-attestation tests also omitted the newly required source identity arguments",
-      "fixes_committed_after_run": [
-        "1d06d952db1bc09c6368b171092ce381758ce37d",
-        "ba4c36baca8db36fe230d33001ad46bf4121a798"
+    "github_actions": {
+      "workflow_name": "DictaLM source-bound permission unit tests",
+      "run_id": 53130197917,
+      "triggering_commit": "8929fe50fe8bbab9c7070192fdd7de366bb9f949",
+      "job_id": 164524731342,
+      "conclusion": "success",
+      "python_version": "3.11.18",
+      "python_compile": "passed",
+      "unit_tests": "37 passed; zero failures/errors",
+      "logs_footer": [
+        "Ran 37 tests in 0.004s",
+        "OK"
       ],
-      "rerun_for_fix_commits": "not yet observed",
-      "last_observed_run_id": 53128624352,
-      "last_observed_head_sha": "7eb35f459c1b59dd234f7ec94861f3e4d1a46f53",
-      "compile_step": "passed",
-      "source_permission_gate_tests": "13 passed",
-      "client_tests": "10 errors, 2 passed; failures traced to missing self.source_text assignment and two test constructors missing source identity",
-      "fixed_in_commits": [
-        "1d06d952db1bc09c6368b171092ce381758ce37d",
-        "ba4c36baca8db36fe230d33001ad46bf4121a798"
-      ],
-      "workflow_updated_commit": "62130b3d376861e912a5bf8c31cec02449ba6798",
-      "workflow_run_for_fixed_head": "not_observed",
-      "status": "failure_on_pre_fix_commit_fixes_committed_rerun_pending"
+      "workflow_url": "https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53130197917"
     },
-    "compile_status": "passed on failed run",
-    "transformers_imported": false,
-    "checkpoint_loaded": false,
-    "gpu_used": false,
-    "endpoint_requests": 0,
-    "real_model_inference": false,
-    "only_fake_model_generate_called_in_tests": true
+    "local_mirror": {
+      "status": "passed",
+      "python_version": "3.13.5",
+      "python_compile": "passed",
+      "tests_run": 37,
+      "failures": 0,
+      "errors": 0,
+      "torch_imported": false,
+      "transformers_imported": false,
+      "endpoint_requests": 0,
+      "cuda_used": false
+    },
+    "repository_blob_ids_verified_exactly": {
+      "lab/sentence_learning/dictalm_inprocess_client.py": "6754d6f66187dcfe9bcd66666629062e85551bcb",
+      "lab/sentence_learning/test_dictalm_inprocess_client.py": "f86b123a03f697b5a3accdf7b53653ff7f29c14a",
+      "lab/sentence_learning/dictalm_source_permission_gate.py": "5ec4cb2a51b8bc40d3c92839ecfb25cd2123b9b2",
+      "lab/sentence_learning/test_dictalm_source_permission_gate.py": "246a35c4dd5a96d35f02a14f1d8932519f65778b",
+      "lab/sentence_learning/dictalm_registry_gate_state.py": "cdac8d5c97b600d5b8da83bbff0f272705747dae",
+      "lab/sentence_learning/test_dictalm_registry_gate_state.py": "bb7cec0af4996a8a5c4c72945a51785427c8a68f"
+    },
+    "no_real_execution": {
+      "transformers_imported": false,
+      "torch_imported": false,
+      "checkpoint_loaded": false,
+      "gpu_used": false,
+      "endpoint_requests": 0,
+      "real_model_inference": false,
+      "blind_key_opened": false,
+      "blind_packet_generated": false,
+      "sft_started": false,
+      "lora_started": false,
+      "model_weights_changed": false
+    }
   }
 }
