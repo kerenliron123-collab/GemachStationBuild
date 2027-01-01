@@ -67,8 +67,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: tanach-plus-nli-slavuta-bm27a1-sft-preflight-20270101
-          github-token: __TOKEN__
-          repository: __REPO__
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
           run-id: 53130275781
           path: build/nli-mixed-artifact
       - name: Run the DictaLM dataset integrity preflight only
