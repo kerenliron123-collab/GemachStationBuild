@@ -18,7 +18,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: nli-slavuta-mixed-sft-dataset-\${{ github.ref }}
+  group: nli-slavuta-mixed-sft-dataset-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,8 +42,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: tanach-us-uxlc-dictalm-sft-three-way-public-test-20261231
-          github-token: \${{ github.token }}
-          repository: \${{ github.repository }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
           run-id: 52961826684
           path: build/canonical-parent
       - name: Verify canonical parent and prepare separate NLI-inclusive dataset
