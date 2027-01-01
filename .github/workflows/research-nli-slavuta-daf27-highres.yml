@@ -1,0 +1,71 @@
+name: Research-only NLI Slavuta candidate folios 27 high resolution
+run-name: Inspect NLI Bava Metzia 27 A/B scan pages at full resolution
+
+on:
+  push:
+    branches:
+      - torah-ws1-sft-format-20261231
+    paths:
+      - .github/workflows/research-nli-slavuta-daf27-highres.yml
+
+permissions:
+  contents: read
+
+jobs:
+  retrieve-candidate-folios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download neighboring folios and crop page headers
+        run: |
+          pip install pillow
+          python - <<'PY'
+          import hashlib, json, urllib.request
+          from pathlib import Path
+          from PIL import Image
+          from io import BytesIO
+
+          out=Path("slavuta-daf27-hires")
+          out.mkdir(exist_ok=True)
+          # Canvas IDs from the official NLI IIIF manifest, sequence labels 00026–00028.
+          pages=[
+           {"label":"jpg_00026_A","canvas":"FL128443858","index":50},
+           {"label":"jpg_00026_B","canvas":"FL128443865","index":51},
+           {"label":"jpg_00027_A","canvas":"FL128443872","index":52},
+           {"label":"jpg_00027_B","canvas":"FL128443885","index":53},
+           {"label":"jpg_00028_A","canvas":"FL128443894","index":54},
+           {"label":"jpg_00028_B","canvas":"FL128443901","index":55}
+          ]
+          report={"source_manifest":"https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH21184813640005171/manifest",
+                  "rights":"https://www.nli.org.il/contenteditors/pages-for-terms-of-use/public-domain-free-use",
+                  "pages":[],"training_authorized":False,"dataset_imported":False,"model_weights_changed":False}
+          for page in pages:
+           url=f"https://iiif.nli.org.il/IIIFv21/{page['canvas']}/full/max/0/default.jpg"
+           req=urllib.request.Request(url,headers={"User-Agent":"TorahEditorResearchLocator/1.0","Accept":"image/jpeg"})
+           with urllib.request.urlopen(req,timeout=60) as res:
+            body=res.read(); status=res.status
+           im=Image.open(BytesIO(body)).convert("RGB")
+           filename=f"{page['label']}.jpg"
+           im.save(out/filename,quality=95)
+           w,h=im.size
+           crop=im.crop((0,0,w,int(h*0.24)))
+           crop.save(out/f"{page['label']}-header.jpg",quality=96)
+           report["pages"].append({
+            **page,"image_url":url,"http_status":status,
+            "bytes":len(body),"sha256":hashlib.sha256(body).hexdigest(),
+            "dimensions":[w,h],"file":filename,
+            "header_crop":f"{page['label']}-header.jpg"
+           })
+          (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Upload full-resolution pages for manual folio identification
+        uses: actions/upload-artifact@v4
+        with:
+          name: nli-slavuta-daf27-highres-pages
+          path: slavuta-daf27-hires/*
+          if-no-files-found: error
+          retention-days: 14
