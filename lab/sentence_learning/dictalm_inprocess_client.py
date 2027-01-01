@@ -119,6 +119,7 @@ class DictaLMInProcessClient:
         if source_text_sha256 != computed_source_sha256:
             raise ValueError("The supplied source_text_sha256 does not match the exact source_text.")
         self.source_id = source_id
+        self.source_text = source_text
         self.source_text_sha256 = computed_source_sha256
         self.permission_gate = permission_gate
         self.last_metadata: dict[str, Any] = {}
