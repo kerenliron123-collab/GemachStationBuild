@@ -155,6 +155,21 @@ def _load_registered_texts(repo_root: Path) -> dict[str, str]:
                 if actual != expected:
                     raise ValueError(f"Preserved source text SHA mismatch for {source_id} at {path.name}:{line_number}")
                 result[source_id] = text_value
+    # Genesis 1:3 is stored under its original preservation-review ID.
+    # The candidate queue uses a separate dated alias; map it only after the
+    # exact source-text SHA-256 matches the pinned expected hash.
+    genesis_review_id = "torah-genesis-1-3"
+    genesis_candidate_id = "tanakh-genesis-1-3-additional-20261224"
+    if genesis_review_id in result and genesis_candidate_id not in result:
+        preserved = result[genesis_review_id]
+        if preserved["source_text_sha256"] != EXPECTED_SOURCE_HASHES[genesis_candidate_id]:
+            raise ValueError("Genesis 1:3 preservation-review text does not match the pinned candidate SHA-256.")
+        result[genesis_candidate_id] = {
+            **preserved,
+            "queue_file": "pending_source_preservation_reviews.jsonl",
+            "source_id_alias": genesis_review_id,
+        }
+
     missing = sorted(set(EXPECTED_SOURCE_HASHES) - set(result))
     if missing:
         raise ValueError("Missing preserved source text for: " + ", ".join(missing))
