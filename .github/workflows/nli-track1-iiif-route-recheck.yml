@@ -1,0 +1,84 @@
+name: Recheck NLI IIIF Presentation API routes (Track 1)
+
+on:
+  push:
+    branches:
+      - torah-track1-sft-rights-20270101
+    paths:
+      - .github/workflows/nli-track1-iiif-route-recheck.yml
+      - lab/training_data/probe_nli_iiif_manifest.py
+      - lab/training_data/test_probe_nli_iiif_manifest.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  manifest-route-probe:
+    concurrency:
+      group: nli-track1-iiif-route-recheck-${{ github.ref }}-${{ matrix.docid }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        docid:
+          - NNL_ALEPH001901012
+          - NNL_ALEPH990019010120205171
+          - NNL_ALEPH001157672
+          - NNL_ALEPH002084080
+          - NNL_ALEPH990020840800205171
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile probe and run route/fail-closed tests
+        run: |
+          python -m py_compile lab/training_data/probe_nli_iiif_manifest.py lab/training_data/test_probe_nli_iiif_manifest.py
+          python -m unittest discover -s lab/training_data -p 'test_probe_nli_iiif_manifest.py' -v
+      - name: Probe all documented Presentation API routes (metadata only)
+        env:
+          NLI_DOCID: ${{ matrix.docid }}
+        run: |
+          mkdir -p build/nli-track1-route-recheck
+          python lab/training_data/probe_nli_iiif_manifest.py \
+            --docid "$NLI_DOCID" \
+            --output "build/nli-track1-route-recheck/$NLI_DOCID.json"
+      - name: Assert route evidence is metadata-only and grants no rights
+        env:
+          NLI_DOCID: ${{ matrix.docid }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("build/nli-track1-route-recheck") / f"{os.environ['NLI_DOCID']}.json"
+          reports = json.loads(path.read_text(encoding="utf-8"))
+          assert len(reports) == 1
+          report = reports[0]
+          assert report["docid"] == os.environ["NLI_DOCID"]
+          assert len(report.get("attempts", [])) <= 4
+          assert report["page_images_downloaded"] is False
+          assert report["training_authorized"] is False
+          assert report["dataset_created"] is False
+          assert report["model_weights_changed"] is False
+          assert report["record_id_verified"] is False
+          print(json.dumps({
+              "docid": report["docid"],
+              "status": report["status"],
+              "attempts": report.get("attempts", []),
+              "canvas_count": report.get("canvas_count"),
+              "rights_metadata_present": bool(report.get("rights_metadata")),
+              "page_images_downloaded": report["page_images_downloaded"],
+          }, ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nli-track1-route-recheck-${{ matrix.docid }}
+          path: build/nli-track1-route-recheck/${{ matrix.docid }}.json
+          if-no-files-found: error
+          retention-days: 30
