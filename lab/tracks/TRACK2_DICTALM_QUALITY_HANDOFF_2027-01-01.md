@@ -415,3 +415,25 @@ Commits:
 
 ### הצעד הבא
 לבדוק שוב את Run #16 לאחר סיומו. רק לאחר יצירת Artifact יש לבדוק חזותית את התמונות בפועל. אם עמוד אינו מציג במפורש את המסכת, הפרק ותחילת המשנה הנדרשת — לפסול אותו ולא להשתמש בו לנוסח, SHA או split audit.
+
+
+---
+
+## מקורות עזר נוספים של Internet Archive לעמודי הסריקה — 2 בינואר 2027
+
+דף הפריט עצמו נפתח ונבדק. מעבר ל-PDF ולקובץ OCR הטקסטואלי, הוא מציג גם:
+- OCR באנגלית/עברית עם זיהוי שפה `he`, Tesseract 5.0.0, 727 עמודים.
+- קובץ OCR PAGE INDEX בפורמט gzip:  
+  https://archive.org/download/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892_hocr_pageindex.json.gz
+- קובץ PAGE NUMBERS JSON:  
+  https://archive.org/download/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892_page_numbers.json
+- קובץ HOCR מלא:  
+  https://archive.org/download/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892_hocr.html
+- ארכיון תמונות עמודי JP2:  
+  https://archive.org/download/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892_jp2.zip
+
+דף הפריט: https://archive.org/details/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892
+
+הקבצים הללו הם נתיבי גישה/אינדוקס בלבד. הם לא נמשכו או נבדקו מבחינת מיפוי מספרי עמודי PDF, ולא מחליפים תמונות מקור. ה-HOCR וה-PAGE INDEX עשויים לאפשר איתור מהיר יותר של אזור העמוד, אך יש לקשור כל עמוד בפועל לתמונת PDF/JP2 של אותו עותק לפני אישור מראה מקום. אין להשתמש בטקסט OCR כנוסח המאושר.
+
+Run #16 (`53340076174`) ממשיך לבצע OCR ישיר על תמונות ה-PDF של Commons, כדי למנוע תלות בסדר העמודים של קובצי OCR אחרים. אם יופק artifact ממנו, הוא ייבדק ראשון; מקורות העזר נשמרים כחלופה בלבד.
