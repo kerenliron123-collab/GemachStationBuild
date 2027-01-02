@@ -2,7 +2,11 @@ import unittest
 from urllib.error import HTTPError
 from io import BytesIO
 
-from probe_nli_iiif_manifest import fetch_manifest, manifest_url_candidates
+from probe_nli_iiif_manifest import (
+    fetch_manifest,
+    manifest_url_candidates,
+    _invalid_manifest_diagnostics,
+)
 
 
 class NliManifestTests(unittest.TestCase):
@@ -81,6 +85,18 @@ class NliManifestTests(unittest.TestCase):
         self.assertEqual(result["status"], "nli_iiif_no_resolvable_manifest")
         self.assertEqual(result["attempts"][0]["status"], "invalid_manifest_no_canvases")
         self.assertFalse(result["manifest_bytes_downloaded"])
+
+    def test_invalid_manifest_diagnostics_keep_only_safe_shape_and_error_fields(self):
+        details = _invalid_manifest_diagnostics({
+            "@type": "sc:Collection",
+            "label": {"@value": "NLI no manifest"},
+            "message": "No presentation object was found.",
+            "internal_payload": "must not be copied",
+        })
+        self.assertEqual(details["response_type"], "sc:Collection")
+        self.assertIn("internal_payload", details["response_top_level_keys"])
+        self.assertEqual(details["response_error_fields"]["message"], "No presentation object was found.")
+        self.assertNotIn("internal_payload", details["response_error_fields"])
 
     def test_non_nli_id_rejected(self):
         with self.assertRaises(ValueError):
