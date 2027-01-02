@@ -68,92 +68,128 @@ def _canvas_page_record(canvas: dict[str, Any], index: int) -> dict[str, Any]:
     }
 
 
-def fetch_manifest(docid: str, fetcher: Callable[[str], dict[str, Any]] | None = None) -> dict[str, Any]:
-    if not docid.startswith("NNL_ALEPH"):
+def manifest_url_candidates(identifier: str) -> list[dict[str, str]]:
+    """Return the documented Presentation API routes.
+
+    Catalog identifiers are RecordId *candidates* until NLI Search API metadata
+    or direct NLI confirmation establishes their RecordId value.
+    """
+    if not identifier.startswith("NNL_ALEPH"):
         raise ValueError("Expected an NLI NNL_ALEPH identifier")
-    url = f"https://iiif.nli.org.il/IIIFv21/DOCID/{docid}/manifest"
-    if fetcher is None:
-        def fetcher(target: str) -> dict[str, Any]:
-            req = urllib.request.Request(target, headers={"User-Agent": UA, "Accept": "application/ld+json, application/json"})
-            with urllib.request.urlopen(req, timeout=45) as response:
-                if getattr(response, "status", 200) != 200:
-                    raise RuntimeError(f"NLI IIIF returned HTTP {response.status}")
-                return json.loads(response.read().decode("utf-8"))
-    try:
-        manifest = fetcher(url)
-    except HTTPError as exc:
-        return {
-            "status": "nli_iiif_access_denied" if exc.code == 403 else "nli_iiif_http_error",
-            "docid": docid,
-            "manifest_url": url,
-            "http_status": exc.code,
-            "error": str(exc),
-            "manifest_bytes_downloaded": False,
-            "page_images_downloaded": False,
-            "training_authorized": False,
-            "dataset_created": False,
-            "model_weights_changed": False,
-        }
-    except URLError as exc:
-        return {
-            "status": "nli_iiif_network_error",
-            "docid": docid,
-            "manifest_url": url,
-            "error": str(exc),
-            "manifest_bytes_downloaded": False,
-            "page_images_downloaded": False,
-            "training_authorized": False,
-            "dataset_created": False,
-            "model_weights_changed": False,
-        }
+    return [
+        {"route": "record_id_candidate_https", "identifier_type": "unverified_record_id_candidate",
+         "url": f"https://iiif.nli.org.il/IIIFv21/{identifier}/manifest"},
+        {"route": "record_id_candidate_http", "identifier_type": "unverified_record_id_candidate",
+         "url": f"http://iiif.nli.org.il/IIIFv21/{identifier}/manifest"},
+        {"route": "docid_https", "identifier_type": "primo_docid",
+         "url": f"https://iiif.nli.org.il/IIIFv21/DOCID/{identifier}/manifest"},
+        {"route": "docid_http", "identifier_type": "primo_docid",
+         "url": f"http://iiif.nli.org.il/IIIFv21/DOCID/{identifier}/manifest"},
+    ]
+
+
+def _manifest_canvas_list(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     sequences = manifest.get("sequences") or []
-    canvases = []
-    if sequences:
-        canvases = sequences[0].get("canvases") or []
+    canvases = sequences[0].get("canvases") or [] if sequences else []
     if not canvases:
         canvases = manifest.get("items") or []
-    if not canvases:
-        raise ValueError(f"NLI returned no canvases for {docid}")
-    first = canvases[0]
-    last = canvases[-1]
-    page_map = [_canvas_page_record(canvas, index) for index, canvas in enumerate(canvases)]
-    images = first.get("images") or []
-    image_service = ""
-    image_resource = ""
-    if images:
-        resource = images[0].get("resource") or {}
-        image_resource = resource.get("@id") or resource.get("id") or ""
-        services = resource.get("service") or []
-        if isinstance(services, dict):
-            services = [services]
-        if services:
-            image_service = services[0].get("@id") or services[0].get("id") or ""
-    metadata = []
-    for item in manifest.get("metadata") or []:
-        metadata.append({"label": _label(item.get("label")), "value": _label(item.get("value"))})
-    return {
-        "status": "nli_iiif_manifest_retrieved",
-        "docid": docid,
-        "manifest_url": url,
-        "manifest_label": _label(manifest.get("label")),
-        "manifest_type": manifest.get("@type") or manifest.get("type"),
-        "canvas_count": len(canvases),
-        "canvas_page_map": page_map,
-        "first_canvas_label": _label(first.get("label")),
-        "last_canvas_label": _label(last.get("label")),
-        "first_canvas_id": first.get("@id") or first.get("id"),
-        "last_canvas_id": last.get("@id") or last.get("id"),
-        "first_image_resource": image_resource,
-        "first_image_service": image_service,
-        "metadata": metadata,
-        "rights_metadata": manifest.get("license") or manifest.get("rights") or None,
-        "manifest_bytes_downloaded": True,
-        "page_images_downloaded": False,
-        "training_authorized": False,
-        "dataset_created": False,
-        "model_weights_changed": False,
-    }
+    return canvases
 
+
+def fetch_manifest(
+    docid: str,
+    fetcher: Callable[[str], dict[str, Any]] | None = None,
+    timeout_seconds: int = 12,
+) -> dict[str, Any]:
+    """Try official RecordId and DOCID routes; never fetch page images."""
+    candidates = manifest_url_candidates(docid)
+    attempts: list[dict[str, Any]] = []
+
+    for candidate in candidates:
+        url = candidate["url"]
+        try:
+            if fetcher is not None:
+                manifest = fetcher(url)
+                status = 200
+                final_url = url
+            else:
+                req = urllib.request.Request(
+                    url,
+                    headers={"User-Agent": UA, "Accept": "application/ld+json, application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=timeout_seconds) as response:
+                    status = getattr(response, "status", 200)
+                    final_url = response.geturl()
+                    if status < 200 or status >= 300:
+                        raise RuntimeError(f"Unexpected HTTP status {status}")
+                    manifest = json.loads(response.read().decode("utf-8"))
+        except HTTPError as exc:
+            attempts.append({
+                "route": candidate["route"], "identifier_type": candidate["identifier_type"],
+                "url": url, "http_status": exc.code, "status": "http_error",
+            })
+            continue
+        except (URLError, TimeoutError, OSError) as exc:
+            attempts.append({
+                "route": candidate["route"], "identifier_type": candidate["identifier_type"],
+                "url": url, "status": "network_error", "error": str(exc),
+            })
+            continue
+        except (json.JSONDecodeError, UnicodeDecodeError, RuntimeError) as exc:
+            attempts.append({
+                "route": candidate["route"], "identifier_type": candidate["identifier_type"],
+                "url": url, "status": "invalid_response", "error": str(exc),
+            })
+            continue
+
+        canvases = _manifest_canvas_list(manifest) if isinstance(manifest, dict) else []
+        if not canvases:
+            attempts.append({
+                "route": candidate["route"], "identifier_type": candidate["identifier_type"],
+                "url": url, "final_url": final_url, "status": "invalid_manifest_no_canvases",
+                "http_status": status,
+            })
+            continue
+
+        first, last = canvases[0], canvases[-1]
+        page_map = [_canvas_page_record(canvas, index) for index, canvas in enumerate(canvases)]
+        metadata = [
+            {"label": _label(item.get("label")), "value": _label(item.get("value"))}
+            for item in (manifest.get("metadata") or [])
+        ]
+        attempts.append({
+            "route": candidate["route"], "identifier_type": candidate["identifier_type"],
+            "url": url, "final_url": final_url, "http_status": status, "status": "success",
+        })
+        return {
+            "status": "nli_iiif_manifest_retrieved", "docid": docid,
+            "identifier_type_used": candidate["identifier_type"], "record_id_verified": False,
+            "manifest_route_used": candidate["route"], "manifest_url": url, "final_url": final_url,
+            "manifest_label": _label(manifest.get("label")),
+            "manifest_type": manifest.get("@type") or manifest.get("type"),
+            "canvas_count": len(canvases), "canvas_page_map": page_map,
+            "first_canvas_label": _label(first.get("label")), "last_canvas_label": _label(last.get("label")),
+            "first_canvas_id": first.get("@id") or first.get("id"),
+            "last_canvas_id": last.get("@id") or last.get("id"),
+            "metadata": metadata, "rights_metadata": manifest.get("license") or manifest.get("rights") or None,
+            "attempts": attempts, "manifest_bytes_downloaded": True, "page_images_downloaded": False,
+            "training_authorized": False, "dataset_created": False, "model_weights_changed": False,
+        }
+
+    statuses = [item.get("http_status") for item in attempts]
+    if attempts and all(status == 403 for status in statuses):
+        final_status = "nli_iiif_access_denied"
+    elif any(item.get("status") == "network_error" for item in attempts):
+        final_status = "nli_iiif_network_error"
+    else:
+        final_status = "nli_iiif_no_resolvable_manifest"
+    return {
+        "status": final_status, "docid": docid,
+        "manifest_url_candidates": [item["url"] for item in candidates],
+        "attempts": attempts, "manifest_bytes_downloaded": False, "page_images_downloaded": False,
+        "record_id_verified": False, "training_authorized": False,
+        "dataset_created": False, "model_weights_changed": False,
+    }
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
