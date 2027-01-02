@@ -108,3 +108,27 @@ Because the library's developer site currently announces general API unavailabil
 - Do not download images or infer page mapping until a valid manifest and rights metadata are obtained.
 
 This result adds no source approval and does not change the pending decisions.
+
+
+## 6. Current official Presentation API routes and recheck plan — 2 January 2027
+
+The official NLI Presentation API documentation is currently accessible on the NLI domain:
+https://www.nli.org.il/he/research-and-teach/open-library/presentation-api
+
+It documents two distinct IIIF Presentation 2 manifest address patterns:
+1. Primary: `http://iiif.nli.org.il/IIIFv21/{RecordId}/manifest`. The documentation says the `RecordId` is returned by the NLI Search API in its `RecordId` field.
+2. Secondary: `http://iiif.nli.org.il/IIIFv21/DOCID/{DOCID}/manifest`. The `DOCID` is the Primo identifier supplied by Search API under `Identifier`.
+
+This matters because the earlier 1 January workflow tested only the HTTPS DOCID form. It did not test the documented primary RecordId route or the documented HTTP scheme. The catalog strings in this project's source ledger are Primo/NLI identifiers; they are therefore treated as unverified RecordId candidates until a Search API response or NLI confirmation maps them to a RecordId.
+
+A new Track 1 probe and workflow have been added. For each of the five existing NLI identifiers, it tests the HTTPS and HTTP variants of both documented routes, records the response and redirect status, and, only if a valid manifest is returned, extracts manifest metadata and Canvas/page locators. The probe does not request image bytes. Every output explicitly keeps `record_id_verified=false`, `page_images_downloaded=false`, `training_authorized=false`, `dataset_created=false` and `model_weights_changed=false`.
+
+The Search API documentation states that an API key is required for Search API access. No verified RecordId-to-catalog mapping is currently recorded for these candidates. If direct manifest attempts remain unavailable, the next authoritative fallback is to obtain the Search API RecordId (using an authorized API key) or request the exact Manifest URL/RecordId from NLI staff. A catalog alias or successful bibliographic redirect is not a substitute.
+
+The old 1 January reference to a general outage on the former developer-site homepage is retained only as historical context. It is not treated as proof of the present operational state: the active NLI documentation is now accessible, and the new route-matrix run is the relevant current test.
+
+### Rights decisions remain independent of API status
+
+- A returned Manifest and rights metadata could help connect a catalog record to the scanned object and page canvases; it would not by itself resolve all copyright in an edition, translation or commentary.
+- HTTP 403 is recorded as an access result, not as a copyright determination, unless item-specific rights metadata or an authoritative NLI statement establishes that reason.
+- No page image is to be downloaded until the Manifest and its rights metadata have been reviewed and the relevant scope is documented.
