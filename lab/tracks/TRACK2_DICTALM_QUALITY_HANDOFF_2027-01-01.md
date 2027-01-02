@@ -274,3 +274,47 @@ https://archive.org/stream/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892/Mi
 
 ### הצעד הבא
 להשיג את קובץ הסריקה או תמונות העמוד מתוך מקור PDM באמצעות נתיב הורדה/תצוגה שאינו חסום, לחלץ את שלושת העמודים, לאמת חזותית כל מראה מקום, ורק לאחר מכן לתמלל, להגיה ולחשב SHA-256 נפרד. לאחר מכן יש להריץ split audit חדש על שלושת הנוסחים המאומתים ולפתור את כל ארבע ההרשאות לכל מקור. אין לפתוח Blind לפני השלמת 20/20 זוגות מורשים ובאותו פרוטוקול CPU/GGUF.
+
+
+---
+
+## תהליך אחזור תמונות PDM — הוכן בענף, ממתין להרצה | 2 בינואר 2027
+
+### אימות מקור הסריקה
+- דף הפריט ב-Internet Archive נפתח ואומת: `Mishnah Tohorot with commentary by Maimonides, ed. and trans. Joseph Derenbourg`, ברלין 1887–1892; הפריט מציג Public Domain Mark 1.0, סריקה שחור-לבן של שלושת הכרכים, 727 עמודים, וכן אפשרות הורדת PDF וקובצי עמודים מעובדים.
+- קישור פריט: https://archive.org/details/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892
+- עותק Commons המתאים: https://commons.wikimedia.org/wiki/File:Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf
+- קובץ PDF ישיר של עותק Commons: https://upload.wikimedia.org/wikipedia/commons/9/9f/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf
+- דף Commons עצמו מציג במפורש Public Domain Mark 1.0, והעמוד הראשי של Internet Archive מציג אותו שימוש/רישוי. זהו אימות מטא-נתונים של העותק; אין להסיק מכך שהמועמדים כבר קיבלו אישור שימוש בניסוי.
+
+### תהליך טכני שנוסף לענף המחקר
+נוספו שני קבצים:
+1. `lab/tracks/retrieve_derenbourg_scan_pages.py` — מוריד את PDF ה-PDM בלבד, בודק שמספר העמודים 727, סורק את שכבת הטקסט המוטמעת כדי לאתר את שלושת מראי המקום, ומייצא כל עמוד מועמד כתמונת JPEG עם SHA-256 לתמונה ו-manifest.
+2. `.github/workflows/track2-scan-page-retrieval.yml` — workflow מוגבל לענף `torah-track2-dictalm-quality-20270101`, להרצת CPU בלבד; אינו קורא קורפוס, תוצאות ניסוי, דוחות מוצפנים, Blind keys או משקולות. הוא מעלה רק תמונות עמוד מועמדות ו-manifest כ-artifact, ואינו מעלה את ה-PDF המלא.
+
+Commits:
+- Helper script: `783308a953f792fdc0f56715488c1d168f0e76da`
+- Workflow: `cba0946f3b09a429c455bd8b99c537032f29c240`
+
+### מצב ביצוע — טרם התקבלו תמונות
+- בדיקת GitHub Actions ל-commit ה-workflow `cba0946f3b09a429c455bd8b99c537032f29c240` החזירה 0 workflow runs.
+- בדיקת combined status לאותו commit החזירה 0 statuses / checks.
+- לכן התהליך הוכן ונשמר, אך טרם רץ; לא נוצר artifact ולא נמשכו תמונות עמוד.
+- קישור לקובץ ה-workflow בענף: https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-track2-dictalm-quality-20270101/.github/workflows/track2-scan-page-retrieval.yml
+- ניתן להפעיל אותו דרך `workflow_dispatch` במסך Actions של הענף. אין לטעון להרצה מוצלחת עד שיתקבל run ID ו-artifact בפועל.
+
+### שערי המקורות — ללא שינוי
+- כלים א׳:א׳: PDF page 41 אותר בחיפוש הטקסט הממופת של ה-PDF; לא התקבלה תמונת עמוד 41 ולא בוצע אימות חזותי.
+- אהלות א׳:א׳ ופרה א׳:א׳: עדיין אותרו ב-OCR בלבד; לא התקבלו תמונות ולא אושרו עמודי PDF.
+- תמונות עמוד שהתקבלו ונבדקו מתוך עותק PDM: **0/3**.
+- נוסחים שהוגהו חזותית: **0/3**.
+- SHA-256 חדשים לנוסחי דפוס מאומתים: **0/3**. SHA של קובץ PDF/תמונת עמוד, כאשר יופקו, אינו תחליף ל-SHA של נוסח טקסט מאומת.
+- split audit לנוסחי דירינבורג: **לא בוצע**.
+- הרשאות preservation / read-only retrieval / inference / private Blind: **0/3 מקורות עם 4/4**.
+- זוגות Inference מאושרים: **17/20**. אין להריץ זוגות נוספים עד לאימות מקור, split audit והרשאות נפרדות.
+
+### מגבלות ואיסורים שנשמרים
+לא נפתח Blind, לא נוצר reviewer packet או owner key, לא נפתח answer-key, לא פוענח הארטיפקט המוצפן Owner-only, ולא בוצעו Inference, אימון, SFT/LoRA, שינוי משקולות או GPU smoke. לא בוצע merge ולא שונו main/production. ניסוי 13 מועמדי הרמב"ם נשאר נפרד וחסום.
+
+### הצעד הבא
+להפעיל את workflow בענף המחקר, לקבל את ה-artifact, לבדוק חזותית את תמונות העמוד המועמדות מול כל שלושת מראי המקומות, ואז להפיק נוסחים ושדות מקור חדשים עם SHA-256 רק לאחר הגהה. לאחר מכן להריץ split audit על הנוסחים החדשים ולסגור בנפרד את ארבע ההרשאות לכל מקור. Blind יישאר סגור עד 20/20 זוגות מורשים ובאותו פרוטוקול CPU/GGUF.
