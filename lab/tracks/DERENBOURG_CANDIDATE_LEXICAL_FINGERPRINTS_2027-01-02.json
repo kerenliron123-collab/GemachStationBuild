@@ -47,7 +47,6 @@
       "image_file": "kelim_1_1_pdf_page_0041.jpg",
       "image_sha256": "1a76bbcfc3a8f5d10c979c475a426042f7fd38f529c0b61490bdf0209d155e79",
       "artifact_id": 18483170178,
-      "render_dpi": 150,
       "lexical_characters": 141,
       "candidate_lexical_fingerprint_sha256": "28c3ae6d98912d4f088f2a95a53e454932bd65a59105ce2a97a9d3badc3bd55a",
       "first_pass_diff_vs_sefaria_1913": [
@@ -64,7 +63,9 @@
           "הזייה"
         ]
       ],
-      "state": "candidate_first_pass_pending_second_proofread_and_rights"
+      "state": "candidate_first_pass_pending_second_proofread_and_rights",
+      "render_scale": 2.2,
+      "artifact_run_id": 53339205327
     },
     {
       "source_id": "derenbourg-oholot-1-1-candidate",
