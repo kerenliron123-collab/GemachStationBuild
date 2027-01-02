@@ -1,0 +1,50 @@
+name: Track 2 — retrieve Derenbourg PDM scan pages
+
+on:
+  push:
+    branches:
+      - torah-track2-dictalm-quality-20270101
+    paths:
+      - "lab/tracks/retrieve_derenbourg_scan_pages.py"
+      - ".github/workflows/track2-scan-page-retrieval.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: track2-derenbourg-pdm-scan-retrieval
+  cancel-in-progress: false
+
+jobs:
+  retrieve-source-pages:
+    name: CPU-only public scan retrieval
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-track2-dictalm-quality-20270101
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install scan processing dependencies
+        run: python -m pip install --disable-pip-version-check "PyMuPDF==1.24.14" "Pillow==11.0.0" "requests==2.32.3"
+
+      - name: Retrieve candidate pages from the Commons PDM PDF
+        run: python lab/tracks/retrieve_derenbourg_scan_pages.py --output-dir scan_artifacts
+
+      - name: Upload candidate page images and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: track2-derenbourg-pdm-candidate-pages
+          path: scan_artifacts/
+          if-no-files-found: warn
+          retention-days: 30
