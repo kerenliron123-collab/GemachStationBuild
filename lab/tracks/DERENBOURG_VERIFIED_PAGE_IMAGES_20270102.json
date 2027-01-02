@@ -11,7 +11,7 @@
     "pdf_bytes": 39142257,
     "pdf_sha256": "b7b46cd3b06023d1dcd5043a8ef0dcf2b2f10968885cb12e87bef4065da8ff59",
     "commons_reported_file_size": "37.33 MB",
-    "hash_note": "The PDF SHA-256, byte count and 727-page count were emitted by the successful GitHub Actions run 53339205327 manifest after downloading the source. The targeted exporter run 53341222383 also passed its exact expected-PDF-SHA and page-count guards before rendering the 120-DPI images."
+    "hash_note": "SHA-256 and byte count computed by the repository helper directly over the downloaded PDF in GitHub Actions Run 53340076174; page count 727 and version check passed."
   },
   "method": {
     "candidate_locator": "DjVu XML OCR excerpt matching",
@@ -102,5 +102,58 @@
     "full_transcription_proofread": false,
     "text_sha256_created": false,
     "note": "Comparison against Wikisource is for variant detection only; it is not an authority to normalize the Derenbourg scan."
+  },
+  "commons_page_licensing": {
+    "page_url": "https://commons.wikimedia.org/wiki/File:Mishnah_Tohorot_Rambam_Berlin_1887-1892.pdf",
+    "verification": "direct_page_checked",
+    "commons_displayed_license": "Public domain",
+    "pdm_1_0_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "pdm_1_0_template_visible_on_page": true,
+    "note": "The Commons page directly shows Public Domain Mark 1.0. The API helper returned usage_terms='Public domain' but no LicenseUrl; therefore the API field remains false/null and is not treated as the authoritative PDM verification.",
+    "does_not_resolve_nli_depositor_terms": true
+  },
+  "retrieval_run": {
+    "workflow_run_id": 53340076174,
+    "workflow_commit": "0622d181811685cd11635cfedcde762ca90f51e3",
+    "job_id": 165190382661,
+    "conclusion": "success",
+    "artifact_id": 18483652670,
+    "artifact_name": "track2-derenbourg-pdm-candidate-pages",
+    "artifact_size_bytes": 61263905,
+    "artifact_sha256": "70cad49a77a0b53fb30d123d040749b9cac29956377284b2b265f47990ae788b",
+    "targets_with_candidates": "3/3",
+    "candidate_pages": {
+      "kelim_1_1": {
+        "pdf_page_1based": 41,
+        "combined_ocr_score": 100,
+        "heading_exact": true,
+        "opening_exact": true,
+        "image_sha256_150dpi": "4927623f9cf64793bef5b97e22d16f2d87fa745abe02c7f3990ffc2530486c78"
+      },
+      "oholot_1_1": {
+        "pdf_page_1based": 236,
+        "combined_ocr_score": 91.66666666666667,
+        "heading_exact": true,
+        "opening_exact": false,
+        "image_sha256_150dpi": "b321cea6466a420a3379e5e8395386f116e19065b6f3e14bf6214e9e930a07b6"
+      },
+      "parah_1_1": {
+        "pdf_page_1based": 410,
+        "combined_ocr_score": 88.57142857142857,
+        "heading_exact": false,
+        "opening_exact": true,
+        "image_sha256_150dpi": "030a5c6cfba5531711ae33a6ce518892d200990a9ace203d90525f4ea9c3730c"
+      }
+    },
+    "note": "The helper ranks page-image candidates only. The three locations remain confirmed by visual inspection of the page images; OCR score is not itself authority verification."
+  },
+  "transcription_review": {
+    "status": "preliminary_transcription_draft_created_and_corrected",
+    "report_path": "lab/tracks/DERENBOURG_TEXT_VARIANT_REVIEW_20270102.md",
+    "full_transcription_proofread": false,
+    "text_sha256_created": false,
+    "note": "Comparison against Wikisource is for variant detection only; it is not an authority to normalize the Derenbourg scan.",
+    "transcription_path": "lab/tracks/DERENBOURG_TRANSCRIPTION_CANDIDATES_20270102.md",
+    "oholot_correction": "The full page image confirms the word שנים after כיצד; the earlier omission in the draft was a cropping/inspection error and is withdrawn."
   }
 }
