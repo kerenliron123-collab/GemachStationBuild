@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
-import time
-from html.parser import HTMLParser
+import hashlib
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -46,20 +46,11 @@ def _fetch_text(url: str, timeout: int = 20) -> tuple[int, str]:
 
 
 def discover_guest_api_key() -> dict[str, str]:
-    status, html = _fetch_text(DOCS_URL)
-    parser = _TextExtractor()
-    parser.feed(html)
-    visible = " ".join(" ".join(parser.parts).split())
-    markers = ("מפתח של משתמש אורח", "Guest User API Key", "Guest user API Key")
-    for marker in markers:
-        position = visible.find(marker)
-        if position < 0:
-            continue
-        window = visible[position:position + 700]
-        match = re.search(r"(?<![A-Za-z0-9])[A-Za-z0-9]{35,50}(?![A-Za-z0-9])", window)
-        if match:
-            return {"api_key": match.group(0), "docs_http_status": str(status)}
-    raise RuntimeError("The official NLI Search API help page did not expose a parsable guest key.")
+    """Read the official NLI public guest key supplied to this job at runtime."""
+    key = os.environ.get("NLI_GUEST_API_KEY", "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9]{35,50}", key):
+        raise RuntimeError("The official NLI guest Search API key was not supplied to the job.")
+    return {"api_key": key, "docs_http_status": "pinned_from_official_NLI_public_docs"}
 
 
 def _walk(value):
@@ -148,7 +139,7 @@ def run_lookup() -> dict:
                 "status": "search_api_success",
                 "http_status": int(getattr(response, "status", 200)),
                 "response_bytes": len(raw),
-                "response_sha256": __import__("hashlib").sha256(raw).hexdigest(),
+                "response_sha256": hashlib.sha256(raw).hexdigest(),
                 "record_id_candidates": records,
                 "record_id_candidate_count": len(records),
                 "raw_api_response_saved": False,
@@ -160,7 +151,7 @@ def run_lookup() -> dict:
             "status": "search_api_http_error",
             "http_status": int(exc.code),
             "response_bytes": len(body),
-            "response_sha256": __import__("hashlib").sha256(body).hexdigest(),
+            "response_sha256": hashlib.sha256(body).hexdigest(),
             "record_id_candidates": [],
             "record_id_candidate_count": 0,
             "error": f"HTTP {exc.code}",
