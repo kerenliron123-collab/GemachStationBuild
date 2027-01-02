@@ -33,35 +33,44 @@
         "אבות הטמאות"
       ],
       "status": "visually_verified_location_only",
-      "image_hash_verified_locally": true
+      "image_hash_verified_locally": true,
+      "render_dpi": 150,
+      "artifact_id": 18483170178,
+      "artifact_run_id": 53340076174
     },
     {
       "source_id": "oholot_1_1",
       "citation": "Oholot 1:1",
       "pdf_page_1based": 236,
-      "image_file": "oholot_1_1_pdf_page_0236.jpg",
-      "image_sha256": "457110eb1eb821ba6cd6e6b25ee2f83f86c9a5c472be4d96c9316697fe56d13f",
+      "image_file": "derenbourg_pdf_page_0236.jpg",
+      "image_sha256": "8512262766e9ef31c5ad1e66ff3aafaf1d94a390c342eef161908684bcaa9cc8",
       "visible_checks": [
         "מסכת אהלות",
         "פרק ראשון",
         "שנים טמאים במת"
       ],
       "status": "visually_verified_location_only",
-      "image_hash_verified_locally": true
+      "image_hash_verified_locally": true,
+      "render_dpi": 120,
+      "artifact_id": 18483146386,
+      "artifact_run_id": 53341222383
     },
     {
       "source_id": "parah_1_1",
       "citation": "Parah 1:1",
       "pdf_page_1based": 410,
-      "image_file": "parah_1_1_pdf_page_0410.jpg",
-      "image_sha256": "e7db1752f9754bf0059c8e710646bd67c19590663876aced132e0145c978e290",
+      "image_file": "derenbourg_pdf_page_0410.jpg",
+      "image_sha256": "7643915704c2896aeb734eb5c398ea0c040690337b99fd959bf8bcb28e03391d",
       "visible_checks": [
         "מסכת פרה",
         "פרק ראשון",
         "רבי אליעזר אומר עגלה בת שנתה"
       ],
       "status": "visually_verified_location_only",
-      "image_hash_verified_locally": true
+      "image_hash_verified_locally": true,
+      "render_dpi": 120,
+      "artifact_id": 18483146386,
+      "artifact_run_id": 53341222383
     }
   ],
   "next_gates": {
@@ -72,7 +81,11 @@
     "preservation_permission": "not_granted",
     "retrieval_permission": "not_granted",
     "inference_permission": "not_granted",
-    "private_blind_permission": "not_granted"
+    "private_blind_permission": "not_granted",
+    "first_pass_candidate_transcription": "created_locally_not_persisted_pending_rights",
+    "candidate_lexical_fingerprint": "computed_nfc_remove_punctuation_whitespace_folded",
+    "second_independent_proofread": "pending",
+    "approved_source_text_sha256": "not_created"
   },
   "research_guardrails": {
     "blind_opened": false,
@@ -81,5 +94,6 @@
     "training_or_sft_lora_performed": false,
     "model_weights_changed": false,
     "main_or_production_changed": false
-  }
+  },
+  "page_image_manifest_note": "Image SHA-256 values refer to the exact named JPEG artifacts and render settings recorded per page; do not compare hashes across different DPI/encoder outputs."
 }
