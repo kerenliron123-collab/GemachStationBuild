@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בדיקת האזנה עיוורת — SuperJew</title>
+<style>
+:root{font:16px/1.5 system-ui,Arial,sans-serif;color:#18212f;background:#f4f7fa}*{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:auto;padding:20px 14px 40px}h1{font-size:1.45rem;margin:0 0 5px}h2{font-size:1.08rem;margin:0 0 10px}.muted{color:#637083}.card{background:white;border:1px solid #d9e0e8;border-radius:12px;padding:15px;margin:12px 0}.notice{background:#fff8e8;border-right:4px solid #9b6b16;border-radius:7px;padding:9px 12px;margin:12px 0}audio{width:100%;margin:8px 0}.meta,.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.meta div{background:#f4f7fa;border-radius:7px;padding:8px}.meta b{display:block;font-size:.82rem;color:#637083}code{direction:ltr;unicode-bidi:embed;overflow-wrap:anywhere;font-size:.85em}label{display:block;font-weight:600;margin:10px 0 4px}input[type=text],input[type=datetime-local],textarea,select{width:100%;padding:9px;border:1px solid #bdc9d5;border-radius:8px;background:#fff;color:inherit;font:inherit}textarea{min-height:135px;resize:vertical}.small{min-height:80px}.check{display:flex;gap:8px;align-items:flex-start;font-weight:500;margin:9px 0}.check input{margin-top:5px}button{border:0;border-radius:8px;padding:10px 14px;background:#245b87;color:white;font:600 1rem system-ui;cursor:pointer;margin:8px 5px 0 0}button.secondary{background:#e8eef4;color:#18212f;border:1px solid #d9e0e8}.status{margin-top:10px;padding:10px;background:#edf7f1;color:#176b45;border-radius:8px;overflow-wrap:anywhere}.hidden{display:none!important}.verses{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px}.verse{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:6px;padding:6px;background:#f4f7fa;border-radius:7px}.verse label{margin:0}.verse select{padding:6px;font-size:.9rem}footer{font-size:.84rem;color:#637083;margin-top:16px}
+</style></head>
+<body><main>
+<h1>בדיקת האזנה עיוורת — SuperJew</h1>
+<p class="muted">טופס קצר לפיילוט שמות א׳:א׳–י״ז. ממלאים לפי השמיעה בלבד.</p>
+<div class="notice"><b>כלל מחייב:</b> בשלב הראשון אין לפתוח נוסח פסוקים, תמלול קודם או תחזיות מודל. קודם מתמללים ונועלים; רק אחר כך משווים.</div>
+<section class="card">
+<h2>קובץ המקור</h2>
+<audio controls preload="none" src="https://raw.githubusercontent.com/kerenliron123-collab/GemachStationBuild/torah-track3-torah-reading-asr-20270101/data/pilots/superjew/Ba_Exodus_Shemot-1_SuperJew.oga">הדפדפן אינו תומך בנגן. <a href="https://raw.githubusercontent.com/kerenliron123-collab/GemachStationBuild/torah-track3-torah-reading-asr-20270101/data/pilots/superjew/Ba_Exodus_Shemot-1_SuperJew.oga">פתיחת קובץ השמע</a></audio>
+<div class="meta">
+<div><b>קובץ</b><code>Ba_Exodus_Shemot-1_SuperJew.oga</code></div>
+<div><b>גודל מתועד</b>1,490,903 בתים</div>
+<div><b>SHA-256 מתועד</b><code>d3e088808e07cb9d5a92d3d5343554c8e82e25f196829ec9faa5483963a3cbda</code></div>
+<div><b>טווח צפוי</b>שמות א׳:א׳–י״ז</div>
+</div>
+<p class="muted">יש להאזין לכל הקובץ ברצף. אין להחליף את המקור בגרסת MP3.</p>
+</section>
+<section class="card">
+<h2>שלב 1 — האזנה ותמלול עיוור</h2>
+<div class="row">
+<div><label for="reviewer">מזהה בודק</label><input id="reviewer" type="text" placeholder="ראשי תיבות / מזהה פנימי"></div>
+<div><label for="familiarity">היכרות מוקדמת עם הקטע</label><select id="familiarity"><option>לא</option><option>חלקית</option><option>כן</option></select></div>
+<div><label for="start">תחילת האזנה</label><input id="start" type="datetime-local"></div>
+<div><label for="end">סיום האזנה</label><input id="end" type="datetime-local"></div>
+</div>
+<label class="check"><input id="blind" type="checkbox"><span>לא נחשפתי לנוסח, לתמלול קודם או לתחזיות מודל לפני התמלול.</span></label>
+<label class="check"><input id="full" type="checkbox"><span>האזנתי לכל הקובץ ברצף, ללא דילוג מכוון.</span></label>
+<label for="transcript">תמלול ראשון — מה שנשמע בפועל בלבד</label>
+<textarea id="transcript" placeholder="כתוב כאן ברצף את מה ששמעת. אין להשלים מילים מהזיכרון."></textarea>
+<button id="lock" type="button">נעל תמלול וחשב SHA-256</button>
+<div id="lockStatus" class="status hidden"></div>
+<p class="muted">לאחר הנעילה התמלול ננעל בדף, מוצג הגיבוב, ונפתח שלב ההשוואה. יש להוריד את דוח ה־JSON בסיום.</p>
+</section>
+<section class="card hidden" id="compare">
+<h2>שלב 2 — השוואה לאחר הנעילה בלבד</h2>
+<p>כעת אפשר לפתוח את נוסח הייחוס UXLC 2.6 Build 27.7 ולהשוות לשמות א׳:א׳–י״ז. אין לשנות את התמלול הנעול.</p>
+<div class="row">
+<div><label for="startOK">תחילת הקטע שלמה?</label><select id="startOK"><option>לא ידוע</option><option>כן</option><option>לא</option></select></div>
+<div><label for="endOK">סוף הקטע שלם?</label><select id="endOK"><option>לא ידוע</option><option>כן</option><option>לא</option></select></div>
+<div><label for="onlyReading">נשמעה רק קריאת הפסוקים?</label><select id="onlyReading"><option>לא ידוע</option><option>כן</option><option>לא</option></select></div>
+</div>
+<label>מצב כל פסוק לאחר השוואה</label><div class="verses" id="verses"></div>
+<label for="deviations">חריגות — חותמת זמן, פסוק/מילה וסוג הפער</label>
+<textarea id="deviations" class="small" placeholder="לדוגמה: 00:42 — פסוק משוער — מילה לא ברורה / חזרה / השמטה / שינוי נוסח."></textarea>
+<label for="decision">התרשמות מסכמת</label>
+<select id="decision"><option>לא הוכרע</option><option>נראה תואם — דרוש אימות נוסף</option><option>נמצאו פערים — לא Ground Truth בשלב זה</option><option>הבדיקה אינה עיוורת לחלוטין</option></select>
+<button id="export" type="button">הורד דוח בדיקה JSON</button><button class="secondary" id="print" type="button">הדפס</button>
+<div id="exportStatus" class="status hidden"></div>
+</section>
+<footer>הטופס אינו מריץ ASR, אינו מחשב WER/CER ואינו מאשר זכויות שימוש. סטטוס הפיילוט נשאר PENDING עד השלמת שערי המקור, ההאזנה והזכויות.</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const audio={file:"Ba_Exodus_Shemot-1_SuperJew.oga",expected_bytes:1490903,recorded_sha256:"d3e088808e07cb9d5a92d3d5343554c8e82e25f196829ec9faa5483963a3cbda",expected_range:"שמות א׳:א׳–י״ז"};
+let lockedText=null,lockedHash=null,lockedAt=null;
+for(let i=1;i<=17;i++){const box=document.createElement("div");box.className="verse";const label=document.createElement("label");label.textContent="פסוק "+i;label.htmlFor="v"+i;const select=document.createElement("select");select.id="v"+i;select.innerHTML='<option>לא נבדק</option><option>נשמע ומתאים</option><option>פער</option><option>חלקי / לא ברור</option>';box.append(label,select);$("verses").append(box)}
+function status(id,msg){$(id).textContent=msg;$(id).classList.remove("hidden")}
+$("lock").addEventListener("click",async()=>{
+ const text=$("transcript").value;
+ if(!text.trim())return status("lockStatus","יש למלא תמלול לפני הנעילה.");
+ if(!$("blind").checked)return status("lockStatus","יש לאשר שלא נחשפת לנוסח או לתחזיות לפני התמלול. אם נחשפת, אין לסמן את הבדיקה כעיוורת.");
+ if(!$("full").checked)return status("lockStatus","יש להשלים האזנה לכל הקובץ לפני הנעילה.");
+ if(!crypto?.subtle)return status("lockStatus","חישוב SHA-256 דורש דפדפן עדכני ודף HTTPS.");
+ const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+ lockedHash=Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,"0")).join("");
+ lockedText=text;lockedAt=new Date().toISOString();
+ $("transcript").disabled=true;$("lock").disabled=true;$("compare").classList.remove("hidden");
+ status("lockStatus","התמלול ננעל. SHA-256: "+lockedHash+" | "+lockedAt);
+ $("compare").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("export").addEventListener("click",()=>{
+ if(lockedText===null)return;
+ const data={form:"SUPERJEW_BLIND_LISTENING_CHECK_V1",audio,reviewer_id:$("reviewer").value.trim(),familiarity:$("familiarity").value,blind_before_transcription:$("blind").checked,full_listen_completed:$("full").checked,listening_started_local:$("start").value||null,listening_ended_local:$("end").value||null,transcript:lockedText,transcript_sha256:lockedHash,transcript_locked_at:lockedAt,comparison:{start_complete:$("startOK").value,end_complete:$("endOK").value,only_reading:$("onlyReading").value,verse_status:Object.fromEntries(Array.from({length:17},(_,i)=>[String(i+1),$("v"+(i+1)).value])),deviations:$("deviations").value,assessment:$("decision").value},project_status:"PENDING",inference_run:false,wer_cer_computed:false,training_authorized:false};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="superjew-blind-check-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+ status("exportStatus","דוח הבדיקה הורד. שמור אותו יחד עם תיעוד הפיילוט; אין בכך אישור אוטומטי ל־Ground Truth.");
+});
+$("print").addEventListener("click",()=>window.print());
+})();
+</script></body></html>
