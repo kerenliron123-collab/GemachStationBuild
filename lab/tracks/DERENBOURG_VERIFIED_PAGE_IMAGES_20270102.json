@@ -74,7 +74,7 @@
     }
   ],
   "next_gates": {
-    "text_transcription_and_letter_by_letter_proofreading": "not_done",
+    "text_transcription_and_letter_by_letter_proofreading": "first_pass_candidate_transcription_3_of_3; second_visual_lexical_pass_3_of_3; final_punctuation_and_glyph_proofreading_pending_0_of_3",
     "source_text_sha256": "not_created",
     "split_audit": "not_run",
     "rights_status": "pending_commons_pd_mark_vs_nli_noncommercial_terms_scope",
@@ -83,8 +83,8 @@
     "inference_permission": "not_granted",
     "private_blind_permission": "not_granted",
     "first_pass_candidate_transcription": "created_locally_not_persisted_pending_rights",
-    "candidate_lexical_fingerprint": "computed_nfc_remove_punctuation_whitespace_folded",
-    "second_independent_proofread": "pending",
+    "candidate_lexical_fingerprint": "computed_nfc_remove_punctuation_whitespace_folded_for_3_of_3",
+    "second_independent_proofread": "second_visual_lexical_pass_completed_3_of_3; final_diplomatic_proofread_pending_0_of_3",
     "approved_source_text_sha256": "not_created"
   },
   "research_guardrails": {
