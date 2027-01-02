@@ -42,12 +42,14 @@ TARGETS = {
         "label": "Kelim 1:1",
         "terms": ["מסכת כלים", "פרק ראשון", "אבות הטמאות"],
         "strong_terms": ["מסכת כלים פרק ראשון", "אבות הטמאות"],
+        "ocr_line_range": [3561, 3569],
 
     },
     "oholot_1_1": {
         "label": "Oholot 1:1",
         "terms": ["מסכת אהלות", "פרק ראשון", "שנים טמאים במת"],
         "strong_terms": ["אהלות פרק א הלכה א", "שנים טמאים במת אחד טמא"],
+        "ocr_line_range": [24015, 24024],
 
     },
     "parah_1_1": {
@@ -59,6 +61,7 @@ TARGETS = {
             "עגלה בת שנתה",
         ],
         "strong_terms": ["פרה פרק א הלכה א", "רבי אליעזר אומר עגלה בת שנתה"],
+        "ocr_line_range": [41552, 41570],
 
     },
 }
@@ -243,44 +246,39 @@ def find_text_line_anchor(page_spans: list[dict], line_start: int, line_end: int
     }
 
 
-def score_pages(ocr_pages: list[dict]) -> dict[str, list[dict]]:
+def score_pages(ocr_pages: list[dict], txt_lines: list[str]) -> dict[str, list[dict]]:
+    """Match historical OCR line excerpts to page-level DjVuXML text."""
     results = {}
     for key, target in TARGETS.items():
+        start_line, end_line = target["ocr_line_range"]
+        excerpt_lines = txt_lines[start_line - 1:end_line]
+        excerpt = "\n".join(excerpt_lines)
+        excerpt_norm = normalize_hebrew(excerpt)
+        if len(excerpt_norm) < 12:
+            raise RuntimeError(
+                f"Historical OCR line range {start_line}-{end_line} is empty/too short for {key}"
+            )
+
         scored = []
         for record in ocr_pages:
-            strong_scores = []
-            for term in target["strong_terms"]:
-                normalized_term = normalize_hebrew(term)
-                exact = normalized_term in record["normalized_text"]
-                score = 100.0 if exact else float(
-                    fuzz.partial_ratio(normalized_term, record["normalized_text"])
-                )
-                strong_scores.append({
-                    "term": term,
-                    "score": score,
-                    "exact": exact,
-                })
-
-            # Require BOTH the page heading and the opening-Mishnah phrase.
-            # This excludes indexes, errata, commentaries, and cross-references
-            # that happen to mention only a tractate or a single phrase.
-            if all(item["score"] >= 78.0 for item in strong_scores):
+            page_norm = record["normalized_text"]
+            exact = excerpt_norm in page_norm
+            score = 100.0 if exact else float(fuzz.partial_ratio(excerpt_norm, page_norm))
+            if score >= 55.0:
                 scored.append({
                     "xml_object_ordinal_1based": record["xml_object_ordinal_1based"],
                     "page_token": record["page_token"],
                     "page_token_number": record["page_token_number"],
-                    "min_strong_term_score": min(item["score"] for item in strong_scores),
-                    "exact_strong_term_hits": sum(1 for item in strong_scores if item["exact"]),
-                    "strong_term_scores": strong_scores,
+                    "historical_ocr_line_range": [start_line, end_line],
+                    "ocr_line_excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
+                    "excerpt_page_match_score": score,
+                    "excerpt_exact_match": exact,
+                    "excerpt_line_count": len(excerpt_lines),
                 })
         scored.sort(
-            key=lambda item: (
-                -item["exact_strong_term_hits"],
-                -item["min_strong_term_score"],
-                item["xml_object_ordinal_1based"],
-            )
+            key=lambda item: (-item["excerpt_page_match_score"], item["xml_object_ordinal_1based"])
         )
-        results[key] = scored[:12]
+        results[key] = scored[:6]
     return results
 
 
@@ -333,8 +331,10 @@ def main() -> int:
         temp_path = Path(temp_dir)
         pdf_path = temp_path / FILE_NAME
         xml_path = temp_path / (IDENTIFIER + "_djvu.xml")
+        txt_path = temp_path / (IDENTIFIER + "_djvu.txt")
         download(session, PDF_URL, pdf_path, minimum_bytes=1_000_000)
         download(session, DJVU_XML_URL, xml_path, minimum_bytes=100_000)
+        download(session, DJVU_TEXT_URL, txt_path, minimum_bytes=100_000)
 
         manifest["pdf"] = {
             "sha256": sha256_file(pdf_path),
@@ -363,7 +363,19 @@ def main() -> int:
                 "refusing to export potentially mis-mapped pages."
             )
 
-        candidates = score_pages(ocr_pages)
+        txt_lines = txt_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        max_required_line = max(end for _start, end in (t["ocr_line_range"] for t in TARGETS.values()))
+        if len(txt_lines) < max_required_line:
+            raise RuntimeError(
+                f"Full-text OCR has {len(txt_lines)} lines; requires at least {max_required_line}"
+            )
+        manifest["djvu_text"] = {
+            "sha256": sha256_file(txt_path),
+            "bytes": txt_path.stat().st_size,
+            "line_count": len(txt_lines),
+            "target_ranges": {key: t["ocr_line_range"] for key, t in TARGETS.items()},
+        }
+        candidates = score_pages(ocr_pages, txt_lines)
         found = 0
 
         for key, target in TARGETS.items():
@@ -396,7 +408,8 @@ def main() -> int:
             manifest["targets"][key] = {
                 "label": target["label"],
                 "required_terms": target["terms"],
-                "strong_terms_required_on_same_page": target["strong_terms"],
+                "strong_terms_reference_only": target["strong_terms"],
+                "historical_ocr_line_range": target["ocr_line_range"],
                 "candidate_count": len(page_records),
                 "candidates": page_records,
                 "status": (
