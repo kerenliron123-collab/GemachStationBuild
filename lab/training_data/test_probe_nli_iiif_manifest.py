@@ -1,41 +1,92 @@
 import unittest
 from urllib.error import HTTPError
 from io import BytesIO
-from probe_nli_iiif_manifest import fetch_manifest
+
+from probe_nli_iiif_manifest import fetch_manifest, manifest_url_candidates
+
 
 class NliManifestTests(unittest.TestCase):
     def manifest(self):
         return {
-            "@type":"sc:Manifest",
-            "label":{"@value":"Maginei Eretz Orach Chaim"},
-            "metadata":[{"label":{"@value":"Title"},"value":{"@value":"Maginei Eretz"}}],
-            "sequences":[{"canvases":[
-                {"@id":"canvas-1","label":{"@value":"1"},"images":[{"resource":{"@id":"image-1","service":{"@id":"service-1"}}}]},
-                {"@id":"canvas-2","label":{"@value":"2"},"images":[]}
-            ]}]
+            "@type": "sc:Manifest",
+            "label": {"@value": "Maginei Eretz Orach Chaim"},
+            "metadata": [{"label": {"@value": "Title"}, "value": {"@value": "Maginei Eretz"}}],
+            "sequences": [{
+                "canvases": [
+                    {
+                        "@id": "canvas-1", "label": {"@value": "1"},
+                        "images": [{"resource": {
+                            "@id": "image-1", "service": {"@id": "service-1"}
+                        }}],
+                    },
+                    {"@id": "canvas-2", "label": {"@value": "2"}, "images": []},
+                ]
+            }],
         }
+
     def test_manifest_summary_keeps_page_images_unfetched(self):
-        result=fetch_manifest("NNL_ALEPH001157672",lambda url:self.manifest())
-        self.assertEqual(result["canvas_count"],2)
-        self.assertEqual(result["first_image_service"],"service-1")
-        self.assertEqual(result["canvas_page_map"][0]["canvas_id"],"canvas-1")
-        self.assertEqual(result["canvas_page_map"][0]["image_service"],"service-1")
-        self.assertEqual(result["canvas_page_map"][1]["page_number_one_based"],2)
+        result = fetch_manifest("NNL_ALEPH001157672", lambda url: self.manifest())
+        self.assertEqual(result["status"], "nli_iiif_manifest_retrieved")
+        self.assertEqual(result["canvas_count"], 2)
+        self.assertEqual(result["canvas_page_map"][0]["canvas_id"], "canvas-1")
+        self.assertEqual(result["canvas_page_map"][0]["image_service"], "service-1")
+        self.assertEqual(result["canvas_page_map"][1]["page_number_one_based"], 2)
+        self.assertEqual(result["identifier_type_used"], "unverified_record_id_candidate")
+        self.assertFalse(result["record_id_verified"])
         self.assertFalse(result["page_images_downloaded"])
         self.assertFalse(result["training_authorized"])
-    def test_empty_manifest_rejected(self):
-        with self.assertRaises(ValueError):
-            fetch_manifest("NNL_ALEPH001157672",lambda url:{"sequences":[{"canvases":[]}]})
-    def test_http_403_is_recorded_as_access_denied_not_exception(self):
-        def denied(url):
-            raise HTTPError(url,403,"Forbidden",{},BytesIO(b"forbidden"))
-        result=fetch_manifest("NNL_ALEPH001157672",denied)
-        self.assertEqual(result["status"],"nli_iiif_access_denied")
-        self.assertEqual(result["http_status"],403)
+        self.assertFalse(result["dataset_created"])
+        self.assertFalse(result["model_weights_changed"])
+
+    def test_documented_route_candidates_include_recordid_and_docid_http_and_https(self):
+        candidates = manifest_url_candidates("NNL_ALEPH001157672")
+        self.assertEqual([item["route"] for item in candidates], [
+            "record_id_candidate_https", "record_id_candidate_http", "docid_https", "docid_http"
+        ])
+        self.assertEqual(candidates[0]["url"], "https://iiif.nli.org.il/IIIFv21/NNL_ALEPH001157672/manifest")
+        self.assertEqual(candidates[1]["url"], "http://iiif.nli.org.il/IIIFv21/NNL_ALEPH001157672/manifest")
+        self.assertIn("/DOCID/NNL_ALEPH001157672/manifest", candidates[2]["url"])
+        self.assertIn("/DOCID/NNL_ALEPH001157672/manifest", candidates[3]["url"])
+
+    def test_fallback_reaches_documented_http_docid_route_after_three_failures(self):
+        seen = []
+        def route_fetcher(url):
+            seen.append(url)
+            if len(seen) < 4:
+                raise HTTPError(url, 403, "Forbidden", {}, BytesIO(b"forbidden"))
+            return self.manifest()
+        result = fetch_manifest("NNL_ALEPH001157672", route_fetcher)
+        self.assertEqual(len(seen), 4)
+        self.assertTrue(seen[3].startswith("http://"))
+        self.assertIn("/DOCID/", seen[3])
+        self.assertEqual(result["manifest_route_used"], "docid_http")
+        self.assertEqual(len(result["attempts"]), 4)
         self.assertFalse(result["page_images_downloaded"])
+
+    def test_all_four_403_attempts_are_retained_without_claiming_item_rights(self):
+        def denied(url):
+            raise HTTPError(url, 403, "Forbidden", {}, BytesIO(b"forbidden"))
+        result = fetch_manifest("NNL_ALEPH001157672", denied)
+        self.assertEqual(result["status"], "nli_iiif_access_denied")
+        self.assertEqual(len(result["attempts"]), 4)
+        self.assertEqual([a["http_status"] for a in result["attempts"]], [403] * 4)
+        self.assertFalse(result["record_id_verified"])
+        self.assertFalse(result["manifest_bytes_downloaded"])
+        self.assertFalse(result["page_images_downloaded"])
+        self.assertFalse(result["training_authorized"])
+
+    def test_empty_manifest_is_not_accepted_as_success(self):
+        result = fetch_manifest("NNL_ALEPH001157672", lambda url: {"sequences": [{"canvases": []}]})
+        self.assertEqual(result["status"], "nli_iiif_no_resolvable_manifest")
+        self.assertEqual(result["attempts"][0]["status"], "invalid_manifest_no_canvases")
+        self.assertFalse(result["manifest_bytes_downloaded"])
+
     def test_non_nli_id_rejected(self):
         with self.assertRaises(ValueError):
-            fetch_manifest("some-other-id",lambda url:self.manifest())
+            manifest_url_candidates("some-other-id")
+        with self.assertRaises(ValueError):
+            fetch_manifest("some-other-id", lambda url: self.manifest())
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     unittest.main()
