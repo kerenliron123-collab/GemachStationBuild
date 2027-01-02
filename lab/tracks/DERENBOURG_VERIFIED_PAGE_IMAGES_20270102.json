@@ -95,5 +95,12 @@
     "model_weights_changed": false,
     "main_or_production_changed": false
   },
-  "page_image_manifest_note": "Image SHA-256 values refer to the exact named JPEG artifacts and render settings recorded per page; do not compare hashes across different DPI/encoder outputs."
+  "page_image_manifest_note": "Image SHA-256 values refer to the exact named JPEG artifacts and render settings recorded per page; do not compare hashes across different DPI/encoder outputs.",
+  "text_collation": {
+    "status": "preliminary_variant_review_complete",
+    "report_path": "lab/tracks/DERENBOURG_TEXT_VARIANT_REVIEW_20270102.md",
+    "full_transcription_proofread": false,
+    "text_sha256_created": false,
+    "note": "Comparison against Wikisource is for variant detection only; it is not an authority to normalize the Derenbourg scan."
+  }
 }
