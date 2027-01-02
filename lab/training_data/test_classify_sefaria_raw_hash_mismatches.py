@@ -9,11 +9,13 @@ class FingerprintClassificationTests(unittest.TestCase):
         self.assertTrue(result["raw_equal"])
 
     def test_nfc_only_difference(self):
-        expected = "ק\u05B4"
-        live = "ק\u05B4"
-        # NFC keeps already-composed Hebrew sequences identical.
+        expected = "e\\u0301"
+        live = "é"
         result = classify_strings(expected, live)
-        self.assertEqual(result["classification"], "raw_exact_match")
+        self.assertEqual(result["classification"], "unicode_nfc_only")
+        self.assertFalse(result["raw_equal"])
+        self.assertTrue(result["nfc_equal"])
+        self.assertTrue(result["nfc_and_whitespace_normalised_equal"])
 
     def test_whitespace_difference_only(self):
         result = classify_strings("א  ב", "א\u00A0ב")
