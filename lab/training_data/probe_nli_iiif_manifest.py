@@ -71,19 +71,27 @@ def _canvas_page_record(canvas: dict[str, Any], index: int) -> dict[str, Any]:
 def manifest_url_candidates(identifier: str) -> list[dict[str, str]]:
     """Return the documented Presentation API routes.
 
-    Catalog identifiers are RecordId *candidates* until NLI Search API metadata
-    or direct NLI confirmation establishes their RecordId value.
+    NLI's current documentation examples use a numeric RecordId (without the
+    NNL_ALEPH prefix), while the secondary route uses the full Primo DOCID.
+    The numeric suffix is therefore tested only as an unverified candidate.
     """
     if not identifier.startswith("NNL_ALEPH"):
         raise ValueError("Expected an NLI NNL_ALEPH identifier")
+    numeric_candidate = identifier.removeprefix("NNL_ALEPH")
+    if not numeric_candidate.isdigit():
+        raise ValueError("Expected numeric NLI RecordId candidate after the NNL_ALEPH prefix")
     return [
-        {"route": "record_id_candidate_https", "identifier_type": "unverified_record_id_candidate",
-         "url": f"https://iiif.nli.org.il/IIIFv21/{identifier}/manifest"},
-        {"route": "record_id_candidate_http", "identifier_type": "unverified_record_id_candidate",
-         "url": f"http://iiif.nli.org.il/IIIFv21/{identifier}/manifest"},
+        {"route": "record_id_numeric_candidate_https", "identifier_type": "unverified_numeric_record_id_candidate",
+         "record_id_candidate": numeric_candidate,
+         "url": f"https://iiif.nli.org.il/IIIFv21/{numeric_candidate}/manifest"},
+        {"route": "record_id_numeric_candidate_http", "identifier_type": "unverified_numeric_record_id_candidate",
+         "record_id_candidate": numeric_candidate,
+         "url": f"http://iiif.nli.org.il/IIIFv21/{numeric_candidate}/manifest"},
         {"route": "docid_https", "identifier_type": "primo_docid",
+         "record_id_candidate": None,
          "url": f"https://iiif.nli.org.il/IIIFv21/DOCID/{identifier}/manifest"},
         {"route": "docid_http", "identifier_type": "primo_docid",
+         "record_id_candidate": None,
          "url": f"http://iiif.nli.org.il/IIIFv21/DOCID/{identifier}/manifest"},
     ]
 
