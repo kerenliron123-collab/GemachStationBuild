@@ -75,7 +75,21 @@
       "candidate_diplomatic_text_chars": 150,
       "matching_readings_vs_sefaria_1913": [
         "ושכבת זרע"
-      ]
+      ],
+      "overlap_screen": {
+        "train": {
+          "full": false,
+          "contiguous_50_plus": false
+        },
+        "validation": {
+          "full": false,
+          "contiguous_50_plus": false
+        },
+        "public_questions": {
+          "full": false,
+          "contiguous_50_plus": false
+        }
+      }
     },
     {
       "source_id": "derenbourg-oholot-1-1-candidate",
@@ -107,7 +121,21 @@
         "שלשה טמאין",
         "שנים טמאין",
         "ארבעה טמאין"
-      ]
+      ],
+      "overlap_screen": {
+        "train": {
+          "full": false,
+          "contiguous_50_plus": false
+        },
+        "validation": {
+          "full": false,
+          "contiguous_50_plus": false
+        },
+        "public_questions": {
+          "full": false,
+          "contiguous_50_plus": false
+        }
+      }
     },
     {
       "source_id": "derenbourg-parah-1-1-candidate",
@@ -163,6 +191,20 @@
           "בן ארבעה שנים",
           "בן ארבע שנים"
         ]
+      },
+      "overlap_screen": {
+        "train": {
+          "full": false,
+          "contiguous_50_plus": false
+        },
+        "validation": {
+          "full": false,
+          "contiguous_50_plus": false
+        },
+        "public_questions": {
+          "full": false,
+          "contiguous_50_plus": false
+        }
       }
     }
   ],
@@ -179,5 +221,38 @@
   "diplomatic_candidate_hash_method": {
     "description": "Provisional candidate hashes are computed from NFC-normalized candidate strings after whitespace folding and trim, with punctuation retained. They are not approved source hashes.",
     "validator_comparison": "Matches the raw UTF-8 SHA256 primitive used by validate_blind_evaluation_permissions.py after explicit NFC/whitespace serialization. Candidate only; not registered in any approval or permission registry."
+  },
+  "overlap_screen": {
+    "status": "preliminary_overlap_screen_passed_not_final_split_audit",
+    "report_path": "lab/tracks/DERENBOURG_SPLIT_OVERLAP_SCREEN_2027-01-02.md",
+    "normalization": "NFC; Unicode punctuation categories P* replaced with spaces; whitespace folded to one U+0020 SPACE and trimmed",
+    "minimum_contiguous_match_chars": 50,
+    "datasets": {
+      "train": {
+        "artifact_id": 17934748913,
+        "records": 101539,
+        "text_sha256": "9bc7ec91b3945959b23f4ee48c0de8798d12f55a31b83b3bad0c0b68686f7cff",
+        "full_candidate_matches": 0,
+        "windows_50_chars_or_more": 0
+      },
+      "validation": {
+        "artifact_id": 17934748913,
+        "records": 12480,
+        "text_sha256": "29913982742190d387882642fc02a5aef907932a18e0e33aa40a4b3559e8a727",
+        "full_candidate_matches": 0,
+        "windows_50_chars_or_more": 0
+      },
+      "public_questions": {
+        "artifact_id": 17935556904,
+        "records": 24652,
+        "text_sha256": "94c5f7024daee1ef13c33304a76d1795203738b8f9e37e8ae1f48d9444f03a4e",
+        "full_candidate_matches": 0,
+        "windows_50_chars_or_more": 0
+      }
+    },
+    "answer_key_accessed": false,
+    "private_test_text_accessed": false,
+    "owner_only_17_pair_artifact_decrypted": false,
+    "limitations": "Textual overlap screen only; no semantic equivalence audit, final split clearance, or source authorization."
   }
 }
