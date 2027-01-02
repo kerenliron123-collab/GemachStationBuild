@@ -1,0 +1,47 @@
+name: Build SuperJew offline listening package
+
+on:
+  push:
+    branches:
+      - torah-track3-torah-reading-asr-20270101
+    paths:
+      - 'data/pilots/superjew/Ba_Exodus_Shemot-1_SuperJew.oga'
+      - 'lab/tracks/tools/SUPERJEW_BLIND_CHECK.html'
+      - '.github/workflows/superjew-offline-package.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-track3-torah-reading-asr-20270101
+      - name: Build offline ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p offline-package
+          cp lab/tracks/tools/SUPERJEW_BLIND_CHECK.html offline-package/index.html
+          cp data/pilots/superjew/Ba_Exodus_Shemot-1_SuperJew.oga offline-package/
+          cat > offline-package/README.txt <<'EOF'
+          SuperJew blind sample check - offline package
+          1. Extract all files from this ZIP to one folder.
+          2. Open index.html in Chrome or Edge.
+          3. The audio player reads the OGA file from the same folder.
+          4. Test three 15-second samples: start, middle, end.
+          5. Transcript locking uses SHA-256 in a modern browser.
+          The 45-second check is screening only, not full ground-truth approval.
+          EOF
+          (cd offline-package && zip -q -r ../superjew-blind-check-offline.zip .)
+          test "$(stat -c%s offline-package/Ba_Exodus_Shemot-1_SuperJew.oga)" -eq 1490903
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: superjew-blind-check-offline
+          path: superjew-blind-check-offline.zip
+          if-no-files-found: error
+          retention-days: 14
