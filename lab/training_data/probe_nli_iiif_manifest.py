@@ -104,6 +104,30 @@ def _manifest_canvas_list(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     return canvases
 
 
+def _invalid_manifest_diagnostics(manifest: Any) -> dict[str, Any]:
+    """Retain response shape and short error fields, never arbitrary response text."""
+    if not isinstance(manifest, dict):
+        return {
+            "response_type": type(manifest).__name__,
+            "response_top_level_keys": [],
+            "response_error_fields": {},
+        }
+    allowed_error_fields = ("error", "message", "description", "status", "reason", "detail")
+    errors = {}
+    for key in allowed_error_fields:
+        value = manifest.get(key)
+        if isinstance(value, str):
+            errors[key] = value[:240]
+        elif isinstance(value, (int, float, bool)):
+            errors[key] = value
+    return {
+        "response_type": manifest.get("@type") or manifest.get("type") or "json_object",
+        "response_top_level_keys": sorted(str(key) for key in manifest.keys())[:30],
+        "response_label": _label(manifest.get("label"))[:160],
+        "response_error_fields": errors,
+    }
+
+
 def fetch_manifest(
     docid: str,
     fetcher: Callable[[str], dict[str, Any]] | None = None,
@@ -120,6 +144,7 @@ def fetch_manifest(
                 manifest = fetcher(url)
                 status = 200
                 final_url = url
+                content_type = "application/json (test fetcher)"
             else:
                 req = urllib.request.Request(
                     url,
@@ -128,6 +153,7 @@ def fetch_manifest(
                 with urllib.request.urlopen(req, timeout=timeout_seconds) as response:
                     status = getattr(response, "status", 200)
                     final_url = response.geturl()
+                    content_type = response.headers.get("Content-Type")
                     if status < 200 or status >= 300:
                         raise RuntimeError(f"Unexpected HTTP status {status}")
                     manifest = json.loads(response.read().decode("utf-8"))
@@ -194,7 +220,7 @@ def fetch_manifest(
     return {
         "status": final_status, "docid": docid,
         "manifest_url_candidates": [item["url"] for item in candidates],
-        "attempts": attempts, "manifest_bytes_downloaded": False, "page_images_downloaded": False,
+        "attempts": attempts, "manifest_bytes_downloaded": False, "api_response_payload_received": any(a.get("http_status") == 200 for a in attempts), "page_images_downloaded": False,
         "record_id_verified": False, "training_authorized": False,
         "dataset_created": False, "model_weights_changed": False,
     }
