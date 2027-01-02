@@ -1,5 +1,5 @@
 name: Track 2 — retrieve Derenbourg PDM scan pages
-# Revision: 5 — strict same-page match of the chapter header and opening Mishnah
+# Revision: 6 — align historical OCR line excerpts against each page OCR text
 
 on:
   push:
