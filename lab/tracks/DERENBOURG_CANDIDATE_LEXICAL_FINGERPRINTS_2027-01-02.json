@@ -19,7 +19,7 @@
     "role": "comparison_only_not_rights_or_edition_inheritance"
   },
   "fingerprint_method": {
-    "description": "Candidate transcription lexical fingerprint only; not an approved source_text_sha256.",
+    "description": "Provisional candidate lexical fingerprint for comparison only. Steps: Unicode NFC; replace each Unicode punctuation P* character with a space; collapse all whitespace runs to one U+0020 SPACE; trim. Letter spellings are preserved; punctuation is not.",
     "steps": [
       "Unicode NFC normalization",
       "Remove Unicode punctuation characters in categories P*",
@@ -31,7 +31,7 @@
   },
   "workflow_status": {
     "first_pass_full_mishna_transcription": "3/3_created_locally",
-    "approved_source_text_sha256": "0/3_not_registered_pending_rights_and_registry",
+    "approved_source_text_sha256": "0/3_not_registered_pending_rights_and_final_proofread",
     "split_audit": "0/3_not_run",
     "preservation_retrieval_inference_private_blind_permissions": "0/3_pending",
     "train_or_inference_used": false,
@@ -40,7 +40,9 @@
     "final_diplomatic_punctuation_and_glyph_proofread": "0/3_pending",
     "second_visual_spelling_and_punctuation_pass": "3/3_completed",
     "candidate_diplomatic_sha256": "3/3_computed_provisional_not_registered",
-    "final_source_registry_entry": "0/3"
+    "final_source_registry_entry": "0/3",
+    "lexical_comparison": "second_full_pass_complete_3_of_3",
+    "provisional_candidate_hashes": "3/3_updated_after_correction"
   },
   "candidates": [
     {
@@ -66,11 +68,16 @@
           "הזייה"
         ]
       ],
-      "state": "candidate_first_pass_pending_second_proofread_and_rights",
+      "state": "candidate_pending_final_diplomatic_proofread_rights_and_split_audit",
       "render_scale": 2.2,
       "artifact_run_id": 53339205327,
       "candidate_diplomatic_text_sha256_provisional": "437de81d9687f9cd105873739f76e1283b98d76d74be06e19988166aaafa71be",
-      "candidate_diplomatic_text_chars": 150
+      "candidate_diplomatic_text_chars": 150,
+      "matching_readings_vs_sefaria_1913": [
+        "ושכבת זרע",
+        "באויר",
+        "ואינם מטמאין במשא"
+      ]
     },
     {
       "source_id": "derenbourg-oholot-1-1-candidate",
@@ -81,17 +88,28 @@
       "artifact_id": 18483146386,
       "artifact_run_id": 53341222383,
       "render_dpi": 120,
-      "lexical_characters": 232,
-      "candidate_lexical_fingerprint_sha256": "b2f5ce123395fa8f1cda77ca0cc789f3c10dcfb68cc3c7627a0f00774165e215",
+      "lexical_characters": 227,
+      "candidate_lexical_fingerprint_sha256": "0f35f74e9121a50bcf8c414d6f724c564f84cf53f8102fc3b30d51ae74dc2b6f",
       "first_pass_diff_vs_sefaria_1913": [
-        [
-          "טמאין",
-          "טמאים"
-        ]
+        {
+          "kind": "source_omits_word",
+          "location_after": "כיצד",
+          "source_reading": "אדם הנוגע במת",
+          "sefaria_reading": "כיצד שנים. אדם הנוגע במת",
+          "word": "שנים"
+        }
       ],
-      "state": "candidate_first_pass_pending_second_proofread_and_rights",
-      "candidate_diplomatic_text_sha256_provisional": "9f8701ec6ff117afb19ef1a7e07e7b1a38b7040af6b553c4cc53799c625ba539",
-      "candidate_diplomatic_text_chars": 236
+      "state": "candidate_pending_final_diplomatic_proofread_rights_and_split_audit",
+      "candidate_diplomatic_text_sha256_provisional": "03dab6ec709f742ed8ca3626b8b68690d8993f80149295693030d0f66c2fd417",
+      "candidate_diplomatic_text_chars": 231,
+      "opening_matches": [
+        "שנים טמאים במת"
+      ],
+      "matching_later_spellings": [
+        "שלשה טמאין",
+        "שנים טמאין",
+        "ארבעה טמאין"
+      ]
     },
     {
       "source_id": "derenbourg-parah-1-1-candidate",
@@ -103,30 +121,34 @@
       "artifact_run_id": 53341222383,
       "render_dpi": 120,
       "lexical_characters": 662,
-      "candidate_lexical_fingerprint_sha256": "4ddde49eb0587e8655f22df3a974747a14a7436dd1175fe16aeffdd3990674e5",
+      "candidate_lexical_fingerprint_sha256": "d47e18aa7ed14836fc4a7262a5278998da450d2ea1a5bba308f50c37498032e6",
       "first_pass_diff_vs_sefaria_1913": [
         [
-          "רבי",
-          "ר׳"
+          "רבי מאיר",
+          "ר׳ מאיר"
         ],
         [
-          "רבי",
-          "ר׳"
+          "וזקנה",
+          "הזקנה"
         ],
         [
-          "ארבעה",
-          "ארבע"
+          "רבי יהושע",
+          "ר׳ יהושע"
+        ],
+        [
+          "בן ארבעה שנים",
+          "בן ארבע שנים"
         ]
       ],
       "opening_matches": [
         "עגלה בת שנתה",
-        "כשרה הזקנה"
+        "..."
       ],
-      "rejected_prior_reading": "כשרה וזקנה",
-      "corrected_reading": "כשרה הזקנה",
-      "state": "candidate_first_pass_pending_second_proofread_and_rights",
-      "candidate_diplomatic_text_sha256_provisional": "f36f15fe03c8e7dcc659a378a09524c5919184675202f532e43c27fa79e86dc5",
-      "candidate_diplomatic_text_chars": 668
+      "rejected_prior_reading": "כשרה הזקנה",
+      "corrected_reading": "כשרה וזקנה",
+      "state": "candidate_pending_final_diplomatic_proofread_rights_and_split_audit",
+      "candidate_diplomatic_text_sha256_provisional": "f4fdd079b312ba4850c4afe5716319cc84fd0e70485ed01a612f198608e03b10",
+      "candidate_diplomatic_text_chars": 686
     }
   ],
   "safeguards": {
@@ -140,7 +162,7 @@
     "main_or_production_changed": false
   },
   "diplomatic_candidate_hash_method": {
-    "description": "Provisional first-pass full transcription hash, including punctuation, serialized as one paragraph. Printed line wraps are folded to one U+0020 SPACE between words. No Unicode normalization or punctuation removal is applied before UTF-8 SHA-256.",
-    "validator_comparison": "Uses the same raw UTF-8 SHA-256 operation as validate_blind_evaluation_permissions.py, but remains a candidate hash and is not inserted into any approval/permission registry."
+    "description": "Provisional candidate hashes are computed from NFC-normalized candidate strings after whitespace folding and trim, with punctuation retained. They are not approved source hashes.",
+    "validator_comparison": "Matches the raw UTF-8 SHA256 primitive used by validate_blind_evaluation_permissions.py after explicit NFC/whitespace serialization. Candidate only; not registered in any approval or permission registry."
   }
 }
