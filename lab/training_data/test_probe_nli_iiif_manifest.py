@@ -5,7 +5,7 @@ from io import BytesIO
 from probe_nli_iiif_manifest import (
     fetch_manifest,
     manifest_url_candidates,
-    _invalid_manifest_diagnostics,
+    _manifest_metadata_summary,
 )
 
 
@@ -80,7 +80,35 @@ class NliManifestTests(unittest.TestCase):
         self.assertFalse(result["page_images_downloaded"])
         self.assertFalse(result["training_authorized"])
 
-    def test_empty_manifest_is_not_accepted_and_safe_response_shape_is_recorded(self):
+    def test_valid_manifest_without_canvases_is_retained_as_metadata_only_manifest(self):
+        result = fetch_manifest(
+            "NNL_ALEPH990020840800205171",
+            lambda url: {
+                "@context": "http://iiif.io/api/presentation/2/context.json",
+                "@id": "https://iiif.nli.org.il/IIIFv21/DOCID/NNL_ALEPH990020840800205171/manifest",
+                "@type": "sc:Manifest",
+                "label": "זה שולחן הטהור",
+                "license": ["https://example.invalid/public-domain"],
+                "related": "https://www.nli.org.il/he/books/NNL_ALEPH990020840800205171/NLI",
+                "metadata": [
+                    {"label": "Title", "value": "Maginei Eretz"},
+                    {"label": "Doc Id", "value": "NNL_ALEPH990020840800205171"},
+                    {"label": "Format", "value": "Book"},
+                ],
+                "sequences": [{"canvases": []}],
+            },
+        )
+        self.assertEqual(result["status"], "nli_iiif_manifest_no_canvases")
+        self.assertTrue(result["manifest_bytes_downloaded"])
+        self.assertFalse(result["page_images_downloaded"])
+        self.assertEqual(result["manifest_label"], "זה שולחן הטהור")
+        self.assertEqual(result["sequence_count"], 1)
+        self.assertEqual(result["canvas_counts_by_sequence"], [0])
+        self.assertIn("Doc Id", [item["label"] for item in result["selected_catalog_metadata"]])
+        self.assertFalse(result["record_id_verified"])
+        self.assertFalse(result["training_authorized"])
+
+    def test_non_manifest_json_is_not_accepted_and_safe_shape_is_recorded(self):
         result = fetch_manifest(
             "NNL_ALEPH001157672",
             lambda url: {
@@ -114,6 +142,8 @@ class NliManifestTests(unittest.TestCase):
         self.assertIn("internal_payload", details["response_top_level_keys"])
         self.assertEqual(details["response_error_fields"]["message"], "No presentation object was found.")
         self.assertNotIn("internal_payload", details["response_error_fields"])
+        self.assertEqual(details["manifest_label"], "NLI no manifest")
+        self.assertIn("manifest_id", details)
 
     def test_non_nli_id_rejected(self):
         with self.assertRaises(ValueError):
