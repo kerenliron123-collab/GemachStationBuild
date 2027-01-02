@@ -160,3 +160,35 @@ Artifact/job mapping:
 This run establishes that the alternate URL forms were tried and preserves their actual HTTP statuses. It does **not** establish that NLI's service is generally down, that access is denied because of copyright, or that the candidate RecordId strings are correct. The current documentation requires the actual `RecordId` returned by Search API; no API-key-backed Search API result has yet been obtained for these items.
 
 Next action: obtain the five actual `RecordId` values from NLI Search API using an authorized API key, or request the exact Manifest URL/RecordId from NLI. Do not continue guessing from catalog aliases. Once a Manifest is returned, verify Canvas/page mapping and rights metadata before any image request. The four Yerushalmi records and Shulchan Aruch remain pending.
+
+
+## 8. Numeric Presentation API responses: item identity and rights metadata — 2 January 2027
+
+The official NLI Presentation API documentation shows that the primary route uses a numeric `RecordId`, while the secondary route uses a Primo `DOCID` with its `NNL_ALEPH` identifier. The first Track 1 route-matrix attempt incorrectly placed the full `NNL_ALEPH...` identifier in the numeric route. That test is superseded. A corrected metadata-only probe strips the prefix and tests the numeric candidate, while preserving the full identifier only for the DOCID route.
+
+Workflow [53339324629 — success](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53339324629). All five matrix jobs passed the parser/unit tests and completed their metadata-only requests. The result is materially better than the earlier 404 finding: several numeric routes returned actual IIIF Presentation `sc:Manifest` JSON, with bibliographic metadata and rights URLs, but each returned zero sequences/Canvas pages.
+
+| Original NLI identifier supplied to the probe | Numeric path candidate | Returned Manifest `@id` | Returned title / item identity | NLI Manifest rights metadata | Page mapping |
+|---|---:|---|---|---|---|
+| `NNL_ALEPH001901012` | `001901012` | `NNL_ALEPH21184496670005171` | The Jerusalem Talmud; edition, translation and commentary by Heinrich W. Guggenheimer; publisher Berlin: W. de Gruyter; 17 volumes | No license — subject to copyright | 0 sequences; 0 Canvases |
+| `NNL_ALEPH990019010120205171` | `990019010120205171` | `NNL_ALEPH21184496670005171` | Same Guggenheimer Manifest/record as the previous alias | No license — subject to copyright | 0 sequences; 0 Canvases |
+| `NNL_ALEPH002084080` | `002084080` | `NNL_ALEPH21287224920005171` | Maginei Eretz / Orach Chayim, Lemberg; publisher Lemberg: F. Balaban; two volumes | Public Domain — Free Use | 0 sequences; 0 Canvases |
+| `NNL_ALEPH001157672` | `001157672` | `NNL_ALEPH21170486230005171` | `שלחן ערוך.`; publisher Jerusalem: Pe'er HaTorah; four volumes | No license — subject to copyright | 0 sequences; 0 Canvases |
+| `NNL_ALEPH990020840800205171` | `990020840800205171` | No valid Manifest object returned by this candidate route | HTTP 200 response was not a usable `sc:Manifest`; full DOCID route still returned 403 | No rights metadata from this response | No page mapping |
+
+The two Yerushalmi identifiers resolve through their numeric candidates to the same returned Manifest identity, title, publisher and rights URL. This supplies a direct NLI-side record identity for the Guggenheimer collection and reinforces the previously documented conflict with Sefaria's CC BY 4.0 version metadata. It does not provide a volume/page Canvas map.
+
+The two Shulchan Aruch results must **not** be merged:
+- The `NNL_ALEPH002084080` route returns a Manifest titled for the Lemberg Maginei Eretz item, with the Public Domain Free Use rights URL and publisher/format metadata matching the two-volume Lemberg edition.
+- The separate `NNL_ALEPH001157672` route returns a Manifest titled `שלחן ערוך.`, attributed to a Jerusalem: Pe'er HaTorah four-volume item, with the NLI no-license / subject-to-copyright rights URL.
+- These are distinct returned Manifest IDs. No Canvas pages were present in either Manifest, and no evidence yet proves that the separate Sefaria scan object is the same digital copy or physical edition as the Public Domain Lemberg item.
+
+The guest Search API returned HTTP 429 despite a single combined lookup using the public guest key; the legacy Primo search route returned HTTP 403. The probe therefore leaves `record_id_verified=false` in its machine record: the successful Manifest responses are strong item-identity and rights evidence, but the API's Search API `RecordId` field was not independently retrieved. The full DOCID IIIF route continued to return 403 for each tested identifier.
+
+### Updated source-level decisions
+
+- **Yerushalmi — all four passage candidates remain pending.** NLI's returned Manifest identifies the Guggenheimer edition and explicitly supplies the no-license/subject-to-copyright rights URI. There is no Canvas/page map, and Sefaria's CC BY 4.0 metadata still conflicts with the NLI notice. Do not approve from the Sefaria label alone.
+- **Shulchan Aruch Orach Chayim 117:4 remains pending.** There is positive item-level Public Domain evidence for the Lemberg Maginei Eretz catalog/Manifest record, but the separately identified four-volume Pe'er HaTorah scan object carries a no-license/copyright notice and has not been linked to the Lemberg Manifest. The 25-commentary composition and base Shulchan Aruch/Rema layer are still not isolated.
+- No images were downloaded, no text was extracted from these Manifests, and no source decision, training permission, dataset or model state was changed.
+
+The next authoritative step is to obtain the exact Search API `RecordId`/Manifest mapping and the digitized object/Canvas association from NLI. Repeating guessed numeric IDs or converting a bibliographic title match into a scan/page match would not close the evidence gap.
