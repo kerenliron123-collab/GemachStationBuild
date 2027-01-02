@@ -132,3 +132,31 @@ The old 1 January reference to a general outage on the former developer-site hom
 - A returned Manifest and rights metadata could help connect a catalog record to the scanned object and page canvases; it would not by itself resolve all copyright in an edition, translation or commentary.
 - HTTP 403 is recorded as an access result, not as a copyright determination, unless item-specific rights metadata or an authoritative NLI statement establishes that reason.
 - No page image is to be downloaded until the Manifest and its rights metadata have been reviewed and the relevant scope is documented.
+
+
+## 7. Live route-matrix results — 2 January 2027
+
+Workflow [53335831598 — success](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53335831598). All five matrix jobs completed successfully; each job first passed the six focused route/fail-closed unit tests, then attempted all four documented URL variants.
+
+| NLI catalog identifier | Candidate RecordId URL (HTTPS + HTTP) | Primo DOCID URL (HTTPS + HTTP) | Result |
+|---|---|---|---|
+| `NNL_ALEPH001901012` | 404 / 404 | 403 / 403 | No Manifest |
+| `NNL_ALEPH990019010120205171` | 404 / 404 | 403 / 403 | No Manifest |
+| `NNL_ALEPH001157672` | 404 / 404 | 403 / 403 | No Manifest |
+| `NNL_ALEPH002084080` | 404 / 404 | 403 / 403 | No Manifest |
+| `NNL_ALEPH990020840800205171` | 404 / 404 | 403 / 403 | No Manifest |
+
+The first two columns are intentionally different tests. The RecordId URLs used the known catalog identifier only as an **unverified candidate**; a 404 there does not prove that the proper RecordId route fails. The DOCID URLs used the Primo identifiers as documented; all four DOCID attempts for every item returned 403. No response contained a Manifest. All five reports retained `record_id_verified=false`, `page_images_downloaded=false`, `training_authorized=false`, `dataset_created=false` and `model_weights_changed=false`.
+
+Artifact/job mapping:
+- `NNL_ALEPH990020840800205171`: job `165176760113`, artifact `18480338275`
+- `NNL_ALEPH990019010120205171`: job `165176760381`, artifact `18480607267`
+- `NNL_ALEPH001901012`: job `165176760414`, artifact `18481092712`
+- `NNL_ALEPH001157672`: job `165176760484`, artifact `18480762398`
+- `NNL_ALEPH002084080`: job `165176760540`, artifact `18480937031`
+
+### Meaning and next authoritative route
+
+This run establishes that the alternate URL forms were tried and preserves their actual HTTP statuses. It does **not** establish that NLI's service is generally down, that access is denied because of copyright, or that the candidate RecordId strings are correct. The current documentation requires the actual `RecordId` returned by Search API; no API-key-backed Search API result has yet been obtained for these items.
+
+Next action: obtain the five actual `RecordId` values from NLI Search API using an authorized API key, or request the exact Manifest URL/RecordId from NLI. Do not continue guessing from catalog aliases. Once a Manifest is returned, verify Canvas/page mapping and rights metadata before any image request. The four Yerushalmi records and Shulchan Aruch remain pending.
