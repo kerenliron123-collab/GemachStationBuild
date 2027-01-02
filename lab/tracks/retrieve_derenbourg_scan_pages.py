@@ -38,10 +38,12 @@ TARGETS = {
     "kelim_1_1": {
         "label": "Kelim 1:1",
         "terms": ["מסכת כלים", "פרק ראשון", "אבות הטמאות"],
+        "ocr_line_range": [3561, 3569],
     },
     "oholot_1_1": {
         "label": "Oholot 1:1",
         "terms": ["מסכת אהלות", "פרק ראשון", "שנים טמאים במת"],
+        "ocr_line_range": [24015, 24024],
     },
     "parah_1_1": {
         "label": "Parah 1:1",
@@ -51,6 +53,7 @@ TARGETS = {
             "רבי אליעזר אומר",
             "עגלה בת שנתה",
         ],
+        "ocr_line_range": [41552, 41570],
     },
 }
 
@@ -125,6 +128,7 @@ def download(session: requests.Session, url: str, destination: Path,
 def extract_page_ocr(xml_path: Path) -> list[dict]:
     """Parse each DjVuXML OBJECT, which represents one physical scan page."""
     pages: list[dict] = []
+    next_line_number = 1
     for _event, element in ET.iterparse(xml_path, events=("end",)):
         if element.tag.split("}")[-1].upper() != "OBJECT":
             continue
@@ -139,12 +143,22 @@ def extract_page_ocr(xml_path: Path) -> list[dict]:
         text = " ".join(
             part.strip() for part in element.itertext() if part and part.strip()
         )
+        line_count = sum(
+            1 for node in element.iter()
+            if node.tag.split("}")[-1].upper() == "LINE"
+        )
+        line_start = next_line_number
+        line_end = line_start + max(line_count, 1) - 1
+        next_line_number = line_end + 1
         match = re.search(r"_(\d+)\.djvu$", page_value or "", flags=re.I)
         page_token_number = int(match.group(1)) if match else None
         pages.append({
             "xml_object_ordinal_1based": len(pages) + 1,
             "page_token": page_value,
             "page_token_number": page_token_number,
+            "ocr_line_start_approx": line_start,
+            "ocr_line_end_approx": line_end,
+            "ocr_line_count": line_count,
             "text": text,
             "normalized_text": normalize_hebrew(text),
         })
@@ -276,13 +290,66 @@ def main() -> int:
         found = 0
         for key, target in TARGETS.items():
             page_records = []
-            for candidate in candidates[key]:
-                # PDF and DjVuXML represent the same ordered scan. Prefer the
-                # XML PAGE token when it is a valid 1-based sequence number;
-                # otherwise use the verified OBJECT ordinal.
+            line_start, line_end = target["ocr_line_range"]
+            anchor_midpoint = (line_start + line_end) / 2.0
+
+            # The previous handoff recorded line offsets in the IA full-text OCR.
+            # DjVuXML preserves line elements page-by-page, so map that line window
+            # to the closest scan page and export a small +/-2-page visual window.
+            anchor_index = min(
+                range(len(ocr_pages)),
+                key=lambda idx: (
+                    0
+                    if ocr_pages[idx]["ocr_line_start_approx"] <= anchor_midpoint
+                    <= ocr_pages[idx]["ocr_line_end_approx"]
+                    else min(
+                        abs(anchor_midpoint - ocr_pages[idx]["ocr_line_start_approx"]),
+                        abs(anchor_midpoint - ocr_pages[idx]["ocr_line_end_approx"]),
+                    )
+                ),
+            )
+            anchor_pages = set(
+                idx for idx in range(max(0, anchor_index - 2),
+                                     min(len(ocr_pages), anchor_index + 3))
+            )
+
+            # Keep only the two strongest text-hit pages as secondary checks;
+            # the historical line-range anchor is the primary page locator.
+            chosen: dict[int, dict] = {}
+            for idx in anchor_pages:
+                rec = ocr_pages[idx]
+                chosen[idx] = {
+                    "xml_object_ordinal_1based": rec["xml_object_ordinal_1based"],
+                    "page_token": rec["page_token"],
+                    "page_token_number": rec["page_token_number"],
+                    "ocr_line_start_approx": rec["ocr_line_start_approx"],
+                    "ocr_line_end_approx": rec["ocr_line_end_approx"],
+                    "candidate_reasons": ["historical_ocr_line_range_window"],
+                    "term_scores": [],
+                    "max_term_score": None,
+                    "exact_term_hits": 0,
+                }
+            for secondary in candidates[key][:2]:
+                idx = secondary["xml_object_ordinal_1based"] - 1
+                if idx in chosen:
+                    chosen[idx]["candidate_reasons"].append("per_page_ocr_term_match")
+                    chosen[idx]["term_scores"] = secondary["term_scores"]
+                    chosen[idx]["max_term_score"] = secondary["max_term_score"]
+                    chosen[idx]["exact_term_hits"] = secondary["exact_term_hits"]
+                else:
+                    chosen[idx] = {
+                        **secondary,
+                        "ocr_line_start_approx": ocr_pages[idx]["ocr_line_start_approx"],
+                        "ocr_line_end_approx": ocr_pages[idx]["ocr_line_end_approx"],
+                        "candidate_reasons": ["per_page_ocr_term_match"],
+                    }
+
+            anchor_ordinal = anchor_index + 1
+            for idx, candidate in sorted(chosen.items()):
+                # The ordered DjVuXML OBJECT list and PDF page list were both
+                # checked to contain 727 pages; use the OBJECT ordinal for mapping.
                 ordinal = candidate["xml_object_ordinal_1based"]
-                token_num = candidate["page_token_number"]
-                pdf_page_1based = token_num if token_num is not None else ordinal
+                pdf_page_1based = ordinal
                 if not (1 <= pdf_page_1based <= document.page_count):
                     continue
 
@@ -294,6 +361,8 @@ def main() -> int:
                     **candidate,
                     "pdf_page_1based": pdf_page_1based,
                     "pdf_page_index_0based": pdf_page_1based - 1,
+                    "is_line_anchor_page": ordinal == anchor_ordinal,
+                    "historical_ocr_line_range": [line_start, line_end],
                     "image_file": image_path.name,
                     "image_bytes": image_path.stat().st_size,
                     "image_sha256": sha256_file(image_path),
@@ -306,12 +375,14 @@ def main() -> int:
             manifest["targets"][key] = {
                 "label": target["label"],
                 "required_terms": target["terms"],
+                "historical_ocr_line_range": [line_start, line_end],
+                "line_anchor_pdf_page_1based": anchor_ordinal,
                 "candidate_count": len(page_records),
                 "candidates": page_records,
                 "status": (
                     "candidate_images_exported"
                     if page_records
-                    else "no_candidate_page_meets_ocr_match_threshold"
+                    else "no_candidate_page_exported"
                 ),
             }
         document.close()
