@@ -34,9 +34,9 @@
       ],
       "status": "visually_verified_location_only",
       "image_hash_verified_locally": true,
-      "render_dpi": 150,
       "artifact_id": 18483170178,
-      "artifact_run_id": 53340076174
+      "artifact_run_id": 53339205327,
+      "render_scale": 2.2
     },
     {
       "source_id": "oholot_1_1",
