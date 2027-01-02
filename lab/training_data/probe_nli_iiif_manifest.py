@@ -179,9 +179,15 @@ def fetch_manifest(
         canvases = _manifest_canvas_list(manifest) if isinstance(manifest, dict) else []
         if not canvases:
             attempts.append({
-                "route": candidate["route"], "identifier_type": candidate["identifier_type"],
-                "url": url, "final_url": final_url, "status": "invalid_manifest_no_canvases",
+                "route": candidate["route"],
+                "identifier_type": candidate["identifier_type"],
+                "url": url,
+                "final_url": final_url,
+                "status": "invalid_manifest_no_canvases",
                 "http_status": status,
+                "content_type": content_type,
+                "api_response_payload_received": True,
+                "response_diagnostics": _invalid_manifest_diagnostics(manifest),
             })
             continue
 
