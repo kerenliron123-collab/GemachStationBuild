@@ -1,0 +1,55 @@
+name: NLI legacy Primo RecordId lookup (Track 1)
+
+on:
+  push:
+    branches:
+      - torah-track1-sft-rights-20270101
+    paths:
+      - .github/workflows/nli-track1-legacy-primo-search.yml
+      - lab/training_data/probe_nli_legacy_primo_search.py
+      - lab/training_data/test_probe_nli_legacy_primo_search.py
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  legacy-primo-lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and test the read-only RecordId parser
+        run: |
+          python -m py_compile lab/training_data/probe_nli_legacy_primo_search.py
+          python -m unittest discover -s lab/training_data -p 'test_probe_nli_legacy_primo_search.py' -v
+      - name: Perform one documented legacy Primo search
+        run: |
+          mkdir -p build/nli-legacy-primo
+          python lab/training_data/probe_nli_legacy_primo_search.py \
+            --output build/nli-legacy-primo/recordid-lookup.json
+      - name: Assert no text, image, or execution rights were requested
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/nli-legacy-primo/recordid-lookup.json").read_text(encoding="utf-8"))
+          assert report["query_count"] == 1
+          assert report["passage_text_requested"] is False
+          assert report["page_images_requested"] is False
+          assert report["training_authorized"] is False
+          assert report["dataset_created"] is False
+          assert report["model_weights_changed"] is False
+          print("Legacy Primo search result recorded; no source permissions or training state changed.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nli-track1-legacy-primo-recordid-lookup
+          path: build/nli-legacy-primo/recordid-lookup.json
+          if-no-files-found: error
+          retention-days: 30
