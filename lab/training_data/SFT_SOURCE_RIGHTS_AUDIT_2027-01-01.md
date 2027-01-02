@@ -467,3 +467,46 @@ Workflow [53149628542 — success](https://github.com/kerenliron123-collab/Gemac
 
 **שער מוצע לפרויקט:** חמשת מקורות MAM נשארים pending עד לקבלת הרשאה כתובה ספציפית מבעלי הזכויות שמתייחסת במפורש לאימון/כיוונון, משקולות/Adapters והפצה, או עד לקביעה משפטית כתובה לפרויקט ולתחומי השיפוט הרלוונטיים. עצם הצגת CC BY-SA 4.0 או חוות דעת משרד המשפטים הכללית אינן נרשמות כאישור אימון.
 
+
+
+## 18. Read-only Sefaria version and text fingerprint refresh — 2 January 2027
+
+Workflow [53335815208 — success](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53335815208), artifact `18480459550`. The probe queried the 15 exact references in `training_rights_decisions.jsonl` and retained only metadata, hashes, character counts and match flags. It did not persist passage text, inspect Blind, change a decision, or access a training dataset.
+
+Aggregate results:
+- 15/15 HTTP 200; 15/15 exact version titles found; 15/15 version titles and expected license labels matched.
+- 15/15 exact-version text probes returned one unambiguous text leaf.
+- 12/15 exact raw UTF-8 SHA-256 matches.
+- 15/15 matched after the project's canonical normalizer (Unicode NFC plus whitespace folding; Hebrew marks are preserved).
+- 0 request errors; no rights decision changed.
+
+### Source-by-source status
+
+| Reference | Live version / license | Raw fingerprint | Normalized fingerprint | Separate open gate |
+|---|---|---|---|---|
+| Genesis 31:39 | MAM / CC BY-SA | Exact | Exact | MAM rights, attribution and model/weights treatment |
+| Ezekiel 27:11 | MAM / CC BY-SA | Exact | Exact | MAM rights, attribution and model/weights treatment |
+| Isaiah 11:14 | MAM / CC BY-SA | Exact | Exact | MAM rights, attribution and model/weights treatment |
+| Jeremiah 38:10 | MAM / CC BY-SA | Exact | Exact | MAM rights, attribution and model/weights treatment |
+| Genesis 1:3 | MAM / CC BY-SA | Exact | Exact | MAM rights, attribution and model/weights treatment |
+| Yoma 38a:6 | Wikisource Talmud Bavli / CC BY-SA | Exact | Exact | Exact source revision and Gemara-only layer proof; attribution/SA review |
+| Berakhot 36b:17 | Wikisource Talmud Bavli / CC BY-SA | Exact | Exact | Exact source revision and Gemara-only layer proof; attribution/SA review |
+| Sanhedrin 7a:8 | Wikisource Talmud Bavli / CC BY-SA | Exact | Exact | Exact source revision and Gemara-only layer proof; attribution/SA review |
+| Chullin 94a:7 | Wikisource Talmud Bavli / CC BY-SA | Exact | Exact | Exact source revision and Gemara-only layer proof; attribution/SA review |
+| Terumot 11:4:3 | Guggenheimer / CC BY 4.0 | Exact | Exact | Exact Sefaria export lineage and NLI/catalog rights scope |
+| Sukkah 2:7:1 | Guggenheimer / CC BY 4.0 | 467 vs 468 chars; raw hash differs | Exact | Raw serialization difference retained; page comparison/edition and rights scope still pending |
+| Pesachim 6:1:16 | Guggenheimer / CC BY 4.0 | Exact | Exact | Exact Sefaria export lineage and NLI/catalog rights scope |
+| Bava Kamma 5:2:2 | Guggenheimer / CC BY 4.0 | 256 vs 257 chars; raw hash differs | Exact | Raw serialization difference retained; print numbering and rights scope still pending |
+| Orach Chayim 117:4 | Maginei Eretz, Lemberg 1893 / Public Domain | 92 vs 95 chars; raw hash differs | Exact | Scan-record linkage and separation of base text/Rema from 25 commentaries |
+| Bava Metzia 27a:1 | Wikisource Talmud Bavli / CC BY-SA | Exact | Exact | Wikisource layer/provenance review; separate NLI Slavuta authorization does not transfer |
+
+For the three normalized-only rows, the matching normalized hash shows that the current mismatch is eliminated by NFC and whitespace folding; it is not evidence of a remaining word-sequence difference after that normalization. However, raw source bytes and character counts still differ, so the original fingerprints are not silently overwritten. The relevant preserved queue records and source-specific notes remain the canonical evidence for the raw snapshots.
+
+### Rights evidence and unresolved conflicts
+
+- The four Guggenheimer Yerushalmi rows now have consistent live Sefaria version title/license metadata (CC BY 4.0). That metadata is not sufficient to clear them: the linked NLI canonical record for the same collection displays `כפוף לזכויות יוצרים – אין רישיון שימוש`, while the official De Gruyter eBook product pages show CC BY 4.0. The mismatch in institutional rights notices and the exact export-to-publisher-edition link must be resolved; written publisher scope confirmation and attribution are still absent.
+- The one Shulchan Aruch row now has matching Sefaria `Public Domain` metadata and the linked NLI canonical rights record identifies Public Domain/free use. It remains pending because the digitized source object `NNL_ALEPH001157672` has not been linked authoritatively to canonical rights record `NNL_ALEPH990020840800205171`; the scan has 25 commentaries, and the base text/Rema layer is not yet isolated. The raw hash also differs, although the normalized hash matches.
+- The four Bavli rows all have the expected Wikisource Talmud Bavli / CC BY-SA version metadata; all four current fingerprints match their preserved source snapshots exactly. Their source pages are still marked `לא נבדק`; page revision metadata does not prove the imported Sefaria fragment is exactly the Gemara layer alone, and CC BY-SA training/weights conditions remain open.
+- The five MAM rows have already passed the separate pinned CSV/tag vs live Sefaria exact comparison (5/5 raw exact matches). That result remains narrower than legal approval.
+
+**Decision:** all 15 rows remain pending; zero promoted, zero rejected. The one separately authorized NLI Slavuta Bava Metzia passage remains a separate exact item/passage scope and does not authorize the Wikisource Bava Metzia row or any other Bavli text.
