@@ -104,8 +104,8 @@ def _manifest_canvas_list(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     return canvases
 
 
-def _invalid_manifest_diagnostics(manifest: Any) -> dict[str, Any]:
-    """Retain response shape and short error fields, never arbitrary response text."""
+def _manifest_metadata_summary(manifest: Any) -> dict[str, Any]:
+    """Retain catalog/IIIF identity fields only; never copy page or passage text."""
     if not isinstance(manifest, dict):
         return {
             "response_type": type(manifest).__name__,
@@ -120,10 +120,33 @@ def _invalid_manifest_diagnostics(manifest: Any) -> dict[str, Any]:
             errors[key] = value[:240]
         elif isinstance(value, (int, float, bool)):
             errors[key] = value
+
+    selected_labels = {"title", "doc id", "source", "type", "format", "sysnum", "publisher"}
+    metadata = []
+    for item in manifest.get("metadata") or []:
+        label = _label(item.get("label")).strip()
+        if label.lower() not in selected_labels:
+            continue
+        value = _label(item.get("value"))
+        metadata.append({"label": label, "value": value[:200]})
+
+    sequences = manifest.get("sequences") or []
+    canvas_counts = []
+    for sequence in sequences:
+        canvases = sequence.get("canvases") or []
+        canvas_counts.append(len(canvases) if isinstance(canvases, list) else 0)
+
     return {
         "response_type": manifest.get("@type") or manifest.get("type") or "json_object",
         "response_top_level_keys": sorted(str(key) for key in manifest.keys())[:30],
-        "response_label": _label(manifest.get("label"))[:160],
+        "manifest_id": manifest.get("@id") or manifest.get("id"),
+        "manifest_label": _label(manifest.get("label"))[:240],
+        "manifest_related": _label(manifest.get("related"))[:300],
+        "rights_metadata": manifest.get("license") or manifest.get("rights") or None,
+        "attribution": _label(manifest.get("attribution"))[:240],
+        "sequence_count": len(sequences),
+        "canvas_counts_by_sequence": canvas_counts,
+        "selected_catalog_metadata": metadata,
         "response_error_fields": errors,
     }
 
@@ -178,16 +201,21 @@ def fetch_manifest(
 
         canvases = _manifest_canvas_list(manifest) if isinstance(manifest, dict) else []
         if not canvases:
+            manifest_summary = _manifest_metadata_summary(manifest)
+            response_is_manifest = "manifest" in str(manifest_summary.get("response_type") or "").lower()
             attempts.append({
                 "route": candidate["route"],
                 "identifier_type": candidate["identifier_type"],
                 "url": url,
                 "final_url": final_url,
-                "status": "invalid_manifest_no_canvases",
+                "status": (
+                    "nli_iiif_manifest_no_canvases"
+                    if response_is_manifest else "invalid_manifest_no_canvases"
+                ),
                 "http_status": status,
                 "content_type": content_type,
                 "api_response_payload_received": True,
-                "response_diagnostics": _invalid_manifest_diagnostics(manifest),
+                "response_diagnostics": manifest_summary,
             })
             continue
 
@@ -217,16 +245,34 @@ def fetch_manifest(
         }
 
     statuses = [item.get("http_status") for item in attempts]
-    if attempts and all(status == 403 for status in statuses):
+    manifest_attempt = next(
+        (item for item in attempts if item.get("status") == "nli_iiif_manifest_no_canvases"),
+        None,
+    )
+    if manifest_attempt:
+        final_status = "nli_iiif_manifest_no_canvases"
+    elif attempts and all(status == 403 for status in statuses):
         final_status = "nli_iiif_access_denied"
     elif any(item.get("status") == "network_error" for item in attempts):
         final_status = "nli_iiif_network_error"
     else:
         final_status = "nli_iiif_no_resolvable_manifest"
+    response_summary = (manifest_attempt or {}).get("response_diagnostics") or {}
     return {
         "status": final_status, "docid": docid,
         "manifest_url_candidates": [item["url"] for item in candidates],
-        "attempts": attempts, "manifest_bytes_downloaded": False, "api_response_payload_received": any(a.get("http_status") == 200 for a in attempts), "page_images_downloaded": False,
+        "attempts": attempts,
+        "manifest_bytes_downloaded": bool(manifest_attempt),
+        "manifest_id": response_summary.get("manifest_id"),
+        "manifest_label": response_summary.get("manifest_label"),
+        "manifest_related": response_summary.get("manifest_related"),
+        "rights_metadata": response_summary.get("rights_metadata"),
+        "attribution": response_summary.get("attribution"),
+        "sequence_count": response_summary.get("sequence_count"),
+        "canvas_counts_by_sequence": response_summary.get("canvas_counts_by_sequence"),
+        "selected_catalog_metadata": response_summary.get("selected_catalog_metadata"),
+        "api_response_payload_received": any(a.get("http_status") == 200 for a in attempts),
+        "page_images_downloaded": False,
         "record_id_verified": False, "training_authorized": False,
         "dataset_created": False, "model_weights_changed": False,
     }
