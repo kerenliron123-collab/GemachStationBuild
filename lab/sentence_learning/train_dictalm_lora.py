@@ -813,6 +813,31 @@ def _validate_mixed_project_authorization(
     if authorization.get("authorization_id") != "track1-mixed-sft-preflight-authorization-20270101":
         raise ValueError("Training blocked: Track 1 mixed-project authorization ID mismatch.")
 
+    expected_basis = {
+        "type": "explicit_user_request_for_isolated_dataset_and_trainer_preparation",
+        "branch": TRACK1_AUTHORIZED_RESEARCH_BRANCH,
+        "scope": "dataset validation and guarded trainer preflight only",
+        "note": (
+            "This record does not authorize SFT/LoRA execution, optimizer steps, "
+            "adapter creation or model-weight updates. Existing Tanach.us and NLI "
+            "source permissions remain separately scoped and unchanged."
+        ),
+    }
+    if authorization.get("authorization_basis") != expected_basis:
+        raise ValueError("Training blocked: Track 1 authorization basis is missing or broadened.")
+
+    current_state = authorization.get("current_state")
+    expected_current_state = {
+        "dataset_preparation_authorized": True,
+        "trainer_preflight_authorized": True,
+        "training_started": False,
+        "model_weights_changed": False,
+        "main_or_production_modified": False,
+        "branch_merged": False,
+    }
+    if current_state != expected_current_state:
+        raise ValueError("Training blocked: Track 1 recorded current state is missing or unsafe.")
+
     project = authorization.get("project_authorization")
     if not isinstance(project, dict):
         raise ValueError("Training blocked: Track 1 project authorization section is missing.")
@@ -1169,18 +1194,41 @@ def validate_quality_gate_report(report: dict[str, Any] | None) -> dict[str, Any
     paired = report.get("paired_source_count")
     if isinstance(paired, bool) or not isinstance(paired, int) or paired < 20:
         raise ValueError("Training blocked: at least 20 blind-rated paired sources are required.")
-    quality = report.get("paired_comparison", {}).get("quality_score", {})
+    comparison = report.get("paired_comparison")
+    quality = comparison.get("quality_score") if isinstance(comparison, dict) else None
+    ci = quality.get("bootstrap_95_ci") if isinstance(quality, dict) else None
+    if not isinstance(quality, dict) or not isinstance(ci, dict):
+        raise ValueError("Training blocked: paired quality score and 95% confidence interval are required.")
+
     gain = quality.get("memory_minus_baseline")
-    lower = (quality.get("bootstrap_95_ci") or {}).get("lower_95")
-    if not isinstance(gain, (int, float)) or gain <= 0:
+    lower = ci.get("lower_95")
+    upper = ci.get("upper_95")
+    numeric_values = {
+        "quality-score gain": gain,
+        "lower 95% confidence bound": lower,
+        "upper 95% confidence bound": upper,
+    }
+    for label, value in numeric_values.items():
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+        ):
+            raise ValueError(f"Training blocked: {label} must be a finite numeric value.")
+
+    if gain <= 0:
         raise ValueError("Training blocked: paired quality-score gain is not positive.")
-    if not isinstance(lower, (int, float)) or lower <= 0:
+    if lower <= 0:
         raise ValueError("Training blocked: lower 95% confidence bound is not above zero.")
+    if upper < lower or not (lower <= gain <= upper):
+        raise ValueError("Training blocked: 95% confidence interval is inverted or inconsistent with the measured gain.")
+
     return {
         "evidence_status": report["evidence_status"],
         "paired_source_count": paired,
         "quality_score_gain": gain,
         "quality_score_ci_lower_95": lower,
+        "quality_score_ci_upper_95": upper,
     }
 
 
