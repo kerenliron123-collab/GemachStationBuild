@@ -8,6 +8,7 @@ on:
       - .github/workflows/nli-track1-iiif-route-recheck.yml
       - lab/training_data/probe_nli_iiif_manifest.py
       - lab/training_data/test_probe_nli_iiif_manifest.py
+      - lab/training_data/probe_nli_searchapi_recordids.py
   workflow_dispatch:
 
 permissions:
@@ -80,5 +81,43 @@ jobs:
         with:
           name: nli-track1-route-recheck-${{ matrix.docid }}
           path: build/nli-track1-route-recheck/${{ matrix.docid }}.json
+          if-no-files-found: error
+          retention-days: 30
+
+  searchapi-recordid-lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run one-query guest Search API lookup
+        run: |
+          python -m py_compile lab/training_data/probe_nli_searchapi_recordids.py
+          mkdir -p build/nli-searchapi
+          python lab/training_data/probe_nli_searchapi_recordids.py \
+            --output build/nli-searchapi/recordid-lookup.json
+      - name: Assert lookup remains read-only and authorization-neutral
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/nli-searchapi/recordid-lookup.json").read_text(encoding="utf-8"))
+          assert report["guest_key_persisted"] is False
+          assert report["guest_key_printed"] is False
+          assert report["passage_text_requested"] is False
+          assert report["page_images_requested"] is False
+          assert report["training_authorized"] is False
+          assert report["dataset_created"] is False
+          assert report["model_weights_changed"] is False
+          print("NLI Search API lookup completed; only bibliographic RecordId metadata retained.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nli-track1-searchapi-recordid-lookup
+          path: build/nli-searchapi/recordid-lookup.json
           if-no-files-found: error
           retention-days: 30
