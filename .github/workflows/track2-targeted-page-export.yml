@@ -1,0 +1,40 @@
+name: Track 2 — export targeted Derenbourg scan pages
+on:
+  push:
+    branches:
+      - torah-track2-dictalm-quality-20270101
+    paths:
+      - "lab/tracks/export_derenbourg_review_pages.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: track2-derenbourg-targeted-page-export
+  cancel-in-progress: false
+
+jobs:
+  export-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: torah-track2-dictalm-quality-20270101
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install scan dependencies
+        run: python -m pip install --disable-pip-version-check "PyMuPDF==1.24.14" "Pillow==11.0.0" "requests==2.32.3"
+      - name: Export only selected PDF pages
+        run: python lab/tracks/export_derenbourg_review_pages.py --output-dir targeted_scan_artifacts
+      - name: Upload selected page images and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: track2-derenbourg-targeted-review-pages
+          path: targeted_scan_artifacts/
+          if-no-files-found: error
+          retention-days: 30
