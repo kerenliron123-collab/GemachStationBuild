@@ -1,5 +1,5 @@
 name: Track 2 — retrieve Derenbourg PDM scan pages
-# Revision: 7 — OCR the Commons PDF pages directly; locate only, never transcribe
+# Revision: 8 — least-privilege GITHUB_TOKEN; workflow-only edits do not rerun long OCR
 
 on:
   push:
@@ -7,12 +7,10 @@ on:
       - torah-track2-dictalm-quality-20270101
     paths:
       - "lab/tracks/retrieve_derenbourg_scan_pages.py"
-      - ".github/workflows/track2-scan-page-retrieval.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: write
 
 concurrency:
   group: track2-derenbourg-pdm-scan-retrieval
