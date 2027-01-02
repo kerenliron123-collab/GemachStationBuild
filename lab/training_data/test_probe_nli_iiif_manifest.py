@@ -131,8 +131,8 @@ class NliManifestTests(unittest.TestCase):
         self.assertFalse(result["manifest_bytes_downloaded"])
         self.assertFalse(result["page_images_downloaded"])
 
-    def test_invalid_manifest_diagnostics_keep_only_safe_shape_and_error_fields(self):
-        details = _invalid_manifest_diagnostics({
+    def test_manifest_metadata_summary_keep_only_safe_shape_and_error_fields(self):
+        details = _manifest_metadata_summary({
             "@type": "sc:Collection",
             "label": {"@value": "NLI no manifest"},
             "message": "No presentation object was found.",
