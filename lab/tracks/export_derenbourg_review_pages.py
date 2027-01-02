@@ -18,7 +18,8 @@ from PIL import Image
 
 FILE_NAME = "Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf"
 PDF_URL = (
-    "https://upload.wikimedia.org/wikipedia/commons/9/9f/" + FILE_NAME
+    "https://archive.org/download/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892/"
+    + FILE_NAME
 )
 COMMONS_URL = "https://commons.wikimedia.org/wiki/File:" + FILE_NAME
 EXPECTED_PAGES = 727
@@ -42,14 +43,26 @@ def download_pdf(destination: Path) -> None:
     headers = {
         "User-Agent": "TorahEditor-Track2-Targeted-Page-Review/1.0"
     }
-    with requests.get(
-        PDF_URL, headers=headers, stream=True, timeout=(30, 240)
-    ) as response:
-        response.raise_for_status()
-        with destination.open("wb") as output:
-            for chunk in response.iter_content(1024 * 1024):
-                if chunk:
-                    output.write(chunk)
+    last_error = None
+    for attempt in range(3):
+        try:
+            with requests.get(
+                PDF_URL, headers=headers, stream=True, timeout=(30, 240)
+            ) as response:
+                response.raise_for_status()
+                with destination.open("wb") as output:
+                    for chunk in response.iter_content(1024 * 1024):
+                        if chunk:
+                            output.write(chunk)
+            last_error = None
+            break
+        except requests.RequestException as exc:
+            last_error = exc
+            if attempt < 2:
+                import time
+                time.sleep(5 * (2 ** attempt))
+    if last_error is not None:
+        raise RuntimeError(f"Archive.org PDF download failed after retries: {last_error}")
     if destination.stat().st_size < 1_000_000:
         raise RuntimeError("Downloaded PDF is unexpectedly small.")
 
