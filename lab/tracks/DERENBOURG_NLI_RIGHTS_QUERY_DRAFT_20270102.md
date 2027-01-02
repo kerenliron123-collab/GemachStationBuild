@@ -38,3 +38,18 @@
 - לפי מדיניות NLI, כאשר יצירה כפופה לזכויות או להסכם, רשות שימוש יש לבקש מבעל הזכויות/בעל הפריט; אין לבקש מהספרייה רישיון שהיא אינה מוסמכת לתת.
 - טופס NLI מיועד לבירור מצב זכויות ותנאים כאשר מבוקש שימוש החורג מהתנאים הכתובים; תשובת הספרייה אינה ייעוץ משפטי.
 - לאחר קבלת זיהוי המפקיד, יש לשלוח אליו בקשת הרשאה נפרדת. טיוטת הבקשה נשמרת בקובץ `DERENBOURG_DEPOSITOR_PERMISSION_REQUEST_TEMPLATE_20270102.md`.
+
+
+## אימות מקור הסריקה ומזהה המעלה — תוספת 2 בינואר 2027
+
+- בדף Internet Archive מופיע במפורש: הסריקה בשחור-לבן של שלושת הכרכים נסרקה בידי National Library of Israel מעותק באוספיה; בדף מופיע גם קישור לשלוש סריקות צבע מלאות של NLI.
+- באותו דף מופיע `Uploaded by Seth_K on April 19, 2022`. זהו מזהה חשבון המעלה ב-Internet Archive בלבד. אין ראיה שהוא המפקיד שקבע את תנאי NLI, ולכן אין לפנות אליו כאילו הוא בעל הסמכות.
+- ברשומת NLI נראים תגי יוצרים/גופים כגון Joseph Derenbourg, Eliezer Lipman Prinz ו-Mekitzei Nirdamim; אין במידע הגלוי שנבדק זיהוי מפורש של המפקיד שקבע את התנאי. אין להסיק שאחד מהיוצרים/המוציאים לאור הוא המפקיד.
+- לכן סעיף 3 בטיוטה נשאר מרכזי: לבקש מה-NLI לזהות את המפקיד/בעל הפריט ולמסור פרטי קשר או להעביר אליו את הבקשה. בנוסף לבקש אישור מפורש האם תנאי ההפקדה חלים גם על קובץ ה-IA/Commons המסוים, אף שהוא הופץ עם Public Domain Mark 1.0.
+- אין להסתפק בכך ש-IA מציג PDM או בכך ש-Commons מציג Public Domain: יש להבחין בין סטטוס זכויות היוצרים של היצירה/הסריקה לבין תנאי ההפקדה של עותק NLI.
+
+מקורות שנבדקו:
+- NLI catalog: https://www.nli.org.il/he/books/NNL_ALEPH990005211340205171/NLI
+- Internet Archive item page: https://archive.org/details/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892
+- Commons file page: https://commons.wikimedia.org/wiki/File:Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf
+- NLI policy: https://www.nli.org.il/en/at-your-service/copyright-service
