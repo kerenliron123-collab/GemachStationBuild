@@ -1,0 +1,58 @@
+name: Classify three Sefaria raw hash mismatches (Track 1)
+
+on:
+  push:
+    branches:
+      - torah-track1-sft-rights-20270101
+    paths:
+      - .github/workflows/nli-track1-sefaria-hash-diagnostics.yml
+      - lab/training_data/classify_sefaria_raw_hash_mismatches.py
+      - lab/training_data/test_classify_sefaria_raw_hash_mismatches.py
+      - lab/sentence_learning/validated_pending_source_approval_queue.jsonl
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  classify-fingerprints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run hash-only classification tests
+        run: |
+          python -m py_compile lab/training_data/classify_sefaria_raw_hash_mismatches.py
+          python -m unittest discover -s lab/training_data -p 'test_classify_sefaria_raw_hash_mismatches.py' -v
+      - name: Compare only hashes, counts, Unicode and whitespace metadata
+        run: |
+          mkdir -p build/sefaria-fingerprint-diagnostics
+          python lab/training_data/classify_sefaria_raw_hash_mismatches.py \
+            --output build/sefaria-fingerprint-diagnostics/three-mismatch-classification.json
+      - name: Assert no source text or rights changes
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/sefaria-fingerprint-diagnostics/three-mismatch-classification.json").read_text(encoding="utf-8"))
+          assert len(report["results"]) == 3
+          assert report["source_text_persisted"] is False
+          assert report["source_text_printed"] is False
+          assert report["blind_accessed"] is False
+          assert report["rights_decisions_changed"] is False
+          assert report["training_started"] is False
+          assert report["model_weights_changed"] is False
+          print("Three raw fingerprint mismatches classified; no source text or rights decisions changed.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: track1-sefaria-three-hash-diagnostics
+          path: build/sefaria-fingerprint-diagnostics/three-mismatch-classification.json
+          if-no-files-found: error
+          retention-days: 30
