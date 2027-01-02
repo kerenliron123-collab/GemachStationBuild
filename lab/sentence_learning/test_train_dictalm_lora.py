@@ -486,6 +486,88 @@ class TrainDictalmLoraTests(unittest.TestCase):
                         research_branch="torah-ws1-sft-format-20261231",
                     )
 
+    def test_quality_gate_rejects_boolean_nonfinite_and_inconsistent_interval_values(self):
+        base = {
+            "evidence_status": "positive_quality_signal",
+            "paired_source_count": 20,
+            "paired_comparison": {
+                "quality_score": {
+                    "memory_minus_baseline": 0.4,
+                    "bootstrap_95_ci": {"lower_95": 0.1, "upper_95": 0.8},
+                }
+            },
+        }
+        mutations = [
+            ("gain bool", "memory_minus_baseline", True),
+            ("gain NaN", "memory_minus_baseline", float("nan")),
+            ("gain infinity", "memory_minus_baseline", float("inf")),
+            ("lower bool", "lower_95", False),
+            ("lower NaN", "lower_95", float("nan")),
+            ("upper bool", "upper_95", True),
+            ("upper infinity", "upper_95", float("inf")),
+            ("inverted interval", "upper_95", 0.05),
+            ("gain outside interval", "memory_minus_baseline", 0.9),
+        ]
+        for label, field, value in mutations:
+            with self.subTest(case=label):
+                report = json.loads(json.dumps(base))
+                quality = report["paired_comparison"]["quality_score"]
+                if field in ("lower_95", "upper_95"):
+                    quality["bootstrap_95_ci"][field] = value
+                else:
+                    quality[field] = value
+                with self.assertRaises(ValueError):
+                    train_dictalm_lora.validate_quality_gate_report(report)
+
+    def test_track1_mixed_contract_rejects_missing_or_broadened_preparation_basis_and_state(self):
+        mutations = [
+            ("missing basis", ("authorization_basis",), None),
+            ("wrong basis type", ("authorization_basis", "type"), "explicit_training_execution_approval"),
+            ("broadened basis scope", ("authorization_basis", "scope"), "SFT/LoRA execution"),
+            ("missing state", ("current_state",), None),
+            ("preflight not authorized", ("current_state", "trainer_preflight_authorized"), False),
+            ("training already started", ("current_state", "training_started"), True),
+            ("weights already changed", ("current_state", "model_weights_changed"), True),
+            ("production changed", ("current_state", "main_or_production_modified"), True),
+            ("branch merged", ("current_state", "branch_merged"), True),
+        ]
+        for label, path, value in mutations:
+            with self.subTest(case=label):
+                authorization, bundle = self._mixed_authorization_stub()
+                if len(path) == 1:
+                    authorization[path[0]] = value
+                else:
+                    target = authorization
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = value
+                with self.assertRaises(ValueError):
+                    _validate_mixed_project_authorization(
+                        authorization, bundle, research_branch=None, require_execution=False
+                    )
+
+    def test_track1_mixed_contract_rejects_execution_permission_even_in_preparation_record(self):
+        mutations = [
+            ("SFT execution", ("project_authorization", "sft_execution_authorized"), True),
+            ("LoRA execution", ("project_authorization", "lora_execution_authorized"), True),
+            ("weight updates", ("project_authorization", "model_weight_updates_authorized"), True),
+            ("explicit execution approval", ("execution_authorization", "explicit_user_execution_approval"), True),
+            ("execution authorized", ("execution_authorization", "training_execution_authorized"), True),
+            ("blind gate passed", ("execution_authorization", "blind_quality_gate_passed"), True),
+            ("eligible now", ("execution_authorization", "execution_eligible_now"), True),
+        ]
+        for label, path, value in mutations:
+            with self.subTest(case=label):
+                authorization, bundle = self._mixed_authorization_stub()
+                target = authorization
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                with self.assertRaises(ValueError):
+                    _validate_mixed_project_authorization(
+                        authorization, bundle, research_branch=None, require_execution=False
+                    )
+
     def test_training_state_json_is_written_atomically(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "training-state.json"
