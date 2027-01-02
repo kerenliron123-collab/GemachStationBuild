@@ -1,5 +1,5 @@
 name: Track 2 — retrieve Derenbourg PDM scan pages
-# Revision: 6 — align historical OCR line excerpts against each page OCR text
+# Revision: 7 — OCR the Commons PDF pages directly; locate only, never transcribe
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
   retrieve-source-pages:
     name: CPU-only public scan retrieval
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - name: Checkout research branch
         uses: actions/checkout@v4
@@ -34,6 +34,11 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+
+      - name: Install Hebrew OCR engine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-heb
 
       - name: Install scan processing dependencies
         run: python -m pip install --disable-pip-version-check "PyMuPDF==1.24.14" "Pillow==11.0.0" "requests==2.32.3" "rapidfuzz==3.10.1"
