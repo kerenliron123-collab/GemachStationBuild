@@ -170,37 +170,51 @@ def extract_page_ocr(xml_path: Path) -> list[dict]:
 
 
 def map_text_line_ranges(text_path: Path, expected_pages: int) -> dict:
-    """Map original DjVu TXT line numbers to form-feed-delimited scan pages."""
+    """Map original DjVu TXT line numbers using IA's multi-LF page separators."""
     raw = text_path.read_text(encoding="utf-8", errors="replace")
-    boundaries = [0]
-    boundaries.extend(match.end() for match in re.finditer(r"\f", raw))
+    # IA's human-readable _djvu.txt derivative commonly separates scanned
+    # pages with four or more consecutive LF characters (not form-feed chars).
+    separator = re.compile(r"(?:\r?\n[ \t]*){4,}")
+    matches = list(separator.finditer(raw))
     spans = []
-    for index, start in enumerate(boundaries):
-        end = (
-            boundaries[index + 1] - 1
-            if index + 1 < len(boundaries)
-            else len(raw)
-        )
-        if end < start:
-            continue
-        start_line = raw.count("\n", 0, start) + 1
-        end_line = raw.count("\n", 0, end) + 1
+    start_char = 0
+    for match in matches:
+        end_char = match.start()
+        start_line = raw.count("\n", 0, start_char) + 1
+        end_line = raw.count("\n", 0, end_char) + 1
         spans.append({
             "page_ordinal_1based": len(spans) + 1,
             "line_start": start_line,
             "line_end": max(start_line, end_line),
-            "text_chars": end - start,
+            "text_chars": end_char - start_char,
         })
+        start_char = match.end()
 
-    # Some OCR exports append an empty terminal segment after the last form-feed.
+    start_line = raw.count("\n", 0, start_char) + 1
+    end_line = raw.count("\n", 0, len(raw)) + 1
+    spans.append({
+        "page_ordinal_1based": len(spans) + 1,
+        "line_start": start_line,
+        "line_end": max(start_line, end_line),
+        "text_chars": len(raw) - start_char,
+    })
+
+    # Drop a final empty segment if the file ends with a page separator.
     if len(spans) == expected_pages + 1 and spans[-1]["text_chars"] == 0:
         spans.pop()
+
+    run_lengths = [
+        len(match.group(0).replace("\r", "").replace("\n", ""))
+        for match in matches
+    ]
     return {
         "sha256": sha256_file(text_path),
         "bytes": text_path.stat().st_size,
         "form_feed_count": raw.count("\f"),
+        "long_newline_separator_count": len(matches),
         "page_segment_count": len(spans),
         "page_count_matches_pdf": len(spans) == expected_pages,
+        "separator_sample_lengths": run_lengths[:20],
         "page_spans": spans,
     }
 
