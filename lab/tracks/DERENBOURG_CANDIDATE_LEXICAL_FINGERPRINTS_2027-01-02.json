@@ -74,9 +74,7 @@
       "candidate_diplomatic_text_sha256_provisional": "437de81d9687f9cd105873739f76e1283b98d76d74be06e19988166aaafa71be",
       "candidate_diplomatic_text_chars": 150,
       "matching_readings_vs_sefaria_1913": [
-        "ושכבת זרע",
-        "באויר",
-        "ואינם מטמאין במשא"
+        "ושכבת זרע"
       ]
     },
     {
@@ -94,7 +92,7 @@
         {
           "kind": "source_omits_word",
           "location_after": "כיצד",
-          "source_reading": "אדם הנוגע במת",
+          "source_reading": "כיצד אדם הנוגע במת",
           "sefaria_reading": "כיצד שנים. אדם הנוגע במת",
           "word": "שנים"
         }
@@ -141,14 +139,31 @@
         ]
       ],
       "opening_matches": [
-        "עגלה בת שנתה",
-        "..."
+        "עגלה בת שנתה"
       ],
       "rejected_prior_reading": "כשרה הזקנה",
       "corrected_reading": "כשרה וזקנה",
       "state": "candidate_pending_final_diplomatic_proofread_rights_and_split_audit",
       "candidate_diplomatic_text_sha256_provisional": "f4fdd079b312ba4850c4afe5716319cc84fd0e70485ed01a612f198608e03b10",
-      "candidate_diplomatic_text_chars": 686
+      "candidate_diplomatic_text_chars": 686,
+      "visual_comparison_vs_sefaria_1913": {
+        "rabi_meir": [
+          "רבי מאיר",
+          "ר׳ מאיר"
+        ],
+        "qualification": [
+          "כשרה וזקנה",
+          "כשרה הזקנה"
+        ],
+        "rabi_yahoshua": [
+          "רבי יהושע",
+          "ר׳ יהושע"
+        ],
+        "age": [
+          "בן ארבעה שנים",
+          "בן ארבע שנים"
+        ]
+      }
     }
   ],
   "safeguards": {
