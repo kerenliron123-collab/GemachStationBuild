@@ -510,3 +510,37 @@ For the three normalized-only rows, the matching normalized hash shows that the 
 - The five MAM rows have already passed the separate pinned CSV/tag vs live Sefaria exact comparison (5/5 raw exact matches). That result remains narrower than legal approval.
 
 **Decision:** all 15 rows remain pending; zero promoted, zero rejected. The one separately authorized NLI Slavuta Bava Metzia passage remains a separate exact item/passage scope and does not authorize the Wikisource Bava Metzia row or any other Bavli text.
+
+
+## 19. Raw fingerprint mismatch classification and NLI Manifest cross-reference — 2 January 2027
+
+### A. Three raw hashes differ only by ordinary ASCII spaces
+
+Workflow [53339328311 — success](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53339328311), artifact `18481293855`. The read-only comparison fetched one exact Sefaria version/text leaf per candidate, compared raw strings inside the runner, and persisted only hashes, character counts and Unicode whitespace code-point counts.
+
+All three differences classify as `whitespace_only_after_nfc`:
+- **Jerusalem Talmud Sukkah 2:7:1** — preserved queue: 468 characters / 58 U+0020 SPACE characters; live Sefaria: 467 characters / 57 U+0020 SPACE characters.
+- **Jerusalem Talmud Bava Kamma 5:2:2** — preserved queue: 257 characters / 28 U+0020 SPACE characters; live Sefaria: 256 characters / 27 U+0020 SPACE characters.
+- **Shulchan Arukh, Orach Chayim 117:4** — preserved queue: 95 characters / 22 U+0020 SPACE characters; live Sefaria: 92 characters / 19 U+0020 SPACE characters.
+
+For each record:
+- Raw string equality: false.
+- NFC-only equality: false.
+- Equality after NFC plus whitespace folding: true.
+- Every whitespace character reported on both sides is U+0020 SPACE; no NBSP, tabs, line separators or other whitespace code points were found.
+- Hebrew letters, niqqud, taamim and punctuation are not stripped or normalized by this comparison.
+
+**Interpretation:** all three raw SHA differences are solely due to one or three extra ordinary spaces in the preserved copy. The normalized text strings are identical under the approved NFC+whitespace-folding comparison. Do not rewrite the preserved originals or their original hashes. The source-text identity question is now closed under the project normalizer, while edition/attribution/rights checks remain separate.
+
+The diagnostic artifact does not contain passage text and did not change any source decision, training set, Blind or model state.
+
+### B. NLI Manifest and rights cross-reference
+
+The corrected numeric-route probe is documented in the NLI reconciliation report above and workflow [53339324629](https://github.com/kerenliron123-collab/GemachStationBuild/actions/runs/53339324629). Source-specific NLI metadata now distinguishes:
+- Four Guggenheimer Yerushalmi passage candidates: the same NLI Manifest identity for the Guggenheimer edition and an explicit no-license / subject-to-copyright URI; no page Canvas available.
+- Shulchan Aruch Lemberg / Maginei Eretz: a separate two-volume Manifest identifies Lemberg and Public Domain Free Use, but has no page Canvas.
+- Sefaria's separate NLI scan-object candidate: a four-volume Jerusalem: Pe'er HaTorah `שלחן ערוך` Manifest, with a no-license / subject-to-copyright URI and no page Canvas. This is not the same returned Manifest ID as the Lemberg Public Domain record.
+
+The latter distinction is a concrete reason to keep the Shulchan Arukh source pending: the Lemberg item-level PD label cannot be transferred to a separate four-volume scan record without an exact edition/copy linkage and page-level proof. Likewise, the Sefaria CC BY 4.0 metadata for the Yerushalmi does not override the returned NLI item-level no-license notice.
+
+**Decision state:** all 15 source decisions remain pending; 0 approved, 0 rejected. No SFT/LoRA training permission, adapter/weight creation or distribution permission is inferred from the hash or catalog results.
