@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "created_date": "2027-01-02",
+  "branch": "torah-track2-dictalm-quality-20270101",
+  "source": {
+    "work": "Mishnah Tohorot with commentary by Maimonides",
+    "editor_translator": "Joseph Derenbourg",
+    "edition": "Berlin 1887-1892",
+    "pdf_filename": "Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf",
+    "pdf_pages": 727,
+    "pdf_sha256": "b7b46cd3b06023d1dcd5043a8ef0dcf2b2f10968885cb12e87bef4065da8ff59",
+    "rights_status": "pending_scope_review"
+  },
+  "comparator": {
+    "repository": "Sefaria/database_export",
+    "revision": "bcae86630cee5a81feb9126d7e60142468188465",
+    "version_title": "Mishnah, ed. Romm, Vilna 1913",
+    "status": "locked",
+    "role": "comparison_only_not_rights_or_edition_inheritance"
+  },
+  "fingerprint_method": {
+    "description": "Candidate transcription lexical fingerprint only; not an approved source_text_sha256.",
+    "steps": [
+      "Unicode NFC normalization",
+      "Remove Unicode punctuation characters in categories P*",
+      "Collapse whitespace runs to one U+0020 SPACE",
+      "Trim leading and trailing whitespace",
+      "Preserve letters and spelling; do not rewrite final letters or niqqud"
+    ],
+    "punctuation_preservation_claimed": false
+  },
+  "workflow_status": {
+    "first_pass_full_mishna_transcription": "3/3_created_locally",
+    "independent_second_proofread": "0/3_pending",
+    "approved_source_text_sha256": "0/3_not_created",
+    "split_audit": "0/3_not_run",
+    "preservation_retrieval_inference_private_blind_permissions": "0/3_pending",
+    "train_or_inference_used": false,
+    "blind_or_answer_key_accessed": false
+  },
+  "candidates": [
+    {
+      "source_id": "derenbourg-kelim-1-1-candidate",
+      "citation": "Mishnah Kelim 1:1",
+      "pdf_page_1based": 41,
+      "image_file": "kelim_1_1_pdf_page_0041.jpg",
+      "image_sha256": "1a76bbcfc3a8f5d10c979c475a426042f7fd38f529c0b61490bdf0209d155e79",
+      "artifact_id": 18483170178,
+      "render_dpi": 150,
+      "lexical_characters": 141,
+      "candidate_lexical_fingerprint_sha256": "28c3ae6d98912d4f088f2a95a53e454932bd65a59105ce2a97a9d3badc3bd55a",
+      "first_pass_diff_vs_sefaria_1913": [
+        [
+          "הטמאות",
+          "הטומאות"
+        ],
+        [
+          "ומצורע",
+          "והמצורע"
+        ],
+        [
+          "הזאה",
+          "הזייה"
+        ]
+      ],
+      "state": "candidate_first_pass_pending_second_proofread_and_rights"
+    },
+    {
+      "source_id": "derenbourg-oholot-1-1-candidate",
+      "citation": "Mishnah Oholot 1:1",
+      "pdf_page_1based": 236,
+      "image_file": "derenbourg_pdf_page_0236.jpg",
+      "image_sha256": "8512262766e9ef31c5ad1e66ff3aafaf1d94a390c342eef161908684bcaa9cc8",
+      "artifact_id": 18483146386,
+      "artifact_run_id": 53341222383,
+      "render_dpi": 120,
+      "lexical_characters": 232,
+      "candidate_lexical_fingerprint_sha256": "b2f5ce123395fa8f1cda77ca0cc789f3c10dcfb68cc3c7627a0f00774165e215",
+      "first_pass_diff_vs_sefaria_1913": [
+        [
+          "טמאין",
+          "טמאים"
+        ]
+      ],
+      "state": "candidate_first_pass_pending_second_proofread_and_rights"
+    },
+    {
+      "source_id": "derenbourg-parah-1-1-candidate",
+      "citation": "Mishnah Parah 1:1",
+      "pdf_page_1based": 410,
+      "image_file": "derenbourg_pdf_page_0410.jpg",
+      "image_sha256": "7643915704c2896aeb734eb5c398ea0c040690337b99fd959bf8bcb28e03391d",
+      "artifact_id": 18483146386,
+      "artifact_run_id": 53341222383,
+      "render_dpi": 120,
+      "lexical_characters": 662,
+      "candidate_lexical_fingerprint_sha256": "4ddde49eb0587e8655f22df3a974747a14a7436dd1175fe16aeffdd3990674e5",
+      "first_pass_diff_vs_sefaria_1913": [
+        [
+          "רבי",
+          "ר׳"
+        ],
+        [
+          "רבי",
+          "ר׳"
+        ],
+        [
+          "ארבעה",
+          "ארבע"
+        ]
+      ],
+      "opening_matches": [
+        "עגלה בת שנתה",
+        "כשרה הזקנה"
+      ],
+      "rejected_prior_reading": "כשרה וזקנה",
+      "corrected_reading": "כשרה הזקנה",
+      "state": "candidate_first_pass_pending_second_proofread_and_rights"
+    }
+  ],
+  "safeguards": {
+    "transcript_text_persisted_in_public_repository": false,
+    "source_registration_created": false,
+    "new_permissions_created": false,
+    "train_dataset_modified": false,
+    "inference_performed": false,
+    "blind_accessed": false,
+    "model_weights_changed": false,
+    "main_or_production_changed": false
+  }
+}
