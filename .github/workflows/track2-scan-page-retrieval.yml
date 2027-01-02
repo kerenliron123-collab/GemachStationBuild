@@ -1,5 +1,5 @@
 name: Track 2 — retrieve Derenbourg PDM scan pages
-# Revision: 4 — use the original DjVu TXT multi-line page separators
+# Revision: 5 — strict same-page match of the chapter header and opening Mishnah
 
 on:
   push:
