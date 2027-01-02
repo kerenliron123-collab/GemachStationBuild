@@ -148,12 +148,54 @@
     "note": "The helper ranks page-image candidates only. The three locations remain confirmed by visual inspection of the page images; OCR score is not itself authority verification."
   },
   "transcription_review": {
-    "status": "preliminary_transcription_draft_created_and_corrected",
-    "report_path": "lab/tracks/DERENBOURG_TEXT_VARIANT_REVIEW_20270102.md",
+    "status": "private_candidate_text_not_persisted_in_current_public_branch",
+    "lexical_second_pass": "3/3",
+    "punctuation_and_diplomatic_second_pass": "3/3_candidate_hashes_computed",
+    "final_registry_sha256": "0/3",
     "full_transcription_proofread": false,
-    "text_sha256_created": false,
-    "note": "Comparison against Wikisource is for variant detection only; it is not an authority to normalize the Derenbourg scan.",
-    "transcription_path": "lab/tracks/DERENBOURG_TRANSCRIPTION_CANDIDATES_20270102.md",
-    "oholot_correction": "The full page image confirms the word שנים after כיצד; the earlier omission in the draft was a cropping/inspection error and is withdrawn."
+    "public_transcription_path": null,
+    "candidate_fingerprint_path": "lab/tracks/DERENBOURG_CANDIDATE_LEXICAL_FINGERPRINTS_2027-01-02.json",
+    "note": "Candidate full texts are not retained in current branch files pending rights clarification. Provisional fingerprints/hashes are comparison metadata only; not source approval."
+  },
+  "variant_findings": {
+    "kelim_1_1": [
+      [
+        "הטמאות",
+        "הטומאות"
+      ],
+      [
+        "ומצורע",
+        "והמצורע"
+      ],
+      [
+        "הזאה",
+        "הזייה"
+      ]
+    ],
+    "oholot_1_1": [
+      [
+        "טמאין",
+        "טמאים"
+      ]
+    ],
+    "parah_1_1": [
+      [
+        "רבי מאיר",
+        "ר׳ מאיר"
+      ],
+      [
+        "רבי יהושע",
+        "ר׳ יהושע"
+      ],
+      [
+        "בן ארבעה שנים",
+        "בן ארבע שנים"
+      ]
+    ],
+    "corrected_prior_readings": {
+      "kelim": "הזאה (not הזיה)",
+      "parah": "כשרה הזקנה (not כשרה וזקנה); עגלה בת שנתה (not בת שנה)",
+      "oholot": "כיצד שנים אדם הנוגע (the word שנים is present)"
+    }
   }
 }
