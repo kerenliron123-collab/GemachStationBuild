@@ -29,6 +29,9 @@ PDF_URL = (
 DJVU_XML_URL = (
     "https://archive.org/download/" + IDENTIFIER + "/" + IDENTIFIER + "_djvu.xml"
 )
+DJVU_TEXT_URL = (
+    "https://archive.org/stream/" + IDENTIFIER + "/" + IDENTIFIER + "_djvu.txt"
+)
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 EXPECTED_PAGES = 727
 RENDER_SCALE = 2.2
@@ -166,6 +169,63 @@ def extract_page_ocr(xml_path: Path) -> list[dict]:
     return pages
 
 
+def map_text_line_ranges(text_path: Path, expected_pages: int) -> dict:
+    """Map original DjVu TXT line numbers to form-feed-delimited scan pages."""
+    raw = text_path.read_text(encoding="utf-8", errors="replace")
+    boundaries = [0]
+    boundaries.extend(match.end() for match in re.finditer(r"\f", raw))
+    spans = []
+    for index, start in enumerate(boundaries):
+        end = (
+            boundaries[index + 1] - 1
+            if index + 1 < len(boundaries)
+            else len(raw)
+        )
+        if end < start:
+            continue
+        start_line = raw.count("\n", 0, start) + 1
+        end_line = raw.count("\n", 0, end) + 1
+        spans.append({
+            "page_ordinal_1based": len(spans) + 1,
+            "line_start": start_line,
+            "line_end": max(start_line, end_line),
+            "text_chars": end - start,
+        })
+
+    # Some OCR exports append an empty terminal segment after the last form-feed.
+    if len(spans) == expected_pages + 1 and spans[-1]["text_chars"] == 0:
+        spans.pop()
+    return {
+        "sha256": sha256_file(text_path),
+        "bytes": text_path.stat().st_size,
+        "form_feed_count": raw.count("\f"),
+        "page_segment_count": len(spans),
+        "page_count_matches_pdf": len(spans) == expected_pages,
+        "page_spans": spans,
+    }
+
+
+def find_text_line_anchor(page_spans: list[dict], line_start: int, line_end: int) -> dict:
+    midpoint = (line_start + line_end) / 2.0
+    chosen = min(
+        page_spans,
+        key=lambda page: (
+            0 if page["line_start"] <= midpoint <= page["line_end"]
+            else min(
+                abs(midpoint - page["line_start"]),
+                abs(midpoint - page["line_end"]),
+            )
+        )
+    )
+    return {
+        **chosen,
+        "target_line_range": [line_start, line_end],
+        "range_overlaps_target": (
+            chosen["line_start"] <= midpoint <= chosen["line_end"]
+        ),
+    }
+
+
 def score_pages(ocr_pages: list[dict]) -> dict[str, list[dict]]:
     results = {}
     for key, target in TARGETS.items():
@@ -233,6 +293,7 @@ def main() -> int:
             "internet_archive_item": "https://archive.org/details/" + IDENTIFIER,
             "pdf_url": PDF_URL,
             "djvu_xml_url": DJVU_XML_URL,
+            "djvu_text_url": DJVU_TEXT_URL,
             "expected_pdf_pages": EXPECTED_PAGES,
         },
         "commons_metadata": {},
@@ -254,9 +315,11 @@ def main() -> int:
         temp_path = Path(temp_dir)
         pdf_path = temp_path / FILE_NAME
         xml_path = temp_path / (IDENTIFIER + "_djvu.xml")
+        txt_path = temp_path / (IDENTIFIER + "_djvu.txt")
 
         download(session, PDF_URL, pdf_path, minimum_bytes=1_000_000)
         download(session, DJVU_XML_URL, xml_path, minimum_bytes=100_000)
+        download(session, DJVU_TEXT_URL, txt_path, minimum_bytes=100_000)
 
         manifest["pdf"] = {
             "sha256": sha256_file(pdf_path),
@@ -265,6 +328,11 @@ def main() -> int:
         manifest["djvu_xml"] = {
             "sha256": sha256_file(xml_path),
             "bytes": xml_path.stat().st_size,
+        }
+        text_line_map = map_text_line_ranges(txt_path, EXPECTED_PAGES)
+        manifest["djvu_text"] = {
+            key: value for key, value in text_line_map.items()
+            if key != "page_spans"
         }
 
         document = fitz.open(pdf_path)
@@ -288,26 +356,22 @@ def main() -> int:
 
         candidates = score_pages(ocr_pages)
         found = 0
+        if not text_line_map["page_count_matches_pdf"]:
+            raise RuntimeError(
+                "The full-text OCR form-feed page count does not match the PDF; "
+                "refusing to map historical line ranges to physical pages."
+            )
+        text_page_spans = text_line_map["page_spans"]
+
         for key, target in TARGETS.items():
             page_records = []
             line_start, line_end = target["ocr_line_range"]
-            anchor_midpoint = (line_start + line_end) / 2.0
+            anchor = find_text_line_anchor(text_page_spans, line_start, line_end)
+            anchor_index = anchor["page_ordinal_1based"] - 1
 
-            # The previous handoff recorded line offsets in the IA full-text OCR.
-            # DjVuXML preserves line elements page-by-page, so map that line window
-            # to the closest scan page and export a small +/-2-page visual window.
-            anchor_index = min(
-                range(len(ocr_pages)),
-                key=lambda idx: (
-                    0
-                    if ocr_pages[idx]["ocr_line_start_approx"] <= anchor_midpoint
-                    <= ocr_pages[idx]["ocr_line_end_approx"]
-                    else min(
-                        abs(anchor_midpoint - ocr_pages[idx]["ocr_line_start_approx"]),
-                        abs(anchor_midpoint - ocr_pages[idx]["ocr_line_end_approx"]),
-                    )
-                ),
-            )
+            # Historical line offsets come from the original IA _djvu.txt file.
+            # Use its own form-feed page separators (not XML LINE counts) to map
+            # those offsets to the same ordinal in the 727-page PDF.
             anchor_pages = set(
                 idx for idx in range(max(0, anchor_index - 2),
                                      min(len(ocr_pages), anchor_index + 3))
@@ -363,6 +427,8 @@ def main() -> int:
                     "pdf_page_index_0based": pdf_page_1based - 1,
                     "is_line_anchor_page": ordinal == anchor_ordinal,
                     "historical_ocr_line_range": [line_start, line_end],
+                    "original_txt_line_range_maps_to_page": anchor["page_ordinal_1based"],
+                    "original_txt_line_span": [anchor["line_start"], anchor["line_end"]],
                     "image_file": image_path.name,
                     "image_bytes": image_path.stat().st_size,
                     "image_sha256": sha256_file(image_path),
@@ -377,6 +443,8 @@ def main() -> int:
                 "required_terms": target["terms"],
                 "historical_ocr_line_range": [line_start, line_end],
                 "line_anchor_pdf_page_1based": anchor_ordinal,
+                "original_txt_page_line_span": [anchor["line_start"], anchor["line_end"]],
+                "original_txt_line_range_overlaps_page": anchor["range_overlaps_target"],
                 "candidate_count": len(page_records),
                 "candidates": page_records,
                 "status": (
