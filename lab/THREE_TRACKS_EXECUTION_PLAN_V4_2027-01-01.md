@@ -70,3 +70,42 @@
 
 ### כללי המשך
 אין להפעיל SFT/LoRA, inference, Blind, שינוי weights, GPU smoke, merge או שינוי main/production ללא סגירת ההרשאות והשערים המתאימים. כל צ׳אט חדש צריך להתחיל בקריאת HANDOFF של הענף שלו ולא לשחזר בדיקות שכבר בוצעו.
+
+
+---
+
+## עדכון התקדמות מאומת — 2 בינואר 2027, 21:06 (Asia/Jerusalem)
+
+### מסלול 1 — מקורות והרשאות SFT
+- HEAD שנבדק: `3f04782042a189f1ff5919e4916603f1626daf10`.
+- שלושת פערי ה-SHA הגולמי שנמצאו ב-Sefaria סווגו כפערי whitespace בלבד: אחרי NFC וכיווץ whitespace התוכן זהה; ארבע בדיקות יחידה עברו ב-Run `53339328311`.
+- חמש בדיקות NLI IIIF/Manifest הסתיימו בהצלחה ב-Run `53339324629`; התקבלו מזהי Manifest ומטא-נתוני זכויות. אך בחמשת אובייקטי ה-Manifest התקינים שנבדקו מספר ה-Canvases הוא 0. לא התקבל מיפוי עמוד ולא הורדו תמונות. בשניים מהמקרים נמצאה הבחנה בין רשומת Maginei Eretz מלמברג המסומנת Public Domain לבין אובייקט סריקה נפרד של פאר התורה המסומן No license.
+- חוזה המאמן המעורב עבר 30/30 בדיקות ב-Run `53335815208`, וה-Preflight הסתיים כאשר שערי הביצוע סגורים. הרשאות SFT/LoRA/weights אינן פעילות.
+- סטטוס זכויות נשאר: 15 מקורות pending, 0 approved, 0 rejected; היתר NLI Slavuta הוא רק לקטע המדויק של 125 תווים ואינו מתרחב.
+- הצעד הבא: לקבל RecordId/Manifest/Canvas mapping מוסמך מ-NLI ולפתור זכויות לפי אובייקט סריקה ומהדורה; במקביל לסגור את CC BY-SA של MAM והבבלי.
+
+### מסלול 2 — DictaLM ואיכות
+- HEAD שנבדק: `e7b382f388934045fb68c70dbd1dbf227442f897`.
+- הושגו עותקי תמונה ממוקדים של עמודי דירינבורג ונשמר ארטיפקט `18483146386`, גודל 25,071,075 bytes, digest SHA-256 `beea6c4b7fbb5835c1cb7acf0a67d972178724790179a5a5609dc30065c507d5`. ריצת `53341222383` הצליחה.
+- מיקום שלושת העמודים אומת חזותית: כלים עמוד 41, אהלות עמוד 236, פרה עמוד 410 (3/3). תמונות העמוד קיבלו SHA-256 מקומי מאומת.
+- נוצרו תמלילי מועמד מלאים ונערכה קריאה חזותית שנייה (3/3), ונרשמו וריאנטים ראשוניים ביחס ל-Sefaria/Wikisource. יש להבחין בין נוסחי דפוס ובין נוסח הרמב"ם.
+- נוצרו hashes מועמדים עם פיסוק, אך הם provisional בלבד. הגהה דיפלומטית סופית/חתימת נוסח: 0/3; source_text_sha256 מאושר: 0/3; split audit: 0/3; הרשאות לכל ארבעת scopes: 0/3.
+- ניסוי DictaLM נשאר 17/20 זוגות CPU/GGUF מורשים. אין שלושה מקורות חלופיים שקיבלו זכויות ו-scopes מלאים. Blind סגור ואין דירוגים אנושיים חדשים.
+- הצעד הבא: הגהה סופית מול תמונות העמוד, קיבוע נוסח ו-hash לכל מהדורה בנפרד, split audit, ואז השלמת הרשאות מקור. אין להשתמש במועמדים לפני כן.
+
+### מסלול 3 — קריאת תורה ו-ASR / פתרון NetFree
+- HEAD שנבדק: `1e0daa146ecd039ac35db7b249c47682d6be64b5`.
+- קובץ SuperJew המקורי כבר נמצא בענף; 1,490,903 bytes; SHA-1 ו-SHA-256 מתועדים ב-`data/pilots/superjew/SOURCE.md`.
+- נבנה קובץ HTML עצמאי עם נתוני OGA מוטמעים (`SUPERJEW_OFFLINE_PACKAGE_CREATOR.html`, כ-2.01 MB). הקובץ אינו תלוי בכתובת שמע חיצונית, ומכיל מנגנון בדיקת גיבובים ויצירת ZIP מקומית.
+- ריצת `53339052180` הצליחה והעלתה Artifact `18482895579`, בשם `superjew-blind-check-offline`, בגודל 1,492,238 bytes.
+- בדיקת ZIP מבודדת נוספת אימתה ארכיון בן ארבעה קבצים, כולל OGA המקורי, index.html, README ו-SOURCE. בדיקת המבנה ו-CRC עברה. עם זאת, בדיקת דפדפן גרפי/ניגון Chrome או Edge עדיין לא בוצעה; בדיקת ה-hash העצמאית דרך WebCrypto במחשב המשתמש לא דווחה.
+- מסלול ההאזנה האנושית עדיין pending: אין תמלול מדגם חתום או האזנה מלאה, אין התאמה סופית ל-17 הפסוקים, ואין אישור זכויות אימון/משקולות/פלטים. תועד גם צורך בסקירה משפטית נפרדת לזכויות המבצע ולהוראות המעבר של תיקון 10 לחוק זכויות מבצעים ומשדרים.
+- הצעד הבא: לבדוק במחשב המשתמש שה-HTML המוטמע נפתח, שהנגן עובד, ושה-ZIP נוצר וחולץ; לאחר מכן לבצע מדגם האזנה עיוור קצר. מדגם נקי הוא סינון בלבד, לא אישור Ground Truth מלא.
+
+### מדדי התקדמות — ללא איחוד מלאכותי לאחוז פרויקט יחיד
+- Track 1: MAM text match 5/5; mixed-trainer unit tests 30/30; NLI page Canvas mapping 0/5; source approvals among 15 legacy rows 0/15.
+- Track 2: Derenbourg scan pages visually located 3/3; candidate transcripts/second visual read 3/3; final proofed source texts 0/3; new approved CPU/GGUF pairs 0/3; total existing pairs 17/20.
+- Track 3: source audio imported and hash-recorded 1/1; offline ZIP artifact built and structural validation passed; browser playback and human listening not yet confirmed by user.
+
+### מגבלות משותפות
+אין להריץ Inference חדש על מקור pending; אין לפתוח Blind לפני התנאים שנקבעו; אין להפעיל SFT/LoRA, optimizer, Adapter או עדכון weights; אין GPU smoke נוסף ללא סיבה חדשה; אין merge, main או production. כל מסלול ממשיך בענף שלו בלבד.
