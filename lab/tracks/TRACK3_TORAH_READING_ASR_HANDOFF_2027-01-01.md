@@ -239,3 +239,16 @@ Commit של דף הבדיקה: `bbd2de4669a7a271e7d540eb8bd6c0a559c8a7bf`.
 - אין Inference, WER/CER, יצירת splits, אימון או שינוי weights בעקבות מעבר המדגם בלבד.
 - קישור RAW להפעלה בדפדפן: https://raw.githubusercontent.com/kerenliron123-collab/GemachStationBuild/torah-track3-torah-reading-asr-20270101/lab/tracks/tools/SUPERJEW_BLIND_CHECK.html
 - Commit של גרסת המדגם המקוצרת: `3153cf3a0908dc7ed3999b6bd59d16d1a83a13a6`.
+
+
+## הפעלה ללא תלות בקישור שמע — 2 בינואר 2027
+
+- דף הבדיקה בענף שונה לטעינת שמע מקומית יחסית: `./Ba_Exodus_Shemot-1_SuperJew.oga`.
+- לכן יש לחלץ את הדף ואת ה־OGA לאותה תיקייה; פתיחת `index.html` תפעיל את הנגן מתוך הקובץ המקומי ולא מתוך GitHub.
+- נוצר קובץ HTML עצמאי ליוצר ZIP בשם `superjew_zip_creator.html` ונמסר להורדה בשיחה. הוא מנסה להביא את המקור הציבורי מ־Wikimedia, ואם הדפדפן חוסם זאת מאפשר לבחור קובץ OGA ידנית. לפני ZIP הוא מאמת גודל 1,490,903 בתים, SHA-1 ו־SHA-256 מול ערכי המקור. ה־ZIP שנוצר מכיל `index.html`, קובץ OGA מקורי ו־README.
+- בדיקת המפתח של יוצר ה־ZIP עברה תחביר JavaScript; ZIP בדיקה עבר `zipfile.testzip()` וכל שלושת הקבצים נקראו. בדיקה זו מאמתת את מחולל ה־ZIP, אך לא מייצרת או מאמתת עדיין את ארכיון השמע המלא.
+- **לא נוצר כאן ZIP סופי שמכיל את האודיו**, משום שלא הצלחתי להביא את הבינארי הפרטי מהענף אל סביבת אריזת הקבצים. יוצר ה־HTML מבצע את טעינת המדיה ואימותה במחשב המשתמש לפני יצירת ZIP; אין לטעון שהחבילה הסופית כבר נוצרה.
+- Workflow זמני שנועד לייצר ZIP ב־Actions הוסר מהענף לאחר שלא הופעלה ריצה. אין workflow זמני שנותר מהניסיון הזה.
+- קישור מקור ציבורי לקובץ: https://commons.wikimedia.org/wiki/File:Ba_Exodus_Shemot-1_SuperJew.oga
+- קישור הורדת OGA מקורית: https://upload.wikimedia.org/wikipedia/commons/5/54/Ba_Exodus_Shemot-1_SuperJew.oga
+- סטטוס הפיילוט נשאר `PENDING`; ZIP תקין או בדיקה מדגמית אינם אישור Ground Truth או זכויות אימון.
