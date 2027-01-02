@@ -31,12 +31,13 @@
   },
   "workflow_status": {
     "first_pass_full_mishna_transcription": "3/3_created_locally",
-    "independent_second_proofread": "0/3_pending",
     "approved_source_text_sha256": "0/3_not_created",
     "split_audit": "0/3_not_run",
     "preservation_retrieval_inference_private_blind_permissions": "0/3_pending",
     "train_or_inference_used": false,
-    "blind_or_answer_key_accessed": false
+    "blind_or_answer_key_accessed": false,
+    "second_visual_lexical_pass": "3/3_completed",
+    "final_diplomatic_punctuation_and_glyph_proofread": "0/3_pending"
   },
   "candidates": [
     {
