@@ -1,4 +1,5 @@
 name: Track 2 — retrieve Derenbourg PDM scan pages
+# Revision: 2 — map the historical OCR line ranges to PDF page windows
 
 on:
   push:
