@@ -349,3 +349,14 @@ https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-track3-tor
 3. גיבוב האודיו תואם למקור המתועד; גיבוב התמליל נרשם כפי שסופק ולא חושב מחדש באופן עצמאי.
 
 סטטוס: הפעלה/החזרת JSON `REPORTED_SUCCESS`; מסנן מדגמי `USER_REPORTED_MATCH_WITH_ANOMALY`; קידוד `PENDING_ENCODING_REVIEW`; קטע סיום `PENDING_AUDIO_RECHECK`; Ground Truth `NOT_APPROVED`; project `PENDING`; זכויות `PENDING_LEGAL_REVIEW`. אין Inference, WER/CER, splits, אימון או שינוי weights.
+
+
+## תיקון ייצוא JSON לעברית — 2 בינואר 2027
+
+בעקבות JSON שהתקבל עם מחרוזות עבריות משובשות, עודכן `lab/tracks/tools/SUPERJEW_OFFLINE_PACKAGE_CREATOR.html`:
+- לפני יצירת Blob הייצוא, כל תו שאינו ASCII מומר ל־Unicode escape תקני `\\uXXXX`. זה JSON תקין, ו־JSON.parse משחזר את הטקסט העברי המקורי.
+- הוכח round-trip של מחרוזת בדיקה בעברית.
+- נשלף מחדש מ־GitHub ונבדק: ממשק עברי תקין, קוד Unicode-safe export קיים, קוד ZIP קיים, וקובץ OGA מוטמע באורך 1,490,903 בתים.
+- Blob SHA חדש: `ac68c9f88d362c1d26d70f7cbb146b0eadc7746f`.
+
+כדי לקבל JSON תקין יש להוריד מחדש את קובץ ה־HTML ולייצא שוב. התמלילים הקודמים אינם מאושרים, משום שהעברית הגיעה משובשת ויש אנומליה של דמיון בין קטע תחילת הקובץ לקטע סופו. יש לבדוק את קטע הסיום בהאזנה מול קטע הפתיחה. אין לבצע Inference, WER/CER, splits, אימון או שינוי weights. Ground Truth נשאר `NOT_APPROVED`, מקור SuperJew `PENDING`, זכויות `PENDING_LEGAL_REVIEW`.
