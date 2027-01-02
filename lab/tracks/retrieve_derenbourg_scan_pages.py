@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Fetch the Commons PDM scan and export candidate page images for Track 2 source review.
+"""Map Internet Archive per-page DjVu OCR to the Commons PDM PDF and export images.
 
-This utility does NOT read project datasets, model weights, inference artifacts, or blind keys.
-It downloads only the public-domain-marked Derenbourg PDF, searches its embedded page text
-for the three specified opening mishnayot, and exports matching source pages plus hashes.
+OCR is used only to LOCATE candidate page images. It is never used as an approved
+transcription or source text. No project datasets, blind material, model weights,
+or inference artifacts are accessed.
 """
 from __future__ import annotations
 
@@ -13,20 +13,26 @@ import re
 import sys
 import tempfile
 import unicodedata
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import fitz  # PyMuPDF
+import fitz
 import requests
+from rapidfuzz import fuzz
 from PIL import Image
 
 FILE_NAME = "Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf"
+IDENTIFIER = "Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892"
 PDF_URL = (
-    "https://upload.wikimedia.org/wikipedia/commons/9/9f/"
-    + FILE_NAME
+    "https://upload.wikimedia.org/wikipedia/commons/9/9f/" + FILE_NAME
+)
+DJVU_XML_URL = (
+    "https://archive.org/download/" + IDENTIFIER + "/" + IDENTIFIER + "_djvu.xml"
 )
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 EXPECTED_PAGES = 727
-RENDER_SCALE = 2.0
+RENDER_SCALE = 2.2
+FUZZY_THRESHOLD = 78.0
 
 TARGETS = {
     "kelim_1_1": {
@@ -39,7 +45,12 @@ TARGETS = {
     },
     "parah_1_1": {
         "label": "Parah 1:1",
-        "terms": ["מסכת פרה", "פרק ראשון", "רבי אליעזר אומר עגלה בת שנתה"],
+        "terms": [
+            "מסכת פרה",
+            "פרק ראשון",
+            "רבי אליעזר אומר",
+            "עגלה בת שנתה",
+        ],
     },
 }
 
@@ -53,18 +64,14 @@ def sha256_file(path: Path) -> str:
 
 
 def normalize_hebrew(value: str) -> str:
-    """Ignore whitespace, punctuation, niqqud, and cantillation for page lookup only."""
     value = unicodedata.normalize("NFKC", value)
-    chars = []
-    for ch in value:
-        if unicodedata.category(ch).startswith("M"):
-            continue
-        if ch.isalnum():
-            chars.append(ch)
-    return "".join(chars)
+    return "".join(
+        ch for ch in value
+        if ch.isalnum() and not unicodedata.category(ch).startswith("M")
+    )
 
 
-def fetch_commons_metadata(session: requests.Session) -> dict:
+def commons_metadata(session: requests.Session) -> dict:
     params = {
         "action": "query",
         "format": "json",
@@ -74,43 +81,120 @@ def fetch_commons_metadata(session: requests.Session) -> dict:
     }
     response = session.get(COMMONS_API, params=params, timeout=60)
     response.raise_for_status()
-    payload = response.json()
-    pages = payload.get("query", {}).get("pages", {})
-    if not pages:
-        return {"status": "unavailable"}
-    page = next(iter(pages.values()))
+    pages = response.json().get("query", {}).get("pages", {})
+    page = next(iter(pages.values()), {})
     info = (page.get("imageinfo") or [{}])[0]
     ext = info.get("extmetadata", {})
-    result = {
+    license_url = (ext.get("LicenseUrl") or {}).get("value")
+    usage_terms = (ext.get("UsageTerms") or {}).get("value")
+    return {
         "status": "retrieved",
         "title": page.get("title"),
         "canonical_url": info.get("descriptionurl"),
         "file_url": info.get("url"),
         "license_short_name": (ext.get("LicenseShortName") or {}).get("value"),
-        "license_url": (ext.get("LicenseUrl") or {}).get("value"),
-        "usage_terms": (ext.get("UsageTerms") or {}).get("value"),
+        "license_url": license_url,
+        "usage_terms": usage_terms,
+        "api_reports_public_domain": (
+            "public domain" in (usage_terms or "").lower()
+        ),
+        "pdm_1_0_url_confirmed_by_api": (
+            "publicdomain/mark/1.0" in (license_url or "").lower()
+        ),
+        "note": (
+            "Commons file page separately displays PDM 1.0; API metadata may "
+            "expose only the broader Public domain usage term."
+        ),
     }
-    result["pdm_1_0_confirmed_by_api"] = (
-        "publicdomain/mark/1.0" in (result.get("license_url") or "").lower()
-    )
-    return result
 
 
-def download_pdf(session: requests.Session, destination: Path) -> None:
-    response = session.get(PDF_URL, stream=True, timeout=(30, 180))
+def download(session: requests.Session, url: str, destination: Path,
+             minimum_bytes: int = 100_000) -> None:
+    response = session.get(url, stream=True, timeout=(30, 240))
     response.raise_for_status()
     with destination.open("wb") as output:
         for chunk in response.iter_content(chunk_size=1024 * 1024):
             if chunk:
                 output.write(chunk)
-    if destination.stat().st_size < 1_000_000:
-        raise RuntimeError("Downloaded file is unexpectedly small; refusing to process.")
+    if destination.stat().st_size < minimum_bytes:
+        raise RuntimeError(
+            f"Downloaded file unexpectedly small ({destination.stat().st_size} bytes): {url}"
+        )
+
+
+def extract_page_ocr(xml_path: Path) -> list[dict]:
+    """Parse each DjVuXML OBJECT, which represents one physical scan page."""
+    pages: list[dict] = []
+    for _event, element in ET.iterparse(xml_path, events=("end",)):
+        if element.tag.split("}")[-1].upper() != "OBJECT":
+            continue
+        page_value = None
+        for param in element.iter():
+            if (
+                param.tag.split("}")[-1].upper() == "PARAM"
+                and (param.attrib.get("name") or "").upper() == "PAGE"
+            ):
+                page_value = param.attrib.get("value")
+                break
+        text = " ".join(
+            part.strip() for part in element.itertext() if part and part.strip()
+        )
+        match = re.search(r"_(\d+)\.djvu$", page_value or "", flags=re.I)
+        page_token_number = int(match.group(1)) if match else None
+        pages.append({
+            "xml_object_ordinal_1based": len(pages) + 1,
+            "page_token": page_value,
+            "page_token_number": page_token_number,
+            "text": text,
+            "normalized_text": normalize_hebrew(text),
+        })
+        element.clear()
+    return pages
+
+
+def score_pages(ocr_pages: list[dict]) -> dict[str, list[dict]]:
+    results = {}
+    for key, target in TARGETS.items():
+        scored = []
+        for record in ocr_pages:
+            per_term = []
+            for term in target["terms"]:
+                normalized_term = normalize_hebrew(term)
+                if not normalized_term:
+                    per_term.append({"term": term, "score": 0.0, "exact": False})
+                    continue
+                exact = normalized_term in record["normalized_text"]
+                score = 100.0 if exact else float(
+                    fuzz.partial_ratio(normalized_term, record["normalized_text"])
+                )
+                per_term.append({"term": term, "score": score, "exact": exact})
+            max_score = max((item["score"] for item in per_term), default=0.0)
+            exact_hits = sum(1 for item in per_term if item["exact"])
+            qualifying = max_score >= FUZZY_THRESHOLD
+            if qualifying:
+                scored.append({
+                    "xml_object_ordinal_1based": record["xml_object_ordinal_1based"],
+                    "page_token": record["page_token"],
+                    "page_token_number": record["page_token_number"],
+                    "max_term_score": max_score,
+                    "exact_term_hits": exact_hits,
+                    "term_scores": per_term,
+                })
+        scored.sort(
+            key=lambda item: (
+                -item["exact_term_hits"],
+                -item["max_term_score"],
+                item["xml_object_ordinal_1based"],
+            )
+        )
+        results[key] = scored[:12]
+    return results
 
 
 def render_page(page: fitz.Page, output: Path) -> None:
     pix = page.get_pixmap(matrix=fitz.Matrix(RENDER_SCALE, RENDER_SCALE), alpha=False)
     image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-    image.save(output, format="JPEG", quality=94, optimize=True)
+    image.save(output, format="JPEG", quality=95, optimize=True)
 
 
 def main() -> int:
@@ -125,22 +209,21 @@ def main() -> int:
 
     session = requests.Session()
     session.headers.update({
-        "User-Agent": "TorahEditor-Track2-SourcePageAudit/1.0 (public scan retrieval)"
+        "User-Agent": "TorahEditor-Track2-SourcePageAudit/1.1 (public scan page review)"
     })
 
     manifest = {
         "source": {
             "file_name": FILE_NAME,
             "commons_page": "https://commons.wikimedia.org/wiki/File:" + FILE_NAME,
-            "internet_archive_item": (
-                "https://archive.org/details/"
-                "Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892"
-            ),
+            "internet_archive_item": "https://archive.org/details/" + IDENTIFIER,
             "pdf_url": PDF_URL,
+            "djvu_xml_url": DJVU_XML_URL,
             "expected_pdf_pages": EXPECTED_PAGES,
         },
         "commons_metadata": {},
         "pdf": {},
+        "djvu_xml": {},
         "targets": {},
         "scope": {
             "read_only_public_scan_retrieval": True,
@@ -151,82 +234,95 @@ def main() -> int:
         },
     }
 
-    manifest["commons_metadata"] = fetch_commons_metadata(session)
+    manifest["commons_metadata"] = commons_metadata(session)
 
     with tempfile.TemporaryDirectory(prefix="track2-derenbourg-") as temp_dir:
-        pdf_path = Path(temp_dir) / FILE_NAME
-        download_pdf(session, pdf_path)
+        temp_path = Path(temp_dir)
+        pdf_path = temp_path / FILE_NAME
+        xml_path = temp_path / (IDENTIFIER + "_djvu.xml")
+
+        download(session, PDF_URL, pdf_path, minimum_bytes=1_000_000)
+        download(session, DJVU_XML_URL, xml_path, minimum_bytes=100_000)
+
         manifest["pdf"] = {
             "sha256": sha256_file(pdf_path),
             "bytes": pdf_path.stat().st_size,
         }
+        manifest["djvu_xml"] = {
+            "sha256": sha256_file(xml_path),
+            "bytes": xml_path.stat().st_size,
+        }
 
         document = fitz.open(pdf_path)
         manifest["pdf"]["page_count"] = document.page_count
-
         if document.page_count != EXPECTED_PAGES:
-            manifest["pdf"]["version_check"] = "page_count_mismatch"
             raise RuntimeError(
-                f"Expected {EXPECTED_PAGES} PDF pages, got {document.page_count}; "
-                "no page images exported."
+                f"Expected {EXPECTED_PAGES} PDF pages, got {document.page_count}"
             )
         manifest["pdf"]["version_check"] = "passed"
 
-        normalized_terms = {
-            key: [normalize_hebrew(term) for term in target["terms"]]
-            for key, target in TARGETS.items()
-        }
-        matches_by_target: dict[str, list[int]] = {
-            key: [] for key in TARGETS
-        }
+        ocr_pages = extract_page_ocr(xml_path)
+        manifest["djvu_xml"]["object_count"] = len(ocr_pages)
+        manifest["djvu_xml"]["page_count_matches_pdf"] = (
+            len(ocr_pages) == document.page_count
+        )
+        if len(ocr_pages) != document.page_count:
+            raise RuntimeError(
+                "DjVuXML page-object count does not match PDF page count; "
+                "refusing to export potentially mis-mapped pages."
+            )
 
-        for page_index in range(document.page_count):
-            page_text = document.load_page(page_index).get_text("text")
-            normalized_page = normalize_hebrew(page_text)
-            for key, terms in normalized_terms.items():
-                if all(term in normalized_page for term in terms):
-                    matches_by_target[key].append(page_index)
-
+        candidates = score_pages(ocr_pages)
+        found = 0
         for key, target in TARGETS.items():
             page_records = []
-            for page_index in matches_by_target[key]:
-                page_number = page_index + 1
-                image_path = output_dir / f"{key}_pdf_page_{page_number:04d}.jpg"
-                render_page(document.load_page(page_index), image_path)
+            for candidate in candidates[key]:
+                # PDF and DjVuXML represent the same ordered scan. Prefer the
+                # XML PAGE token when it is a valid 1-based sequence number;
+                # otherwise use the verified OBJECT ordinal.
+                ordinal = candidate["xml_object_ordinal_1based"]
+                token_num = candidate["page_token_number"]
+                pdf_page_1based = token_num if token_num is not None else ordinal
+                if not (1 <= pdf_page_1based <= document.page_count):
+                    continue
+
+                image_path = output_dir / (
+                    f"{key}_pdf_page_{pdf_page_1based:04d}.jpg"
+                )
+                render_page(document.load_page(pdf_page_1based - 1), image_path)
                 page_records.append({
-                    "pdf_page_1based": page_number,
-                    "pdf_page_index_0based": page_index,
+                    **candidate,
+                    "pdf_page_1based": pdf_page_1based,
+                    "pdf_page_index_0based": pdf_page_1based - 1,
                     "image_file": image_path.name,
+                    "image_bytes": image_path.stat().st_size,
                     "image_sha256": sha256_file(image_path),
                     "visual_verification": "not_yet_performed",
                     "text_match_used_only_for_page_location": True,
                 })
 
+            if page_records:
+                found += 1
             manifest["targets"][key] = {
                 "label": target["label"],
                 "required_terms": target["terms"],
                 "candidate_count": len(page_records),
                 "candidates": page_records,
                 "status": (
-                    "candidate_pages_exported"
+                    "candidate_images_exported"
                     if page_records
-                    else "no_candidate_found_by_embedded_text"
+                    else "no_candidate_page_meets_ocr_match_threshold"
                 ),
             }
-
         document.close()
 
-    found_targets = sum(
-        1 for record in manifest["targets"].values()
-        if record["candidate_count"] > 0
-    )
     manifest["summary"] = {
-        "targets_found": found_targets,
+        "targets_with_candidate_images": found,
         "targets_total": len(TARGETS),
-        "all_targets_have_candidates": found_targets == len(TARGETS),
+        "all_targets_have_candidates": found == len(TARGETS),
         "important": (
-            "Exported images are candidate pages only. They still require human visual "
-            "verification before transcription, text SHA-256, split audit, or permissions."
+            "DjVu OCR was used only for page location. Candidate images require "
+            "visual verification. No OCR text is approved as a source transcription."
         ),
     }
     manifest_path = output_dir / "manifest.json"
@@ -237,7 +333,8 @@ def main() -> int:
 
     print(
         f"PDF pages={manifest['pdf']['page_count']}; "
-        f"candidate targets={found_targets}/{len(TARGETS)}"
+        f"DjVuXML objects={manifest['djvu_xml']['object_count']}; "
+        f"candidate targets={found}/{len(TARGETS)}"
     )
     for key, record in manifest["targets"].items():
         pages = [p["pdf_page_1based"] for p in record["candidates"]]
