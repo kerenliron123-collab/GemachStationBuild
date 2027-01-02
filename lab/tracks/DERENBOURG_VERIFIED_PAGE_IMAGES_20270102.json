@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "created_utc_date": "2027-01-02",
+  "branch": "torah-track2-dictalm-quality-20270101",
+  "source": {
+    "filename": "Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf",
+    "pdf_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf",
+    "internet_archive_item": "https://archive.org/details/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892",
+    "pdf_pages": 727,
+    "pdf_bytes": 39142257,
+    "pdf_sha256": "b7b46cd3b06023d1dcd5043a8ef0dcf2b2f10968885cb12e87bef4065da8ff59"
+  },
+  "method": {
+    "candidate_locator": "DjVu XML OCR excerpt matching",
+    "candidate_locator_is_authoritative": false,
+    "page_images_rendered_from": "the exact Commons PDF identified above",
+    "visual_check": "Each image was inspected for tractate heading, chapter-one heading, and opening Mishnah.",
+    "ocr_approved_as_source_text": false
+  },
+  "verified_pages": [
+    {
+      "source_id": "kelim_1_1",
+      "citation": "Kelim 1:1",
+      "pdf_page_1based": 41,
+      "image_file": "kelim_1_1_pdf_page_0041.jpg",
+      "image_sha256": "1a76bbcfc3a8f5d10c979c475a426042f7fd38f529c0b61490bdf0209d155e79",
+      "visible_checks": [
+        "מסכת כלים",
+        "פרק ראשון",
+        "אבות הטמאות"
+      ],
+      "status": "visually_verified_location_only"
+    },
+    {
+      "source_id": "oholot_1_1",
+      "citation": "Oholot 1:1",
+      "pdf_page_1based": 236,
+      "image_file": "oholot_1_1_pdf_page_0236.jpg",
+      "image_sha256": "457110eb1eb821ba6cd6e6b25ee2f83f86c9a5c472be4d96c9316697fe56d13f",
+      "visible_checks": [
+        "מסכת אהלות",
+        "פרק ראשון",
+        "שנים טמאים במת"
+      ],
+      "status": "visually_verified_location_only"
+    },
+    {
+      "source_id": "parah_1_1",
+      "citation": "Parah 1:1",
+      "pdf_page_1based": 410,
+      "image_file": "parah_1_1_pdf_page_0410.jpg",
+      "image_sha256": "e7db1752f9754bf0059c8e710646bd67c19590663876aced132e0145c978e290",
+      "visible_checks": [
+        "מסכת פרה",
+        "פרק ראשון",
+        "רבי אליעזר אומר עגלה בת שנתה"
+      ],
+      "status": "visually_verified_location_only"
+    }
+  ],
+  "next_gates": {
+    "text_transcription_and_letter_by_letter_proofreading": "not_done",
+    "source_text_sha256": "not_created",
+    "split_audit": "not_run",
+    "rights_status": "pending_commons_pd_mark_vs_nli_noncommercial_terms_scope",
+    "preservation_permission": "not_granted",
+    "retrieval_permission": "not_granted",
+    "inference_permission": "not_granted",
+    "private_blind_permission": "not_granted"
+  },
+  "research_guardrails": {
+    "blind_opened": false,
+    "owner_only_artifact_decrypted": false,
+    "additional_inference_performed": false,
+    "training_or_sft_lora_performed": false,
+    "model_weights_changed": false,
+    "main_or_production_changed": false
+  }
+}
