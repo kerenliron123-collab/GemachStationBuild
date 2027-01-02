@@ -14,11 +14,13 @@
     "hash_note": "SHA-256 and byte count computed by the repository helper directly over the downloaded PDF in GitHub Actions Run 53340076174; page count 727 and version check passed."
   },
   "method": {
-    "candidate_locator": "DjVu XML OCR excerpt matching",
+    "candidate_locator": "Per-page Hebrew Tesseract OCR on rendered PDF page images, 150 DPI; ranked candidate pages only",
     "candidate_locator_is_authoritative": false,
-    "page_images_rendered_from": "the exact Commons PDF identified above",
-    "visual_check": "Each image was inspected for tractate heading, chapter-one heading, and opening Mishnah.",
-    "ocr_approved_as_source_text": false
+    "page_images_rendered_from": "exact SHA-256-verified Commons/Internet Archive PDF",
+    "visual_check": "Candidate images inspected visually for tractate heading, chapter one, and opening Mishnah; additional high-resolution crops used to inspect disputed letters and words.",
+    "ocr_approved_as_source_text": false,
+    "fullscan_run_id": 53340076174,
+    "fullscan_artifact_id": 18483652670
   },
   "verified_pages": [
     {
@@ -36,7 +38,14 @@
       "image_hash_verified_locally": true,
       "artifact_id": 18483170178,
       "artifact_run_id": 53339205327,
-      "render_scale": 2.2
+      "render_scale": 2.2,
+      "high_resolution_image": {
+        "image_file": "kelim_1_1_pdf_page_0041.jpg",
+        "image_sha256": "4927623f9cf64793bef5b97e22d16f2d87fa745abe02c7f3990ffc2530486c78",
+        "render_dpi": 150,
+        "artifact_id": 18483652670,
+        "artifact_run_id": 53340076174
+      }
     },
     {
       "source_id": "oholot_1_1",
@@ -53,7 +62,14 @@
       "image_hash_verified_locally": true,
       "render_dpi": 120,
       "artifact_id": 18483146386,
-      "artifact_run_id": 53341222383
+      "artifact_run_id": 53341222383,
+      "high_resolution_image": {
+        "image_file": "oholot_1_1_pdf_page_0236.jpg",
+        "image_sha256": "b321cea6466a420a3379e5e8395386f116e19065b6f3e14bf6214e9e930a07b6",
+        "render_dpi": 150,
+        "artifact_id": 18483652670,
+        "artifact_run_id": 53340076174
+      }
     },
     {
       "source_id": "parah_1_1",
@@ -70,13 +86,20 @@
       "image_hash_verified_locally": true,
       "render_dpi": 120,
       "artifact_id": 18483146386,
-      "artifact_run_id": 53341222383
+      "artifact_run_id": 53341222383,
+      "high_resolution_image": {
+        "image_file": "parah_1_1_pdf_page_0410.jpg",
+        "image_sha256": "030a5c6cfba5531711ae33a6ce518892d200990a9ace203d90525f4ea9c3730c",
+        "render_dpi": 150,
+        "artifact_id": 18483652670,
+        "artifact_run_id": 53340076174
+      }
     }
   ],
   "next_gates": {
     "text_transcription_and_letter_by_letter_proofreading": "first_pass_candidate_transcription_3_of_3; second_visual_lexical_pass_3_of_3; final_punctuation_and_glyph_proofreading_pending_0_of_3",
-    "source_text_sha256": "not_created",
-    "split_audit": "not_run",
+    "source_text_sha256": "0_of_3_not_approved",
+    "split_audit": "0_of_3_not_run",
     "rights_status": "pending_commons_pd_mark_vs_nli_noncommercial_terms_scope",
     "preservation_permission": "not_granted",
     "retrieval_permission": "not_granted",
@@ -85,7 +108,9 @@
     "first_pass_candidate_transcription": "created_locally_not_persisted_pending_rights",
     "candidate_lexical_fingerprint": "computed_nfc_remove_punctuation_whitespace_folded_for_3_of_3",
     "second_independent_proofread": "second_visual_lexical_pass_completed_3_of_3; final_diplomatic_proofread_pending_0_of_3",
-    "approved_source_text_sha256": "not_created"
+    "approved_source_text_sha256": "not_created",
+    "candidate_text_collation": "second_visual_pass_3_of_3; corrected variants recorded against Sefaria Romm 1913",
+    "final_diplomatic_proofread": "0_of_3_pending"
   },
   "research_guardrails": {
     "blind_opened": false,
@@ -149,13 +174,14 @@
   },
   "transcription_review": {
     "status": "private_candidate_text_not_persisted_in_current_public_branch",
-    "lexical_second_pass": "3/3",
-    "punctuation_and_diplomatic_second_pass": "3/3_candidate_hashes_computed",
+    "lexical_second_pass": "3/3; corrected findings recorded against Sefaria Romm 1913",
+    "punctuation_and_diplomatic_second_pass": "3/3 candidate hashes computed; final proofread pending",
+    "final_diplomatic_proofread": "0/3",
     "final_registry_sha256": "0/3",
     "full_transcription_proofread": false,
     "public_transcription_path": null,
     "candidate_fingerprint_path": "lab/tracks/DERENBOURG_CANDIDATE_LEXICAL_FINGERPRINTS_2027-01-02.json",
-    "note": "Candidate full texts are not retained in current branch files pending rights clarification. Provisional fingerprints/hashes are comparison metadata only; not source approval."
+    "note": "Candidate full text is not retained in the current public branch pending rights clarification. Corrected findings: Kelim 'ושכבת' matches Sefaria; Oholot starts 'שנים טמאים במת' and omits 'שנים' after 'כיצד'; Parah has candidate reading 'כשרה וזקנה' versus Sefaria 'כשרה הזקנה'."
   },
   "variant_findings": {
     "kelim_1_1": [
