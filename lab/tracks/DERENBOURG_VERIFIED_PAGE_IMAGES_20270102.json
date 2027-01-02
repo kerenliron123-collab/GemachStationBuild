@@ -8,8 +8,10 @@
     "pdf_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892.pdf",
     "internet_archive_item": "https://archive.org/details/Mishnah_Tohorot_Rambam_Derenbourg_Berlin_1887-1892",
     "pdf_pages": 727,
-    "pdf_bytes": 39142257,
-    "pdf_sha256": "b7b46cd3b06023d1dcd5043a8ef0dcf2b2f10968885cb12e87bef4065da8ff59"
+    "pdf_bytes": null,
+    "pdf_sha256": null,
+    "commons_reported_file_size": "37.33 MB",
+    "hash_note": "PDF SHA-256 and exact byte count were not independently recalculated in the active runtime; omitted rather than treating prior unverified values as facts."
   },
   "method": {
     "candidate_locator": "DjVu XML OCR excerpt matching",
@@ -30,7 +32,8 @@
         "פרק ראשון",
         "אבות הטמאות"
       ],
-      "status": "visually_verified_location_only"
+      "status": "visually_verified_location_only",
+      "image_hash_verified_locally": true
     },
     {
       "source_id": "oholot_1_1",
@@ -43,7 +46,8 @@
         "פרק ראשון",
         "שנים טמאים במת"
       ],
-      "status": "visually_verified_location_only"
+      "status": "visually_verified_location_only",
+      "image_hash_verified_locally": true
     },
     {
       "source_id": "parah_1_1",
@@ -56,7 +60,8 @@
         "פרק ראשון",
         "רבי אליעזר אומר עגלה בת שנתה"
       ],
-      "status": "visually_verified_location_only"
+      "status": "visually_verified_location_only",
+      "image_hash_verified_locally": true
     }
   ],
   "next_gates": {
