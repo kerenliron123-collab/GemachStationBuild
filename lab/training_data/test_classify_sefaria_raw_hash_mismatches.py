@@ -9,7 +9,7 @@ class FingerprintClassificationTests(unittest.TestCase):
         self.assertTrue(result["raw_equal"])
 
     def test_nfc_only_difference(self):
-        expected = "e\\u0301"
+        expected = "e\u0301"
         live = "é"
         result = classify_strings(expected, live)
         self.assertEqual(result["classification"], "unicode_nfc_only")
