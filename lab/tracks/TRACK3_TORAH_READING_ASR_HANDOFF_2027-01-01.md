@@ -280,3 +280,29 @@ Commit של דף הבדיקה: `bbd2de4669a7a271e7d540eb8bd6c0a559c8a7bf`.
 https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-track3-torah-reading-asr-20270101/lab/tracks/tools/SUPERJEW_OFFLINE_PACKAGE_CREATOR.html
 
 הבהרה: ה־ZIP נוצר מקומית בלחיצת המשתמש לאחר הורדת ה־HTML; אין לטעון שהמשתמש כבר יצר אותו או שהאזנה בוצעה. סטטוס SuperJew נשאר `PENDING`. מדגם של שלושה קטעים הוא סינון בלבד; אין להסיק ממנו התאמה מלאה של 17 הפסוקים. אין Inference, WER/CER, splits, אימון או שינוי weights.
+
+
+## בדיקת יצירת ZIP בפועל בסביבת הרצה מבודדת | 2 בינואר 2027
+
+נבדק מחדש הקובץ `SUPERJEW_OFFLINE_PACKAGE_CREATOR.html` ישירות מענף המחקר (Blob SHA: `b7268c7ebbf893b2358e97b794a9f7bed72c26b1`).
+
+תוצאות:
+- קוד יצירת ה־ZIP הפנימי הורץ מחדש בסביבת JavaScript מבודדת, עם אותם נתונים מוטמעים ואותו אלגוריתם ZIP שבקובץ.
+- נוצר ארכיון ZIP בזיכרון בגודל **1,505,412 bytes**.
+- מבנה EOCD/central directory/local headers נבדק; נמצאו בדיוק ארבעה קבצים.
+- ארבעת הקבצים חולצו לוגית מתוך הארכיון ונבדקו מול CRC32:
+  - `index.html` — 9,501 bytes; CRC32 `8a81f701`.
+  - `Ba_Exodus_Shemot-1_SuperJew.oga` — 1,490,903 bytes; CRC32 `e2ca6955`.
+  - `README.txt` — 642 bytes; CRC32 `cb143c7d`.
+  - `SOURCE.md` — 3,920 bytes; CRC32 `c3c04ff0`.
+- קובץ האודיו המוטמע מתחיל ב־`OggS`, וגודל הנתונים תואם לנתון הצפוי.
+- נבדק שהנגן בתוך `index.html` מפנה לנתיב מקומי יחסי: `./Ba_Exodus_Shemot-1_SuperJew.oga`; ההשמעה בחבילה אינה תלויה בכתובת שמע חיצונית.
+- קובץ SOURCE כולל עדיין סטטוס `PENDING_LEGAL_REVIEW`.
+
+מגבלות בדיקה:
+- זו בדיקת יצירת ZIP ומבנה ארכיון עצמאית בסביבת הרצה; קובץ ZIP לא נשמר כקובץ להורדה בסביבת העבודה הזו.
+- לא הורץ דפדפן גרפי, ולכן ניגון OGA בפועל ב־Chrome/Edge עדיין לא אומת.
+- לא חושבו מחדש SHA-1/SHA-256 מחוץ לדף; נבדק שהערכים הצפויים מוטמעים ושמנגנון הדף כולל בדיקת WebCrypto. אין לייחס לבדיקה זו אימות קריפטוגרפי עצמאי של הגיבובים.
+- אין בכך אישור תמליל, Ground Truth, זכויות שימוש/אימון או הרשאה ל־Inference/Training.
+
+סטטוס מעודכן: `ZIP_STRUCTURE_VALIDATED`; ניגון בדפדפן `PENDING_RUNTIME_BROWSER`; Ground Truth `PENDING`; Legal review `PENDING_LEGAL_REVIEW`; Inference/Training/weight changes — לא בוצעו ולא אושרו.
