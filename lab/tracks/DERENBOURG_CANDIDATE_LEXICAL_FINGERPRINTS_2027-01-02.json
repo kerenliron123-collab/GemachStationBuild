@@ -31,13 +31,16 @@
   },
   "workflow_status": {
     "first_pass_full_mishna_transcription": "3/3_created_locally",
-    "approved_source_text_sha256": "0/3_not_created",
+    "approved_source_text_sha256": "0/3_not_registered_pending_rights_and_registry",
     "split_audit": "0/3_not_run",
     "preservation_retrieval_inference_private_blind_permissions": "0/3_pending",
     "train_or_inference_used": false,
     "blind_or_answer_key_accessed": false,
     "second_visual_lexical_pass": "3/3_completed",
-    "final_diplomatic_punctuation_and_glyph_proofread": "0/3_pending"
+    "final_diplomatic_punctuation_and_glyph_proofread": "0/3_pending",
+    "second_visual_spelling_and_punctuation_pass": "3/3_completed",
+    "candidate_diplomatic_sha256": "3/3_computed_provisional_not_registered",
+    "final_source_registry_entry": "0/3"
   },
   "candidates": [
     {
@@ -65,7 +68,9 @@
       ],
       "state": "candidate_first_pass_pending_second_proofread_and_rights",
       "render_scale": 2.2,
-      "artifact_run_id": 53339205327
+      "artifact_run_id": 53339205327,
+      "candidate_diplomatic_text_sha256_provisional": "437de81d9687f9cd105873739f76e1283b98d76d74be06e19988166aaafa71be",
+      "candidate_diplomatic_text_chars": 150
     },
     {
       "source_id": "derenbourg-oholot-1-1-candidate",
@@ -84,7 +89,9 @@
           "טמאים"
         ]
       ],
-      "state": "candidate_first_pass_pending_second_proofread_and_rights"
+      "state": "candidate_first_pass_pending_second_proofread_and_rights",
+      "candidate_diplomatic_text_sha256_provisional": "9f8701ec6ff117afb19ef1a7e07e7b1a38b7040af6b553c4cc53799c625ba539",
+      "candidate_diplomatic_text_chars": 236
     },
     {
       "source_id": "derenbourg-parah-1-1-candidate",
@@ -117,7 +124,9 @@
       ],
       "rejected_prior_reading": "כשרה וזקנה",
       "corrected_reading": "כשרה הזקנה",
-      "state": "candidate_first_pass_pending_second_proofread_and_rights"
+      "state": "candidate_first_pass_pending_second_proofread_and_rights",
+      "candidate_diplomatic_text_sha256_provisional": "f36f15fe03c8e7dcc659a378a09524c5919184675202f532e43c27fa79e86dc5",
+      "candidate_diplomatic_text_chars": 668
     }
   ],
   "safeguards": {
@@ -129,5 +138,9 @@
     "blind_accessed": false,
     "model_weights_changed": false,
     "main_or_production_changed": false
+  },
+  "diplomatic_candidate_hash_method": {
+    "description": "Provisional first-pass full transcription hash, including punctuation, serialized as one paragraph. Printed line wraps are folded to one U+0020 SPACE between words. No Unicode normalization or punctuation removal is applied before UTF-8 SHA-256.",
+    "validator_comparison": "Uses the same raw UTF-8 SHA-256 operation as validate_blind_evaluation_permissions.py, but remains a candidate hash and is not inserted into any approval/permission registry."
   }
 }
