@@ -1,5 +1,5 @@
 name: Track 2 — retrieve Derenbourg PDM scan pages
-# Revision: 2 — map the historical OCR line ranges to PDF page windows
+# Revision: 3 — use the original DjVu TXT page separators for exact line-to-page mapping
 
 on:
   push:
