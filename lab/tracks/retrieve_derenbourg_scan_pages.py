@@ -209,7 +209,7 @@ def main() -> int:
 
     session = requests.Session()
     session.headers.update({
-        "User-Agent": "TorahEditor-Track2-SourcePageAudit/1.1 (public scan page review)"
+        "User-Agent": "TorahEditor-Track2-SourcePageAudit/1.2 (public scan page review)"
     })
 
     manifest = {
