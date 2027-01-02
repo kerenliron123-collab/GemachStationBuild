@@ -31,7 +31,7 @@ class NliManifestTests(unittest.TestCase):
         self.assertEqual(result["canvas_page_map"][0]["canvas_id"], "canvas-1")
         self.assertEqual(result["canvas_page_map"][0]["image_service"], "service-1")
         self.assertEqual(result["canvas_page_map"][1]["page_number_one_based"], 2)
-        self.assertEqual(result["identifier_type_used"], "unverified_record_id_candidate")
+        self.assertEqual(result["identifier_type_used"], "unverified_numeric_record_id_candidate")
         self.assertFalse(result["record_id_verified"])
         self.assertFalse(result["page_images_downloaded"])
         self.assertFalse(result["training_authorized"])
@@ -41,10 +41,11 @@ class NliManifestTests(unittest.TestCase):
     def test_documented_route_candidates_include_recordid_and_docid_http_and_https(self):
         candidates = manifest_url_candidates("NNL_ALEPH001157672")
         self.assertEqual([item["route"] for item in candidates], [
-            "record_id_candidate_https", "record_id_candidate_http", "docid_https", "docid_http"
+            "record_id_numeric_candidate_https", "record_id_numeric_candidate_http", "docid_https", "docid_http"
         ])
-        self.assertEqual(candidates[0]["url"], "https://iiif.nli.org.il/IIIFv21/NNL_ALEPH001157672/manifest")
-        self.assertEqual(candidates[1]["url"], "http://iiif.nli.org.il/IIIFv21/NNL_ALEPH001157672/manifest")
+        self.assertEqual(candidates[0]["url"], "https://iiif.nli.org.il/IIIFv21/001157672/manifest")
+        self.assertEqual(candidates[1]["url"], "http://iiif.nli.org.il/IIIFv21/001157672/manifest")
+        self.assertEqual(candidates[0]["record_id_candidate"], "001157672")
         self.assertIn("/DOCID/NNL_ALEPH001157672/manifest", candidates[2]["url"])
         self.assertIn("/DOCID/NNL_ALEPH001157672/manifest", candidates[3]["url"])
 
