@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """One-query NLI Search API RecordId lookup using only the public guest key.
 
-The guest key is discovered at runtime from NLI's official Search API help page.
-It is never written to the report, GitHub repository, or process output.
+The public guest key is supplied by the workflow from the official NLI documentation.
+It is not written to the report or printed by the lookup script.
 Only selected bibliographic identifiers/metadata are retained.
 """
 from __future__ import annotations
@@ -28,21 +28,6 @@ TARGETS = [
     {"source_id": "shulchan_aruch-8b59fda9120fb9e9f49d", "catalog_identifier": "NNL_ALEPH002084080", "system_number_candidate": "002084080"},
     {"source_id": "shulchan_aruch-8b59fda9120fb9e9f49d", "catalog_identifier": "NNL_ALEPH990020840800205171", "system_number_candidate": "990020840800205171"},
 ]
-
-
-class _TextExtractor(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.parts: list[str] = []
-
-    def handle_data(self, data: str) -> None:
-        self.parts.append(data)
-
-
-def _fetch_text(url: str, timeout: int = 20) -> tuple[int, str]:
-    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
-    with urlopen(request, timeout=timeout) as response:
-        return int(getattr(response, "status", 200)), response.read().decode("utf-8", "replace")
 
 
 def discover_guest_api_key() -> dict[str, str]:
