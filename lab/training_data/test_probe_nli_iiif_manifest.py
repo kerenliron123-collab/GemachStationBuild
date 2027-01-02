@@ -80,11 +80,28 @@ class NliManifestTests(unittest.TestCase):
         self.assertFalse(result["page_images_downloaded"])
         self.assertFalse(result["training_authorized"])
 
-    def test_empty_manifest_is_not_accepted_as_success(self):
-        result = fetch_manifest("NNL_ALEPH001157672", lambda url: {"sequences": [{"canvases": []}]})
+    def test_empty_manifest_is_not_accepted_and_safe_response_shape_is_recorded(self):
+        result = fetch_manifest(
+            "NNL_ALEPH001157672",
+            lambda url: {
+                "@type": "sc:Collection",
+                "label": {"@value": "No IIIF manifest"},
+                "message": "No presentation object was found.",
+                "sequences": [{"canvases": []}],
+            },
+        )
         self.assertEqual(result["status"], "nli_iiif_no_resolvable_manifest")
-        self.assertEqual(result["attempts"][0]["status"], "invalid_manifest_no_canvases")
+        attempt = result["attempts"][0]
+        self.assertEqual(attempt["status"], "invalid_manifest_no_canvases")
+        self.assertEqual(attempt["content_type"], "application/json (test fetcher)")
+        self.assertEqual(attempt["response_diagnostics"]["response_type"], "sc:Collection")
+        self.assertEqual(
+            attempt["response_diagnostics"]["response_error_fields"]["message"],
+            "No presentation object was found.",
+        )
+        self.assertTrue(result["api_response_payload_received"])
         self.assertFalse(result["manifest_bytes_downloaded"])
+        self.assertFalse(result["page_images_downloaded"])
 
     def test_invalid_manifest_diagnostics_keep_only_safe_shape_and_error_fields(self):
         details = _invalid_manifest_diagnostics({
