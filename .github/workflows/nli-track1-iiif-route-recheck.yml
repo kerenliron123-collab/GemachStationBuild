@@ -1,4 +1,5 @@
 name: Recheck NLI IIIF Presentation API routes (Track 1)
+# Also runs the corrected Search API RecordId lookup after the key-scraper fix.
 
 on:
   push:
