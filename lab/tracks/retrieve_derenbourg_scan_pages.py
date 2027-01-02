@@ -41,12 +41,14 @@ TARGETS = {
     "kelim_1_1": {
         "label": "Kelim 1:1",
         "terms": ["מסכת כלים", "פרק ראשון", "אבות הטמאות"],
-        "ocr_line_range": [3561, 3569],
+        "strong_terms": ["מסכת כלים פרק ראשון", "אבות הטמאות"],
+
     },
     "oholot_1_1": {
         "label": "Oholot 1:1",
         "terms": ["מסכת אהלות", "פרק ראשון", "שנים טמאים במת"],
-        "ocr_line_range": [24015, 24024],
+        "strong_terms": ["אהלות פרק א הלכה א", "שנים טמאים במת אחד טמא"],
+
     },
     "parah_1_1": {
         "label": "Parah 1:1",
@@ -56,7 +58,8 @@ TARGETS = {
             "רבי אליעזר אומר",
             "עגלה בת שנתה",
         ],
-        "ocr_line_range": [41552, 41570],
+        "strong_terms": ["פרה פרק א הלכה א", "רבי אליעזר אומר עגלה בת שנתה"],
+
     },
 }
 
@@ -245,33 +248,35 @@ def score_pages(ocr_pages: list[dict]) -> dict[str, list[dict]]:
     for key, target in TARGETS.items():
         scored = []
         for record in ocr_pages:
-            per_term = []
-            for term in target["terms"]:
+            strong_scores = []
+            for term in target["strong_terms"]:
                 normalized_term = normalize_hebrew(term)
-                if not normalized_term:
-                    per_term.append({"term": term, "score": 0.0, "exact": False})
-                    continue
                 exact = normalized_term in record["normalized_text"]
                 score = 100.0 if exact else float(
                     fuzz.partial_ratio(normalized_term, record["normalized_text"])
                 )
-                per_term.append({"term": term, "score": score, "exact": exact})
-            max_score = max((item["score"] for item in per_term), default=0.0)
-            exact_hits = sum(1 for item in per_term if item["exact"])
-            qualifying = max_score >= FUZZY_THRESHOLD
-            if qualifying:
+                strong_scores.append({
+                    "term": term,
+                    "score": score,
+                    "exact": exact,
+                })
+
+            # Require BOTH the page heading and the opening-Mishnah phrase.
+            # This excludes indexes, errata, commentaries, and cross-references
+            # that happen to mention only a tractate or a single phrase.
+            if all(item["score"] >= 78.0 for item in strong_scores):
                 scored.append({
                     "xml_object_ordinal_1based": record["xml_object_ordinal_1based"],
                     "page_token": record["page_token"],
                     "page_token_number": record["page_token_number"],
-                    "max_term_score": max_score,
-                    "exact_term_hits": exact_hits,
-                    "term_scores": per_term,
+                    "min_strong_term_score": min(item["score"] for item in strong_scores),
+                    "exact_strong_term_hits": sum(1 for item in strong_scores if item["exact"]),
+                    "strong_term_scores": strong_scores,
                 })
         scored.sort(
             key=lambda item: (
-                -item["exact_term_hits"],
-                -item["max_term_score"],
+                -item["exact_strong_term_hits"],
+                -item["min_strong_term_score"],
                 item["xml_object_ordinal_1based"],
             )
         )
@@ -307,7 +312,6 @@ def main() -> int:
             "internet_archive_item": "https://archive.org/details/" + IDENTIFIER,
             "pdf_url": PDF_URL,
             "djvu_xml_url": DJVU_XML_URL,
-            "djvu_text_url": DJVU_TEXT_URL,
             "expected_pdf_pages": EXPECTED_PAGES,
         },
         "commons_metadata": {},
@@ -329,11 +333,8 @@ def main() -> int:
         temp_path = Path(temp_dir)
         pdf_path = temp_path / FILE_NAME
         xml_path = temp_path / (IDENTIFIER + "_djvu.xml")
-        txt_path = temp_path / (IDENTIFIER + "_djvu.txt")
-
         download(session, PDF_URL, pdf_path, minimum_bytes=1_000_000)
         download(session, DJVU_XML_URL, xml_path, minimum_bytes=100_000)
-        download(session, DJVU_TEXT_URL, txt_path, minimum_bytes=100_000)
 
         manifest["pdf"] = {
             "sha256": sha256_file(pdf_path),
@@ -343,12 +344,6 @@ def main() -> int:
             "sha256": sha256_file(xml_path),
             "bytes": xml_path.stat().st_size,
         }
-        text_line_map = map_text_line_ranges(txt_path, EXPECTED_PAGES)
-        manifest["djvu_text"] = {
-            key: value for key, value in text_line_map.items()
-            if key != "page_spans"
-        }
-
         document = fitz.open(pdf_path)
         manifest["pdf"]["page_count"] = document.page_count
         if document.page_count != EXPECTED_PAGES:
@@ -370,60 +365,10 @@ def main() -> int:
 
         candidates = score_pages(ocr_pages)
         found = 0
-        if not text_line_map["page_count_matches_pdf"]:
-            raise RuntimeError(
-                "The full-text OCR form-feed page count does not match the PDF; "
-                "refusing to map historical line ranges to physical pages."
-            )
-        text_page_spans = text_line_map["page_spans"]
 
         for key, target in TARGETS.items():
             page_records = []
-            line_start, line_end = target["ocr_line_range"]
-            anchor = find_text_line_anchor(text_page_spans, line_start, line_end)
-            anchor_index = anchor["page_ordinal_1based"] - 1
-
-            # Historical line offsets come from the original IA _djvu.txt file.
-            # Use its own form-feed page separators (not XML LINE counts) to map
-            # those offsets to the same ordinal in the 727-page PDF.
-            anchor_pages = set(
-                idx for idx in range(max(0, anchor_index - 2),
-                                     min(len(ocr_pages), anchor_index + 3))
-            )
-
-            # Keep only the two strongest text-hit pages as secondary checks;
-            # the historical line-range anchor is the primary page locator.
-            chosen: dict[int, dict] = {}
-            for idx in anchor_pages:
-                rec = ocr_pages[idx]
-                chosen[idx] = {
-                    "xml_object_ordinal_1based": rec["xml_object_ordinal_1based"],
-                    "page_token": rec["page_token"],
-                    "page_token_number": rec["page_token_number"],
-                    "ocr_line_start_approx": rec["ocr_line_start_approx"],
-                    "ocr_line_end_approx": rec["ocr_line_end_approx"],
-                    "candidate_reasons": ["historical_ocr_line_range_window"],
-                    "term_scores": [],
-                    "max_term_score": None,
-                    "exact_term_hits": 0,
-                }
-            for secondary in candidates[key][:2]:
-                idx = secondary["xml_object_ordinal_1based"] - 1
-                if idx in chosen:
-                    chosen[idx]["candidate_reasons"].append("per_page_ocr_term_match")
-                    chosen[idx]["term_scores"] = secondary["term_scores"]
-                    chosen[idx]["max_term_score"] = secondary["max_term_score"]
-                    chosen[idx]["exact_term_hits"] = secondary["exact_term_hits"]
-                else:
-                    chosen[idx] = {
-                        **secondary,
-                        "ocr_line_start_approx": ocr_pages[idx]["ocr_line_start_approx"],
-                        "ocr_line_end_approx": ocr_pages[idx]["ocr_line_end_approx"],
-                        "candidate_reasons": ["per_page_ocr_term_match"],
-                    }
-
-            anchor_ordinal = anchor_index + 1
-            for idx, candidate in sorted(chosen.items()):
+            for candidate in candidates[key]:
                 # The ordered DjVuXML OBJECT list and PDF page list were both
                 # checked to contain 727 pages; use the OBJECT ordinal for mapping.
                 ordinal = candidate["xml_object_ordinal_1based"]
@@ -439,10 +384,6 @@ def main() -> int:
                     **candidate,
                     "pdf_page_1based": pdf_page_1based,
                     "pdf_page_index_0based": pdf_page_1based - 1,
-                    "is_line_anchor_page": ordinal == anchor_ordinal,
-                    "historical_ocr_line_range": [line_start, line_end],
-                    "original_txt_line_range_maps_to_page": anchor["page_ordinal_1based"],
-                    "original_txt_line_span": [anchor["line_start"], anchor["line_end"]],
                     "image_file": image_path.name,
                     "image_bytes": image_path.stat().st_size,
                     "image_sha256": sha256_file(image_path),
@@ -455,10 +396,7 @@ def main() -> int:
             manifest["targets"][key] = {
                 "label": target["label"],
                 "required_terms": target["terms"],
-                "historical_ocr_line_range": [line_start, line_end],
-                "line_anchor_pdf_page_1based": anchor_ordinal,
-                "original_txt_page_line_span": [anchor["line_start"], anchor["line_end"]],
-                "original_txt_line_range_overlaps_page": anchor["range_overlaps_target"],
+                "strong_terms_required_on_same_page": target["strong_terms"],
                 "candidate_count": len(page_records),
                 "candidates": page_records,
                 "status": (
