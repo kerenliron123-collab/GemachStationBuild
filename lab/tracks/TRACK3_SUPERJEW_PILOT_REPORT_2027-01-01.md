@@ -444,3 +444,19 @@ https://iclg.com/practice-areas/copyright-laws-and-regulations/israel/
 - Inference/Training/weight changes: לא בוצעו ולא אושרו.
 
 הצעד הבא: בדיקה ממוקדת של הקטע 129–144 שניות מול 0–15 שניות, ולאחר מכן תיקון/אימות קידוד הייצוא אם נדרש. אין לפתוח inference, WER/CER, splits או אימון על סמך תוצאת המסנן בלבד.
+
+
+## תיקון קידוד ייצוא JSON בעקבות תוצאת המשתמש | 2 בינואר 2027
+
+התקבל JSON שבו מחרוזות העברית מוצגות כ־mojibake. בדיקה של `index.html` המוטמע הראתה שממשק הטופס עצמו הוא UTF-8 תקין, אך הייצוא השתמש ב־JSON Unicode רגיל. כדי למנוע השחתת תווים במעבר בין תוכנות/לוחות העתקה, עודכן קובץ היוצר כך שכל תו שאינו ASCII בייצוא JSON ייכתב כ־Unicode escape תקני (`\\uXXXX`). לאחר `JSON.parse` הטקסט חוזר בדיוק לתווי המקור.
+
+- קובץ מעודכן: `lab/tracks/tools/SUPERJEW_OFFLINE_PACKAGE_CREATOR.html`.
+- Blob SHA חדש: `ac68c9f88d362c1d26d70f7cbb146b0eadc7746f`.
+- גודל הדף: 2,013,237 תווים; קובץ `index.html` המוטמע: 9,612 בתים.
+- בדיקת round-trip על מחרוזת עברית עברה; נבדק שהדף שנשלף מחדש כולל את מסלול הייצוא החדש ושומר על ממשק עברי תקין.
+- קובץ OGA עדיין מוטמע באורך 1,490,903 בתים; יוצר ה־ZIP נשאר קיים.
+- לא שונו נוסח התמלילים, חישוב SHA-256 של הנעילה, בחירת תשובת ההשוואה או שערי האישור.
+
+נדרש מהמשתמש להוריד מחדש את קובץ ה־HTML המעודכן, להפיק מחדש את JSON לאחר בדיקת/תיקון התמלילים, ולשלוח את הקובץ החדש. אין להשתמש במחרוזות ה־mojibake שהגיעו קודם כטקסט Ground Truth. אנומליית הדמיון בין beginning ל־end עדיין דורשת בדיקה מול השמע.
+
+סטטוס: תיקון קידוד `PATCHED_AND_STATICALLY_VERIFIED`; JSON חדש מהמשתמש `PENDING`; קטע סיום `PENDING_AUDIO_RECHECK`; Ground Truth `NOT_APPROVED`; זכויות `PENDING_LEGAL_REVIEW`; אין Inference/Training/weight changes.
