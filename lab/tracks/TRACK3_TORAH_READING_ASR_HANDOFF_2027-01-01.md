@@ -252,3 +252,31 @@ Commit של דף הבדיקה: `bbd2de4669a7a271e7d540eb8bd6c0a559c8a7bf`.
 - קישור מקור ציבורי לקובץ: https://commons.wikimedia.org/wiki/File:Ba_Exodus_Shemot-1_SuperJew.oga
 - קישור הורדת OGA מקורית: https://upload.wikimedia.org/wikipedia/commons/5/54/Ba_Exodus_Shemot-1_SuperJew.oga
 - סטטוס הפיילוט נשאר `PENDING`; ZIP תקין או בדיקה מדגמית אינם אישור Ground Truth או זכויות אימון.
+
+
+## פתרון חסימת שמע של נטפרי — קובץ HTML מוטמע | 2 בינואר 2027
+
+הובהר שהחסימה היא של קובץ השמע עצמו. קובץ היוצר הקודם שניסה למשוך את המדיה מ־Wikimedia אינו מתאים לסביבה זו.
+
+נוסף קובץ חדש:
+`lab/tracks/tools/SUPERJEW_OFFLINE_PACKAGE_CREATOR.html`
+
+הקובץ כולל את תוכן ה־OGA עצמו כמחרוזת Base64 בתוך HTML. לכן לאחר הורדת HTML בלבד ופתיחתו מקומית:
+- נגן התצוגה משתמש ב־Blob מקומי מהנתונים המוטמעים; אין בקשת רשת לקובץ OGA ואין תלות בגישת NetFree לכתובת מדיה.
+- לפני יצירת ZIP הדף בודק את הגודל (1,490,903 bytes), SHA-1 ו־SHA-256 מול ערכי SOURCE.
+- לחיצה על יצירת ZIP מייצרת במחשב המשתמש חבילה המכילה `index.html`, את קובץ ה־OGA המקורי, `README.txt` עם ייחוס ורישיון, ו־`SOURCE.md`.
+- דף `index.html` שבחבילה משתמש בקובץ OGA מקומי באותה תיקייה, ולכן הנגן פועל לאחר חילוץ ללא רשת.
+- אין צורך להוריד בנפרד את קובץ השמע. נדרש רק להוריד את קובץ ה־HTML המוטמע מהענף הפרטי (יש לפתוח את קובץ GitHub ולבחור Download raw file).
+
+בדיקת התוכן אחרי שמירה בענף:
+- קובץ היוצר נשמר ונשלף מחדש מ־GitHub.
+- ה־Base64 המוטמע מתפענח לאורך צפוי של **1,490,903 bytes**.
+- לא נמצאו בקובץ היוצר כתובות חיצוניות ל־Wikimedia או ל־raw.githubusercontent.com עבור השמע.
+- קוד JavaScript עבר בדיקת תחביר.
+- הדף מכיל בדיקות SHA-1/SHA-256, יצירת ZIP עם קובץ השמע, וצרוף SOURCE.md ורישום הייחוס/הרישיון.
+- בדיקת hash בפועל בדפדפן המשתמש תתרחש בעת פתיחת קובץ ה־HTML; היא עדיין לא דווחה על ידי המשתמש.
+
+קישור קובץ היוצר בענף:
+https://github.com/kerenliron123-collab/GemachStationBuild/blob/torah-track3-torah-reading-asr-20270101/lab/tracks/tools/SUPERJEW_OFFLINE_PACKAGE_CREATOR.html
+
+הבהרה: ה־ZIP נוצר מקומית בלחיצת המשתמש לאחר הורדת ה־HTML; אין לטעון שהמשתמש כבר יצר אותו או שהאזנה בוצעה. סטטוס SuperJew נשאר `PENDING`. מדגם של שלושה קטעים הוא סינון בלבד; אין להסיק ממנו התאמה מלאה של 17 הפסוקים. אין Inference, WER/CER, splits, אימון או שינוי weights.
