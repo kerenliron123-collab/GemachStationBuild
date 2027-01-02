@@ -74,3 +74,30 @@ A general statement that a source is CC BY-SA 4.0, or the Israeli Ministry opini
 The source identity check passed 5/5; the license-rights gate is not yet closed. This note authorizes no SFT/LoRA run, optimizer/adapter creation, weight update, or model distribution.
 
 Full queue: 15 pending, 0 approved, 0 rejected. Blind remains unopened.
+
+
+## 7. Separate assessment by type of use — 2 January 2027
+
+The project must not collapse the following questions into one generic "license passed" flag.
+
+| Use category | What the evidence supports | What it does not settle |
+|---|---|---|
+| Reading and retaining the source text internally | The five exact candidate passages are traceable to the pinned MAM release, its declared CC BY-SA 4.0 data license and the matching live Sefaria version. | It does not establish that every copy, source contribution or upstream component is owned/licensable by the person who published the notice. |
+| Reproducing or redistributing the text | CC BY-SA 4.0 provides a license to reproduce and share the licensed material, subject to attribution, license notice and applicable ShareAlike requirements for shared adapted material. The recorded Hebrew/non-Hebrew attributions must be preserved. | A downstream redistribution cannot omit license/attribution conditions merely because the text was used for model development. It is not a public-domain grant. |
+| Making training copies and training | If permission is required, the declared CC license may be a relevant permission basis; applicable copyright exceptions may also matter depending on the countries and facts of acquisition, copying, training and hosting. | The license label alone is not a project-specific determination that every training copy is authorized in every jurisdiction. The Israeli Ministry of Justice opinion is a government legal position on ML use, not a court ruling or a blanket clearance for this project's model outputs or artifacts. |
+| Creating adapters, checkpoints or model weights | The source material and CC BY-SA terms are identified. The model can separately be tested for memorized or substantially reproduced source expression. | The materials reviewed do not conclusively establish that every resulting adapter/checkpoint/weight file is, or is not, an adaptation of the MAM text. |
+| Publicly distributing models, weights or outputs | Public distribution is a separate act from private preparation/training and must be evaluated separately, including whether an artifact or output reproduces protected expression. | Creative Commons' AI guidance describes applying the same ShareAlike license to publicly shared models/outputs based on SA material as a conservative, risk-minimizing approach; it expressly does not establish that every model is legally an adaptation. It is not a substitute for a project-specific legal determination. |
+
+### Legal sources reviewed and scope
+
+- CC BY-SA 4.0 legal code: the license grants reproduction/sharing of licensed material and creation/sharing of adapted material; ShareAlike conditions apply when adapted material is shared. The definition of adapted material depends on whether the change would require permission under copyright law: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+- Creative Commons AI training guidance: explains training-copy, memorization, attribution and ShareAlike risk, and labels its recommendation as a conservative approach that may over-comply: https://creativecommons.org/using-cc-licensed-works-for-ai-training-2/
+- Israeli Ministry of Justice opinion of 18 December 2022: discusses copyright exceptions for some machine-learning uses, but explicitly does not resolve rights in ML-based products/outputs and describes case-specific limits: https://www.gov.il/BlobFolder/legalinfo/machine-learning/he/18-12-2022.pdf
+
+### Decision remains unchanged
+
+- **Five MAM candidates: pending for project training and model/weight distribution.**
+- Source-text identity: closed for the five compared passages only (5/5 exact).
+- Text license metadata and requested attribution: recorded.
+- Rights-holder authority/chain and the treatment of training copies, adapters, weights and public distribution: not closed.
+- No SFT/LoRA execution, adapter/checkpoint/weight creation or weight distribution is authorized by this review.
